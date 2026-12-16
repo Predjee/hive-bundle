@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -63,6 +65,25 @@ final class Version20270301120000Test extends TestCase
         $this->connection->executeStatement("DELETE FROM hive_forms WHERE uuid = 'a'");
 
         self::assertSame(['b'], $this->connection->fetchFirstColumn('SELECT form_uuid FROM hive_form_invoice_settings'));
+    }
+
+    public function testALayoutKeepsItsVersionsAndEachVersionNumberOnce(): void
+    {
+        $this->migrate();
+        $this->connection->executeStatement('PRAGMA foreign_keys = ON');
+        $this->connection->executeStatement("INSERT INTO hive_invoice_layouts (id, name, updated_at) VALUES ('l', 'Standard', '2027-03-01 00:00:00')");
+        $version = "INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, hash, created_at) VALUES ('%s', 'l', 1, '{}', 'h', '2027-03-01 00:00:00')";
+        $this->connection->executeStatement(\sprintf($version, 'v1'));
+        $this->connection->executeStatement("UPDATE hive_invoice_layouts SET current_version_id = 'v1' WHERE id = 'l'");
+
+        try {
+            $this->connection->executeStatement(\sprintf($version, 'v2'));
+            self::fail('A second version 1 was stored.');
+        } catch (UniqueConstraintViolationException) {
+        }
+
+        $this->expectException(ForeignKeyConstraintViolationException::class);
+        $this->connection->executeStatement("DELETE FROM hive_invoice_layout_versions WHERE id = 'v1'");
     }
 
     public function testASecondRunIsSkipped(): void

@@ -16,6 +16,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Invoices get their own context: every form's answer to "Send an invoice?" moves from its payment settings to
  *   `hive_form_invoice_settings`.
  * - The return URL of a payment goes; the submission keeps the one the customer comes back to.
+ * - Invoice layouts and their immutable versions get their tables.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -28,6 +29,10 @@ final class Version20270301120000 extends AbstractMigration
     private const string FORM_PAYMENT_SETTINGS = 'hive_form_payment_settings';
 
     private const string SUBMISSION_PAYMENT = 'hive_submission_payment';
+
+    private const string INVOICE_LAYOUTS = 'hive_invoice_layouts';
+
+    private const string INVOICE_LAYOUT_VERSIONS = 'hive_invoice_layout_versions';
 
     /**
      * @var TableSpec
@@ -49,10 +54,85 @@ final class Version20270301120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * The foreign key to the current version is added once both tables exist.
+     *
+     * @var TableSpec
+     */
+    private const array INVOICE_LAYOUTS_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'name' => [
+                Types::STRING, [
+                    'length' => 100,
+                ]],
+            'updated_at' => [Types::DATETIME_IMMUTABLE, []],
+            'current_version_id' => [
+                Types::STRING, [
+                    'length' => 36,
+                    'notnull' => false,
+                ]],
+        ],
+        'primary' => ['id'],
+        'indexes' => [
+            'IDX_7E13C5D29407EE77' => ['current_version_id'],
+        ],
+    ];
+
+    /**
+     * @var TableSpec
+     */
+    private const array INVOICE_LAYOUT_VERSIONS_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'number' => [Types::INTEGER, []],
+            'definition' => [Types::JSON, []],
+            'logo' => [
+                Types::BLOB, [
+                    'length' => 16777215,
+                    'notnull' => false,
+                ]],
+            'logo_type' => [
+                Types::STRING, [
+                    'length' => 20,
+                    'notnull' => false,
+                ]],
+            'hash' => [
+                Types::STRING, [
+                    'length' => 64,
+                ]],
+            'created_at' => [Types::DATETIME_IMMUTABLE, []],
+            'created_by' => [
+                Types::INTEGER, [
+                    'notnull' => false,
+                ]],
+            'layout_id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+        ],
+        'primary' => ['id'],
+        'unique' => [
+            'hive_invoice_layout_versions_number' => ['layout_id', 'number'],
+        ],
+        'indexes' => [
+            'IDX_64A4DEB38C22AA1A' => ['layout_id'],
+        ],
+        'foreignKeys' => [
+            'FK_64A4DEB38C22AA1A' => ['layout_id', 'hive_invoice_layouts', 'id', 'RESTRICT'],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, no return URL on payments.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts, no return URL on payments.';
     }
 
     #[\Override]
@@ -61,7 +141,8 @@ final class Version20270301120000 extends AbstractMigration
         $this->abortIf(! $schema->hasTable(self::FORM_PAYMENT_SETTINGS), self::FORM_PAYMENT_SETTINGS . ' does not exist: earlier migrations have not run.');
         $movesInvoiceModes = $schema->getTable(self::FORM_PAYMENT_SETTINGS)->hasColumn('invoice_mode');
         $dropsReturnUrl = $schema->hasTable(self::SUBMISSION_PAYMENT) && $schema->getTable(self::SUBMISSION_PAYMENT)->hasColumn('return_url');
-        $this->skipIf(! $movesInvoiceModes && ! $dropsReturnUrl && $schema->hasTable(self::FORM_INVOICE_SETTINGS), 'The database is already on 0.8.');
+        $addsLayouts = ! $schema->hasTable(self::INVOICE_LAYOUTS);
+        $this->skipIf(! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && $schema->hasTable(self::FORM_INVOICE_SETTINGS), 'The database is already on 0.8.');
 
         $to = $schema;
         if (! $to->hasTable(self::FORM_INVOICE_SETTINGS)) {
@@ -78,7 +159,16 @@ final class Version20270301120000 extends AbstractMigration
             $to = $this->migrateTo($to, MigrationSchema::withoutColumns($to, self::FORM_PAYMENT_SETTINGS, ['invoice_mode']));
         }
         if ($dropsReturnUrl) {
-            $this->migrateTo($to, MigrationSchema::withoutColumns($to, self::SUBMISSION_PAYMENT, ['return_url']));
+            $to = $this->migrateTo($to, MigrationSchema::withoutColumns($to, self::SUBMISSION_PAYMENT, ['return_url']));
+        }
+        if ($addsLayouts) {
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::INVOICE_LAYOUTS => self::INVOICE_LAYOUTS_TABLE,
+                self::INVOICE_LAYOUT_VERSIONS => self::INVOICE_LAYOUT_VERSIONS_TABLE,
+            ], $this->tableOptions($to->getTable(self::FORM_PAYMENT_SETTINGS))));
+            $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICE_LAYOUTS, [], [
+                'FK_7E13C5D29407EE77' => ['current_version_id', self::INVOICE_LAYOUT_VERSIONS, 'id', 'RESTRICT'],
+            ]));
         }
     }
 

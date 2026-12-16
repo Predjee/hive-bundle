@@ -971,6 +971,28 @@ yiggle_hive:
       blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
+    invoice_layout:
+      zone:
+        header_left: 'Linksboven'
+        header_right: 'Rechtsboven'
+        address_window: 'Adresvenster'
+        details: 'Factuurgegevens'
+        body: 'Regels'
+        totals: 'Totalen'
+        notes: 'Opmerkingen'
+        footer: 'Voettekst'
+      errors:
+        definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
+        body_mode: 'Kies hoe de regels worden getoond.'
+        font: 'Kies een van de lettertypen.'
+        accent_color: 'Deze kleur is te licht om op wit te lezen. Kies een donkerdere kleur.'
+        text: 'Deze tekst is te lang.'
+        logo: 'Upload een PNG- of JPEG-afbeelding van maximaal 500 KB.'
+        unknown_block: 'Dit blok bestaat niet meer. Haal het uit de opmaak.'
+        zone_not_allowed: 'Dit blok kan niet in dit vlak.'
+        required_missing: 'Elke factuur heeft dit blok nodig. Zet het op de pagina.'
+        required_twice: 'Dit blok mag maar één keer op de pagina.'
+        setting: 'Deze instelling heeft een waarde die niet is toegestaan.'
     refund:
       errors:
         not_paid: 'Alleen een betaalde bestelling kan worden terugbetaald.'

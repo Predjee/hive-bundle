@@ -971,6 +971,28 @@ yiggle_hive:
       blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} other {No invoice}}'
+    invoice_layout:
+      zone:
+        header_left: 'Top left'
+        header_right: 'Top right'
+        address_window: 'Address window'
+        details: 'Invoice details'
+        body: 'Lines'
+        totals: 'Totals'
+        notes: 'Notes'
+        footer: 'Footer'
+      errors:
+        definition: 'The layout could not be read. Reload the page and try again.'
+        body_mode: 'Choose how the lines are shown.'
+        font: 'Choose one of the fonts.'
+        accent_color: 'This colour is too light to read on white. Choose a darker colour.'
+        text: 'This text is too long.'
+        logo: 'Upload a PNG or JPEG image of at most 500 KB.'
+        unknown_block: 'This block no longer exists. Remove it from the layout.'
+        zone_not_allowed: 'This block cannot go in this area.'
+        required_missing: 'Every invoice needs this block. Place it on the page.'
+        required_twice: 'This block may appear only once.'
+        setting: 'This setting has a value that is not allowed.'
     refund:
       errors:
         not_paid: 'Only a paid order can be refunded.'

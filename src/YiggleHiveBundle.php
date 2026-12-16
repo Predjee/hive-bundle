@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
@@ -59,6 +60,7 @@ final class YiggleHiveBundle extends AbstractBundle
             AsOptionSource::TAG => 'key',
             AsOrderLineSource::TAG => 'key',
             AsTaxRegime::TAG => 'alias',
+            AsInvoiceBlock::TAG => 'key',
         ]));
     }
 

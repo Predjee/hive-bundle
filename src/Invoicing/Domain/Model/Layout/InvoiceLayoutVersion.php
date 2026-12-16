@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Invoicing\Domain\Model\Layout;
+
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * Never changes once saved: an invoice issued with it looks the same in five years.
+ *
+ * @internal
+ * @phpstan-import-type DefinitionArray from InvoiceLayoutDefinition
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'hive_invoice_layout_versions')]
+#[ORM\UniqueConstraint(name: 'hive_invoice_layout_versions_number', columns: ['layout_id', 'number'])]
+final class InvoiceLayoutVersion
+{
+    #[ORM\Id]
+    #[ORM\Column(name: 'id', type: 'string', length: 36)]
+    private string $id;
+
+    /**
+     * @param DefinitionArray      $definition
+     * @param resource|string|null $logo       Doctrine hydrates a blob as a stream
+     */
+    private function __construct(
+        #[ORM\ManyToOne(targetEntity: InvoiceLayout::class)]
+        #[ORM\JoinColumn(name: 'layout_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
+        private InvoiceLayout $layout,
+        #[ORM\Column(name: 'number', type: 'integer')]
+        private int $number,
+        #[ORM\Column(name: 'definition', type: 'json')]
+        private array $definition,
+        #[ORM\Column(name: 'logo', type: 'blob', length: 16777215, nullable: true)]
+        private mixed $logo,
+        #[ORM\Column(name: 'logo_type', type: 'string', length: 20, nullable: true)]
+        private ?string $logoType,
+        #[ORM\Column(name: 'hash', type: 'string', length: 64)]
+        private string $hash,
+        #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $createdAt,
+        #[ORM\Column(name: 'created_by', type: 'integer', nullable: true)]
+        private ?int $createdBy,
+    ) {
+        $this->id = Uuid::v7()->toRfc4122();
+    }
+
+    /**
+     * Only for InvoiceLayout::saveVersion(), which numbers the versions. A block no longer registered may stay when the
+     * previous version had it; it can never be added.
+     *
+     * @throws InvalidInvoiceLayout
+     */
+    public static function create(
+        InvoiceLayout $layout,
+        int $number,
+        InvoiceLayoutDefinition $definition,
+        ?InvoiceLogo $logo,
+        InvoiceBlockCatalogInterface $catalog,
+        ?self $previous,
+        ?int $createdBy,
+        \DateTimeImmutable $now,
+    ): self {
+        $violations = self::violations($definition, $catalog, $previous?->definition()->blockKeys() ?? []);
+        if ($violations !== []) {
+            throw new InvalidInvoiceLayout($violations);
+        }
+
+        return new self($layout, $number, $definition->toArray(), $logo?->bytes, $logo?->type, self::hashOf($definition, $logo), $now, $createdBy);
+    }
+
+    public static function hashOf(InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): string
+    {
+        $json = json_encode($definition->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+
+        return hash('sha256', $json . "\0" . ($logo->bytes ?? ''));
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function getLayout(): InvoiceLayout
+    {
+        return $this->layout;
+    }
+
+    public function getNumber(): int
+    {
+        return $this->number;
+    }
+
+    public function definition(): InvoiceLayoutDefinition
+    {
+        return InvoiceLayoutDefinition::fromArray($this->definition);
+    }
+
+    public function logo(): ?InvoiceLogo
+    {
+        if (\is_resource($this->logo)) {
+            $this->logo = (string) stream_get_contents($this->logo, -1, 0);
+        }
+
+        return \is_string($this->logo) && $this->logoType !== null ? InvoiceLogo::fromBytes($this->logo) : null;
+    }
+
+    public function getHash(): string
+    {
+        return $this->hash;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getCreatedBy(): ?int
+    {
+        return $this->createdBy;
+    }
+
+    /**
+     * @param list<string> $keptBlocks
+     *
+     * @return list<InvoiceLayoutViolation>
+     */
+    private static function violations(InvoiceLayoutDefinition $definition, InvoiceBlockCatalogInterface $catalog, array $keptBlocks): array
+    {
+        $violations = [];
+        $placed = [];
+        foreach (InvoiceZone::cases() as $zone) {
+            foreach ($definition->placementsIn($zone) as $index => $placement) {
+                $path = \sprintf('zones.%s.%d', $zone->value, $index);
+                $rule = $catalog->rule($placement->block);
+                if (! $rule instanceof InvoiceBlockRule) {
+                    if (! \in_array($placement->block, $keptBlocks, true)) {
+                        $violations[] = new InvoiceLayoutViolation($path, InvoiceLayoutViolation::UNKNOWN_BLOCK);
+                    }
+
+                    continue;
+                }
+                $placed[$rule->block] = ($placed[$rule->block] ?? 0) + 1;
+                if (! $rule->allows($zone)) {
+                    $violations[] = new InvoiceLayoutViolation($path, InvoiceLayoutViolation::ZONE_NOT_ALLOWED);
+                }
+                foreach ($rule->rejectedSettings($placement->settings) as $setting) {
+                    $violations[] = new InvoiceLayoutViolation($path . '.settings.' . $setting, InvoiceLayoutViolation::SETTING);
+                }
+            }
+        }
+        foreach ($catalog->required() as $rule) {
+            $count = $placed[$rule->block] ?? 0;
+            if ($count !== 1) {
+                $violations[] = new InvoiceLayoutViolation(
+                    'blocks.' . $rule->block,
+                    $count === 0 ? InvoiceLayoutViolation::REQUIRED_MISSING : InvoiceLayoutViolation::REQUIRED_TWICE,
+                );
+            }
+        }
+
+        return $violations;
+    }
+}

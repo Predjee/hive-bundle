@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.8.0] - Unreleased
 
+### Added
+
+- **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
+  a block to invoice layouts: the zones it may go to, whether it is required and its settings. Two blocks with the
+  same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).
+
 ### Changed
 
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
@@ -18,7 +24,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   anymore: `PaymentSettings` loses `getInvoiceMode()` and `withInvoiceMode()`. Nothing changes for editors or
   customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
 - **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;
-  `hive_submission_payment.return_url`, which nothing read, is dropped.
+  `hive_submission_payment.return_url`, which nothing read, is dropped; `hive_invoice_layouts` and
+  `hive_invoice_layout_versions` are created.
 
 ## [0.7.1] - 2026-12-16
 

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
 use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
@@ -47,6 +49,14 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($invoices) {
         SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class);
     }
+    $builder->registerAttributeForAutoconfiguration(
+        AsInvoiceBlock::class,
+        static function (ChildDefinition $definition, AsInvoiceBlock $attribute): void {
+            $definition->addTag(AsInvoiceBlock::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
     ModuleRoutes::add(
         $builder,
         website: ['@YiggleHiveBundle/src/Invoicing/UserInterface/Controller/Website/'],

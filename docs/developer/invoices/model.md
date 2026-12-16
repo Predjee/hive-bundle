@@ -25,7 +25,7 @@
 | `definition` | `json` | zones with their block placements, body mode and style (below) |
 | `logo` | `mediumblob` null | the logo itself, PNG or JPEG, at most 500 KB |
 | `logo_type` | `varchar(20)` null | `image/png` or `image/jpeg` |
-| `hash` | `char(64)` | SHA-256 of the definition and logo; saving an unchanged layout makes no new version |
+| `hash` | `varchar(64)` | SHA-256 of the definition and logo; saving an unchanged layout makes no new version |
 | `created_at` | `datetime_immutable` | |
 | `created_by` | `int` null | Sulu user id, for the activity log |
 

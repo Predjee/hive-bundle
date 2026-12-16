@@ -11,16 +11,16 @@ with `#[AsInvoiceBlock]`.
 
 | Method | Returns | Meaning |
 |--------|---------|---------|
-| `key()` (static) | `string` | Unique id, prefixed by its owner (`hive.lines`, `app.loyalty_points`). Stored in layout versions, so it never changes. |
 | `label()` | `string` | Translation key (domain `admin`) the editor picks the block by. |
 | `allowedZones()` | `list<InvoiceZone>` | Where the editor may place it. |
 | `isRequired()` | `bool` | Required blocks cannot be removed from a layout. |
-| `settings()` | `SettingsFields` | The block's settings, built like a settings section's fields. |
+| `settings()` | `InvoiceBlockSettings` | The block's settings, built like a settings section's fields: text (one value or one per locale), a switch or a single choice. |
 | `template()` | `string` | The Twig template that renders it. |
 | `context(InvoiceDocument $document, array $settings)` | `array<string, mixed>` | The values its template receives. |
 
-Register a block with `#[AsInvoiceBlock]`; autoconfiguration tags it. Two blocks with the same key fail the
-container build. A layout version that names a block no longer registered still renders, without that block, and the
+Register a block with `#[AsInvoiceBlock(key: 'app.loyalty_points')]`; autoconfiguration tags it. The key is a unique
+id prefixed by its owner (`hive.lines`, `app.loyalty_points`) and is stored in layout versions, so it never changes.
+Two blocks with the same key fail the container build. A layout version that names a block no longer registered still renders, without that block, and the
 editor sees which block is missing.
 
 A block receives the formatted `InvoiceDocument`, never the entities: it cannot run a query, and every amount it
