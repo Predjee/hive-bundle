@@ -139,6 +139,9 @@ yiggle_hive:
       over: 'over %amount%'
       no_vat: 'Er wordt geen belasting berekend.'
       paid: 'Dit bedrag is betaald.'
+      number: Nummer
+      reference: 'Uw referentie'
+      page: Pagina
     payment_status:
       open: 'Nog niet betaald'
       pending: 'In behandeling'

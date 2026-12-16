@@ -139,6 +139,9 @@ yiggle_hive:
       over: 'over %amount%'
       no_vat: 'No tax is charged.'
       paid: 'This amount has been paid.'
+      number: Number
+      reference: 'Your reference'
+      page: Page
     payment_status:
       open: 'Not paid yet'
       pending: Pending

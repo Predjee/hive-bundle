@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Invoicing;
+
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\SampleInvoice;
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
+use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+
+/**
+ * The shipped blocks through their real templates, on the sample invoice the editor previews.
+ */
+final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
+{
+    public function testEveryBlockRendersInItsZoneWithTheLayoutsLook(): void
+    {
+        $html = $this->html(self::definition('every_line'), InvoiceLogo::fromBytes("\x89PNG\r\n\x1a\n" . 'logo'));
+
+        self::assertStringContainsString('color: #1D4ED8', $html);
+        self::assertStringContainsString('font-family: "DejaVu Serif"', $html);
+        self::assertStringContainsString('src="data:image/png;base64,' . base64_encode("\x89PNG\r\n\x1a\n" . 'logo') . '"', $html);
+        self::assertStringContainsString('height: 25mm', $html);
+        self::assertStringContainsString('Voorbeeld Evenementen', $html);
+        self::assertStringContainsString('Sam Jansen', $html);
+        self::assertSame(2, substr_count($html, 'Kaartje, volwassene'));
+        self::assertStringContainsString('Bedankt voor uw bestelling', $html);
+        self::assertStringContainsString('hive-page-counter', $html);
+        self::assertSame(1, substr_count($html, 'NL91 ABNA 0417 1643 00'), 'Only the payment details show the IBAN the seller block hides.');
+        self::assertStringContainsString('Betaald via iDEAL.', $html);
+    }
+
+    public function testGroupedLinesShowTheTicketOnceWithTheSummedQuantity(): void
+    {
+        $html = $this->html(self::definition('grouped'), null);
+
+        self::assertSame(1, substr_count($html, 'Kaartje, volwassene'));
+        self::assertMatchesRegularExpression('/Kaartje, volwassene<\/td>\s*<td class="hive-num">2<\/td>/', $html);
+        self::assertStringContainsString('65,00', $html);
+    }
+
+    public function testTextFromTheEditorIsEscapedAndABlockNoLongerRegisteredIsLeftOut(): void
+    {
+        $definition = self::definitionArray('every_line');
+        $definition['zones']['notes'][] = [
+            'block' => 'hive.free_text',
+            'settings' => [
+                'text' => '<script>alert(1)</script>',
+            ],
+        ];
+        $definition['zones']['notes'][] = [
+            'block' => 'app.removed',
+            'settings' => [],
+        ];
+
+        $html = $this->html(InvoiceLayoutDefinition::fromArray($definition), null);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+    }
+
+    public function testTheStandardLayoutHoldsEveryRequiredBlockOfTheShippedOnes(): void
+    {
+        $registry = self::getContainer()->get(InvoiceBlockRegistry::class);
+        self::assertInstanceOf(InvoiceBlockRegistry::class, $registry);
+
+        $version = new InvoiceLayout('Standard', new \DateTimeImmutable())
+            ->saveVersion(StandardInvoiceLayout::definition(), null, $registry, null, new \DateTimeImmutable());
+
+        self::assertSame(1, $version->getNumber());
+        self::assertSame([
+            'hive.buyer_address', 'hive.document_title', 'hive.free_text', 'hive.invoice_details', 'hive.lines', 'hive.logo',
+            'hive.page_number', 'hive.payment_details', 'hive.seller', 'hive.tax_note', 'hive.totals',
+        ], self::sorted(array_keys($registry->all())));
+    }
+
+    public function testTheConfiguredRendererTurnsTheSamePageIntoAPdf(): void
+    {
+        $renderer = self::getContainer()->get(InvoiceLayoutRendererInterface::class);
+        self::assertInstanceOf(InvoiceLayoutRendererInterface::class, $renderer);
+
+        $rendered = $renderer->renderWithLayout($this->sample(), 'nl', self::definition('every_line'), InvoiceLogo::fromBytes((string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true)));
+
+        self::assertSame('application/pdf', $rendered->mimeType);
+        self::assertStringStartsWith('%PDF', $rendered->content);
+    }
+
+    /**
+     * @param list<string> $keys
+     *
+     * @return list<string>
+     */
+    private static function sorted(array $keys): array
+    {
+        sort($keys);
+
+        return $keys;
+    }
+
+    private function html(InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): string
+    {
+        $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
+        self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
+
+        return $renderer->renderWithLayout($this->sample(), 'nl', $definition, $logo)->content;
+    }
+
+    private function sample(): SampleInvoice
+    {
+        $translator = self::getContainer()->get('translator');
+        self::assertInstanceOf(TranslatorInterface::class, $translator);
+
+        return SampleInvoice::in($translator, 'nl', new \DateTimeImmutable('2027-03-02'));
+    }
+
+    private static function definition(string $bodyMode): InvoiceLayoutDefinition
+    {
+        return InvoiceLayoutDefinition::fromArray(self::definitionArray($bodyMode));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function definitionArray(string $bodyMode): array
+    {
+        $block = static fn (string $key, array $settings = []): array => [
+            'block' => $key,
+            'settings' => $settings,
+        ];
+
+        return [
+            'bodyMode' => $bodyMode,
+            'style' => [
+                'accentColor' => '#1D4ED8',
+                'font' => 'serif',
+                'footerText' => [
+                    'en' => 'Thank you',
+                    'nl' => 'Bedankt voor uw bestelling',
+                ],
+            ],
+            'zones' => [
+                'header_left' => [$block('hive.logo', [
+                    'size' => 'large',
+                ])],
+                'header_right' => [$block('hive.document_title'), $block('hive.seller', [
+                    'showIban' => false,
+                ])],
+                'address_window' => [$block('hive.buyer_address')],
+                'details' => [$block('hive.invoice_details')],
+                'body' => [$block('hive.lines')],
+                'totals' => [$block('hive.totals')],
+                'notes' => [$block('hive.tax_note'), $block('hive.payment_details', [
+                    'text' => [
+                        'nl' => 'Betaald via iDEAL.',
+                    ],
+                ])],
+                'footer' => [$block('hive.page_number')],
+            ],
+        ];
+    }
+}

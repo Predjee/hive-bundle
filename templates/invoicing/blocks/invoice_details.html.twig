@@ -1,0 +1,7 @@
+{% trans_default_domain 'yiggle_hive' %}
+<p>
+    {{ 'yiggle_hive.commerce.invoice.number'|trans }}: {{ invoice.number }}<br>
+    {{ 'yiggle_hive.commerce.invoice.date'|trans }}: {{ invoice.date }}
+    {% if invoice.creditedNumber %}<br>{{ 'yiggle_hive.commerce.invoice.credits'|trans({'%number%': invoice.creditedNumber}) }}{% endif %}
+    {% if invoice.buyer.reference %}<br>{{ 'yiggle_hive.commerce.invoice.reference'|trans }}: {{ invoice.buyer.reference }}{% endif %}
+</p>

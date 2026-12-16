@@ -11,6 +11,7 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
@@ -88,7 +89,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
-    $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
+    $renderer = PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class;
+    $services->alias(InvoiceRendererInterface::class, $renderer);
+    $services->alias(InvoiceLayoutRendererInterface::class, $renderer);
     $services->alias(OrdersOwedAnInvoiceInterface::class, OrdersOwedAnInvoiceQuery::class);
     $services->alias(OrderDocumentsInterface::class, InvoiceOrderDocuments::class);
 

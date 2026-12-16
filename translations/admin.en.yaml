@@ -993,6 +993,44 @@ yiggle_hive:
         required_missing: 'Every invoice needs this block. Place it on the page.'
         required_twice: 'This block may appear only once.'
         setting: 'This setting has a value that is not allowed.'
+      block:
+        logo:
+          label: Logo
+          size: Size
+          size_small: Small
+          size_medium: Medium
+          size_large: Large
+        document_title:
+          label: 'Document title'
+        seller:
+          label: 'Seller details'
+          show_iban: 'Show bank account'
+          show_email: 'Show e-mail address'
+        buyer_address:
+          label: 'Buyer address'
+        invoice_details:
+          label: 'Invoice details'
+        lines:
+          label: Lines
+        totals:
+          label: Totals
+        tax_note:
+          label: 'Tax note'
+        free_text:
+          label: 'Free text'
+          text: Text
+        payment_details:
+          label: 'Payment details'
+          text: Text
+        page_number:
+          label: 'Page number'
+      sample:
+        seller: 'Example Events'
+        buyer: 'Sam Jansen'
+        street: 'Example Street 1'
+        city: Amsterdam
+        ticket: 'Ticket, adult'
+        shirt: T-shirt
     refund:
       errors:
         not_paid: 'Only a paid order can be refunded.'

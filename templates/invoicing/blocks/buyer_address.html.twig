@@ -1,0 +1,11 @@
+{% trans_default_domain 'yiggle_hive' %}
+{% set buyer = invoice.buyer %}
+<p>
+    {% if buyer.companyName %}<strong>{{ buyer.companyName }}</strong><br>{% endif %}
+    {% if buyer.name %}{{ buyer.name }}<br>{% endif %}
+    {% if not buyer.companyName and not buyer.name %}<strong>{{ 'yiggle_hive.commerce.invoice.customer'|trans }}</strong><br>{% endif %}
+    {% if buyer.street %}{{ buyer.street }}<br>{% endif %}
+    {% if buyer.postalCode or buyer.city %}{{ buyer.postalCode }} {{ buyer.city }}<br>{% endif %}
+    {% if buyer.countryName %}{{ buyer.countryName }}<br>{% endif %}
+    {% if buyer.taxId %}{{ invoice.taxNumberLabel }}: {{ buyer.taxId }}{% endif %}
+</p>

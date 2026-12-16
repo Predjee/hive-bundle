@@ -9,7 +9,11 @@ use Dompdf\Options;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
 use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 
 /**
@@ -17,7 +21,7 @@ use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
  *
  * @internal
  */
-final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface
+final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface, InvoiceLayoutRendererInterface
 {
     public function __construct(
         private HtmlInvoiceRenderer $html,
@@ -33,16 +37,24 @@ final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface
     #[\Override]
     public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
     {
-        // Customer data ends up in the HTML: no remote fetches, no embedded PHP, no files outside the font cache.
+        return $this->renderWithLayout($invoice, $locale, StandardInvoiceLayout::definition(), null);
+    }
+
+    #[\Override]
+    public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): RenderedInvoice
+    {
+        // Customer data ends up in the HTML: no remote fetches, no embedded PHP, no files outside the font cache. The
+        // logo comes inline as a data URI and the fonts ship with dompdf.
         $options = new Options();
         $options->setIsRemoteEnabled(false);
         $options->setIsPhpEnabled(false);
         $options->setIsJavascriptEnabled(false);
         $options->setChroot([sys_get_temp_dir()]);
         $options->setDefaultFont('DejaVu Sans');
+        $options->setDefaultMediaType('print');
 
         $pdf = new Dompdf($options);
-        $pdf->loadHtml($this->html->render($invoice, $locale)->content, 'UTF-8');
+        $pdf->loadHtml($this->html->renderWithLayout($invoice, $locale, $definition, $logo)->content, 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();
 

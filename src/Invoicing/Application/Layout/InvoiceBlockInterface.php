@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Layout;
 
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 
 /**
@@ -29,4 +30,17 @@ interface InvoiceBlockInterface
     public function isRequired(): bool;
 
     public function settings(): InvoiceBlockSettings;
+
+    /**
+     * The Twig template that renders the block. It receives `invoice` (the InvoiceView), `layout` (`accentColor` and
+     * `logo` as a data URI or null) and the values context() returns. A host overrides it like any bundle template.
+     */
+    public function template(): string;
+
+    /**
+     * @param array<string, mixed> $settings the block's settings as saved in the layout version
+     *
+     * @return array<string, mixed>
+     */
+    public function context(InvoiceView $invoice, array $settings): array;
 }

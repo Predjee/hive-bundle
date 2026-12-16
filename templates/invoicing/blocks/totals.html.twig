@@ -1,0 +1,10 @@
+{% trans_default_domain 'yiggle_hive' %}
+<table class="hive-totals-table">
+    {% if invoice.vatRows is not empty %}
+        <tr><td>{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': invoice.taxNameInSentence}) }}</td><td class="hive-num">{{ invoice.subtotal }}</td></tr>
+        {% for row in invoice.vatRows %}
+            <tr><td>{{ row.label }} <span class="hive-muted">({{ 'yiggle_hive.commerce.invoice.over'|trans({'%amount%': row.base}) }})</span></td><td class="hive-num">{{ row.amount }}</td></tr>
+        {% endfor %}
+    {% endif %}
+    <tr class="hive-grand"><td>{{ 'yiggle_hive.mail.total'|trans }}</td><td class="hive-num">{{ invoice.total }}</td></tr>
+</table>

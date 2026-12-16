@@ -227,8 +227,8 @@ and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT c
 (`InvoiceTaxCategory`), and each line its unit code, so an invoice can later be sent as an e-invoice. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
 `hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
-`InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
-`@YiggleHive/invoicing/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
+`InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` lays the blocks of the invoice layout
+into the zones of `@YiggleHive/invoicing/page.html.twig` (see [Invoices: page](invoices/page.md)), and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
 order (`hive_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
 

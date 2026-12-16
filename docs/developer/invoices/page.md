@@ -49,7 +49,7 @@ folded in three.
 | Invoice details | `Details`, `HeaderRight` | yes |
 | Lines | `Body` | yes |
 | Totals | `Totals` | yes |
-| Reverse-charge note | `Notes` | yes, shown only when the invoice is reverse charged |
+| Tax note | `Notes` | yes: *VAT reverse-charged* or *No tax is charged*, whichever applies, and that the amount is paid |
 | Free text | `Notes`, `Footer` | no |
 | Payment details | `Notes`, `Footer` | no |
 | Page number | `Footer`, `HeaderRight` | no |

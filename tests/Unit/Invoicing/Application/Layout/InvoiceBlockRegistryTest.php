@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockSettings;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 
 final class InvoiceBlockRegistryTest extends TestCase
@@ -110,6 +111,18 @@ final class InvoiceBlockRegistryTest extends TestCase
                 ($this->settings)($settings);
 
                 return $settings;
+            }
+
+            #[\Override]
+            public function template(): string
+            {
+                return 'block.html.twig';
+            }
+
+            #[\Override]
+            public function context(InvoiceView $invoice, array $settings): array
+            {
+                return [];
             }
         };
     }

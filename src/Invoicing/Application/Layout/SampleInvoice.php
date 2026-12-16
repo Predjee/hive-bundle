@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Invoicing\Application\Layout;
+
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+
+/**
+ * A made-up invoice the editor checks a layout against before saving it. The ticket appears twice, so the grouped
+ * body mode shows what it does.
+ *
+ * @internal
+ * @phpstan-import-type Line from InvoiceInterface
+ */
+final readonly class SampleInvoice implements InvoiceInterface
+{
+    private const string DOMAIN = 'admin';
+
+    private const string PREFIX = 'yiggle_hive.commerce.invoice_layout.sample.';
+
+    private function __construct(
+        private \DateTimeImmutable $issuedAt,
+        private string $sellerName,
+        private string $buyerName,
+        private string $street,
+        private string $city,
+        private string $ticket,
+        private string $shirt,
+    ) {
+    }
+
+    public static function in(TranslatorInterface $translator, string $locale, \DateTimeImmutable $issuedAt): self
+    {
+        $trans = static fn (string $key): string => $translator->trans(self::PREFIX . $key, [], self::DOMAIN, $locale);
+
+        return new self($issuedAt, $trans('seller'), $trans('buyer'), $trans('street'), $trans('city'), $trans('ticket'), $trans('shirt'));
+    }
+
+    #[\Override]
+    public function getId(): string
+    {
+        return 'sample';
+    }
+
+    #[\Override]
+    public function getType(): InvoiceType
+    {
+        return InvoiceType::Invoice;
+    }
+
+    #[\Override]
+    public function getNumber(): string
+    {
+        return $this->issuedAt->format('Y') . '-00042';
+    }
+
+    #[\Override]
+    public function getOrder(): ?OrderInterface
+    {
+        return null;
+    }
+
+    #[\Override]
+    public function getIssueKey(): string
+    {
+        return 'sample';
+    }
+
+    #[\Override]
+    public function getIssuedAt(): \DateTimeImmutable
+    {
+        return $this->issuedAt;
+    }
+
+    #[\Override]
+    public function getCurrency(): string
+    {
+        return 'EUR';
+    }
+
+    #[\Override]
+    public function getNetMinor(): int
+    {
+        return 5372;
+    }
+
+    #[\Override]
+    public function getTaxMinor(): int
+    {
+        return 1128;
+    }
+
+    #[\Override]
+    public function getTotalMinor(): int
+    {
+        return 6500;
+    }
+
+    #[\Override]
+    public function getSeller(): array
+    {
+        return [
+            'companyName' => $this->sellerName,
+            'address' => $this->street,
+            'postalCode' => '1234 AB',
+            'city' => $this->city,
+            'country' => 'NL',
+            'taxNumber' => 'NL000099998B57',
+            'chamberOfCommerceNumber' => '12345678',
+            'iban' => 'NL91 ABNA 0417 1643 00',
+            'email' => 'info@example.com',
+            'chargesTax' => true,
+        ];
+    }
+
+    #[\Override]
+    public function getCustomer(): array
+    {
+        return [
+            'country' => 'NL',
+            'business' => false,
+            'companyName' => null,
+            'taxId' => null,
+            'name' => $this->buyerName,
+            'street' => $this->street,
+            'postalCode' => '1234 AB',
+            'city' => $this->city,
+            'countryCode' => 'NL',
+            'reference' => null,
+        ];
+    }
+
+    #[\Override]
+    public function getLines(): array
+    {
+        return [self::line($this->ticket, 2500, 2066), self::line($this->ticket, 2500, 2066), self::line($this->shirt, 1500, 1240)];
+    }
+
+    #[\Override]
+    public function getTaxBreakdown(): array
+    {
+        return [[
+            'ratePpm' => 210000,
+            'scheme' => 'origin',
+            'jurisdiction' => 'NL',
+            'name' => 'vat',
+            'code' => 'S',
+            'exemptionReason' => null,
+            'netMinor' => 5372,
+            'taxMinor' => 1128,
+            'grossMinor' => 6500,
+        ]];
+    }
+
+    #[\Override]
+    public function isReverseCharged(): bool
+    {
+        return false;
+    }
+
+    #[\Override]
+    public function getCreditedInvoiceNumber(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * @return Line
+     */
+    private static function line(string $label, int $grossMinor, int $netMinor): array
+    {
+        return [
+            'kind' => 'sample',
+            'label' => $label,
+            'quantity' => 1,
+            'unitPriceMinor' => $grossMinor,
+            'unitPriceIncludesTax' => true,
+            'netMinor' => $netMinor,
+            'taxMinor' => $grossMinor - $netMinor,
+            'grossMinor' => $grossMinor,
+            'tax' => [
+                'category' => 'standard',
+                'ratePpm' => 210000,
+                'jurisdiction' => 'NL',
+                'scheme' => 'origin',
+                'name' => 'vat',
+                'code' => 'S',
+            ],
+        ];
+    }
+}

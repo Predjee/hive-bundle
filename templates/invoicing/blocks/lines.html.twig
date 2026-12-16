@@ -1,0 +1,23 @@
+{% trans_default_domain 'yiggle_hive' %}
+<table class="hive-lines">
+    <thead>
+        <tr>
+            <th>{{ 'yiggle_hive.commerce.invoice.description'|trans }}</th>
+            <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.quantity'|trans }}</th>
+            <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.unit_price'|trans }}</th>
+            {% if invoice.chargesTax %}<th class="hive-num">{{ invoice.taxName }}</th>{% endif %}
+            <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.amount'|trans }}</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for line in invoice.lines %}
+        <tr>
+            <td>{{ line.label }}</td>
+            <td class="hive-num">{{ line.quantity }}</td>
+            <td class="hive-num">{{ line.unitPrice }}</td>
+            {% if invoice.chargesTax %}<td class="hive-num">{{ line.vatRate }}</td>{% endif %}
+            <td class="hive-num">{{ line.amount }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

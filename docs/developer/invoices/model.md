@@ -69,8 +69,8 @@ no longer know invoices.
 - **Body mode** (`InvoiceBodyMode`): `every_line` shows each order line; `grouped` adds lines with the same label,
   unit price and tax decision into one line with their summed quantity. Both add up to the same totals.
 - **Style** (`InvoiceStyle`): an accent colour as a hex colour that reaches 4.5:1 against white (it colours headings
-  and rules, and must stay readable as text); one of the two shipped fonts, `sans` (Inter) or `serif` (Source Serif 4),
-  both under the SIL Open Font License; a footer text per language.
+  and rules, and must stay readable as text); one of the two fonts dompdf ships, `sans` (DejaVu Sans) or `serif` (DejaVu Serif),
+  so the bundle carries no font file; a footer text per language.
 - **Texts per language**: free text, payment details and the footer hold one text per locale. An invoice renders in
   its form's language and falls back to the application's default locale when that text is empty.
 
@@ -97,5 +97,5 @@ The one 0.8 migration:
    `hive_form_payment_settings`;
 5. drops `hive_submission_payment.return_url`, unused since 0.7.
 
-A host that overrode `ordering/invoice/invoice.html.twig` moves its changes into block templates or the layout; the
-UPGRADE step says how.
+A host that overrode the 0.7 invoice template moves its changes into block templates or the layout; the UPGRADE step
+says how.

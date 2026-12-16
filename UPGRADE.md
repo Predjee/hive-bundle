@@ -29,8 +29,10 @@
 5. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
    constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
    replacement for reading it.
-6. **Template override.** An override of `@YiggleHive/ordering/invoice/invoice.html.twig` moves to
-   `templates/bundles/YiggleHiveBundle/invoicing/invoice.html.twig`.
+6. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
+   is gone. Move an override of it into the block templates it touches, under
+   `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), or into
+   the frame `invoicing/page.html.twig`. The blocks receive an `InvoiceView` object instead of the `invoice` array.
 
 ## 0.6 to 0.7
 

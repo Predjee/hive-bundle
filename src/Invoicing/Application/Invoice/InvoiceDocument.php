@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBuyerView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceLineView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
 use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
@@ -16,7 +23,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * Every amount and label is already formatted, so templates and renderers do no arithmetic.
+ * Turns an invoice into the view its blocks render.
  *
  * @internal
  * @phpstan-import-type Line from InvoiceInterface
@@ -31,52 +38,68 @@ final readonly class InvoiceDocument
     public function __construct(
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
+        #[Autowire(param: 'kernel.default_locale')]
+        private string $defaultLocale,
     ) {
         $this->labels = new TaxRowLabels($translator, $money);
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function of(InvoiceInterface $invoice, string $locale): array
+    public function view(InvoiceInterface $invoice, string $locale, InvoiceBodyMode $bodyMode): InvoiceView
     {
         $format = fn (int $cents): string => $this->money->format($cents, $invoice->getCurrency(), $locale);
         $seller = $invoice->getSeller();
         $customer = $invoice->getCustomer();
+        $lines = $bodyMode === InvoiceBodyMode::Grouped ? self::grouped($invoice->getLines()) : $invoice->getLines();
+        $taxName = self::taxNameOf($invoice->getLines());
 
-        return [
-            'title' => $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
-            'number' => $invoice->getNumber(),
-            'date' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
-            'creditedNumber' => $invoice->getCreditedInvoiceNumber(),
-            'seller' => [
-                ...$seller,
-                'countryName' => $this->country($seller['country'], $locale),
-            ],
-            'customer' => [
-                ...$customer,
-                'countryName' => $customer['country'] === null ? null : $this->country($customer['country'], $locale),
-            ],
-            'lines' => array_map(fn (array $line): array => [
-                'label' => $line['label'],
-                'quantity' => $line['quantity'],
-                'unitPrice' => $format($line['unitPriceMinor']),
-                'vat' => $line['tax'] === null ? '' : TaxDecision::percentageOf($line['tax']['ratePpm']) . '%',
-                'amount' => $format($line['grossMinor']),
-            ], $invoice->getLines()),
-            'subtotal' => $format($invoice->getNetMinor()),
-            'vat' => array_map(fn (array $row): array => [
-                'label' => $this->vatLabel($row, $locale),
-                'base' => $format($row['netMinor']),
-                'amount' => $format($row['taxMinor']),
-            ], $invoice->getTaxBreakdown()),
-            'total' => $format($invoice->getTotalMinor()),
-            'reverseCharged' => $invoice->isReverseCharged(),
-            'chargesTax' => $seller['chargesTax'],
-            'taxName' => $this->taxName($taxName = self::taxNameOf($invoice->getLines()), $locale),
-            'taxNameInSentence' => $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
-            'taxNumberLabel' => $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
-        ];
+        return new InvoiceView(
+            locale: $locale,
+            defaultLocale: $this->defaultLocale,
+            title: $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
+            number: $invoice->getNumber(),
+            date: (string) \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            creditedNumber: $invoice->getCreditedInvoiceNumber(),
+            seller: new InvoiceSellerView(
+                companyName: $seller['companyName'],
+                address: $seller['address'],
+                postalCode: $seller['postalCode'],
+                city: $seller['city'],
+                countryName: $this->country($seller['country'], $locale),
+                taxNumber: $seller['taxNumber'],
+                chamberOfCommerceNumber: $seller['chamberOfCommerceNumber'],
+                iban: $seller['iban'],
+                email: $seller['email'],
+            ),
+            buyer: new InvoiceBuyerView(
+                name: $customer['name'] ?? null,
+                companyName: $customer['companyName'],
+                street: $customer['street'] ?? null,
+                postalCode: $customer['postalCode'] ?? null,
+                city: $customer['city'] ?? null,
+                countryName: $customer['country'] === null ? null : $this->country($customer['country'], $locale),
+                taxId: $customer['taxId'],
+                reference: $customer['reference'] ?? null,
+            ),
+            lines: array_map(static fn (array $line): InvoiceLineView => new InvoiceLineView(
+                label: $line['label'],
+                quantity: $line['quantity'],
+                unitPrice: $format($line['unitPriceMinor']),
+                vatRate: $line['tax'] === null ? '' : TaxDecision::percentageOf($line['tax']['ratePpm']) . '%',
+                amount: $format($line['grossMinor']),
+            ), $lines),
+            subtotal: $format($invoice->getNetMinor()),
+            vatRows: array_map(fn (array $row): InvoiceVatRowView => new InvoiceVatRowView(
+                label: $this->vatLabel($row, $locale),
+                base: $format($row['netMinor']),
+                amount: $format($row['taxMinor']),
+            ), $invoice->getTaxBreakdown()),
+            total: $format($invoice->getTotalMinor()),
+            chargesTax: $seller['chargesTax'],
+            reverseCharged: $invoice->isReverseCharged(),
+            taxName: $this->taxName($taxName, $locale),
+            taxNameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
+            taxNumberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
+        );
     }
 
     public function filename(InvoiceInterface $invoice, string $extension): string
@@ -100,6 +123,33 @@ final readonly class InvoiceDocument
     private function taxName(string $name, string $locale): string
     {
         return $this->translator->trans('yiggle_hive.tax.name.' . $name, [], self::DOMAIN, $locale);
+    }
+
+    /**
+     * Lines with the same label, unit price and tax decision become one with the summed quantity and amount, so the
+     * totals stay the same.
+     *
+     * @param list<Line> $lines
+     *
+     * @return list<Line>
+     */
+    private static function grouped(array $lines): array
+    {
+        $groups = [];
+        foreach ($lines as $line) {
+            $key = json_encode([$line['label'], $line['unitPriceMinor'], $line['unitPriceIncludesTax'], $line['tax']], \JSON_THROW_ON_ERROR);
+            if (! isset($groups[$key])) {
+                $groups[$key] = $line;
+
+                continue;
+            }
+            $groups[$key]['quantity'] += $line['quantity'];
+            $groups[$key]['netMinor'] += $line['netMinor'];
+            $groups[$key]['taxMinor'] += $line['taxMinor'];
+            $groups[$key]['grossMinor'] += $line['grossMinor'];
+        }
+
+        return array_values($groups);
     }
 
     /**

@@ -993,6 +993,44 @@ yiggle_hive:
         required_missing: 'Elke factuur heeft dit blok nodig. Zet het op de pagina.'
         required_twice: 'Dit blok mag maar één keer op de pagina.'
         setting: 'Deze instelling heeft een waarde die niet is toegestaan.'
+      block:
+        logo:
+          label: Logo
+          size: Grootte
+          size_small: Klein
+          size_medium: Middel
+          size_large: Groot
+        document_title:
+          label: Documenttitel
+        seller:
+          label: Verkopergegevens
+          show_iban: 'Bankrekening tonen'
+          show_email: 'E-mailadres tonen'
+        buyer_address:
+          label: 'Adres van de koper'
+        invoice_details:
+          label: Factuurgegevens
+        lines:
+          label: Regels
+        totals:
+          label: Totalen
+        tax_note:
+          label: Belastingopmerking
+        free_text:
+          label: 'Vrije tekst'
+          text: Tekst
+        payment_details:
+          label: Betaalgegevens
+          text: Tekst
+        page_number:
+          label: Paginanummer
+      sample:
+        seller: 'Voorbeeld Evenementen'
+        buyer: 'Sam Jansen'
+        street: 'Voorbeeldstraat 1'
+        city: Amsterdam
+        ticket: 'Kaartje, volwassene'
+        shirt: T-shirt
     refund:
       errors:
         not_paid: 'Alleen een betaalde bestelling kan worden terugbetaald.'

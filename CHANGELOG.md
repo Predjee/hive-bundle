@@ -10,8 +10,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ### Added
 
 - **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
-  a block to invoice layouts: the zones it may go to, whether it is required and its settings. Two blocks with the
-  same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).
+  a block to invoice layouts: the zones it may go to, whether it is required, its settings and the template it
+  renders with an `InvoiceView`. Two blocks with the same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).
 
 ### Changed
 
@@ -19,8 +19,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
   The permissions are unchanged.
 - **Invoices have their own context, `Invoicing`.** The invoice `@api` types keep their names and move from
-  `Yiggle\Hive\Ordering` to `Yiggle\Hive\Invoicing`; the invoice template moves to
-  `@YiggleHive/invoicing/invoice.html.twig`. *Send an invoice?* stays on the *Payment* tab but is no payment setting
+  `Yiggle\Hive\Ordering` to `Yiggle\Hive\Invoicing`; the invoice template is replaced by a page frame and one
+  template per block under `@YiggleHive/invoicing/`. *Send an invoice?* stays on the *Payment* tab but is no payment setting
   anymore: `PaymentSettings` loses `getInvoiceMode()` and `withInvoiceMode()`. Nothing changes for editors or
   customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
 - **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;

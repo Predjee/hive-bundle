@@ -15,15 +15,15 @@ with `#[AsInvoiceBlock]`.
 | `allowedZones()` | `list<InvoiceZone>` | Where the editor may place it. |
 | `isRequired()` | `bool` | Required blocks cannot be removed from a layout. |
 | `settings()` | `InvoiceBlockSettings` | The block's settings, built like a settings section's fields: text (one value or one per locale), a switch or a single choice. |
-| `template()` | `string` | The Twig template that renders it. |
-| `context(InvoiceDocument $document, array $settings)` | `array<string, mixed>` | The values its template receives. |
+| `template()` | `string` | The Twig template that renders it. It receives `invoice`, `layout` (`accentColor`, `font`, `logo` as a data URI or null) and the values of `context()`. |
+| `context(InvoiceView $invoice, array $settings)` | `array<string, mixed>` | The values its template receives besides those. |
 
 Register a block with `#[AsInvoiceBlock(key: 'app.loyalty_points')]`; autoconfiguration tags it. The key is a unique
 id prefixed by its owner (`hive.lines`, `app.loyalty_points`) and is stored in layout versions, so it never changes.
 Two blocks with the same key fail the container build. A layout version that names a block no longer registered still renders, without that block, and the
 editor sees which block is missing.
 
-A block receives the formatted `InvoiceDocument`, never the entities: it cannot run a query, and every amount it
+A block receives the formatted `InvoiceView`, never the entities: it cannot run a query, and every amount it
 shows is already formatted for the invoice's currency and language. Every value it shows comes from customer input
 or settings, so its template escapes everything and never renders HTML from a value.
 
@@ -33,14 +33,14 @@ or settings, so its template escapes everything and never renders HTML from a va
 |-----|-------|----------|
 | `hive.logo` | Logo | size (small, medium, large) |
 | `hive.document_title` | Document title | — |
-| `hive.seller` | Seller details | which optional details show: chamber of commerce number, IBAN, e-mail |
+| `hive.seller` | Seller details | whether the IBAN and the e-mail address show |
 | `hive.buyer_address` | Buyer address | — |
 | `hive.invoice_details` | Invoice details | — |
-| `hive.lines` | Lines | columns: unit price, VAT rate |
+| `hive.lines` | Lines | — |
 | `hive.totals` | Totals | — |
-| `hive.reverse_charge_note` | Reverse-charge note | — |
+| `hive.tax_note` | Tax note | — |
 | `hive.free_text` | Free text | the text, per language |
-| `hive.payment_details` | Payment details | the text, per language; IBAN and payment term from the shop settings |
+| `hive.payment_details` | Payment details | the text, per language; the IBAN as it stood on the invoice |
 | `hive.page_number` | Page number | — |
 
 ## What a required block always shows
