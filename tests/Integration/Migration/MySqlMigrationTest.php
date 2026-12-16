@@ -101,6 +101,10 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
         $before = $this->withTaxCategoriesAndChips(self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)))));
+        // 0.8 drops the payment's copy of the return URL; the submission keeps its own.
+        foreach ($before['fw_submission_payment'] as $index => $row) {
+            unset($before['fw_submission_payment'][$index]['return_url']);
+        }
         $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
         $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
@@ -111,7 +115,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
@@ -157,7 +161,6 @@ final class MySqlMigrationTest extends TestCase
             'hive_form_payment_settings' => [
                 'buyers' => null,
                 'sales_region' => null,
-                'invoice_mode' => 'off',
             ],
             'hive_submission_payment' => [
                 'charged_back_cents' => 0,
@@ -211,8 +214,8 @@ final class MySqlMigrationTest extends TestCase
         self::assertNotSame([], $priced, 'The 0.5 database has a form with taxed prices.');
         $fieldsBefore = $this->keyValue('SELECT uuid, config FROM hive_fields');
 
-        MigrationDatabase::rerunLatest($this->connection);
-        MigrationDatabase::rerunLatest($this->connection);
+        MigrationDatabase::upgrade($this->connection, from: Version20270101120000::class);
+        MigrationDatabase::rerun($this->connection, Version20270101120000::class);
 
         self::assertSame([], $this->schemaDiff());
         self::assertSame(['consumers_and_businesses', 'abroad'], array_values((array) $this->connection->fetchAssociative('SELECT buyers, sales_region FROM hive_shop_settings')));
@@ -277,7 +280,7 @@ final class MySqlMigrationTest extends TestCase
             "INSERT INTO hive_invoices (id, type, number, order_id, issue_key, issued_at, currency, net_cents, tax_cents, total_cents, seller, customer, line_items, vat_breakdown) VALUES ('i-1', 'invoice', '2026-00001', 'o-twice', 'invoice', '2026-12-01 10:00:00', 'EUR', 1000, 0, 1000, '{}', '{}', '[]', '[]')",
         );
 
-        MigrationDatabase::rerunLatest($this->connection);
+        MigrationDatabase::upgrade($this->connection, from: Version20270101120000::class);
 
         self::assertSame([
             'o-cancelled' => '',

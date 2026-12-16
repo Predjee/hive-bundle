@@ -12,7 +12,7 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
-use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 
 /**
  * Whether the refunds come from one dialog or from two.

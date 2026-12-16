@@ -8,8 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -21,8 +22,8 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
 {
@@ -198,8 +199,8 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(
             $mode,
             $mode === PaymentMode::Online ? FakePaymentProvider::ALIAS : null,
-            invoiceMode: $invoiceMode,
         )));
+        $this->em->persist(new FormInvoiceSettings($form, $invoiceMode));
         $this->em->persist(new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Walk', 1, 1500, true, 1500, 0, 1500),
         ], new \DateTimeImmutable('-2 days')));

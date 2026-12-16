@@ -20,14 +20,13 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Message\RefundOrderMessage;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
-use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
@@ -56,13 +55,13 @@ final class RefundAdminController extends AbstractController
         private readonly OrderRepositoryInterface $orders,
         private readonly OrderRefunds $orderRefunds,
         private readonly RefundableLines $lines,
-        private readonly InvoiceRepositoryInterface $invoices,
         private readonly FormAccessInterface $formAccess,
         private readonly MoneyFormatter $money,
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly ?SubmissionReservations $reservations = null,
+        private readonly ?OrderDocumentsInterface $documents = null,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -83,7 +82,7 @@ final class RefundAdminController extends AbstractController
                 'left' => $row['left'],
             ], $this->lines->rows($order)),
             'consequences' => [
-                'creditNote' => $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY) !== null,
+                'creditNote' => $this->documents?->hasInvoice($order) === true,
                 'mail' => $mail->enabled,
             ],
             // Places the submission holds that the dialog may give to someone else; 0 hides that choice.

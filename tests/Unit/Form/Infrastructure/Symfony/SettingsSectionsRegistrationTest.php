@@ -35,6 +35,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
@@ -42,7 +43,6 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSecti
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
-use Yiggle\Hive\Ordering\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;

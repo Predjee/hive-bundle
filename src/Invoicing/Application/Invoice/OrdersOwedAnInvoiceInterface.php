@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Invoicing\Application\Invoice;
+
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+
+/**
+ * @internal
+ */
+interface OrdersOwedAnInvoiceInterface
+{
+    /**
+     * Now, so what it is owed outlives an invoice that cannot be issued.
+     */
+    public function save(Order $order): void;
+
+    /**
+     * @return list<Order> orders still paid, refunded or partially refunded that are owed an invoice and have none,
+     *                     paid first first
+     */
+    public function withoutInvoice(): array;
+
+    public function countWithoutInvoice(): int;
+}

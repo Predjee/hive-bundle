@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Infrastructure\Sulu;
 
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -47,8 +44,6 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         private OrderRepositoryInterface $orders,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
-        private ?InvoiceRepositoryInterface $invoices = null,
-        private ?UrlGeneratorInterface $urls = null,
         ?OrderRefunds $orderRefunds = null,
         private ?RefundableLines $refundableLines = null,
         ?FormAccessInterface $formAccess = null,
@@ -79,19 +74,6 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         }
         if ($order !== null) {
             $sections[] = $this->moneySection->of($order, $payment, $refunds['refunded'] ?? 0, $locale);
-            $documents = $this->invoices?->forOrder($order) ?? [];
-            if ($documents !== []) {
-                $sections[] = SubmissionDetailSection::documents(array_map(fn (InvoiceInterface $invoice): array => [
-                    'label' => $this->trans('document.' . $invoice->getType()->value, [
-                        '%number%' => $invoice->getNumber(),
-                        '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
-                        '%amount%' => $this->money->format($invoice->getTotalMinor(), $invoice->getCurrency(), $locale),
-                    ], $locale),
-                    'href' => $this->urls?->generate('hive_invoice_download', [
-                        'id' => $invoice->getId(),
-                    ]) ?? '',
-                ], $documents));
-            }
         }
 
         return $sections;

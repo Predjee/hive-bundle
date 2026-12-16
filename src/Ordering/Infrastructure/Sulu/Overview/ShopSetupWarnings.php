@@ -14,6 +14,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Application\FormSales;
@@ -36,6 +37,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private SecurityCheckerInterface $securityChecker,
         private RequestStack $requestStack,
+        private ?OrderDocumentsInterface $documents = null,
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
         }
         $settings = $this->paymentSettings->settingsFor($form);
 
-        return array_map($this->warning(...), $this->check->issues($settings, $this->sales->of($form), $this->taxCategories->of($form)));
+        return array_map($this->warning(...), $this->check->issues($settings, $this->sales->of($form), $this->taxCategories->of($form), $this->documents?->sendsInvoices($form) === true));
     }
 
     private function warning(ShopSetupIssue $issue): OverviewWarning

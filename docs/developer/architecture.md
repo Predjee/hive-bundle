@@ -18,11 +18,11 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 ## Context map
 
-`src/` holds eleven bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`src/` holds twelve bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
 [ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable; the money contexts
-(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) are off by default. A new context may start `@experimental`,
+(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Invoicing`) are off by default. A new context may start `@experimental`,
 and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
 
 ```mermaid
@@ -40,6 +40,7 @@ flowchart LR
         Tax
         Payment
         Ordering
+        Invoicing
     end
     Upload --> Form
     Submission --> Form
@@ -47,6 +48,7 @@ flowchart LR
     Notification --> Submission
     Notification --> Upload
     Processing --> Notification
+    Invoicing --> Ordering
     Money --> Core
 ```
 
@@ -70,7 +72,8 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Discount` | Discount codes and series. |
 | `Tax` | Tax regimes around the neutral core (`eu_vat` with the official rate check and VIES, `own_rates`), tax rates and the customer's tax profile. |
 | `Payment` | Payment attempts, payment providers and the payment tab of a form. |
-| `Ordering` | Orders and their lines, invoices, refunds and the shop settings. |
+| `Ordering` | Orders and their lines, refunds and the shop settings. |
+| `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
 
 `YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
 `config/services/<context>.php` per context with the money contexts last, so they can replace core aliases. Each
@@ -216,8 +219,8 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 `OrderRefundedEvent` with the refund; `RefundNotifier` then queues the `payment_refunded` mail and the
 `submission.refunded` webhook, both once per refund (the occurrence is the refund's sequence).
 
-**Invoices.** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
-*on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
+**Invoices.** `InvoiceIssuer` (`Invoicing`) issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode
+(`hive_form_invoice_settings`) is *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
 lines only otherwise; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
 and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT category code and VATEX exemption reason
@@ -225,7 +228,7 @@ and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT c
 `hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
-`@YiggleHive/ordering/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
+`@YiggleHive/invoicing/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
 order (`hive_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
 

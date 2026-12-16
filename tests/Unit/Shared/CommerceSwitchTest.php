@@ -24,6 +24,7 @@ final class CommerceSwitchTest extends TestCase
         'config/services/tax.php',
         'config/services/payment.php',
         'config/services/ordering.php',
+        'config/services/invoicing.php',
         'src/Shared/Infrastructure/Check/MoneyOffCheck.php',
     ];
 

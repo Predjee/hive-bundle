@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
+use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
-use Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;

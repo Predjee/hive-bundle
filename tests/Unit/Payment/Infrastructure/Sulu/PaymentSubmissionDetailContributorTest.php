@@ -8,14 +8,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -34,9 +32,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
-use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryRefunds;
-use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\RecordingRefundProvider;
@@ -99,28 +95,6 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $types = array_map(static fn (\Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
 
         self::assertSame(['notice', 'money'], $types);
-    }
-
-    public function testTheOrdersInvoicesAreDocumentsWithADownloadPath(): void
-    {
-        $submission = $this->submission(false);
-        $order = InvoiceFixtures::order($submission);
-        $invoices = new InMemoryInvoices();
-        $invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
-        $urls = $this->createStub(UrlGeneratorInterface::class);
-        $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/admin/api/hive/invoices/' . $parameters['id']);
-        $payments = $this->createStub(SubmissionPaymentRepositoryInterface::class);
-        $orders = $this->createStub(OrderRepositoryInterface::class);
-        $orders->method('findBySubmission')->willReturn($order);
-        $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), $invoices, $urls);
-
-        $sections = array_map(static fn (SubmissionDetailSection $section): array => $section->toArray(), $contributor->sections($submission, 'en'));
-        $documents = array_column($sections, null, 'type')['documents'];
-
-        self::assertSame([[
-            'label' => 'yiggle_hive.submission.inbox.detail.document.invoice',
-            'href' => '/admin/api/hive/invoices/' . $invoices->issued[0]->getId(),
-        ]], $documents['items']);
     }
 
     public function testNoMoneySectionWithoutAnOrder(): void

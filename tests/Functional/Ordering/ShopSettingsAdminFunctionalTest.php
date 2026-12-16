@@ -10,9 +10,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -56,7 +57,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('GET', self::URI);
         self::assertFalse($this->json()['invoicesInUse']);
 
-        $settings->change($settings->getSettings()->withInvoiceMode(InvoiceMode::OnPayment));
+        $this->em->persist(new FormInvoiceSettings($form, InvoiceMode::OnPayment));
         $this->em->flush();
         $this->send('GET', self::URI);
         self::assertTrue($this->json()['invoicesInUse'], 'A form paid in cash or by transfer sends invoices too.');

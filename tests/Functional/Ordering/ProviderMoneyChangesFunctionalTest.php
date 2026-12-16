@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Payment\Application\ProviderPayment;

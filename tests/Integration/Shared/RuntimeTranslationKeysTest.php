@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Tests\Integration\Shared;
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResult;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
 use Yiggle\Hive\Ordering\Application\Admin\ExtraPayment\ExtraPaymentKind;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -42,7 +42,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         'src/Payment/Infrastructure/Sulu/PaymentMoneySection.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
         'src/Ordering/UserInterface/Controller/Admin/OfflinePaymentAdminController.php' => ['trans', 'yiggle_hive.commerce.offline_payment.', 'admin'],
         'src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php' => ['trans', 'yiggle_hive.commerce.refund.', 'admin'],
-        'src/Ordering/Application/Invoice/InvoiceDocument.php' => ['trans', 'yiggle_hive.commerce.invoice.', 'yiggle_hive'],
+        'src/Invoicing/Application/Invoice/InvoiceDocument.php' => ['trans', 'yiggle_hive.commerce.invoice.', 'yiggle_hive'],
         'src/Ordering/Infrastructure/Sulu/Inbox/ExtraPaymentDetailContributor.php' => ['trans', 'yiggle_hive.commerce.extra_payment.', 'admin'],
         'src/Submission/UserInterface/Form/Type/FileUploadType.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
         'src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php' => ['trans', 'yiggle_hive.submission.inbox.cancel.', 'admin'],

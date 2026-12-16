@@ -14,10 +14,10 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
-use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -335,11 +335,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
-        $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
-            'form' => $form,
-        ]);
-        self::assertInstanceOf(FormPaymentSettings::class, $payment);
-        $payment->change($payment->getSettings()->withInvoiceMode(InvoiceMode::OnPayment));
+        $this->em->persist(new FormInvoiceSettings($form, InvoiceMode::OnPayment));
         $this->em->flush();
         $this->em->clear();
     }

@@ -12,8 +12,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
  */
 interface FormPaymentSettingsStoreInterface extends FormPaymentSettingsRepositoryInterface
 {
-    public function anySendsInvoices(): bool;
-
     /**
      * Apart from the shop settings.
      */

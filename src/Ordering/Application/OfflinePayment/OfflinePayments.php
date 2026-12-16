@@ -6,11 +6,11 @@ namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
-use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -29,11 +29,11 @@ final readonly class OfflinePayments
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private SubmissionPaymentRepositoryInterface $payments,
-        private InvoiceRepositoryInterface $invoices,
         private SubmissionRepositoryInterface $submissions,
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
         private OrderStoreInterface $orders,
+        private ?OrderDocumentsInterface $documents = null,
     ) {
     }
 
@@ -62,7 +62,7 @@ final readonly class OfflinePayments
     {
         return $this->isOffline($order)
             && $order->getState() === OrderState::Paid
-            && $this->invoices->forOrder($order) === [];
+            && $this->documents?->hasInvoice($order) !== true;
     }
 
     /**

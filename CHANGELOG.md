@@ -12,6 +12,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
   payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
   The permissions are unchanged.
+- **Invoices have their own context, `Invoicing`.** The invoice `@api` types keep their names and move from
+  `Yiggle\Hive\Ordering` to `Yiggle\Hive\Invoicing`; the invoice template moves to
+  `@YiggleHive/invoicing/invoice.html.twig`. *Send an invoice?* stays on the *Payment* tab but is no payment setting
+  anymore: `PaymentSettings` loses `getInvoiceMode()` and `withInvoiceMode()`. Nothing changes for editors or
+  customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
+- **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;
+  `hive_submission_payment.return_url`, which nothing read, is dropped.
 
 ## [0.7.1] - 2026-12-16
 

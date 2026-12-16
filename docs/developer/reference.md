@@ -24,8 +24,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Ordering\Domain\Event\OrderPaidEvent` | Once per order, when an online payment completes or an editor marks it paid | `order` |
 | `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
-| `Ordering\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
-| `Ordering\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
+| `Invoicing\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
+| `Invoicing\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
 | `Ordering\Domain\Event\BusinessDetailsCompletedEvent` | When a save of the shop settings completes the business details an invoice needs; before they are stored | none |
 
 ## Messages
@@ -38,7 +38,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Submission\Application\Message\ProcessSubmission` | Async: route to `processing.queue_transport` | Confirmation and notification mails of a completed submission. |
 | `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
 | `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
-| `Ordering\Application\Invoice\Message\IssueMissedInvoices` | Async, with invoices | The invoices paid orders missed, once the business details are complete. |
+| `Invoicing\Application\Invoice\Message\IssueMissedInvoices` | Async, with invoices | The invoices paid orders missed, once the business details are complete. |
 | `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml
@@ -49,7 +49,7 @@ framework:
             Yiggle\Hive\Submission\Application\Message\ProcessSubmission: async
             Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail: async
             Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook: async
-            Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices: async
+            Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices: async
 ```
 
 The admin writes through its own messages on `sulu_message_bus`; they are internal, see

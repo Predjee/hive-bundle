@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -46,14 +45,15 @@ final readonly class ShopSetupCheck
      * @param PaymentSettings|null $form the Payment tab answers of the form the issues are shown for
      * @param Sales|null $sales who that form sells what to, and where
      * @param list<TaxCategory>|null $categories the kinds of VAT that form's prices use; null for every kind
+     * @param bool $sendsInvoices whether that form answers "Send an invoice?" with yes
      * @return list<ShopSetupIssue>
      */
-    public function issues(?PaymentSettings $form = null, ?Sales $sales = null, ?array $categories = null): array
+    public function issues(?PaymentSettings $form = null, ?Sales $sales = null, ?array $categories = null, bool $sendsInvoices = false): array
     {
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
         $missing = ShopSettingsSummaries::missingDetails($settings);
-        if ($this->invoices && $missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $form->getInvoiceMode() !== InvoiceMode::Off))) {
+        if ($this->invoices && $missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $sendsInvoices))) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
         if (! $settings->chargesTax() || $categories === []) {

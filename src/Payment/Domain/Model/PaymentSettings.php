@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -44,10 +43,6 @@ final class PaymentSettings
         private ?Buyers $buyers = null,
         #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
         private ?SalesRegion $salesRegion = null,
-        #[ORM\Column(name: 'invoice_mode', length: 20, enumType: InvoiceMode::class, options: [
-            'default' => 'off',
-        ])]
-        private InvoiceMode $invoiceMode = InvoiceMode::Off,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
@@ -125,11 +120,6 @@ final class PaymentSettings
         return $this->buyers !== null || $this->salesRegion !== null;
     }
 
-    public function getInvoiceMode(): InvoiceMode
-    {
-        return $this->invoiceMode;
-    }
-
     public function withPaymentMode(PaymentMode $paymentMode): self
     {
         $clone = clone $this;
@@ -198,14 +188,6 @@ final class PaymentSettings
         $clone = clone $this;
         $clone->buyers = null;
         $clone->salesRegion = null;
-
-        return $clone;
-    }
-
-    public function withInvoiceMode(InvoiceMode $invoiceMode): self
-    {
-        $clone = clone $this;
-        $clone->invoiceMode = $invoiceMode;
 
         return $clone;
     }

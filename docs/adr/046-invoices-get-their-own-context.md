@@ -75,6 +75,7 @@ and the documents block), `Tax` (read by `Invoicing`).
 
 ## Enforcement
 
-`deptrac.php` adds `Invoicing` as a money context that may use `Ordering`, `Tax` and the core, and no rule that lets
-`Ordering` or `Payment` use `Invoicing`. `PublicApiTest` keeps the moved types `@api`. A unit test of
+`deptrac.php` adds `Invoicing` as a money context that may use `Ordering`, `Tax`, `Payment` and the core, and no rule
+that lets `Ordering` or `Payment` use `Invoicing`. `Payment` is needed because `InvoiceSection` sits on the *Payment*
+tab and shares its visibility conditions and security context (§3). `PublicApiTest` keeps the moved types `@api`. A unit test of
 `InvoiceLayoutVersion` covers the layout rules; `MySqlMigrationTest` covers the migration.

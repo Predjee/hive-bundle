@@ -19,7 +19,7 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 
 final class RefundCalculatorTest extends TestCase

@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Invoicing\Infrastructure\Doctrine;
+
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
+
+/**
+ * @internal
+ *
+ * @extends ServiceEntityRepository<FormInvoiceSettings>
+ */
+final class FormInvoiceSettingsRepository extends ServiceEntityRepository implements FormInvoiceSettingsRepositoryInterface
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, FormInvoiceSettings::class);
+    }
+
+    #[\Override]
+    public function modeOf(FormInterface $form): InvoiceMode
+    {
+        return $this->entry($form)?->getMode() ?? InvoiceMode::Off;
+    }
+
+    #[\Override]
+    public function save(FormInterface $form, InvoiceMode $mode): void
+    {
+        $entry = $this->entry($form);
+        if ($entry === null) {
+            $this->getEntityManager()->persist(new FormInvoiceSettings(Form::of($form), $mode));
+
+            return;
+        }
+
+        $entry->changeMode($mode);
+    }
+
+    #[\Override]
+    public function anySendsInvoices(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.mode = :mode')
+            ->setParameter('mode', InvoiceMode::OnPayment)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
+    private function entry(FormInterface $form): ?FormInvoiceSettings
+    {
+        foreach ($this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {
+            if ($entity instanceof FormInvoiceSettings && $entity->getForm() === $form) {
+                return $entity;
+            }
+        }
+
+        return $this->find([
+            'form' => $form->getUuid(),
+        ]);
+    }
+}

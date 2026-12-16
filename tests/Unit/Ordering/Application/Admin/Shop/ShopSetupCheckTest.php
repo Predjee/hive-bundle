@@ -9,7 +9,6 @@ use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
@@ -88,8 +87,8 @@ final class ShopSetupCheckTest extends TestCase
         $form = new PaymentSettings();
 
         self::assertNotContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form), 'type'));
-        self::assertNotContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withInvoiceMode(InvoiceMode::OnPayment)), 'type'), 'Invoices only go out on an online payment.');
-        self::assertContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withPaymentMode(PaymentMode::Online)->withInvoiceMode(InvoiceMode::OnPayment)), 'type'));
+        self::assertNotContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form, sendsInvoices: true), 'type'), 'Invoices only go out on an online payment.');
+        self::assertContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withPaymentMode(PaymentMode::Online), sendsInvoices: true), 'type'));
     }
 
     public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void

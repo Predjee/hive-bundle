@@ -16,8 +16,6 @@ final class OrderingAdminKeys
 
     public const string RESOURCE_KEY_SHOP_SETTINGS = 'hive_shop_settings';
 
-    public const string RESOURCE_KEY_INVOICES = 'hive_invoices';
-
     public const string FORM_SHOP_SETTINGS = 'hive_shop_settings_details';
 
     public const string SHOP_SETTINGS_VIEW = 'yiggle_hive.shop_settings';

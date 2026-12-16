@@ -27,6 +27,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
@@ -62,6 +63,7 @@ final class ShopSettingsAdminController extends AbstractController
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private readonly bool $invoices,
         private readonly ?TokenStorageInterface $tokenStorage = null,
+        private readonly ?OrderDocumentsInterface $documents = null,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -185,7 +187,7 @@ final class ShopSettingsAdminController extends AbstractController
             'id' => OrderingActivity::SHOP_SETTINGS_ID,
             ...$this->mapper->read($settings),
             'invoicesEnabled' => $this->invoices,
-            'invoicesInUse' => $this->invoices && $this->paymentSettings->anySendsInvoices(),
+            'invoicesInUse' => $this->invoices && $this->documents?->anyFormSendsInvoices() === true,
             'taxRegime' => $this->taxes->regimeAlias(),
             ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
             ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES => $this->paymentSettings->anyHasOwnBusinessBuyers(),

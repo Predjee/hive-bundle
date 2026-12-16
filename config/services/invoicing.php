@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
+use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
+use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
+use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
+use Yiggle\Hive\Invoicing\Infrastructure\Dompdf\PdfInvoiceRenderer;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
+use Yiggle\Hive\Invoicing\Infrastructure\Symfony\InvoiceLinkGenerator;
+use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+
+/*
+ * Invoicing context: invoices and credit notes of orders, their numbers, documents and the per-form answer to
+ * "Send an invoice?". Registers nothing while yiggle_hive.commerce.enabled is false.
+ */
+return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
+    /**
+     * @var array{
+     *     enable_sulu: bool,
+     *     commerce: array{enabled: bool, invoices: array{enabled: bool, keep_years: int}},
+     * } $config
+     */
+    $config = $builder->getParameter('yiggle_hive.config');
+    if (! $config['commerce']['enabled']) {
+        return;
+    }
+
+    $invoices = $config['commerce']['invoices']['enabled'];
+    $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $config['commerce']['invoices']['keep_years']);
+    if ($invoices) {
+        SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class);
+    }
+    ModuleRoutes::add(
+        $builder,
+        website: ['@YiggleHiveBundle/src/Invoicing/UserInterface/Controller/Website/'],
+        admin: ['@YiggleHiveBundle/src/Invoicing/UserInterface/Controller/Admin/'],
+    );
+
+    $services = $container->services();
+
+    $services->defaults()
+        ->autowire()
+        ->autoconfigure();
+
+    $services->load('Yiggle\\Hive\\Invoicing\\', '../../src/Invoicing/')
+        ->exclude([
+            __DIR__ . '/../../src/Invoicing/Application/Invoice/Message/',
+            __DIR__ . '/../../src/Invoicing/Domain/',
+            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/',
+            __DIR__ . '/../../src/Invoicing/UserInterface/Controller/Admin/',
+            // Issuing is the one thing the invoice switch turns on; reading issued invoices always works.
+            ...($invoices ? [] : [
+                __DIR__ . '/../../src/Invoicing/Application/Invoice/IssueInvoiceOnPayment.php',
+                __DIR__ . '/../../src/Invoicing/Application/Invoice/IssueMissedInvoicesOnBusinessDetails.php',
+                __DIR__ . '/../../src/Invoicing/Application/Invoice/MessageHandler/',
+                __DIR__ . '/../../src/Invoicing/Application/Invoice/Monitoring/',
+                __DIR__ . '/../../src/Invoicing/UserInterface/Command/IssueMissedInvoicesCommand.php',
+            ]),
+        ]);
+
+    $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
+    $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
+    $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
+    $services->alias(OrdersOwedAnInvoiceInterface::class, OrdersOwedAnInvoiceQuery::class);
+    $services->alias(OrderDocumentsInterface::class, InvoiceOrderDocuments::class);
+
+    if (! $config['enable_sulu']) {
+        return;
+    }
+
+    $services->load(
+        'Yiggle\\Hive\\Invoicing\\Infrastructure\\Sulu\\',
+        '../../src/Invoicing/Infrastructure/Sulu/'
+    )->exclude([
+        __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Search/',
+        ...($invoices ? [] : [__DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php']),
+    ]);
+
+    if ($invoices && $builder->hasExtension('sulu_search')) {
+        $services->set(AdminInvoiceReindexProvider::class)
+            ->tag('cmsig_seal.reindex_provider');
+        $services->set(AdminInvoiceIndexListener::class)
+            ->arg('$messageBus', service('sulu_message_bus'))
+            ->tag('kernel.event_listener', [
+                'event' => InvoiceIssuedEvent::class,
+                'method' => 'onIssued',
+            ])
+            ->tag('kernel.event_listener', [
+                'event' => CreditNoteIssuedEvent::class,
+                'method' => 'onIssued',
+            ])
+            ->tag('doctrine.event_listener', [
+                'event' => 'preRemove',
+            ])
+            ->tag('doctrine.event_listener', [
+                'event' => 'postFlush',
+            ]);
+    }
+    $services->load(
+        'Yiggle\\Hive\\Invoicing\\UserInterface\\Controller\\Admin\\',
+        '../../src/Invoicing/UserInterface/Controller/Admin/'
+    );
+};

@@ -95,15 +95,30 @@ final class MigrationDatabase
      * Each skips what does not apply, such as permissions without Sulu.
      *
      * @param class-string<AbstractMigration>|null $until stops before this migration
+     * @param class-string<AbstractMigration>|null $from  starts with this migration
      */
-    public static function upgrade(Connection $connection, ?string $until = null): void
+    public static function upgrade(Connection $connection, ?string $until = null, ?string $from = null): void
     {
+        $started = $from === null;
         foreach (self::upgrades() as $migration) {
             if ($migration === $until) {
                 return;
             }
-            self::execute($connection, new $migration($connection, new NullLogger()));
+            $started = $started || $migration === $from;
+            if ($started) {
+                self::execute($connection, new $migration($connection, new NullLogger()));
+            }
         }
+    }
+
+    /**
+     * Once more, as after a failed or repeated deploy.
+     *
+     * @param class-string<AbstractMigration> $migration
+     */
+    public static function rerun(Connection $connection, string $migration): void
+    {
+        self::execute($connection, new $migration($connection, new NullLogger()));
     }
 
     /**

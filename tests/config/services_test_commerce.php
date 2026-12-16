@@ -14,15 +14,16 @@ use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Inbox\InvoiceDocumentsDetailContributor;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
+use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceAdminController;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentDetailContributor;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
-use Yiggle\Hive\Ordering\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ExtraPaymentAdminController;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\InvoiceAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettingsAdminController;
@@ -76,6 +77,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentMailsSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentSubmissionDetailContributor::class)
+        ->tag(SubmissionDetailContributorInterface::TAG);
+    $services->set(InvoiceDocumentsDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
     $services->set(ExtraPaymentAccess::class);
     $services->set(ExtraPaymentDetailContributor::class)

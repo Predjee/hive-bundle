@@ -9,8 +9,9 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
@@ -24,7 +25,7 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 
 /**
  * Two tickets and a book with a discount (€ 28,00), an invoice, and the refund mail switched on.
@@ -63,7 +64,8 @@ trait PaidRefundSubmission
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($payment);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, FakePaymentProvider::ALIAS, invoiceMode: InvoiceMode::OnPayment)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, FakePaymentProvider::ALIAS)));
+        $this->em->persist(new FormInvoiceSettings($form, InvoiceMode::OnPayment));
         $this->em->persist(InvoiceFixtures::order($submission));
         $this->em->persist(InvoiceFixtures::completeShop());
         $this->em->flush();

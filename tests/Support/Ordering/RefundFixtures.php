@@ -11,6 +11,7 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 
 /**
  * The line ids the database would give it: 1 for the tickets, 2 for the book, 3 for the discount.

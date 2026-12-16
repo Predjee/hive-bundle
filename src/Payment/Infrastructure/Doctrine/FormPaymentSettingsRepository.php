@@ -9,7 +9,6 @@ use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -34,18 +33,6 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     public function settingsFor(FormInterface $form): PaymentSettings
     {
         return $this->entry($form)?->getSettings() ?? PaymentSettings::defaultFor(array_keys($this->providers->enabled()));
-    }
-
-    #[\Override]
-    public function anySendsInvoices(): bool
-    {
-        return $this->createQueryBuilder('entry')
-            ->select('1')
-            ->where('entry.settings.invoiceMode = :invoices')
-            ->setParameter('invoices', InvoiceMode::OnPayment)
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult() !== null;
     }
 
     #[\Override]

@@ -33,9 +33,6 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     #[ORM\Column(name: 'status', length: 20, enumType: PaymentStatus::class)]
     private PaymentStatus $status = PaymentStatus::Open;
 
-    #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
-    private ?string $returnUrl = null;
-
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 

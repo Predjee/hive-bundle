@@ -18,6 +18,7 @@ use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
 use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Migrations\Version20270101120000;
+use Yiggle\Hive\Migrations\Version20270301120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
@@ -25,6 +26,7 @@ require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 require_once __DIR__ . '/../../../migrations/Version20270101120000.php';
+require_once __DIR__ . '/../../../migrations/Version20270301120000.php';
 
 /**
  * On SQLite: data moves, camelCase hosts, re-runs.
@@ -185,6 +187,7 @@ final class Version20261125120000Test extends TestCase
     {
         $this->execute(new Version20261215120000($this->connection, new NullLogger()));
         $this->execute(new Version20270101120000($this->connection, new NullLogger()));
+        $this->execute(new Version20270301120000($this->connection, new NullLogger()));
 
         return $this->databaseColumns();
     }

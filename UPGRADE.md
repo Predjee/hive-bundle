@@ -6,6 +6,31 @@
 
 1. **Admin translation overrides.** `yiggle_hive.form.navigation.manage` is gone: `yiggle_hive.form.navigation.forms`
    labels the *Forms* menu item now, which opens the form list itself.
+2. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
+   moves every form's answer to *Send an invoice?* from `hive_form_payment_settings.invoice_mode` to the new table
+   `hive_form_invoice_settings`, and drops `hive_submission_payment.return_url`, which nothing read.
+3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
+   `Invoicing`. Rename the imports with the Rector set
+   `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
+
+   | 0.7 | 0.8 |
+   |-----|-----|
+   | `Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface` | `Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface` |
+   | `Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices` | `Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices` |
+   | `Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice` | `Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice` |
+   | `Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent` | `Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent` |
+   | `Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent` | `Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent` |
+   | `Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface` | `Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface` |
+   | `Yiggle\Hive\Ordering\Domain\Model\InvoiceMode` | `Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode` |
+   | `Yiggle\Hive\Ordering\Domain\Model\InvoiceType` | `Yiggle\Hive\Invoicing\Domain\Model\InvoiceType` |
+
+4. **Messenger routing (with invoices).** Route `Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices`
+   instead of the 0.7 name; `bin/console yiggle:hive:check` reports it while it is missing.
+5. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
+   constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
+   replacement for reading it.
+6. **Template override.** An override of `@YiggleHive/ordering/invoice/invoice.html.twig` moves to
+   `templates/bundles/YiggleHiveBundle/invoicing/invoice.html.twig`.
 
 ## 0.6 to 0.7
 

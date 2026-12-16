@@ -22,8 +22,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
 use Yiggle\Hive\Ordering\Application\Admin\Message\UndoOfflinePaymentMessage;
-use Yiggle\Hive\Ordering\Application\Invoice\InvoiceIssuer;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
@@ -47,7 +47,6 @@ final class OfflinePaymentAdminController extends AbstractController
     public function __construct(
         private readonly SubmissionRepositoryInterface $submissions,
         private readonly OrderRepositoryInterface $orders,
-        private readonly InvoiceIssuer $invoices,
         private readonly FormAccessInterface $formAccess,
         private readonly MoneyFormatter $money,
         private readonly TranslatorInterface $translator,
@@ -57,6 +56,7 @@ final class OfflinePaymentAdminController extends AbstractController
         MessageBusInterface $messageBus,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private readonly bool $invoicesEnabled = false,
+        private readonly ?OrderDocumentsInterface $documents = null,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -147,7 +147,7 @@ final class OfflinePaymentAdminController extends AbstractController
 
     private function sendsInvoice(OrderInterface $order): bool
     {
-        return $this->invoicesEnabled && $this->invoices->invoicesOnPayment($order->getSubmission()->getForm());
+        return $this->invoicesEnabled && $this->documents?->invoicesOnPayment($order->getSubmission()->getForm()) === true;
     }
 
     private function refused(OfflinePaymentNotPossible $exception, string $locale): JsonResponse

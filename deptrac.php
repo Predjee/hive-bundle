@@ -33,7 +33,7 @@ return static function (DeptracConfig $config): void {
     $publicLayers = ['Domain', 'Application'];
 
     $core = ['Shared', 'Form', 'Submission', 'Upload', 'Notification', 'Processing'];
-    $money = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering'];
+    $money = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering', 'Invoicing'];
 
     /**
      * Context => contexts it may use besides itself. No core context lists a money context: the core never uses money.
@@ -52,6 +52,8 @@ return static function (DeptracConfig $config): void {
         'Tax' => [...$core, 'Payment', 'Ordering'],
         'Payment' => [...$core, 'Discount', 'Tax', 'Ordering'],
         'Ordering' => [...$core, 'Tax', 'Payment'],
+        // Ordering knows invoices only through OrderDocumentsInterface, which Invoicing implements.
+        'Invoicing' => [...$core, 'Tax', 'Payment', 'Ordering'],
     ];
 
     /**
@@ -77,6 +79,9 @@ return static function (DeptracConfig $config): void {
         'Ordering' => [
             'Infrastructure' => [['Payment', 'Infrastructure'], ['Tax', 'Infrastructure']],
             'UserInterface' => [['Submission', 'UserInterface']],
+        ],
+        'Invoicing' => [
+            'Infrastructure' => [['Payment', 'Infrastructure']],
         ],
     ];
 

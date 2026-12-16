@@ -11,10 +11,10 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
-use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
-use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
-use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
-use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
+use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Tests\Support\Shared\FlushDispatchingDomainEventCollector;
 
 /*

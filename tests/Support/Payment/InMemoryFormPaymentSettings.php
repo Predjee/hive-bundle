@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
@@ -35,18 +33,6 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsStoreInter
     public function settingsFor(FormInterface $form): PaymentSettings
     {
         return $this->settings[$form] ?? new PaymentSettings();
-    }
-
-    #[\Override]
-    public function anySendsInvoices(): bool
-    {
-        foreach ($this->settings as $settings) {
-            if ($settings->getInvoiceMode() === InvoiceMode::OnPayment && $settings->getPaymentMode() === PaymentMode::Online) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     #[\Override]
