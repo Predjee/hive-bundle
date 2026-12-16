@@ -34,7 +34,7 @@ final class OrderingAdmin extends Admin
     ) {
     }
 
-    // The form admin adds the Yiggle Hive navigation item and the form views.
+    // Keeps its permissions in their place in the role editor.
     #[\Override]
     public static function getPriority(): int
     {
@@ -44,14 +44,14 @@ final class OrderingAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM) || ! $this->canForm(PermissionTypes::VIEW) || ! $this->canShopSettings(PermissionTypes::VIEW)) {
+        if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canShopSettings(PermissionTypes::VIEW)) {
             return;
         }
 
         $shop = new NavigationItem(OrderingAdminKeys::NAVIGATION_SHOP_SETTINGS);
-        $shop->setPosition(15);
+        $shop->setPosition(50);
         $shop->setView(OrderingAdminKeys::SHOP_SETTINGS_VIEW);
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($shop);
+        $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($shop);
     }
 
     #[\Override]

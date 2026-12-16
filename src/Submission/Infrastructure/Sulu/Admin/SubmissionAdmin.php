@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\AdminBundle\Admin\Admin;
-use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
@@ -44,13 +43,9 @@ final class SubmissionAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
-            return;
+        if ($navigationItemCollection->has(FormAdminKeys::NAVIGATION_FORMS)) {
+            $navigationItemCollection->get(FormAdminKeys::NAVIGATION_FORMS)->addChildView(self::VIEW);
         }
-
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
-            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE))
-            ?->addChildView(self::VIEW);
     }
 
     #[\Override]

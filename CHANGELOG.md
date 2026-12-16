@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.8.0] - Unreleased
 
+### Changed
+
+- **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
+  payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
+  The permissions are unchanged.
+
 ## [0.7.1] - 2026-12-16
 
 ### Changed

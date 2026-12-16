@@ -4,7 +4,7 @@
 > **What you will know:** how to set up steps, fields, conditions, mails, places and webhooks, and how a visitor moves through the form.
 > Prices and payments are in [Payments](payments.md).
 
-Forms live under *Yiggle Hive > Forms*. A form has steps, a step has fields, and every finished form becomes a
+Forms live under *Forms* in the admin menu. A form has steps, a step has fields, and every finished form becomes a
 submission:
 
 ```mermaid

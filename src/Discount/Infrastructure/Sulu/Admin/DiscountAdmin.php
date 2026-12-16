@@ -18,6 +18,7 @@ use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
@@ -50,7 +51,7 @@ final class DiscountAdmin extends Admin
     ) {
     }
 
-    // The form admin adds the Yiggle Hive navigation item and the form views.
+    // Keeps its permissions in their place in the role editor.
     #[\Override]
     public static function getPriority(): int
     {
@@ -61,7 +62,7 @@ final class DiscountAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM) || ! $this->canForm(PermissionTypes::VIEW) || ! $this->canPayment(PermissionTypes::VIEW)) {
+        if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canPayment(PermissionTypes::VIEW)) {
             return;
         }
 
@@ -69,7 +70,7 @@ final class DiscountAdmin extends Admin
         $codes->setPosition(12);
         $codes->setView(DiscountAdminKeys::DISCOUNT_LIST_VIEW);
         $codes->setChildViews(self::DISCOUNT_DETAIL_VIEWS);
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($codes);
+        SalesNavigation::in($navigationItemCollection)->addChild($codes);
     }
 
     #[\Override]

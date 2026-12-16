@@ -18,6 +18,8 @@ final class PaymentAdminKeys
 
     public const string PAYMENT_VIEW = FormAdminKeys::EDIT_VIEW . '.payment';
 
+    public const string NAVIGATION_SALES = 'yiggle_hive.commerce.navigation.sales';
+
     private function __construct()
     {
     }

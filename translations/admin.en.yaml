@@ -22,8 +22,7 @@ yiggle_hive:
     list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
     list_add_first: 'Add the first form'
     navigation:
-      forms: 'Yiggle Hive'
-      manage: Forms
+      forms: Forms
     tabs:
       overview: 'Overview'
       steps: 'Steps & fields'
@@ -775,6 +774,7 @@ yiggle_hive:
       reset: 'Clear answers'
   commerce:
     navigation:
+      sales: Sales
       discount_codes: 'Discount codes'
       shop_settings: 'Shop settings'
     shop_settings:

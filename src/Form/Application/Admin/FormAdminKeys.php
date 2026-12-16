@@ -12,11 +12,9 @@ namespace Yiggle\Hive\Form\Application\Admin;
 final class FormAdminKeys
 {
     /**
-     * Every context adds its own sub item.
+     * Form tabs of other contexts add their views as child views, so the item stays active on them.
      */
-    public const string NAVIGATION_ITEM = 'yiggle_hive.form.navigation.forms';
-
-    public const string NAVIGATION_MANAGE = 'yiggle_hive.form.navigation.manage';
+    public const string NAVIGATION_FORMS = 'yiggle_hive.form.navigation.forms';
 
     /**
      * Sulu shows it untranslated in *Settings > User roles*.

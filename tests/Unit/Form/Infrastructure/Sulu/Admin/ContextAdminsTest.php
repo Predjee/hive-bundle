@@ -38,24 +38,23 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
  */
 final class ContextAdminsTest extends TestCase
 {
-    public function testManageShopSettingsAndProcessingAreSubItemsOfOneMenuItem(): void
+    public function testFormsOpenTheListSalesHoldsTheMoneyScreensAndSettingsTheConfiguration(): void
     {
-        $parent = $this->navigation(new TestSecurityChecker());
+        $menu = $this->navigation(new TestSecurityChecker());
 
-        self::assertNotNull($parent);
-        self::assertNull($parent->getView());
+        self::assertSame(FormAdminKeys::LIST_VIEW, $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getView());
+        self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
+        self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
+        self::assertSame([DiscountAdminKeys::DISCOUNT_LIST_VIEW], $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES));
         self::assertSame(
-            [FormAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+            [OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
+            $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM),
         );
     }
 
-    public function testFormTabsOfOtherContextsKeepManageFormsActive(): void
+    public function testFormTabsOfOtherContextsKeepFormsActive(): void
     {
-        $parent = $this->navigation(new TestSecurityChecker());
-
-        self::assertNotNull($parent);
-        $childViews = $parent->getChildren()[0]->getChildViews();
+        $childViews = $this->navigation(new TestSecurityChecker())->get(FormAdminKeys::NAVIGATION_FORMS)->getChildViews();
         foreach ([
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.submissions',
@@ -68,10 +67,7 @@ final class ContextAdminsTest extends TestCase
 
     public function testDiscountCodesAreAMenuItemThatStaysActiveOnCodesAndSeries(): void
     {
-        $parent = $this->navigation(new TestSecurityChecker());
-
-        self::assertNotNull($parent);
-        $codes = $parent->getChildren()[1];
+        $codes = $this->navigation(new TestSecurityChecker())->get(PaymentAdminKeys::NAVIGATION_SALES)->getChildren()[0];
         self::assertSame(DiscountAdminKeys::NAVIGATION_DISCOUNT_CODES, $codes->getName());
         self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $codes->getView());
         foreach ([DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details', DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes'] as $view) {
@@ -83,36 +79,24 @@ final class ContextAdminsTest extends TestCase
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
     }
 
-    public function testDiscountCodesAreHiddenFromTheMenuWithoutThePaymentPermission(): void
+    public function testSalesIsLeftOutWithoutThePaymentPermission(): void
     {
-        $parent = $this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT));
-
-        self::assertNotNull($parent);
-        self::assertNotContains(
-            DiscountAdminKeys::DISCOUNT_LIST_VIEW,
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
-        );
+        self::assertFalse($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES));
     }
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
     {
-        $parent = $this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT));
-
-        self::assertNotNull($parent);
         self::assertSame(
-            [FormAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+            [OrderingAdminKeys::SHOP_SETTINGS_VIEW],
+            $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
         );
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
     {
-        $parent = $this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT));
-
-        self::assertNotNull($parent);
         self::assertNotContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+            $this->childViews($this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
         );
     }
 
@@ -146,24 +130,18 @@ final class ContextAdminsTest extends TestCase
 
     public function testShopSettingsDoNotNeedThePaymentPermission(): void
     {
-        $parent = $this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT));
-
-        self::assertNotNull($parent);
         self::assertContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
         );
     }
 
     public function testProcessingStaysWithoutTheFormPermission(): void
     {
-        $parent = $this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT));
+        $menu = $this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT));
 
-        self::assertNotNull($parent);
-        self::assertSame(
-            [ProcessingAdminKeys::VIEW],
-            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
-        );
+        self::assertFalse($menu->has(FormAdminKeys::NAVIGATION_FORMS));
+        self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testAnExistingFormOpensOnTheOverviewAndTabsFollowTheWork(): void
@@ -306,14 +284,24 @@ final class ContextAdminsTest extends TestCase
         ], $contexts['Sulu']['Yiggle Hive']);
     }
 
-    private function navigation(SecurityCheckerInterface $security): ?NavigationItem
+    // Sulu's navigation registry adds the settings item before any admin runs.
+    private function navigation(SecurityCheckerInterface $security): NavigationItemCollection
     {
         $collection = new NavigationItemCollection();
+        $collection->add(new NavigationItem(Admin::SETTINGS_NAVIGATION_ITEM));
         foreach ($this->admins($security) as $admin) {
             $admin->configureNavigationItems($collection);
         }
 
-        return $collection->has(FormAdminKeys::NAVIGATION_ITEM) ? $collection->get(FormAdminKeys::NAVIGATION_ITEM) : null;
+        return $collection;
+    }
+
+    /**
+     * @return array<?string>
+     */
+    private function childViews(NavigationItemCollection $menu, string $item): array
+    {
+        return array_map(static fn (NavigationItem $child): ?string => $child->getView(), $menu->get($item)->getChildren());
     }
 
     /**

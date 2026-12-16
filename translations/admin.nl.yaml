@@ -22,8 +22,7 @@ yiggle_hive:
     list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
     list_add_first: 'Voeg het eerste formulier toe'
     navigation:
-      forms: 'Yiggle Hive'
-      manage: Formulieren
+      forms: Formulieren
     tabs:
       overview: 'Overzicht'
       steps: 'Stappen & velden'
@@ -775,6 +774,7 @@ yiggle_hive:
       reset: 'Antwoorden wissen'
   commerce:
     navigation:
+      sales: Verkoop
       discount_codes: 'Kortingscodes'
       shop_settings: 'Winkelinstellingen'
     shop_settings:

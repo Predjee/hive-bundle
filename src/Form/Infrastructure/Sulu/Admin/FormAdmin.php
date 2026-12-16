@@ -66,25 +66,20 @@ final class FormAdmin extends Admin
         return 40;
     }
 
-    // Always registered: Sulu drops a parent item that ends up without children.
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        $parent = new NavigationItem(FormAdminKeys::NAVIGATION_ITEM);
-        $parent->setIcon('su-list-check');
-        $parent->setPosition(35);
-        $navigationItemCollection->add($parent);
-
         if (! $this->canView()) {
             return;
         }
 
-        $manage = new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE);
-        $manage->setPosition(10);
-        $manage->setView(FormAdminKeys::LIST_VIEW);
+        $forms = new NavigationItem(FormAdminKeys::NAVIGATION_FORMS);
+        $forms->setIcon('su-list-check');
+        $forms->setPosition(35);
+        $forms->setView(FormAdminKeys::LIST_VIEW);
         // Adding and editing a form live outside /hive, so the path prefix does not cover them.
-        $manage->setChildViews(self::FORM_DETAIL_VIEWS);
-        $parent->addChild($manage);
+        $forms->setChildViews(self::FORM_DETAIL_VIEWS);
+        $navigationItemCollection->add($forms);
 
         foreach ($this->kindNavigations() as $key => $navigation) {
             $item = new NavigationItem($navigation->label);

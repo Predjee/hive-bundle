@@ -91,7 +91,7 @@ explains why.
    bin/console yiggle:hive:check
    ```
 
-7. Grant the *Yiggle Hive* permissions to a role, add a form under *Yiggle Hive > Forms*, build its
+7. Grant the *Yiggle Hive* permissions to a role, add a form under *Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
 8. Add a form block to your page templates ([how](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
 

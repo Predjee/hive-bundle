@@ -1,5 +1,12 @@
 # Upgrading
 
+## 0.7 to 0.8
+
+### Steps
+
+1. **Admin translation overrides.** `yiggle_hive.form.navigation.manage` is gone: `yiggle_hive.form.navigation.forms`
+   labels the *Forms* menu item now, which opens the form list itself.
+
 ## 0.6 to 0.7
 
 ### Steps

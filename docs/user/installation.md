@@ -245,7 +245,7 @@ after every deploy.
 ## 8. Give editors access and build a first form
 
 1. In *Settings > User roles*, grant the *Yiggle Hive* permissions (see [Operating](operating.md#before-you-go-live)).
-2. Open *Yiggle Hive > Forms*, add a form, give it one step and one field on *Steps & fields*,
+2. Open *Forms*, add a form, give it one step and one field on *Steps & fields*,
    and set its *Status* to *Online* on *Settings*.
 3. Add a form block to a page and select the form (see [Place a form on a page](#place-a-form-on-a-page)).
 

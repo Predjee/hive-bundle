@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\AdminBundle\Admin\Admin;
-use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
@@ -32,7 +31,7 @@ final class PaymentAdmin extends Admin
     ) {
     }
 
-    // The form admin adds the Yiggle Hive navigation item and the form views.
+    // After the form admin, which adds the form views.
     #[\Override]
     public static function getPriority(): int
     {
@@ -42,13 +41,9 @@ final class PaymentAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
-            return;
+        if ($navigationItemCollection->has(FormAdminKeys::NAVIGATION_FORMS)) {
+            $navigationItemCollection->get(FormAdminKeys::NAVIGATION_FORMS)->addChildView(PaymentAdminKeys::PAYMENT_VIEW);
         }
-
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
-            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE))
-            ?->addChildView(PaymentAdminKeys::PAYMENT_VIEW);
     }
 
     #[\Override]

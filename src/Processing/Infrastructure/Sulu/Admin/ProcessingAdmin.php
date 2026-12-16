@@ -30,7 +30,7 @@ final class ProcessingAdmin extends Admin
     ) {
     }
 
-    // The form admin registers the parent menu item.
+    // Keeps its permissions in their place in the role editor.
     #[\Override]
     public static function getPriority(): int
     {
@@ -40,17 +40,17 @@ final class ProcessingAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $this->canView() || ! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
+        if (! $this->canView()) {
             return;
         }
 
         $item = new NavigationItem('yiggle_hive.processing.navigation');
-        $item->setPosition(20);
+        $item->setPosition(60);
         $item->setView(ProcessingAdminKeys::VIEW);
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($item);
+        $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($item);
     }
 
-    // Outside the /hive path, so the "manage forms" item is not marked active on the dashboard.
+    // Outside the /hive path, so the forms item is not marked active on the dashboard.
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
