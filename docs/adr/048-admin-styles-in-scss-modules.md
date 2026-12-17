@@ -27,8 +27,8 @@ unchanged.
    inputs, `Popover.scss` for the popover and `MenuGroup`).
 2. **Tokens are SCSS variables.** `assets/admin/shared/ui/tokens.scss` holds the colours, type sizes, spacing, radii,
    control heights, shadows, motion and the focus ring of ADR 040; each module starts with
-   `@import '<path>/shared/ui/tokens.scss';`. `tokens.js` keeps the same values for JavaScript that needs them at
-   runtime (an SVG fill, the contrast table `textOn`).
+   `@import '<path>/shared/ui/tokens.scss';`. `tokens.js` keeps only the colours, for JavaScript that needs them at
+   runtime (an SVG fill) and for the contrast table `textOn`.
 3. **The syntax is what Sulu's PostCSS pipeline reads:** `$variables`, nesting with `&`, `calc()`, `@media`,
    `@container`, `@keyframes`, and `/* */` comments. No Sass functions, mixins or `//` comments: the pipeline has no
    Sass compiler.
@@ -54,7 +54,7 @@ unchanged.
 
 **Negative**
 
-- The token values live twice, in `tokens.scss` and `tokens.js`; a test keeps them equal.
+- The colours live twice, in `tokens.scss` and `tokens.js`; a test keeps them equal.
 - Node tests cannot import a component that imports a `.scss` file, so logic a test needs stays in a module free of
   styles (as `components.js` and the `*State.js` modules already are).
 - Contributors write the PostCSS dialect Sulu uses, not full Sass.
@@ -74,6 +74,6 @@ unchanged.
 ## Enforcement
 
 - `tests/js/inline_styles.test.mjs` fails on `ensureStylesheet`, on a CSS rule in a JavaScript string, on an
-  `element.style` assignment and on a `style` object in a React module that holds more than CSS custom properties, beyond `tests/Fixtures/admin-inline-styles-allowlist.json`; the
-  allowlist only goes down until it is empty.
-- `tests/js/admin_tokens.test.mjs` fails when `tokens.scss` and `tokens.js` name different values.
+  `element.style` assignment and on a `style` object in a React module that holds more than CSS custom properties;
+  its allowlist, `tests/Fixtures/admin-inline-styles-allowlist.json`, is empty.
+- `tests/js/admin_tokens.test.mjs` fails when `tokens.scss` and `tokens.js` name different colours.

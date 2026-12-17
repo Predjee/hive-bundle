@@ -35,6 +35,13 @@ function SwitchControl({ id, field, value, disabled, helpId, describedBy, onChan
       field.help ? h(Hint, { id: helpId, className: styles.switchHint }, field.help) : null));
 }
 
+/** A cell of the document's twelve-column grid, as wide as the field asks. */
+function FieldCell({ field, dependent, children }) {
+  const span = Math.min(12, Math.max(1, field.width || 12));
+
+  return h('div', { className: classNames(styles.field, dependent && styles.dependent), style: { '--hive-field-span': span }, 'data-field': field.name }, children);
+}
+
 /** Read-only fields stay visible and say nothing they cannot do. */
 export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon, onFinish }) {
   const id = fieldId(field.name);
@@ -54,8 +61,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
     formStore.change(field.name, next);
     finish();
   };
-  const className = classNames(styles.field, dependent && styles.dependent);
-  const style = { '--hive-field-span': Math.min(12, Math.max(1, field.width || 12)) };
+  const cell = (...children) => h(FieldCell, { field, dependent }, ...children);
   const help = field.help ? h(Hint, { id: helpId }, field.help) : null;
   const errorLine = errorText ? h('p', { id: errorId, className: styles.error }, errorText) : null;
   const after = [
@@ -65,20 +71,20 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   ];
 
   if (isSwitch(field)) {
-    return h('div', { className, style, 'data-field': field.name },
+    return cell(
       h(SwitchControl, { id, field, value, disabled, helpId, describedBy, onChange: change }),
       ...after);
   }
 
   if (field.options?.display === 'cards') {
-    return h('div', { className, style, 'data-field': field.name },
+    return cell(
       h(ChoiceCards, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, describedBy, onChange: change }),
       help,
       ...after);
   }
 
   if (field.options?.display === 'pills') {
-    return h('div', { className, style, 'data-field': field.name },
+    return cell(
       h(PillChoices, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, onChange: change }),
       help,
       ...after);
@@ -91,7 +97,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
     return null;
   }
 
-  return h('div', { className, style, 'data-field': field.name },
+  return cell(
     field.label ? h(FieldLabel, { htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
     h('div', { id: `${id}-control`, 'aria-describedby': describedBy },
       h(FieldType, {

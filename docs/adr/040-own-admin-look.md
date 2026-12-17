@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-12-11). Supersedes the part of [ADR 024](024-own-settings-screens.md) point 6 that keeps the tokens "aligned with
-Sulu's palette".
+Sulu's palette". [ADR 048](048-admin-styles-in-scss-modules.md) amends point 1: the tokens live in `tokens.scss`, and `tokens.js`
+keeps only the colours.
 
 ## Context
 

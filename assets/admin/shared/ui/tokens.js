@@ -44,27 +44,3 @@ export const textOn = {
   bad: ['paper', 'canvas', 'badWash'],
   info: ['paper', 'infoWash'],
 };
-
-export const font = { family: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", mono: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
-
-export const fontSize = { small: 13, body: 15, title: 18 };
-
-export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 28, xxl: 40 };
-
-export const radius = { field: 12, card: 18, pill: 999 };
-
-export const controlHeight = { regular: 40, small: 32 };
-
-export const shadow = {
-  rest: `0 1px 2px ${color.shadowSoft}, 0 6px 18px ${color.shadowSoft}`,
-  lifted: `0 2px 4px ${color.shadowStrong}, 0 14px 30px ${color.shadowStrong}`,
-};
-
-export const motion = { duration: '200ms', ease: 'cubic-bezier(.34, 1.4, .64, 1)' };
-
-export const focusRing = { outline: `2px solid ${color.ink}`, offset: '2px', halo: `0 0 0 6px ${color.halo}` };
-
-/** For a heading or label the layout already makes clear to the eye. */
-export const visuallyHidden = {
-  position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
-};

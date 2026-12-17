@@ -37,7 +37,9 @@ function styleObjects(source, code) {
     count += runtimeOnly ? 0 : 1;
   }
 
-  return count + [...code.matchAll(/\.style\.(?!setProperty\b)\w+\s*=(?!=)/g)].length;
+  const shorthands = /from\s+['"]react['"]/.test(source) ? [...code.matchAll(/[{,]\s*style\s*(?=[,}])(?![^{}]*\}\s*=(?![=>]))/g)].length : 0;
+
+  return count + shorthands + [...code.matchAll(/\.style\.(?!setProperty\b)\w+\s*=(?!=)/g)].length;
 }
 
 export function inlineStyles(source) {
@@ -76,6 +78,7 @@ test('finds stylesheets, CSS strings and style objects', () => {
   assert.deepEqual(inlineStyles('const CSS = `.a { color: ${color.ink}; }`;'), { cssStrings: 1 });
   assert.deepEqual(inlineStyles(`${REACT}h('div', { style: { margin: 0 } });`), { styleObjects: 1 });
   assert.deepEqual(inlineStyles(`${REACT}h('div', { style: styles.row });`), { styleObjects: 1 });
+  assert.deepEqual(inlineStyles(`${REACT}h('span', { role: 'alert', style }, text);`), { styleObjects: 1 });
   assert.deepEqual(inlineStyles('element.style.width = `${x}px`;'), { styleObjects: 1 });
 });
 
@@ -84,6 +87,7 @@ test('a runtime value as a CSS custom property and ordinary templates pass', () 
   assert.deepEqual(inlineStyles("element.style.setProperty('--hive-width', value);"), {});
   assert.deepEqual(inlineStyles(`${REACT}new Intl.NumberFormat(locale, { style: 'currency', currency });`), {});
   assert.deepEqual(inlineStyles('return { ...definition, style: { ...definition.style, [name]: value } };'), {});
+  assert.deepEqual(inlineStyles(`${REACT}const { style } = definition;`), {});
   assert.deepEqual(inlineStyles('const url = `/admin/api/hive/forms/${id}`;'), {});
   assert.deepEqual(inlineStyles("const label = `${count} items: ${names.join(', ')}`;"), {});
 });

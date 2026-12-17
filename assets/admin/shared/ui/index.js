@@ -30,6 +30,4 @@ export { default as VisuallyHidden } from './VisuallyHidden';
 export { buttonAttributes } from './buttonAttributes';
 export { classNames } from './components';
 export { formatDecimalMoney, formatMoney } from './money';
-export {
-  avatarColors, color, controlHeight, focusRing, font, fontSize, motion, radius, shadow, space, textOn, visuallyHidden,
-} from './tokens';
+export { avatarColors, color, textOn } from './tokens';

@@ -3,12 +3,11 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { ResourceRequester } from 'sulu-admin-bundle/services';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Note, space } from '../shared/ui';
+import { Note } from '../shared/ui';
+import classes from './DiscountOpenView.scss';
 import { viewOfKind } from './discountKinds';
 
 const h = React.createElement;
-
-const style = { maxWidth: 760, padding: `${space.l}px 0` };
 
 // The server says which, then its details view opens.
 class DiscountOpenView extends React.Component {
@@ -23,7 +22,7 @@ class DiscountOpenView extends React.Component {
 
   render() {
     return this.state.failed
-      ? h('div', { role: 'alert', style }, h(Note, { tone: 'attention' }, translate('yiggle_hive.commerce.discount_codes.open_failed')))
+      ? h('div', { role: 'alert', className: classes.problem }, h(Note, { tone: 'attention' }, translate('yiggle_hive.commerce.discount_codes.open_failed')))
       : h(Loader);
   }
 }

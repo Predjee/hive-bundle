@@ -29,7 +29,7 @@
   },
   "shared/settings/SettingsField.js": {
     "functions": {
-      "SettingsField": 81
+      "SettingsField": 80
     }
   },
   "shared/settings/documentModel.js": {

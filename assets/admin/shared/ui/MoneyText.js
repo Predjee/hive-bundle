@@ -1,10 +1,10 @@
 import React from 'react';
+import classes from './MoneyText.scss';
 import { formatMoney } from './money';
 
 const h = React.createElement;
 
-const style = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 export default function MoneyText({ amount, currency, locale }) {
-  return h('span', { style }, formatMoney(amount, currency, locale) ?? '');
+  return h('span', { className: classes.money }, formatMoney(amount, currency, locale) ?? '');
 }
