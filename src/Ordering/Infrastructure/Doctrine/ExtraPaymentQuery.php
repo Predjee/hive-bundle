@@ -73,7 +73,7 @@ final readonly class ExtraPaymentQuery implements ExtraPaymentsInterface
             ->from(SubmissionPayment::class, 'p')
             ->join(Order::class, 'o', 'WITH', 'o.submission = p.submission')
             ->where('p.status = :completed')
-            ->andWhere('o.paidByPaymentId IS NULL OR o.paidByPaymentId <> p.id')
+            ->andWhere('o.lifecycle.paidByPaymentId IS NULL OR o.lifecycle.paidByPaymentId <> p.id')
             ->andWhere('NOT EXISTS (' . $sentBack->getDQL() . ')')
             ->setParameter('completed', PaymentStatus::Completed->value)
             ->setParameter('failed', RefundStatus::Failed->value);

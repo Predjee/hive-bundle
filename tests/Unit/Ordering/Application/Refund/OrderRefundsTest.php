@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Refund;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryRefunds;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
@@ -113,9 +115,9 @@ final class OrderRefundsTest extends TestCase
 
     public function testAnUnpaidOrderOffersNoRefund(): void
     {
-        [$unpaid] = RefundFixtures::paidOrder();
-        new \ReflectionProperty($unpaid, 'state')->setValue($unpaid, OrderState::Placed);
+        $unpaid = InvoiceFixtures::order(new Submission(new Form('unpaid-form'), 'unpaid-submission'));
 
+        self::assertSame(OrderState::Placed, $unpaid->getState());
         self::assertFalse($this->service()->canRefund($unpaid));
     }
 

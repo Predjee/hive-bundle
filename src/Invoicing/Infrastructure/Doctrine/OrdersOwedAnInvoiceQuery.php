@@ -33,7 +33,7 @@ final readonly class OrdersOwedAnInvoiceQuery implements OrdersOwedAnInvoiceInte
     {
         /** @var list<Order> */
         return $this->owedWithoutInvoice()
-            ->orderBy('o.paidAt', 'ASC')
+            ->orderBy('o.lifecycle.paidAt', 'ASC')
             ->addOrderBy('o.id', 'ASC')
             ->getQuery()
             ->getResult();
@@ -54,7 +54,7 @@ final readonly class OrdersOwedAnInvoiceQuery implements OrdersOwedAnInvoiceInte
             ->select('o')
             ->from(Order::class, 'o')
             ->andWhere('o.invoiceOwed = true')
-            ->andWhere('o.state IN (:owing)')
+            ->andWhere('o.lifecycle.state IN (:owing)')
             ->andWhere('NOT EXISTS (SELECT invoice.id FROM ' . Invoice::class . ' invoice WHERE invoice.order = o AND invoice.issueKey = :invoiceKey)')
             ->setParameter('owing', [OrderState::Placed->value, OrderState::Paid->value, OrderState::PartiallyRefunded->value, OrderState::Refunded->value])
             ->setParameter('invoiceKey', Invoice::INVOICE_KEY);

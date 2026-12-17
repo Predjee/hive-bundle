@@ -271,7 +271,7 @@ return [
         ],
     ],
     'Ordering/Domain/Model/Order.php::Order' => [
-        'lines' => 417,
+        'lines' => 363,
         'methods' => [
             '__construct' => 32,
         ],

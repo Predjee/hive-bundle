@@ -106,7 +106,7 @@ final class OrderRepository extends ServiceEntityRepository implements OrderStor
             ->select('IDENTITY(o.submission) AS submission')
             ->join('o.submission', 's')
             ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->andWhere('o.state = :placed')
+            ->andWhere('o.lifecycle.state = :placed')
             ->andWhere('o.paymentMethod = :offline')
             ->andWhere('s.status = :completed')
             ->setParameter('formUuid', $formUuid)

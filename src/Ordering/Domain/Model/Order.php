@@ -8,7 +8,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -33,25 +32,10 @@ final class Order implements OrderInterface
     private string $currency;
 
     #[ORM\Column(name: 'total_cents', type: 'integer')]
-    private int $totalMinor;
+    private int $totalMinor = 0;
 
-    #[ORM\Column(name: 'state', length: 20, enumType: OrderState::class)]
-    private OrderState $state = OrderState::Placed;
-
-    #[ORM\Column(name: 'paid_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $paidAt = null;
-
-    #[ORM\Column(name: 'cancelled_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $cancelledAt = null;
-
-    #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $refundedAt = null;
-
-    #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $chargedBackAt = null;
-
-    #[ORM\Column(name: 'paid_by_payment_id', type: 'string', length: 36, nullable: true)]
-    private ?string $paidByPaymentId = null;
+    #[ORM\Embedded(class: OrderLifecycle::class, columnPrefix: false)]
+    private OrderLifecycle $lifecycle;
 
     #[ORM\Column(name: 'invoice_owed', type: 'boolean', options: [
         'default' => false,
@@ -101,7 +85,7 @@ final class Order implements OrderInterface
         $this->currency = new Money(0, $currency)->currency;
         $this->lines = new ArrayCollection();
         $this->receivedPayments = new ArrayCollection();
-        $this->totalMinor = 0;
+        $this->lifecycle = new OrderLifecycle();
         foreach ($lines as $line) {
             $line->attachTo($this);
             $this->lines->add($line);
@@ -152,7 +136,7 @@ final class Order implements OrderInterface
 
     public function getState(): OrderState
     {
-        return $this->state;
+        return $this->lifecycle->state();
     }
 
     public function getPaymentMethod(): OrderPaymentMethod
@@ -167,22 +151,22 @@ final class Order implements OrderInterface
 
     public function getPaidAt(): ?\DateTimeImmutable
     {
-        return $this->paidAt;
+        return $this->lifecycle->paidAt();
     }
 
     public function getCancelledAt(): ?\DateTimeImmutable
     {
-        return $this->cancelledAt;
+        return $this->lifecycle->cancelledAt();
     }
 
     public function getRefundedAt(): ?\DateTimeImmutable
     {
-        return $this->refundedAt;
+        return $this->lifecycle->refundedAt();
     }
 
     public function getChargedBackAt(): ?\DateTimeImmutable
     {
-        return $this->chargedBackAt;
+        return $this->lifecycle->chargedBackAt();
     }
 
     /**
@@ -207,8 +191,8 @@ final class Order implements OrderInterface
      */
     public function oweInvoice(): bool
     {
-        if ($this->state !== OrderState::Placed && ! $this->state->hasBeenPaid()) {
-            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->state->value));
+        if ($this->getState() !== OrderState::Placed && ! $this->getState()->hasBeenPaid()) {
+            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->getState()->value));
         }
         if ($this->invoiceOwed) {
             return false;
@@ -220,7 +204,7 @@ final class Order implements OrderInterface
 
     public function keeps(SubmissionPaymentInterface $payment): bool
     {
-        return $this->paidByPaymentId !== null && $this->paidByPaymentId === $payment->getId();
+        return $this->lifecycle->paidBy($payment->getId());
     }
 
     /**
@@ -233,33 +217,9 @@ final class Order implements OrderInterface
      */
     public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
-        $status = $payment->getStatus();
-        if ($status === PaymentStatus::ChargedBack && $this->keeps($payment) && $this->state->hasBeenPaid()) {
-            $this->state = OrderState::ChargedBack;
-            $this->chargedBackAt = $at;
+        $registrationCancelled = $this->submission->getStatus() === SubmissionStatus::Cancelled;
 
-            return true;
-        }
-
-        $payable = \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)
-            && $this->submission->getStatus() !== SubmissionStatus::Cancelled;
-        if ($status === PaymentStatus::Completed && $payable) {
-            $this->state = OrderState::Paid;
-            $this->paidAt = $at;
-            $this->paidByPaymentId = $payment->getId();
-
-            return true;
-        }
-
-        $failed = \in_array($status, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true);
-        if ($failed && $latestAttempt && $this->state === OrderState::Placed) {
-            $this->state = OrderState::Cancelled;
-            $this->cancelledAt = $at;
-
-            return true;
-        }
-
-        return false;
+        return $this->moveTo($this->lifecycle->afterPayment($payment->getStatus(), $payment->getId(), $latestAttempt, $registrationCancelled, $at));
     }
 
     /**
@@ -281,12 +241,12 @@ final class Order implements OrderInterface
      */
     public function receivePayment(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ?ReceivedPayment
     {
-        if ($this->state === OrderState::Paid) {
+        if ($this->getState() === OrderState::Paid) {
             return null;
         }
         $this->assertOpenOn($day, $now);
 
-        return $this->record(new ReceivedPayment($this, ReceivedPaymentKind::Received, $amountMinor, $day, $now), $day, $now);
+        return $this->paidIfSettled($this->payments()->receive($amountMinor, $day, $now), $day, $now);
     }
 
     /**
@@ -297,11 +257,8 @@ final class Order implements OrderInterface
     public function settleDifference(string $reason, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
         $this->assertOpenOn($day, $now);
-        if ($this->receivedPayments->isEmpty()) {
-            throw new \DomainException(\sprintf('Order %s has received nothing; cancel it instead of settling all of it.', $this->id));
-        }
 
-        return $this->record(new ReceivedPayment($this, ReceivedPaymentKind::Difference, $this->openMinor(), $day, $now, $reason), $day, $now);
+        return $this->paidIfSettled($this->payments()->settle($this->openMinor(), $reason, $day, $now), $day, $now);
     }
 
     /**
@@ -309,16 +266,14 @@ final class Order implements OrderInterface
      */
     public function payBack(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
-        if ($this->state !== OrderState::Paid || $amountMinor > -$this->openMinor()) {
+        if ($this->getState() !== OrderState::Paid) {
             throw new \DomainException(\sprintf('Order %s holds no %d paid too much.', $this->id, $amountMinor));
         }
         if (! $this->canReceivePaymentOn($day, $now)) {
             throw new \DomainException(\sprintf('Order %s cannot pay back on %s.', $this->id, $day->format('Y-m-d')));
         }
-        $payment = new ReceivedPayment($this, ReceivedPaymentKind::PaidBack, $amountMinor, $day, $now);
-        $this->receivedPayments->add($payment);
 
-        return $payment;
+        return $this->payments()->payBack($amountMinor, $this->openMinor(), $day, $now);
     }
 
     /**
@@ -329,13 +284,11 @@ final class Order implements OrderInterface
      */
     public function cancelUnpaid(\DateTimeImmutable $at): bool
     {
-        if ($this->state !== OrderState::Placed || ! $this->receivedPayments->isEmpty()) {
+        if ($this->getState() !== OrderState::Placed || ! $this->payments()->isEmpty()) {
             return false;
         }
-        $this->state = OrderState::Cancelled;
-        $this->cancelledAt = $at;
 
-        return true;
+        return $this->moveTo($this->lifecycle->cancelled($at));
     }
 
     /**
@@ -346,18 +299,16 @@ final class Order implements OrderInterface
      */
     public function undoLatestReceivedPayment(): ?ReceivedPayment
     {
-        $latest = $this->getReceivedPayments()[\count($this->receivedPayments) - 1] ?? null;
-        if ($latest === null) {
+        if ($this->payments()->isEmpty()) {
             return null;
         }
-        if (! \in_array($this->state, [OrderState::Placed, OrderState::Paid], true)) {
-            throw new \DomainException(\sprintf('Order %s is %s; its payments cannot be taken back.', $this->id, $this->state->value));
+        if (! \in_array($this->getState(), [OrderState::Placed, OrderState::Paid], true)) {
+            throw new \DomainException(\sprintf('Order %s is %s; its payments cannot be taken back.', $this->id, $this->getState()->value));
         }
 
-        $this->receivedPayments->removeElement($latest);
-        if ($this->state === OrderState::Paid && $this->openMinor() > 0) {
-            $this->state = OrderState::Placed;
-            $this->paidAt = null;
+        $latest = $this->payments()->undoLatest();
+        if ($this->getState() === OrderState::Paid && $this->openMinor() > 0) {
+            $this->lifecycle = $this->lifecycle->reopened();
         }
 
         return $latest;
@@ -368,10 +319,7 @@ final class Order implements OrderInterface
      */
     public function getReceivedPayments(): array
     {
-        $payments = $this->receivedPayments->toArray();
-        usort($payments, static fn (ReceivedPayment $a, ReceivedPayment $b): int => [$a->getRecordedAt(), $a->getId()] <=> [$b->getRecordedAt(), $b->getId()]);
-
-        return $payments;
+        return $this->payments()->all();
     }
 
     #[\Override]
@@ -385,14 +333,7 @@ final class Order implements OrderInterface
      */
     private function openMinor(): int
     {
-        if ($this->paidByPaymentId !== null || ! \in_array($this->state, [OrderState::Placed, OrderState::Paid], true)) {
-            return 0;
-        }
-
-        return $this->totalMinor - array_sum(array_map(
-            static fn (ReceivedPayment $payment): int => $payment->settledMinor(),
-            $this->receivedPayments->toArray(),
-        ));
+        return $this->lifecycle->countsReceivedMoney() ? $this->payments()->openOf($this->totalMinor) : 0;
     }
 
     private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void
@@ -400,22 +341,26 @@ final class Order implements OrderInterface
         if ($this->paymentMethod !== OrderPaymentMethod::Offline) {
             throw new \DomainException(\sprintf('Order %s is paid online; only its payment provider pays it.', $this->id));
         }
-        if ($this->state !== OrderState::Placed || $this->openMinor() <= 0) {
-            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->state->value));
+        if ($this->getState() !== OrderState::Placed || $this->openMinor() <= 0) {
+            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->getState()->value));
         }
         if (! $this->canReceivePaymentOn($day, $now)) {
             throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $this->id, $day->format('Y-m-d')));
         }
     }
 
-    private function record(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    private function payments(): OrderPayments
     {
-        $this->receivedPayments->add($payment);
+        return new OrderPayments($this, $this->receivedPayments);
+    }
+
+    /**
+     * Paid on the day the amounts reach the total.
+     */
+    private function paidIfSettled(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    {
         if ($this->openMinor() <= 0) {
-            $this->state = OrderState::Paid;
-            $this->paidAt = $day->format('Y-m-d') === $now->format('Y-m-d')
-                ? $now
-                : max($this->placedAt, $day->setTime(0, 0));
+            $this->lifecycle = $this->lifecycle->paid($day->format('Y-m-d') === $now->format('Y-m-d') ? $now : max($this->placedAt, $day->setTime(0, 0)));
         }
 
         return $payment;
@@ -427,15 +372,15 @@ final class Order implements OrderInterface
      */
     public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool
     {
-        if (! \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded], true) || $refundedMinor <= 0) {
+        return $this->moveTo($this->lifecycle->afterRefunds($refundedMinor, $this->totalMinor, $at));
+    }
+
+    private function moveTo(?OrderLifecycle $next): bool
+    {
+        if ($next === null) {
             return false;
         }
-        $state = $refundedMinor >= $this->totalMinor ? OrderState::Refunded : OrderState::PartiallyRefunded;
-        if ($state === $this->state) {
-            return false;
-        }
-        $this->state = $state;
-        $this->refundedAt = $at;
+        $this->lifecycle = $next;
 
         return true;
     }

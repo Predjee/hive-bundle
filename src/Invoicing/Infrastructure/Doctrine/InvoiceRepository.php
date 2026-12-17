@@ -158,7 +158,7 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
             ->andWhere('invoice.type = :invoice')
             ->andWhere('invoice.paymentTerms.amountDueMinor > 0')
             ->andWhere('invoice.paymentTerms.dueDate < :day')
-            ->andWhere('o.state IN (:open)')
+            ->andWhere('o.lifecycle.state IN (:open)')
             ->setParameter('invoice', InvoiceType::Invoice->value)
             ->setParameter('day', $sellerDay->format('Y-m-d'))
             ->setParameter('open', [OrderState::Placed->value, OrderState::Paid->value])
