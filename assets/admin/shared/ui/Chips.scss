@@ -1,0 +1,69 @@
+@import './tokens.scss';
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-s;
+    min-height: $control-height-regular;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: $color-muted;
+    font-family: $font-family;
+    font-size: $font-size-body;
+    font-weight: 600;
+    cursor: pointer;
+    transition: $transition-lift;
+    -webkit-font-smoothing: antialiased;
+
+    &:hover {
+        border-color: $color-line-strong;
+        color: $color-ink;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+
+    &[aria-pressed="true"] {
+        border-color: $color-ink;
+        background: $color-ink;
+        color: $color-paper;
+    }
+}
+
+.count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    margin-right: -$space-s;
+    padding: 0 7px;
+    border-radius: $radius-pill;
+    background: $color-sunk;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    .chip[aria-pressed="true"] & {
+        background: $color-accent;
+        color: $color-ink;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chip {
+        transition: none;
+    }
+}

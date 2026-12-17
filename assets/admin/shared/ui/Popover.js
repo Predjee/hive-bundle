@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Button from './Button';
-import { isOutside, menuFocusIndex } from './components';
-import { ensureUiStyles } from './uiStyles';
+import { classNames, isOutside, menuFocusIndex } from './components';
+import styles from './Popover.scss';
 
 const h = React.createElement;
 
@@ -17,7 +17,6 @@ let lastId = 0;
 export default function Popover({
   label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, align = 'start', children,
 }) {
-  ensureUiStyles();
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const panel = useRef(null);
@@ -71,7 +70,7 @@ export default function Popover({
     }
   };
 
-  return h('div', { className: 'yh-popover-anchor', onKeyDown },
+  return h('div', { className: styles.anchor, onKeyDown },
     h(Button, {
       ref: trigger,
       variant,
@@ -90,9 +89,9 @@ export default function Popover({
         'aria-labelledby': title ? ids.current.title : undefined,
         'aria-label': title ? undefined : label,
         tabIndex: -1,
-        className: ['yh-popover', align === 'end' && 'yh-popover--end', menu && 'yh-popover--menu'].filter(Boolean).join(' '),
+        className: classNames(styles.popover, align === 'end' && styles.end, menu && styles.menuPopover),
       },
-      title ? h('h3', { id: ids.current.title, className: 'yh-popover__title' }, title) : null,
-      h(menu ? 'div' : React.Fragment, menu ? { className: 'yh-menu' } : null, typeof children === 'function' ? children({ close }) : children))
+      title ? h('h3', { id: ids.current.title, className: styles.title }, title) : null,
+      h(menu ? 'div' : React.Fragment, menu ? { className: styles.menu } : null, typeof children === 'function' ? children({ close }) : children))
       : null);
 }

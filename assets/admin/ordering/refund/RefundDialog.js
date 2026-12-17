@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
+import { TextInput } from '../../shared/ui/Field';
 import PillChoices from '../../shared/ui/PillChoices';
 import SwitchRow from '../../shared/ui/SwitchRow';
 import { color, fontSize, radius, space } from '../../shared/ui/tokens';
@@ -62,10 +63,9 @@ function Selection({ name, lines, selection, disabled, onChange }) {
               h('label', { htmlFor: id, style: styles.lineLabel }, line.label),
               h('span', { id: `${id}-left`, style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
             ),
-            h('input', {
+            h(TextInput, {
               id,
               type: 'number',
-              className: 'yh-input',
               style: styles.quantity,
               inputMode: 'numeric',
               min: 0,

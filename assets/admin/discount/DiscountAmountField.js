@@ -2,9 +2,8 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
-import { MoneyInput } from '../shared/ui';
+import { AffixInput, FieldLabel, MoneyInput } from '../shared/ui';
 import { parseAmount } from '../shared/ui/money';
-import { ensureUiStyles } from '../shared/ui/uiStyles';
 
 const h = React.createElement;
 const LABEL = 'yiggle_hive.commerce.discount_codes.';
@@ -16,10 +15,9 @@ const amountOf = (value) => (typeof value === 'number' ? value : parseAmount(val
  * charges in one currency.
  */
 function DiscountAmountField({ dataPath, disabled, error, formInspector, onChange, onFinish, schemaOptions, value }) {
-  ensureUiStyles();
   const id = dataPath;
   const percentage = formInspector.getValueByPath('/type') !== 'fixed';
-  const label = h('label', { className: 'yh-label', htmlFor: id },
+  const label = h(FieldLabel, { htmlFor: id },
     translate(LABEL + (percentage ? 'amount_percentage' : 'amount_fixed')), ' *');
 
   if (!percentage) {
@@ -35,22 +33,21 @@ function DiscountAmountField({ dataPath, disabled, error, formInspector, onChang
     }));
   }
 
-  return h(React.Fragment, null, label, h('span', { className: 'yh-money yh-money--after' },
-    h('input', {
-      id,
-      className: 'yh-input yh-money__input',
-      type: 'number',
-      inputMode: 'numeric',
-      min: 1,
-      max: 100,
-      step: 1,
-      value: amountOf(value) ?? '',
-      disabled: !!disabled,
-      'aria-invalid': error ? 'true' : undefined,
-      onChange: (event) => onChange(event.target.value === '' ? undefined : Number(event.target.value)),
-      onBlur: onFinish,
-    }),
-    h('span', { className: 'yh-money__symbol', 'aria-hidden': 'true' }, '%')));
+  return h(React.Fragment, null, label, h(AffixInput, {
+    id,
+    affix: '%',
+    after: true,
+    type: 'number',
+    inputMode: 'numeric',
+    min: 1,
+    max: 100,
+    step: 1,
+    value: amountOf(value) ?? '',
+    disabled: !!disabled,
+    'aria-invalid': error ? 'true' : undefined,
+    onChange: (event) => onChange(event.target.value === '' ? undefined : Number(event.target.value)),
+    onBlur: onFinish,
+  }));
 }
 
 export default observer(DiscountAmountField);

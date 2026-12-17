@@ -3,7 +3,7 @@ import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
 import { translate } from 'sulu-admin-bundle/utils';
 import {
-  Button, Icon, PillChoices, Popover, Select, color, ensureStylesheet, fontSize, radius, space,
+  Button, Icon, PillChoices, Popover, Select, TextInput, color, ensureStylesheet, fontSize, radius, space,
 } from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
@@ -176,8 +176,8 @@ class ConditionBuilder extends React.Component {
     const toValue = (value) =>
       input === 'multiple' ? String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean) : value ?? null;
 
-    return h('input', {
-      className: 'yh-input yh-input--pill',
+    return h(TextInput, {
+      pill: true,
       type,
       'aria-label': t('part_value'),
       placeholder: t('choose_value'),

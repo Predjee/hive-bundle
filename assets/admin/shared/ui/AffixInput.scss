@@ -1,0 +1,31 @@
+@import './tokens.scss';
+
+.affixed {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.affix {
+    position: absolute;
+    left: 14px;
+    color: $color-muted;
+    pointer-events: none;
+}
+
+.input {
+    padding-left: 34px;
+    font-variant-numeric: tabular-nums;
+}
+
+.after {
+    > .affix {
+        right: 14px;
+        left: auto;
+    }
+
+    > .input {
+        padding-right: 34px;
+        padding-left: 14px;
+    }
+}

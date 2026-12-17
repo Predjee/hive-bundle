@@ -88,6 +88,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   template per block under `@YiggleHive/invoicing/`. *Send an invoice?* stays on the *Payment* tab but is no payment setting
   anymore: `PaymentSettings` loses `getInvoiceMode()` and `withInvoiceMode()`. Nothing changes for editors or
   customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
+- **Admin styles are part of Sulu's admin build.** The Yiggle Hive screens no longer add stylesheets to the page while
+  they render; their styles are SCSS modules that Sulu's own webpack configuration compiles into the admin CSS file. A
+  host rebuilds the admin as after every update and needs no extra loader. Nothing changes for editors.
 - **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;
   `hive_submission_payment.return_url`, which nothing read, is dropped; `hive_invoice_layouts` and
   `hive_invoice_layout_versions` are created, with the layout *Standard* that shows what a 0.7 invoice showed; every

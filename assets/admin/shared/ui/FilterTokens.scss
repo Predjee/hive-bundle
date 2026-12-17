@@ -1,0 +1,57 @@
+@import './tokens.scss';
+
+.tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.token {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+    min-height: $control-height-small;
+    padding: 0 $space-xs 0 $space-m;
+    border-radius: $radius-pill;
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+    font-family: $font-family;
+    font-size: $font-size-small;
+    font-weight: 600;
+}
+
+.remove {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-family: $font-family;
+    cursor: pointer;
+    transition: $transition-lift;
+    -webkit-font-smoothing: antialiased;
+
+    &:hover {
+        background: $color-paper;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .remove {
+        transition: none;
+    }
+}

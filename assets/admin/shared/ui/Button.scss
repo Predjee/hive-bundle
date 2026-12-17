@@ -1,0 +1,117 @@
+@import './tokens.scss';
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-s;
+    min-height: $control-height-regular;
+    margin: 0;
+    padding: 0 18px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: $font-size-body;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: $transition-lift;
+    -webkit-font-smoothing: antialiased;
+
+    &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: $shadow-rest;
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: .5;
+    }
+}
+
+.primary {
+    border-color: $color-ink;
+    background: $color-ink;
+    color: $color-paper;
+}
+
+.accent {
+    border-color: $color-accent;
+    background: $color-accent;
+    color: $color-ink;
+}
+
+.ghost {
+    border-color: transparent;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+        background: $color-sunk;
+        box-shadow: none;
+    }
+}
+
+.small {
+    gap: 6px;
+    min-height: $control-height-small;
+    padding: 0 $space-m;
+    font-size: $font-size-small;
+}
+
+.icon {
+    width: $control-height-regular;
+    padding: 0;
+
+    &.small {
+        width: $control-height-small;
+    }
+}
+
+.loading {
+    cursor: progress;
+}
+
+.spinner {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+
+        &:hover:not(:disabled) {
+            transform: none;
+        }
+    }
+
+    .spinner {
+        animation-duration: 2s;
+    }
+}

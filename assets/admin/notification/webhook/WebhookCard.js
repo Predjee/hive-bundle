@@ -1,6 +1,6 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, color, fontSize, font, space } from '../../shared/ui';
+import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, TextInput, color, fontSize, font, space } from '../../shared/ui';
 import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
 
 const h = React.createElement;
@@ -54,13 +54,12 @@ export default class WebhookCard extends React.Component {
     return h(SentenceRow, null,
       h('label', { htmlFor: `${this.id}-url`, style: styles.word }, t('send_to')),
       h('span', { style: styles.url },
-        h('input', {
+        h(TextInput, {
           id: `${this.id}-url`,
           ref: onUrlRef,
           type: 'url',
           inputMode: 'url',
           autoComplete: 'off',
-          className: 'yh-input',
           value: row.url ?? '',
           placeholder: 'https://',
           disabled,

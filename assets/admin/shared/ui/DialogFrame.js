@@ -1,37 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { nextFocusIndex } from './consequenceDialogState';
-import { color, radius, shadow, space } from './tokens';
+import styles from './DialogFrame.scss';
 
 const h = React.createElement;
 
-export const DIALOG_WIDTH = Object.freeze({ small: 480, large: 760 });
-
-const styles = {
-  backdrop: {
-    position: 'fixed',
-    inset: 0,
-    zIndex: 10000,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space.l,
-    background: color.backdrop,
-  },
-  dialog: (width) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    width: '100%',
-    maxWidth: width,
-    maxHeight: `calc(100vh - ${space.l * 2}px)`,
-    padding: space.l * 1.5,
-    borderRadius: radius.card,
-    background: color.paper,
-    color: color.ink,
-    boxShadow: shadow.lifted,
-    outline: 'none',
-  }),
-};
+const SIZES = ['small', 'large'];
 
 // Of a radio group only the checked radio takes Tab; the arrow keys move inside the group, as in any form.
 const FOCUSABLE = [
@@ -47,7 +21,7 @@ const FOCUSABLE = [
 export const focusableIn = (element) => [...element.querySelectorAll(FOCUSABLE)];
 
 /** `initialFocus` picks the element focused on open. */
-export default function DialogFrame({ labelledBy, describedBy, busy = false, width = DIALOG_WIDTH.small, initialFocus, onEscape, dialogRef, children }) {
+export default function DialogFrame({ labelledBy, describedBy, busy = false, size = 'small', initialFocus, onEscape, dialogRef, children }) {
   const ownRef = useRef(null);
   const frameRef = dialogRef ?? ownRef;
   const initialFocusRef = useRef(initialFocus);
@@ -79,7 +53,7 @@ export default function DialogFrame({ labelledBy, describedBy, busy = false, wid
   };
 
   return ReactDOM.createPortal(
-    h('div', { style: styles.backdrop },
+    h('div', { className: styles.backdrop },
       h('div', {
         ref: frameRef,
         role: 'dialog',
@@ -88,7 +62,7 @@ export default function DialogFrame({ labelledBy, describedBy, busy = false, wid
         'aria-describedby': describedBy,
         'aria-busy': busy ? 'true' : undefined,
         tabIndex: -1,
-        style: styles.dialog(width),
+        className: `${styles.dialog} ${styles[SIZES.includes(size) ? size : 'small']}`,
         onKeyDown: handleKeyDown,
       }, children)),
     document.body,

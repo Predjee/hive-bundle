@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { avatarColors, color, textOn } from '../../assets/admin/shared/ui/tokens.js';
+import {
+    avatarColors, color, controlHeight, fontSize, radius, space, textOn,
+} from '../../assets/admin/shared/ui/tokens.js';
 
 const AA = 4.5;
 
@@ -38,4 +41,21 @@ test('pairs name existing colours', () => {
     const names = [...Object.keys(textOn), ...Object.values(textOn).flat()];
 
     assert.deepEqual(names.filter((name) => !Object.hasOwn(color, name) && !avatarColors.includes(name)), []);
+});
+
+// The styles read tokens.scss, the few runtime values tokens.js: both must name the same values.
+test('the SCSS tokens hold the same values as tokens.js', () => {
+    const scss = Object.fromEntries([...readFileSync(new URL('../../assets/admin/shared/ui/tokens.scss', import.meta.url), 'utf8')
+        .matchAll(/^\$([\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value.trim()]));
+    const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    const expected = {
+        ...Object.fromEntries(Object.entries(color).map(([name, value]) => [`color-${kebab(name)}`, value])),
+        ...Object.fromEntries(avatarColors.map((value, index) => [`avatar-${index}`, value])),
+        ...Object.fromEntries(Object.entries(fontSize).map(([name, value]) => [`font-size-${name}`, `${value}px`])),
+        ...Object.fromEntries(Object.entries(space).map(([name, value]) => [`space-${name}`, `${value}px`])),
+        ...Object.fromEntries(Object.entries(radius).map(([name, value]) => [`radius-${name}`, `${value}px`])),
+        ...Object.fromEntries(Object.entries(controlHeight).map(([name, value]) => [`control-height-${name}`, `${value}px`])),
+    };
+
+    assert.deepEqual(Object.fromEntries(Object.keys(expected).map((name) => [name, scss[name]])), expected);
 });

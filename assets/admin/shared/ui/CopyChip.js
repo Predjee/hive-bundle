@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Icon from './Icon';
-import { visuallyHidden } from './tokens';
-import { ensureUiStyles } from './uiStyles';
+import VisuallyHidden from './VisuallyHidden';
+import styles from './CopyChip.scss';
 
 const h = React.createElement;
 
 const CONFIRM_MS = 2000;
 
 export default function CopyChip({ text }) {
-  ensureUiStyles();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -25,9 +24,9 @@ export default function CopyChip({ text }) {
     navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {});
   };
 
-  return h('span', { className: 'yh-copy' },
+  return h('span', { className: styles.copy },
     h('span', null, text),
-    h('button', { type: 'button', className: 'yh-copy__button', 'aria-label': translate('yiggle_hive.ui.copy', { value: text }), onClick: copy },
+    h('button', { type: 'button', className: styles.button, 'aria-label': translate('yiggle_hive.ui.copy', { value: text }), onClick: copy },
       h(Icon, { name: copied ? 'check' : 'copy', size: 14 })),
-    h('span', { role: 'status', style: visuallyHidden }, copied ? translate('yiggle_hive.ui.copied') : ''));
+    h(VisuallyHidden, { role: 'status' }, copied ? translate('yiggle_hive.ui.copied') : ''));
 }

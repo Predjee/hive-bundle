@@ -1,0 +1,129 @@
+@import './tokens.scss';
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        padding: 0;
+    }
+}
+
+.choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 18px 20px 20px;
+    border: 1.5px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+    cursor: pointer;
+    transition: $transition-lift;
+
+    &:hover {
+        border-color: $color-line-strong;
+        transform: translateY(-1px);
+        box-shadow: $shadow-rest;
+    }
+
+    input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    &:has(input:checked) {
+        border-color: $color-accent;
+        background: $color-accent-wash;
+        box-shadow: 0 0 0 1px $color-accent;
+    }
+
+    &:has(input:focus-visible) {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+
+    &:has(input:disabled) {
+        cursor: not-allowed;
+        opacity: .6;
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    border-radius: $radius-field;
+    background: $color-sunk;
+    color: $color-ink;
+    transition: $transition-lift;
+
+    .choice:has(input:checked) & {
+        background: $color-accent;
+    }
+}
+
+.check {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid $color-line-strong;
+    border-radius: 50%;
+    background: $color-paper;
+    color: transparent;
+    transition: $transition-lift;
+
+    .choice:has(input:checked) & {
+        border-color: $color-ink;
+        background: $color-ink;
+        color: $color-paper;
+    }
+}
+
+.label {
+    display: block;
+    padding-right: 28px;
+    font-size: $font-size-body;
+}
+
+.help {
+    color: $color-muted;
+    font-size: 14px;
+    line-height: 1.45;
+
+    .choice:has(input:checked) & {
+        color: $color-ink;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .choice,
+    .icon,
+    .check {
+        transition: none;
+    }
+
+    .choice:hover {
+        transform: none;
+    }
+}

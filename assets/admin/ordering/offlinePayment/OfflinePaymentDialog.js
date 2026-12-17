@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { DatePicker } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
+import { TextArea } from '../../shared/ui/Field';
 import MoneyInput from '../../shared/ui/MoneyInput';
 import MoneyText from '../../shared/ui/MoneyText';
 import SwitchRow from '../../shared/ui/SwitchRow';
@@ -108,8 +109,7 @@ export default function OfflinePaymentDialog({ endpoint, onClose, onDone }) {
         : null,
       mode === DIFFERENCE
         ? h('label', { style: styles.label }, t('reason'),
-          h('textarea', {
-            className: 'yh-input',
+          h(TextArea, {
             style: styles.textarea,
             value: reason,
             maxLength: 255,

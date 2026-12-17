@@ -7,7 +7,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Avatar, Button, ConsequenceDialog, FilterTokens, MoneyText, SearchField, ViewChips } from '../../shared/ui';
+import { Avatar, Button, Card, ConsequenceDialog, FilterTokens, MoneyText, SearchField, ViewChips } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
 import FilterPanel from './FilterPanel';
@@ -350,7 +350,7 @@ class InboxView extends React.Component {
     const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim(), filtering: this.filtering });
     const tokens = filterTokens(this.filters, { questions: this.questions, followUp: this.followUp, t, locale });
 
-    return h('section', { 'aria-label': t('list'), className: 'yh-card hive-inbox__list' },
+    return h(Card, { as: 'section', 'aria-label': t('list'), className: 'hive-inbox__list' },
       h('div', { className: 'hive-inbox__find' },
         h(SearchField, { id: SEARCH_ID, label: t('search'), placeholder: t('search_placeholder'), value: this.search, onChange: this.handleSearch }),
         h(FilterPanel, {
@@ -387,13 +387,13 @@ class InboxView extends React.Component {
   renderPane() {
     const id = this.selectedId;
 
-    return h('section', {
-      id: 'hive-inbox-pane',
+    return h(Card, {
+      as: 'section', id: 'hive-inbox-pane',
       ref: this.paneRef,
       tabIndex: -1,
       'aria-label': this.selectedRow ? this.nameOf(this.selectedRow) : t('pane'),
       'aria-live': 'polite',
-      className: 'yh-card hive-inbox__pane',
+      className: 'hive-inbox__pane',
       onKeyDown: this.handlePaneKeyDown,
     },
     this.narrow

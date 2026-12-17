@@ -1,15 +1,9 @@
 import React, { useState } from 'react';
 import Button from './Button';
-import DialogFrame, { DIALOG_WIDTH, focusableIn } from './DialogFrame';
-import { fontSize, space } from './tokens';
+import styles from './Dialog.scss';
+import DialogFrame, { focusableIn } from './DialogFrame';
 
 const h = React.createElement;
-
-const styles = {
-  title: { flex: 'none', margin: `0 0 ${space.m}px`, fontSize: fontSize.title, fontWeight: 700 },
-  body: { flex: '1 1 auto', minHeight: 0, overflowY: 'auto', fontSize: fontSize.body, lineHeight: 1.5 },
-  actions: { flex: 'none', display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.s, marginTop: space.l },
-};
 
 let instances = 0;
 
@@ -51,13 +45,13 @@ export default function Dialog({
     labelledBy: ids.title,
     describedBy: describedByContent ? ids.body : undefined,
     busy: confirmLoading,
-    width: DIALOG_WIDTH[size] ?? DIALOG_WIDTH.small,
+    size,
     initialFocus,
     onEscape: () => !confirmLoading && onCancel(),
   },
-  h('h2', { id: ids.title, style: styles.title }, title),
-  h('div', { id: ids.body, style: styles.body }, children),
-  h('div', { style: styles.actions },
+  h('h2', { id: ids.title, className: styles.title }, title),
+  h('div', { id: ids.body, className: styles.body }, children),
+  h('div', { className: styles.actions },
     h(Button, { id: ids.cancel, variant: 'secondary', disabled: confirmLoading, onClick: onCancel }, cancelText),
     confirmText
       ? h(Button, { variant: 'primary', disabled: confirmDisabled || confirmLoading, loading: confirmLoading, onClick: onConfirm }, confirmText)

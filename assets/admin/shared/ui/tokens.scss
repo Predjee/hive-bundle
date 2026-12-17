@@ -1,0 +1,70 @@
+/* The same values as tokens.js, which keeps them for runtime use; admin_tokens.test.mjs holds the two equal. */
+
+$color-ink: #0F172A;
+$color-muted: #5B6B82;
+/* Below AA as text: only icons, placeholders and dividers. */
+$color-faint: #94A3B8;
+$color-paper: #FFFFFF;
+$color-canvas: #FAF9F6;
+$color-sunk: #F3F1EC;
+$color-line: #E7E3DA;
+$color-line-strong: #D6D0C4;
+/* Text in the accent colour uses the accent ink. */
+$color-accent: #F5A524;
+$color-accent-ink: #B45309;
+$color-accent-wash: #FEF3DC;
+$color-ok: #1E7A4C;
+$color-ok-wash: #E4F4EA;
+$color-ok-line: #A9D8BD;
+$color-wait: #8A5100;
+$color-wait-wash: #FDF0D9;
+$color-wait-line: #F0C987;
+$color-bad: #B42318;
+$color-bad-wash: #FDECEA;
+$color-bad-line: #F2B8B1;
+$color-info: #1D4ED8;
+$color-info-wash: #E8EEFD;
+$color-info-line: #B9C9F7;
+$color-halo: rgba(245, 165, 36, 0.45);
+$color-backdrop: rgba(15, 23, 42, 0.45);
+$color-shadow-soft: rgba(15, 23, 42, 0.05);
+$color-shadow-strong: rgba(15, 23, 42, 0.12);
+
+/* Initials are ink on every one. */
+$avatar-0: #FDE7B5;
+$avatar-1: #D6E9FF;
+$avatar-2: #DCF2E3;
+$avatar-3: #F6DDE8;
+$avatar-4: #E6E1FA;
+
+$font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+$font-size-small: 13px;
+$font-size-body: 15px;
+$font-size-title: 18px;
+
+$space-xs: 4px;
+$space-s: 8px;
+$space-m: 12px;
+$space-l: 20px;
+$space-xl: 28px;
+$space-xxl: 40px;
+
+$radius-field: 12px;
+$radius-card: 18px;
+$radius-pill: 999px;
+
+$control-height-regular: 40px;
+$control-height-small: 32px;
+
+$shadow-rest: 0 1px 2px $color-shadow-soft, 0 6px 18px $color-shadow-soft;
+$shadow-lifted: 0 2px 4px $color-shadow-strong, 0 14px 30px $color-shadow-strong;
+
+$motion-duration: 200ms;
+$motion-ease: cubic-bezier(.34, 1.4, .64, 1);
+$transition-lift: transform $motion-duration $motion-ease, box-shadow $motion-duration ease, background-color $motion-duration ease, border-color $motion-duration ease, color $motion-duration ease;
+
+$focus-outline: 2px solid $color-ink;
+$focus-offset: 2px;
+$focus-halo: 0 0 0 6px $color-halo;

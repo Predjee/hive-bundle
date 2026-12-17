@@ -2,8 +2,8 @@ import React, { useRef } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Button from './Button';
 import Icon from './Icon';
-import { visuallyHidden } from './tokens';
-import { ensureUiStyles } from './uiStyles';
+import VisuallyHidden from './VisuallyHidden';
+import styles from './SearchField.scss';
 
 const h = React.createElement;
 
@@ -12,21 +12,20 @@ const h = React.createElement;
  * hands focus back to the field, as it disappears itself.
  */
 export default function SearchField({ id, label, value, onChange, placeholder = label, autoFocus = false }) {
-  ensureUiStyles();
   const input = useRef(null);
   const clear = () => {
     onChange('');
     input.current?.focus();
   };
 
-  return h('div', { className: 'yh-search', role: 'search' },
-    h('label', { htmlFor: id, style: visuallyHidden }, label),
+  return h('div', { className: styles.search, role: 'search' },
+    h(VisuallyHidden, { as: 'label', htmlFor: id }, label),
     h(Icon, { name: 'search', size: 18 }),
     h('input', {
       id,
       ref: input,
       type: 'search',
-      className: 'yh-search__input',
+      className: styles.input,
       value,
       placeholder,
       title: label,

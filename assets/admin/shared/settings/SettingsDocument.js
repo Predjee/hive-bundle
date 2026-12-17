@@ -37,7 +37,6 @@ import {
   shownErrors,
   suluEntryOf,
 } from './documentModel';
-import { SETTINGS_CSS } from './settingsStyles';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
@@ -216,7 +215,7 @@ class SettingsDocument extends React.Component {
     if (!target || !this.root.current || this.pinned) {
       return;
     }
-    const tops = [...this.root.current.querySelectorAll('.yh-section[id]')]
+    const tops = [...this.root.current.querySelectorAll('[data-settings-section]')]
       .map((section) => ({ id: section.id, top: section.getBoundingClientRect().top }));
     const atBottom = target === window
       ? window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
@@ -359,12 +358,13 @@ class SettingsDocument extends React.Component {
     return h('section', {
       key: id,
       id,
-      className: `yh-section${section.technical ? ' yh-section--technical' : ''}`,
+      className: classNames(styles.section, section.technical && styles.technical),
+      'data-settings-section': '',
       'aria-labelledby': section.title ? headingId : undefined,
     },
     section.title ? h('h2', { id: headingId, tabIndex: -1 }, section.title) : null,
-    section.help ? h('p', { className: 'yh-section__lead' }, section.help) : null,
-    h('div', { className: 'yh-fields' }, visible.map((field) => {
+    section.help ? h('p', { className: styles.lead }, section.help) : null,
+    h('div', { className: styles.fields }, visible.map((field) => {
       let disabled = readOnly;
       if (!disabled && field.disabledCondition) {
         try {
@@ -418,10 +418,9 @@ class SettingsDocument extends React.Component {
     const state = saveState(changed.size);
     const single = this.sections.length === 1;
 
-    return h('div', { ref: this.root, className: 'yh-doc-host', 'data-hive-screen': 'settings' },
-      h('style', null, SETTINGS_CSS),
+    return h('div', { ref: this.root, className: styles.host, 'data-hive-screen': 'settings' },
       // An index of one entry only takes width: a single-section document uses the whole column.
-      h('div', { className: single ? 'yh-doc yh-doc--single' : 'yh-doc' },
+      h('div', { className: classNames(styles.document, single && styles.single) },
         single ? null : h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),
         h('div', null,
           this.sections.map((section, index) => this.renderSection(section, index, notes)),

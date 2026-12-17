@@ -1,8 +1,8 @@
 import React from 'react';
+import styles from './Button.scss';
 import Icon from './Icon';
-import { buttonClassName } from './components';
-import { visuallyHidden } from './tokens';
-import { ensureUiStyles } from './uiStyles';
+import { buttonClasses, classNames } from './components';
+import VisuallyHidden from './VisuallyHidden';
 
 const h = React.createElement;
 
@@ -14,12 +14,12 @@ const Button = React.forwardRef(function Button(
   { variant = 'secondary', small = false, iconOnly = false, loading = false, icon, type = 'button', children, ...attributes },
   ref,
 ) {
-  ensureUiStyles();
+  const className = classNames(...buttonClasses({ variant, small, iconOnly, loading }).map((key) => styles[key]));
 
-  return h('button', { ...attributes, ref, type, 'aria-busy': loading ? 'true' : undefined, className: buttonClassName({ variant, small, iconOnly, loading }) },
-    loading ? h('span', { className: 'yh-btn__spinner', 'aria-hidden': 'true' }) : null,
+  return h('button', { ...attributes, ref, type, 'aria-busy': loading ? 'true' : undefined, className },
+    loading ? h('span', { className: styles.spinner, 'aria-hidden': 'true' }) : null,
     icon && !loading ? h(Icon, { name: icon, size: small ? 16 : 18 }) : null,
-    iconOnly ? h('span', { style: visuallyHidden }, children) : children);
+    iconOnly ? h(VisuallyHidden, null, children) : children);
 });
 
 export default Button;

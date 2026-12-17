@@ -314,10 +314,13 @@ Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-p
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
 ([ADR 015](../adr/015-settings-screens-for-editors.md)). Their look follows the Yiggle Hive brand
 ([ADR 040](../adr/040-own-admin-look.md)): colours, spacing, radii, shadows, motion and the focus ring come from
-`tokens.js`, whose `textOn` lists the only text and background pairs a screen may use (each WCAG 2.2 AA, amber never as
-text). The base components (`Button`, `ViewChips`, `FilterTokens`, `Popover`, `Card`, `Block`, `Avatar`, `Badge`,
-`Switch`, `ChoiceCards`, `Note`, `Icon`) add one stylesheet to the page on first use for hover, focus, motion and narrow
-screens, and switch motion off under `prefers-reduced-motion`. No colour is written outside `tokens.js`.
+`tokens.scss`, whose values `tokens.js` repeats for runtime use and for `textOn`, the only text and background pairs a
+screen may use (each WCAG 2.2 AA, amber never as text). Each component keeps its styles in a SCSS module next to it
+(`Button.scss` beside `Button.js`), which Sulu's own webpack build compiles into the admin stylesheet
+([ADR 048](../adr/048-admin-styles-in-scss-modules.md)): hover, focus, motion and narrow screens live there, motion is
+off under `prefers-reduced-motion`, and a value only known at runtime reaches it as one CSS custom property. Fields use
+`TextInput`, `TextArea`, `FieldLabel`, `Hint` and `AffixInput` rather than shared class names. No colour is written
+outside the tokens.
 
 Every dialog is a Hive `Dialog` (a title, its content, *Cancel* and an optional confirm button) on `DialogFrame`: a
 labelled `role="dialog"` with `aria-modal`, Tab kept inside, Escape to cancel and focus given back on close. Sulu's own

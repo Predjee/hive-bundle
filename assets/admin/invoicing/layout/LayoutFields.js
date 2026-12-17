@@ -1,5 +1,5 @@
 import React from 'react';
-import { Select, Switch } from '../../shared/ui';
+import { Select, Switch, TextArea, TextInput } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import { textIn, withText } from './invoiceLayoutState';
 
@@ -15,7 +15,7 @@ export function Field({ id, label, help, error, children }) {
 
 /** One input per language; the language code shows only when there is more than one. */
 export function LocalizedTextField({ id, label, help, error, value, locales, multiline, readOnly, onChange }) {
-  const input = multiline ? 'textarea' : 'input';
+  const input = multiline ? TextArea : TextInput;
 
   return h('fieldset', { className: 'yh-il-field' },
     h('legend', { className: 'yh-il-field__label' }, label),
@@ -26,7 +26,7 @@ export function LocalizedTextField({ id, label, help, error, value, locales, mul
         locales.length > 1 ? h('label', { className: 'yh-il-field__help', htmlFor: inputId }, t('in_language', { language: locale.toUpperCase() })) : null,
         h(input, {
           id: inputId,
-          className: multiline ? 'yh-input yh-il-textarea' : 'yh-input',
+          className: multiline ? 'yh-il-textarea' : undefined,
           value: textIn(value, locale, locales[0]),
           readOnly,
           'aria-label': locales.length > 1 ? undefined : label,

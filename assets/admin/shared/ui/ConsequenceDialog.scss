@@ -1,0 +1,44 @@
+@import './tokens.scss';
+
+.title {
+    margin: 0 0 $space-m;
+    font-size: $font-size-title;
+    font-weight: 700;
+}
+
+.choices {
+    min-width: 0;
+    margin: 0 0 $space-m;
+    padding: 0;
+    border: 0;
+}
+
+.consequences {
+    margin: 0 0 $space-m;
+    padding-left: calc(1.25 * $space-l);
+    font-size: $font-size-body;
+    line-height: 1.5;
+}
+
+.notice {
+    margin: 0 0 $space-m;
+    padding: $space-s $space-m;
+    border: 1px solid $color-wait-line;
+    border-radius: $radius-field;
+    background: $color-wait-wash;
+    color: $color-wait;
+    font-size: $font-size-body;
+}
+
+.error {
+    margin: 0 0 $space-m;
+    color: $color-bad;
+    font-size: $font-size-body;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-s;
+    margin-top: $space-l;
+}

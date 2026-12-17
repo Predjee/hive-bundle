@@ -1,28 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Button from './Button';
+import styles from './ConsequenceDialog.scss';
 import { confirmLabel, createConfirmation, Phase } from './consequenceDialogState';
 import DialogFrame from './DialogFrame';
 import { formatMoney } from './money';
-import { color, fontSize, radius, space } from './tokens';
 
 const h = React.createElement;
-
-const styles = {
-  title: { margin: `0 0 ${space.m}px`, fontSize: fontSize.title, fontWeight: 700 },
-  consequences: { margin: `0 0 ${space.m}px`, paddingLeft: space.l * 1.25, fontSize: fontSize.body, lineHeight: 1.5 },
-  notice: {
-    margin: `0 0 ${space.m}px`,
-    padding: `${space.s}px ${space.m}px`,
-    border: `1px solid ${color.waitLine}`,
-    borderRadius: radius.field,
-    background: color.waitWash,
-    color: color.wait,
-    fontSize: fontSize.body,
-  },
-  error: { margin: `0 0 ${space.m}px`, color: color.bad, fontSize: fontSize.body },
-  choices: { margin: `0 0 ${space.m}px`, padding: 0, border: 0, minWidth: 0 },
-  actions: { display: 'flex', justifyContent: 'flex-end', gap: space.s, marginTop: space.l },
-};
 
 let instances = 0;
 
@@ -102,18 +85,18 @@ export default function ConsequenceDialog({
       initialFocus: () => cancelRef.current,
       onEscape: cancel,
     },
-    h('h2', { id: ids.title, style: styles.title }, title),
-    children ? h('fieldset', { disabled: submitting, style: styles.choices }, children) : null,
+    h('h2', { id: ids.title, className: styles.title }, title),
+    children ? h('fieldset', { disabled: submitting, className: styles.choices }, children) : null,
     h(
       'div',
       { id: ids.body },
-      h('ul', { style: styles.consequences }, ...consequences.map((sentence, index) => h('li', { key: index }, sentence))),
-      irreversibleText ? h('p', { style: styles.notice }, irreversibleText) : null,
+      h('ul', { className: styles.consequences }, ...consequences.map((sentence, index) => h('li', { key: index }, sentence))),
+      irreversibleText ? h('p', { className: styles.notice }, irreversibleText) : null,
     ),
-    phase === Phase.FAILED ? h('p', { role: 'alert', style: styles.error }, errorText) : null,
+    phase === Phase.FAILED ? h('p', { role: 'alert', className: styles.error }, errorText) : null,
     h(
       'div',
-      { style: styles.actions },
+      { className: styles.actions },
       h(Button, { ref: cancelRef, variant: 'secondary', disabled: submitting, onClick: cancel }, cancelText),
       h(
         Button,

@@ -2,10 +2,13 @@ import React from 'react';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import ChoiceCards from '../ui/ChoiceCards';
+import { classNames } from '../ui/components';
+import { FieldLabel, Hint } from '../ui/Field';
 import Note from '../ui/Note';
 import PillChoices from '../ui/PillChoices';
 import Switch from '../ui/Switch';
 import { choicesOf, isSwitch, switchValue, toSchemaOptions } from './documentModel';
+import styles from './SettingsField.scss';
 
 const h = React.createElement;
 
@@ -18,6 +21,18 @@ function clientErrorText(error) {
   }
 
   return translate(`sulu_admin.error_${error.keyword.toLowerCase()}`);
+}
+
+/** Clicking the label toggles too; the help sits under the label. */
+function SwitchControl({ id, field, value, disabled, helpId, describedBy, onChange }) {
+  const labelId = `${id}-label`;
+  const toggle = switchValue(field, value);
+
+  return h('div', { className: styles.switchRow },
+    h(Switch, { id, checked: toggle.checked, disabled, labelId, describedBy, onChange: (checked) => onChange(toggle.valueOf(checked)) }),
+    h('span', { className: styles.switchText, onClick: () => !disabled && onChange(toggle.valueOf(!toggle.checked)) },
+      h('strong', { id: labelId }, field.label),
+      field.help ? h(Hint, { id: helpId, className: styles.switchHint }, field.help) : null));
 }
 
 /** Read-only fields stay visible and say nothing they cannot do. */
@@ -39,9 +54,10 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
     formStore.change(field.name, next);
     finish();
   };
-  const className = `yh-field${dependent ? ' yh-field--dependent' : ''}`;
-  const style = { gridColumn: `span ${Math.min(12, Math.max(1, field.width || 12))}` };
-  const errorLine = errorText ? h('p', { id: errorId, className: 'yh-error' }, errorText) : null;
+  const className = classNames(styles.field, dependent && styles.dependent);
+  const style = { '--hive-field-span': Math.min(12, Math.max(1, field.width || 12)) };
+  const help = field.help ? h(Hint, { id: helpId }, field.help) : null;
+  const errorLine = errorText ? h('p', { id: errorId, className: styles.error }, errorText) : null;
   const after = [
     errorLine,
     note ? h(Note, { key: 'note', id: noteId, tone: note.tone }, translate(note.key, note.parameters)) : null,
@@ -49,29 +65,22 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   ];
 
   if (isSwitch(field)) {
-    const labelId = `${id}-label`;
-    const toggle = switchValue(field, value);
-
     return h('div', { className, style, 'data-field': field.name },
-      h('div', { className: 'yh-switch-row' },
-        h(Switch, { id, checked: toggle.checked, disabled, labelId, describedBy, onChange: (checked) => change(toggle.valueOf(checked)) }),
-        h('span', { className: 'yh-switch-row__text', onClick: () => !disabled && change(toggle.valueOf(!toggle.checked)) },
-          h('strong', { id: labelId }, field.label),
-          field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null)),
+      h(SwitchControl, { id, field, value, disabled, helpId, describedBy, onChange: change }),
       ...after);
   }
 
   if (field.options?.display === 'cards') {
     return h('div', { className, style, 'data-field': field.name },
       h(ChoiceCards, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, describedBy, onChange: change }),
-      field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
+      help,
       ...after);
   }
 
   if (field.options?.display === 'pills') {
     return h('div', { className, style, 'data-field': field.name },
       h(PillChoices, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, onChange: change }),
-      field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
+      help,
       ...after);
   }
 
@@ -83,7 +92,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   }
 
   return h('div', { className, style, 'data-field': field.name },
-    field.label ? h('label', { className: 'yh-label', htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
+    field.label ? h(FieldLabel, { htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
     h('div', { id: `${id}-control`, 'aria-describedby': describedBy },
       h(FieldType, {
         data: formStore.data,
@@ -105,7 +114,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
         types: suluEntry?.types,
         value,
       })),
-    field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
+    help,
     ...after);
 }
 

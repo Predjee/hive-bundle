@@ -1,6 +1,6 @@
 import React from 'react';
 import { color } from './tokens';
-import { ensureUiStyles } from './uiStyles';
+import styles from './EmptyState.scss';
 
 const h = React.createElement;
 
@@ -18,11 +18,9 @@ const allClearIllustration = illustration(color.okWash, color.ok, 'm66 52 4 4 8-
 
 /** With `allClear`, a list of problems that has none. */
 export default function EmptyState({ title, text = null, action = null, allClear = false, ...attributes }) {
-  ensureUiStyles();
-
-  return h('div', { ...attributes, className: 'yh-empty' },
+  return h('div', { ...attributes, className: styles.empty },
     allClear ? allClearIllustration : addIllustration,
-    h('p', { className: 'yh-empty__title' }, title),
-    text ? h('p', { className: 'yh-empty__text' }, text) : null,
-    action ? h('div', { className: 'yh-empty__action' }, action) : null);
+    h('p', { className: styles.title }, title),
+    text ? h('p', { className: styles.text }, text) : null,
+    action ? h('div', { className: styles.action }, action) : null);
 }

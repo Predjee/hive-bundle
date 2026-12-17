@@ -1,7 +1,9 @@
 import React from 'react';
+import { classNames } from './components';
+import fieldStyles from './field.scss';
 import Icon from './Icon';
 import { keyOfValue, selectEntries, valueOfKey } from './selectOptions';
-import { ensureUiStyles } from './uiStyles';
+import styles from './Select.scss';
 
 const h = React.createElement;
 
@@ -13,16 +15,15 @@ const h = React.createElement;
 export default function Select({
   id, value, items, placeholder, shape = 'field', disabled = false, invalid = false, onChange, onBlur, ...attributes
 }) {
-  ensureUiStyles();
   const { entries, sections } = selectEntries(items);
   const key = keyOfValue(entries, value);
   const option = (entry) => h('option', { key: entry.key, value: entry.key, disabled: entry.disabled }, entry.label);
 
-  return h('span', { className: `yh-select yh-select--${shape}` },
+  return h('span', { className: classNames(styles.select, shape === 'pill' && styles.pill) },
     h('select', {
       ...attributes,
       id,
-      className: 'yh-select__control',
+      className: classNames(fieldStyles.input, styles.control),
       value: key,
       disabled,
       'aria-invalid': invalid ? 'true' : undefined,

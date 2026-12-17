@@ -1,0 +1,25 @@
+@import './tokens.scss';
+
+.title {
+    flex: none;
+    margin: 0 0 $space-m;
+    font-size: $font-size-title;
+    font-weight: 700;
+}
+
+.body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: $font-size-body;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $space-s;
+    margin-top: $space-l;
+}

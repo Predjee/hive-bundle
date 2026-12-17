@@ -1,0 +1,10 @@
+@import './tokens.scss';
+
+.card {
+    padding: $space-l;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-rest;
+    color: $color-ink;
+}

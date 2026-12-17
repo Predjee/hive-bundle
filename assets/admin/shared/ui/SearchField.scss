@@ -1,0 +1,63 @@
+@import './tokens.scss';
+
+.search {
+    position: relative;
+    display: block;
+
+    > svg {
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        color: $color-faint;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    > button {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+
+        &:hover:not(:disabled) {
+            transform: translateY(-50%);
+        }
+    }
+}
+
+.input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 44px 0 42px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-pill;
+    background: $color-canvas;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: $font-size-body;
+    transition: background-color $motion-duration ease, border-color $motion-duration ease;
+    -webkit-font-smoothing: antialiased;
+
+    &::placeholder {
+        color: $color-muted;
+    }
+
+    &::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    &:focus {
+        border-color: $color-ink;
+        background: $color-paper;
+        outline: none;
+        box-shadow: $focus-halo;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .input {
+        transition: none;
+    }
+}

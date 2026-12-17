@@ -1,0 +1,91 @@
+@import '../ui/tokens.scss';
+
+.bar {
+    position: sticky;
+    z-index: 5;
+    bottom: $space-l;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-m;
+    margin-top: -$space-m;
+    padding: 10px 10px 10px 22px;
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    box-shadow: $shadow-lifted;
+
+    &[data-dirty="true"] {
+        border-color: $color-accent;
+    }
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    margin: 0 auto 0 0;
+    color: $color-muted;
+    font-size: 14px;
+    font-weight: 600;
+
+    &::before {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $color-ok;
+    }
+
+    .bar[data-dirty="true"] & {
+        color: $color-accent-ink;
+
+        &::before {
+            background: $color-accent;
+        }
+    }
+
+    .bar[data-saved="true"] & {
+        color: $color-ok;
+
+        &::before {
+            display: none;
+        }
+    }
+}
+
+.actions {
+    display: flex;
+    gap: $space-s;
+}
+
+.tick {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $color-ok-wash;
+    color: $color-ok;
+    animation: saved 700ms $motion-ease;
+}
+
+@keyframes saved {
+    from {
+        opacity: 0;
+        transform: scale(.4) rotate(-20deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tick {
+        animation: none;
+    }
+}
+
+@container hive-settings (max-width: 760px) {
+    .bar {
+        border-radius: $radius-card;
+    }
+}

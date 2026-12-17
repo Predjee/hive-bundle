@@ -1,0 +1,21 @@
+@import '../shared/ui/tokens.scss';
+
+.page {
+    max-width: 760px;
+    padding: $space-xl 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    line-height: 1.5;
+}
+
+.panel {
+    display: grid;
+    gap: $space-xl;
+    padding: $space-s;
+}
+
+.title {
+    margin: 0;
+    font-size: $font-size-title;
+    font-weight: 700;
+}

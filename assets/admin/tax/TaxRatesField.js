@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { DatePicker } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Button, ConsequenceDialog, Note, Select, color, fontSize, radius, space } from '../shared/ui';
+import { Badge, Button, ConsequenceDialog, Note, Select, TextInput, color, fontSize, radius, space } from '../shared/ui';
+import classes from './TaxRatesField.scss';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from './taxRates';
 
 const h = React.createElement;
@@ -24,8 +25,6 @@ const styles = {
   push: { marginLeft: 'auto' },
   empty: { margin: 0, color: color.muted },
   link: { justifySelf: 'start' },
-  form: { display: 'grid', gap: space.m, minWidth: 0, margin: 0, border: 0 },
-  legend: { float: 'left', width: '100%', margin: 0, padding: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
   note: { clear: 'both', margin: 0, color: color.ink, fontSize: fontSize.small },
   actions: { display: 'flex', gap: space.s },
   muted: { color: color.muted },
@@ -268,8 +267,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
           }, t('remove')))
         : null))));
 
-  const form = h('fieldset', { className: 'yh-block', style: styles.form, onKeyDown },
-    h('legend', { style: styles.legend }, t('add_title')),
+  const form = h('fieldset', { className: classes.form, onKeyDown },
+    h('legend', { className: classes.legend }, t('add_title')),
     h('p', { style: styles.note }, t('add_note')),
     h('div', { style: styles.row },
       h('label', { style: styles.label }, t('type'),
@@ -282,9 +281,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
           }))),
       h('label', { style: styles.label }, t('rate'),
         h('span', { style: styles.percent },
-          h('input', {
+          h(TextInput, {
             ref: rateInput,
-            className: 'yh-input',
             style: styles.rateInput,
             inputMode: 'decimal',
             autoComplete: 'off',

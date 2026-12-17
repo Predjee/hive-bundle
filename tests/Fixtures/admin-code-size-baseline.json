@@ -19,7 +19,7 @@
   },
   "ordering/offlinePayment/OfflinePaymentDialog.js": {
     "functions": {
-      "OfflinePaymentDialog": 129
+      "OfflinePaymentDialog": 128
     }
   },
   "ordering/refund/RefundDialog.js": {
@@ -28,11 +28,11 @@
     }
   },
   "shared/settings/SettingsDocument.js": {
-    "lines": 458
+    "lines": 457
   },
   "shared/settings/SettingsField.js": {
     "functions": {
-      "SettingsField": 87
+      "SettingsField": 81
     }
   },
   "shared/settings/documentModel.js": {
@@ -45,7 +45,7 @@
   },
   "shared/ui/Popover.js": {
     "functions": {
-      "Popover": 80
+      "Popover": 79
     }
   },
   "submission/ExportDialog.js": {
@@ -62,9 +62,9 @@
     "lines": 452
   },
   "tax/TaxRatesField.js": {
-    "lines": 344,
+    "lines": 342,
     "functions": {
-      "TaxRatesField": 263
+      "TaxRatesField": 262
     }
   }
 }

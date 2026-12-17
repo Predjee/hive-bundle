@@ -1,7 +1,8 @@
 import React from 'react';
+import fieldStyles from './field.scss';
 import Icon from './Icon';
 import { ICONS } from './icons';
-import { ensureUiStyles } from './uiStyles';
+import styles from './ChoiceCards.scss';
 
 const h = React.createElement;
 
@@ -11,10 +12,9 @@ const h = React.createElement;
  * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, help?: string, icon?: string}>}} props
  */
 export default function ChoiceCards({ name, legend, value, choices, disabled = false, describedBy, onChange }) {
-  ensureUiStyles();
-  return h('fieldset', { className: 'yh-choices', 'aria-describedby': describedBy },
-    h('legend', { className: 'yh-label' }, legend),
-    choices.map((choice) => h('label', { key: String(choice.value), className: 'yh-choice' },
+  return h('fieldset', { className: styles.choices, 'aria-describedby': describedBy },
+    h('legend', { className: fieldStyles.label }, legend),
+    choices.map((choice) => h('label', { key: String(choice.value), className: styles.choice },
       h('input', {
         type: 'radio',
         name,
@@ -23,8 +23,8 @@ export default function ChoiceCards({ name, legend, value, choices, disabled = f
         disabled,
         onChange: () => onChange(choice.value),
       }),
-      ICONS[choice.icon] ? h('span', { className: 'yh-choice__icon' }, h(Icon, { name: choice.icon, size: 20 })) : null,
-      h('span', { className: 'yh-choice__check' }, h(Icon, { name: 'check', size: 14 })),
-      h('strong', { className: 'yh-choice__label' }, choice.label),
-      choice.help ? h('span', { className: 'yh-choice__help' }, choice.help) : null)));
+      ICONS[choice.icon] ? h('span', { className: styles.icon }, h(Icon, { name: choice.icon, size: 20 })) : null,
+      h('span', { className: styles.check }, h(Icon, { name: 'check', size: 14 })),
+      h('strong', { className: styles.label }, choice.label),
+      choice.help ? h('span', { className: styles.help }, choice.help) : null)));
 }

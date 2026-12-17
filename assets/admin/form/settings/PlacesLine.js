@@ -1,5 +1,6 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
+import { Hint } from '../../shared/ui';
 import { placesLine } from './formSettingsExtensions';
 
 const h = React.createElement;
@@ -37,7 +38,7 @@ export default class PlacesLine extends React.Component {
     const line = placesLine(this.state.taken, this.props.value);
 
     return line
-      ? h('p', { className: 'yh-hint' }, translate('yiggle_hive.form.overview.registrations_of_max', line))
+      ? h(Hint, { as: 'p' }, translate('yiggle_hive.form.overview.registrations_of_max', line))
       : null;
   }
 }

@@ -1,11 +1,9 @@
 import React from 'react';
-import { space } from './tokens';
+import styles from './SentenceRow.scss';
 
 const h = React.createElement;
 
-const style = { display: 'flex', flexWrap: 'wrap', gap: space.s, alignItems: 'center' };
-
 /** Parts wrap below each other when narrow. */
 export default function SentenceRow({ children }) {
-  return h('div', { style }, children);
+  return h('div', { className: styles.row }, children);
 }

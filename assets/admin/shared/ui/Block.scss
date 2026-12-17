@@ -1,0 +1,41 @@
+@import './tokens.scss';
+
+.block {
+    padding: 18px;
+    border-radius: calc($radius-card - 4px);
+    background: $color-sunk;
+    color: $color-ink;
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    margin: 0 0 $space-m;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+
+    > svg {
+        color: $color-accent;
+    }
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-s;
+    margin: 0 0 $space-m;
+
+    > .title {
+        margin: 0;
+    }
+}

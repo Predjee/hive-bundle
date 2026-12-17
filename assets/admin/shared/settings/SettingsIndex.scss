@@ -1,0 +1,130 @@
+@import '../ui/tokens.scss';
+
+.index {
+    position: sticky;
+    top: $space-l;
+
+    ol {
+        display: grid;
+        gap: $space-xs;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        display: block;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: 22px;
+        color: $color-ink;
+        text-decoration: none;
+        transition: background-color $motion-duration ease, border-color $motion-duration ease, box-shadow $motion-duration ease;
+
+        &:hover {
+            background: $color-sunk;
+        }
+
+        &[aria-current="true"] {
+            border-color: $color-line;
+            background: $color-paper;
+            box-shadow: $shadow-rest;
+        }
+    }
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    font-weight: 600;
+
+    &::before {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $color-line-strong;
+        transition: background-color $motion-duration ease;
+    }
+
+    a[aria-current="true"] &::before {
+        background: $color-accent;
+    }
+}
+
+.summary {
+    display: block;
+    margin: 1px 0 0 16px;
+    color: $color-muted;
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+}
+
+.mark {
+    margin-left: auto;
+    padding: 1px 8px;
+    border-radius: $radius-pill;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.changed {
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+}
+
+.error {
+    background: $color-bad-wash;
+    color: $color-bad;
+}
+
+.attention {
+    background: $color-wait-wash;
+    color: $color-wait;
+}
+
+.group {
+    margin: 20px 0 6px 16px;
+    color: $color-muted;
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .index a,
+    .name::before {
+        transition: none;
+    }
+}
+
+@container hive-settings (max-width: 820px) {
+    .index {
+        position: static;
+
+        ol {
+            display: flex;
+            gap: $space-s;
+            padding: 2px 2px $space-s;
+            overflow-x: auto;
+        }
+
+        a {
+            padding: 8px 16px;
+            border-color: $color-line;
+            border-radius: $radius-pill;
+            background: $color-paper;
+            white-space: nowrap;
+
+            &[aria-current="true"] {
+                border-color: $color-ink;
+            }
+        }
+    }
+
+    .summary,
+    .group {
+        display: none;
+    }
+}

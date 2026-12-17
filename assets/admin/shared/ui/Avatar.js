@@ -1,7 +1,7 @@
 import React from 'react';
-import { colorIndexOf, initialsOf } from './components';
+import styles from './Avatar.scss';
+import { classNames, colorIndexOf, initialsOf } from './components';
 import { avatarColors } from './tokens';
-import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
@@ -10,11 +10,10 @@ const h = React.createElement;
  * is spelled differently.
  */
 export default function Avatar({ name, colorKey = name, small = false }) {
-  ensureUiStyles();
   const tone = colorIndexOf(colorKey, avatarColors.length);
 
   return h('span', {
-    className: ['yh-avatar', `yh-avatar--tone-${tone}`, small && 'yh-avatar--small'].filter(Boolean).join(' '),
+    className: classNames(styles.avatar, styles[`tone${tone}`], small && styles.small),
     'aria-hidden': 'true',
   }, initialsOf(name));
 }

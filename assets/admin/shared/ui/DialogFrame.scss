@@ -1,0 +1,33 @@
+@import './tokens.scss';
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $space-l;
+    background: $color-backdrop;
+}
+
+.dialog {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100vh - 2 * $space-l);
+    padding: calc(1.5 * $space-l);
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-lifted;
+    color: $color-ink;
+    outline: none;
+}
+
+.small {
+    max-width: 480px;
+}
+
+.large {
+    max-width: 760px;
+}

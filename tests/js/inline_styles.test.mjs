@@ -27,6 +27,9 @@ function styleObjects(source, code) {
   let count = 0;
   for (const match of code.matchAll(/\bstyle\s*:\s*/g)) {
     const at = match.index + match[0].length;
+    if (code[at] === "'" || code[at] === '"') {
+      continue;
+    }
     const runtimeOnly = code[at] === '{' && CUSTOM_PROPERTIES_ONLY.test(source.slice(at + 1, closingBrace(code, at)));
     count += runtimeOnly ? 0 : 1;
   }
@@ -76,6 +79,7 @@ test('finds stylesheets, CSS strings and style objects', () => {
 test('a runtime value as a CSS custom property and ordinary templates pass', () => {
   assert.deepEqual(inlineStyles("h('div', { style: { '--hive-width': `${width}px` } });"), {});
   assert.deepEqual(inlineStyles("element.style.setProperty('--hive-width', value);"), {});
+  assert.deepEqual(inlineStyles("new Intl.NumberFormat(locale, { style: 'currency', currency });"), {});
   assert.deepEqual(inlineStyles('const url = `/admin/api/hive/forms/${id}`;'), {});
   assert.deepEqual(inlineStyles("const label = `${count} items: ${names.join(', ')}`;"), {});
 });

@@ -1,0 +1,22 @@
+@import './tokens.scss';
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-m;
+    min-height: $control-height-regular;
+    padding: 10px 14px;
+    border-radius: $radius-field;
+    background: $color-sunk;
+    color: $color-ink;
+
+    > button {
+        margin-top: 0;
+    }
+}
+
+.label {
+    font-weight: 600;
+    cursor: pointer;
+}

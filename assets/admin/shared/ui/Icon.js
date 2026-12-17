@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from './Icon.scss';
 import { ICONS } from './icons';
 
 const h = React.createElement;
@@ -11,7 +12,7 @@ export default function Icon({ name, size = 18 }) {
   }
 
   return h('svg', {
-    className: 'yh-icon',
+    className: styles.icon,
     width: size,
     height: size,
     viewBox: '0 0 24 24',

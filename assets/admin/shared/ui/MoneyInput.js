@@ -1,6 +1,6 @@
 import React from 'react';
+import AffixInput from './AffixInput';
 import { amountText, currencyAffix, parseAmount } from './money';
-import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
@@ -28,28 +28,24 @@ export default class MoneyInput extends React.Component {
   };
 
   render() {
-    ensureUiStyles();
     const { id, value, currency, locale, invalid = false, disabled = false, describedBy } = this.props;
     const { draft } = this.state;
     const affix = currencyAffix(currency, locale);
     const unreadable = draft !== null && parseAmount(draft) === null;
-    const symbol = affix ? h('span', { className: 'yh-money__symbol', 'aria-hidden': 'true' }, affix.symbol) : null;
 
-    return h('span', { className: `yh-money${affix?.after ? ' yh-money--after' : ''}` },
-      affix?.after ? null : symbol,
-      h('input', {
-        id,
-        className: 'yh-input yh-money__input',
-        type: 'text',
-        inputMode: affix?.digits === 0 ? 'numeric' : 'decimal',
-        autoComplete: 'off',
-        value: draft ?? amountText(value, locale, affix?.digits ?? 2),
-        disabled,
-        'aria-invalid': invalid || unreadable ? 'true' : undefined,
-        'aria-describedby': describedBy,
-        onChange: this.handleChange,
-        onBlur: this.handleBlur,
-      }),
-      affix?.after ? symbol : null);
+    return h(AffixInput, {
+      id,
+      affix: affix?.symbol ?? null,
+      after: affix?.after ?? false,
+      type: 'text',
+      inputMode: affix?.digits === 0 ? 'numeric' : 'decimal',
+      autoComplete: 'off',
+      value: draft ?? amountText(value, locale, affix?.digits ?? 2),
+      disabled,
+      'aria-invalid': invalid || unreadable ? 'true' : undefined,
+      'aria-describedby': describedBy,
+      onChange: this.handleChange,
+      onBlur: this.handleBlur,
+    });
   }
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConditionBuilder from '../../form/ConditionBuilder';
-import { Button, Card, Select, color, fontSize, space } from '../../shared/ui';
+import { Button, Card, FieldLabel, Select, TextInput, color, fontSize, space } from '../../shared/ui';
 import { RECEIVER_TYPES, nameOf, receiverTypeOf } from './recipientRows';
 
 const h = React.createElement;
@@ -35,8 +35,8 @@ export default class RecipientCard extends React.Component {
 
   renderInput(name, label, attributes) {
     return h('div', null,
-      h('label', { className: 'yh-label', htmlFor: `${this.id}-${name}` }, label),
-      h('input', { id: `${this.id}-${name}`, className: 'yh-input', autoComplete: 'off', disabled: this.props.disabled, ...attributes }));
+      h(FieldLabel, { htmlFor: `${this.id}-${name}` }, label),
+      h(TextInput, { id: `${this.id}-${name}`, autoComplete: 'off', disabled: this.props.disabled, ...attributes }));
   }
 
   render() {
@@ -53,7 +53,7 @@ export default class RecipientCard extends React.Component {
           }),
           this.renderInput('name', t('receiver_name'), { type: 'text', value: row.name ?? '', onChange: this.handleName }),
           h('div', null,
-            h('label', { className: 'yh-label', htmlFor: `${this.id}-type` }, t('recipient_receives')),
+            h(FieldLabel, { htmlFor: `${this.id}-type` }, t('recipient_receives')),
             h(Select, {
               id: `${this.id}-type`,
               value: receiverTypeOf(row),

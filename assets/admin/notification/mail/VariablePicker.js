@@ -2,7 +2,7 @@ import React from 'react';
 import { toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Popover } from '../../shared/ui';
+import { Button, MenuGroup, Popover } from '../../shared/ui';
 import { generalVariables, groupedVariables, mailVariables } from './mailVariables';
 
 const h = React.createElement;
@@ -22,7 +22,7 @@ class VariablePicker extends React.Component {
     const groups = groupedVariables(mailVariables(toJS(formInspector.getValueByPath('/steps')) ?? [], labels, blocks), t('group_general'));
 
     return h(Popover, { label: t('insert'), icon: 'plus', menu: true }, ({ close }) => groups.flatMap((group) => [
-      h('p', { key: `group:${group.title}`, className: 'yh-menu__group', 'aria-hidden': 'true' }, group.title),
+      h(MenuGroup, { key: `group:${group.title}`, title: group.title }),
       ...group.variables.map((variable) => h(Button, {
         key: `${variable.inBlock ? 'row:' : ''}${variable.token}`,
         variant: 'ghost',

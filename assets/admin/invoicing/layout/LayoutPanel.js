@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge, Note, PillChoices, Select } from '../../shared/ui';
+import { Badge, Note, PillChoices, Select, TextInput } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import { BlockSettingField, Field, LocalizedTextField } from './LayoutFields';
 import LogoField from './LogoField';
@@ -60,9 +60,8 @@ function AccentColorField({ value, serverError, readOnly, onChange }) {
         'aria-label': t('accent_color_pick'),
         onChange: (event) => apply(event.target.value),
       }),
-      h('input', {
+      h(TextInput, {
         id: 'yh-il-accent',
-        className: 'yh-input',
         value: draft,
         readOnly,
         maxLength: 7,

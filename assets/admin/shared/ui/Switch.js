@@ -1,5 +1,5 @@
 import React from 'react';
-import { ensureUiStyles } from './uiStyles';
+import styles from './Switch.scss';
 
 const h = React.createElement;
 
@@ -8,12 +8,11 @@ const h = React.createElement;
  * too.
  */
 export default function Switch({ id, checked, disabled = false, labelId, describedBy, onChange }) {
-  ensureUiStyles();
   return h('button', {
     id,
     type: 'button',
     role: 'switch',
-    className: 'yh-switch',
+    className: styles.switch,
     'aria-checked': checked ? 'true' : 'false',
     'aria-labelledby': labelId,
     'aria-describedby': describedBy,

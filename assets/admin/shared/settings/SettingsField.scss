@@ -1,0 +1,40 @@
+@import '../ui/tokens.scss';
+
+.field {
+    min-width: 0;
+    grid-column: span var(--hive-field-span, 12);
+
+    [class*="addButtonContainer"] {
+        text-align: left;
+    }
+
+    [class*="addButtonContainer"] [class*="addButton"] {
+        margin-left: 0;
+    }
+}
+
+.dependent {
+    padding-left: $space-l;
+    border-left: 2px solid $color-accent-wash;
+}
+
+.error {
+    margin: 6px 0 0;
+    color: $color-bad;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.switchRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.switchText {
+    cursor: pointer;
+}
+
+.switchHint {
+    margin-top: 0;
+}

@@ -1,0 +1,111 @@
+@import './tokens.scss';
+
+.anchor {
+    position: relative;
+    display: inline-block;
+}
+
+.popover {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + $space-s);
+    left: 0;
+    width: 320px;
+    max-width: calc(100vw - 2 * $space-l);
+    padding: 18px;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-lifted;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: $font-size-body;
+    transform-origin: top left;
+    animation: pop 280ms $motion-ease;
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+}
+
+.end {
+    right: 0;
+    left: auto;
+    transform-origin: top right;
+}
+
+.title {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.menuPopover {
+    width: 260px;
+    padding: calc($space-s + 4px);
+}
+
+.menu {
+    display: grid;
+    gap: 2px;
+    max-height: min(360px, 60vh);
+    margin: -$space-s;
+    padding: 4px;
+    overflow-y: auto;
+
+    > button {
+        justify-content: flex-start;
+        width: 100%;
+        padding-block: $space-s;
+        border-radius: $radius-field;
+        white-space: normal;
+        text-align: left;
+    }
+}
+
+.group {
+    margin: $space-s $space-s 2px;
+    color: $color-muted;
+    font-family: $font-family;
+    font-size: $font-size-small;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+
+    &:first-child {
+        margin-top: $space-xs;
+    }
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(.94) translateY(-4px);
+    }
+}
+
+@media (max-width: 480px) {
+    .popover {
+        position: fixed;
+        top: auto;
+        right: 16px;
+        bottom: 16px;
+        left: 16px;
+        width: auto;
+        max-width: none;
+        max-height: 70vh;
+        overflow: auto;
+        transform-origin: bottom center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .popover {
+        animation: none;
+    }
+}

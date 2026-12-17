@@ -1,0 +1,21 @@
+@import './tokens.scss';
+
+.note {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    padding: $space-m 16px;
+    border-radius: $radius-field;
+    font-size: 14.5px;
+}
+
+.info {
+    background: $color-info-wash;
+    color: $color-info;
+}
+
+.attention {
+    border: 1px solid $color-wait-line;
+    background: $color-wait-wash;
+    color: $color-wait;
+}

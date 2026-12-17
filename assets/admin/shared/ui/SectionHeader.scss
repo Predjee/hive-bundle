@@ -1,0 +1,18 @@
+@import './tokens.scss';
+
+.heading {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.withHelp {
+    margin-bottom: $space-xs;
+}
+
+.help {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+}

@@ -1,0 +1,66 @@
+@import './tokens.scss';
+
+.input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: $control-height-regular;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-field;
+    background: $color-paper;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: $font-size-body;
+    transition: border-color $motion-duration ease, box-shadow $motion-duration ease;
+    -webkit-font-smoothing: antialiased;
+
+    &::placeholder {
+        color: $color-muted;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: $color-muted;
+    }
+
+    &:focus {
+        border-color: $color-ink;
+        outline: none;
+        box-shadow: $focus-halo;
+    }
+
+    &[aria-invalid="true"] {
+        border-color: $color-bad;
+    }
+
+    &:disabled {
+        background: $color-sunk;
+        cursor: not-allowed;
+    }
+}
+
+.pill {
+    min-height: calc($control-height-small + 2px);
+    border-radius: $radius-pill;
+    font-weight: 600;
+}
+
+.label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.hint {
+    display: block;
+    max-width: 62ch;
+    margin-top: 6px;
+    color: $color-muted;
+    font-size: 13.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .input {
+        transition: none;
+    }
+}

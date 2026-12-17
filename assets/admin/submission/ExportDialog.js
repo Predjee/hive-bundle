@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT } from '../form/conditionSources';
-import { Button, Dialog, PillChoices, Select, SentenceRow, color, fontSize, radius, space } from '../shared/ui';
+import { Button, Dialog, FieldLabel, PillChoices, Select, SentenceRow, TextInput, color, fontSize, radius, space } from '../shared/ui';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
@@ -29,11 +29,10 @@ const emptyFilter = () => ({ key: null, operator: null, value: null });
 
 function TextField({ id, label, type, value, invalid = false, error = null, onChange }) {
   return h('div', null,
-    h('label', { className: 'yh-label', htmlFor: id }, label),
-    h('input', {
+    h(FieldLabel, { htmlFor: id }, label),
+    h(TextInput, {
       id,
       type,
-      className: 'yh-input',
       value,
       'aria-invalid': invalid ? 'true' : undefined,
       'aria-describedby': error ? `${id}-error` : undefined,
@@ -73,9 +72,9 @@ function ValueInput({ id, field, filter, onChange }) {
   const toValue = (value) =>
     input === 'multiple' ? String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean) : value;
 
-  return h('input', {
+  return h(TextInput, {
     type,
-    className: 'yh-input yh-input--pill',
+    pill: true,
     style: styles.value,
     'aria-label': tc('part_value'),
     placeholder: tc(input === 'multiple' ? 'choose_values' : 'choose_value'),
@@ -219,7 +218,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
           h(TextField, { id: `${ID}-max`, label: t('max_total'), type: 'number', value: maxTotal, onChange: setMaxTotal }))
         : null,
       h('fieldset', { style: styles.group, 'aria-describedby': `${ID}-answers-hint` },
-        h('legend', { className: 'yh-label' }, t('answers')),
+        h(FieldLabel, { as: 'legend' }, t('answers')),
         h('p', { id: `${ID}-answers-hint`, style: { ...styles.hint, marginTop: 0 } }, t('answers_hint')),
         filters.length > 0 ? h('ul', { style: styles.rules }, filters.map(renderFilter)) : null,
         h(Button, { variant: 'ghost', small: true, icon: 'plus', onClick: () => setFilters([...filters, emptyFilter()]) }, t('add_filter'))));

@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../../form/conditionSources';
 import { fieldType } from './mailVariables';
 import { isSatisfied } from '../../shared/condition_rules.js';
-import { Dialog, Select, Switch, color, fontSize, space } from '../../shared/ui';
+import { Dialog, Select, Switch, TextInput, color, fontSize, space } from '../../shared/ui';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
@@ -47,9 +47,8 @@ function AnswerInput({ id, source, value, onChange }) {
     return h(Select, { id, value: value ?? null, items: options, placeholder: tc('choose_value'), onChange });
   }
 
-  return h('input', {
+  return h(TextInput, {
     id,
-    className: 'yh-input',
     placeholder: tc('choose_value'),
     value: value ?? '',
     onChange: (event) => onChange(event.target.value === '' ? null : event.target.value),

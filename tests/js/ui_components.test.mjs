@@ -1,16 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-    buttonClassName, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex,
+    buttonClasses, classNames, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex,
 } from '../../assets/admin/shared/ui/components.js';
 import { ICONS } from '../../assets/admin/shared/ui/icons.js';
 import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared/ui/selectOptions.js';
 
 test('a button is a secondary pill unless told otherwise', () => {
-    assert.equal(buttonClassName(), 'yh-btn yh-btn--secondary');
-    assert.equal(buttonClassName({ variant: 'primary', small: true, iconOnly: true }), 'yh-btn yh-btn--primary yh-btn--small yh-btn--icon');
-    assert.equal(buttonClassName({ variant: 'primary', loading: true }), 'yh-btn yh-btn--primary yh-btn--loading');
-    assert.throws(() => buttonClassName({ variant: 'danger' }), /Unknown button variant "danger"/);
+    assert.deepEqual(buttonClasses(), ['button', 'secondary']);
+    assert.deepEqual(buttonClasses({ variant: 'primary', small: true, iconOnly: true }), ['button', 'primary', 'small', 'icon']);
+    assert.deepEqual(buttonClasses({ variant: 'primary', loading: true }), ['button', 'primary', 'loading']);
+    assert.throws(() => buttonClasses({ variant: 'danger' }), /Unknown button variant "danger"/);
+});
+
+test('class names leave out what is not set', () => {
+    assert.equal(classNames('card', false, null, undefined, '', 'wide'), 'card wide');
+    assert.equal(classNames(), '');
 });
 
 test('a count bubble shows whole numbers and caps large ones', () => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
+import styles from './SaveBar.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
@@ -11,16 +12,16 @@ export default function SaveBar({ state, changedCount, saving, justSaved, onSave
   const dirty = changedCount > 0;
 
   return h('div', {
-    className: 'yh-savebar',
+    className: styles.bar,
     role: 'region',
     'aria-label': t('save_bar'),
     'data-dirty': dirty ? 'true' : 'false',
     'data-saved': justSaved && !dirty ? 'true' : 'false',
   },
-  h('p', { className: 'yh-savebar__status', role: 'status', 'aria-live': 'polite' },
-    justSaved && !dirty ? h('span', { className: 'yh-savebar__tick' }, h(Icon, { name: 'check', size: 14 })) : null,
+  h('p', { className: styles.status, role: 'status', 'aria-live': 'polite' },
+    justSaved && !dirty ? h('span', { className: styles.tick }, h(Icon, { name: 'check', size: 14 })) : null,
     translate(state.key, state.parameters)),
-  h('div', { className: 'yh-savebar__actions' },
+  h('div', { className: styles.actions },
     dirty && !saving ? h(Button, { variant: 'secondary', onClick: onUndo }, t('undo')) : null,
     h(Button, {
       variant: 'primary',

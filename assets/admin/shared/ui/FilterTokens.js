@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Icon from './Icon';
 import { focusAfterRemoval } from './components';
-import { ensureUiStyles } from './uiStyles';
+import styles from './FilterTokens.scss';
 
 const h = React.createElement;
 
@@ -12,7 +12,6 @@ const h = React.createElement;
  * @param {{label: string, filters: Array<{id: string, label: string}>, onRemove: function(string)}} props
  */
 export default function FilterTokens({ label, filters, onRemove }) {
-  ensureUiStyles();
   const list = useRef(null);
   const pendingFocus = useRef(null);
 
@@ -21,7 +20,7 @@ export default function FilterTokens({ label, filters, onRemove }) {
       return;
     }
 
-    list.current.querySelectorAll('.yh-token__remove')[pendingFocus.current]?.focus();
+    list.current.querySelectorAll('button')[pendingFocus.current]?.focus();
     pendingFocus.current = null;
   }, [filters]);
 
@@ -34,12 +33,12 @@ export default function FilterTokens({ label, filters, onRemove }) {
     onRemove(filters[index].id);
   };
 
-  return h('ul', { ref: list, className: 'yh-tokens', 'aria-label': label },
-    filters.map((filter, index) => h('li', { key: filter.id, className: 'yh-token' },
+  return h('ul', { ref: list, className: styles.tokens, 'aria-label': label },
+    filters.map((filter, index) => h('li', { key: filter.id, className: styles.token },
       h('span', null, filter.label),
       h('button', {
         type: 'button',
-        className: 'yh-token__remove',
+        className: styles.remove,
         'aria-label': translate('yiggle_hive.ui.remove_filter', { filter: filter.label }),
         onClick: () => remove(index),
       }, h(Icon, { name: 'x', size: 14 })))));

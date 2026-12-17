@@ -1,0 +1,41 @@
+@import './tokens.scss';
+
+.select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    vertical-align: middle;
+
+    > svg {
+        position: absolute;
+        right: 14px;
+        color: $color-muted;
+        pointer-events: none;
+    }
+}
+
+.control {
+    padding-right: 40px;
+    appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.pill {
+    width: auto;
+
+    > .control {
+        field-sizing: content;
+        min-width: 7em;
+        min-height: calc($control-height-small + 2px);
+        padding: 0 34px 0 14px;
+        border-radius: $radius-pill;
+        font-weight: 600;
+    }
+
+    > svg {
+        right: 12px;
+    }
+}

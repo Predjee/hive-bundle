@@ -1,0 +1,23 @@
+@import '../shared/ui/tokens.scss';
+
+.form {
+    display: grid;
+    gap: $space-m;
+    min-width: 0;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    border-radius: calc($radius-card - 4px);
+    background: $color-sunk;
+    color: $color-ink;
+}
+
+.legend {
+    float: left;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    font-weight: 700;
+}

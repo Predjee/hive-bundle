@@ -1,0 +1,41 @@
+@import './tokens.scss';
+
+.avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.small {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+.tone0 {
+    background: $avatar-0;
+}
+
+.tone1 {
+    background: $avatar-1;
+}
+
+.tone2 {
+    background: $avatar-2;
+}
+
+.tone3 {
+    background: $avatar-3;
+}
+
+.tone4 {
+    background: $avatar-4;
+}

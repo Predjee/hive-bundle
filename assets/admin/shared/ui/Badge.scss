@@ -1,0 +1,57 @@
+@import './tokens.scss';
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: $radius-pill;
+    font-family: $font-family;
+    font-size: $font-size-small;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    &::before {
+        content: "";
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+}
+
+.withIcon::before {
+    content: none;
+}
+
+.neutral {
+    background: $color-sunk;
+    color: $color-ink;
+}
+
+.accent {
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+}
+
+.warning {
+    background: $color-wait-wash;
+    color: $color-wait;
+}
+
+.success {
+    background: $color-ok-wash;
+    color: $color-ok;
+}
+
+.danger {
+    background: $color-bad-wash;
+    color: $color-bad;
+}
+
+.info {
+    background: $color-info-wash;
+    color: $color-info;
+}

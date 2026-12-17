@@ -2,12 +2,18 @@
 
 export const BUTTON_VARIANTS = ['primary', 'accent', 'secondary', 'ghost'];
 
-export function buttonClassName({ variant = 'secondary', small = false, iconOnly = false, loading = false } = {}) {
+/** The keys of the button's style module that apply, in order. */
+export function buttonClasses({ variant = 'secondary', small = false, iconOnly = false, loading = false } = {}) {
   if (!BUTTON_VARIANTS.includes(variant)) {
     throw new Error(`Unknown button variant "${variant}".`);
   }
 
-  return ['yh-btn', `yh-btn--${variant}`, small && 'yh-btn--small', iconOnly && 'yh-btn--icon', loading && 'yh-btn--loading'].filter(Boolean).join(' ');
+  return ['button', variant, small && 'small', iconOnly && 'icon', loading && 'loading'].filter(Boolean);
+}
+
+/** Leaves out what is not set, so a condition can stand in the list. */
+export function classNames(...names) {
+  return names.filter(Boolean).join(' ');
 }
 
 const COUNT_CAP = 999;

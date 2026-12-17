@@ -1,0 +1,48 @@
+@import './tokens.scss';
+
+.copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px 2px 10px;
+    border: 1px dashed $color-line-strong;
+    border-radius: $radius-pill;
+    color: $color-ink;
+    font-family: $font-mono;
+    font-size: $font-size-small;
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.6;
+}
+
+.button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $color-muted;
+    cursor: pointer;
+    transition: $transition-lift;
+
+    &:hover {
+        background: $color-sunk;
+        color: $color-ink;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+}
