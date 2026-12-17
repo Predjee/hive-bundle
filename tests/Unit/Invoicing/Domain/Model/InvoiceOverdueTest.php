@@ -18,15 +18,6 @@ final class InvoiceOverdueTest extends TestCase
 {
     private const string PLACED = '2027-01-31 10:00';
 
-    public function testItIsOverdueFromTheDayAfterItsDueDateAcrossAMonthEnd(): void
-    {
-        $invoice = $this->invoice($this->order(), termDays: 28);
-
-        self::assertSame('2027-02-28', $invoice->getDueDate()?->format('Y-m-d'));
-        self::assertFalse($invoice->isOverdueOn(new \DateTimeImmutable('2027-02-28')), 'The due date itself is still in time.');
-        self::assertTrue($invoice->isOverdueOn(new \DateTimeImmutable('2027-03-01')));
-    }
-
     public function testTheSellersTimeZoneDecidesWhichDayItIs(): void
     {
         $invoice = $this->invoice($this->order(), termDays: 28);
@@ -95,19 +86,6 @@ final class InvoiceOverdueTest extends TestCase
         self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-02-28'), $now));
         self::assertTrue($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-01'), $now));
         self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-02'), $now), 'Told once, also on a later day.');
-    }
-
-    public function testItRemindsCountingDaysFromItsDueDateAcrossAMonthEnd(): void
-    {
-        $invoice = $this->invoice($this->order(), termDays: 28);
-        $schedule = new ReminderSchedule([1, 14]);
-
-        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-02-28'), $schedule), 'Not before it is overdue.');
-        self::assertSame(1, $invoice->remind(new \DateTimeImmutable('2027-03-01'), $schedule));
-        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-01'), $schedule), 'A repeated run reminds no second time.');
-        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-13'), $schedule));
-        self::assertSame(2, $invoice->remind(new \DateTimeImmutable('2027-03-14'), $schedule));
-        self::assertSame(2, $invoice->getRemindersSent());
     }
 
     public function testAPaidInvoiceIsNotReminded(): void

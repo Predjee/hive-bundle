@@ -271,12 +271,6 @@ parameters:
 			path: src/Invoicing/Application/Invoice/MissedInvoices.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Invoice\:\:creditNoteForRefund\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Invoicing/Domain/Model/Invoice.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceLayoutDefinition\:\:zonesFrom\(\)" is 20, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

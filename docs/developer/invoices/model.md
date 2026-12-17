@@ -49,7 +49,9 @@ and what an invoice asks to be paid:
 | `overdue_noticed_at` | `datetime_immutable`, null | When the daily check first found it overdue and dispatched `InvoiceOverdueEvent`; overdue itself is derived |
 | `reminders_sent` | `smallint`, default 0 | The number of the latest payment reminder sent, counted before its mail is queued |
 
-Everything else stays as stored since 0.7.
+Everything else stays as stored since 0.7. In the model these columns are `InvoicePaymentTerms`, which owns the overdue
+and reminder rules; the lines, their sums, the tax breakdown, the currency and the total are `InvoiceLines`. Both are
+Doctrine embeddables on the same table, so the columns keep their names.
 
 ### `hive_form_invoice_settings`
 

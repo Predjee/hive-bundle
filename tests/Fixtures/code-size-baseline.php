@@ -169,14 +169,6 @@ return [
     'Invoicing/Application/Mail/InvoiceMailContextProvider.php::InvoiceMailContextProvider' => [
         'constructor' => 7,
     ],
-    'Invoicing/Domain/Model/Invoice.php::Invoice' => [
-        'lines' => 516,
-        'methods' => [
-            '__construct' => 50,
-            'creditNoteFor' => 32,
-            'creditNoteForRefund' => 52,
-        ],
-    ],
     'Invoicing/Domain/Model/Layout/InvoiceLayoutVersion.php::InvoiceLayoutVersion' => [
         'methods' => [
             'violations' => 36,

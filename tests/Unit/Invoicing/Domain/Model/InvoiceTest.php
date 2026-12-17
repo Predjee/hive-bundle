@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Invoicing\Domain\Model;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceLines;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
@@ -145,7 +146,7 @@ final class InvoiceTest extends TestCase
             self::assertSame(['Grote Markt 1', '1000', 'Brussel', 'PO-4711'], [$buyer['street'] ?? null, $buyer['postalCode'] ?? null, $buyer['city'] ?? null, $buyer['reference'] ?? null]);
             foreach ($document->getLines() as $line) {
                 self::assertNotSame('', $line['label']);
-                self::assertSame(Invoice::UNIT_CODE, $line['unitCode'] ?? null);
+                self::assertSame(InvoiceLines::UNIT_CODE, $line['unitCode'] ?? null);
                 self::assertSame('AE', $line['tax']['code'] ?? null);
                 self::assertSame('VATEX-EU-AE', $line['tax']['exemptionReason'] ?? null);
             }
@@ -173,7 +174,7 @@ final class InvoiceTest extends TestCase
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         $line = $invoice->getLines()[0];
-        self::assertSame(Invoice::UNIT_CODE, $line['unitCode'] ?? null);
+        self::assertSame(InvoiceLines::UNIT_CODE, $line['unitCode'] ?? null);
         self::assertSame('AE', $line['tax']['code'] ?? null);
         self::assertSame('VATEX-EU-AE', $line['tax']['exemptionReason'] ?? null);
         self::assertSame('AE', $invoice->getTaxBreakdown()[0]['code'] ?? null);

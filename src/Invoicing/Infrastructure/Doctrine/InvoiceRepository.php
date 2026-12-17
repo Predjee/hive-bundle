@@ -105,7 +105,7 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     {
         $found = $this->ofForm($formUuid)
             ->select('invoice.id')
-            ->andWhere('invoice.amountDueMinor > 0')
+            ->andWhere('invoice.paymentTerms.amountDueMinor > 0')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
@@ -135,7 +135,7 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
         $query = $this->em->createQueryBuilder()
             ->from(Invoice::class, 'invoice')
             ->join('invoice.order', 'o')
-            ->where('invoice.overdueNoticedAt IS NULL');
+            ->where('invoice.paymentTerms.overdueNoticedAt IS NULL');
 
         return $this->overdue($query, $sellerDay);
     }
@@ -156,13 +156,13 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
         $candidates = $query
             ->select('invoice')
             ->andWhere('invoice.type = :invoice')
-            ->andWhere('invoice.amountDueMinor > 0')
-            ->andWhere('invoice.dueDate < :day')
+            ->andWhere('invoice.paymentTerms.amountDueMinor > 0')
+            ->andWhere('invoice.paymentTerms.dueDate < :day')
             ->andWhere('o.state IN (:open)')
             ->setParameter('invoice', InvoiceType::Invoice->value)
             ->setParameter('day', $sellerDay->format('Y-m-d'))
             ->setParameter('open', [OrderState::Placed->value, OrderState::Paid->value])
-            ->orderBy('invoice.dueDate', 'ASC')
+            ->orderBy('invoice.paymentTerms.dueDate', 'ASC')
             ->addOrderBy('invoice.number', 'ASC')
             ->getQuery()
             ->getResult();
