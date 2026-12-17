@@ -1,0 +1,13 @@
+@import '../../shared/ui/tokens.scss';
+
+.status {
+    margin: $space-m 0 0;
+    color: $color-muted;
+    font-size: $font-size-body;
+}
+
+.problem {
+    margin: $space-m 0 0;
+    color: $color-bad;
+    font-size: $font-size-body;
+}

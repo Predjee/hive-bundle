@@ -1,0 +1,59 @@
+@import '../shared/ui/tokens.scss';
+
+.body {
+    display: grid;
+    gap: $space-l;
+    color: $color-ink;
+    font-size: $font-size-body;
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: $space-m;
+}
+
+.hint {
+    color: $color-muted;
+    font-size: $font-size-small;
+    margin: $space-xs 0 0;
+}
+
+.error {
+    color: $color-bad;
+    font-size: $font-size-small;
+    margin: $space-xs 0 0;
+}
+
+.group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.rules {
+    display: grid;
+    gap: $space-s;
+    margin: $space-s 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rule {
+    padding: $space-s $space-m;
+    border-radius: $radius-field;
+    background: $color-canvas;
+}
+
+.remove {
+    margin-left: auto;
+}
+
+.value {
+    min-width: 160px;
+}
+
+.answersHint {
+    margin-top: 0;
+}

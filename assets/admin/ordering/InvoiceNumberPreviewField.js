@@ -1,13 +1,8 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { color, fontSize } from '../shared/ui/tokens';
 import { invoiceNumber } from './invoiceNumber';
-
-const styles = {
-  preview: { margin: 0, color: color.ink, fontSize: fontSize.body },
-  number: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
-};
+import classes from './InvoiceNumberPreviewField.scss';
 
 function InvoiceNumberPreviewField({ formInspector }) {
   const value = (path) => formInspector?.getValueByPath(`/${path}`);
@@ -23,13 +18,13 @@ function InvoiceNumberPreviewField({ formInspector }) {
 
   return React.createElement(
     'p',
-    { style: styles.preview, 'aria-live': 'polite' },
+    { className: classes.preview, 'aria-live': 'polite' },
     number === null
       ? translate('yiggle_hive.commerce.shop_settings.invoices.preview_invalid')
       : [
         translate('yiggle_hive.commerce.shop_settings.invoices.preview'),
         ' ',
-        React.createElement('span', { key: 'number', style: styles.number }, number),
+        React.createElement('span', { key: 'number', className: classes.number }, number),
       ],
   );
 }

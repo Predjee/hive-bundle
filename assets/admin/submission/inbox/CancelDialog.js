@@ -1,17 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Checkbox } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { ConsequenceDialog, color, fontSize, space } from '../../shared/ui';
+import { ConsequenceDialog } from '../../shared/ui';
 import { loadCancelOptions, postCancel } from './inboxRequests';
+import classes from './CancelDialog.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.cancel.${key}`, parameters);
-
-const styles = {
-  status: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: 0, color: color.bad, fontSize: fontSize.body },
-  places: { marginBottom: space.s },
-};
 
 /** Places can go back, money never: a paid registration points to *Refund money…* as the next step. */
 export default function CancelDialog({ id, name, onClose, onDone }) {
@@ -45,11 +40,11 @@ export default function CancelDialog({ id, name, onClose, onDone }) {
 
   let body = null;
   if (loadFailed) {
-    body = h('p', { role: 'alert', style: styles.problem }, t('load_error'));
+    body = h('p', { role: 'alert', className: classes.problem }, t('load_error'));
   } else if (options === null) {
-    body = h('p', { role: 'status', style: styles.status }, t('loading'));
+    body = h('p', { role: 'status', className: classes.status }, t('loading'));
   } else if (places > 0) {
-    body = h('div', { style: styles.places },
+    body = h('div', { className: classes.places },
       h(Checkbox, { checked: releasePlaces, onChange: setReleasePlaces }, t('release_places', { count: places })));
   }
 

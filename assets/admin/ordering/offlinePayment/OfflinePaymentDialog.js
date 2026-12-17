@@ -7,23 +7,13 @@ import MoneyInput from '../../shared/ui/MoneyInput';
 import MoneyText from '../../shared/ui/MoneyText';
 import SwitchRow from '../../shared/ui/SwitchRow';
 import { currencyAffix, minorUnits } from '../../shared/ui/money';
-import { color, fontSize, space } from '../../shared/ui/tokens';
 import { loadOfflinePaymentOptions, postOfflinePaymentEntry } from './offlinePaymentRequests';
 import { amountLimit, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull } from './paymentEntry';
 import { dateOfDay, isoDay, isReceivableDay } from './receivedDay';
+import classes from './OfflinePaymentDialog.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.commerce.offline_payment.dialog.${key}`, parameters);
-
-const styles = {
-  stack: { display: 'grid', gap: space.l },
-  label: { display: 'grid', gap: space.xs, fontSize: fontSize.body, fontWeight: 600 },
-  status: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: 0, color: color.bad, fontSize: fontSize.body },
-  received: { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: space.xs, fontSize: fontSize.body },
-  receivedRow: { display: 'flex', justifyContent: 'space-between', gap: space.m },
-  textarea: { font: 'inherit', fontWeight: 400, minHeight: 64, resize: 'vertical' },
-};
 
 let dialogs = 0;
 
@@ -33,8 +23,8 @@ function ReceivedSoFar({ payments, currency, locale }) {
   }
 
   return h('div', null,
-    h('p', { style: { ...styles.status, marginBottom: space.xs } }, t('received_so_far')),
-    h('ul', { style: styles.received }, payments.map((payment) => h('li', { key: payment.id, style: styles.receivedRow },
+    h('p', { className: `${classes.status} ${classes.receivedTitle}` }, t('received_so_far')),
+    h('ul', { className: classes.received }, payments.map((payment) => h('li', { key: payment.id, className: classes.receivedRow },
       h('span', null, payment.on, ' · ', t(`kind_${payment.kind}`), payment.reason ? ` · ${payment.reason}` : ''),
       h(MoneyText, { amount: payment.kind === 'paid_back' ? -payment.amount : payment.amount, currency, locale })))));
 }
@@ -98,25 +88,25 @@ export default function OfflinePaymentDialog({ endpoint, onClose, onDone }) {
 
   let body;
   if (loadFailed) {
-    body = h('p', { role: 'alert', style: styles.problem }, t('load_error'));
+    body = h('p', { role: 'alert', className: classes.problem }, t('load_error'));
   } else if (options === null) {
-    body = h('p', { role: 'status', style: styles.status }, t('loading'));
+    body = h('p', { role: 'status', className: classes.status }, t('loading'));
   } else {
-    body = h('div', { style: styles.stack },
+    body = h('div', { className: classes.stack },
       h(ReceivedSoFar, { payments: options.payments ?? [], currency: options.currency, locale: options.locale }),
       options.actions?.settleDifference
         ? h(SwitchRow, { id: `${name}-difference`, label: t('accept_difference'), checked: acceptDifference, onChange: setAcceptDifference })
         : null,
       mode === DIFFERENCE
-        ? h('label', { style: styles.label }, t('reason'),
+        ? h('label', { className: classes.label }, t('reason'),
           h(TextArea, {
-            style: styles.textarea,
+            className: classes.textarea,
             value: reason,
             maxLength: 255,
             placeholder: t('reason_example'),
             onChange: (event) => setReason(event.target.value),
           }))
-        : h('label', { style: styles.label, htmlFor: `${name}-amount` }, t(mode === PAY_BACK ? 'amount_paid_back' : 'amount_received'),
+        : h('label', { className: classes.label, htmlFor: `${name}-amount` }, t(mode === PAY_BACK ? 'amount_paid_back' : 'amount_received'),
           h(MoneyInput, {
             id: `${name}-amount`,
             value: amount,
@@ -125,14 +115,14 @@ export default function OfflinePaymentDialog({ endpoint, onClose, onDone }) {
             invalid: request === null || amountTooHigh,
             onChange: setAmount,
           })),
-      h('label', { style: styles.label }, t(mode === PAY_BACK ? 'paid_back_on' : 'received_on'),
+      h('label', { className: classes.label }, t(mode === PAY_BACK ? 'paid_back_on' : 'received_on'),
         h(DatePicker, {
           value: day === '' ? null : dateOfDay(day),
           valid: dayValid,
           onChange: (date) => setDay(date ? isoDay(date) : ''),
         })),
-      dayValid ? null : h('p', { role: 'alert', style: styles.problem }, t('wrong_day')),
-      amountTooHigh ? h('p', { role: 'alert', style: styles.problem }, t('too_much'), ' ', money(limit)) : null,
+      dayValid ? null : h('p', { role: 'alert', className: classes.problem }, t('wrong_day')),
+      amountTooHigh ? h('p', { role: 'alert', className: classes.problem }, t('too_much'), ' ', money(limit)) : null,
       invoice
         ? h(SwitchRow, { id: `${name}-invoice`, label: t('send_invoice'), checked: sendInvoice, onChange: setSendInvoice })
         : null,

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { DatePicker } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Button, ConsequenceDialog, Note, Select, TextInput, color, fontSize, radius, space } from '../shared/ui';
+import { Badge, Button, ConsequenceDialog, Note, Select, TextInput } from '../shared/ui';
 import classes from './TaxRatesField.scss';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from './taxRates';
 
@@ -11,35 +11,6 @@ const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
 const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
 const TYPE_ID = 'hive-tax-rate-type';
-
-const styles = {
-  root: { display: 'grid', gap: space.l },
-  heading: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
-  help: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small },
-  list: { display: 'grid', gap: space.s, margin: 0, padding: 0, listStyle: 'none' },
-  item: { display: 'grid', gap: space.xs, padding: `${space.m}px ${space.l}px`, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.paper },
-  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m, minHeight: 32 },
-  name: { flex: '1 1 10em', color: color.ink, fontWeight: 600 },
-  rate: { color: color.ink, fontSize: 20, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
-  change: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m, minHeight: 32, paddingTop: space.xs, borderTop: `1px dashed ${color.line}`, fontSize: fontSize.small, color: color.muted },
-  push: { marginLeft: 'auto' },
-  empty: { margin: 0, color: color.muted },
-  link: { justifySelf: 'start' },
-  note: { clear: 'both', margin: 0, color: color.ink, fontSize: fontSize.small },
-  actions: { display: 'flex', gap: space.s },
-  muted: { color: color.muted },
-  row: { display: 'flex', flexWrap: 'wrap', gap: space.m, alignItems: 'flex-end' },
-  label: { display: 'grid', gap: space.xs, color: color.ink, fontSize: fontSize.small, fontWeight: 600 },
-  type: { width: 220 },
-  percent: { display: 'inline-flex', alignItems: 'center', gap: space.xs },
-  rateInput: { width: 96, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  date: { width: 180 },
-  error: { margin: 0, color: color.bad, fontSize: fontSize.small, fontWeight: 600 },
-  status: { margin: 0, color: color.ok, fontSize: fontSize.small },
-  findings: { display: 'grid', gap: space.s, margin: `${space.s}px 0 0`, padding: 0, listStyle: 'none' },
-  finding: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
-  findingText: { flex: '1 1 16em' },
-};
 
 const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);
 
@@ -122,7 +93,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
   }, [open]);
 
   if (data === null) {
-    return failed ? h('p', { role: 'alert', style: styles.error }, t('load_error')) : null;
+    return failed ? h('p', { role: 'alert', className: classes.error }, t('load_error')) : null;
   }
 
   const today = new Date();
@@ -206,11 +177,11 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
   });
 
   const findings = data.findings.length === 0 ? null : h('div', { role: 'region', 'aria-label': t('findings_title') },
-    h('p', { style: styles.help }, t('findings_info')),
-    h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}` },
+    h('p', { className: classes.help }, t('findings_info')),
+    h('ul', { className: classes.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}` },
       h(Note, { tone: 'attention' },
-        h('span', { style: styles.finding },
-          h('span', { style: styles.findingText }, findingText(finding)),
+        h('span', { className: classes.finding },
+          h('span', { className: classes.findingText }, findingText(finding)),
           editable && finding.canBeAdded
             ? h(Button, {
               small: true,
@@ -246,18 +217,18 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
 
   const valid = (property) => error?.property !== property;
 
-  const items = data.categories.map(({ category, current, upcoming }) => h('li', { key: category, style: styles.item },
-    h('div', { style: styles.line },
-      h('span', { style: styles.name }, categoryLabel(category)),
+  const items = data.categories.map(({ category, current, upcoming }) => h('li', { key: category, className: classes.item },
+    h('div', { className: classes.line },
+      h('span', { className: classes.name }, categoryLabel(category)),
       current === null
-        ? h('span', { style: styles.muted }, t('none_yet'))
-        : h('span', { style: styles.rate }, `${current.rate}%`),
+        ? h('span', { className: classes.muted }, t('none_yet'))
+        : h('span', { className: classes.rate }, `${current.rate}%`),
       current?.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null),
-    upcoming.map((rate) => h('div', { key: `${rate.since}-${rate.id ?? 'bundled'}`, style: styles.change },
+    upcoming.map((rate) => h('div', { key: `${rate.since}-${rate.id ?? 'bundled'}`, className: classes.change },
       h('span', null, t('becomes', { rate: rate.rate, date: formatDate(rate.since) })),
       rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
       editable && rate.removable
-        ? h('span', { style: styles.push },
+        ? h('span', { className: classes.push },
           h(Button, {
             variant: 'ghost',
             small: true,
@@ -269,21 +240,21 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
 
   const form = h('fieldset', { className: classes.form, onKeyDown },
     h('legend', { className: classes.legend }, t('add_title')),
-    h('p', { style: styles.note }, t('add_note')),
-    h('div', { style: styles.row },
-      h('label', { style: styles.label }, t('type'),
-        h('span', { style: styles.type },
+    h('p', { className: classes.note }, t('add_note')),
+    h('div', { className: classes.row },
+      h('label', { className: classes.label }, t('type'),
+        h('span', { className: classes.type },
           h(Select, {
             id: TYPE_ID,
             value: draft.category,
             items: data.types.map(({ category }) => ({ value: category, label: categoryLabel(category) })),
             onChange: (category) => setDraft({ ...draft, category, rate: suggestedRate(data.types, category) }),
           }))),
-      h('label', { style: styles.label }, t('rate'),
-        h('span', { style: styles.percent },
+      h('label', { className: classes.label }, t('rate'),
+        h('span', { className: classes.percent },
           h(TextInput, {
             ref: rateInput,
-            style: styles.rateInput,
+            className: classes.rateInput,
             inputMode: 'decimal',
             autoComplete: 'off',
             value: draft.rate,
@@ -291,34 +262,34 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
             onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
           }),
           h('span', { 'aria-hidden': 'true' }, '%'))),
-      h('label', { style: styles.label }, t('start'),
-        h('span', { style: styles.date },
+      h('label', { className: classes.label }, t('start'),
+        h('span', { className: classes.date },
           h(DatePicker, {
             value: draft.validFrom === '' ? null : dateOf(draft.validFrom),
             valid: valid('validFrom'),
             onChange: (date) => setDraft({ ...draft, validFrom: date ? isoDate(date) : '' }),
           }))),
-      h('div', { style: styles.actions },
+      h('div', { className: classes.actions },
         h(Button, { variant: 'primary', disabled: adding, 'aria-busy': adding ? 'true' : undefined, onClick: add }, t('add')),
         h(Button, { onClick: closeForm }, t('cancel')))),
-    error ? h('p', { role: 'alert', style: styles.error }, error.message) : null);
+    error ? h('p', { role: 'alert', className: classes.error }, error.message) : null);
 
-  return h('div', { role: 'group', 'aria-labelledby': 'hive-tax-rates-title', style: styles.root },
+  return h('div', { role: 'group', 'aria-labelledby': 'hive-tax-rates-title', className: classes.root },
     h('div', null,
-      h('h4', { id: 'hive-tax-rates-title', style: styles.heading }, t('title', { country: countryName(data.country) })),
-      h('p', { style: styles.help }, t('info'))),
+      h('h4', { id: 'hive-tax-rates-title', className: classes.heading }, t('title', { country: countryName(data.country) })),
+      h('p', { className: classes.help }, t('info'))),
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
       ? h('div', { role: 'status' }, h(Note, { tone: 'attention' }, t('country_changed', { country: countryName(typedCountry) })))
       : null,
     findings,
-    !open && error ? h('p', { role: 'alert', style: styles.error }, error.message) : null,
-    items.length > 0 ? h('ul', { style: styles.list }, items) : h('p', { style: styles.empty }, t('empty')),
+    !open && error ? h('p', { role: 'alert', className: classes.error }, error.message) : null,
+    items.length > 0 ? h('ul', { className: classes.list }, items) : h('p', { className: classes.empty }, t('empty')),
     editable && open ? form : null,
     editable && !open
-      ? h('span', { style: styles.link },
+      ? h('span', { className: classes.link },
         h(Button, { ref: opener, small: true, icon: 'plus', onClick: openForm }, t('add')))
       : null,
-    h('p', { role: 'status', 'aria-live': 'polite', style: styles.status }, status),
+    h('p', { role: 'status', 'aria-live': 'polite', className: classes.status }, status),
     h(ConsequenceDialog, {
       open: removing !== null,
       title: t('remove_title'),

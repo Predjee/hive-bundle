@@ -1,0 +1,51 @@
+@import '../../shared/ui/tokens.scss';
+
+.stack {
+    display: grid;
+    gap: $space-l;
+}
+
+.label {
+    display: grid;
+    gap: $space-xs;
+    font-size: $font-size-body;
+    font-weight: 600;
+}
+
+.status {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-body;
+}
+
+.problem {
+    margin: 0;
+    color: $color-bad;
+    font-size: $font-size-body;
+}
+
+.received {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: $space-xs;
+    font-size: $font-size-body;
+}
+
+.receivedRow {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-m;
+}
+
+.textarea {
+    font: inherit;
+    font-weight: 400;
+    min-height: 64px;
+    resize: vertical;
+}
+
+.receivedTitle {
+    margin-bottom: $space-xs;
+}

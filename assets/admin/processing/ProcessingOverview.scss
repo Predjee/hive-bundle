@@ -1,0 +1,173 @@
+@import '../shared/ui/tokens.scss';
+
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xl;
+    max-width: 1200px;
+    padding-bottom: $space-xl;
+    font-family: $font-family;
+}
+
+.banner {
+    display: flex;
+    align-items: center;
+    gap: $space-m;
+    padding: $space-m $space-l;
+    border: 1px solid var(--hive-tone-line);
+    border-radius: $radius-card;
+    background: var(--hive-tone-wash);
+    color: var(--hive-tone);
+}
+
+.toneOk {
+    --hive-tone: $color-ok;
+    --hive-tone-wash: $color-ok-wash;
+    --hive-tone-line: $color-ok-line;
+}
+
+.toneUnknown {
+    --hive-tone: $color-ink;
+    --hive-tone-wash: $color-sunk;
+    --hive-tone-line: $color-line-strong;
+}
+
+.toneWarning {
+    --hive-tone: $color-wait;
+    --hive-tone-wash: $color-wait-wash;
+    --hive-tone-line: $color-wait-line;
+}
+
+.toneError {
+    --hive-tone: $color-bad;
+    --hive-tone-wash: $color-bad-wash;
+    --hive-tone-line: $color-bad-line;
+}
+
+.bannerIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: var(--hive-tone);
+}
+
+.bannerTitle {
+    margin: 0;
+    font-size: $font-size-title;
+    font-weight: 700;
+}
+
+.bannerMeta {
+    margin-top: 2px;
+    color: $color-ink;
+    font-size: $font-size-small;
+}
+
+.sectionTitle {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: $space-m;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-s;
+}
+
+.cardLabel {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.value {
+    color: $color-ink;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.valueSmall {
+    color: $color-ink;
+    font-size: $font-size-title;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.hint {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    line-height: 1.5;
+}
+
+.tableCard {
+    max-width: 640px;
+    overflow: hidden;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.th {
+    padding: $space-s $space-l;
+    border-bottom: 1px solid $color-line;
+    background: $color-canvas;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+    text-align: left;
+}
+
+
+
+.td {
+    padding: $space-s $space-l;
+    border-bottom: 1px solid $color-line;
+    color: $color-ink;
+    font-size: $font-size-body;
+}
+
+.number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.rowHead {
+    font-weight: 400;
+    text-align: left;
+}
+
+.error {
+    padding: $space-m $space-l;
+    border-radius: $radius-field;
+    border: 1px solid $color-bad-line;
+    background: $color-bad-wash;
+    color: $color-bad;
+    font-size: $font-size-body;
+}

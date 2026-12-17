@@ -2,25 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT } from '../form/conditionSources';
-import { Button, Dialog, FieldLabel, PillChoices, Select, SentenceRow, TextInput, color, fontSize, radius, space } from '../shared/ui';
+import { Button, Dialog, FieldLabel, PillChoices, Select, SentenceRow, TextInput } from '../shared/ui';
+import classes from './ExportDialog.scss';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
 const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
 const ID = 'hive-export';
-
-const styles = {
-  body: { display: 'grid', gap: space.l, color: color.ink, fontSize: fontSize.body },
-  pair: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: space.m },
-  hint: { color: color.muted, fontSize: fontSize.small, margin: `${space.xs}px 0 0` },
-  error: { color: color.bad, fontSize: fontSize.small, margin: `${space.xs}px 0 0` },
-  group: { margin: 0, padding: 0, border: 0, minWidth: 0 },
-  rules: { display: 'grid', gap: space.s, margin: `${space.s}px 0`, padding: 0, listStyle: 'none' },
-  rule: { padding: `${space.s}px ${space.m}px`, borderRadius: radius.field, background: color.canvas },
-  remove: { marginLeft: 'auto' },
-  value: { minWidth: 160 },
-};
 
 // Long labels, such as a full question, would stretch the dropdown beyond the screen.
 const short = (label) => (label.length > 70 ? `${label.slice(0, 69)}…` : label);
@@ -38,7 +27,7 @@ function TextField({ id, label, type, value, invalid = false, error = null, onCh
       'aria-describedby': error ? `${id}-error` : undefined,
       onChange: (event) => onChange(event.target.value),
     }),
-    error ? h('p', { id: `${id}-error`, style: styles.error }, error) : null);
+    error ? h('p', { id: `${id}-error`, className: classes.error }, error) : null);
 }
 
 // The same value kinds rule as the builder.
@@ -75,7 +64,7 @@ function ValueInput({ id, field, filter, onChange }) {
   return h(TextInput, {
     type,
     pill: true,
-    style: styles.value,
+    className: classes.value,
     'aria-label': tc('part_value'),
     placeholder: tc(input === 'multiple' ? 'choose_values' : 'choose_value'),
     value: Array.isArray(filter.value) ? filter.value.join(', ') : filter.value ?? '',
@@ -172,7 +161,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
   const renderFilter = (filter, index) => {
     const field = fieldsByKey.get(filter.key);
 
-    return h('li', { key: index, style: styles.rule },
+    return h('li', { key: index, className: classes.rule },
       h(SentenceRow, null,
         h(Select, { shape: 'pill', 'aria-label': tc('part_field'), placeholder: tc('choose_field'), value: filter.key, items: fieldItems, onChange: (key) => handleField(index, key) }),
         h(Select, {
@@ -185,13 +174,13 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
           onChange: (operator) => handleOperator(index, operator),
         }),
         h(ValueInput, { id: `${ID}-filter-${index}`, field, filter, onChange: (value) => changeFilter(index, { value }) }),
-        h('span', { style: styles.remove },
+        h('span', { className: classes.remove },
           h(Button, { variant: 'ghost', small: true, iconOnly: true, icon: 'trash', onClick: () => setFilters(filters.filter((_, i) => i !== index)) }, tc('remove_rule')))));
   };
 
   const body = !options
-    ? (error ? h('p', { role: 'alert', style: styles.error }, error) : h(Loader))
-    : h('div', { style: styles.body },
+    ? (error ? h('p', { role: 'alert', className: classes.error }, error) : h(Loader))
+    : h('div', { className: classes.body },
       h(PillChoices, {
         name: `${ID}-format`,
         legend: t('format'),
@@ -208,19 +197,19 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
           choices: options.statuses.map((status) => ({ value: status.value, label: status.label })),
           onChange: setStatuses,
         }),
-        statuses.length === 0 ? h('p', { style: styles.hint }, t('all_statuses')) : null),
-      h('div', { style: styles.pair },
+        statuses.length === 0 ? h('p', { className: classes.hint }, t('all_statuses')) : null),
+      h('div', { className: classes.pair },
         h(TextField, { id: `${ID}-from`, label: t('from'), type: 'date', value: from, onChange: setFrom }),
         h(TextField, { id: `${ID}-to`, label: t('to'), type: 'date', value: to, invalid: !periodValid, error: periodValid ? null : t('period_invalid'), onChange: setTo })),
       options.hasPayment
-        ? h('div', { style: styles.pair },
+        ? h('div', { className: classes.pair },
           h(TextField, { id: `${ID}-min`, label: t('min_total'), type: 'number', value: minTotal, onChange: setMinTotal }),
           h(TextField, { id: `${ID}-max`, label: t('max_total'), type: 'number', value: maxTotal, onChange: setMaxTotal }))
         : null,
-      h('fieldset', { style: styles.group, 'aria-describedby': `${ID}-answers-hint` },
+      h('fieldset', { className: classes.group, 'aria-describedby': `${ID}-answers-hint` },
         h(FieldLabel, { as: 'legend' }, t('answers')),
-        h('p', { id: `${ID}-answers-hint`, style: { ...styles.hint, marginTop: 0 } }, t('answers_hint')),
-        filters.length > 0 ? h('ul', { style: styles.rules }, filters.map(renderFilter)) : null,
+        h('p', { id: `${ID}-answers-hint`, className: `${classes.hint} ${classes.answersHint}` }, t('answers_hint')),
+        filters.length > 0 ? h('ul', { className: classes.rules }, filters.map(renderFilter)) : null,
         h(Button, { variant: 'ghost', small: true, icon: 'plus', onClick: () => setFilters([...filters, emptyFilter()]) }, t('add_filter'))));
 
   return h(

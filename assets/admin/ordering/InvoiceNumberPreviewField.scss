@@ -1,0 +1,12 @@
+@import '../shared/ui/tokens.scss';
+
+.preview {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+}
+
+.number {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}

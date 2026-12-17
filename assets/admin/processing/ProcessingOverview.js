@@ -5,7 +5,8 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Card, Icon, color, font, fontSize, radius, space, visuallyHidden } from '../shared/ui';
+import { Badge, Card, Icon, VisuallyHidden } from '../shared/ui';
+import classes from './ProcessingOverview.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
@@ -14,42 +15,10 @@ const ENDPOINT = '/admin/api/hive/processing';
 const REFRESH_INTERVAL = 30000;
 
 const TONES = {
-  ok: { badge: 'success', color: color.ok, background: color.okWash, border: color.okLine, icon: 'check' },
-  unknown: { badge: 'neutral', color: color.ink, background: color.sunk, border: color.lineStrong, icon: 'eye' },
-  warning: { badge: 'warning', color: color.wait, background: color.waitWash, border: color.waitLine, icon: 'alert' },
-  error: { badge: 'danger', color: color.bad, background: color.badWash, border: color.badLine, icon: 'alert' },
-};
-
-const styles = {
-  page: { display: 'flex', flexDirection: 'column', gap: space.xl, maxWidth: 1200, paddingBottom: space.xl, fontFamily: font.family },
-  banner: (tone) => ({
-    display: 'flex',
-    alignItems: 'center',
-    gap: space.m,
-    padding: `${space.m}px ${space.l}px`,
-    borderRadius: radius.card,
-    border: `1px solid ${tone.border}`,
-    background: tone.background,
-    color: tone.color,
-  }),
-  bannerIcon: (tone) => ({ display: 'grid', placeItems: 'center', width: 40, height: 40, flex: 'none', borderRadius: radius.pill, background: color.paper, color: tone.color }),
-  bannerTitle: { margin: 0, fontSize: fontSize.title, fontWeight: 700 },
-  bannerMeta: { marginTop: 2, color: color.ink, fontSize: fontSize.small },
-  sectionTitle: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: space.m },
-  card: { display: 'flex', flexDirection: 'column', gap: space.s, height: '100%', boxSizing: 'border-box' },
-  cardHeader: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.s },
-  cardLabel: { color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
-  value: { color: color.ink, fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
-  valueSmall: { color: color.ink, fontSize: fontSize.title, fontWeight: 700, lineHeight: 1.3 },
-  hint: { margin: 0, color: color.muted, fontSize: fontSize.small, lineHeight: 1.5 },
-  tableCard: { maxWidth: 640, padding: 0, overflow: 'hidden' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { padding: `${space.s}px ${space.l}px`, borderBottom: `1px solid ${color.line}`, background: color.canvas, color: color.muted, fontSize: fontSize.small, fontWeight: 700, textAlign: 'left' },
-  thNumber: { textAlign: 'right' },
-  td: { padding: `${space.s}px ${space.l}px`, borderBottom: `1px solid ${color.line}`, color: color.ink, fontSize: fontSize.body },
-  tdNumber: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  error: { padding: `${space.m}px ${space.l}px`, borderRadius: radius.field, border: `1px solid ${color.badLine}`, background: color.badWash, color: color.bad, fontSize: fontSize.body },
+  ok: { className: classes.toneOk, badge: 'success', icon: 'check' },
+  unknown: { className: classes.toneUnknown, badge: 'neutral', icon: 'eye' },
+  warning: { className: classes.toneWarning, badge: 'warning', icon: 'alert' },
+  error: { className: classes.toneError, badge: 'danger', icon: 'alert' },
 };
 
 const tone = (status) => TONES[status] || TONES.unknown;
@@ -83,10 +52,10 @@ function hintParameters(signal, data) {
 
 function SignalValue({ signal }) {
   if (signal.key === 'worker') {
-    return h('div', { style: styles.valueSmall }, signal.at ? formatDateTime(signal.at) : t('never'));
+    return h('div', { className: classes.valueSmall }, signal.at ? formatDateTime(signal.at) : t('never'));
   }
 
-  return h('div', { style: styles.value }, signal.count === null ? t('unknown') : formatNumber(signal.count));
+  return h('div', { className: classes.value }, signal.count === null ? t('unknown') : formatNumber(signal.count));
 }
 
 function SignalCard({ signal, data }) {
@@ -94,12 +63,12 @@ function SignalCard({ signal, data }) {
   const labelId = `hive-signal-${signal.key}`;
 
   return h(Card, { as: 'section', 'aria-labelledby': labelId },
-    h('div', { style: styles.card },
-      h('div', { style: styles.cardHeader },
-        h('h3', { id: labelId, style: { ...styles.cardLabel, margin: 0 } }, t(`signal.${signal.key}.label`)),
+    h('div', { className: classes.card },
+      h('div', { className: classes.cardHeader },
+        h('h3', { id: labelId, className: classes.cardLabel }, t(`signal.${signal.key}.label`)),
         h(Badge, { tone: signalTone.badge, icon: signalTone.icon }, t(`status.${signal.status}`))),
       h(SignalValue, { signal }),
-      h('p', { style: styles.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))));
+      h('p', { className: classes.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))));
 }
 
 function ThroughputTable({ throughput }) {
@@ -111,18 +80,18 @@ function ThroughputTable({ throughput }) {
     ...Object.keys(day.mails).map((type) => [`mail.${type}`, (period) => period.mails[type] || 0]),
   ];
 
-  return h(Card, { style: styles.tableCard }, h(
+  return h(Card, { flush: true, className: classes.tableCard }, h(
     'table',
-    { style: styles.table },
+    { className: classes.table },
     h(
       'thead',
       null,
       h(
         'tr',
         null,
-        h('th', { style: styles.th, scope: 'col' }, h('span', { style: visuallyHidden }, t('throughput.title'))),
-        h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.day')),
-        h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.week'))
+        h('th', { className: classes.th, scope: 'col' }, h(VisuallyHidden, null, t('throughput.title'))),
+        h('th', { className: `${classes.th} ${classes.number}`, scope: 'col' }, t('throughput.day')),
+        h('th', { className: `${classes.th} ${classes.number}`, scope: 'col' }, t('throughput.week'))
       )
     ),
     h(
@@ -132,9 +101,9 @@ function ThroughputTable({ throughput }) {
         h(
           'tr',
           { key },
-          h('th', { style: { ...styles.td, fontWeight: 400, textAlign: 'left' }, scope: 'row' }, t(`throughput.${key}`)),
-          h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(day))),
-          h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(week)))
+          h('th', { className: `${classes.td} ${classes.rowHead}`, scope: 'row' }, t(`throughput.${key}`)),
+          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(value(day))),
+          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(value(week)))
         )
       )
     )
@@ -192,25 +161,25 @@ class ProcessingOverview extends React.Component {
     const { data, failed } = this;
 
     if (!data) {
-      return failed ? h('div', { role: 'alert', style: styles.error }, t('load_error')) : h(Loader);
+      return failed ? h('div', { role: 'alert', className: classes.error }, t('load_error')) : h(Loader);
     }
 
     const overallTone = tone(data.status);
 
     return h(
       'div',
-      { style: styles.page, 'data-hive-screen': 'processing' },
+      { className: classes.page, 'data-hive-screen': 'processing' },
       h(
         'div',
-        { style: styles.banner(overallTone), role: 'status', 'aria-live': 'polite' },
-        h('span', { style: styles.bannerIcon(overallTone) }, h(Icon, { name: overallTone.icon, size: 22 })),
+        { className: `${classes.banner} ${overallTone.className}`, role: 'status', 'aria-live': 'polite' },
+        h('span', { className: classes.bannerIcon }, h(Icon, { name: overallTone.icon, size: 22 })),
         h(
           'div',
           null,
-          h('h2', { style: styles.bannerTitle }, t(`overall.${data.status}`)),
+          h('h2', { className: classes.bannerTitle }, t(`overall.${data.status}`)),
           h(
             'div',
-            { style: styles.bannerMeta },
+            { className: classes.bannerMeta },
             t('checked_at', { time: formatTime(data.checkedAt) }),
             failed ? ` · ${t('load_error')}` : null
           )
@@ -218,13 +187,13 @@ class ProcessingOverview extends React.Component {
       ),
       h(
         'div',
-        { style: styles.grid },
+        { className: classes.grid },
         data.signals.map((signal) => h(SignalCard, { key: signal.key, signal, data }))
       ),
       h(
         'section',
         null,
-        h('h2', { style: styles.sectionTitle }, t('throughput.title')),
+        h('h2', { className: classes.sectionTitle }, t('throughput.title')),
         h(ThroughputTable, { throughput: data.throughput })
       )
     );

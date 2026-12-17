@@ -1,0 +1,60 @@
+@import '../../shared/ui/tokens.scss';
+
+.lines {
+    list-style: none;
+    margin: $space-m 0 0;
+    padding: 0;
+    display: grid;
+    gap: $space-s;
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-m;
+    padding: $space-s $space-m;
+    border-radius: $radius-field;
+    background: $color-canvas;
+    font-size: $font-size-body;
+}
+
+.lineLabel {
+    font-weight: 600;
+}
+
+.left {
+    display: block;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.quantity {
+    width: 96px;
+    flex: none;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.status {
+    margin: $space-m 0 0;
+    color: $color-muted;
+    font-size: $font-size-body;
+}
+
+.problem {
+    margin: $space-m 0 0;
+    color: $color-bad;
+    font-size: $font-size-body;
+}
+
+.places {
+    margin-top: $space-l;
+}
+
+.choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

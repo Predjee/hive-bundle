@@ -2,17 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
 import { formatMoney } from '../../shared/ui/money';
-import { color, fontSize, space } from '../../shared/ui/tokens';
 import { newIdempotencyKey } from '../refund/refundSelection';
 import { loadExtraPayment, postSendBack } from './extraPaymentRequests';
+import classes from './ExtraPaymentDialog.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.commerce.extra_payment.dialog.${key}`, parameters);
-
-const styles = {
-  status: { margin: `${space.m}px 0 0`, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: `${space.m}px 0 0`, color: color.bad, fontSize: fontSize.body },
-};
 
 /** One idempotency key per dialog is posted, so a retry or a double click sends the money back once. */
 export default function ExtraPaymentDialog({ endpoint, onClose, onDone }) {
@@ -43,9 +38,9 @@ export default function ExtraPaymentDialog({ endpoint, onClose, onDone }) {
 
   let body = null;
   if (loadFailed) {
-    body = h('p', { role: 'alert', style: styles.problem }, t('load_error'));
+    body = h('p', { role: 'alert', className: classes.problem }, t('load_error'));
   } else if (payment === null) {
-    body = h('p', { role: 'status', style: styles.status }, t('loading'));
+    body = h('p', { role: 'status', className: classes.status }, t('loading'));
   }
 
   const consequences = payment === null ? [] : [

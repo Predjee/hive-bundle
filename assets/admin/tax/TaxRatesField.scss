@@ -21,3 +21,167 @@
     font-size: $font-size-body;
     font-weight: 700;
 }
+
+.root {
+    display: grid;
+    gap: $space-l;
+}
+
+.heading {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    font-weight: 700;
+}
+
+.help {
+    margin: $space-xs 0 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.list {
+    display: grid;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: grid;
+    gap: $space-xs;
+    padding: $space-m $space-l;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    background: $color-paper;
+}
+
+.line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-m;
+    min-height: 32px;
+}
+
+.name {
+    flex: 1 1 10em;
+    color: $color-ink;
+    font-weight: 600;
+}
+
+.rate {
+    color: $color-ink;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-m;
+    min-height: 32px;
+    padding-top: $space-xs;
+    border-top: 1px dashed $color-line;
+    font-size: $font-size-small;
+    color: $color-muted;
+}
+
+.push {
+    margin-left: auto;
+}
+
+.empty {
+    margin: 0;
+    color: $color-muted;
+}
+
+.link {
+    justify-self: start;
+}
+
+.note {
+    clear: both;
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-small;
+}
+
+.actions {
+    display: flex;
+    gap: $space-s;
+}
+
+.muted {
+    color: $color-muted;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    align-items: flex-end;
+}
+
+.label {
+    display: grid;
+    gap: $space-xs;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 600;
+}
+
+.type {
+    width: 220px;
+}
+
+.percent {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-xs;
+}
+
+.rateInput {
+    width: 96px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.date {
+    width: 180px;
+}
+
+.error {
+    margin: 0;
+    color: $color-bad;
+    font-size: $font-size-small;
+    font-weight: 600;
+}
+
+.status {
+    margin: 0;
+    color: $color-ok;
+    font-size: $font-size-small;
+}
+
+.findings {
+    display: grid;
+    gap: $space-s;
+    margin: $space-s 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.finding {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-m;
+}
+
+.findingText {
+    flex: 1 1 16em;
+}

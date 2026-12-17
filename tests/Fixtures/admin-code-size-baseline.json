@@ -59,7 +59,7 @@
     "lines": 451
   },
   "tax/TaxRatesField.js": {
-    "lines": 342,
+    "lines": 313,
     "functions": {
       "TaxRatesField": 262
     }

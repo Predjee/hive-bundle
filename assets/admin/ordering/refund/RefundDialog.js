@@ -4,7 +4,6 @@ import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
 import { TextInput } from '../../shared/ui/Field';
 import PillChoices from '../../shared/ui/PillChoices';
 import SwitchRow from '../../shared/ui/SwitchRow';
-import { color, fontSize, radius, space } from '../../shared/ui/tokens';
 import { loadRefundOptions, loadRefundPreview, postRefund } from './refundRequests';
 import {
   createLatest,
@@ -17,31 +16,12 @@ import {
   selectedQuantities,
   withQuantity,
 } from './refundSelection';
+import classes from './RefundDialog.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.commerce.refund.dialog.${key}`, parameters);
 
 const PREVIEW_DELAY = 200;
-
-const styles = {
-  lines: { listStyle: 'none', margin: `${space.m}px 0 0`, padding: 0, display: 'grid', gap: space.s },
-  line: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.m,
-    padding: `${space.s}px ${space.m}px`,
-    borderRadius: radius.field,
-    background: color.canvas,
-    fontSize: fontSize.body,
-  },
-  lineLabel: { fontWeight: 600 },
-  left: { display: 'block', color: color.muted, fontSize: fontSize.small },
-  quantity: { width: 96, flex: 'none', textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  status: { margin: `${space.m}px 0 0`, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: `${space.m}px 0 0`, color: color.bad, fontSize: fontSize.body },
-  places: { marginTop: space.l },
-};
 
 function Selection({ name, lines, selection, disabled, onChange }) {
   return h(React.Fragment, null,
@@ -54,19 +34,19 @@ function Selection({ name, lines, selection, disabled, onChange }) {
       onChange: (mode) => onChange({ ...selection, mode }),
     }),
     selection.mode === Mode.PART
-      ? h('ul', { style: styles.lines },
+      ? h('ul', { className: classes.lines },
         ...lines.map((line) => {
           const id = `${name}-line-${line.key}`;
 
-          return h('li', { key: line.key, style: styles.line },
+          return h('li', { key: line.key, className: classes.line },
             h('div', null,
-              h('label', { htmlFor: id, style: styles.lineLabel }, line.label),
-              h('span', { id: `${id}-left`, style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
+              h('label', { htmlFor: id, className: classes.lineLabel }, line.label),
+              h('span', { id: `${id}-left`, className: classes.left }, t('left', { left: line.left, quantity: line.quantity })),
             ),
             h(TextInput, {
               id,
               type: 'number',
-              style: styles.quantity,
+              className: classes.quantity,
               inputMode: 'numeric',
               min: 0,
               max: line.left,
@@ -157,22 +137,22 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
 
   let body;
   if (loadFailed) {
-    body = h('p', { role: 'alert', style: styles.problem }, t('load_error'));
+    body = h('p', { role: 'alert', className: classes.problem }, t('load_error'));
   } else if (options === null) {
-    body = h('p', { role: 'status', style: styles.status }, t('calculating'));
+    body = h('p', { role: 'status', className: classes.status }, t('calculating'));
   } else {
     body = h(React.Fragment, null,
       // A retry after a failure must post what the first attempt posted, under the same key.
-      h('fieldset', { disabled: attempted, style: { margin: 0, padding: 0, border: 0, minWidth: 0 } },
+      h('fieldset', { disabled: attempted, className: classes.choices },
         h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
         places > 0
-          ? h('div', { style: styles.places },
+          ? h('div', { className: classes.places },
             h(SwitchRow, { id: `${name}-places`, label: t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
           )
           : null,
       ),
-      !selected ? h('p', { role: 'status', style: styles.status }, translate('yiggle_hive.commerce.refund.errors.nothing_selected')) : null,
-      preview.state === 'failed' ? h('p', { role: 'alert', style: styles.problem }, preview.message) : null,
+      !selected ? h('p', { role: 'status', className: classes.status }, translate('yiggle_hive.commerce.refund.errors.nothing_selected')) : null,
+      preview.state === 'failed' ? h('p', { role: 'alert', className: classes.problem }, preview.message) : null,
     );
   }
 
