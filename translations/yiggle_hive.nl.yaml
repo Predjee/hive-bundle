@@ -156,6 +156,8 @@ yiggle_hive:
       due_date: Vervaldatum
       payment_reference: Betalingskenmerk
       pay_to: 'Betalen aan'
+      qr_code_alt: 'QR-code met de betaalgegevens'
+      qr_code_caption: 'Scan met uw bank-app om te betalen'
       payment_terms: '{0} Graag direct betalen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|{1} Graag betalen binnen %count% dag, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|]1,Inf] Graag betalen binnen %count% dagen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.'
     payment_status:
       open: 'Nog niet betaald'

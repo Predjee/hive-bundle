@@ -13,6 +13,7 @@ use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
+use Yiggle\Hive\Invoicing\Domain\Model\EpcCreditTransfer;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
@@ -132,6 +133,7 @@ final readonly class InvoiceDocument
             reference: $reference,
             bankAccount: $this->bankAccount($seller, $locale),
             accountHolder: $seller['companyName'],
+            transferCode: EpcCreditTransfer::forInvoice($invoice)?->payload(),
         );
     }
 

@@ -102,6 +102,7 @@
     "symfony/maker-bundle": "Optional: enables make:hive-field-type and make:hive-payment-provider.",
     "ext-zip": "Optional: required for the XLSX submission export (CSV works without it).",
     "dompdf/dompdf": "Optional: renders invoices and credit notes as PDF (without it they are HTML pages).",
+    "bacon/bacon-qr-code": "Optional: prints an EPC QR code on invoices that ask for euro to a SEPA account.",
     "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads.",
     "symfony/ux-twig-component": "Optional: enables the HiveForm Twig component."
   },
@@ -136,7 +137,8 @@
     "cmsig/seal-symfony-bundle": "^0.12",
     "dompdf/dompdf": "^3.1",
     "dragonmantank/cron-expression": "^3.1",
-    "symfony/error-handler": "^7.4.17 || ^8.0"
+    "symfony/error-handler": "^7.4.17 || ^8.0",
+    "bacon/bacon-qr-code": "^3.1"
   },
   "conflict": {
     "dragonmantank/cron-expression": "<3.1"

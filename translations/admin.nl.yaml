@@ -1159,6 +1159,8 @@ yiggle_hive:
           text: Tekst
         payment_instructions:
           label: Betaalinstructies
+        payment_qr_code:
+          label: Betaal-QR-code
         page_number:
           label: Paginanummer
       sample:

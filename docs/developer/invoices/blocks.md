@@ -44,6 +44,7 @@ note, so a block that shows payment details checks it first.
 | `hive.totals` | Totals | — |
 | `hive.tax_note` | Tax note | — |
 | `hive.payment_instructions` | Payment instructions | —; required, in the notes. Amount due, due date, payment reference, the bank account and the payment terms of an invoice issued before payment; empty on any other document |
+| `hive.payment_qr_code` | Payment QR code | —; in the notes. An EPC QR code a banking app scans, only on an invoice that asks for euro to an IBAN in a SEPA country and only with `bacon/bacon-qr-code` installed; empty otherwise |
 | `hive.free_text` | Free text | the text, per language |
 | `hive.payment_details` | Payment details | the text, per language; the bank account as it stood on the invoice, unless the payment instructions already name it |
 | `hive.page_number` | Page number | — |
@@ -64,7 +65,5 @@ A required block has no setting that hides one of these values.
 
 ## Not in 0.8
 
-- **EPC payment QR code.** An invoice is issued once the order is paid, so there is never an amount left to pay with
-  it. It comes back when invoices can be issued before payment.
 - **Simplified invoices.** A full invoice is always valid, also below the simplified invoice threshold for consumers;
   a second format would only double the rules.

@@ -56,6 +56,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   standard layout has. The confirmation mail shows the same instructions, and *Insert data* offers `{{amount_due}}`, `{{due_date}}`, `{{payment_reference}}` and
   `{{bank_account}}` on forms that invoice on placement. Invoice blocks read them from `InvoiceView::$payment`
   (`InvoicePaymentView`). See [Invoice layout](docs/user/invoice-layout.md).
+- **Payment QR code.** The optional **Payment QR code** invoice block prints an EPC QR code that a banking app scans to
+  fill in the transfer, on an invoice that asks for euro to an IBAN in a SEPA country. It needs
+  `bacon/bacon-qr-code`; without it the block stays empty. `InvoicePaymentView::$transferCode` holds the code's text.
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 

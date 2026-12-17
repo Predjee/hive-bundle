@@ -13,7 +13,8 @@ final readonly class InvoicePaymentView
 {
     /**
      * @param string      $terms       the payment terms as one sentence in the invoice's language
-     * @param string|null $bankAccount the seller's account on one line, null when the shop had none
+     * @param string|null $bankAccount  the seller's account on one line, null when the shop had none
+     * @param string|null $transferCode the text of an EPC QR code, only for euro to an IBAN in a SEPA country
      */
     public function __construct(
         public string $amountDue,
@@ -22,6 +23,7 @@ final readonly class InvoicePaymentView
         public string $reference,
         public ?string $bankAccount,
         public ?string $accountHolder,
+        public ?string $transferCode,
     ) {
     }
 }

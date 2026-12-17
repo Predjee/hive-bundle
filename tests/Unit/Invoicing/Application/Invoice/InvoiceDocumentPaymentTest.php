@@ -33,6 +33,7 @@ final class InvoiceDocumentPaymentTest extends TestCase
         self::assertSame('yiggle_hive.commerce.invoice.iban: NL91 ABNA 0417 1643 00', $payment->bankAccount);
         self::assertSame('Yiggle B.V.', $payment->accountHolder);
         self::assertSame('yiggle_hive.commerce.invoice.payment_terms', $payment->terms);
+        self::assertStringStartsWith("BCD\n002\n1\nSCT\n", (string) $payment->transferCode);
     }
 
     public function testADomesticAccountNamesItsNumberBankCodeBankAndBic(): void
@@ -41,10 +42,14 @@ final class InvoiceDocumentPaymentTest extends TestCase
         $shop->changeBankAccount(BankAccount::domestic('123456789', '021000021', 'First Bank', 'FBNKUS33'));
         $invoice = Invoice::forOrder($this->order(), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'), new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
 
+        $payment = $this->document()->payment($invoice, 'en');
+
+        self::assertNotNull($payment);
         self::assertSame(
             'yiggle_hive.commerce.invoice.account_number: 123456789 · yiggle_hive.commerce.invoice.bank_code: 021000021 · First Bank · yiggle_hive.commerce.invoice.bic: FBNKUS33',
-            $this->document()->payment($invoice, 'en')?->bankAccount,
+            $payment->bankAccount,
         );
+        self::assertNull($payment->transferCode, 'An EPC QR code only pays into an IBAN.');
     }
 
     public function testAnInvoiceIssuedOnPaymentAndItsCreditNoteAskForNothing(): void

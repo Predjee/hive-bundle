@@ -31,7 +31,7 @@ In **Look**:
 ## Place, move and remove blocks
 
 Each part of an invoice is a block: the logo, your business details, the customer's address, the invoice details, the
-lines, the totals, the tax note, the payment instructions, the payment details, a free text, the document title and the page number.
+lines, the totals, the tax note, the payment instructions, the payment QR code, the payment details, a free text, the document title and the page number.
 
 <!-- Screenshot: the Blocks tab with the palette, and a selected block on the page with its buttons. -->
 
@@ -49,6 +49,9 @@ lines, the totals, the tax note, the payment instructions, the payment details, 
 Select a block on the page and open **Selected**. A block with settings shows them there, such as the size of the logo,
 whether your business details show the bank account, or the text of *Free text* and *Payment details* in each
 language. A required block only offers settings that never hide what the law asks of an invoice.
+
+*Payment QR code* shows a code your customer scans with a banking app to pay without typing. It only appears on an
+invoice that asks for euros to an IBAN of a bank in the SEPA area; on any other invoice the block stays empty.
 
 ## Check before you save
 
