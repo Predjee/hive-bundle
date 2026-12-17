@@ -81,6 +81,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
   payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
   The permissions are unchanged.
+- **Repeated answers read as rows.** In the inbox, each entry of a repeated question (for example one per
+  participant) is a row of its own across the full width, its fields side by side with the label above the value.
 - **Invoices have their own context, `Invoicing`.** The invoice `@api` types keep their names and move from
   `Yiggle\Hive\Ordering` to `Yiggle\Hive\Invoicing`; the invoice template is replaced by a page frame and one
   template per block under `@YiggleHive/invoicing/`. *Send an invoice?* stays on the *Payment* tab but is no payment setting

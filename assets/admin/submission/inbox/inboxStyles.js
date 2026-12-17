@@ -67,11 +67,12 @@ const INBOX_CSS = `
 .hive-answers .hive-answers__wide { grid-column: 1 / -1; }
 .hive-answers__step { margin: ${space.l}px 0 ${space.s}px; font-size: ${fontSize.body}px; font-weight: 700; }
 .hive-answers__step:first-of-type { margin-top: 0; }
-.hive-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: ${space.s}px; margin: ${space.xs}px 0 0; padding: 0; list-style: none; }
-.hive-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: ${space.m}px; align-items: start; padding: ${space.s}px ${space.m}px; border: 1px solid ${color.line}; border-radius: ${radius.field}px; background: ${color.paper}; box-shadow: ${shadow.rest}; }
+.hive-entries { display: flex; flex-direction: column; gap: ${space.s}px; margin: ${space.xs}px 0 0; padding: 0; list-style: none; }
+.hive-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: ${space.m}px; align-items: baseline; padding: ${space.s}px ${space.m}px; border: 1px solid ${color.line}; border-radius: ${radius.field}px; background: ${color.paper}; box-shadow: ${shadow.rest}; }
 .hive-entry__number { min-width: 1.5em; color: ${color.muted}; font-weight: 700; font-variant-numeric: tabular-nums; }
-.hive-entry dl { display: grid; grid-template-columns: minmax(80px, 40%) minmax(0, 1fr); gap: ${space.xs}px ${space.m}px; margin: 0; font-size: 14px; }
-.hive-entry dt { color: ${color.muted}; }
+.hive-entry dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: ${space.s}px ${space.l}px; margin: 0; font-size: 14px; }
+.hive-entry__field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hive-entry dt { color: ${color.muted}; font-size: 12px; }
 .hive-entry dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 .hive-amounts { margin: 0; font-variant-numeric: tabular-nums; }

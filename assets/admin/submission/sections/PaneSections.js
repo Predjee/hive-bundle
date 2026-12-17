@@ -45,10 +45,12 @@ function renderAnswer(answer) {
       h('li', { key: rowIndex, className: 'hive-entry' },
         h('span', { className: 'hive-entry__number', 'aria-hidden': true }, rowIndex + 1),
         h('dl', null,
-          ...fields.flatMap((field, index) => [
-            h('dt', { key: `t${index}` }, field.label),
-            h('dd', { key: `d${index}` }, field.value),
-          ]),
+          ...fields.map((field, index) =>
+            h('div', { key: index, className: 'hive-entry__field' },
+              h('dt', null, field.label),
+              h('dd', null, field.value),
+            ),
+          ),
         ),
       ),
     ),
