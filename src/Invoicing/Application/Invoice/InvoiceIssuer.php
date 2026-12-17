@@ -34,6 +34,11 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
  */
 final readonly class InvoiceIssuer
 {
+    /**
+     * Issue key of the credit note that corrects the invoice of an order cancelled before it was paid.
+     */
+    public const string CANCELLATION_KEY = 'cancellation';
+
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,

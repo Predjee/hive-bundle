@@ -205,6 +205,7 @@ their `hive_builder` tag, and their settings panel notes that earlier orders kee
 | another attempt is `completed` on a paid order, or one on a cancelled registration | unchanged; the money is extra (`ExtraPaymentReceivedEvent`) until an editor sends it back |
 | the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
 | no payment collected | stays `placed` |
+| the registration is cancelled with nothing received | `cancelled` (`OrderCancelledEvent`) |
 | a refund is confirmed by the provider | `partially_refunded`, or `refunded` once all money went back |
 
 **Refunds.** `OrderRefunds` refunds a selection of an order's items through a provider implementing
@@ -220,8 +221,10 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 `submission.refunded` webhook, both once per refund (the occurrence is the refund's sequence).
 
 **Invoices.** `InvoiceIssuer` (`Invoicing`) issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode
-(`hive_form_invoice_settings`) is *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
-lines only otherwise; it dispatches `InvoiceIssuedEvent` and
+(`hive_form_invoice_settings`) sends invoices, or on `OrderPlacedEvent` for an order paid outside the site when the mode
+is *on placement* ([ADR 047](../adr/047-pay-on-invoice.md)). It issues a credit note on `OrderRefundedEvent`: for the
+whole invoice on a full refund, for the refunded lines only otherwise; and for the whole invoice on
+`OrderCancelledEvent`; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
 and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT category code and VATEX exemption reason
 (`InvoiceTaxCategory`), and each line its unit code, so an invoice can later be sent as an e-invoice. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from

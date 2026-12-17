@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Yiggle\Hive\Ordering\Domain\Event\OrderCancelledEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 
@@ -42,6 +43,22 @@ final readonly class IssueInvoiceOnPayment
             $this->issuer->creditNote($event->order, $event->refundKey, $event->refund);
         } catch (\Throwable $exception) {
             $this->logger->critical('The credit note of order {order} could not be issued.', [
+                'order' => $event->order->getId(),
+                'exception' => $exception,
+            ]);
+        }
+    }
+
+    /**
+     * An invoice that asked for money nobody owes any more is corrected in full.
+     */
+    #[AsEventListener]
+    public function onCancelled(OrderCancelledEvent $event): void
+    {
+        try {
+            $this->issuer->creditNote($event->order, InvoiceIssuer::CANCELLATION_KEY);
+        } catch (\Throwable $exception) {
+            $this->logger->critical('The credit note of cancelled order {order} could not be issued.', [
                 'order' => $event->order->getId(),
                 'exception' => $exception,
             ]);

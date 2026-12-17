@@ -44,6 +44,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `/offline-payment/difference` and `/offline-payment/pay-back`; *Undo the last payment* takes back the latest amount.
   The *Mark as paid* dialog asks for the amount, lists what came in so far and offers to accept the rest as a
   difference or to record money paid back. `OrderInterface` gains `getOpenAmount()`.
+- **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
+  (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 
 ### Changed
 

@@ -239,6 +239,21 @@ final class OrderTest extends TestCase
         $order->undoLatestReceivedPayment();
     }
 
+    public function testOnlyAnUnpaidOrderWithoutMoneyReceivedIsCancelled(): void
+    {
+        $at = new \DateTimeImmutable('2026-12-14 11:30');
+        $unpaid = $this->placedOn('2026-12-10 15:00');
+        $partlyPaid = $this->placedOn('2026-12-10 15:00');
+        $partlyPaid->receivePayment(400, new \DateTimeImmutable('2026-12-12'), $at);
+
+        self::assertTrue($unpaid->cancelUnpaid($at));
+        self::assertFalse($unpaid->cancelUnpaid($at));
+        self::assertSame(OrderState::Cancelled, $unpaid->getState());
+        self::assertSame(0, $unpaid->getOpenAmount()->minor);
+        self::assertFalse($partlyPaid->cancelUnpaid($at));
+        self::assertSame(OrderState::Placed, $partlyPaid->getState());
+    }
+
     public function testAnOrderPaidOnlineHasNothingOpen(): void
     {
         $order = $this->placedOn('2026-12-10 15:00');

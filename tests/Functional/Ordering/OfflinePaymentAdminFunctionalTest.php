@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -248,6 +249,45 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(OrderState::Placed, $this->order()->getState());
         self::assertCount(1, $this->em->getRepository(Invoice::class)->findAll());
+    }
+
+    public function testCancellingAnUnpaidInvoicedOrderCreditsItsInvoiceOnce(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+
+        $this->request('POST', '/admin/api/hive/submissions/cash-submission/cancel', [
+            'releasePlaces' => true,
+        ]);
+        self::assertResponseIsSuccessful();
+        $this->em->clear();
+
+        self::assertSame(OrderState::Cancelled, $this->order()->getState());
+        $documents = $this->em->getRepository(Invoice::class)->findBy([], [
+            'number' => 'ASC',
+        ]);
+        self::assertCount(2, $documents);
+        self::assertSame(InvoiceType::CreditNote, $documents[1]->getType());
+        self::assertSame(-$documents[0]->getTotalMinor(), $documents[1]->getTotalMinor());
+        self::assertSame($documents[0]->getNumber(), $documents[1]->getCreditedInvoiceNumber());
+    }
+
+    public function testCancellingAPartlyPaidOrderKeepsItOpenForARefund(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+            'amount' => 500,
+        ]);
+
+        $this->request('POST', '/admin/api/hive/submissions/cash-submission/cancel', [
+            'releasePlaces' => true,
+        ]);
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(OrderState::Placed, $this->order()->getState());
     }
 
     /**

@@ -313,6 +313,23 @@ final class Order implements OrderInterface
     }
 
     /**
+     * Nothing is owed any more. Money already received stays with the order and is settled by refunding it.
+     *
+     * @return bool whether the order was cancelled; false when it was paid, received money or was cancelled already
+     * @internal driven by the bundle when its submission is cancelled
+     */
+    public function cancelUnpaid(\DateTimeImmutable $at): bool
+    {
+        if ($this->state !== OrderState::Placed || ! $this->receivedPayments->isEmpty()) {
+            return false;
+        }
+        $this->state = OrderState::Cancelled;
+        $this->cancelledAt = $at;
+
+        return true;
+    }
+
+    /**
      * Only the latest, so what is left always adds up; an order paid by it is open again.
      *
      * @return ReceivedPayment|null the payment taken back; null when there is none

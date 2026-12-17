@@ -17,7 +17,8 @@ On a form that costs money, the *Payment* tab asks **Send an invoice?**:
   payment reference to write in the transfer. The due date follows the payment term in the shop settings, or the
   **Payment term in days** you set for this form. When you mark the payment as received later, no second invoice is
   made. On a form paid online this works as *When the payment comes in*: nobody gets an invoice for a payment that
-  failed.
+  failed. When you cancel a registration whose invoice is not paid yet, a credit note for the whole invoice follows.
+  When part of it was paid, the order stays open: refund or settle what came in first.
 
 An invoice needs your business details. While the [shop settings](shop-settings.md) still lack one of them, the choice
 cannot be changed and the tab shows **Fill in business details**, which opens the shop settings. A form that already
