@@ -394,6 +394,8 @@ final class Invoice implements InvoiceInterface
      */
     private static function seller(ShopSettings $shop): array
     {
+        $account = $shop->getBankAccount();
+
         return [
             'companyName' => $shop->getCompanyName(),
             'address' => $shop->getAddress(),
@@ -402,7 +404,11 @@ final class Invoice implements InvoiceInterface
             'country' => $shop->getCountry(),
             'taxNumber' => $shop->chargesTax() ? $shop->getTaxNumber() : null,
             'chamberOfCommerceNumber' => $shop->getChamberOfCommerceNumber(),
-            'iban' => $shop->getIban()?->formatted(),
+            'iban' => $account?->isIban() === true ? $account->formattedNumber() : null,
+            'bic' => $account?->bic,
+            'accountNumber' => $account?->accountNumber,
+            'bankCode' => $account?->bankCode,
+            'bankName' => $account?->bankName,
             'email' => $shop->getInvoiceEmail(),
             'chargesTax' => $shop->chargesTax(),
             'electronicAddress' => $shop->getElectronicAddress()?->toString(),

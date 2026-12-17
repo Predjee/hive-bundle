@@ -1,3 +1,3 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% if text %}<p>{{ text|nl2br }}</p>{% endif %}
-{% if invoice.seller.iban %}<p>{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ invoice.seller.iban }}{% if invoice.seller.companyName %} · {{ invoice.seller.companyName }}{% endif %}</p>{% endif %}
+{% if invoice.seller.iban or invoice.seller.accountNumber %}<p>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% if invoice.seller.companyName %} · {{ invoice.seller.companyName }}{% endif %}</p>{% endif %}

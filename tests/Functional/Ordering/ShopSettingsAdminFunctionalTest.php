@@ -160,7 +160,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
-        self::assertSame('NL91 ABNA 0417 1643 00', $data['iban']);
+        self::assertSame('NL91 ABNA 0417 1643 00', $data['bankAccount']);
         self::assertSame('BE0123456789', $data['taxNumber']);
         self::assertSame(0, $data['_summaries']['business']['parameters']['missing']);
 
@@ -219,8 +219,8 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'euThreshold' => 'maybe',
         ], 'euThreshold'];
         yield 'IBAN with wrong check digits' => [[
-            'iban' => 'NL92ABNA0417164300',
-        ], 'iban'];
+            'bankAccount' => 'NL92ABNA0417164300',
+        ], 'bankAccount'];
         yield 'VAT number without country code' => [[
             'taxNumber' => '123456789B01',
         ], 'taxNumber'];
@@ -287,7 +287,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('PUT', self::URI, $this->complete());
         $this->forgetSentMails();
         $this->send('PUT', self::URI, [
-            'iban' => 'DE89 3704 0044 0532 0130 00',
+            'bankAccount' => 'DE89 3704 0044 0532 0130 00',
             'city' => 'Utrecht',
         ]);
 
@@ -304,7 +304,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
                     'old' => 'Amsterdam',
                     'new' => 'Utrecht',
                 ],
-                'iban' => [
+                'bankAccount' => [
                     'old' => 'NL91ABNA0417164300',
                     'new' => 'DE89370400440532013000',
                 ],
@@ -361,14 +361,14 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('PUT', self::URI, $this->complete());
         $this->forgetSentMails();
         $this->send('PUT', self::URI, [
-            'iban' => 'DE89370400440532013000',
+            'bankAccount' => 'DE89370400440532013000',
         ]);
 
         self::assertEmailCount(1);
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailAddressContains($email, 'To', 'invoices@example.org');
-        self::assertEmailTextBodyContains($email, 'Bank account (IBAN)');
+        self::assertEmailTextBodyContains($email, 'Bank account');
         self::assertEmailTextBodyNotContains($email, 'DE89');
     }
 
@@ -413,7 +413,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'country' => 'NL',
             'taxNumber' => 'NL123456789B01',
             'chamberOfCommerceNumber' => '12345678',
-            'iban' => 'NL91 ABNA 0417 1643 00',
+            'bankAccount' => 'NL91 ABNA 0417 1643 00',
             'invoiceEmail' => 'invoices@example.org',
             'paymentTermDays' => 14,
             'taxStatus' => 'charged',

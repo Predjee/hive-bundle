@@ -69,6 +69,10 @@ final readonly class InvoiceDocument
                 chamberOfCommerceNumber: $seller['chamberOfCommerceNumber'],
                 iban: $seller['iban'],
                 email: $seller['email'],
+                bic: $seller['bic'] ?? null,
+                accountNumber: $seller['accountNumber'] ?? null,
+                bankCode: $seller['bankCode'] ?? null,
+                bankName: $seller['bankName'] ?? null,
             ),
             buyer: new InvoiceBuyerView(
                 name: $customer['name'] ?? null,

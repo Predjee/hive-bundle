@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Ordering\Domain\Shop\ElectronicAddress;
-use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
@@ -45,6 +45,13 @@ final readonly class ShopSettingsDataMapper
      */
     public const string REGION_COUNTRIES = 'regionCountries';
 
+    /**
+     * Read-only: the seller countries whose banks only take an IBAN.
+     */
+    public const string SEPA_COUNTRIES = 'sepaCountries';
+
+    private const array BANK_ACCOUNT_FIELDS = ['bankAccount', 'bic', 'bankCode', 'bankName'];
+
     private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     /**
@@ -77,7 +84,10 @@ final readonly class ShopSettingsDataMapper
             'subdivision' => $settings->getJurisdiction()->subdivision,
             'taxNumber' => $settings->getTaxNumber(),
             'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
-            'iban' => $settings->getIban()?->formatted(),
+            'bankAccount' => $settings->getBankAccount()?->formattedNumber(),
+            'bic' => $settings->getBankAccount()?->bic,
+            'bankCode' => $settings->getBankAccount()?->bankCode,
+            'bankName' => $settings->getBankAccount()?->bankName,
             'invoiceEmail' => $settings->getInvoiceEmail(),
             'electronicAddress' => $settings->getGivenElectronicAddress()?->toString(),
             'paymentTermDays' => $settings->getPaymentTermDays(),
@@ -119,13 +129,50 @@ final readonly class ShopSettingsDataMapper
             $settings->changeChamberOfCommerceNumber($number);
         }
 
-        if (\array_key_exists('iban', $data)) {
-            $iban = self::text($data, 'iban', 42);
-            $validIban = $iban === null ? null : Iban::tryFrom($iban);
-            if ($iban !== null && $validIban === null) {
-                throw InvalidShopSettings::for('iban', self::ERROR . 'iban');
-            }
-            $settings->changeIban($validIban);
+        if (array_intersect_key($data, array_flip(self::BANK_ACCOUNT_FIELDS)) !== []) {
+            $settings->changeBankAccount(self::bankAccount($settings->getBankAccount(), $data, $home->country));
+        }
+    }
+
+    /**
+     * An IBAN ignores the bank code and name.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function bankAccount(?BankAccount $current, array $data, string $country): ?BankAccount
+    {
+        $number = self::textOr($data, 'bankAccount', 42, $current?->formattedNumber());
+        if ($number === null) {
+            return null;
+        }
+        $bic = self::textOr($data, 'bic', 11, $current?->bic);
+        if (BankAccount::looksLikeIban($number)) {
+            self::validBankAccount(static fn (): BankAccount => BankAccount::iban($number), 'bankAccount', 'iban');
+
+            return self::validBankAccount(static fn (): BankAccount => BankAccount::iban($number, $bic), 'bic', 'bic');
+        }
+        if (BankAccount::requiresIban($country)) {
+            throw InvalidShopSettings::for('bankAccount', self::ERROR . 'iban_required');
+        }
+        self::validBankAccount(static fn (): BankAccount => BankAccount::domestic($number), 'bankAccount', 'account_number');
+        $bankCode = self::textOr($data, 'bankCode', BankAccount::MAX_BANK_CODE_LENGTH, $current?->bankCode);
+        $bankName = self::textOr($data, 'bankName', BankAccount::MAX_BANK_NAME_LENGTH, $current?->bankName);
+
+        self::validBankAccount(static fn (): BankAccount => BankAccount::domestic($number, $bankCode), 'bankCode', 'bank_code');
+        self::validBankAccount(static fn (): BankAccount => BankAccount::domestic($number, $bankCode, $bankName), 'bankName', 'bank_name');
+
+        return self::validBankAccount(static fn (): BankAccount => BankAccount::domestic($number, $bankCode, $bankName, $bic), 'bic', 'bic');
+    }
+
+    /**
+     * @param \Closure(): BankAccount $account
+     */
+    private static function validBankAccount(\Closure $account, string $field, string $error): BankAccount
+    {
+        try {
+            return $account();
+        } catch (\InvalidArgumentException) {
+            throw InvalidShopSettings::for($field, self::ERROR . $error);
         }
     }
 

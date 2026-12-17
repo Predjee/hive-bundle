@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Ordering\Domain\Shop\ElectronicAddress;
-use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
@@ -55,6 +55,18 @@ final class ShopSettings
 
     #[ORM\Column(name: 'iban', type: 'string', length: 34, nullable: true)]
     private ?string $iban = null;
+
+    #[ORM\Column(name: 'bic', type: 'string', length: 11, nullable: true)]
+    private ?string $bic = null;
+
+    #[ORM\Column(name: 'domestic_account_number', type: 'string', length: BankAccount::MAX_ACCOUNT_NUMBER_LENGTH, nullable: true)]
+    private ?string $domesticAccountNumber = null;
+
+    #[ORM\Column(name: 'bank_code', type: 'string', length: BankAccount::MAX_BANK_CODE_LENGTH, nullable: true)]
+    private ?string $bankCode = null;
+
+    #[ORM\Column(name: 'bank_name', type: 'string', length: BankAccount::MAX_BANK_NAME_LENGTH, nullable: true)]
+    private ?string $bankName = null;
 
     #[ORM\Column(name: 'invoice_email', type: 'string', length: 180, nullable: true)]
     private ?string $invoiceEmail = null;
@@ -190,14 +202,24 @@ final class ShopSettings
         $this->chamberOfCommerceNumber = $number;
     }
 
-    public function getIban(): ?Iban
+    public function getBankAccount(): ?BankAccount
     {
-        return $this->iban === null ? null : Iban::tryFrom($this->iban);
+        if ($this->iban !== null) {
+            return BankAccount::iban($this->iban, $this->bic);
+        }
+
+        return $this->domesticAccountNumber === null
+            ? null
+            : BankAccount::domestic($this->domesticAccountNumber, $this->bankCode, $this->bankName, $this->bic);
     }
 
-    public function changeIban(?Iban $iban): void
+    public function changeBankAccount(?BankAccount $account): void
     {
-        $this->iban = $iban?->value;
+        $this->iban = $account?->iban;
+        $this->bic = $account?->bic;
+        $this->domesticAccountNumber = $account?->accountNumber;
+        $this->bankCode = $account?->bankCode;
+        $this->bankName = $account?->bankName;
     }
 
     public function getInvoiceEmail(): ?string
@@ -372,7 +394,7 @@ final class ShopSettings
             'subdivision' => $this->subdivision,
             'taxNumber' => $this->taxNumber,
             'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
-            'iban' => $this->iban,
+            'bankAccount' => $this->bankAccountValue(),
             'invoiceEmail' => $this->invoiceEmail,
             'electronicAddress' => $this->electronicAddress,
             'paymentTermDays' => $this->paymentTermDays,
@@ -386,5 +408,15 @@ final class ShopSettings
             'invoiceNumberWithYear' => $this->invoiceNumberWithYear,
             'invoiceNumberDigits' => $this->invoiceNumberDigits,
         ];
+    }
+
+    private function bankAccountValue(): ?string
+    {
+        $parts = array_filter(
+            [$this->iban ?? $this->domesticAccountNumber, $this->bic, $this->bankCode, $this->bankName],
+            static fn (?string $part): bool => $part !== null,
+        );
+
+        return $parts === [] ? null : implode(' · ', $parts);
     }
 }

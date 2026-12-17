@@ -132,6 +132,9 @@ yiggle_hive:
       customer: Klant
       chamber_of_commerce: KvK-nummer
       iban: IBAN
+      account_number: Rekeningnummer
+      bic: BIC
+      bank_code: Bankcode
       description: Omschrijving
       quantity: Aantal
       unit_price: Prijs

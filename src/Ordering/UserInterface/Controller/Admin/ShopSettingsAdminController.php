@@ -30,6 +30,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
@@ -192,6 +193,7 @@ final class ShopSettingsAdminController extends AbstractController
             ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
             ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES => $this->paymentSettings->anyHasOwnBusinessBuyers(),
             ShopSettingsDataMapper::REGION_COUNTRIES => $this->taxes->countriesTaxedPerRegion(),
+            ShopSettingsDataMapper::SEPA_COUNTRIES => BankAccount::SEPA_COUNTRIES,
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

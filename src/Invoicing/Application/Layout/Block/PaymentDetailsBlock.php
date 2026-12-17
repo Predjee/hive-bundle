@@ -11,7 +11,7 @@ use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 
 /**
- * The IBAN as it stood on the invoice, never the one in today's shop settings.
+ * The bank account as it stood on the invoice, never the one in today's shop settings.
  *
  * @internal
  */

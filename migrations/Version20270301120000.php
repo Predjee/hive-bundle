@@ -44,6 +44,12 @@ final class Version20270301120000 extends AbstractMigration
 
     private const string INVOICES = 'hive_invoices';
 
+    private const string SHOP_SETTINGS = 'hive_shop_settings';
+
+    private const array OPTIONAL_TEXT = [
+        'notnull' => false,
+    ];
+
     private const string STANDARD_LAYOUT_ID = '01980000-0000-7000-8000-000000000001';
 
     private const string STANDARD_VERSION_ID = '01980000-0000-7000-8000-000000000002';
@@ -186,7 +192,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN.';
     }
 
     #[\Override]
@@ -199,8 +205,9 @@ final class Version20270301120000 extends AbstractMigration
         $linksInvoicesToLayouts = ! $schema->getTable(self::INVOICES)->hasColumn('layout_version_id');
         $choosesAdminMailMode = $schema->getTable(self::FORMS)->hasColumn('disable_admin_mails');
         $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
+        $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
         $this->skipIf(
-            ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsBankAccount && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -246,6 +253,26 @@ final class Version20270301120000 extends AbstractMigration
                 'IDX_6DC030F7D1BB3765' => ['layout_version_id'],
             ], [
                 'FK_6DC030F7D1BB3765' => ['layout_version_id', self::INVOICE_LAYOUT_VERSIONS, 'id', 'RESTRICT'],
+            ]));
+        }
+        if ($addsBankAccount) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::SHOP_SETTINGS, [
+                'bic' => [
+                    Types::STRING, self::OPTIONAL_TEXT + [
+                        'length' => 11,
+                    ]],
+                'domestic_account_number' => [
+                    Types::STRING, self::OPTIONAL_TEXT + [
+                        'length' => 34,
+                    ]],
+                'bank_code' => [
+                    Types::STRING, self::OPTIONAL_TEXT + [
+                        'length' => 20,
+                    ]],
+                'bank_name' => [
+                    Types::STRING, self::OPTIONAL_TEXT + [
+                        'length' => 80,
+                    ]],
             ]));
         }
         if ($choosesAdminMailMode) {

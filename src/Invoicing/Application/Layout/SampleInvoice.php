@@ -112,6 +112,7 @@ final readonly class SampleInvoice implements InvoiceInterface
             'taxNumber' => 'NL000099998B57',
             'chamberOfCommerceNumber' => '12345678',
             'iban' => 'NL91 ABNA 0417 1643 00',
+            'bic' => 'ABNANL2A',
             'email' => 'info@example.com',
             'chargesTax' => true,
         ];

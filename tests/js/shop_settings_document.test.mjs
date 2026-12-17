@@ -11,7 +11,7 @@ import {
 
 const complete = {
   companyName: 'Yiggle', address: 'Damrak 1', postalCode: '1012 LG', city: 'Amsterdam',
-  iban: 'NL91ABNA0417164300', invoiceEmail: 'invoices@example.org', taxNumber: 'NL123456789B01', taxStatus: 'charged',
+  bankAccount: 'NL91ABNA0417164300', invoiceEmail: 'invoices@example.org', taxNumber: 'NL123456789B01', taxStatus: 'charged',
 };
 
 test('missing details follow ShopSettingsSummaries, the VAT number only while VAT is charged', () => {
@@ -19,13 +19,13 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
   assert.deepEqual(missingDetails({ ...complete, taxNumber: '', city: ' ' }), ['city', 'taxNumber']);
   assert.deepEqual(missingDetails({ ...complete, taxNumber: null, taxStatus: 'not_charged' }), []);
   assert.deepEqual(businessSummary(complete).parameters, { missing: 0, filled: 'yes', seller: 'Yiggle, Amsterdam' });
-  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: true }), true);
-  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: false }), false);
+  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, bankAccount: '', invoicesInUse: true }), true);
+  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, bankAccount: '', invoicesInUse: false }), false);
 });
 
 test('without invoices the business sentence never counts missing invoice details', () => {
-  assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: true }).parameters.missing, 1);
-  assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: false }).parameters.missing, 0);
+  assert.equal(businessSummary({ ...complete, bankAccount: '', invoicesEnabled: true }).parameters.missing, 1);
+  assert.equal(businessSummary({ ...complete, bankAccount: '', invoicesEnabled: false }).parameters.missing, 0);
 });
 
 test('the business sentence names only what is filled in, and says so when nothing is', () => {
@@ -50,7 +50,7 @@ test('a changed sensitive setting says who is told', () => {
   const saved = { ...complete };
 
   assert.deepEqual(changeNotes(complete, saved), {});
-  const iban = changeNotes({ ...complete, iban: 'NL02RABO0123456789' }, saved).iban;
+  const iban = changeNotes({ ...complete, bankAccount: 'NL02RABO0123456789' }, saved).bankAccount;
   assert.deepEqual(iban.parameters, { count: 1, recipients: 'invoices@example.org' });
   assert.equal(iban.tone, 'info');
 
@@ -70,10 +70,10 @@ test('VAT registrations outside the EU change by their countries, not their orde
 });
 
 test('notes stay in the section that holds the setting', () => {
-  const business = { fields: [{ name: 'iban' }] };
-  const notes = SHOP_SETTINGS_EXTENSIONS.business.notes({ ...complete, iban: 'X', taxStatus: 'not_charged' }, new Date(), business, complete);
+  const business = { fields: [{ name: 'bankAccount' }] };
+  const notes = SHOP_SETTINGS_EXTENSIONS.business.notes({ ...complete, bankAccount: 'X', taxStatus: 'not_charged' }, new Date(), business, complete);
 
-  assert.deepEqual(Object.keys(notes), ['iban']);
+  assert.deepEqual(Object.keys(notes), ['bankAccount']);
 });
 
 test('the EU threshold needs an answer only while VAT is charged and the shop or a form sells abroad', () => {

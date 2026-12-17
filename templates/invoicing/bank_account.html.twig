@@ -1,0 +1,5 @@
+{% trans_default_domain 'yiggle_hive' %}
+{% set seller = invoice.seller %}
+{% if seller.iban %}{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ seller.iban }}{% if seller.bic %} · {{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}{% endif %}
+{%- elseif seller.accountNumber %}{{ 'yiggle_hive.commerce.invoice.account_number'|trans }}: {{ seller.accountNumber }}{% if seller.bankCode %} · {{ 'yiggle_hive.commerce.invoice.bank_code'|trans }}: {{ seller.bankCode }}{% endif %}{% if seller.bankName %} · {{ seller.bankName }}{% endif %}{% if seller.bic %} · {{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}{% endif %}
+{%- endif %}

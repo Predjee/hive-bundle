@@ -68,7 +68,7 @@ final readonly class ShopSettingsSummaries
     public static function missingDetails(ShopSettings $settings): array
     {
         $values = $settings->values();
-        $required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
+        $required = ['companyName', 'address', 'postalCode', 'city', 'bankAccount', 'invoiceEmail'];
         if ($settings->chargesTax()) {
             $required[] = 'taxNumber';
         }

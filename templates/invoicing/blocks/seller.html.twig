@@ -6,6 +6,6 @@
     {{ invoice.seller.countryName }}
     {% if invoice.seller.taxNumber %}<br>{{ invoice.taxNumberLabel }}: {{ invoice.seller.taxNumber }}{% endif %}
     {% if invoice.seller.chamberOfCommerceNumber %}<br>{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ invoice.seller.chamberOfCommerceNumber }}{% endif %}
-    {% if showIban and invoice.seller.iban %}<br>{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ invoice.seller.iban }}{% endif %}
+    {% if showIban and (invoice.seller.iban or invoice.seller.accountNumber) %}<br>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% endif %}
     {% if showEmail and invoice.seller.email %}<br>{{ invoice.seller.email }}{% endif %}
 </p>

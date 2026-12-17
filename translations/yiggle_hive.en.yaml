@@ -132,6 +132,9 @@ yiggle_hive:
       customer: Customer
       chamber_of_commerce: 'Chamber of commerce'
       iban: IBAN
+      account_number: 'Account number'
+      bic: BIC
+      bank_code: 'Bank code'
       description: Description
       quantity: Quantity
       unit_price: Price

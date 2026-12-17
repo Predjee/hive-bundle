@@ -25,6 +25,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   person who filled in the form is unchanged. See [Building forms: Emails](docs/user/building-forms.md#emails).
 - **An invoice keeps its look.** Every invoice and credit note is issued with the current version of the invoice
   layout and is shown with that version for good, also after the layout changes. See [Invoices: model](docs/developer/invoices/model.md).
+- **A bank account anywhere in the world.** *Shop settings* asks for a **Bank account** with an optional **BIC**:
+  an IBAN, or where banks have no IBAN, the account number with a bank code and the bank's name. In the SEPA area
+  only an IBAN is accepted. Invoices show the account as it stood when they were issued. See [Shop settings](docs/user/shop-settings.md).
 
 ### Changed
 
@@ -40,7 +43,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_submission_payment.return_url`, which nothing read, is dropped; `hive_invoice_layouts` and
   `hive_invoice_layout_versions` are created, with the layout *Standard* that shows what a 0.7 invoice showed; every
   existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
-  `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created.
+  `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created;
+  `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code` and `bank_name`.
 
 ## [0.7.2] - 2026-12-17
 

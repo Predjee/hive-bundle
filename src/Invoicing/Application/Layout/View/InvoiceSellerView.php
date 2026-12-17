@@ -21,6 +21,10 @@ final readonly class InvoiceSellerView
         public ?string $chamberOfCommerceNumber,
         public ?string $iban,
         public ?string $email,
+        public ?string $bic = null,
+        public ?string $accountNumber = null,
+        public ?string $bankCode = null,
+        public ?string $bankName = null,
     ) {
     }
 }

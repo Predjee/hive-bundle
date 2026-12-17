@@ -48,7 +48,7 @@ Facts that bound the decision:
    `#[AsPaymentReferenceScheme(alias: '...')]`) makes a reference from the invoice number and validates one. Shipped:
    `rf` (ISO 11649 creditor reference, the default), `be_structured` (Belgian structured communication) and
    `invoice_number`. The shop chooses one. The reference is part of the invoice snapshot.
-6. **A bank account, not an IBAN.** `Iban` is replaced by `BankAccount` (`Ordering/Domain/Shop`, `@api`): either an
+6. **A bank account, not an IBAN.** `Iban` is replaced by `BankAccount` (`Ordering/Domain/Shop`): either an
    IBAN with an optional BIC, or a domestic account (account number, bank or routing code, bank name). The invoice
    snapshot holds it with its payment means code (UNCL 4461: 58 for an IBAN in the SEPA area, 30 otherwise).
    `OnPlacement` cannot be chosen without an account; the setup check reports it. Changing the account is an
@@ -95,8 +95,8 @@ terms. Sellers outside the euro area and outside the IBAN world can invoice. The
 date of invoices issued on payment.
 
 *Negative.* `Order` gains received payments and an open amount, and `receivePayment()` changes its signature.
-`ShopSettings::getIban()` and `Iban` are replaced; hosts that read them follow an UPGRADE step. The 0.8 migration
-moves the stored IBAN into the bank account. Online forms with pay on invoice give credit to businesses; the
+The admin field `iban` of the shop settings becomes `bankAccount`; a stored IBAN stays where it is and the 0.8
+migration only adds the columns of a domestic account. Online forms with pay on invoice give credit to businesses; the
 seller carries that risk. Approving an order before its invoice is issued waits for CRM (0.11), where a customer
 can be trusted for credit.
 
@@ -134,5 +134,5 @@ on an online form), `Notification` (reminder mails, webhooks), `Submission` (inb
 - A unit test of the due date across time zones and month ends.
 - A functional test: place an order on invoice, record a partial and a final payment, a reminder after the due date
   and none after payment (`MockClock`), cancel with exactly one credit note, no second invoice on `OrderPaidEvent`.
-- `PublicApiTest` for the new `@api` types; `MySqlMigrationTest` for the IBAN move.
+- `PublicApiTest` for the new `@api` types; `MySqlMigrationTest` for the bank account columns.
 - deptrac: `Payment` and `Ordering` still never use `Invoicing`.

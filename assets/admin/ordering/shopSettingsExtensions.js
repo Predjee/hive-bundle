@@ -9,7 +9,7 @@ const filled = (value) => typeof value === 'string' ? value.trim() !== '' : valu
 
 /** A tax number only while tax is charged. */
 export function missingDetails(data) {
-  const required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
+  const required = ['companyName', 'address', 'postalCode', 'city', 'bankAccount', 'invoiceEmail'];
   if (data.taxStatus === CHARGED) {
     required.push('taxNumber');
   }
@@ -52,7 +52,7 @@ export function invoicesSummary(data, server, year = new Date().getFullYear()) {
 }
 
 // Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
-const SENSITIVE = ['iban', 'taxNumber', 'taxStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
+const SENSITIVE = ['bankAccount', 'bic', 'bankCode', 'bankName', 'taxNumber', 'taxStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
 
 /** An empty list counts as no value. */
 const comparable = (value) => {

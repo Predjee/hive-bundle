@@ -11,6 +11,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
@@ -53,6 +54,20 @@ final class InvoiceTest extends TestCase
         self::assertSame(2800, $invoice->getTotalMinor());
         self::assertSame($invoice->getTotalMinor(), $invoice->getNetMinor() + $invoice->getTaxMinor());
         self::assertFalse($invoice->isReverseCharged());
+    }
+
+    public function testTheInvoiceKeepsADomesticBankAccountWhereNoIbanExists(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeBankAccount(BankAccount::domestic('000123456789', '026009593', 'Bank of America', 'BOFAUS3N'));
+
+        $seller = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'))->getSeller();
+
+        self::assertNull($seller['iban']);
+        self::assertSame('000123456789', $seller['accountNumber'] ?? null);
+        self::assertSame('026009593', $seller['bankCode'] ?? null);
+        self::assertSame('Bank of America', $seller['bankName'] ?? null);
+        self::assertSame('BOFAUS3N', $seller['bic'] ?? null);
     }
 
     public function testTheInvoiceKeepsASnapshotOfSellerAndCustomer(): void

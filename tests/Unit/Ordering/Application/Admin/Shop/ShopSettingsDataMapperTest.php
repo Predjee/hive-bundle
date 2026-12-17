@@ -25,7 +25,7 @@ final class ShopSettingsDataMapperTest extends TestCase
             'country' => 'NL',
             'taxNumber' => 'NL 8191.97.009.B01',
             'chamberOfCommerceNumber' => '40123456',
-            'iban' => 'nl91 abna 0417 1643 00',
+            'bankAccount' => 'nl91 abna 0417 1643 00',
             'invoiceEmail' => 'boekhouding@example.org',
             'paymentTermDays' => '30',
             'taxStatus' => ShopSettingsDataMapper::TAX_CHARGED,
@@ -38,7 +38,7 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame('Wandelclub', $read['companyName']);
         self::assertSame('NL', $read['country']);
         self::assertSame('NL819197009B01', $read['taxNumber']);
-        self::assertSame('NL91ABNA0417164300', $settings->getIban()?->value);
+        self::assertSame('NL91ABNA0417164300', $settings->getBankAccount()?->iban);
         self::assertSame(30, $read['paymentTermDays']);
         self::assertSame(ShopSettingsDataMapper::TAX_CHARGED, $read['taxStatus']);
         self::assertTrue($settings->checksVatNumbers());
@@ -46,6 +46,42 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
         self::assertNull($read['electronicAddress']);
         self::assertSame('0106:40123456', $settings->getElectronicAddress()?->toString());
+    }
+
+    public function testADomesticAccountIsStoredWhereBanksHaveNoIban(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = new ShopSettingsDataMapper();
+
+        $mapper->apply($settings, [
+            'country' => 'US',
+            'bankAccount' => '000123456789',
+            'bic' => 'BOFAUS3N',
+            'bankCode' => '026009593',
+            'bankName' => 'Bank of America',
+        ]);
+
+        $read = $mapper->read($settings);
+        self::assertSame('000123456789', $read['bankAccount']);
+        self::assertSame('BOFAUS3N', $read['bic']);
+        self::assertSame('026009593', $read['bankCode']);
+        self::assertSame('Bank of America', $read['bankName']);
+    }
+
+    public function testAnEmptyBankAccountRemovesIt(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = new ShopSettingsDataMapper();
+        $mapper->apply($settings, [
+            'bankAccount' => 'NL91ABNA0417164300',
+            'bic' => 'ABNANL2A',
+        ]);
+
+        $mapper->apply($settings, [
+            'bankAccount' => '',
+        ]);
+
+        self::assertNull($settings->getBankAccount());
     }
 
     public function testAGivenPeppolIdIsStoredAndEmptiedAgain(): void
@@ -150,8 +186,21 @@ final class ShopSettingsDataMapperTest extends TestCase
             'chamberOfCommerceNumber' => '4012<script>',
         ], 'chamberOfCommerceNumber'];
         yield 'an IBAN with a wrong check' => [[
-            'iban' => 'NL00ABNA0417164300',
-        ], 'iban'];
+            'bankAccount' => 'NL00ABNA0417164300',
+        ], 'bankAccount'];
+        yield 'a domestic account number in a SEPA country' => [[
+            'country' => 'NL',
+            'bankAccount' => '417164300',
+        ], 'bankAccount'];
+        yield 'an invalid BIC' => [[
+            'bankAccount' => 'NL91ABNA0417164300',
+            'bic' => 'ABNA',
+        ], 'bic'];
+        yield 'a bank code with markup' => [[
+            'country' => 'US',
+            'bankAccount' => '000123456789',
+            'bankCode' => '<b>',
+        ], 'bankCode'];
         yield 'an invoice address that is none' => [[
             'invoiceEmail' => 'boekhouding',
         ], 'invoiceEmail'];

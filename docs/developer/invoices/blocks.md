@@ -33,14 +33,14 @@ or settings, so its template escapes everything and never renders HTML from a va
 |-----|-------|----------|
 | `hive.logo` | Logo | size (small, medium, large) |
 | `hive.document_title` | Document title | — |
-| `hive.seller` | Seller details | whether the IBAN and the e-mail address show |
+| `hive.seller` | Seller details | whether the bank account and the e-mail address show |
 | `hive.buyer_address` | Buyer address | — |
 | `hive.invoice_details` | Invoice details | — |
 | `hive.lines` | Lines | — |
 | `hive.totals` | Totals | — |
 | `hive.tax_note` | Tax note | — |
 | `hive.free_text` | Free text | the text, per language |
-| `hive.payment_details` | Payment details | the text, per language; the IBAN as it stood on the invoice |
+| `hive.payment_details` | Payment details | the text, per language; the bank account as it stood on the invoice |
 | `hive.page_number` | Page number | — |
 
 ## What a required block always shows

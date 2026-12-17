@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 interface ShopSettingsAlertInterface
 {
     /**
-     * @param list<string>           $settings   names of the changed settings, such as `iban`
+     * @param list<string>           $settings   names of the changed settings, such as `bankAccount`
      * @param list<non-empty-string> $recipients
      */
     public function sensitiveSettingsChanged(array $settings, array $recipients): void;

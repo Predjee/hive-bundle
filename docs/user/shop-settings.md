@@ -25,7 +25,9 @@ of the page; *Undo changes* goes back to what was saved. With *View* only, the p
 | State or province | Its code, for example `CA` for California or `ON` for Ontario. Only asked for a country whose taxes differ per state or province |
 | Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it. Only asked while you charge tax |
 | Chamber of commerce number | Optional |
-| Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
+| Bank account | Your IBAN, checked for typing errors and shown in groups of four. Where banks have no IBAN, your account number. In the SEPA area (the EU, the EEA, Switzerland, the United Kingdom and a few more) only an IBAN is accepted |
+| BIC | Optional; also called SWIFT code. Payers from abroad need it |
+| Bank code, bank name | Only asked outside the SEPA area: the routing, sort or branch code payers need next to the account number, and the bank's name |
 | E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
 | Payment term in days | 0 to 365, 14 by default |
 | Peppol ID for e-invoices | Only asked when you sell to businesses. Leave it empty: a Dutch seller is found by the chamber of commerce number, a Belgian seller by the enterprise number. Fill it in only if your accountant gave you another one, written as four digits, a colon and the number, for example `0106:12345678` |

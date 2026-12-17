@@ -29,7 +29,7 @@ final readonly class ModifyShopSettingsMessageHandler
     /**
      * Settings where money goes: a change of one alerts the invoice address.
      */
-    private const array SENSITIVE = ['iban', 'taxNumber', 'chargesTax', 'checkVatNumbers', 'aboveEuThreshold', 'vatRegistrationsOutsideEu', 'invoiceEmail'];
+    private const array SENSITIVE = ['bankAccount', 'taxNumber', 'chargesTax', 'checkVatNumbers', 'aboveEuThreshold', 'vatRegistrationsOutsideEu', 'invoiceEmail'];
 
     public function __construct(
         private ShopSettingsRepositoryInterface $repository,

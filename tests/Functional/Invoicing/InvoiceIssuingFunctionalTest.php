@@ -96,7 +96,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
     public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeIban(null);
+        $shop->changeBankAccount(null);
         $this->createOpenPayment(InvoiceMode::OnPayment, $shop);
         $this->provider()->status = PaymentStatus::Completed;
         $this->webhook();
@@ -107,7 +107,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->client->request('PUT', '/admin/api/hive/shop-settings/shop', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
-            'iban' => 'NL91 ABNA 0417 1643 00',
+            'bankAccount' => 'NL91 ABNA 0417 1643 00',
         ], \JSON_THROW_ON_ERROR));
         self::assertResponseIsSuccessful();
 

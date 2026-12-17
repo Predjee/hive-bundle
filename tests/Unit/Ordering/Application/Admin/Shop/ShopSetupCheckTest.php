@@ -11,7 +11,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Shop\Iban;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
@@ -79,7 +79,7 @@ final class ShopSetupCheckTest extends TestCase
         $issues = $this->check([], new ShopSettings())->issues();
 
         self::assertSame(ShopSetupIssue::MISSING_DETAILS, $issues[0]->type);
-        self::assertSame(['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail', 'taxNumber'], $issues[0]->settings);
+        self::assertSame(['companyName', 'address', 'postalCode', 'city', 'bankAccount', 'invoiceEmail', 'taxNumber'], $issues[0]->settings);
     }
 
     public function testAFormThatSendsNoInvoicesDoesNotAskForBusinessDetails(): void
@@ -243,7 +243,7 @@ final class ShopSetupCheckTest extends TestCase
     {
         $settings = new ShopSettings();
         $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
-        $settings->changeIban(Iban::tryFrom('NL91ABNA0417164300'));
+        $settings->changeBankAccount(BankAccount::iban('NL91ABNA0417164300'));
         $settings->changeInvoiceEmail('invoices@example.org');
         $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
 

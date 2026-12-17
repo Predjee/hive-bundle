@@ -65,8 +65,16 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.vat_number_info')
             ->visibleIf(self::CHARGED);
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
-        $business->text('iban', self::LABEL . 'business.iban')->colspan(6)
-            ->help(self::LABEL . 'business.iban_info');
+        $business->text('bankAccount', self::LABEL . 'business.bank_account')->colspan(6)
+            ->help(self::LABEL . 'business.bank_account_info');
+        $business->text('bic', self::LABEL . 'business.bic')->colspan(6)
+            ->help(self::LABEL . 'business.bic_info');
+        $outsideSepa = \sprintf('!(country in %s)', ShopSettingsDataMapper::SEPA_COUNTRIES);
+        $business->text('bankCode', self::LABEL . 'business.bank_code')->colspan(6)
+            ->help(self::LABEL . 'business.bank_code_info')
+            ->visibleIf($outsideSepa);
+        $business->text('bankName', self::LABEL . 'business.bank_name')->colspan(6)
+            ->visibleIf($outsideSepa);
         $business->email('invoiceEmail', self::LABEL . 'business.invoice_email')->colspan(6)
             ->help(self::LABEL . 'business.invoice_email_info');
         if ($this->invoices) {

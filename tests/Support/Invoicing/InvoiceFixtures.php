@@ -16,7 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
-use Yiggle\Hive\Ordering\Domain\Shop\Iban;
+use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -31,7 +31,7 @@ final class InvoiceFixtures
     {
         $settings = new ShopSettings();
         $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
-        $settings->changeIban(Iban::tryFrom('NL91ABNA0417164300'));
+        $settings->changeBankAccount(BankAccount::iban('NL91ABNA0417164300'));
         $settings->changeInvoiceEmail('invoices@example.org');
         $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
 
