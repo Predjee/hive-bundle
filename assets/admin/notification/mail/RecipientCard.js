@@ -1,20 +1,12 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConditionBuilder from '../../form/ConditionBuilder';
-import { Button, Card, FieldLabel, Select, TextInput, color, fontSize, space } from '../../shared/ui';
+import { Button, Card, FieldLabel, Select, TextInput } from '../../shared/ui';
 import { RECEIVER_TYPES, nameOf, receiverTypeOf } from './recipientRows';
+import classes from './RecipientCard.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.email.${key}`, parameters);
-
-const styles = {
-  card: { display: 'grid', gap: space.m },
-  head: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
-  title: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
-  fields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: space.m },
-  rule: { display: 'grid', gap: space.s, paddingTop: space.m, borderTop: `1px solid ${color.line}` },
-  subtitle: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 600 },
-};
 
 export default class RecipientCard extends React.Component {
   get id() {
@@ -43,11 +35,11 @@ export default class RecipientCard extends React.Component {
     const { index, row, disabled, dataPath, formInspector, schemaOptions, onEmailRef, onFinish, onRemove } = this.props;
 
     return h(Card, { role: 'group', 'aria-labelledby': `${this.id}-title` },
-      h('div', { style: styles.card },
-        h('div', { style: styles.head },
-          h('h3', { id: `${this.id}-title`, style: styles.title }, t('recipient_title', { number: index + 1 })),
+      h('div', { className: classes.card },
+        h('div', { className: classes.head },
+          h('h3', { id: `${this.id}-title`, className: classes.title }, t('recipient_title', { number: index + 1 })),
           h(Button, { variant: 'ghost', small: true, iconOnly: true, icon: 'trash', disabled, onClick: onRemove }, t('recipient_remove'))),
-        h('div', { style: styles.fields },
+        h('div', { className: classes.fields },
           this.renderInput('email', t('receiver_email'), {
             ref: onEmailRef, type: 'email', inputMode: 'email', required: true, value: row.email ?? '', onChange: this.handleEmail,
           }),
@@ -61,8 +53,8 @@ export default class RecipientCard extends React.Component {
               disabled,
               onChange: this.handleReceiverType,
             }))),
-        h('div', { role: 'group', 'aria-labelledby': `${this.id}-rule`, style: styles.rule },
-          h('h4', { id: `${this.id}-rule`, style: styles.subtitle }, translate('yiggle_hive.form.condition.receiver_title')),
+        h('div', { role: 'group', 'aria-labelledby': `${this.id}-rule`, className: classes.rule },
+          h('h4', { id: `${this.id}-rule`, className: classes.subtitle }, translate('yiggle_hive.form.condition.receiver_title')),
           h(ConditionBuilder, {
             value: row.conditions ?? null,
             dataPath: `${dataPath}/${index}/conditions`,

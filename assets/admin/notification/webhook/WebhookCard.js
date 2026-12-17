@@ -1,27 +1,13 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, TextInput, color, fontSize, font, space } from '../../shared/ui';
+import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, TextInput } from '../../shared/ui';
 import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
+import classes from './WebhookCard.scss';
 
 const h = React.createElement;
 export const t = (key, parameters) => translate(`yiggle_hive.webhook.card.${key}`, parameters);
 
 const formatTime = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
-const styles = {
-  card: { display: 'grid', gap: space.m },
-  head: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
-  title: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
-  word: { color: color.ink, fontSize: fontSize.body, whiteSpace: 'nowrap' },
-  url: { flex: '1 1 260px', minWidth: 0 },
-  events: { display: 'grid', gap: space.s },
-  actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, alignItems: 'center' },
-  hint: { margin: 0, color: color.muted, fontSize: fontSize.small },
-  advanced: { display: 'grid', gap: space.s, paddingTop: space.m, borderTop: `1px solid ${color.line}` },
-  subtitle: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
-  secret: { fontFamily: font.mono, color: color.ink, fontSize: fontSize.body, letterSpacing: '.04em' },
-  history: { display: 'grid', gap: space.s, margin: `${space.s}px 0 0`, padding: `0 0 0 ${space.m}px`, listStyle: 'none', borderLeft: `2px solid ${color.line}` },
-};
 
 export function Outcome({ result, at }) {
   const outcome = outcomeOf(result);
@@ -52,8 +38,8 @@ export default class WebhookCard extends React.Component {
     const { row, disabled, onUrlRef } = this.props;
 
     return h(SentenceRow, null,
-      h('label', { htmlFor: `${this.id}-url`, style: styles.word }, t('send_to')),
-      h('span', { style: styles.url },
+      h('label', { htmlFor: `${this.id}-url`, className: classes.word }, t('send_to')),
+      h('span', { className: classes.url },
         h(TextInput, {
           id: `${this.id}-url`,
           ref: onUrlRef,
@@ -65,7 +51,7 @@ export default class WebhookCard extends React.Component {
           disabled,
           onChange: this.handleUrl,
         })),
-      h('span', { id: `${this.id}-when`, style: styles.word }, t('when')),
+      h('span', { id: `${this.id}-when`, className: classes.word }, t('when')),
       h(Select, {
         shape: 'pill',
         value: whenOf(row.events),
@@ -88,7 +74,7 @@ export default class WebhookCard extends React.Component {
 
     const moneyEvent = (name, label) => (areRefundsAvailable() || hasEvent(row.events, name) ? event(name, label) : null);
 
-    return h('div', { style: styles.events },
+    return h('div', { className: classes.events },
       event(EVENT_CANCELLED, 'when_cancelled'),
       moneyEvent(EVENT_REFUNDED, 'when_refunded'),
       moneyEvent(EVENT_PAYMENT_RECEIVED, 'when_payment_received'),
@@ -103,7 +89,7 @@ export default class WebhookCard extends React.Component {
     const historyId = `${this.id}-history`;
 
     return h('div', null,
-      h('div', { style: styles.actions },
+      h('div', { className: classes.actions },
         h(Outcome, { result: delivery.last, at: delivery.last.attemptedAt }),
         delivery.attempts.length > 1
           ? h(Button, {
@@ -115,7 +101,7 @@ export default class WebhookCard extends React.Component {
           }, t(this.state.history ? 'history_hide' : 'history_show', { count: delivery.attempts.length }))
           : null),
       this.state.history
-        ? h('ul', { id: historyId, 'aria-label': t('history_title'), style: styles.history }, delivery.attempts.map((attempt, position) =>
+        ? h('ul', { id: historyId, 'aria-label': t('history_title'), className: classes.history }, delivery.attempts.map((attempt, position) =>
           h('li', { key: position }, h(Outcome, { result: attempt, at: attempt.attemptedAt }))))
         : null);
   }
@@ -123,7 +109,7 @@ export default class WebhookCard extends React.Component {
   renderTest() {
     const { saved, testing, testResult, onTest, disabled } = this.props;
 
-    return h('div', { style: styles.actions },
+    return h('div', { className: classes.actions },
       h(Button, {
         small: true,
         icon: 'mail',
@@ -131,7 +117,7 @@ export default class WebhookCard extends React.Component {
         'aria-busy': testing ? 'true' : undefined,
         onClick: onTest,
       }, t('test')),
-      !saved ? h('p', { style: styles.hint }, t('save_first')) : null,
+      !saved ? h('p', { className: classes.hint }, t('save_first')) : null,
       h('span', { role: 'status' }, testResult ? h(Outcome, { result: testResult }) : null));
   }
 
@@ -141,14 +127,14 @@ export default class WebhookCard extends React.Component {
       return null;
     }
     if (!row.id) {
-      return h('div', { id: `${this.id}-advanced`, style: styles.advanced }, h('p', { style: styles.hint }, t('secret_after_save')));
+      return h('div', { id: `${this.id}-advanced`, className: classes.advanced }, h('p', { className: classes.hint }, t('secret_after_save')));
     }
 
-    return h('div', { id: `${this.id}-advanced`, style: styles.advanced },
-      h('h4', { style: styles.subtitle }, t('secret')),
-      h('p', { style: styles.hint }, t('secret_info')),
-      h('div', { style: styles.actions },
-        h('span', { style: styles.secret, role: 'img', 'aria-label': t('secret_masked') }, maskSecret(secret)),
+    return h('div', { id: `${this.id}-advanced`, className: classes.advanced },
+      h('h4', { className: classes.subtitle }, t('secret')),
+      h('p', { className: classes.hint }, t('secret_info')),
+      h('div', { className: classes.actions },
+        h('span', { className: classes.secret, role: 'img', 'aria-label': t('secret_masked') }, maskSecret(secret)),
         h(Button, { small: true, icon: 'copy', onClick: onCopy }, t('copy')),
         h(Button, {
           small: true,
@@ -173,9 +159,9 @@ export default class WebhookCard extends React.Component {
     const { index, disabled, onRemove } = this.props;
 
     return h(Card, { role: 'group', 'aria-labelledby': `${this.id}-title` },
-      h('div', { style: styles.card },
-        h('div', { style: styles.head },
-          h('h3', { id: `${this.id}-title`, style: styles.title }, t('title', { number: index + 1 })),
+      h('div', { className: classes.card },
+        h('div', { className: classes.head },
+          h('h3', { id: `${this.id}-title`, className: classes.title }, t('title', { number: index + 1 })),
           h(Button, { variant: 'ghost', iconOnly: true, icon: 'trash', disabled, onClick: onRemove }, t('remove'))),
         this.renderSentence(),
         this.renderEvents(),

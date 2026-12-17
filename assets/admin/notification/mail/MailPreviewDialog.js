@@ -4,22 +4,13 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../../form/conditionSources';
 import { fieldType } from './mailVariables';
 import { isSatisfied } from '../../shared/condition_rules.js';
-import { Dialog, Select, Switch, TextInput, color, fontSize, space } from '../../shared/ui';
+import { Dialog, Select, Switch, TextInput } from '../../shared/ui';
+import classes from './MailPreviewDialog.scss';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
 const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
-
-const styles = {
-  intro: { margin: `0 0 ${space.l}px`, color: color.muted },
-  grid: { display: 'grid', gridTemplateColumns: 'minmax(140px, 40%) 1fr', gap: `${space.s}px ${space.l}px`, alignItems: 'center', marginBottom: space.xl },
-  heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `${space.l}px 0 ${space.s}px` },
-  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
-  item: (active) => ({ display: 'flex', gap: space.s, alignItems: 'baseline', color: active ? color.ink : color.muted }),
-  mark: (active) => ({ flex: `0 0 ${space.l}px`, fontWeight: 700, color: active ? color.ok : color.muted }),
-  empty: { color: color.muted, margin: 0 },
-};
 
 const strip = (html) => {
   const text = String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -87,27 +78,27 @@ export default function MailPreviewDialog({ data, open, onClose }) {
   const applies = (item) => !hasRules(item?.conditions) || isSatisfied(item.conditions, context);
 
   const row = (key, active, label) =>
-    h('li', { key, style: styles.item(active) }, h('span', { style: styles.mark(active), 'aria-hidden': true }, active ? '✓' : '–'), h('span', null, label));
+    h('li', { key, className: active ? `${classes.item} ${classes.active}` : classes.item }, h('span', { className: classes.mark, 'aria-hidden': true }, active ? '✓' : '–'), h('span', null, label));
 
   return h(
     Dialog,
     { cancelText: translate('sulu_admin.close'), confirmText: t('reset'), onCancel: onClose, onConfirm: () => setAnswers({}), open, size: 'large', title: t('title'), describedByContent: false },
-    h('p', { style: styles.intro }, used.length > 0 ? t('intro') : t('no_rules')),
+    h('p', { className: classes.intro }, used.length > 0 ? t('intro') : t('no_rules')),
     used.length > 0 && h(
       'div',
-      { style: styles.grid },
+      { className: classes.grid },
       ...used.flatMap((source) => [
         h('label', { key: `l-${source.key}`, id: `${answerId(source)}-label`, htmlFor: answerId(source) }, source.label),
         h('div', { key: `i-${source.key}` }, h(AnswerInput, { id: answerId(source), source, value: answers[source.key], onChange: (value) => setAnswers({ ...answers, [source.key]: value }) })),
       ]),
     ),
-    h('h3', { style: styles.heading }, t('receivers')),
+    h('h3', { className: classes.heading }, t('receivers')),
     receivers.length > 0
-      ? h('ul', { style: styles.list }, receivers.map((receiver, index) => row(`r${index}`, applies(receiver), `${(receiver.receiverType || 'to').toUpperCase()}: ${receiver.email || '–'}${receiver.name ? ` (${receiver.name})` : ''}`)))
-      : h('p', { style: styles.empty }, t('no_receivers')),
-    h('h3', { style: styles.heading }, t('texts')),
+      ? h('ul', { className: classes.list }, receivers.map((receiver, index) => row(`r${index}`, applies(receiver), `${(receiver.receiverType || 'to').toUpperCase()}: ${receiver.email || '–'}${receiver.name ? ` (${receiver.name})` : ''}`)))
+      : h('p', { className: classes.empty }, t('no_receivers')),
+    h('h3', { className: classes.heading }, t('texts')),
     blocks.length > 0
-      ? h('ul', { style: styles.list }, blocks.map((block, index) => row(`b${index}`, applies(block), strip(block.text) || `#${index + 1}`)))
-      : h('p', { style: styles.empty }, t('no_texts')),
+      ? h('ul', { className: classes.list }, blocks.map((block, index) => row(`b${index}`, applies(block), strip(block.text) || `#${index + 1}`)))
+      : h('p', { className: classes.empty }, t('no_texts')),
   );
 }

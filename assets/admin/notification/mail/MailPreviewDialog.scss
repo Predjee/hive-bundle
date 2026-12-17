@@ -1,0 +1,57 @@
+@import '../../shared/ui/tokens.scss';
+
+.intro {
+    margin: 0 0 $space-l;
+    color: $color-muted;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(140px, 40%) 1fr;
+    gap: $space-s $space-l;
+    align-items: center;
+    margin-bottom: $space-xl;
+}
+
+.heading {
+    font-size: $font-size-small;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $color-muted;
+    margin: $space-l 0 $space-s;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: $space-xs;
+}
+
+.item {
+    display: flex;
+    gap: $space-s;
+    align-items: baseline;
+    color: $color-muted;
+}
+
+.active {
+    color: $color-ink;
+}
+
+.mark {
+    flex: 0 0 $space-l;
+    color: $color-muted;
+    font-weight: 700;
+
+    .active > & {
+        color: $color-ok;
+    }
+}
+
+.empty {
+    color: $color-muted;
+    margin: 0;
+}

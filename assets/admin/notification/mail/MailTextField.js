@@ -2,10 +2,10 @@ import React from 'react';
 import { toJS } from 'mobx';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
-import { space } from '../../shared/ui';
 import VariablePicker from './VariablePicker';
 import { setVariableLabels } from './MailVariablePlugin';
 import { generalVariables, mailVariables, variableLabels, wrapTokens } from './mailVariables';
+import classes from './MailTextField.scss';
 
 const SIMPLE_VARIABLE = /^\{\{([^#/{}][^{}]*)\}\}$/;
 
@@ -59,7 +59,7 @@ export default class MailTextField extends React.Component {
 
     return h(
       'div',
-      { ref: this.setRoot, style: { display: 'grid', gap: space.s, justifyItems: 'stretch' } },
+      { ref: this.setRoot, className: classes.field },
       h(TextEditor, { ...this.props, value: typeof this.props.value === 'string' ? wrapTokens(this.props.value) : this.props.value }),
       h('div', null, h(VariablePicker, { blocks: true, formInspector: this.props.formInspector, onInsert: this.handleInsert })),
     );

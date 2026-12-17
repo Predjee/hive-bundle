@@ -1,0 +1,19 @@
+@import '../../shared/ui/tokens.scss';
+
+/* A variable in the editor reads as a chip; the stored text keeps the plain {{name}} token. */
+:global(.ck-content) .chip {
+    display: inline-block;
+    margin: 0 1px;
+    padding: 0 $space-s;
+    border: 1px solid $color-accent;
+    border-radius: $radius-pill;
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+    font-size: .9em;
+    line-height: 1.5;
+    white-space: nowrap;
+
+    &:global(.ck-widget_selected) {
+        outline: 2px solid $color-accent;
+    }
+}

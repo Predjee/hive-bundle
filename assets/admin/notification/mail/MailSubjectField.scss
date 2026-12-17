@@ -1,0 +1,7 @@
+@import '../../shared/ui/tokens.scss';
+
+.field {
+    display: grid;
+    gap: $space-s;
+    justify-items: start;
+}

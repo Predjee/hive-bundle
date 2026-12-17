@@ -2,16 +2,12 @@ import React from 'react';
 import { toJS } from 'mobx';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { onSaveResult } from '../../shared/saveErrors';
-import { Button, color, fontSize, space } from '../../shared/ui';
+import { Button } from '../../shared/ui';
 import WebhookCard, { t } from './WebhookCard';
 import { newWebhook, rowsOf, savedAsShown, savedIndex } from './webhookRows';
+import classes from './WebhooksField.scss';
 
 const h = React.createElement;
-
-const styles = {
-  list: { display: 'flex', flexDirection: 'column', gap: space.l },
-  empty: { margin: 0, color: color.muted, fontSize: fontSize.body },
-};
 
 const request = (url, method = 'GET') =>
   fetch(url, { method, credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
@@ -138,8 +134,8 @@ export default class WebhooksField extends React.Component {
     const { deliveries, saved, secrets, testing, tests, rotating } = this.state;
     const rows = this.rows;
 
-    return h('div', { style: styles.list },
-      rows.length === 0 ? h('p', { style: styles.empty }, t('empty')) : null,
+    return h('div', { className: classes.list },
+      rows.length === 0 ? h('p', { className: classes.empty }, t('empty')) : null,
       rows.map((row, index) => {
         const secret = (row.id && secrets[row.id]) || row.secret;
 

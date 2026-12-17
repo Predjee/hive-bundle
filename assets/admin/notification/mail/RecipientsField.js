@@ -2,16 +2,12 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, color, fontSize, space } from '../../shared/ui';
+import { Button } from '../../shared/ui';
 import RecipientCard from './RecipientCard';
 import { newRecipient, rowsOf } from './recipientRows';
+import classes from './RecipientsField.scss';
 
 const h = React.createElement;
-
-const styles = {
-  list: { display: 'flex', flexDirection: 'column', gap: space.l },
-  empty: { margin: 0, color: color.muted, fontSize: fontSize.body },
-};
 
 /** Stored as the same rows as before. */
 class RecipientsField extends React.Component {
@@ -59,8 +55,8 @@ class RecipientsField extends React.Component {
     const { dataPath, disabled, formInspector, schemaOptions } = this.props;
     const rows = this.rows;
 
-    return h('div', { style: styles.list },
-      rows.length === 0 ? h('p', { style: styles.empty }, translate('yiggle_hive.form.email.recipients_empty')) : null,
+    return h('div', { className: classes.list },
+      rows.length === 0 ? h('p', { className: classes.empty }, translate('yiggle_hive.form.email.recipients_empty')) : null,
       rows.map((row, index) => h(RecipientCard, {
         key: index,
         index,

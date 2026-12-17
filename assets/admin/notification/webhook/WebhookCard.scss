@@ -1,0 +1,79 @@
+@import '../../shared/ui/tokens.scss';
+
+.card {
+    display: grid;
+    gap: $space-m;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-s;
+}
+
+.title {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    font-weight: 700;
+}
+
+.word {
+    color: $color-ink;
+    font-size: $font-size-body;
+    white-space: nowrap;
+}
+
+.url {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.events {
+    display: grid;
+    gap: $space-s;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    align-items: center;
+}
+
+.hint {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.advanced {
+    display: grid;
+    gap: $space-s;
+    padding-top: $space-m;
+    border-top: 1px solid $color-line;
+}
+
+.subtitle {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    font-weight: 700;
+}
+
+.secret {
+    font-family: $font-mono;
+    color: $color-ink;
+    font-size: $font-size-body;
+    letter-spacing: .04em;
+}
+
+.history {
+    display: grid;
+    gap: $space-s;
+    margin: $space-s 0 0;
+    padding: 0 0 0 $space-m;
+    list-style: none;
+    border-left: 2px solid $color-line;
+}

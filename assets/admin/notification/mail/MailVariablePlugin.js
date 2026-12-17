@@ -1,10 +1,9 @@
 import { Command, Plugin } from '@ckeditor/ckeditor5-core';
 import { Widget, toWidget, viewToModelPositionOutsideModelElement } from '@ckeditor/ckeditor5-widget';
-import { color, radius, space } from '../../shared/ui/tokens';
+import classes from './MailVariablePlugin.scss';
 
 const ATTRIBUTE = 'data-hive-variable';
 const labels = new Map();
-let stylesAdded = false;
 
 // Other editors never contain variables.
 export function setVariableLabels(next) {
@@ -18,17 +17,6 @@ const labelFor = (name) => {
 
   return fallback === undefined ? label : `${label} / ${fallback}`;
 };
-
-function addStyles() {
-  if (stylesAdded || typeof document === 'undefined') {
-    return;
-  }
-  stylesAdded = true;
-  const style = document.createElement('style');
-  style.textContent = `.ck-content .hive-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.accentInk};font-size:.9em;line-height:1.5;white-space:nowrap}`
-    + `.ck-content .hive-variable-chip.ck-widget_selected{outline:2px solid ${color.accent}}`;
-  document.head.appendChild(style);
-}
 
 class InsertVariableCommand extends Command {
   execute({ name }) {
@@ -57,7 +45,6 @@ export default class MailVariablePlugin extends Plugin {
 
   init() {
     const editor = this.editor;
-    addStyles();
 
     editor.model.schema.register('hiveVariable', {
       inheritAllFrom: '$inlineObject',
@@ -73,7 +60,7 @@ export default class MailVariablePlugin extends Plugin {
       model: 'hiveVariable',
       view: (modelItem, { writer }) => {
         const name = modelItem.getAttribute('name');
-        const chip = writer.createContainerElement('span', { class: 'hive-variable-chip', [ATTRIBUTE]: name, title: `{{${name}}}` });
+        const chip = writer.createContainerElement('span', { class: classes.chip, [ATTRIBUTE]: name, title: `{{${name}}}` });
         writer.insert(writer.createPositionAt(chip, 0), writer.createText(labelFor(name)));
 
         return toWidget(chip, writer);

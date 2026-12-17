@@ -1,25 +1,4 @@
 {
-  "notification/mail/MailPreviewDialog.js": {
-    "styleObjects": 10
-  },
-  "notification/mail/MailTextField.js": {
-    "styleObjects": 1
-  },
-  "notification/mail/MailVariablePlugin.js": {
-    "cssStrings": 2
-  },
-  "notification/mail/RecipientCard.js": {
-    "styleObjects": 6
-  },
-  "notification/mail/RecipientsField.js": {
-    "styleObjects": 2
-  },
-  "notification/webhook/WebhookCard.js": {
-    "styleObjects": 18
-  },
-  "notification/webhook/WebhooksField.js": {
-    "styleObjects": 2
-  },
   "ordering/InvoiceNumberPreviewField.js": {
     "styleObjects": 2
   },
