@@ -54,9 +54,9 @@ final readonly class OrdersOwedAnInvoiceQuery implements OrdersOwedAnInvoiceInte
             ->select('o')
             ->from(Order::class, 'o')
             ->andWhere('o.invoiceOwed = true')
-            ->andWhere('o.state IN (:paid)')
+            ->andWhere('o.state IN (:owing)')
             ->andWhere('NOT EXISTS (SELECT invoice.id FROM ' . Invoice::class . ' invoice WHERE invoice.order = o AND invoice.issueKey = :invoiceKey)')
-            ->setParameter('paid', [OrderState::Paid->value, OrderState::PartiallyRefunded->value, OrderState::Refunded->value])
+            ->setParameter('owing', [OrderState::Placed->value, OrderState::Paid->value, OrderState::PartiallyRefunded->value, OrderState::Refunded->value])
             ->setParameter('invoiceKey', Invoice::INVOICE_KEY);
     }
 }

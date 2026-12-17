@@ -41,6 +41,7 @@ final readonly class InvoiceIssuer
         private OrdersOwedAnInvoiceInterface $owed,
         private CurrentInvoiceLayout $layout,
         private EventDispatcherInterface $events,
+        private PayOnInvoice $payOnInvoice,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -63,7 +64,26 @@ final readonly class InvoiceIssuer
         if ($order->getState() !== OrderState::Paid) {
             return null;
         }
-        if ($this->invoiceSettings->modeOf($order->getSubmission()->getForm()) !== InvoiceMode::OnPayment) {
+        if (! $this->invoiceSettings->modeOf($order->getSubmission()->getForm())->sendsInvoices()) {
+            return null;
+        }
+        $entity = Order::of($order);
+        if ($entity->oweInvoice()) {
+            $this->owed->save($entity);
+        }
+
+        return $this->issue($entity);
+    }
+
+    /**
+     * The invoice asks the customer to pay within the payment term.
+     *
+     * @return InvoiceInterface|null null when the order is not invoiced before payment or business details are
+     *                               incomplete
+     */
+    public function invoiceOnPlacement(OrderInterface $order): ?InvoiceInterface
+    {
+        if (! $this->payOnInvoice->invoicesOnPlacement($order)) {
             return null;
         }
         $entity = Order::of($order);
@@ -82,7 +102,7 @@ final readonly class InvoiceIssuer
      */
     public function missedInvoice(Order $order): ?InvoiceInterface
     {
-        if (! $order->owesInvoice() || ! $order->getState()->hasBeenPaid()) {
+        if (! $order->owesInvoice() || ($order->getState() !== OrderState::Placed && ! $order->getState()->hasBeenPaid())) {
             return null;
         }
 
@@ -132,7 +152,14 @@ final readonly class InvoiceIssuer
             return $existing;
         }
 
-        $invoice = $this->numbered($shop, static fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder($order, $shop, $layout, $number, $at));
+        $invoice = $this->numbered($shop, fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder(
+            $order,
+            $shop,
+            $layout,
+            $number,
+            $at,
+            $this->payOnInvoice->requestFor($order, $shop, $number, $at),
+        ));
         $this->events->dispatch(new InvoiceIssuedEvent($invoice));
 
         return $invoice;

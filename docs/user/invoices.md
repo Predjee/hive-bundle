@@ -12,6 +12,12 @@ On a form that costs money, the *Payment* tab asks **Send an invoice?**:
 - **When the payment comes in**: the moment the payment is completed, the order gets an invoice. On a form paid in
   cash or by transfer that is when an editor marks the payment as received; see
   [Payments](payments.md#payments-in-cash-or-by-transfer).
+- **When the order is placed, to be paid by transfer**: on a form paid in cash or by transfer, the order gets its
+  invoice the moment it is placed. The invoice asks the customer to pay: it shows the amount due, the due date and a
+  payment reference to write in the transfer. The due date follows the payment term in the shop settings, or the
+  **Payment term in days** you set for this form. When you mark the payment as received later, no second invoice is
+  made. On a form paid online this works as *When the payment comes in*: nobody gets an invoice for a payment that
+  failed.
 
 An invoice needs your business details. While the [shop settings](shop-settings.md) still lack one of them, the choice
 cannot be changed and the tab shows **Fill in business details**, which opens the shop settings. A form that already

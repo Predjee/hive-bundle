@@ -95,6 +95,31 @@ interface InvoiceInterface
 
     public function getIssuedAt(): \DateTimeImmutable;
 
+    /**
+     * The seller's calendar day the invoice is dated, at midnight.
+     */
+    public function getIssueDate(): \DateTimeImmutable;
+
+    /**
+     * Zero when the money was in before the invoice was issued, and on a credit note.
+     */
+    public function getAmountDueMinor(): int;
+
+    /**
+     * Only on an invoice with an amount due.
+     */
+    public function getDueDate(): ?\DateTimeImmutable;
+
+    /**
+     * Only on an invoice with an amount due.
+     */
+    public function getPaymentTermDays(): ?int;
+
+    /**
+     * What the customer writes in the transfer; only on an invoice with an amount due.
+     */
+    public function getPaymentReference(): ?string;
+
     public function getCurrency(): string;
 
     public function getNetMinor(): int;

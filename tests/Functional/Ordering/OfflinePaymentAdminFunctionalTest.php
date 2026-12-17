@@ -7,10 +7,12 @@ namespace Yiggle\Hive\Tests\Functional\Ordering;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -131,6 +133,30 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $this->em->getRepository(Invoice::class)->findAll());
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('An invoice has already been made for this payment, so it can no longer be undone.', $data['message']);
+        self::assertSame(OrderState::Paid, $this->order()->getState());
+    }
+
+    public function testAnOrderInvoicedWhenPlacedKeepsItsOneInvoiceOnceMarkedAsPaid(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $this->em->clear();
+
+        $invoices = $this->em->getRepository(Invoice::class)->findAll();
+        self::assertCount(1, $invoices);
+        self::assertSame(1500, $invoices[0]->getAmountDueMinor());
+        self::assertNotNull($invoices[0]->getDueDate());
+        self::assertNotNull($invoices[0]->getPaymentReference());
+        self::assertSame(OrderState::Placed, $this->order()->getState());
+
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+        ]);
+        self::assertResponseIsSuccessful();
+
+        self::assertCount(1, $this->em->getRepository(Invoice::class)->findAll());
         self::assertSame(OrderState::Paid, $this->order()->getState());
     }
 

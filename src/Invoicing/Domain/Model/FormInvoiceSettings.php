@@ -24,7 +24,11 @@ final class FormInvoiceSettings
         private Form $form,
         #[ORM\Column(name: 'invoice_mode', length: 20, enumType: InvoiceMode::class)]
         private InvoiceMode $mode = InvoiceMode::Off,
+        // Empty for the shop's payment term.
+        #[ORM\Column(name: 'payment_term_days', type: 'integer', nullable: true)]
+        private ?int $paymentTermDays = null,
     ) {
+        self::assertTerm($paymentTermDays);
     }
 
     public function getForm(): FormInterface
@@ -40,5 +44,23 @@ final class FormInvoiceSettings
     public function changeMode(InvoiceMode $mode): void
     {
         $this->mode = $mode;
+    }
+
+    public function getPaymentTermDays(): ?int
+    {
+        return $this->paymentTermDays;
+    }
+
+    public function changePaymentTerm(?int $days): void
+    {
+        self::assertTerm($days);
+        $this->paymentTermDays = $days;
+    }
+
+    private static function assertTerm(?int $days): void
+    {
+        if ($days !== null && ($days < 0 || $days > PaymentRequest::MAX_TERM_DAYS)) {
+            throw new \InvalidArgumentException('A payment term is 0 to 365 days.');
+        }
     }
 }

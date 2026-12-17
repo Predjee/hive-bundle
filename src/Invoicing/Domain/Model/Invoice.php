@@ -87,6 +87,19 @@ final class Invoice implements InvoiceInterface
         private InvoiceLayoutVersion $layoutVersion,
         #[ORM\Column(name: 'credited_invoice_number', type: 'string', length: 32, nullable: true)]
         private ?string $creditedInvoiceNumber = null,
+        // Empty on invoices issued before 0.8, whose date is the day of issuedAt.
+        #[ORM\Column(name: 'issue_date', type: 'date_immutable', nullable: true)]
+        private ?\DateTimeImmutable $issueDate = null,
+        #[ORM\Column(name: 'amount_due_cents', type: 'integer', options: [
+            'default' => 0,
+        ])]
+        private int $amountDueMinor = 0,
+        #[ORM\Column(name: 'due_date', type: 'date_immutable', nullable: true)]
+        private ?\DateTimeImmutable $dueDate = null,
+        #[ORM\Column(name: 'payment_term_days', type: 'integer', nullable: true)]
+        private ?int $paymentTermDays = null,
+        #[ORM\Column(name: 'payment_reference', type: 'string', length: PaymentRequest::MAX_REFERENCE_LENGTH, nullable: true)]
+        private ?string $paymentReference = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
     }
@@ -100,9 +113,11 @@ final class Invoice implements InvoiceInterface
     }
 
     /**
-     * @internal issued by the bundle when the order is paid
+     * Without a payment request the money is in and nothing is due.
+     *
+     * @internal issued by the bundle when the order is paid, or placed to be paid by transfer
      */
-    public static function forOrder(Order $order, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, \DateTimeImmutable $issuedAt): self
+    public static function forOrder(Order $order, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, \DateTimeImmutable $issuedAt, ?PaymentRequest $request = null): self
     {
         $lines = array_map(self::line(...), $order->getLines());
 
@@ -121,6 +136,11 @@ final class Invoice implements InvoiceInterface
             $lines,
             self::breakdown($lines),
             $layoutVersion,
+            issueDate: $shop->calendarDay($issuedAt),
+            amountDueMinor: $request === null ? 0 : $order->getTotal()->minor,
+            dueDate: $request?->dueDate,
+            paymentTermDays: $request?->termDays,
+            paymentReference: $request?->reference,
         );
     }
 
@@ -158,6 +178,7 @@ final class Invoice implements InvoiceInterface
             self::breakdown($lines),
             $layoutVersion,
             $invoice->number,
+            issueDate: $shop->calendarDay($issuedAt),
         );
     }
 
@@ -215,6 +236,7 @@ final class Invoice implements InvoiceInterface
             self::breakdown($lines),
             $layoutVersion,
             $invoice->number,
+            issueDate: $shop->calendarDay($issuedAt),
         );
     }
 
@@ -303,6 +325,31 @@ final class Invoice implements InvoiceInterface
     public function isReverseCharged(): bool
     {
         return array_any($this->vatBreakdown, fn (array $row): bool => $row['scheme'] === TaxScheme::ReverseCharge->value);
+    }
+
+    public function getIssueDate(): \DateTimeImmutable
+    {
+        return $this->issueDate ?? $this->issuedAt->setTime(0, 0);
+    }
+
+    public function getAmountDueMinor(): int
+    {
+        return $this->amountDueMinor;
+    }
+
+    public function getDueDate(): ?\DateTimeImmutable
+    {
+        return $this->dueDate;
+    }
+
+    public function getPaymentTermDays(): ?int
+    {
+        return $this->paymentTermDays;
+    }
+
+    public function getPaymentReference(): ?string
+    {
+        return $this->paymentReference;
     }
 
     public function getCreditedInvoiceNumber(): ?string

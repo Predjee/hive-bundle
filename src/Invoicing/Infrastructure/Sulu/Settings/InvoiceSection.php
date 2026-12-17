@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
@@ -30,6 +31,10 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 final readonly class InvoiceSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     private const string PREFIX = 'yiggle_hive.commerce.invoices.';
+
+    private const string MODE = 'invoiceMode';
+
+    private const string TERM = 'paymentTermDays';
 
     public function __construct(
         private FormInvoiceSettingsRepositoryInterface $settings,
@@ -53,7 +58,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['invoiceMode'];
+        return [self::MODE, self::TERM];
     }
 
     #[\Override]
@@ -80,14 +85,20 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
         $paying = PaymentConditions::COSTS_MONEY;
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
-        $section->singleSelect('invoiceMode', self::PREFIX . 'send')->required()->colspan(6)
+        $section->singleSelect(self::MODE, self::PREFIX . 'send')->required()->colspan(6)
             ->visibleIf($paying)
             ->disabledIf('invoicesBlocked == true')
             ->defaultValue(InvoiceMode::Off->value)
             ->choices([
                 InvoiceMode::Off->value => self::PREFIX . 'send_off',
                 InvoiceMode::OnPayment->value => self::PREFIX . 'send_on_payment',
+                InvoiceMode::OnPlacement->value => self::PREFIX . 'send_on_placement',
             ]);
+        $section->number(self::TERM, self::PREFIX . 'payment_term')->colspan(6)
+            ->visibleIf(\sprintf('%s && %s == "%s"', $paying, self::MODE, InvoiceMode::OnPlacement->value))
+            ->help(self::PREFIX . 'payment_term_info')
+            ->param('min', 0)
+            ->param('max', PaymentRequest::MAX_TERM_DAYS);
         $section->field('invoicesBlockedLink', 'hive_view_link')->colspan(6)
             ->visibleIf($paying . ' && invoicesBlocked == true && shopSettingsOpen == true')
             ->help(self::PREFIX . 'blocked')
@@ -103,7 +114,8 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     public function read(FormInterface $form): array
     {
         return [
-            'invoiceMode' => $this->settings->modeOf($form)->value,
+            self::MODE => $this->settings->modeOf($form)->value,
+            self::TERM => $this->settings->paymentTermOf($form),
             'invoicesBlocked' => $this->blocked(),
             'shopSettingsOpen' => $this->securityChecker?->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW) ?? true,
         ];
@@ -124,15 +136,30 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public function write(FormInterface $form, array $payload): void
     {
-        $mode = \is_string($payload['invoiceMode'] ?? null) ? InvoiceMode::tryFrom($payload['invoiceMode']) : null;
-        if ($mode === null || $mode === $this->settings->modeOf($form)) {
+        $stored = $this->settings->modeOf($form);
+        $mode = (\is_string($payload[self::MODE] ?? null) ? InvoiceMode::tryFrom($payload[self::MODE]) : null) ?? $stored;
+        if ($mode !== $stored && $mode->sendsInvoices() && $this->blocked()) {
+            throw InvalidFormDefinition::forSetting(self::MODE, self::PREFIX . 'blocked');
+        }
+        $term = \array_key_exists(self::TERM, $payload) ? self::term($payload[self::TERM]) : $this->settings->paymentTermOf($form);
+        if ($mode === $stored && $term === $this->settings->paymentTermOf($form)) {
             return;
         }
-        if ($mode === InvoiceMode::OnPayment && $this->blocked()) {
-            throw InvalidFormDefinition::forSetting('invoiceMode', self::PREFIX . 'blocked');
+
+        $this->settings->save($form, $mode, $term);
+    }
+
+    private static function term(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $days = filter_var($value, \FILTER_VALIDATE_INT);
+        if ($days === false || $days < 0 || $days > PaymentRequest::MAX_TERM_DAYS) {
+            throw InvalidFormDefinition::forSetting(self::TERM, self::PREFIX . 'payment_term_invalid');
         }
 
-        $this->settings->save($form, $mode);
+        return $days;
     }
 
     private function blocked(): bool

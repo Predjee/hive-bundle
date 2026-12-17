@@ -32,6 +32,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   by transfer use: the international creditor reference (RF, default), the Belgian structured communication or the
   invoice number, and in which **Time zone** invoice dates fall. Hosts add a scheme with `#[AsPaymentReferenceScheme]`.
   See [Payment references](docs/developer/extending/payment-references.md).
+- **Pay on invoice.** *Send an invoice?* on the *Payment* tab has a third choice, **When the order is placed, to be
+  paid by transfer**: an order of a form paid in cash or by transfer gets its invoice the moment it is placed, with
+  the amount due, a due date from the payment term (per form, or the shop's) and a payment reference. Marking the
+  payment as received later makes no second invoice. `InvoiceInterface` gains `getIssueDate()`,
+  `getAmountDueMinor()`, `getDueDate()`, `getPaymentTermDays()` and `getPaymentReference()`; `InvoiceMode` gains
+  `OnPlacement`. Invoices are dated by the seller's calendar day in the shop's time zone. See [Invoices](docs/user/invoices.md).
 
 ### Changed
 
@@ -49,7 +55,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
   `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created;
   `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code`, `bank_name`, `payment_reference_scheme`
-  (`rf`) and `time_zone`.
+  (`rf`) and `time_zone`; `hive_invoices` gets `issue_date`, `amount_due_cents` (0 for every existing invoice),
+  `due_date`, `payment_term_days` and `payment_reference`; `hive_form_invoice_settings` gets `payment_term_days`.
 
 ## [0.7.2] - 2026-12-17
 

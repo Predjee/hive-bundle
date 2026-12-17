@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Invoicing\Application\Layout;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\CreditorReference;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
@@ -21,6 +22,8 @@ final readonly class SampleInvoice implements InvoiceInterface
     private const string DOMAIN = 'admin';
 
     private const string PREFIX = 'yiggle_hive.commerce.invoice_layout.sample.';
+
+    private const int TERM_DAYS = 14;
 
     private function __construct(
         private \DateTimeImmutable $issuedAt,
@@ -74,6 +77,39 @@ final readonly class SampleInvoice implements InvoiceInterface
     public function getIssuedAt(): \DateTimeImmutable
     {
         return $this->issuedAt;
+    }
+
+    #[\Override]
+    public function getIssueDate(): \DateTimeImmutable
+    {
+        return $this->issuedAt->setTime(0, 0);
+    }
+
+    /**
+     * A request to pay, so the preview shows every payment detail a layout can hold.
+     */
+    #[\Override]
+    public function getAmountDueMinor(): int
+    {
+        return $this->getTotalMinor();
+    }
+
+    #[\Override]
+    public function getDueDate(): \DateTimeImmutable
+    {
+        return $this->getIssueDate()->modify(\sprintf('+%d days', self::TERM_DAYS));
+    }
+
+    #[\Override]
+    public function getPaymentTermDays(): int
+    {
+        return self::TERM_DAYS;
+    }
+
+    #[\Override]
+    public function getPaymentReference(): string
+    {
+        return new CreditorReference()->reference($this->getNumber());
     }
 
     #[\Override]

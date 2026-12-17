@@ -57,7 +57,7 @@ final readonly class InvoiceDocument
             defaultLocale: $this->defaultLocale,
             title: $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
             number: $invoice->getNumber(),
-            date: (string) \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            date: (string) \IntlDateFormatter::formatObject($invoice->getIssueDate(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
             creditedNumber: $invoice->getCreditedInvoiceNumber(),
             seller: new InvoiceSellerView(
                 companyName: $seller['companyName'],

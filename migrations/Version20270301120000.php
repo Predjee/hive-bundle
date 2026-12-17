@@ -46,7 +46,7 @@ final class Version20270301120000 extends AbstractMigration
 
     private const string SHOP_SETTINGS = 'hive_shop_settings';
 
-    private const array OPTIONAL_TEXT = [
+    private const array OPTIONAL = [
         'notnull' => false,
     ];
 
@@ -74,6 +74,10 @@ final class Version20270301120000 extends AbstractMigration
             'invoice_mode' => [
                 Types::STRING, [
                     'length' => 20,
+                ]],
+            'payment_term_days' => [
+                Types::INTEGER, [
+                    'notnull' => false,
                 ]],
         ],
         'primary' => ['form_uuid'],
@@ -192,7 +196,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references and a time zone per shop.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid.';
     }
 
     #[\Override]
@@ -207,8 +211,9 @@ final class Version20270301120000 extends AbstractMigration
         $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
         $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
         $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
+        $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
         $this->skipIf(
-            ! $addsBankAccount && ! $addsPaymentReference && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -259,19 +264,19 @@ final class Version20270301120000 extends AbstractMigration
         if ($addsBankAccount) {
             $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::SHOP_SETTINGS, [
                 'bic' => [
-                    Types::STRING, self::OPTIONAL_TEXT + [
+                    Types::STRING, self::OPTIONAL + [
                         'length' => 11,
                     ]],
                 'domestic_account_number' => [
-                    Types::STRING, self::OPTIONAL_TEXT + [
+                    Types::STRING, self::OPTIONAL + [
                         'length' => 34,
                     ]],
                 'bank_code' => [
-                    Types::STRING, self::OPTIONAL_TEXT + [
+                    Types::STRING, self::OPTIONAL + [
                         'length' => 20,
                     ]],
                 'bank_name' => [
-                    Types::STRING, self::OPTIONAL_TEXT + [
+                    Types::STRING, self::OPTIONAL + [
                         'length' => 80,
                     ]],
             ]));
@@ -283,8 +288,22 @@ final class Version20270301120000 extends AbstractMigration
                     'default' => 'rf',
                 ]],
                 'time_zone' => [
-                    Types::STRING, self::OPTIONAL_TEXT + [
+                    Types::STRING, self::OPTIONAL + [
                         'length' => 64,
+                    ]],
+            ]));
+        }
+        if ($addsAmountDue) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::INVOICES, [
+                'issue_date' => [Types::DATE_IMMUTABLE, self::OPTIONAL],
+                'amount_due_cents' => [Types::INTEGER, [
+                    'default' => 0,
+                ]],
+                'due_date' => [Types::DATE_IMMUTABLE, self::OPTIONAL],
+                'payment_term_days' => [Types::INTEGER, self::OPTIONAL],
+                'payment_reference' => [
+                    Types::STRING, self::OPTIONAL + [
+                        'length' => 40,
                     ]],
             ]));
         }

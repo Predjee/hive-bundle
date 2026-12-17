@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Invoicing;
 
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Yiggle\Hive\Invoicing\Application\Invoice\PayOnInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockRule;
@@ -11,12 +13,17 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
+use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemes;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\CreditorReference;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -24,9 +31,18 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class InvoiceFixtures
 {
+    public static function payOnInvoice(FormInvoiceSettingsRepositoryInterface $invoiceSettings, FormPaymentSettingsRepositoryInterface $paymentSettings = new InMemoryFormPaymentSettings()): PayOnInvoice
+    {
+        return new PayOnInvoice($invoiceSettings, $paymentSettings, new PaymentReferenceSchemes(new ServiceLocator([
+            CreditorReference::ALIAS => static fn (): CreditorReference => new CreditorReference(),
+            BelgianStructuredCommunication::ALIAS => static fn (): BelgianStructuredCommunication => new BelgianStructuredCommunication(),
+        ])));
+    }
+
     public static function completeShop(): ShopSettings
     {
         $settings = new ShopSettings();

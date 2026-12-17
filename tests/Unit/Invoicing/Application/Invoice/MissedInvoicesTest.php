@@ -101,13 +101,15 @@ final class MissedInvoicesTest extends TestCase
         $this->owed = new InMemoryOrdersOwedAnInvoice($this->invoices);
         $this->refunds = new InMemoryRefunds();
         $this->shop = new InMemoryShopSettings(new ShopSettings());
+        $invoiceSettings = InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), InvoiceMode::OnPayment);
         $this->issuer = new InvoiceIssuer(
             $this->invoices,
-            InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), InvoiceMode::OnPayment),
+            $invoiceSettings,
             $this->shop,
             $this->owed,
             new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
             new EventDispatcher(),
+            InvoiceFixtures::payOnInvoice($invoiceSettings),
             new MockClock('2027-04-02 09:00'),
         );
         $this->missed = new MissedInvoices($this->owed, $this->issuer, $this->refunds, new NullLogger(), new InMemoryOrders());

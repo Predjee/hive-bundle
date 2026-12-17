@@ -985,14 +985,18 @@ yiggle_hive:
         cancel: Annuleren
     invoices:
       title: 'Facturen'
-      info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur.'
+      info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur. Of, voor bestellingen die per overboeking betaald worden, bij de bestelling: de factuur vraagt dan om binnen de betaaltermijn te betalen.'
       send: 'Factuur sturen?'
       send_off: 'Uit'
       send_on_payment: 'Als de betaling binnen is'
+      send_on_placement: 'Bij de bestelling, te betalen per overboeking'
+      payment_term: 'Betaaltermijn in dagen'
+      payment_term_info: 'Leeg laten voor de betaaltermijn uit de winkelinstellingen. Bestellingen die online betaald worden, krijgen hun factuur nog steeds als de betaling binnen is.'
+      payment_term_invalid: 'Kies een betaaltermijn van 0 tot 365 dagen, of laat het veld leeg.'
       blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
       blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
-      summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
+      summary: '{mode, select, on_payment {Factuur als de betaling binnen is} on_placement {Factuur bij de bestelling} other {Geen factuur}}'
     invoice_layout:
       zone:
         header_left: 'Linksboven'

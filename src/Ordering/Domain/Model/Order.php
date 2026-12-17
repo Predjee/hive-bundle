@@ -191,7 +191,7 @@ final class Order implements OrderInterface
      */
     public function oweInvoice(): bool
     {
-        if (! $this->state->hasBeenPaid()) {
+        if ($this->state !== OrderState::Placed && ! $this->state->hasBeenPaid()) {
             throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->state->value));
         }
         if ($this->invoiceOwed) {

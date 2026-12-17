@@ -31,16 +31,23 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
     }
 
     #[\Override]
-    public function save(FormInterface $form, InvoiceMode $mode): void
+    public function paymentTermOf(FormInterface $form): ?int
+    {
+        return $this->entry($form)?->getPaymentTermDays();
+    }
+
+    #[\Override]
+    public function save(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays): void
     {
         $entry = $this->entry($form);
         if ($entry === null) {
-            $this->getEntityManager()->persist(new FormInvoiceSettings(Form::of($form), $mode));
+            $this->getEntityManager()->persist(new FormInvoiceSettings(Form::of($form), $mode, $paymentTermDays));
 
             return;
         }
 
         $entry->changeMode($mode);
+        $entry->changePaymentTerm($paymentTermDays);
     }
 
     #[\Override]
@@ -48,8 +55,8 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
     {
         return $this->createQueryBuilder('entry')
             ->select('1')
-            ->where('entry.mode = :mode')
-            ->setParameter('mode', InvoiceMode::OnPayment)
+            ->where('entry.mode != :off')
+            ->setParameter('off', InvoiceMode::Off)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

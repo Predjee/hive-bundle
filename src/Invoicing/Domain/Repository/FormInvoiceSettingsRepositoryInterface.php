@@ -16,7 +16,12 @@ interface FormInvoiceSettingsRepositoryInterface
 {
     public function modeOf(FormInterface $form): InvoiceMode;
 
-    public function save(FormInterface $form, InvoiceMode $mode): void;
+    /**
+     * Null for the shop's payment term.
+     */
+    public function paymentTermOf(FormInterface $form): ?int;
+
+    public function save(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays): void;
 
     public function anySendsInvoices(): bool;
 }

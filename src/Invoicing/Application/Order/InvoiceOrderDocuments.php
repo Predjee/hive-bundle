@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Invoicing\Application\Order;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceIssuer;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
-use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
@@ -34,7 +33,7 @@ final readonly class InvoiceOrderDocuments implements OrderDocumentsInterface
     #[\Override]
     public function sendsInvoices(FormInterface $form): bool
     {
-        return $this->settings->modeOf($form) === InvoiceMode::OnPayment;
+        return $this->settings->modeOf($form)->sendsInvoices();
     }
 
     #[\Override]

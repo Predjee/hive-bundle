@@ -11,19 +11,19 @@ use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterfa
 final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepositoryInterface
 {
     /**
-     * @var \WeakMap<FormInterface, InvoiceMode>
+     * @var \WeakMap<FormInterface, array{InvoiceMode, ?int}>
      */
-    private \WeakMap $modes;
+    private \WeakMap $settings;
 
     public function __construct()
     {
-        $this->modes = new \WeakMap();
+        $this->settings = new \WeakMap();
     }
 
-    public static function with(FormInterface $form, InvoiceMode $mode): self
+    public static function with(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays = null): self
     {
         $repository = new self();
-        $repository->save($form, $mode);
+        $repository->save($form, $mode, $paymentTermDays);
 
         return $repository;
     }
@@ -31,20 +31,26 @@ final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepository
     #[\Override]
     public function modeOf(FormInterface $form): InvoiceMode
     {
-        return $this->modes[$form] ?? InvoiceMode::Off;
+        return ($this->settings[$form] ?? null)[0] ?? InvoiceMode::Off;
     }
 
     #[\Override]
-    public function save(FormInterface $form, InvoiceMode $mode): void
+    public function paymentTermOf(FormInterface $form): ?int
     {
-        $this->modes[$form] = $mode;
+        return ($this->settings[$form] ?? null)[1] ?? null;
+    }
+
+    #[\Override]
+    public function save(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays): void
+    {
+        $this->settings[$form] = [$mode, $paymentTermDays];
     }
 
     #[\Override]
     public function anySendsInvoices(): bool
     {
-        foreach ($this->modes as $mode) {
-            if ($mode === InvoiceMode::OnPayment) {
+        foreach ($this->settings as [$mode]) {
+            if ($mode->sendsInvoices()) {
                 return true;
             }
         }

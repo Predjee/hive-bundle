@@ -36,7 +36,17 @@ would otherwise change invoices that are already issued.
 
 ### `hive_invoices` (existing)
 
-Gains `layout_version_id` (`varchar(36)`, FK `hive_invoice_layout_versions.id`, `ON DELETE RESTRICT`, not null).
+Gains `layout_version_id` (`varchar(36)`, FK `hive_invoice_layout_versions.id`, `ON DELETE RESTRICT`, not null)
+and what an invoice asks to be paid:
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `issue_date` | `date`, null | The seller's calendar day in the shop's time zone; empty before 0.8, when the day of `issued_at` is the date |
+| `amount_due_cents` | `int`, default 0 | The total on an invoice issued before payment (`on_placement`), 0 once the money was in and on a credit note |
+| `due_date` | `date`, null | Issue date plus the payment term, only with an amount due |
+| `payment_term_days` | `int`, null | The form's term, or the shop's when the form has none |
+| `payment_reference` | `varchar(40)`, null | Made from the invoice number by the shop's payment reference scheme |
+
 Everything else stays as stored since 0.7.
 
 ### `hive_form_invoice_settings`
@@ -44,7 +54,8 @@ Everything else stays as stored since 0.7.
 | Column | Type | Notes |
 |--------|------|-------|
 | `form_uuid` | `varchar(36)` | PK, FK `hive_forms.uuid`, `ON DELETE CASCADE` |
-| `invoice_mode` | `varchar(20)` | `off` or `on_payment` |
+| `invoice_mode` | `varchar(20)` | `off`, `on_payment` or `on_placement` |
+| `payment_term_days` | `int`, null | Overrides the shop's payment term for invoices issued on placement |
 
 The answer to *Send an invoice?* moves here from `hive_form_payment_settings.invoice_mode`, so the payment settings
 no longer know invoices.
@@ -95,7 +106,12 @@ The one 0.8 migration:
 3. sets `layout_version_id` of every existing invoice to that version;
 4. moves every form's `invoice_mode` into `hive_form_invoice_settings` and drops the column from
    `hive_form_payment_settings`;
-5. drops `hive_submission_payment.return_url`, unused since 0.7.
+5. drops `hive_submission_payment.return_url`, unused since 0.7;
+6. adds the payment columns to `hive_invoices`: existing invoices were all issued once paid, so their amount due is 0.
+
+An invoice is issued on placement only for an order of a form paid outside the site (`PaymentMode::Offline`) whose
+*Send an invoice?* is `on_placement`; an order paid online is invoiced on payment, with nothing due. Paying the order
+later issues no second invoice.
 
 A host that overrode the 0.7 invoice template moves its changes into block templates or the layout; the UPGRADE step
 says how.

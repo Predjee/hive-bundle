@@ -13,9 +13,13 @@ use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -25,6 +29,7 @@ use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class InvoiceIssuerTest extends TestCase
 {
@@ -53,6 +58,74 @@ final class InvoiceIssuerTest extends TestCase
         self::assertCount(1, $this->invoices->issued);
         self::assertCount(1, $this->events);
         self::assertInstanceOf(InvoiceIssuedEvent::class, $this->events[0]);
+    }
+
+    public function testAnOrderPaidByTransferIsInvoicedWhenPlacedAndAskedToPay(): void
+    {
+        $order = InvoiceFixtures::order($this->submission('placed'));
+        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline);
+
+        $invoice = $issuer->invoiceOnPlacement($order);
+
+        self::assertNotNull($invoice);
+        self::assertSame(OrderState::Placed, $order->getState());
+        self::assertSame($invoice->getTotalMinor(), $invoice->getAmountDueMinor());
+        self::assertSame(14, $invoice->getPaymentTermDays());
+        self::assertSame('2027-03-15', $invoice->getDueDate()?->format('Y-m-d'));
+        self::assertSame('RF27 2027 0000 1', $invoice->getPaymentReference());
+        self::assertTrue($order->owesInvoice());
+    }
+
+    public function testTheFormsPaymentTermAndTheShopsReferenceSchemeApply(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changePaymentReferenceScheme(BelgianStructuredCommunication::ALIAS);
+        $order = InvoiceFixtures::order($this->submission('placed'));
+
+        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline, paymentTermDays: 30)->invoiceOnPlacement($order);
+
+        self::assertNotNull($invoice);
+        self::assertSame('2027-03-31', $invoice->getDueDate()?->format('Y-m-d'));
+        self::assertSame('+++020/2700/00171+++', $invoice->getPaymentReference());
+    }
+
+    public function testTheDueDateCountsFromTheSellersDay(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeTimeZone(new \DateTimeZone('Pacific/Auckland'));
+        $order = InvoiceFixtures::order($this->submission('placed'));
+
+        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, now: '2027-03-01 13:00 UTC', paymentMode: PaymentMode::Offline)->invoiceOnPlacement($order);
+
+        self::assertNotNull($invoice);
+        self::assertSame('2027-03-02', $invoice->getIssueDate()->format('Y-m-d'));
+        self::assertSame('2027-03-16', $invoice->getDueDate()?->format('Y-m-d'));
+    }
+
+    public function testAnOrderPaidOnlineWaitsForItsPaymentAndIsThenInvoicedWithNothingDue(): void
+    {
+        $placed = InvoiceFixtures::order($this->submission('placed'));
+        self::assertNull($this->issuer($placed, mode: InvoiceMode::OnPlacement)->invoiceOnPlacement($placed));
+
+        $order = $this->paidOrder();
+        $invoice = $this->issuer($order, mode: InvoiceMode::OnPlacement)->invoice($order);
+
+        self::assertNotNull($invoice);
+        self::assertSame(0, $invoice->getAmountDueMinor());
+        self::assertNull($invoice->getDueDate());
+        self::assertNull($invoice->getPaymentReference());
+    }
+
+    public function testPayingAnInvoicedOrderIssuesNoSecondInvoice(): void
+    {
+        $order = InvoiceFixtures::order($this->submission('placed'));
+        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline);
+        $invoice = $issuer->invoiceOnPlacement($order);
+
+        $order->receivePayment(new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
+
+        self::assertSame($invoice, $issuer->invoice($order));
+        self::assertCount(1, $this->invoices->issued);
     }
 
     public function testNumbersFollowTheShopsFormatAndRunOn(): void
@@ -151,7 +224,7 @@ final class InvoiceIssuerTest extends TestCase
         return new Submission($this->form ??= new Form('form'), $uuid);
     }
 
-    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment, string $now = '2027-03-01 10:05'): InvoiceIssuer
+    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment, string $now = '2027-03-01 10:05', PaymentMode $paymentMode = PaymentMode::Online, ?int $paymentTermDays = null): InvoiceIssuer
     {
         $this->invoices = new InMemoryInvoices();
         $this->owed = new InMemoryOrdersOwedAnInvoice($this->invoices);
@@ -162,13 +235,17 @@ final class InvoiceIssuerTest extends TestCase
             });
         }
 
+        $invoiceSettings = InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), $mode, $paymentTermDays);
+        $form = $order->getSubmission()->getForm();
+
         return new InvoiceIssuer(
             $this->invoices,
-            InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), $mode),
+            $invoiceSettings,
             new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()),
             $this->owed,
             new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
             $events,
+            InvoiceFixtures::payOnInvoice($invoiceSettings, InMemoryFormPaymentSettings::with($form, new PaymentSettings($paymentMode))),
             new MockClock($now),
         );
     }

@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\YiggleHiveBundle;
 
@@ -86,6 +87,33 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
             $actual = $key === 'fixedAmount' ? (float) $stored[$key] : $stored[$key];
             self::assertSame($key === 'fixedAmount' ? 15.0 : $value, $actual, $key);
         }
+    }
+
+    public function testAFormInvoicedOnPlacementKeepsItsOwnPaymentTerm(): void
+    {
+        $this->em->persist(InvoiceFixtures::completeShop());
+        $this->em->flush();
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Paid by transfer',
+        ]);
+        $form = $this->json();
+        $id = $form['id'];
+        self::assertIsString($id);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, array_replace($form, [
+            'invoiceMode' => 'on_placement',
+            'paymentTermDays' => '30',
+        ]));
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        $stored = $this->json();
+        self::assertSame('on_placement', $stored['invoiceMode']);
+        self::assertSame(30, $stored['paymentTermDays']);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, array_replace($stored, [
+            'paymentTermDays' => 400,
+        ]));
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function testTheInvoiceLinkToTheShopSettingsFollowsTheirPermission(): void
