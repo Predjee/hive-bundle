@@ -1,7 +1,7 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% if qrCode %}
 <figure class="hive-qr">
-    <img src="{{ qrCode }}" alt="{{ 'yiggle_hive.commerce.invoice.qr_code_alt'|trans }}" style="width: 30mm; height: 30mm;">
+    <img src="{{ qrCode }}" alt="{{ 'yiggle_hive.commerce.invoice.qr_code_alt'|trans }}">
     <figcaption class="hive-muted">{{ 'yiggle_hive.commerce.invoice.qr_code_caption'|trans }}</figcaption>
 </figure>
 {% endif %}

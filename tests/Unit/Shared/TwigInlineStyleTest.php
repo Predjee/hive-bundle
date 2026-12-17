@@ -9,25 +9,18 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Styles live in a stylesheet. A mail needs them inline, so there a `style` attribute may only print a value prepared
- * from the brand, never hand-written CSS. The allowlist counts what was there when the rule became hard; a count only
- * goes down.
+ * Styles live in a stylesheet. A document that must be one file, as the invoice for dompdf, embeds its stylesheet from
+ * a `.css.twig` file of its own. A mail needs styles inline, so there a `style` attribute may only print a value
+ * prepared from the brand, never hand-written CSS. The allowlist counts what was there when the rule became hard; a
+ * count only goes down.
  */
 final class TwigInlineStyleTest extends TestCase
 {
-    private const string STYLE_ELEMENT = '/<style\b/i';
+    private const string STYLE_ELEMENT = '/<style\b(?![^>]*>\s*\{\{\s*include\(\s*\'[^\']+\.css\.twig\'\s*\)\s*\}\}\s*<\/style>)/i';
+
     private const string HAND_WRITTEN_STYLE = '/\sstyle\s*=\s*"(?!\s*\{\{[^}]*\}\}\s*")/i';
 
     private const array ALLOWLIST = [
-        'invoicing/blocks/logo.html.twig' => [
-            'styleAttributes' => 1,
-        ],
-        'invoicing/blocks/payment_qr_code.html.twig' => [
-            'styleAttributes' => 1,
-        ],
-        'invoicing/page.html.twig' => [
-            'styleElements' => 1,
-        ],
         'notification/mail/admin_digest.html.twig' => [
             'styleAttributes' => 17,
         ],
@@ -77,6 +70,10 @@ final class TwigInlineStyleTest extends TestCase
             'styleAttributes' => 1,
         ]];
         yield 'a prepared value' => ['<p style="{{ s.paragraph }}">x</p>', []];
+        yield 'an embedded stylesheet file' => ["<style>{{ include('@YiggleHive/invoicing/invoice.css.twig') }}</style>", []];
+        yield 'an element around more than a stylesheet file' => ["<style>{{ include('a.css.twig') }} p { margin: 0; }</style>", [
+            'styleElements' => 1,
+        ]];
         yield 'a class' => ['<p class="hive-note">x</p>', []];
     }
 

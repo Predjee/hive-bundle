@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Invoicing;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -77,8 +78,9 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
     public function testTheHtmlInvoiceEscapesCustomerData(): void
     {
         $invoice = $this->issue('first', new CustomerTaxProfile('BE', true, '<script>alert(1)</script> & Co', 'BE0123456789', TaxIdCheck::Verified));
-        $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
-        self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
+        $htmlRenderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
+        self::assertInstanceOf(HtmlInvoiceRenderer::class, $htmlRenderer);
+        $renderer = new InvoiceRenderer($htmlRenderer);
 
         $html = $renderer->render($invoice, 'en')->content;
 

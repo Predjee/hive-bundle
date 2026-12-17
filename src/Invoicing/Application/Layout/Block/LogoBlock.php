@@ -65,10 +65,9 @@ final readonly class LogoBlock implements InvoiceBlockInterface
     public function context(InvoiceView $invoice, array $settings): array
     {
         return [
-            'heightMm' => match ($settings[self::SIZE] ?? null) {
-                'small' => 12,
-                'large' => 25,
-                default => 18,
+            'size' => match ($settings[self::SIZE] ?? null) {
+                'small', 'large' => $settings[self::SIZE],
+                default => 'medium',
             },
         ];
     }

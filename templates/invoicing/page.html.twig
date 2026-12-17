@@ -5,43 +5,7 @@
 <head>
     <meta charset="utf-8">
     <title>{{ invoice.title }} {{ invoice.number }}</title>
-    <style>
-        @page { size: A4; margin: 45mm 20mm 37mm 20mm; }
-        body { font-family: "{{ layout.font }}", sans-serif; font-size: 10pt; color: #222; margin: 0; }
-        h1 { font-size: 18pt; margin: 0 0 2mm; color: {{ layout.accentColor }}; }
-        p { margin: 0 0 2mm; }
-        .hive-muted { color: #555; }
-        .hive-header { position: fixed; top: -30mm; left: 0; right: 0; height: 25mm; }
-        .hive-footer { position: fixed; bottom: -22mm; left: 0; right: 0; height: 20mm; font-size: 8pt; color: #555; border-top: 0.3mm solid {{ layout.accentColor }}; padding-top: 2mm; }
-        .hive-row { width: 100%; border-collapse: collapse; }
-        .hive-row > tbody > tr > td { vertical-align: top; padding: 0; }
-        .hive-header-left { width: 50%; }
-        .hive-header-right, .hive-details { text-align: right; }
-        .hive-first { height: 45mm; margin-bottom: 10mm; }
-        .hive-address-window { width: 85mm; }
-        .hive-totals { width: 50%; margin: 6mm 0 0 auto; }
-        .hive-notes { margin-top: 8mm; }
-        .hive-payment { width: 100%; border-collapse: collapse; margin-bottom: 2mm; border-top: 0.3mm solid {{ layout.accentColor }}; }
-        .hive-payment td { padding: 1mm; vertical-align: top; }
-        .hive-qr { margin: 0 0 2mm; } .hive-qr img { display: block; } .hive-qr figcaption { font-size: 8pt; }
-        .hive-lines { width: 100%; border-collapse: collapse; }
-        .hive-lines th { text-align: left; border-bottom: 0.4mm solid {{ layout.accentColor }}; padding: 1.5mm 1mm; font-weight: bold; }
-        .hive-lines td { border-bottom: 0.2mm solid #ddd; padding: 1.5mm 1mm; }
-        .hive-lines th:first-child { width: 50%; }
-        .hive-lines .hive-num { text-align: right; }
-        .hive-totals-table { width: 100%; border-collapse: collapse; }
-        .hive-totals-table td { padding: 1mm; }
-        .hive-totals-table .hive-grand td { border-top: 0.4mm solid {{ layout.accentColor }}; font-weight: bold; font-size: 12pt; }
-        .hive-num, .hive-keep { white-space: nowrap; }
-        .hive-num { text-align: right; }
-        .hive-page-counter:after { content: counter(page) " / " counter(pages); }
-        @media screen {
-            body { position: relative; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 45mm 20mm 37mm; }
-            .hive-header { position: absolute; top: 15mm; left: 20mm; right: 20mm; }
-            .hive-footer { position: absolute; bottom: 15mm; left: 20mm; right: 20mm; }
-            .hive-page-counter { display: none; }
-        }
-    </style>
+    <style>{{ include('@YiggleHive/invoicing/invoice.css.twig') }}</style>
 </head>
 <body>
 {%- set footer -%}

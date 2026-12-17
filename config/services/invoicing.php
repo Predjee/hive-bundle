@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Dompdf\Dompdf;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
@@ -27,7 +29,6 @@ use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
-use Yiggle\Hive\Invoicing\Infrastructure\Dompdf\PdfInvoiceRenderer;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLayoutAuthors;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLogoSource;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceTextLocales;
@@ -87,6 +88,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Invoicing/Application/Invoice/Message/',
             __DIR__ . '/../../src/Invoicing/Application/Overdue/Message/',
             __DIR__ . '/../../src/Invoicing/Domain/',
+            ...(class_exists(Dompdf::class) ? [] : [__DIR__ . '/../../src/Invoicing/Infrastructure/Dompdf/']),
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Invoicing/UserInterface/Controller/Admin/',
             // Issuing is the one thing the invoice switch turns on; reading issued invoices always works.
@@ -104,9 +106,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(InvoiceBlockCatalogInterface::class, InvoiceBlockRegistry::class);
     $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
-    $renderer = PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class;
-    $services->alias(InvoiceRendererInterface::class, $renderer);
-    $services->alias(InvoiceLayoutRendererInterface::class, $renderer);
+    $services->alias(InvoiceRendererInterface::class, InvoiceRenderer::class);
+    $services->alias(InvoiceLayoutRendererInterface::class, HtmlInvoiceRenderer::class);
     $services->alias(OrdersOwedAnInvoiceInterface::class, OrdersOwedAnInvoiceQuery::class);
     $services->alias(OrderDocumentsInterface::class, InvoiceOrderDocuments::class);
 

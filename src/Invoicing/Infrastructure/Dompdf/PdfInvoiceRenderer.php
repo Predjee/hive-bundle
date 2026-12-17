@@ -6,40 +6,28 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Dompdf;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
-use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
-use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 
 /**
- * Active only when `dompdf/dompdf` is installed.
+ * Turns the rendered HTML into a PDF. Registered only when `dompdf/dompdf` is installed.
  *
  * @internal
  */
-final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface, InvoiceLayoutRendererInterface
+#[AsDecorator(InvoiceLayoutRendererInterface::class)]
+final readonly class PdfInvoiceRenderer implements InvoiceLayoutRendererInterface
 {
     public function __construct(
-        private HtmlInvoiceRenderer $html,
+        #[AutowireDecorated]
+        private InvoiceLayoutRendererInterface $html,
         private InvoiceDocument $document,
     ) {
-    }
-
-    public static function isAvailable(): bool
-    {
-        return class_exists(Dompdf::class);
-    }
-
-    #[\Override]
-    public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
-    {
-        $layout = Invoice::of($invoice)->getLayoutVersion();
-
-        return $this->renderWithLayout($invoice, $locale, $layout->definition(), $layout->logo());
     }
 
     #[\Override]

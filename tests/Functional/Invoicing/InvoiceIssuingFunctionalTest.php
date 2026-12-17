@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Invoicing;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
@@ -83,8 +84,9 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         [$invoice, $creditNote] = $this->invoices();
         self::assertSame(1, $invoice->getLayoutVersion()->getNumber());
         self::assertSame(2, $creditNote->getLayoutVersion()->getNumber(), 'A credit note is issued with the layout of its day.');
-        $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
-        self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
+        $htmlRenderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
+        self::assertInstanceOf(HtmlInvoiceRenderer::class, $htmlRenderer);
+        $renderer = new InvoiceRenderer($htmlRenderer);
         $html = $renderer->render($invoice, 'nl')->content;
         self::assertStringContainsString('#1D4ED8', $html);
         self::assertStringNotContainsString('#B45309', $html);

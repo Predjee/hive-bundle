@@ -49,8 +49,9 @@
    example `https://example.com`.
 7. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
    is gone. Move an override of it into the block templates it touches, under
-   `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), or into
-   the frame `invoicing/page.html.twig`. The blocks receive an `InvoiceView` object instead of the `invoice` array.
+   `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), into the
+   frame `invoicing/page.html.twig`, or for a change of look into its stylesheet `invoicing/invoice.css.twig`. The
+   blocks receive an `InvoiceView` object instead of the `invoice` array.
 8. **Pay on invoice in the `@api` types.** `InvoiceMode` gains `OnPlacement` (`on_placement`): a `match` over it
    needs the new case. `InvoiceInterface` gains `getIssueDate()`, `getAmountDueMinor()`, `getDueDate()`,
    `getPaymentTermDays()`, `getPaymentReference()` and `isOverdueOn()`, which a class of your own implementing it must
