@@ -176,8 +176,8 @@ final class DiscountCodeAdminController extends AbstractController
             'value' => $code->getType() === DiscountType::Percentage ? (string) $code->getValue() : number_format($code->getValue() / 100, 2, '.', ''),
             'validFrom' => $code->getValidFrom()?->format('Y-m-d\TH:i:s'),
             'validUntil' => $code->getValidUntil()?->format('Y-m-d\TH:i:s'),
-            'maxUses' => $code->getMaxUses(),
-            'uses' => $code->getUses(),
+            'maxUses' => $code->usage()->maxUses(),
+            'uses' => $code->usage()->uses(),
             'forms' => $code->getForms(),
             'active' => $code->isActive(),
         ];
@@ -212,7 +212,7 @@ final class DiscountCodeAdminController extends AbstractController
         return [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
-            'used' => $code->getUses() > 0,
+            'used' => $code->usage()->uses() > 0,
             'usedOn' => $this->usage->usedOn($code)['label'] ?? null,
             'active' => $code->isSwitchedOn(),
         ];
@@ -228,11 +228,11 @@ final class DiscountCodeAdminController extends AbstractController
             'code' => $code->getCode(),
             'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue()),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
-            'uses' => $code->getMaxUses() === null
-                ? (string) $code->getUses()
+            'uses' => $code->usage()->maxUses() === null
+                ? (string) $code->usage()->uses()
                 : $this->translator->trans('yiggle_hive.commerce.discount_codes.uses_of', [
-                    '{used}' => $code->getUses(),
-                    '{max}' => $code->getMaxUses(),
+                    '{used}' => $code->usage()->uses(),
+                    '{max}' => $code->usage()->maxUses(),
                 ], 'admin', $locale),
             'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_hive.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
             'active' => $code->isActive(),

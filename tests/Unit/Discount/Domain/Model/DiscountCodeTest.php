@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Discount\Domain\Model;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
+use Yiggle\Hive\Discount\Domain\Model\DiscountCodeUses;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 
 final class DiscountCodeTest extends TestCase
@@ -27,9 +28,9 @@ final class DiscountCodeTest extends TestCase
     {
         $code = new DiscountCode();
 
-        self::assertNull($code->limitUses(0)->getMaxUses());
-        self::assertNull($code->limitUses(-3)->getMaxUses());
-        self::assertSame(5, $code->limitUses(5)->getMaxUses());
+        self::assertNull($code->limitUses(0)->usage()->maxUses());
+        self::assertNull($code->limitUses(-3)->usage()->maxUses());
+        self::assertSame(5, $code->limitUses(5)->usage()->maxUses());
     }
 
     public function testNegativeValueBecomesZero(): void
@@ -91,6 +92,6 @@ final class DiscountCodeTest extends TestCase
     // Uses only grow through the repository's atomic update, so they are set directly here.
     private function setUses(DiscountCode $code, int $uses): void
     {
-        new \ReflectionProperty(DiscountCode::class, 'uses')->setValue($code, $uses);
+        new \ReflectionProperty(DiscountCodeUses::class, 'uses')->setValue($code->usage(), $uses);
     }
 }

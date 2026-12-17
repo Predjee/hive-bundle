@@ -24,7 +24,7 @@ final class DiscountCodeSeriesTest extends TestCase
         $code = $this->series()->newCode('spring-abc');
 
         self::assertSame('SPRING-ABC', $code->getCode());
-        self::assertTrue($code->isSingleUse());
+        self::assertTrue($code->usage()->isSingleUse());
         self::assertEquals(new AppliedDiscount('SPRING-ABC', DiscountType::Fixed, 500), $code->toApplied());
     }
 

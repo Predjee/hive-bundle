@@ -40,7 +40,7 @@ final readonly class DiscountCodeHolds
             if ($discount === null) {
                 continue;
             }
-            if ($this->codes->findByCode($discount->code)?->isSingleUse() !== true) {
+            if ($this->codes->findByCode($discount->code)?->usage()->isSingleUse() !== true) {
                 return $submittedData;
             }
 

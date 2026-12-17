@@ -31,7 +31,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
         self::assertCount(25, $codes);
         foreach ($codes as $code) {
             self::assertMatchesRegularExpression('/^MEM-[A-Z2-9]{9}$/', $code->getCode());
-            self::assertTrue($code->isSingleUse());
+            self::assertTrue($code->usage()->isSingleUse());
         }
     }
 

@@ -34,9 +34,9 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
         $this->pay();
 
         $code = $this->code('MEM-ABCDEFGHJ');
-        self::assertSame(1, $code->getUses());
-        self::assertSame($first->getUuid(), $code->getUsedBy());
-        self::assertNull($code->getHeldBy());
+        self::assertSame(1, $code->usage()->uses());
+        self::assertSame($first->getUuid(), $code->usage()->usedBy());
+        self::assertNull($code->usage()->heldBy());
 
         $this->client->getCookieJar()->clear();
         $this->finish('MEM-ABCDEFGHJ');
@@ -52,7 +52,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
 
         $this->finish('MEM-ABCDEFGHJ');
         $checkoutUrl = (string) $this->client->getResponse()->headers->get('Location');
-        self::assertNotNull($this->code('MEM-ABCDEFGHJ')->getHeldBy());
+        self::assertNotNull($this->code('MEM-ABCDEFGHJ')->usage()->heldBy());
 
         $this->client->getCookieJar()->clear();
         $this->finish('MEM-ABCDEFGHJ');
@@ -61,7 +61,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', $checkoutUrl);
         $this->client->submit($crawler->selectButton('Failed')->form());
-        self::assertNull($this->code('MEM-ABCDEFGHJ')->getHeldBy());
+        self::assertNull($this->code('MEM-ABCDEFGHJ')->usage()->heldBy());
 
         $this->client->getCookieJar()->clear();
         $this->finish('MEM-ABCDEFGHJ');

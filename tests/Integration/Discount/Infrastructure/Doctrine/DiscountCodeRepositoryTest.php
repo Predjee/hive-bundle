@@ -66,8 +66,8 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
         $this->em->clear();
         $code = $this->repository->findByCode('ONCE');
-        self::assertSame('submission-1', $code?->getUsedBy());
-        self::assertNull($code->getHeldBy());
+        self::assertSame('submission-1', $code?->usage()->usedBy());
+        self::assertNull($code->usage()->heldBy());
     }
 
     public function testOnlyOneOfTwoVisitorsHoldsASingleUseCode(): void
@@ -131,6 +131,6 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
     {
         $this->em->clear();
 
-        return (int) $this->repository->findByCode($code)?->getUses();
+        return (int) $this->repository->findByCode($code)?->usage()->uses();
     }
 }

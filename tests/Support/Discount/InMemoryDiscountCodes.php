@@ -91,7 +91,7 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
         $this->recorded[] = $code;
         $found = $this->findByCode($code);
 
-        return $found !== null && ($found->getMaxUses() === null || $found->getUses() < $found->getMaxUses());
+        return $found !== null && ($found->usage()->maxUses() === null || $found->usage()->uses() < $found->usage()->maxUses());
     }
 
     #[\Override]
@@ -126,7 +126,7 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
                     'used' => 0,
                 ];
                 ++$usage[$series]['total'];
-                $usage[$series]['used'] += $code->getUses() > 0 ? 1 : 0;
+                $usage[$series]['used'] += $code->usage()->uses() > 0 ? 1 : 0;
             }
         }
 

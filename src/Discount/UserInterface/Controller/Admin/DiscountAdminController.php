@@ -146,11 +146,11 @@ final class DiscountAdminController extends AbstractController
             'kindLabel' => $this->trans('yiggle_hive.commerce.discount_codes.kind_code', $locale),
             'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue()),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
-            'uses' => $code->getMaxUses() === null
-                ? (string) $code->getUses()
+            'uses' => $code->usage()->maxUses() === null
+                ? (string) $code->usage()->uses()
                 : $this->translator->trans('yiggle_hive.commerce.discount_codes.uses_of', [
-                    '{used}' => $code->getUses(),
-                    '{max}' => $code->getMaxUses(),
+                    '{used}' => $code->usage()->uses(),
+                    '{max}' => $code->usage()->maxUses(),
                 ], 'admin', $locale),
             'forms' => $this->forms($code->getForms(), $locale),
             'active' => $code->isActive(),

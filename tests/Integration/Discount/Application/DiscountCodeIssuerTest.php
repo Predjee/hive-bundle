@@ -43,7 +43,7 @@ final class DiscountCodeIssuerTest extends IntegrationTestCase
         foreach ($stored as $code) {
             self::assertMatchesRegularExpression('/^MEM-[' . DiscountCodeGenerator::ALPHABET . ']{10}$/', (string) $code);
         }
-        self::assertSame(1, $this->codes->findByCode((string) $stored[0])?->getMaxUses());
+        self::assertSame(1, $this->codes->findByCode((string) $stored[0])?->usage()->maxUses());
     }
 
     public function testClashWithAnExistingCodeIsDrawnAgain(): void

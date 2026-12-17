@@ -30,7 +30,7 @@ final readonly class DiscountCodeUsage
      */
     public function usedOn(DiscountCode $code): ?array
     {
-        $uuid = $code->getUsedBy();
+        $uuid = $code->usage()->usedBy();
         $submission = $uuid !== null ? $this->submissions->findByUuid($uuid) : null;
         if ($submission === null) {
             return null;

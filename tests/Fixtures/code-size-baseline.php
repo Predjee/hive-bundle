@@ -14,9 +14,6 @@ return [
             'issue' => 34,
         ],
     ],
-    'Discount/Domain/Model/DiscountCode.php::DiscountCode' => [
-        'lines' => 280,
-    ],
     'Discount/Infrastructure/Doctrine/DiscountListQuery.php::DiscountListQuery' => [
         'methods' => [
             'findPage' => 37,

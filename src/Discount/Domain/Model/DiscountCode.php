@@ -39,14 +39,6 @@ final class DiscountCode
     #[ORM\Column(name: 'valid_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $validUntil = null;
 
-    #[ORM\Column(name: 'max_uses', type: 'integer', nullable: true)]
-    private ?int $maxUses = null;
-
-    #[ORM\Column(name: 'uses', type: 'integer', options: [
-        'default' => 0,
-    ])]
-    private int $uses = 0;
-
     /**
      * Empty means every form.
      *
@@ -67,19 +59,14 @@ final class DiscountCode
     #[ORM\JoinColumn(name: 'series_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
     private ?DiscountCodeSeries $series = null;
 
-    #[ORM\Column(name: 'held_by', type: 'string', length: 36, nullable: true)]
-    private ?string $heldBy = null;
-
-    #[ORM\Column(name: 'held_until', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $heldUntil = null;
-
-    #[ORM\Column(name: 'used_by', type: 'string', length: 36, nullable: true)]
-    private ?string $usedBy = null;
+    #[ORM\Embedded(class: DiscountCodeUses::class, columnPrefix: false)]
+    private DiscountCodeUses $usage;
 
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+        $this->usage = DiscountCodeUses::unused();
     }
 
     public static function inSeries(DiscountCodeSeries $series, string $code): self
@@ -107,22 +94,14 @@ final class DiscountCode
         return $this->isActive()
             && ($validFrom === null || $validFrom <= $now)
             && ($validUntil === null || $validUntil >= $now)
-            && ($this->maxUses === null || $this->uses < $this->maxUses)
+            && $this->usage->hasUsesLeft()
             && ($forms === [] || \in_array($formUuid, $forms, true))
-            && ! $this->isHeldByOther($holder, $now);
+            && ! $this->usage->isHeldByOther($holder, $now);
     }
 
-    /**
-     * A shared code with a maximum is counted on completion instead.
-     */
-    public function isSingleUse(): bool
+    public function usage(): DiscountCodeUses
     {
-        return $this->maxUses === 1;
-    }
-
-    public function isHeldByOther(?string $holder, \DateTimeImmutable $now): bool
-    {
-        return $this->heldBy !== null && $this->heldBy !== $holder && $this->heldUntil !== null && $this->heldUntil >= $now;
+        return $this->usage;
     }
 
     public function toApplied(): AppliedDiscount
@@ -133,21 +112,6 @@ final class DiscountCode
     public function getSeries(): ?DiscountCodeSeries
     {
         return $this->series;
-    }
-
-    public function getHeldBy(): ?string
-    {
-        return $this->heldBy;
-    }
-
-    public function getHeldUntil(): ?\DateTimeImmutable
-    {
-        return $this->heldUntil;
-    }
-
-    public function getUsedBy(): ?string
-    {
-        return $this->usedBy;
     }
 
     public function getUuid(): string
@@ -219,22 +183,12 @@ final class DiscountCode
         return $this->series !== null ? $this->series->getValidUntil() : $this->validUntil;
     }
 
-    public function getMaxUses(): ?int
-    {
-        return $this->maxUses;
-    }
-
     public function limitUses(?int $maxUses): self
     {
         $this->assertOwnTerms();
-        $this->maxUses = $maxUses !== null && $maxUses > 0 ? $maxUses : null;
+        $this->usage = $this->usage->limitedTo($maxUses);
 
         return $this;
-    }
-
-    public function getUses(): int
-    {
-        return $this->uses;
     }
 
     /**

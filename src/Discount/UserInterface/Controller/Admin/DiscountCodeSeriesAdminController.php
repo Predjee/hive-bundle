@@ -138,7 +138,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $no = $this->trans('yiggle_hive.commerce.discount_series.export_no', $locale);
         $rows = (function () use ($series, $yes, $no): \Generator {
             foreach ($this->codes->iterateSeries($series->getUuid()) as $code) {
-                yield [$code->getCode(), $code->getUses() > 0 ? $yes : $no, $this->usage->usedOn($code)['label'] ?? null];
+                yield [$code->getCode(), $code->usage()->uses() > 0 ? $yes : $no, $this->usage->usedOn($code)['label'] ?? null];
             }
         })();
 
