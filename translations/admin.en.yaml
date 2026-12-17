@@ -1070,6 +1070,8 @@ yiggle_hive:
         preview: Preview
         preview_sample: 'With a sample invoice'
         preview_latest: 'With the latest invoice'
+        preview_latest_unavailable: 'With the latest invoice (no invoice issued yet)'
+        preview_latest_none: 'No invoice is issued yet, so there is no latest invoice to show.'
         page: 'Invoice page'
         keyboard_hint: 'Press Alt with the up or down arrow to move the block, Delete to remove it.'
         panel: 'Invoice layout settings'

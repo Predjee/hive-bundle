@@ -48,7 +48,10 @@ const BUILT = {
   'assets/admin/form/builder/BuilderDialogs.js|texts.mails': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_mails`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.prefill': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_prefill`),
   'assets/admin/form/overview/FormOverview.js|`yiggle_hive.submission.filter.status.${item.status}`': each(enumValues('src/Submission/Domain/Model/SubmissionStatus.php'), (status) => `yiggle_hive.submission.filter.status.${status}`),
-  'assets/admin/invoicing/layout/InvoiceLayoutEditor.js|`preview_${source}`': each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
+  'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
+    ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
+    'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',
+  ],
   'assets/admin/invoicing/layout/LayoutPanel.js|`tab_${tab}`': each(PANEL_TABS, (tab) => `yiggle_hive.commerce.invoice_layout.editor.tab_${tab}`),
   'assets/admin/invoicing/layout/LayoutPanel.js|`accent_color_${problem}`': each(['format', 'too_light'], (problem) => `yiggle_hive.commerce.invoice_layout.editor.accent_color_${problem}`),
   'assets/admin/notification/mail/MailTextField.js|`group_${name}`': each(['repeat', 'list', 'count', 'all', 'in_block'], (name) => `yiggle_hive.form.mail_variables.group_${name}`),

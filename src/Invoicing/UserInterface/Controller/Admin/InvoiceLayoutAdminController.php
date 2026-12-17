@@ -22,11 +22,13 @@ use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutEditorData;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutPreview;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoChange;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoicePreviewSource;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
 use Yiggle\Hive\Invoicing\Application\Admin\Message\SaveInvoiceLayoutMessage;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutViolation;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
+use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
@@ -105,6 +107,8 @@ final class InvoiceLayoutAdminController extends AbstractController
             );
         } catch (InvalidInvoiceLayout $invalid) {
             return $this->invalid($invalid, $request);
+        } catch (NoInvoiceToPreview) {
+            return NoInvoiceToPreviewResponse::in($this->translator, $request->getLocale());
         }
 
         return InvoiceResponse::inline($rendered);

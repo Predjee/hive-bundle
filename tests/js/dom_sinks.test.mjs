@@ -21,7 +21,7 @@ const ALLOWLIST = {
         'window.location.assign(url.href)',
     ],
     // A blob: URL this page made from the invoice the bundle's own admin API rendered.
-    'admin/invoicing/layout/InvoiceLayoutEditor.js': [
+    'admin/invoicing/layout/layoutToolbar.js': [
         'tab.location.href = url;',
     ],
     // The preview link is signed by the bundle's own admin API, for its own website route.

@@ -11,12 +11,15 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutEditorData;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutPreview;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutVersions;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoicePreviewSource;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
+use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 
 /**
@@ -30,6 +33,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
         private readonly InvoiceLayoutVersions $versions,
         private readonly InvoiceLayoutPreview $preview,
         private readonly SecurityCheckerInterface $securityChecker,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -55,8 +59,11 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
         $version = $this->version($id);
         $locale = $request->query->getString('locale') ?: $request->getLocale();
         $source = InvoicePreviewSource::tryFrom($request->query->getString('source')) ?? InvoicePreviewSource::Sample;
-
-        return InvoiceResponse::inline($this->preview->renderVersion($version, $source, $locale));
+        try {
+            return InvoiceResponse::inline($this->preview->renderVersion($version, $source, $locale));
+        } catch (NoInvoiceToPreview) {
+            return NoInvoiceToPreviewResponse::in($this->translator, $request->getLocale());
+        }
     }
 
     private function version(string $id): InvoiceLayoutVersion

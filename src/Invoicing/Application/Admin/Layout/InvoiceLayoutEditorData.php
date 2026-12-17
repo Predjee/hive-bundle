@@ -9,11 +9,13 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceFont;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 
 /**
  * Everything the layout editor shows: the current version and the blocks, zones and choices it may use. Labels are
@@ -36,11 +38,13 @@ final readonly class InvoiceLayoutEditorData
         private InvoiceLayoutRepositoryInterface $layouts,
         private InvoiceBlockRegistry $blocks,
         private InvoiceTextLocalesInterface $locales,
+        private InvoiceRepositoryInterface $invoices,
     ) {
     }
 
     /**
-     * Before the first save the standard layout shows without a version, so reading never writes.
+     * Before the first save the standard layout shows without a version, so reading never writes. `hasInvoice` tells
+     * whether a preview with the latest invoice is possible.
      *
      * @return array<string, mixed>
      */
@@ -48,34 +52,13 @@ final readonly class InvoiceLayoutEditorData
     {
         return [
             'canEdit' => $canEdit,
+            'hasInvoice' => $this->invoices->latest() instanceof InvoiceInterface,
             'layout' => self::layout($this->layouts->findDefault()?->getCurrentVersion()),
             'locales' => $this->locales->locales(),
-            'zones' => array_map(
-                static fn (InvoiceZone $zone): array => [
-                    'key' => $zone->value,
-                    'label' => $zone->label(),
-                ],
-                InvoiceZone::cases(),
-            ),
-            'blocks' => array_values(array_map(
-                self::block(...),
-                array_keys($this->blocks->all()),
-                $this->blocks->all(),
-            )),
-            'fonts' => array_map(
-                static fn (InvoiceFont $font): array => [
-                    'value' => $font->value,
-                    'label' => self::PREFIX . 'font.' . $font->value,
-                ],
-                InvoiceFont::cases(),
-            ),
-            'bodyModes' => array_map(
-                static fn (InvoiceBodyMode $mode): array => [
-                    'value' => $mode->value,
-                    'label' => self::PREFIX . 'body_mode.' . $mode->value,
-                ],
-                InvoiceBodyMode::cases(),
-            ),
+            'zones' => self::zones(),
+            'blocks' => array_values(array_map(self::block(...), array_keys($this->blocks->all()), $this->blocks->all())),
+            'fonts' => self::choices(InvoiceFont::cases(), 'font.'),
+            'bodyModes' => self::choices(InvoiceBodyMode::cases(), 'body_mode.'),
         ];
     }
 
@@ -92,6 +75,36 @@ final readonly class InvoiceLayoutEditorData
                 'savedAt' => $version->getCreatedAt()->format(\DATE_ATOM),
             ] : null,
         ];
+    }
+
+    /**
+     * @return list<array{key: string, label: string}>
+     */
+    private static function zones(): array
+    {
+        return array_map(
+            static fn (InvoiceZone $zone): array => [
+                'key' => $zone->value,
+                'label' => $zone->label(),
+            ],
+            InvoiceZone::cases(),
+        );
+    }
+
+    /**
+     * @param list<\BackedEnum> $cases
+     *
+     * @return list<array{value: int|string, label: string}>
+     */
+    private static function choices(array $cases, string $prefix): array
+    {
+        return array_map(
+            static fn (\BackedEnum $case): array => [
+                'value' => $case->value,
+                'label' => self::PREFIX . $prefix . $case->value,
+            ],
+            $cases,
+        );
     }
 
     /**

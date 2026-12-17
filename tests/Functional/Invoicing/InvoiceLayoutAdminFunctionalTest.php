@@ -7,12 +7,17 @@ namespace Yiggle\Hive\Tests\Functional\Invoicing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
+use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
@@ -128,7 +133,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
     {
         $this->send('POST', self::URI . '/preview', [
             'definition' => $this->definition('#1D4ED8'),
-            'source' => 'latest',
+            'source' => 'sample',
             'locale' => 'nl',
         ]);
 
@@ -136,6 +141,47 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertSame('inline', explode(';', (string) $this->client->getResponse()->headers->get('Content-Disposition'))[0]);
         self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
         self::assertNull($this->layout(), 'A preview stores nothing.');
+    }
+
+    public function testThePreviewWithTheLatestInvoiceIsRefusedWhileNoneIsIssued(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertFalse($this->json()['hasInvoice']);
+
+        $this->send('POST', self::URI . '/preview', [
+            'definition' => $this->definition('#1D4ED8'),
+            'source' => 'latest',
+            'locale' => 'nl',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('No invoice is issued yet, so there is no latest invoice to show.', $this->json()['message']);
+    }
+
+    public function testOnceAnInvoiceIsIssuedThePreviewShowsIt(): void
+    {
+        $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
+        $version = $layout->saveVersion(StandardInvoiceLayout::definition(), null, InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-01 09:00'));
+        $form = new Form('latest-preview-form');
+        $submission = new Submission($form, 'latest-preview-submission');
+        $order = InvoiceFixtures::order($submission);
+        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $version, 'F-2027-0042', new \DateTimeImmutable('2027-03-03'));
+        foreach ([$layout, $form, $submission, $order, $invoice] as $entity) {
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['hasInvoice']);
+
+        $this->send('POST', self::URI . '/preview', [
+            'definition' => $this->definition('#1D4ED8'),
+            'source' => 'latest',
+            'locale' => 'nl',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
     }
 
     /**

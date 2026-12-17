@@ -5,6 +5,18 @@ export const LOGO_KEEP = 'keep';
 
 export const PREVIEW_SOURCES = ['sample', 'latest'];
 
+/**
+ * The preview menu's choices: the latest invoice only once one is issued, and its label says why it is off before
+ * that. `labelKey` is under the editor's translations.
+ */
+export function previewChoices(hasInvoice) {
+  return PREVIEW_SOURCES.map((source) => {
+    const unavailable = source === 'latest' && !hasInvoice;
+
+    return { source, labelKey: unavailable ? 'preview_latest_unavailable' : `preview_${source}`, disabled: unavailable };
+  });
+}
+
 export const PANEL_TABS = ['look', 'blocks', 'selected'];
 
 const MINIMUM_CONTRAST = 4.5;

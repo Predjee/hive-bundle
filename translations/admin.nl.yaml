@@ -1070,6 +1070,8 @@ yiggle_hive:
         preview: Voorbeeld
         preview_sample: 'Met een voorbeeldfactuur'
         preview_latest: 'Met de laatste factuur'
+        preview_latest_unavailable: 'Met de laatste factuur (nog geen factuur uitgegeven)'
+        preview_latest_none: 'Er is nog geen factuur uitgegeven, dus er is geen laatste factuur om te tonen.'
         page: 'Factuurpagina'
         keyboard_hint: 'Druk Alt met de pijl omhoog of omlaag om het blok te verplaatsen, Delete om het te verwijderen.'
         panel: 'Instellingen van de factuuropmaak'

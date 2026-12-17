@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   LOGO_KEEP, accentColorProblem, addBlock, canRemove, changeSetting, contrastAgainstWhite, isChanged, missingRequiredBlocks,
-  moveBlock, moveWithinZone, paletteBlocks, placementViolation, removeBlock, textIn, violationsByPath, withText,
+  moveBlock, moveWithinZone, paletteBlocks, placementViolation, previewChoices, removeBlock, textIn, violationsByPath, withText,
 } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
 
 const catalog = {
@@ -112,4 +112,12 @@ test('a layout counts as changed when the definition or the logo changes', () =>
   assert.equal(isChanged(definition, { ...definition }, LOGO_KEEP), false);
   assert.equal(isChanged(definition, { ...definition, bodyMode: 'grouped' }, LOGO_KEEP), true);
   assert.equal(isChanged(definition, definition, null), true);
+});
+
+test('the latest invoice is offered once one is issued, and says why it is off before that', () => {
+  assert.deepEqual(previewChoices(false), [
+    { source: 'sample', labelKey: 'preview_sample', disabled: false },
+    { source: 'latest', labelKey: 'preview_latest_unavailable', disabled: true },
+  ]);
+  assert.deepEqual(previewChoices(true)[1], { source: 'latest', labelKey: 'preview_latest', disabled: false });
 });

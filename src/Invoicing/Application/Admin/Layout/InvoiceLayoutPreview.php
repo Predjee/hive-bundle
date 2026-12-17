@@ -37,6 +37,7 @@ final readonly class InvoiceLayoutPreview
      * @param array<mixed> $definition
      *
      * @throws InvalidInvoiceLayout
+     * @throws NoInvoiceToPreview
      */
     public function render(array $definition, InvoiceLogoChange $logo, InvoicePreviewSource $source, string $locale): RenderedInvoice
     {
@@ -53,6 +54,8 @@ final readonly class InvoiceLayoutPreview
 
     /**
      * A saved version as it was saved, logo included.
+     *
+     * @throws NoInvoiceToPreview
      */
     public function renderVersion(InvoiceLayoutVersion $version, InvoicePreviewSource $source, string $locale): RenderedInvoice
     {
@@ -61,8 +64,10 @@ final readonly class InvoiceLayoutPreview
 
     private function invoice(InvoicePreviewSource $source, string $locale): InvoiceInterface
     {
-        $invoice = $source === InvoicePreviewSource::Latest ? $this->invoices->latest() : null;
+        if ($source === InvoicePreviewSource::Sample) {
+            return SampleInvoice::in($this->translator, $locale, $this->clock->now());
+        }
 
-        return $invoice ?? SampleInvoice::in($this->translator, $locale, $this->clock->now());
+        return $this->invoices->latest() ?? throw new NoInvoiceToPreview();
     }
 }

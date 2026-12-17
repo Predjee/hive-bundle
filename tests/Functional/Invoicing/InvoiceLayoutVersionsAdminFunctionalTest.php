@@ -79,12 +79,23 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
     public function testAVersionPreviewRendersItAsSaved(): void
     {
         [$first] = $this->twoVersions();
+        $this->issueInvoiceWith($first, 'F-2027-0001');
 
         $this->send(self::URI . '/' . $first->getId() . '/preview?source=latest&locale=nl');
 
         self::assertResponseIsSuccessful();
         self::assertSame('inline', explode(';', (string) $this->client->getResponse()->headers->get('Content-Disposition'))[0]);
         self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAVersionPreviewWithTheLatestInvoiceIsRefusedWhileNoneIsIssued(): void
+    {
+        [$first] = $this->twoVersions();
+
+        $this->send(self::URI . '/' . $first->getId() . '/preview?source=latest&locale=nl');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('No invoice is issued yet, so there is no latest invoice to show.', $this->json()['message']);
     }
 
     public function testAnUnknownVersionIsNotFound(): void

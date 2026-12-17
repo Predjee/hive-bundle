@@ -58,7 +58,8 @@ invoice that asks for euros to an IBAN of a bank in the SEPA area; on any other 
 **Preview** in the toolbar opens the invoice as a PDF in a new tab, with what you see now, saved or not:
 
 - **With a sample invoice**: a made-up invoice with a ticket bought twice, so you see what *Grouped* does.
-- **With the latest invoice**: the invoice you issued last; the sample while you have none.
+- **With the latest invoice**: the invoice you issued last. Until you have issued one, this choice is off and says
+  *no invoice issued yet*.
 
 **Save** makes a new version. A layout that cannot be saved names every reason next to its place, such as a required
 block that is not on the page.

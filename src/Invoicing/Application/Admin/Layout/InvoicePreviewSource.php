@@ -12,7 +12,7 @@ enum InvoicePreviewSource: string
     case Sample = 'sample';
 
     /**
-     * The invoice issued last, or the sample while none is issued.
+     * The invoice issued last; there is none to show before the first is issued.
      */
     case Latest = 'latest';
 }

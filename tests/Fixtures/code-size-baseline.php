@@ -143,11 +143,6 @@ return [
     'Form/UserInterface/Admin/Resource/StepFieldResource.php::StepFieldResource' => [
         'constructor' => 10,
     ],
-    'Invoicing/Application/Admin/Layout/InvoiceLayoutEditorData.php::InvoiceLayoutEditorData' => [
-        'methods' => [
-            'of' => 34,
-        ],
-    ],
     'Invoicing/Application/Invoice/InvoiceDocument.php::InvoiceDocument' => [
         'methods' => [
             'view' => 62,
