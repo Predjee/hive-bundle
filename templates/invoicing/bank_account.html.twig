@@ -1,5 +1,6 @@
 {% trans_default_domain 'yiggle_hive' %}
+{#- Each label stays on one line with its value, so a narrow column breaks only between the parts. -#}
 {% set seller = invoice.seller %}
-{% if seller.iban %}{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ seller.iban }}{% if seller.bic %} · {{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}{% endif %}
-{%- elseif seller.accountNumber %}{{ 'yiggle_hive.commerce.invoice.account_number'|trans }}: {{ seller.accountNumber }}{% if seller.bankCode %} · {{ 'yiggle_hive.commerce.invoice.bank_code'|trans }}: {{ seller.bankCode }}{% endif %}{% if seller.bankName %} · {{ seller.bankName }}{% endif %}{% if seller.bic %} · {{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}{% endif %}
+{% if seller.iban %}<span class="hive-keep">{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ seller.iban }}</span>{% if seller.bic %} · <span class="hive-keep">{{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}</span>{% endif %}
+{%- elseif seller.accountNumber %}<span class="hive-keep">{{ 'yiggle_hive.commerce.invoice.account_number'|trans }}: {{ seller.accountNumber }}</span>{% if seller.bankCode %} · <span class="hive-keep">{{ 'yiggle_hive.commerce.invoice.bank_code'|trans }}: {{ seller.bankCode }}</span>{% endif %}{% if seller.bankName %} · {{ seller.bankName }}{% endif %}{% if seller.bic %} · <span class="hive-keep">{{ 'yiggle_hive.commerce.invoice.bic'|trans }}: {{ seller.bic }}</span>{% endif %}
 {%- endif %}
