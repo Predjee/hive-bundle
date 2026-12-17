@@ -41,8 +41,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Amounts received by hand.** An order paid outside the site keeps every amount recorded for it and is paid on the
   day they reach its total; a short remainder can be accepted as a payment difference with a reason, and money paid
   too much is recorded as paid back. The admin API takes an `amount` when marking a payment and has
-  `/offline-payment/difference` and `/offline-payment/pay-back`; *Undo* takes back the latest amount.
-  `OrderInterface` gains `getOpenAmount()`.
+  `/offline-payment/difference` and `/offline-payment/pay-back`; *Undo the last payment* takes back the latest amount.
+  The *Mark as paid* dialog asks for the amount, lists what came in so far and offers to accept the rest as a
+  difference or to record money paid back. `OrderInterface` gains `getOpenAmount()`.
 
 ### Changed
 

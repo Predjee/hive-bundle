@@ -711,7 +711,8 @@ yiggle_hive:
         download: Downloaden
         refund_action: 'Geld terugbetalen…'
         receive_payment_action: 'Markeren als betaald…'
-        undo_payment_action: '“Betaald” ongedaan maken'
+        undo_payment_action: 'Laatste betaling ongedaan maken'
+        pay_back_action: 'Terugbetaling boeken…'
         refund_elsewhere: 'Deze betaling kan hier niet worden terugbetaald. Doe dat in het dashboard van de betaalprovider.'
         refunded: Terugbetaald
         line_refunded: Terugbetaald
@@ -977,6 +978,23 @@ yiggle_hive:
         not_overpaid: 'Bij deze bestelling is niets te veel betaald.'
       dialog:
         title: 'Markeren als betaald'
+        title_pay_back: 'Terugbetaling boeken'
+        paid_back_on: 'Terugbetaald op'
+        amount_received: 'Ontvangen bedrag'
+        amount_paid_back: 'Terugbetaald bedrag'
+        too_much: 'Dit is meer dan er te veel is betaald:'
+        received_so_far: 'Tot nu toe ontvangen'
+        kind_received: 'Ontvangen'
+        kind_difference: 'Verschil geaccepteerd'
+        kind_paid_back: 'Terugbetaald'
+        accept_difference: 'Wat nog openstaat accepteren als betalingsverschil'
+        reason: 'Reden'
+        reason_example: 'Bijvoorbeeld: bankkosten ingehouden door de betaler'
+        part_paid: 'Het bedrag is geboekt; de rest blijft openstaan onder “Nog niet betaald”.'
+        difference: 'Het openstaande bedrag wordt met je reden als betalingsverschil geboekt. De factuur en de btw blijven zoals ze zijn.'
+        paid_back: 'Het bedrag wordt geboekt als terugbetaald aan de klant.'
+        confirm_pay_back: 'Boeken als terugbetaald'
+        confirm_difference: 'Verschil accepteren'
         received_on: 'Ontvangen op'
         loading: 'Laden…'
         load_error: 'De bestelling kon niet worden geladen. Probeer het opnieuw.'

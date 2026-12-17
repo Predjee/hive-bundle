@@ -14,10 +14,11 @@ const json = (response) =>
 export const loadOfflinePaymentOptions = (endpoint) =>
   fetch(endpoint, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-export const postOfflinePayment = (endpoint, receivedOn, sendInvoice) =>
+// `endpoint` may carry the action's own suffix, such as `/difference`.
+export const postOfflinePaymentEntry = (endpoint, payload) =>
   fetch(endpoint, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { ...HEADERS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ receivedOn, sendInvoice }),
+    body: JSON.stringify(payload),
   }).then(json);

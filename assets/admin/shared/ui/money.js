@@ -110,3 +110,13 @@ export function amountText(amount, locale, digits) {
 
   return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: 20, useGrouping: false }).format(amount);
 }
+
+/** 12.5 with 2 digits gives 1250; null when the amount has more decimals than the currency or is no number. */
+export function minorUnits(amount, digits) {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || !Number.isInteger(digits) || digits < 0) {
+    return null;
+  }
+  const scaled = Math.round(amount * 10 ** digits);
+
+  return Math.abs(scaled - amount * 10 ** digits) < 1e-6 && Number.isSafeInteger(scaled) ? scaled : null;
+}

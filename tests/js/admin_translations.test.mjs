@@ -54,6 +54,7 @@ const BUILT = {
   'assets/admin/notification/webhook/WebhookCard.js|`outcome.${outcome.key}`': each(matches('assets/admin/notification/webhook/webhookRows.js', /key: '([a-z_]+)'/g), (key) => `yiggle_hive.webhook.card.outcome.${key}`),
   'assets/admin/notification/webhook/WebhookCard.js|`when_${when}`': each(WHEN_CHOICES, (when) => `yiggle_hive.webhook.card.when_${when}`),
   'assets/admin/notification/webhook/WebhookCard.js|label': each(matches('assets/admin/notification/webhook/WebhookCard.js', /event\(\w+, '([a-z_]+)'\)/g), (label) => `yiggle_hive.webhook.card.${label}`),
+  'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|`kind_${payment.kind}`': each(enumValues('src/Ordering/Domain/Model/ReceivedPaymentKind.php'), (kind) => `yiggle_hive.commerce.offline_payment.dialog.kind_${kind}`),
   'assets/admin/processing/ProcessingOverview.js|`signal.${signal.key}.label`': each(constants('src/Processing/Application/Monitoring/ProcessingHealth.php'), (key) => `yiggle_hive.processing.signal.${key}.label`),
   'assets/admin/processing/ProcessingOverview.js|`signal.${signal.key}.hint`': each(constants('src/Processing/Application/Monitoring/ProcessingHealth.php'), (key) => `yiggle_hive.processing.signal.${key}.hint`),
   'assets/admin/processing/ProcessingOverview.js|`status.${signal.status}`': each(signalStatuses, (status) => `yiggle_hive.processing.status.${status}`),

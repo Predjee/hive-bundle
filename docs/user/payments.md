@@ -174,12 +174,19 @@ On a form paid in cash or by transfer the bundle cannot see the money come in, s
 order counts as *not yet paid*: the inbox lists it under the view **Not yet paid** and, on a form that follows up its
 submissions, under **To do**, also when the person is marked as handled.
 
-- **Mark as paid…** in the payment block of the person (needs `EDIT` on the submissions) asks for the day the money
-  came in: today unless you pick another, from the day of the order up to today. The dialog says what follows. Marking
-  twice changes nothing.
+- **Mark as paid…** in the payment block of the person (needs `EDIT` on the submissions) asks for the amount and the
+  day the money came in: the amount still open and today, unless you change them; a day from the day of the order up to
+  today. The dialog says what follows and lists what came in so far.
+  - **Part of the amount**: the order stays under *Not yet paid* until the amounts recorded reach its total. It counts
+    as paid on the day of the payment that completes it.
+  - **A little less than open**, for example when the payer's bank kept charges: turn on **Accept what is still open as
+    a payment difference** and give a reason. The order counts as paid; the invoice and its VAT stay as they are. The
+    difference and its reason are listed in the dialog and the activity log, for your bookkeeping to book.
+  - **More than open**: the order counts as paid and the action becomes **Record money paid back…**, for the amount
+    you transferred back.
 - When the form sends invoices (*Send an invoice?* on the *Payment* tab), marking makes the invoice, and *Mail the
   invoice to the customer* (on by default) sends the confirmation again with the link to it.
-- **Undo "paid"** takes it back, for a payment marked by mistake. Once an invoice is made because the money came in,
+- **Undo the last payment** takes the latest recorded amount back, for a payment recorded by mistake. Once an invoice is made because the money came in,
   it cannot be undone; an invoice made when the order was placed stays as it is, so that payment can still be undone.
 - The export of such a form has a **Paid on** column; the activity log records who marked or undid a payment.
 

@@ -52,10 +52,11 @@ final readonly class MoneySectionActions
         if (! $this->mayChangeSubmissions($order)) {
             return $actions;
         }
-        if ($this->offlinePayments?->canReceive($order) === true) {
+        $payBack = $this->offlinePayments?->canPayBack($order) === true;
+        if ($payBack || $this->offlinePayments?->canReceive($order) === true) {
             $actions[] = new SectionAction(
                 'receive_payment',
-                $this->trans('receive_payment_action', $locale),
+                $this->trans($payBack ? 'pay_back_action' : 'receive_payment_action', $locale),
                 PaymentSubmissionDetailContributor::OFFLINE_PAYMENT_ROUTE,
                 $parameters,
                 dialog: PaymentSubmissionDetailContributor::OFFLINE_PAYMENT_DIALOG,
