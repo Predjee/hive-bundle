@@ -1,28 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attentionSections,
-  changedSections,
-  choicesOf,
-  currentSection,
-  emptySections,
-  errorSections,
-  fieldNotes,
-  indexEntries,
-  isReadOnly,
-  isSwitch,
-  isVisible,
-  liveSummaries,
-  requestedSectionId,
-  saveState,
-  sectionId,
-  serverErrorTarget,
-  shownErrors,
-  suluEntryOf,
-  switchValue,
-  toSchemaOptions,
-  valueNames,
+  attentionSections, changedSections, currentSection, emptySections, errorSections, fieldNotes, indexEntries, isReadOnly, isVisible, liveSummaries, requestedSectionId, saveState, sectionId, serverErrorTarget, shownErrors, valueNames,
 } from '../../assets/admin/shared/settings/documentModel.js';
+import { choicesOf, isSwitch, suluEntryOf, switchValue, toSchemaOptions } from '../../assets/admin/shared/settings/fieldModel.js';
 
 const sections = [
   {

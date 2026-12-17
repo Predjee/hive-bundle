@@ -7,7 +7,7 @@ import { FieldLabel, Hint } from '../ui/Field';
 import Note from '../ui/Note';
 import PillChoices from '../ui/PillChoices';
 import Switch from '../ui/Switch';
-import { choicesOf, isSwitch, switchValue, toSchemaOptions } from './documentModel';
+import { choicesOf, isSwitch, switchValue, toSchemaOptions } from './fieldModel';
 import styles from './SettingsField.scss';
 
 const h = React.createElement;

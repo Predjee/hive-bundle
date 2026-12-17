@@ -17,9 +17,6 @@
       "SettingsField": 80
     }
   },
-  "shared/settings/documentModel.js": {
-    "lines": 325
-  },
   "shared/ui/ConsequenceDialog.js": {
     "functions": {
       "ConsequenceDialog": 85

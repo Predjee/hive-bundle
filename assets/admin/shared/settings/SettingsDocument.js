@@ -30,8 +30,8 @@ import {
   sectionId,
   serverErrorTarget,
   shownErrors,
-  suluEntryOf,
 } from './documentModel';
+import { suluEntryOf } from './fieldModel';
 import styles from './SettingsDocument.scss';
 
 const h = React.createElement;
