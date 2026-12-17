@@ -13,6 +13,7 @@ use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
@@ -23,6 +24,8 @@ use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -56,6 +59,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             $definition->addTag(AsOrderLineSource::TAG, [
                 'key' => $attribute->key,
                 'kind' => $attribute->kind,
+            ]);
+        }
+    );
+
+    $builder->registerAttributeForAutoconfiguration(
+        AsPaymentReferenceScheme::class,
+        static function (ChildDefinition $definition, AsPaymentReferenceScheme $attribute): void {
+            $definition->addTag(AsPaymentReferenceScheme::TAG, [
+                'alias' => $attribute->alias,
             ]);
         }
     );
@@ -104,6 +116,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
 
         $services->alias(OrderingActivityLogInterface::class, SuluOrderingActivityLog::class);
+        $services->get(PaymentReferenceSchemeValuesProvider::class)->public();
+        $services->get(TimeZoneValuesProvider::class)->public();
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {

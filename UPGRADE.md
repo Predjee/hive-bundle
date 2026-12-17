@@ -10,8 +10,8 @@
    moves every form's answer to *Send an invoice?* from `hive_form_payment_settings.invoice_mode` to the new table
    `hive_form_invoice_settings`, drops `hive_submission_payment.return_url`, which nothing read, and turns
    `hive_forms.disable_admin_mails` into `admin_mail_mode`: a form that sent no admin mail gets `none`, every other
-   form `per_submission`, and adds the bank account columns `bic`, `domestic_account_number`, `bank_code` and
-   `bank_name` to `hive_shop_settings`.
+   form `per_submission`, and adds `bic`, `domestic_account_number`, `bank_code`, `bank_name`,
+   `payment_reference_scheme` (`rf`) and `time_zone` to `hive_shop_settings`.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:

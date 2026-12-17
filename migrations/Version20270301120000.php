@@ -192,7 +192,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references and a time zone per shop.';
     }
 
     #[\Override]
@@ -206,8 +206,9 @@ final class Version20270301120000 extends AbstractMigration
         $choosesAdminMailMode = $schema->getTable(self::FORMS)->hasColumn('disable_admin_mails');
         $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
         $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
+        $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
         $this->skipIf(
-            ! $addsBankAccount && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsBankAccount && ! $addsPaymentReference && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -272,6 +273,18 @@ final class Version20270301120000 extends AbstractMigration
                 'bank_name' => [
                     Types::STRING, self::OPTIONAL_TEXT + [
                         'length' => 80,
+                    ]],
+            ]));
+        }
+        if ($addsPaymentReference) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::SHOP_SETTINGS, [
+                'payment_reference_scheme' => [Types::STRING, [
+                    'length' => 40,
+                    'default' => 'rf',
+                ]],
+                'time_zone' => [
+                    Types::STRING, self::OPTIONAL_TEXT + [
+                        'length' => 64,
                     ]],
             ]));
         }

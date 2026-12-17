@@ -834,7 +834,7 @@ yiggle_hive:
         registrations_outside_eu_info: 'Consumenten in deze landen betalen op iets digitaals de btw van hun eigen land, in het Verenigd Koninkrijk al vanaf je eerste verkoop. Noorwegen vraagt registratie vanaf NOK 50.000 per jaar, Zwitserland vanaf CHF 100.000 per jaar wereldwijd. Laat leeg als je niet geregistreerd bent: ze betalen dan geen btw.'
       invoices:
         title: 'Facturen'
-        info: 'Hoe je factuurnummers eruitzien.'
+        info: 'Hoe je factuurnummers eruitzien, hoe betalers naar een factuur verwijzen en welke kalender de datums volgen.'
         summary: 'Je volgende factuur: {number}'
         prefix: 'Tekst ervoor'
         prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
@@ -842,6 +842,10 @@ yiggle_hive:
         digits: 'Aantal cijfers'
         preview: 'Je volgende factuur:'
         preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
+        payment_reference: 'Betalingskenmerk'
+        payment_reference_info: 'Wat klanten die per overboeking betalen bij de betaling vermelden, zodat je het geld aan de factuur kunt koppelen.'
+        time_zone: 'Tijdzone'
+        time_zone_info: 'Factuurdatums en vervaldatums volgen deze kalender. Leeg laten voor de tijdzone van de website.'
       tax_rates:
         title: 'Belastingtarieven in {country}'
         info: 'Deze tarieven gelden voor je prijzen. Officiële wijzigingen komen mee met updates van Yiggle Hive.'
@@ -886,6 +890,8 @@ yiggle_hive:
         chamber_of_commerce_number: 'Gebruik in het KvK-nummer alleen letters, cijfers, spaties, punten, - of /.'
         electronic_address: 'Schrijf het Peppol-ID als vier cijfers, een dubbele punt en het nummer, bijvoorbeeld 0106:12345678.'
         iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
+        payment_reference_scheme: 'Kies een betalingskenmerk uit de lijst.'
+        time_zone: 'Kies een tijdzone uit de lijst.'
         iban_required: 'Banken in jouw land werken alleen met een IBAN. Vul het IBAN van je bankrekening in.'
         account_number: 'Gebruik in het rekeningnummer 4 tot 34 letters, cijfers, spaties, punten, - of /.'
         bic: 'Dit is geen geldige BIC. Die heeft 8 of 11 letters en cijfers, bijvoorbeeld ABNANL2A.'
@@ -1175,6 +1181,10 @@ yiggle_hive:
       title: 'Teksten tijdens het betalen'
       info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
       summary: '{count, plural, =0 {Standaardteksten} one {# tekst aangepast} other {# teksten aangepast}}'
+    payment_reference:
+      rf: 'Internationaal betalingskenmerk (RF)'
+      be_structured: 'Belgische gestructureerde mededeling (+++…+++)'
+      invoice_number: 'Het factuurnummer'
     payment_provider:
       mollie: Mollie
       fake: 'Testbetaling (alleen ontwikkeling)'

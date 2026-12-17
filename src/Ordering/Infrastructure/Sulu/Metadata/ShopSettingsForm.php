@@ -12,6 +12,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
@@ -155,5 +156,12 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->param('min', InvoiceNumberFormat::MIN_DIGITS)
             ->param('max', InvoiceNumberFormat::MAX_DIGITS);
         $invoices->field('invoiceNumberPreview', 'hive_invoice_number_preview');
+        $invoices->singleSelect('paymentReferenceScheme', self::LABEL . 'invoices.payment_reference')->colspan(6)->required()
+            ->help(self::LABEL . 'invoices.payment_reference_info')
+            ->defaultValue(ShopSettings::DEFAULT_PAYMENT_REFERENCE_SCHEME)
+            ->choicesFrom(PaymentReferenceSchemeValuesProvider::class);
+        $invoices->singleSelect('timeZone', self::LABEL . 'invoices.time_zone')->colspan(6)
+            ->help(self::LABEL . 'invoices.time_zone_info')
+            ->choicesFrom(TimeZoneValuesProvider::class);
     }
 }

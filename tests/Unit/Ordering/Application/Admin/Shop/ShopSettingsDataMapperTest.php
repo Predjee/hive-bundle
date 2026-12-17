@@ -6,8 +6,12 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Admin\Shop;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
+use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemes;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
+use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\CreditorReference;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
 final class ShopSettingsDataMapperTest extends TestCase
@@ -15,7 +19,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testWhatTheAdministratorEntersIsStoredAndReadBack(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
 
         $mapper->apply($settings, [
             'companyName' => '  Wandelclub  ',
@@ -51,7 +55,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testADomesticAccountIsStoredWhereBanksHaveNoIban(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
 
         $mapper->apply($settings, [
             'country' => 'US',
@@ -68,10 +72,29 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame('Bank of America', $read['bankName']);
     }
 
+    public function testThePaymentReferenceAndTimeZoneAreStored(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = self::mapper();
+
+        $mapper->apply($settings, [
+            'paymentReferenceScheme' => BelgianStructuredCommunication::ALIAS,
+            'timeZone' => 'America/New_York',
+        ]);
+
+        self::assertSame(BelgianStructuredCommunication::ALIAS, $mapper->read($settings)['paymentReferenceScheme']);
+        self::assertSame('America/New_York', $settings->getTimeZone()->getName());
+
+        $mapper->apply($settings, [
+            'timeZone' => '',
+        ]);
+        self::assertNull($mapper->read($settings)['timeZone']);
+    }
+
     public function testAnEmptyBankAccountRemovesIt(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
         $mapper->apply($settings, [
             'bankAccount' => 'NL91ABNA0417164300',
             'bic' => 'ABNANL2A',
@@ -87,7 +110,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testAGivenPeppolIdIsStoredAndEmptiedAgain(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
 
         $mapper->apply($settings, [
             'electronicAddress' => ' 0190 : 00000099999999990001 ',
@@ -103,7 +126,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testASellerOutsideTheEuKeepsTheirStateAndTaxNumberAsWritten(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
 
         $mapper->apply($settings, [
             'country' => 'US',
@@ -125,7 +148,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testNoVatRegistrationsOutsideTheEuIsAnEmptyList(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
         $mapper->apply($settings, [
             'vatRegistrations' => ['NO'],
         ]);
@@ -141,7 +164,7 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testAMissingKeyKeepsWhatIsStored(): void
     {
         $settings = new ShopSettings();
-        $mapper = new ShopSettingsDataMapper();
+        $mapper = self::mapper();
         $mapper->apply($settings, [
             'country' => 'BE',
             'invoiceEmail' => 'facturen@example.be',
@@ -188,6 +211,12 @@ final class ShopSettingsDataMapperTest extends TestCase
         yield 'an IBAN with a wrong check' => [[
             'bankAccount' => 'NL00ABNA0417164300',
         ], 'bankAccount'];
+        yield 'a payment reference that is no scheme' => [[
+            'paymentReferenceScheme' => 'kid',
+        ], 'paymentReferenceScheme'];
+        yield 'a time zone that does not exist' => [[
+            'timeZone' => 'Europe/Atlantis',
+        ], 'timeZone'];
         yield 'a domestic account number in a SEPA country' => [[
             'country' => 'NL',
             'bankAccount' => '417164300',
@@ -231,10 +260,18 @@ final class ShopSettingsDataMapperTest extends TestCase
     public function testRefusesAndNamesTheSetting(array $data, string $property): void
     {
         try {
-            new ShopSettingsDataMapper()->apply(new ShopSettings(), $data);
+            self::mapper()->apply(new ShopSettings(), $data);
             self::fail('Expected the settings to be refused.');
         } catch (InvalidShopSettings $exception) {
             self::assertSame($property, $exception->property);
         }
+    }
+
+    private static function mapper(): ShopSettingsDataMapper
+    {
+        return new ShopSettingsDataMapper(new PaymentReferenceSchemes(new ServiceLocator([
+            CreditorReference::ALIAS => static fn (): CreditorReference => new CreditorReference(),
+            BelgianStructuredCommunication::ALIAS => static fn (): BelgianStructuredCommunication => new BelgianStructuredCommunication(),
+        ])));
     }
 }

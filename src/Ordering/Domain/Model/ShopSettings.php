@@ -25,6 +25,8 @@ final class ShopSettings
 
     public const string DEFAULT_COUNTRY = 'NL';
 
+    public const string DEFAULT_PAYMENT_REFERENCE_SCHEME = 'rf';
+
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'integer')]
     private int $id = self::ID;
@@ -76,6 +78,17 @@ final class ShopSettings
 
     #[ORM\Column(name: 'payment_term_days', type: 'integer')]
     private int $paymentTermDays = 14;
+
+    #[ORM\Column(name: 'payment_reference_scheme', type: 'string', length: 40, options: [
+        'default' => self::DEFAULT_PAYMENT_REFERENCE_SCHEME,
+    ])]
+    private string $paymentReferenceScheme = self::DEFAULT_PAYMENT_REFERENCE_SCHEME;
+
+    /**
+     * Empty for the application's time zone.
+     */
+    #[ORM\Column(name: 'time_zone', type: 'string', length: 64, nullable: true)]
+    private ?string $timeZone = null;
 
     #[ORM\Column(name: 'charges_tax', type: 'boolean')]
     private bool $chargesTax = true;
@@ -200,6 +213,42 @@ final class ShopSettings
     public function changeChamberOfCommerceNumber(?string $number): void
     {
         $this->chamberOfCommerceNumber = $number;
+    }
+
+    public function getPaymentReferenceScheme(): string
+    {
+        return $this->paymentReferenceScheme;
+    }
+
+    public function changePaymentReferenceScheme(string $alias): void
+    {
+        $this->paymentReferenceScheme = $alias;
+    }
+
+    /**
+     * Invoice dates, due dates and overdue are days of the seller's calendar, not of the server's.
+     */
+    public function getTimeZone(): \DateTimeZone
+    {
+        return new \DateTimeZone($this->timeZone ?? date_default_timezone_get());
+    }
+
+    public function getGivenTimeZone(): ?string
+    {
+        return $this->timeZone;
+    }
+
+    public function changeTimeZone(?\DateTimeZone $timeZone): void
+    {
+        $this->timeZone = $timeZone?->getName();
+    }
+
+    /**
+     * Midnight of the seller's day on which the instant falls.
+     */
+    public function calendarDay(\DateTimeImmutable $instant): \DateTimeImmutable
+    {
+        return $instant->setTimezone($this->getTimeZone())->setTime(0, 0);
     }
 
     public function getBankAccount(): ?BankAccount
@@ -398,6 +447,8 @@ final class ShopSettings
             'invoiceEmail' => $this->invoiceEmail,
             'electronicAddress' => $this->electronicAddress,
             'paymentTermDays' => $this->paymentTermDays,
+            'paymentReferenceScheme' => $this->paymentReferenceScheme,
+            'timeZone' => $this->timeZone,
             'chargesTax' => $this->chargesTax,
             'checkVatNumbers' => $this->checkVatNumbers,
             'buyers' => $this->buyers->value,

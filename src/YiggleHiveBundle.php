@@ -18,6 +18,7 @@ use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMe
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
 use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
@@ -61,6 +62,7 @@ final class YiggleHiveBundle extends AbstractBundle
             AsOrderLineSource::TAG => 'key',
             AsTaxRegime::TAG => 'alias',
             AsInvoiceBlock::TAG => 'key',
+            AsPaymentReferenceScheme::TAG => 'alias',
         ]));
     }
 

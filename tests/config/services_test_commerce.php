@@ -26,7 +26,9 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentDetailContributor;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ExtraPaymentAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminController;
@@ -141,6 +143,12 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->public();
     $services->set(PaymentProviderValuesProvider::class)
+        ->autowire()
+        ->public();
+    $services->set(PaymentReferenceSchemeValuesProvider::class)
+        ->autowire()
+        ->public();
+    $services->set(TimeZoneValuesProvider::class)
         ->autowire()
         ->public();
 };

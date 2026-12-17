@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Symfony\Component\Intl\Countries;
+use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemes;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
@@ -22,6 +23,11 @@ use Yiggle\Hive\Tax\Domain\Model\VatNumber;
  */
 final readonly class ShopSettingsDataMapper
 {
+    public function __construct(
+        private PaymentReferenceSchemes $paymentReferenceSchemes,
+    ) {
+    }
+
     public const string TAX_CHARGED = 'charged';
 
     public const string TAX_NOT_CHARGED = 'not_charged';
@@ -62,6 +68,7 @@ final readonly class ShopSettingsDataMapper
     public function apply(ShopSettings $settings, array $data): void
     {
         self::applyBusiness($settings, $data);
+        $this->applyPayments($settings, $data);
         self::applyInvoicing($settings, $data);
         self::applyVat($settings, $data);
         self::applyCustomers($settings, $data);
@@ -91,6 +98,8 @@ final readonly class ShopSettingsDataMapper
             'invoiceEmail' => $settings->getInvoiceEmail(),
             'electronicAddress' => $settings->getGivenElectronicAddress()?->toString(),
             'paymentTermDays' => $settings->getPaymentTermDays(),
+            'paymentReferenceScheme' => $settings->getPaymentReferenceScheme(),
+            'timeZone' => $settings->getGivenTimeZone(),
             'taxStatus' => $settings->chargesTax() ? self::TAX_CHARGED : self::TAX_NOT_CHARGED,
             'checkVatNumbers' => $settings->checksVatNumbers(),
             'buyers' => $settings->getBuyers()->value,
@@ -131,6 +140,27 @@ final readonly class ShopSettingsDataMapper
 
         if (array_intersect_key($data, array_flip(self::BANK_ACCOUNT_FIELDS)) !== []) {
             $settings->changeBankAccount(self::bankAccount($settings->getBankAccount(), $data, $home->country));
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function applyPayments(ShopSettings $settings, array $data): void
+    {
+        if (\array_key_exists('paymentReferenceScheme', $data)) {
+            $alias = $data['paymentReferenceScheme'];
+            if (! \is_string($alias) || ! $this->paymentReferenceSchemes->has($alias)) {
+                throw InvalidShopSettings::for('paymentReferenceScheme', self::ERROR . 'payment_reference_scheme');
+            }
+            $settings->changePaymentReferenceScheme($alias);
+        }
+        if (\array_key_exists('timeZone', $data)) {
+            $zone = self::text($data, 'timeZone', 64);
+            if ($zone !== null && ! \in_array($zone, \DateTimeZone::listIdentifiers(), true)) {
+                throw InvalidShopSettings::for('timeZone', self::ERROR . 'time_zone');
+            }
+            $settings->changeTimeZone($zone === null ? null : new \DateTimeZone($zone));
         }
     }
 

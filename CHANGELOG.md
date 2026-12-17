@@ -28,6 +28,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A bank account anywhere in the world.** *Shop settings* asks for a **Bank account** with an optional **BIC**:
   an IBAN, or where banks have no IBAN, the account number with a bank code and the bank's name. In the SEPA area
   only an IBAN is accepted. Invoices show the account as it stood when they were issued. See [Shop settings](docs/user/shop-settings.md).
+- **Payment reference and time zone.** *Shop settings > Invoices* asks which **Payment reference** customers who pay
+  by transfer use: the international creditor reference (RF, default), the Belgian structured communication or the
+  invoice number, and in which **Time zone** invoice dates fall. Hosts add a scheme with `#[AsPaymentReferenceScheme]`.
+  See [Payment references](docs/developer/extending/payment-references.md).
 
 ### Changed
 
@@ -44,7 +48,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_invoice_layout_versions` are created, with the layout *Standard* that shows what a 0.7 invoice showed; every
   existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
   `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created;
-  `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code` and `bank_name`.
+  `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code`, `bank_name`, `payment_reference_scheme`
+  (`rf`) and `time_zone`.
 
 ## [0.7.2] - 2026-12-17
 

@@ -81,6 +81,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 |-----|----------|
 | `yiggle_hive.field_type_handler` | `#[AsFieldType]` |
 | `yiggle_hive.payment_provider` | `#[AsPaymentProvider]` |
+| `yiggle_hive.payment_reference_scheme` | `#[AsPaymentReferenceScheme]` |
 | `yiggle_hive.admin.settings_section` | `FormSettingsSectionInterface` |
 | `yiggle_hive.admin.list` | `AdminListInterface` |
 | `yiggle_hive.admin.form` | `AdminFormInterface` |

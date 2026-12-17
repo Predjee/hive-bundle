@@ -41,7 +41,7 @@ final readonly class BankAccount
     public static function iban(string $iban, ?string $bic = null): self
     {
         $iban = self::compact($iban);
-        if (preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/D', $iban) !== 1 || ! self::hasValidChecksum($iban)) {
+        if (preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/D', $iban) !== 1 || Mod97::of(substr($iban, 4) . substr($iban, 0, 4)) !== 1) {
             throw new \InvalidArgumentException('This is not a valid IBAN.');
         }
 
@@ -111,21 +111,5 @@ final readonly class BankAccount
     private static function compact(string $input): string
     {
         return strtoupper((string) preg_replace('/[\s.-]+/', '', $input));
-    }
-
-    private static function hasValidChecksum(string $iban): bool
-    {
-        $digits = '';
-        foreach (str_split(substr($iban, 4) . substr($iban, 0, 4)) as $character) {
-            $digits .= ctype_digit($character) ? $character : (string) (\ord($character) - 55);
-        }
-
-        // Piecewise, because the number is far larger than an integer.
-        $remainder = 0;
-        foreach (str_split($digits, 7) as $chunk) {
-            $remainder = (int) ($remainder . $chunk) % 97;
-        }
-
-        return $remainder === 1;
     }
 }

@@ -834,7 +834,7 @@ yiggle_hive:
         registrations_outside_eu_info: 'Consumers in these countries pay their own country''s VAT on something digital, also from your first sale in the United Kingdom. Norway asks you to register from NOK 50,000 a year, Switzerland from CHF 100,000 a year worldwide. Leave empty if you are not registered: they then pay no VAT.'
       invoices:
         title: 'Invoices'
-        info: 'How your invoice numbers look.'
+        info: 'How your invoice numbers look, how payers refer to an invoice and which calendar the dates follow.'
         summary: 'Your next invoice: {number}'
         prefix: 'Text in front'
         prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
@@ -842,6 +842,10 @@ yiggle_hive:
         digits: 'Number of digits'
         preview: 'Your next invoice:'
         preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
+        payment_reference: 'Payment reference'
+        payment_reference_info: 'What customers who pay by transfer write in the payment, so you can match the money to the invoice.'
+        time_zone: 'Time zone'
+        time_zone_info: 'Invoice dates and due dates follow this calendar. Leave empty for the time zone of the website.'
       tax_rates:
         title: 'Tax rates in {country}'
         info: 'These rates apply to your prices. Official changes arrive with Yiggle Hive updates.'
@@ -886,6 +890,8 @@ yiggle_hive:
         chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
         electronic_address: 'Write the Peppol ID as four digits, a colon and the number, for example 0106:12345678.'
         iban: 'This is not a valid IBAN. Check the bank account number.'
+        payment_reference_scheme: 'Choose a payment reference from the list.'
+        time_zone: 'Choose a time zone from the list.'
         iban_required: 'Banks in your country only take an IBAN. Enter the IBAN of your bank account.'
         account_number: 'Use 4 to 34 letters, digits, spaces, dots, - or / in the account number.'
         bic: 'This is not a valid BIC. It has 8 or 11 letters and digits, for example ABNANL2A.'
@@ -1175,6 +1181,10 @@ yiggle_hive:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
       summary: '{count, plural, =0 {Standard texts} one {# text changed} other {# texts changed}}'
+    payment_reference:
+      rf: 'International creditor reference (RF)'
+      be_structured: 'Belgian structured communication (+++…+++)'
+      invoice_number: 'The invoice number'
     payment_provider:
       mollie: Mollie
       fake: 'Test payment (development only)'

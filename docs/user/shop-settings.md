@@ -156,6 +156,14 @@ Set how invoice numbers look: an optional **Text in front** (up to 12 letters, d
 the number **starts with the year**, and the **number of digits** (3 to 8). The line below the fields shows your next
 invoice number while you type, for example *Your next invoice: 2027-00001*.
 
+**Payment reference** is what customers who pay by transfer write in the payment, so you can match the money to the
+invoice: the international creditor reference (RF, the default, which banks across Europe and beyond recognise), the
+Belgian structured communication (`+++…+++`), or simply the invoice number.
+
+**Time zone** decides on which day an invoice is dated and when it falls due. Leave it empty to use the time zone of
+the website; set it when you sell from another time zone than your server runs in.
+
+
 ## The setup check on a form's overview
 
 The *Overview* tab of every form with prices shows, to whoever may see the shop settings, one sentence for each
