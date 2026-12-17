@@ -39,7 +39,7 @@ final class InvoiceBlockRegistryTest extends TestCase
     {
         $required = self::registry()->required();
 
-        self::assertSame(['app.lines'], array_map(static fn ($rule): string => $rule->block, $required));
+        self::assertSame(['app.lines'], array_map(static fn (\Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockRule $rule): string => $rule->block, $required));
         self::assertNull(self::registry()->rule('app.unknown'));
     }
 

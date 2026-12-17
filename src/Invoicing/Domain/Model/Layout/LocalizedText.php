@@ -48,13 +48,10 @@ final readonly class LocalizedText
         if (! \is_array($value)) {
             return false;
         }
-        foreach ($value as $locale => $text) {
-            if (! \is_string($locale) || preg_match('/^[a-z]{2}(_[A-Z]{2})?$/', $locale) !== 1 || ! \is_string($text) || mb_strlen($text) > self::MAX_LENGTH) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($value, static fn (mixed $text, int|string $locale): bool => \is_string($locale)
+            && preg_match('/^[a-z]{2}(_[A-Z]{2})?$/', $locale) === 1
+            && \is_string($text)
+            && mb_strlen($text) <= self::MAX_LENGTH);
     }
 
     /**

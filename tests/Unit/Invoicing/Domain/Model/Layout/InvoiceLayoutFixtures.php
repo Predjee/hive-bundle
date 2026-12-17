@@ -30,12 +30,12 @@ final class InvoiceLayoutFixtures
             ]),
         ], static fn (string $key): bool => ! \in_array($key, $without, true), \ARRAY_FILTER_USE_KEY);
 
-        return new class($rules) implements InvoiceBlockCatalogInterface {
+        return new readonly class($rules) implements InvoiceBlockCatalogInterface {
             /**
              * @param array<string, InvoiceBlockRule> $rules
              */
             public function __construct(
-                private readonly array $rules,
+                private array $rules,
             ) {
             }
 
