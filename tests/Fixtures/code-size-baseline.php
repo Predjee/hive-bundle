@@ -50,9 +50,7 @@ return [
         ],
     ],
     'Form/Application/Validation/FormDefinitionValidator.php::FormDefinitionValidator' => [
-        'lines' => 269,
         'methods' => [
-            'conditionProblems' => 31,
             'validate' => 31,
         ],
     ],

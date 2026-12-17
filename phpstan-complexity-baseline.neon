@@ -121,14 +121,8 @@ parameters:
 			path: src/Form/Application/Pricing/FormPrices.php
 
 		-
-			message: '#^Class cognitive complexity is 93, keep it under 50$#'
+			message: '#^Class cognitive complexity is 68, keep it under 50$#'
 			identifier: complexity.classLike
-			count: 1
-			path: src/Form/Application/Validation/FormDefinitionValidator.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:conditionProblems\(\)" is 20, keep it under 8$#'
-			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Application/Validation/FormDefinitionValidator.php
 

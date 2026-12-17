@@ -6,9 +6,6 @@ namespace Yiggle\Hive\Form\Application\Validation;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
@@ -49,11 +46,11 @@ final readonly class FormDefinitionValidator
             if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
                 $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
             }
-            $problems = [...$problems, ...$this->conditionProblems($this->conditions($receiver['conditions'] ?? null), $fields, $receiverLabel)];
+            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($receiver['conditions'] ?? null), $receiverLabel)];
         }
 
         foreach ($form->getMailSettings()->getCustomerTextBlocks() as $index => $block) {
-            $problems = [...$problems, ...$this->conditionProblems($this->conditions($block['conditions'] ?? null), $fields, \sprintf('extra customer text %d', $index + 1))];
+            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($block['conditions'] ?? null), \sprintf('extra customer text %d', $index + 1))];
         }
 
         if ($form->getMailSettings()->getAdminMailMode()->mailsTheOrganisation() && $form->getMailSettings()->getReceivers() === []) {
@@ -93,7 +90,7 @@ final readonly class FormDefinitionValidator
 
         foreach ($form->getOrderedSteps() as $step) {
             $stepLabel = \sprintf('step "%s"', $step->getTitle());
-            $problems = [...$problems, ...$this->conditionProblems($step->getConditions(), $fields, $stepLabel)];
+            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems($step->getConditions(), $stepLabel)];
             if ($step->getStepFields() === []) {
                 $problems[] = \sprintf('%s has no fields.', ucfirst($stepLabel));
             }
@@ -126,12 +123,12 @@ final readonly class FormDefinitionValidator
         if ($source !== null && ! $this->optionSources->has($source)) {
             $problems[] = \sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label));
         }
-        $problems = [...$problems, ...$this->visibilityProblems($stepField->getConditions(), $stepField->isRequired(), $fields, $label)];
+        $problems = [...$problems, ...new ConditionReferenceCheck($fields)->visibility($stepField->getConditions(), $stepField->isRequired(), $label)];
 
         foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
             if (\is_array($option)) {
                 $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
-                $problems = [...$problems, ...$this->conditionProblems($this->conditions($option['conditions'] ?? null), $fields, $optionLabel)];
+                $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($option['conditions'] ?? null), $optionLabel)];
             }
         }
 
@@ -163,62 +160,8 @@ final readonly class FormDefinitionValidator
             }
             $problems = [
                 ...$problems,
-                ...$this->visibilityProblems($this->conditions($row['conditions'] ?? null), ($row['required'] ?? false) === true, $fields, $rowLabel, array_keys($rowNames)),
+                ...new ConditionReferenceCheck($fields)->visibility(ConditionReferenceCheck::conditions($row['conditions'] ?? null), ($row['required'] ?? false) === true, $rowLabel, array_keys($rowNames)),
             ];
-        }
-
-        return $problems;
-    }
-
-    /**
-     * Rules that point nowhere, and required fields whose rules can never all hold.
-     *
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
-     * @param list<string> $rowFields
-     * @return list<string>
-     */
-    private function visibilityProblems(?ConditionSet $conditions, bool $required, array $fields, string $label, array $rowFields = []): array
-    {
-        $problems = $this->conditionProblems($conditions, $fields, $label, $rowFields);
-        if ($problems === [] && $required && $conditions?->contradicts() === true) {
-            $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($label));
-        }
-
-        return $problems;
-    }
-
-    /**
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
-     * @param list<string> $rowFields
-     * @return list<string>
-     */
-    private function conditionProblems(?ConditionSet $conditions, array $fields, string $owner, array $rowFields = []): array
-    {
-        $problems = [];
-        foreach ($conditions->rules ?? [] as $rule) {
-            $reference = $rule->field;
-            if ($reference->stepUuid === ConditionFieldReference::CURRENT_ROW) {
-                if (! \in_array($reference->fieldName, $rowFields, true)) {
-                    $problems[] = \sprintf('A rule of %s refers to the row field "%s", which no longer exists.', $owner, $reference->fieldName);
-                }
-                continue;
-            }
-
-            $source = $fields[$reference->stepUuid][$reference->fieldName] ?? null;
-            if ($source === null) {
-                $problems[] = \sprintf('A rule of %s refers to the field "%s", which no longer exists.', $owner, $reference->fieldName);
-                continue;
-            }
-
-            $options = $source['options'];
-            if ($options === null || ! \in_array($rule->operator, [ConditionOperator::Is, ConditionOperator::IsNot, ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf], true)) {
-                continue;
-            }
-            foreach (\is_array($rule->value) ? $rule->value : [$rule->value] as $value) {
-                if (\is_scalar($value) && ! \in_array((string) $value, $options, true)) {
-                    $problems[] = \sprintf('A rule of %s refers to the option "%s" of "%s", which no longer exists.', $owner, (string) $value, $reference->fieldName);
-                }
-            }
         }
 
         return $problems;
@@ -277,18 +220,5 @@ final readonly class FormDefinitionValidator
         }
 
         return $index;
-    }
-
-    private function conditions(mixed $data): ?ConditionSet
-    {
-        if (! \is_array($data) || ($data['rules'] ?? []) === []) {
-            return null;
-        }
-
-        try {
-            return ConditionSet::fromArray($data);
-        } catch (\InvalidArgumentException) {
-            return null;
-        }
     }
 }
