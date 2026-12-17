@@ -51,7 +51,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
                 'required' => true,
             ]],
         ]],
-        'sendAdminMails' => true,
+        'adminMailMode' => 'daily_digest',
         'receivers' => [[
             'type' => 'receiver',
             'receiverType' => 'to',
@@ -96,7 +96,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         self::assertSame([
             'key' => 'yiggle_hive.form.email.section_admin_summary',
             'parameters' => [
-                'state' => 'on',
+                'state' => 'daily',
                 'to' => 'treasurer@example.com',
                 'more' => 1,
             ],

@@ -36,7 +36,7 @@ final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
         $form = $this->json();
         self::assertTrue($form['limitRegistrations']);
         self::assertFalse($form['closeOnDate']);
-        self::assertTrue($form['sendAdminMails']);
+        self::assertSame('per_submission', $form['adminMailMode']);
         self::assertFalse($form['sendCustomerMails']);
         self::assertTrue($form['disableCustomerMails']);
 
