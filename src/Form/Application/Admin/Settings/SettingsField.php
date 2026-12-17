@@ -124,16 +124,7 @@ final class SettingsField
      */
     public function paramList(string $name, array $entries): self
     {
-        $list = [];
-        foreach ($entries as $entryName => $value) {
-            $list[] = [
-                'name' => $entryName,
-                'value' => $value,
-                'title' => null,
-            ];
-        }
-
-        return $this->option(SettingsFieldOption::collection($name, $list));
+        return $this->option(SettingsFieldCollections::params($name, $entries));
     }
 
     /**
@@ -141,16 +132,7 @@ final class SettingsField
      */
     public function choices(array $choices): self
     {
-        $entries = [];
-        foreach ($choices as $value => $label) {
-            $entries[] = [
-                'name' => $value,
-                'value' => null,
-                'title' => $label,
-            ];
-        }
-
-        return $this->option(SettingsFieldOption::collection('values', $entries));
+        return $this->option(SettingsFieldCollections::choices($choices));
     }
 
     /**
@@ -160,18 +142,9 @@ final class SettingsField
      */
     public function cards(array $cards): self
     {
-        $details = [];
-        foreach ($cards as $value => $card) {
-            $details[] = [
-                'name' => $value,
-                'value' => $card->icon,
-                'title' => $card->help,
-            ];
-        }
-
         return $this->param('display', 'cards')
             ->choices(array_map(static fn (SettingsChoiceCard $card): string => $card->label, $cards))
-            ->option(SettingsFieldOption::collection('cards', $details));
+            ->option(SettingsFieldCollections::cards($cards));
     }
 
     /**

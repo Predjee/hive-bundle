@@ -35,9 +35,6 @@ return [
             'of' => 32,
         ],
     ],
-    'Form/Application/Admin/Settings/SettingsField.php::SettingsField' => [
-        'lines' => 265,
-    ],
     'Form/Application/Admin/StepFieldInput.php::StepFieldInput' => [
         'constructor' => 10,
     ],
