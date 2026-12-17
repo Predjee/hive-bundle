@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Invoicing;
 
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockRule;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -50,5 +57,32 @@ final class InvoiceFixtures
             ];
 
         return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing);
+    }
+
+    /**
+     * A version of a layout of its own; persist `getLayout()` to store it.
+     */
+    public static function layoutVersion(?InvoiceLayoutDefinition $definition = null): InvoiceLayoutVersion
+    {
+        $now = new \DateTimeImmutable('2027-03-01');
+
+        return new InvoiceLayout('Standard', $now)->saveVersion($definition ?? StandardInvoiceLayout::definition(), null, self::anyBlock(), null, $now);
+    }
+
+    public static function anyBlock(): InvoiceBlockCatalogInterface
+    {
+        return new class() implements InvoiceBlockCatalogInterface {
+            #[\Override]
+            public function rule(string $block): InvoiceBlockRule
+            {
+                return new InvoiceBlockRule($block, InvoiceZone::cases(), false);
+            }
+
+            #[\Override]
+            public function required(): array
+            {
+                return [];
+            }
+        };
     }
 }

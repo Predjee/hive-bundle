@@ -22,7 +22,7 @@ final class InvoiceTest extends TestCase
 {
     public function testTheBreakdownPerRateIsSummedFromTheStoredLines(): void
     {
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertSame([
             [
@@ -58,7 +58,7 @@ final class InvoiceTest extends TestCase
     public function testTheInvoiceKeepsASnapshotOfSellerAndCustomer(): void
     {
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertSame('Yiggle B.V.', $invoice->getSeller()['companyName']);
         self::assertSame('NL123456789B01', $invoice->getSeller()['taxNumber']);
@@ -82,7 +82,7 @@ final class InvoiceTest extends TestCase
     public function testAReverseChargedLineAsksForTheReverseChargeNote(): void
     {
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertTrue($invoice->isReverseCharged());
         self::assertSame(0, $invoice->getTaxMinor());
@@ -93,8 +93,8 @@ final class InvoiceTest extends TestCase
         $shop = InvoiceFixtures::completeShop();
         $customer = new CustomerTaxProfile(business: true, companyName: 'Klant BV', taxId: 'NL987654321B01', taxIdCheck: TaxIdCheck::Verified);
         $billing = new BillingDetails('Ada Jansen', 'Kerkstraat 12', '3511 AB', 'Utrecht', 'PO-4711');
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, billing: $billing), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
-        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, billing: $billing), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
 
         foreach ([$invoice, $credit] as $document) {
             $buyer = $document->getCustomer();
@@ -115,8 +115,8 @@ final class InvoiceTest extends TestCase
         $shop->changeChamberOfCommerceNumber('40123456');
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
         $billing = new BillingDetails(null, 'Grote Markt 1', '1000', 'Brussel', 'PO-4711');
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge, $billing), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
-        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge, $billing), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
 
         foreach ([$invoice, $credit] as $document) {
             $seller = $document->getSeller();
@@ -144,7 +144,7 @@ final class InvoiceTest extends TestCase
     public function testAConsumerInvoiceHoldsTheConsumersNameAndCountry(): void
     {
         $billing = new BillingDetails('Ada Jansen');
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), new CustomerTaxProfile(), billing: $billing), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), new CustomerTaxProfile(), billing: $billing), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertFalse($invoice->getCustomer()['business']);
         self::assertSame('Ada Jansen', $invoice->getCustomer()['name'] ?? null);
@@ -155,7 +155,7 @@ final class InvoiceTest extends TestCase
     public function testEveryLineCarriesItsEInvoiceVatCategoryAndUnit(): void
     {
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         $line = $invoice->getLines()[0];
         self::assertSame(Invoice::UNIT_CODE, $line['unitCode'] ?? null);
@@ -168,9 +168,9 @@ final class InvoiceTest extends TestCase
     public function testACreditNoteNegatesTheInvoiceAndNamesIt(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
-        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
 
         self::assertSame(InvoiceType::CreditNote, $credit->getType());
         self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
@@ -187,14 +187,14 @@ final class InvoiceTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $shop = InvoiceFixtures::completeShop();
-        $invoice = Invoice::forOrder($order, $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoice = Invoice::forOrder($order, $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
         $plan = RefundCalculator::plan($order, [], [
             RefundFixtures::TICKETS => 1,
             RefundFixtures::BOOK => 1,
         ]);
         $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable('2027-03-05'));
 
-        $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
+        $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
 
         self::assertSame(InvoiceType::CreditNote, $credit->getType());
         self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
@@ -209,11 +209,11 @@ final class InvoiceTest extends TestCase
     public function testACreditNoteIsNotCreditedAgain(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
-        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
 
         $this->expectException(\LogicException::class);
-        Invoice::creditNoteFor($credit, $shop, '2027-00003', 'refund:again', new \DateTimeImmutable('2027-03-06'));
+        Invoice::creditNoteFor($credit, $shop, InvoiceFixtures::layoutVersion(), '2027-00003', 'refund:again', new \DateTimeImmutable('2027-03-06'));
     }
 
     private function submission(): Submission

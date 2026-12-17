@@ -11,8 +11,8 @@ use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
-use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
@@ -38,7 +38,9 @@ final readonly class HtmlInvoiceRenderer implements InvoiceRendererInterface, In
     #[\Override]
     public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
     {
-        return $this->renderWithLayout($invoice, $locale, StandardInvoiceLayout::definition(), null);
+        $layout = Invoice::of($invoice)->getLayoutVersion();
+
+        return $this->renderWithLayout($invoice, $locale, $layout->definition(), $layout->logo());
     }
 
     #[\Override]

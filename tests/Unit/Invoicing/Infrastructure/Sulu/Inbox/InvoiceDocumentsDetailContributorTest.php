@@ -25,7 +25,7 @@ final class InvoiceDocumentsDetailContributorTest extends TestCase
         $submission = new Submission(new Form('form'), 'submission');
         $order = InvoiceFixtures::order($submission);
         $invoices = new InMemoryInvoices();
-        $invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         $sections = array_map(static fn (SubmissionDetailSection $section): array => $section->toArray(), $this->contributor($order, $invoices)->sections($submission, 'en'));
 

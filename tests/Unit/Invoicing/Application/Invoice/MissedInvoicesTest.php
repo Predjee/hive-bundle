@@ -10,6 +10,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceIssuer;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
+use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
@@ -20,6 +21,7 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
+use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoiceLayouts;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
@@ -104,6 +106,7 @@ final class MissedInvoicesTest extends TestCase
             InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), InvoiceMode::OnPayment),
             $this->shop,
             $this->owed,
+            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
             new EventDispatcher(),
             new MockClock('2027-04-02 09:00'),
         );

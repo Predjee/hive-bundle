@@ -121,10 +121,11 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
         $order->followPayment($payment, true, new \DateTimeImmutable());
-        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-0000' . ($name === 'first' ? '1' : '2'), new \DateTimeImmutable());
+        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-0000' . ($name === 'first' ? '1' : '2'), new \DateTimeImmutable());
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($order);
+        $this->em->persist($invoice->getLayoutVersion()->getLayout());
         $this->em->persist($invoice);
         $this->em->flush();
 

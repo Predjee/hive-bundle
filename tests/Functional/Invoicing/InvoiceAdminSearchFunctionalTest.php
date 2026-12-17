@@ -101,8 +101,8 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
         $form = new Form('search-form');
         $submission = new Submission($form, 'search-submission');
         $order = InvoiceFixtures::order($submission);
-        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable('2027-03-01'));
-        foreach ([$form, $submission, $order, $invoice] as $entity) {
+        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), $number, new \DateTimeImmutable('2027-03-01'));
+        foreach ([$form, $submission, $order, $invoice->getLayoutVersion()->getLayout(), $invoice] as $entity) {
             $this->em->persist($entity);
         }
         $this->em->flush();

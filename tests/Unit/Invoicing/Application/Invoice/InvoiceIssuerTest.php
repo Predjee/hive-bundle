@@ -9,6 +9,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceIssuer;
+use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
+use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoiceLayouts;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
@@ -165,6 +167,7 @@ final class InvoiceIssuerTest extends TestCase
             InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), $mode),
             new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()),
             $this->owed,
+            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
             $events,
             new MockClock($now),
         );

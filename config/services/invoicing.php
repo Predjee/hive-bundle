@@ -11,13 +11,17 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
 use Yiggle\Hive\Invoicing\Infrastructure\Dompdf\PdfInvoiceRenderer;
@@ -87,6 +91,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(InvoiceLayoutRepositoryInterface::class, InvoiceLayoutRepository::class);
+    $services->alias(InvoiceBlockCatalogInterface::class, InvoiceBlockRegistry::class);
     $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
     $renderer = PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class;

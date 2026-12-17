@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Invoicing\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
@@ -14,8 +15,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * A snapshot of seller, customer, lines and VAT, so it never changes after it is issued, not even when the order, the
- * shop settings or the submission change or go away.
+ * A snapshot of seller, customer, lines and VAT, with the layout version it was issued with, so it never changes after
+ * it is issued, not even when the order, the shop settings, the layout or the submission change or go away.
  *
  * @phpstan-import-type Seller from InvoiceInterface
  * @phpstan-import-type Customer from InvoiceInterface
@@ -81,6 +82,9 @@ final class Invoice implements InvoiceInterface
         private array $lines,
         #[ORM\Column(name: 'vat_breakdown', type: 'json')]
         private array $vatBreakdown,
+        #[ORM\ManyToOne(targetEntity: InvoiceLayoutVersion::class)]
+        #[ORM\JoinColumn(name: 'layout_version_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
+        private InvoiceLayoutVersion $layoutVersion,
         #[ORM\Column(name: 'credited_invoice_number', type: 'string', length: 32, nullable: true)]
         private ?string $creditedInvoiceNumber = null,
     ) {
@@ -98,7 +102,7 @@ final class Invoice implements InvoiceInterface
     /**
      * @internal issued by the bundle when the order is paid
      */
-    public static function forOrder(Order $order, ShopSettings $shop, string $number, \DateTimeImmutable $issuedAt): self
+    public static function forOrder(Order $order, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, \DateTimeImmutable $issuedAt): self
     {
         $lines = array_map(self::line(...), $order->getLines());
 
@@ -116,6 +120,7 @@ final class Invoice implements InvoiceInterface
             self::customer($order, $shop),
             $lines,
             self::breakdown($lines),
+            $layoutVersion,
         );
     }
 
@@ -124,7 +129,7 @@ final class Invoice implements InvoiceInterface
      *
      * @internal issued by the bundle when the payment is refunded
      */
-    public static function creditNoteFor(self $invoice, ShopSettings $shop, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
+    public static function creditNoteFor(self $invoice, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
     {
         if ($invoice->type !== InvoiceType::Invoice) {
             throw new \LogicException('A credit note corrects an invoice, not another credit note.');
@@ -151,6 +156,7 @@ final class Invoice implements InvoiceInterface
             $invoice->customer,
             $lines,
             self::breakdown($lines),
+            $layoutVersion,
             $invoice->number,
         );
     }
@@ -160,7 +166,7 @@ final class Invoice implements InvoiceInterface
      *
      * @internal issued by the bundle when part of an order is refunded
      */
-    public static function creditNoteForRefund(self $invoice, Refund $refund, ShopSettings $shop, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
+    public static function creditNoteForRefund(self $invoice, Refund $refund, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
     {
         if ($invoice->type !== InvoiceType::Invoice) {
             throw new \LogicException('A credit note corrects an invoice, not another credit note.');
@@ -207,6 +213,7 @@ final class Invoice implements InvoiceInterface
             $invoice->customer,
             $lines,
             self::breakdown($lines),
+            $layoutVersion,
             $invoice->number,
         );
     }
@@ -301,6 +308,11 @@ final class Invoice implements InvoiceInterface
     public function getCreditedInvoiceNumber(): ?string
     {
         return $this->creditedInvoiceNumber;
+    }
+
+    public function getLayoutVersion(): InvoiceLayoutVersion
+    {
+        return $this->layoutVersion;
     }
 
     /**

@@ -10,7 +10,7 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
-use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
@@ -37,7 +37,9 @@ final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface, Inv
     #[\Override]
     public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
     {
-        return $this->renderWithLayout($invoice, $locale, StandardInvoiceLayout::definition(), null);
+        $layout = Invoice::of($invoice)->getLayoutVersion();
+
+        return $this->renderWithLayout($invoice, $locale, $layout->definition(), $layout->logo());
     }
 
     #[\Override]

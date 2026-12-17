@@ -11,6 +11,9 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Migrations\Version20270301120000;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
@@ -84,6 +87,32 @@ final class Version20270301120000Test extends TestCase
 
         $this->expectException(ForeignKeyConstraintViolationException::class);
         $this->connection->executeStatement("DELETE FROM hive_invoice_layout_versions WHERE id = 'v1'");
+    }
+
+    public function testEveryInvoiceKeepsTheStandardLayoutThatShowsWhatA07InvoiceShowed(): void
+    {
+        $this->connection->executeStatement("INSERT INTO hive_orders (id, submission_uuid, currency, total_cents, state, placed_at) VALUES ('o-a', 's-a', 'EUR', 1000, 'paid', '2027-02-01 10:00:00')");
+        $this->connection->executeStatement("INSERT INTO hive_invoices (id, type, number, order_id, issue_key, issued_at, currency, net_cents, tax_cents, total_cents, seller, customer, line_items, vat_breakdown) VALUES ('i-a', 'invoice', '2027-00001', 'o-a', 'invoice', '2027-02-01 10:05:00', 'EUR', 1000, 0, 1000, '{}', '{}', '[]', '[]')");
+
+        $this->migrate();
+
+        $layout = $this->connection->fetchAssociative('SELECT id, name, current_version_id FROM hive_invoice_layouts');
+        self::assertIsArray($layout);
+        self::assertSame('Standard', $layout['name']);
+        $version = $this->connection->fetchAssociative('SELECT id, number, definition, hash, logo FROM hive_invoice_layout_versions WHERE layout_id = ?', [$layout['id']]);
+        self::assertIsArray($version);
+        self::assertSame($layout['current_version_id'], $version['id']);
+        self::assertSame(1, (int) $version['number']);
+        self::assertNull($version['logo']);
+        $definition = InvoiceLayoutDefinition::fromArray(json_decode((string) $version['definition'], true, flags: \JSON_THROW_ON_ERROR));
+        self::assertEquals(StandardInvoiceLayout::definition(), $definition);
+        self::assertSame(InvoiceLayoutVersion::hashOf($definition, null), $version['hash']);
+        self::assertSame($version['id'], $this->connection->fetchOne("SELECT layout_version_id FROM hive_invoices WHERE id = 'i-a'"));
+
+        $this->connection->executeStatement('PRAGMA foreign_keys = ON');
+        $this->connection->executeStatement('UPDATE hive_invoice_layouts SET current_version_id = NULL');
+        $this->expectException(ForeignKeyConstraintViolationException::class);
+        $this->connection->executeStatement('DELETE FROM hive_invoice_layout_versions');
     }
 
     public function testASecondRunIsSkipped(): void

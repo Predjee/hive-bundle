@@ -7,10 +7,15 @@ namespace Yiggle\Hive\Tests\Functional\Invoicing;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -58,6 +63,34 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $payload = $payloads->build($submission, WebhookEvent::Completed, 'delivery');
         self::assertSame($invoices[0]->getNumber(), $payload['submission']['invoiceNumber'] ?? null);
         self::assertSame($invoices[1]->getNumber(), $payload['submission']['creditNoteNumber'] ?? null);
+    }
+
+    public function testAnInvoiceKeepsTheLayoutItWasIssuedWith(): void
+    {
+        $this->createOpenPayment(InvoiceMode::OnPayment);
+        $layout = new InvoiceLayout('Ours', new \DateTimeImmutable());
+        $this->saveLayout($layout, '#1D4ED8');
+        $provider = $this->provider();
+        $provider->status = PaymentStatus::Completed;
+        $this->webhook();
+
+        $layout = $this->em->find(InvoiceLayout::class, $layout->getId());
+        self::assertInstanceOf(InvoiceLayout::class, $layout);
+        $this->saveLayout($layout, '#B45309');
+        $provider->status = PaymentStatus::Refunded;
+        $this->webhook();
+
+        [$invoice, $creditNote] = $this->invoices();
+        self::assertSame(1, $invoice->getLayoutVersion()->getNumber());
+        self::assertSame(2, $creditNote->getLayoutVersion()->getNumber(), 'A credit note is issued with the layout of its day.');
+        $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
+        self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
+        $html = $renderer->render($invoice, 'nl')->content;
+        self::assertStringContainsString('#1D4ED8', $html);
+        self::assertStringNotContainsString('#B45309', $html);
+
+        $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId());
+        self::assertResponseIsSuccessful();
     }
 
     public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void
@@ -110,6 +143,18 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormInvoiceSettings($form, $mode));
         $this->em->persist(InvoiceFixtures::order($submission));
         $this->em->persist($shop ?? InvoiceFixtures::completeShop());
+        $this->em->flush();
+    }
+
+    private function saveLayout(InvoiceLayout $layout, string $accentColor): void
+    {
+        $definition = StandardInvoiceLayout::definition()->toArray();
+        $definition['style']['accentColor'] = $accentColor;
+        $blocks = self::getContainer()->get(InvoiceBlockRegistry::class);
+        self::assertInstanceOf(InvoiceBlockRegistry::class, $blocks);
+
+        $layout->saveVersion(InvoiceLayoutDefinition::fromArray($definition), null, $blocks, null, new \DateTimeImmutable());
+        $this->em->persist($layout);
         $this->em->flush();
     }
 

@@ -16,7 +16,9 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Invoices get their own context: every form's answer to "Send an invoice?" moves from its payment settings to
  *   `hive_form_invoice_settings`.
  * - The return URL of a payment goes; the submission keeps the one the customer comes back to.
- * - Invoice layouts and their immutable versions get their tables.
+ * - Invoice layouts and their immutable versions get their tables, with the layout *Standard* whose version 1 shows
+ *   what a 0.7 invoice showed.
+ * - Every invoice keeps the layout version it was issued with; the existing ones get *Standard* version 1.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -33,6 +35,20 @@ final class Version20270301120000 extends AbstractMigration
     private const string INVOICE_LAYOUTS = 'hive_invoice_layouts';
 
     private const string INVOICE_LAYOUT_VERSIONS = 'hive_invoice_layout_versions';
+
+    private const string INVOICES = 'hive_invoices';
+
+    private const string STANDARD_LAYOUT_ID = '01980000-0000-7000-8000-000000000001';
+
+    private const string STANDARD_VERSION_ID = '01980000-0000-7000-8000-000000000002';
+
+    /**
+     * Written out instead of taken from the code, so this release's migration stores the same version whatever later
+     * releases ship as the standard layout.
+     */
+    private const string STANDARD_DEFINITION = '{"bodyMode":"every_line","style":{"accentColor":"#222222","font":"sans","footerText":[]},"zones":{"header_left":[{"block":"hive.document_title","settings":[]}],"header_right":[{"block":"hive.seller","settings":[]}],"address_window":[{"block":"hive.buyer_address","settings":[]}],"details":[{"block":"hive.invoice_details","settings":[]}],"body":[{"block":"hive.lines","settings":[]}],"totals":[{"block":"hive.totals","settings":[]}],"notes":[{"block":"hive.tax_note","settings":[]}]}}';
+
+    private const string STANDARD_HASH = 'c75ca63f26cef6142d292b7d344e7796527765fc79a0072cad9c5291fd753b65';
 
     /**
      * @var TableSpec
@@ -132,7 +148,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts, no return URL on payments.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments.';
     }
 
     #[\Override]
@@ -142,7 +158,8 @@ final class Version20270301120000 extends AbstractMigration
         $movesInvoiceModes = $schema->getTable(self::FORM_PAYMENT_SETTINGS)->hasColumn('invoice_mode');
         $dropsReturnUrl = $schema->hasTable(self::SUBMISSION_PAYMENT) && $schema->getTable(self::SUBMISSION_PAYMENT)->hasColumn('return_url');
         $addsLayouts = ! $schema->hasTable(self::INVOICE_LAYOUTS);
-        $this->skipIf(! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && $schema->hasTable(self::FORM_INVOICE_SETTINGS), 'The database is already on 0.8.');
+        $linksInvoicesToLayouts = ! $schema->getTable(self::INVOICES)->hasColumn('layout_version_id');
+        $this->skipIf(! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && $schema->hasTable(self::FORM_INVOICE_SETTINGS), 'The database is already on 0.8.');
 
         $to = $schema;
         if (! $to->hasTable(self::FORM_INVOICE_SETTINGS)) {
@@ -166,8 +183,25 @@ final class Version20270301120000 extends AbstractMigration
                 self::INVOICE_LAYOUTS => self::INVOICE_LAYOUTS_TABLE,
                 self::INVOICE_LAYOUT_VERSIONS => self::INVOICE_LAYOUT_VERSIONS_TABLE,
             ], $this->tableOptions($to->getTable(self::FORM_PAYMENT_SETTINGS))));
-            $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICE_LAYOUTS, [], [
+            $to = $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICE_LAYOUTS, [], [
                 'FK_7E13C5D29407EE77' => ['current_version_id', self::INVOICE_LAYOUT_VERSIONS, 'id', 'RESTRICT'],
+            ]));
+            $this->addStandardLayout();
+        }
+        if ($linksInvoicesToLayouts) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::INVOICES, [
+                'layout_version_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+            ]));
+            $this->addSql('UPDATE hive_invoices SET layout_version_id = ?', [self::STANDARD_VERSION_ID]);
+            $to = $this->migrateTo($to, MigrationSchema::withRequiredColumns($to, self::INVOICES, ['layout_version_id']));
+            $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICES, [
+                'IDX_6DC030F7D1BB3765' => ['layout_version_id'],
+            ], [
+                'FK_6DC030F7D1BB3765' => ['layout_version_id', self::INVOICE_LAYOUT_VERSIONS, 'id', 'RESTRICT'],
             ]));
         }
     }
@@ -176,6 +210,26 @@ final class Version20270301120000 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('0.8 cannot be folded back into 0.7; restore a database backup instead.');
+    }
+
+    /**
+     * The layout points to its version and the version to its layout, so the layout comes first without one.
+     */
+    private function addStandardLayout(): void
+    {
+        $now = new \DateTimeImmutable()->format('Y-m-d H:i:s');
+        $this->addSql(
+            'INSERT INTO hive_invoice_layouts (id, name, updated_at) VALUES (?, ?, ?)',
+            [self::STANDARD_LAYOUT_ID, 'Standard', $now],
+        );
+        $this->addSql(
+            'INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, hash, created_at) VALUES (?, ?, 1, ?, ?, ?)',
+            [self::STANDARD_VERSION_ID, self::STANDARD_LAYOUT_ID, self::STANDARD_DEFINITION, self::STANDARD_HASH, $now],
+        );
+        $this->addSql(
+            'UPDATE hive_invoice_layouts SET current_version_id = ? WHERE id = ?',
+            [self::STANDARD_VERSION_ID, self::STANDARD_LAYOUT_ID],
+        );
     }
 
     private function migrateTo(Schema $from, Schema $to): Schema

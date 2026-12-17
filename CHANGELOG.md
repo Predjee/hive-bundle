@@ -12,6 +12,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
   a block to invoice layouts: the zones it may go to, whether it is required, its settings and the template it
   renders with an `InvoiceView`. Two blocks with the same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).
+- **An invoice keeps its look.** Every invoice and credit note is issued with the current version of the invoice
+  layout and is shown with that version for good, also after the layout changes. See [Invoices: model](docs/developer/invoices/model.md).
 
 ### Changed
 
@@ -25,7 +27,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
 - **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;
   `hive_submission_payment.return_url`, which nothing read, is dropped; `hive_invoice_layouts` and
-  `hive_invoice_layout_versions` are created.
+  `hive_invoice_layout_versions` are created, with the layout *Standard* that shows what a 0.7 invoice showed; every
+  existing invoice gets `hive_invoices.layout_version_id` pointing to it.
 
 ## [0.7.1] - 2026-12-16
 

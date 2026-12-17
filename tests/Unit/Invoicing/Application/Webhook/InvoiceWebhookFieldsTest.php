@@ -51,7 +51,7 @@ final class InvoiceWebhookFieldsTest extends TestCase
 
     private function issue(Submission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice
     {
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable($issuedAt));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), $number, new \DateTimeImmutable($issuedAt));
         $this->invoices->issued[] = $invoice;
 
         return $invoice;
@@ -59,6 +59,6 @@ final class InvoiceWebhookFieldsTest extends TestCase
 
     private function creditNote(Invoice $invoice, string $number): void
     {
-        $this->invoices->issued[] = Invoice::creditNoteFor($invoice, InvoiceFixtures::completeShop(), $number, 'refund-1', new \DateTimeImmutable('2027-04-01'));
+        $this->invoices->issued[] = Invoice::creditNoteFor($invoice, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), $number, 'refund-1', new \DateTimeImmutable('2027-04-01'));
     }
 }

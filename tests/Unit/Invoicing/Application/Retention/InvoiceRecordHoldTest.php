@@ -48,7 +48,7 @@ final class InvoiceRecordHoldTest extends TestCase
 
     private function issue(Submission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice
     {
-        $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable($issuedAt));
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), $number, new \DateTimeImmutable($issuedAt));
         $this->invoices->issued[] = $invoice;
 
         return $invoice;

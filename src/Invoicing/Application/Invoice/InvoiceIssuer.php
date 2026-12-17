@@ -8,11 +8,13 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
@@ -37,6 +39,7 @@ final readonly class InvoiceIssuer
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
         private ShopSettingsRepositoryInterface $shopSettings,
         private OrdersOwedAnInvoiceInterface $owed,
+        private CurrentInvoiceLayout $layout,
         private EventDispatcherInterface $events,
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -110,9 +113,9 @@ final readonly class InvoiceIssuer
         }
 
         $whole = $refund === null || $refund->getAmountMinor() === $order->getTotal()->minor;
-        $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
-            ? Invoice::creditNoteFor(Invoice::of($invoice), $shop, $number, $refundKey, $at)
-            : Invoice::creditNoteForRefund(Invoice::of($invoice), Refund::of($refund), $shop, $number, $refundKey, $at));
+        $creditNote = $this->numbered($shop, static fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
+            ? Invoice::creditNoteFor(Invoice::of($invoice), $shop, $layout, $number, $refundKey, $at)
+            : Invoice::creditNoteForRefund(Invoice::of($invoice), Refund::of($refund), $shop, $layout, $number, $refundKey, $at));
         $this->events->dispatch(new CreditNoteIssuedEvent($creditNote));
 
         return $creditNote;
@@ -129,7 +132,7 @@ final readonly class InvoiceIssuer
             return $existing;
         }
 
-        $invoice = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder($order, $shop, $number, $at));
+        $invoice = $this->numbered($shop, static fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder($order, $shop, $layout, $number, $at));
         $this->events->dispatch(new InvoiceIssuedEvent($invoice));
 
         return $invoice;
@@ -143,16 +146,17 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * So no two documents ever carry the same number.
+     * So no two documents ever carry the same number. Each is issued with the layout version current at that moment.
      *
-     * @param \Closure(string, \DateTimeImmutable): InvoiceInterface $create
+     * @param \Closure(InvoiceLayoutVersion, string, \DateTimeImmutable): InvoiceInterface $create
      */
     private function numbered(ShopSettings $shop, \Closure $create): InvoiceInterface
     {
         $at = $this->clock->now();
         $format = $shop->getInvoiceNumberFormat();
         $year = $format->withYear ? (int) $at->format('Y') : 0;
+        $layout = $this->layout->version();
 
-        return $this->invoices->issueNumbered(Invoice::SERIES, $year, static fn (int $sequence): InvoiceInterface => $create($format->format($sequence, $at), $at));
+        return $this->invoices->issueNumbered(Invoice::SERIES, $year, static fn (int $sequence): InvoiceInterface => $create($layout, $format->format($sequence, $at), $at));
     }
 }
