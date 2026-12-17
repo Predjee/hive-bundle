@@ -42,7 +42,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
   `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created.
 
-## [0.7.2] - Unreleased
+## [0.7.2] - 2026-12-17
 
 ### Fixed
 
