@@ -46,6 +46,8 @@ and what an invoice asks to be paid:
 | `due_date` | `date`, null | Issue date plus the payment term, only with an amount due |
 | `payment_term_days` | `int`, null | The form's term, or the shop's when the form has none |
 | `payment_reference` | `varchar(40)`, null | Made from the invoice number by the shop's payment reference scheme |
+| `overdue_noticed_at` | `datetime_immutable`, null | When the daily check first found it overdue and dispatched `InvoiceOverdueEvent`; overdue itself is derived |
+| `reminders_sent` | `smallint`, default 0 | The number of the latest payment reminder sent, counted before its mail is queued |
 
 Everything else stays as stored since 0.7.
 
@@ -56,6 +58,7 @@ Everything else stays as stored since 0.7.
 | `form_uuid` | `varchar(36)` | PK, FK `hive_forms.uuid`, `ON DELETE CASCADE` |
 | `invoice_mode` | `varchar(20)` | `off`, `on_payment` or `on_placement` |
 | `payment_term_days` | `int`, null | Overrides the shop's payment term for invoices issued on placement |
+| `reminder_days` | `json`, null | Up to three days after the due date, ascending, on which an overdue invoice is reminded; null for none |
 
 The answer to *Send an invoice?* moves here from `hive_form_payment_settings.invoice_mode`, so the payment settings
 no longer know invoices.

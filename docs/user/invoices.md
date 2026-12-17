@@ -27,6 +27,32 @@ owed an invoice: once you fill in the missing detail, the invoice is made, dated
 for every refund made in the meantime. Until then *Paid orders without invoice* on the
 [Processing overview](operating.md#monitoring) counts it.
 
+## When an invoice is not paid in time
+
+An invoice made when the order is placed is **overdue** from the day after its due date while money is still open.
+The day counts in the time zone of the [shop settings](shop-settings.md). A part payment keeps it overdue; once the
+amounts received reach the amount due, or the rest is settled as a payment difference, it no longer is. A cancelled
+order and a credit note are never overdue.
+
+- The inbox view **Overdue** lists these submissions, also when they were marked as handled.
+- The export of such a form has the columns **Due date**, **Payment reference** and **Amount open**.
+- A form that sends [one summary a day](building-forms.md#emails) counts its overdue orders in it.
+
+### Payment reminders
+
+Under **Payment reminders** on the *Payment* tab, a form that invoices when the order is placed can remind the
+customer up to three times, on the days after the due date you fill in (for example 7, 14 and 30). Leave a day empty
+for fewer reminders; each day must be later than the one before. One subject and text serve every reminder: use
+**Insert data** for the amount still open, the due date, the payment reference and which reminder this is. Without a
+text the customer gets a standard one.
+
+Reminders go out each morning at 06:30. A reminder is sent once; when the site was not running on its day, only
+the latest reminder that is due goes out. Reminders stop as soon as the money is in or the order is cancelled, also
+when that happens after the reminder was queued. Each reminder sent shows in the submission's history.
+
+Hive never adds interest or collection costs to a reminder: the rules for them differ per country. Mention them in
+your text when they apply.
+
 ## What an invoice holds
 
 An invoice is made once and never changes afterwards, not even when you change a price, your business details or the

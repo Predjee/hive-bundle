@@ -6,15 +6,22 @@
 
 1. **Admin translation overrides.** `yiggle_hive.form.navigation.manage` is gone: `yiggle_hive.form.navigation.forms`
    labels the *Forms* menu item now, which opens the form list itself.
-2. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
-   moves every form's answer to *Send an invoice?* from `hive_form_payment_settings.invoice_mode` to the new table
-   `hive_form_invoice_settings`, drops `hive_submission_payment.return_url`, which nothing read, and turns
-   `hive_forms.disable_admin_mails` into `admin_mail_mode`: a form that sent no admin mail gets `none`, every other
-   form `per_submission`, and adds `bic`, `domestic_account_number`, `bank_code`, `bank_name`,
-   `payment_reference_scheme` (`rf`) and `time_zone` to `hive_shop_settings`, `issue_date`, `amount_due_cents`,
-   `due_date`, `payment_term_days` and `payment_reference` to `hive_invoices` (every existing invoice was paid, so its
-   amount due is 0) and `payment_term_days` to `hive_form_invoice_settings`, and creates `hive_order_received_payments`
-   with the full amount of every order marked as paid by hand.
+2. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration:
+   - moves every form's answer to *Send an invoice?* from `hive_form_payment_settings.invoice_mode` to the new table
+     `hive_form_invoice_settings`, which also gets `payment_term_days` and `reminder_days`;
+   - drops `hive_submission_payment.return_url`, which nothing read;
+   - creates `hive_invoice_layouts` and `hive_invoice_layout_versions` with the layout *Standard*, and links every
+     existing invoice to its version 1 (`hive_invoices.layout_version_id`);
+   - turns `hive_forms.disable_admin_mails` into `admin_mail_mode` (a form that sent no admin mail gets `none`, every
+     other form `per_submission`) and creates `hive_sent_digests`;
+   - adds `bic`, `domestic_account_number`, `bank_code`, `bank_name`, `payment_reference_scheme` (`rf`) and
+     `time_zone` to `hive_shop_settings`;
+   - adds `issue_date`, `amount_due_cents`, `due_date`, `payment_term_days`, `payment_reference`,
+     `overdue_noticed_at` and `reminders_sent` to `hive_invoices` (every existing invoice was paid, so its amount due
+     is 0);
+   - creates `hive_order_received_payments` with the full amount of every order marked as paid by hand;
+   - adds `payment_method` to `hive_orders` (`offline` for an order of a form paid in cash or by transfer, `online`
+     for the rest) and `business_transfer_allowed` to `hive_form_payment_settings`.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
@@ -44,6 +51,13 @@
    is gone. Move an override of it into the block templates it touches, under
    `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), or into
    the frame `invoicing/page.html.twig`. The blocks receive an `InvoiceView` object instead of the `invoice` array.
+8. **Pay on invoice in the `@api` types.** `InvoiceMode` gains `OnPlacement` (`on_placement`): a `match` over it
+   needs the new case. `InvoiceInterface` gains `getIssueDate()`, `getAmountDueMinor()`, `getDueDate()`,
+   `getPaymentTermDays()`, `getPaymentReference()` and `isOverdueOn()`, which a class of your own implementing it must
+   add; its `Seller` shape gains the optional keys `bic`, `accountNumber`, `bankCode` and `bankName`.
+9. **Overdue invoices and reminders need the scheduler.** With `symfony/scheduler` the bundle checks for overdue
+   invoices every morning at 06:00 and sends invoice reminders at 06:30, before the daily summary. Without it no
+   invoice is marked overdue and no reminder goes out: install it when a form invoices on placement.
 
 ## 0.6 to 0.7
 

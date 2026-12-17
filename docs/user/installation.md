@@ -227,8 +227,10 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `yiggle:hive:tax-rates:check` | Weekly, only with `commerce.tax_rate_check.enabled` | Compares your VAT rates with the official rates, see [Shop settings](shop-settings.md#checking-against-the-official-rates). |
 
 With `symfony/scheduler` installed, the bundle schedules the hourly upload purge (at minute 17), the nightly purge
-(03:17), the daily summaries (07:00) and, when switched on, the weekly rate check (Monday 04:41) itself. It keeps their last runs in the app cache,
-so a worker that was not running at that time catches up once when it starts. Consume its transport instead of the
+(03:17), the check for overdue invoices (06:00), the invoice reminders (06:30), the daily summaries (07:00) and, when
+switched on, the weekly rate check (Monday 04:41) itself. It keeps their last runs in the app cache, so a worker that
+was not running at that time catches up once when it starts. Overdue invoices and invoice reminders have no command:
+a form that invoices when the order is placed needs the scheduler for them. Consume its transport instead of the
 second, third and fourth cron line:
 
 ```cron

@@ -226,6 +226,14 @@ the daily `NoticeOverdueInvoices` task (06:00) stores `overdue_noticed_at` on ea
 dispatches `InvoiceOverdueEvent`, so a missed or repeated run tells each invoice once. Both events queue their
 webhook (`submission.payment_received`, `submission.invoice_overdue`) with the payment or invoice id as occurrence.
 
+**Payment reminders.** The daily `SendInvoiceReminders` task (06:30) asks `InvoiceReminders` for every overdue invoice
+whose form has reminder days (`ReminderSchedule`, in `hive_form_invoice_settings.reminder_days`). `Invoice::remind()`
+picks the latest reminder that is due and stores its number in `reminders_sent` before `SendStatusMail` is queued
+with that number as occurrence, so the sent-mail log key `invoice_reminder:<n>` sends each reminder once. The
+`invoice_reminder` lifecycle mail (`InvoiceMailTypes`) checks again that the invoice is still overdue when it is
+sent, so a payment or a cancellation in between stops it. The text lives in the form's status mails; *Insert data*
+adds `amount_open` and `reminder_number`.
+
 **Invoices.** `InvoiceIssuer` (`Invoicing`) issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode
 (`hive_form_invoice_settings`) sends invoices, or on `OrderPlacedEvent` for an order paid outside the site when the mode
 is *on placement* ([ADR 047](../adr/047-pay-on-invoice.md)). It issues a credit note on `OrderRefundedEvent`: for the

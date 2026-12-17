@@ -235,3 +235,6 @@ The customer gets the confirmation after a successful payment. Under **Payment m
 switch on a mail when a payment failed or was cancelled, and a reminder when it is still open after a number of hours
 (24 by default). Both contain a **Pay now** button that opens a page, valid for 14 days, where the customer starts a new
 payment for the same registration. Every mail is sent at most once per registration.
+
+These reminders are for online payments. An invoice that asks to pay by transfer has its own
+[payment reminders](invoices.md#payment-reminders), on days after its due date.

@@ -38,7 +38,8 @@ next to the reference at the top of the right side.
 - **Views** above the list show how many people each one holds; one of them is always picked, following the search
   and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions, and
   money paid in cash or by transfer that has not come in), *Cancelled* and, with payments, *Awaiting payment*, *Not
-  yet paid* (paid in cash or by transfer, see [Payments](payments.md#payments-in-cash-or-by-transfer)), *Refunded* and
+  yet paid* (paid in cash or by transfer, see [Payments](payments.md#payments-in-cash-or-by-transfer)), *Overdue*
+  (an invoice past its due date, see [Invoices](invoices.md#when-an-invoice-is-not-paid-in-time)), *Refunded* and
   *Charged back*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
@@ -121,7 +122,7 @@ dialog:
 Every configured field is a column, also when it was hidden for a submission (the cell is then empty). Each submission
 is exported against the questions it was answered: a question you renamed stays one column under its current name, and
 a question you removed keeps its column, after the others, as long as an exported submission answered it. A repeatable
-group adds one row per group row. With tax rates set, the export adds *Total excl. tax* and *Tax*. Values that look
+group adds one row per group row. With tax rates set, the export adds *Total excl. tax* and *Tax*. A form that invoices when the order is placed adds *Due date*, *Payment reference* and *Amount open*. Values that look
 like a spreadsheet formula are neutralized, so opening an export is safe.
 
 ## Retention and purging
