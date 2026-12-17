@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -48,7 +49,7 @@ trait PaidRefundSubmission
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('shop@example.test')
             ->withCustomerEmailToField('email')
-            ->withDisableAdminMails(true)
+            ->withAdminMailMode(AdminMailMode::None)
             ->withDisableCustomerMails(true)
             ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
         $submission = new Submission($form, 'refund-submission');

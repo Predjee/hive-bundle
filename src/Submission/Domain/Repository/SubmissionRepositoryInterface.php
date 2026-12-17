@@ -27,4 +27,11 @@ interface SubmissionRepositoryInterface
      * @return iterable<int, SubmissionInterface>
      */
     public function iterateByFormUuid(string $formUuid): iterable;
+
+    /**
+     * Submissions of the form completed in `[from, until)`, whatever their status is now.
+     *
+     * @return list<SubmissionInterface>
+     */
+    public function findCompletedBetween(string $formUuid, \DateTimeImmutable $from, \DateTimeImmutable $until): array;
 }

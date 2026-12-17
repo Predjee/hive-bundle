@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -63,7 +64,7 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('content');
         $hiveForm->rename('Content');
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');

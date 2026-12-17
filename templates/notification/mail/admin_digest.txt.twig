@@ -1,0 +1,9 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{{ hiveForm.title }}
+
+{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|date('d-m-Y H:i'), '%until%': until|date('d-m-Y H:i')}) }}
+
+{% for entry in entries %}
+- {{ entry.reference }}{% if entry.completedAt %}, {{ entry.completedAt|date('d-m-Y H:i') }}{% endif %}{% if entry.url %}: {{ entry.url }}{% endif %}
+
+{% endfor %}

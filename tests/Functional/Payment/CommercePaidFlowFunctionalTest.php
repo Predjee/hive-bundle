@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -75,7 +76,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('priced');
         $hiveForm->rename('Priced');
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');

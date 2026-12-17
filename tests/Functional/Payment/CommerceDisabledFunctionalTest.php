@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 use Symfony\Component\Routing\RouterInterface;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -83,7 +84,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('priced');
         $hiveForm->rename('Priced');
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online)));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');

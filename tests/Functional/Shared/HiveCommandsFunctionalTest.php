@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -117,7 +118,7 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
     {
         $form = new Form($uuid);
         $form->rename($title);
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step($uuid . '-step');
         $step->retitle('Step');

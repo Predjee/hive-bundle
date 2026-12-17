@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 
@@ -25,6 +26,10 @@ use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
  */
 final readonly class AdminMailSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    private const string MODE = 'adminMailMode';
+
+    private const string PER_SUBMISSION = self::MODE . ' == "' . AdminMailMode::PerSubmission->value . '"';
+
     public function __construct(
         private ConditionFieldTypes $conditionFieldTypes,
         private FormPaymentProfileInterface $payments,
@@ -44,7 +49,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     public static function payloadKeys(): array
     {
         return [
-            'sendAdminMails', 'disableAdminMails', 'subject', 'mailTextAdmin', 'includeFormCopyInAdminMail',
+            self::MODE, 'subject', 'mailTextAdmin', 'includeFormCopyInAdminMail',
             'includeReceiptInAdminMail', 'receivers',
         ];
     }
@@ -72,25 +77,34 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     {
         $section->title('yiggle_hive.form.email.section_admin')
             ->help('yiggle_hive.form.email.section_admin_info');
-        $section->switch('sendAdminMails', 'yiggle_hive.form.switches.send_admin_mails');
+        $section->singleSelect(self::MODE, 'yiggle_hive.form.email.admin_mail_mode')
+            ->help('yiggle_hive.form.email.admin_mail_mode_info')
+            ->defaultValue(AdminMailMode::PerSubmission->value)
+            ->choices([
+                AdminMailMode::PerSubmission->value => 'yiggle_hive.form.email.admin_mail_modes.per_submission',
+                AdminMailMode::DailyDigest->value => 'yiggle_hive.form.email.admin_mail_modes.daily_digest',
+                AdminMailMode::None->value => 'yiggle_hive.form.email.admin_mail_modes.none',
+            ]);
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
         $section->field('receivers', 'hive_recipients', 'yiggle_hive.form.email.receivers')
             ->help('yiggle_hive.form.email.receivers_info')
             ->param('field_types', $fieldTypes);
 
-        $section->field('subject', 'hive_mail_subject', 'yiggle_hive.form.email.subject_admin');
-        $section->field('mailTextAdmin', 'hive_mail_text', 'yiggle_hive.form.email.admin_email_text');
-        $section->switch('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
+        $section->field('subject', 'hive_mail_subject', 'yiggle_hive.form.email.subject_admin')
+            ->visibleIf(self::PER_SUBMISSION);
+        $section->field('mailTextAdmin', 'hive_mail_text', 'yiggle_hive.form.email.admin_email_text')
+            ->visibleIf(self::PER_SUBMISSION);
+        $section->switch('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6)
+            ->visibleIf(self::PER_SUBMISSION);
         if ($this->payments->offersPrices()) {
             $section->switch('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6)
-                ->visibleIf(MailFormFacts::RECEIPT_APPLIES);
+                ->visibleIf(self::PER_SUBMISSION . ' && ' . MailFormFacts::RECEIPT_APPLIES);
         }
     }
 
     /**
-     * The send switch is derived from the stored disable flag. The facts of {@see MailFormFacts} are read here once for
-     * every mail setting, also those on other tabs.
+     * The facts of {@see MailFormFacts} are read here once for every mail setting, also those on other tabs.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -100,8 +114,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         return [
             MailFormFacts::COSTS_MONEY => $this->payments->costsMoney($form),
             MailFormFacts::VARIABLES => $this->variables->generalVariableNames($form),
-            'sendAdminMails' => ! $mail->isDisableAdminMails(),
-            'disableAdminMails' => $mail->isDisableAdminMails(),
+            self::MODE => $mail->getAdminMailMode()->value,
             'subject' => $mail->getSubject(),
             'mailTextAdmin' => $mail->getMailTextAdmin(),
             'includeFormCopyInAdminMail' => $mail->isIncludeFormCopyInAdminMail(),
@@ -121,11 +134,10 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     {
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();
-        // Sulu sends the stored disable flag back next to the switch, so the switch wins.
-        $send = $values->bool('sendAdminMails');
+        $mode = $values->string(self::MODE);
 
         $mail = $mail
-            ->withDisableAdminMails($send !== null ? ! $send : ($values->bool('disableAdminMails') ?? $mail->isDisableAdminMails()))
+            ->withAdminMailMode($mode === null ? $mail->getAdminMailMode() : $this->mode($mode))
             ->withSubject($values->stringOr('subject', $mail->getSubject()))
             ->withMailTextAdmin($values->stringOr('mailTextAdmin', $mail->getMailTextAdmin()))
             ->withIncludeFormCopyInAdminMail($values->bool('includeFormCopyInAdminMail') ?? $mail->isIncludeFormCopyInAdminMail())
@@ -145,17 +157,25 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $mail = $form->getMailSettings();
         $receivers = array_values(array_filter($mail->getReceivers(), static fn (array $receiver): bool => trim($receiver['email']) !== ''));
         usort($receivers, static fn (array $a, array $b): int => (($a['receiverType'] ?? 'to') !== 'to') <=> (($b['receiverType'] ?? 'to') !== 'to'));
-        $missing = ! $mail->isDisableAdminMails() && $receivers === [];
+        $mode = $mail->getAdminMailMode();
+        $missing = $mode->mailsTheOrganisation() && $receivers === [];
 
         return new SettingsSummary('yiggle_hive.form.email.section_admin_summary', [
             'state' => match (true) {
-                $mail->isDisableAdminMails() => 'off',
+                ! $mode->mailsTheOrganisation() => 'off',
                 $missing => 'missing',
+                $mode === AdminMailMode::DailyDigest => 'daily',
                 default => 'on',
             },
             'to' => $receivers === [] ? '' : $receivers[0]['email'],
             'more' => max(0, \count($receivers) - 1),
         ], $missing ? 'yiggle_hive.form.overview.warnings.no_receivers' : null);
+    }
+
+    private function mode(string $value): AdminMailMode
+    {
+        return AdminMailMode::tryFrom($value)
+            ?? throw InvalidFormDefinition::forSetting(self::MODE, 'yiggle_hive.form.email.admin_mail_mode_invalid');
     }
 
     /**

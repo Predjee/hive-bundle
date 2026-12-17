@@ -57,7 +57,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
 
         return match ($type) {
             ConfirmationDelivery::CUSTOMER_TYPE => ! $settings->isDisableCustomerMails() && $this->customers->customerAddress($submission) !== null,
-            ConfirmationDelivery::ADMIN_TYPE => ! $settings->isDisableAdminMails() && $settings->getReceivers() !== [],
+            ConfirmationDelivery::ADMIN_TYPE => $settings->getAdminMailMode()->mailsEachSubmission() && $settings->getReceivers() !== [],
             default => true,
         };
     }

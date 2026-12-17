@@ -10,6 +10,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -226,7 +227,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
     {
         $form = new Form('form');
         $form->rename('Webhook form');
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('form-step');

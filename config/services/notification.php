@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionAdminLinkInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
@@ -17,6 +18,8 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Check\MailerCheck;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluSubmissionAdminLink;
+use Yiggle\Hive\Notification\Infrastructure\Scheduler\AdminDigestTasks;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
@@ -66,6 +69,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Notification/Application/Webhook/Admin/MessageHandler/',
             __DIR__ . '/../../src/Notification/Domain/',
             __DIR__ . '/../../src/Notification/Infrastructure/Mail/Sulu/',
+            __DIR__ . '/../../src/Notification/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Notification/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Notification/Infrastructure/Webhook/Sulu/',
             __DIR__ . '/../../src/Notification/UserInterface/',
@@ -79,6 +83,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             service(RateLimitPolicy::STORAGE),
             service('lock.factory'),
         ]);
+
+    if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
+        $services->set(AdminDigestTasks::class);
+    }
 
     if (! $config['enable_sulu']) {
         return;
@@ -98,6 +106,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
     $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
     $services->alias(MediaUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
+    $services->alias(SubmissionAdminLinkInterface::class, SuluSubmissionAdminLink::class);
 
     // Sulu reads the choices through an expression in the emails tab metadata, so the service is public.
     $services->get(EmailFieldProvider::class)->public();

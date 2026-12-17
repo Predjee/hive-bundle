@@ -12,9 +12,11 @@ test('the mail to the organisation names its first direct receiver and counts th
     { receiverType: 'to', email: '' },
   ];
 
-  assert.deepEqual(adminMailSummary({ sendAdminMails: true, receivers }).parameters, { state: 'on', to: 'treasurer@example.com', more: 1 });
-  assert.deepEqual(adminMailSummary({ sendAdminMails: true, receivers: [] }).parameters, { state: 'missing', to: '', more: 0 });
-  assert.equal(adminMailSummary({ sendAdminMails: false, receivers }).parameters.state, 'off');
+  assert.deepEqual(adminMailSummary({ adminMailMode: 'per_submission', receivers }).parameters, { state: 'on', to: 'treasurer@example.com', more: 1 });
+  assert.deepEqual(adminMailSummary({ adminMailMode: 'daily_digest', receivers: [] }).parameters, { state: 'missing', to: '', more: 0 });
+  assert.equal(adminMailSummary({ adminMailMode: 'daily_digest', receivers }).parameters.state, 'daily');
+  assert.equal(adminMailSummary({ adminMailMode: 'none', receivers }).parameters.state, 'off');
+  assert.equal(adminMailSummary({ receivers }).parameters.state, 'on');
 });
 
 test('the confirmation names the question it is sent to', () => {

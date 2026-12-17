@@ -8,6 +8,7 @@ use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -152,7 +153,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('uploads');
         $hiveForm->rename('Uploads');
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],

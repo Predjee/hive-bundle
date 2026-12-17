@@ -18,6 +18,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
   a block to invoice layouts: the zones it may go to, whether it is required, its settings and the template it
   renders with an `InvoiceView`. Two blocks with the same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).
+- **A daily summary instead of a mail per submission.** On the *Emails* tab, *Mail your organisation* is a choice
+  now: *For every submission* (as before), *One summary a day* or *Don't send*. The summary goes out at 07:00, one
+  mail per form with the submissions since the last summary, each with a link that opens it in the admin; there is
+  none on a day without submissions. It saves mails on hosting that limits them per hour. The confirmation to the
+  person who filled in the form is unchanged. See [Building forms: Emails](docs/user/building-forms.md#emails).
 - **An invoice keeps its look.** Every invoice and credit note is issued with the current version of the invoice
   layout and is shown with that version for good, also after the layout changes. See [Invoices: model](docs/developer/invoices/model.md).
 
@@ -34,7 +39,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Upgrade:** every form's answer to *Send an invoice?* moves to `hive_form_invoice_settings`;
   `hive_submission_payment.return_url`, which nothing read, is dropped; `hive_invoice_layouts` and
   `hive_invoice_layout_versions` are created, with the layout *Standard* that shows what a 0.7 invoice showed; every
-  existing invoice gets `hive_invoices.layout_version_id` pointing to it.
+  existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
+  `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created.
 
 ## [0.7.1] - 2026-12-16
 

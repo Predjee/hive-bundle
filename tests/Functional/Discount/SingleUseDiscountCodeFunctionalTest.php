@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -119,7 +120,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
             paymentProvider: FakePaymentProvider::ALIAS,
             discountCodesEnabled: true,
         )));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');

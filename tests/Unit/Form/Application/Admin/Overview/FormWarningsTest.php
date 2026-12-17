@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -51,7 +52,7 @@ final class FormWarningsTest extends TestCase
     public function testProblemsInTheStepsAreCounted(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $form->addStep(new Step('one'));
         $form->addStep(new Step('two'));
 
@@ -66,7 +67,7 @@ final class FormWarningsTest extends TestCase
     public function testAClosingDateStillAheadIsNoWarning(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $form->changeAvailability(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-06-02')));
 
         self::assertNotContains(self::PREFIX . 'closed', $this->keys($form));

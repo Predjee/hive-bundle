@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -106,7 +107,7 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('walk');
         $hiveForm->rename('Walk');
         $hiveForm->showSummaryAfterSending($showSummary);
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true));
 
         $participant = $this->step($hiveForm, 'participant', 'Participant', 0);
         $this->field($participant, 'name', 'Name', 'text', 0);

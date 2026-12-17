@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -79,7 +80,7 @@ final class FormDefinitionValidatorTest extends TestCase
         $form = $this->validForm();
         $form->changeMailSettings($form->getMailSettings()->withReceivers([]));
         $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
         $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
 
         self::assertSame([], $this->validator()->validate($form));

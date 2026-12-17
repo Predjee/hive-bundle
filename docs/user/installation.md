@@ -214,6 +214,7 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 * * * * *   cd /path/to/project && bin/console messenger:consume async --time-limit=55 --quiet
 17 * * * *  cd /path/to/project && bin/console yiggle:hive:purge-uploads --older-than=24 --quiet
 17 3 * * *  cd /path/to/project && bin/console yiggle:hive:purge --quiet
+0 7 * * *   cd /path/to/project && bin/console yiggle:hive:send-digests --quiet
 ```
 
 | Command | How often | Why |
@@ -221,12 +222,13 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `messenger:consume async` | Always running, or every minute | Sends mails, webhooks and payment reminders. |
 | `yiggle:hive:purge-uploads` | Hourly | Deletes files of forms that were never finished. |
 | `yiggle:hive:purge` | Daily | Deletes submissions past their retention period, see [Submissions](submissions.md#retention-and-purging). |
+| `yiggle:hive:send-digests` | Daily | Sends the daily summary of new submissions to forms that chose it, see [Building forms](building-forms.md#emails). The links in it need `framework.router.default_uri` set to the site's address, because no request is running. |
 | `yiggle:hive:tax-rates:check` | Weekly, only with `commerce.tax_rate_check.enabled` | Compares your VAT rates with the official rates, see [Shop settings](shop-settings.md#checking-against-the-official-rates). |
 
 With `symfony/scheduler` installed, the bundle schedules the hourly upload purge (at minute 17), the nightly purge
-(03:17) and, when switched on, the weekly rate check (Monday 04:41) itself. It keeps their last runs in the app cache,
+(03:17), the daily summaries (07:00) and, when switched on, the weekly rate check (Monday 04:41) itself. It keeps their last runs in the app cache,
 so a worker that was not running at that time catches up once when it starts. Consume its transport instead of the
-second and third cron line:
+second, third and fourth cron line:
 
 ```cron
 * * * * *   cd /path/to/project && bin/console messenger:consume scheduler_yiggle_hive --time-limit=55 --quiet

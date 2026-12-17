@@ -9,21 +9,46 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "sendAdminMails",
+                "name": "adminMailMode",
                 "kind": "field",
-                "label": "yiggle_hive.form.switches.send_admin_mails",
-                "description": null,
+                "label": "yiggle_hive.form.email.admin_mail_mode",
+                "description": "yiggle_hive.form.email.admin_mail_mode_info",
                 "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
-                "type": "checkbox",
+                "type": "single_select",
                 "required": false,
                 "defaultType": null,
                 "options": [
                     {
-                        "name": "type",
+                        "name": "default_value",
                         "type": "string",
-                        "value": "toggler",
+                        "value": "per_submission",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "per_submission",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_hive.form.email.admin_mail_modes.per_submission"
+                            },
+                            {
+                                "name": "daily_digest",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_hive.form.email.admin_mail_modes.daily_digest"
+                            },
+                            {
+                                "name": "none",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_hive.form.email.admin_mail_modes.none"
+                            }
+                        ],
                         "title": null
                     }
                 ],
@@ -56,7 +81,7 @@
                 "label": "yiggle_hive.form.email.subject_admin",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "adminMailMode == \"per_submission\"",
                 "disabledCondition": null,
                 "type": "hive_mail_subject",
                 "required": false,
@@ -70,7 +95,7 @@
                 "label": "yiggle_hive.form.email.admin_email_text",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "adminMailMode == \"per_submission\"",
                 "disabledCondition": null,
                 "type": "hive_mail_text",
                 "required": false,
@@ -84,7 +109,7 @@
                 "label": "yiggle_hive.form.email.include_copy_admin",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": null,
+                "visibleCondition": "adminMailMode == \"per_submission\"",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,
@@ -105,7 +130,7 @@
                 "label": "yiggle_hive.form.email.include_receipt",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": "costsMoney == true",
+                "visibleCondition": "adminMailMode == \"per_submission\" && costsMoney == true",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,

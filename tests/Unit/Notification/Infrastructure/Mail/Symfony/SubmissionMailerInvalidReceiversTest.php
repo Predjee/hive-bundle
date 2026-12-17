@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Infrastructure\Mail\Symfony;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
@@ -31,7 +32,7 @@ final class SubmissionMailerInvalidReceiversTest extends TestCase
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
-            ->withDisableAdminMails(false)
+            ->withAdminMailMode(AdminMailMode::PerSubmission)
             ->withDisableCustomerMails(true)
             ->withReceivers([
                 [

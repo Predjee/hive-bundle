@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
@@ -34,7 +35,7 @@ final class SubmissionMailerAdminMailTest extends TestCase
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
-            ->withDisableAdminMails(false)
+            ->withAdminMailMode(AdminMailMode::PerSubmission)
             ->withDisableCustomerMails(true)
             ->withReceivers([
                 [

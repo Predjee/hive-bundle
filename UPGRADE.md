@@ -8,7 +8,9 @@
    labels the *Forms* menu item now, which opens the form list itself.
 2. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
    moves every form's answer to *Send an invoice?* from `hive_form_payment_settings.invoice_mode` to the new table
-   `hive_form_invoice_settings`, and drops `hive_submission_payment.return_url`, which nothing read.
+   `hive_form_invoice_settings`, drops `hive_submission_payment.return_url`, which nothing read, and turns
+   `hive_forms.disable_admin_mails` into `admin_mail_mode`: a form that sent no admin mail gets `none`, every other
+   form `per_submission`.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
@@ -29,7 +31,11 @@
 5. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
    constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
    replacement for reading it.
-6. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
+6. **Daily summaries.** A form can send its organisation one summary a day. With `symfony/scheduler` the bundle
+   schedules it at 07:00; without it, add `0 7 * * * bin/console yiggle:hive:send-digests --quiet` to cron. Its links
+   to the admin are built outside a request, so set `framework.router.default_uri` to the site's address, for
+   example `https://example.com`.
+7. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
    is gone. Move an override of it into the block templates it touches, under
    `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), or into
    the frame `invoicing/page.html.twig`. The blocks receive an `InvoiceView` object instead of the `invoice` array.

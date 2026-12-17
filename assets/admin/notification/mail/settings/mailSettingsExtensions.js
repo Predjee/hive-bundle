@@ -30,7 +30,8 @@ export function adminMailSummary(data) {
     ...receivers.filter((receiver) => (receiver.receiverType ?? 'to') === 'to'),
     ...receivers.filter((receiver) => (receiver.receiverType ?? 'to') !== 'to'),
   ];
-  const state = !isOn(data.sendAdminMails) ? 'off' : ordered.length === 0 ? 'missing' : 'on';
+  const mode = data.adminMailMode ?? 'per_submission';
+  const state = mode === 'none' ? 'off' : ordered.length === 0 ? 'missing' : mode === 'daily_digest' ? 'daily' : 'on';
 
   return {
     key: 'yiggle_hive.form.email.section_admin_summary',

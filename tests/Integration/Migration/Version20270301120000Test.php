@@ -115,6 +115,27 @@ final class Version20270301120000Test extends TestCase
         $this->connection->executeStatement('DELETE FROM hive_invoice_layout_versions');
     }
 
+    public function testAFormThatSentNoAdminMailGetsNoneAndEveryOtherAMailPerSubmission(): void
+    {
+        $this->migrate();
+
+        self::assertSame([
+            'a' => 'per_submission',
+            'b' => 'none',
+        ], $this->connection->fetchAllKeyValue('SELECT uuid, admin_mail_mode FROM hive_forms ORDER BY uuid'));
+        self::assertArrayNotHasKey('disable_admin_mails', $this->connection->createSchemaManager()->listTableColumns('hive_forms'));
+    }
+
+    public function testADailySummaryIsLoggedOncePerFormAndDay(): void
+    {
+        $this->migrate();
+        $digest = "INSERT INTO hive_sent_digests (form_uuid, digest_date, claimed_at) VALUES ('a', '2027-03-01', '%s')";
+        $this->connection->executeStatement(\sprintf($digest, '2027-03-01 07:00:00'));
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $this->connection->executeStatement(\sprintf($digest, '2027-03-01 08:00:00'));
+    }
+
     public function testASecondRunIsSkipped(): void
     {
         $this->migrate();
@@ -142,7 +163,7 @@ final class Version20270301120000Test extends TestCase
                 'uuid' => $form,
                 'title' => strtoupper($form),
                 'show_summary' => 1,
-                'disable_admin_mails' => 0,
+                'disable_admin_mails' => $form === 'b' ? 1 : 0,
                 'disable_customer_mails' => 0,
                 'include_form_copy_in_customer_mail' => 0,
                 'revision' => 1,

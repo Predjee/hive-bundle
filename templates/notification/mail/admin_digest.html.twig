@@ -1,0 +1,58 @@
+{#- Same theme tokens as form_mail.html.twig; inline styles because mail clients ignore stylesheets. -#}
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- set t = branding.theme|default({}) -%}
+{%- set c = {
+    text: t.text|default('#0f172a'), body: t.body|default('#475569'), muted: t.muted|default('#64748b'), subtle: t.subtle|default('#94a3b8'),
+    border: t.border|default('#e2e8f0'), bg: t.background|default('#f8fafc'), surface: t.surface|default('#ffffff'),
+    font: t.font_family|default('sans-serif'), lg: t.radius_lg|default(16)
+} -%}
+{%- set brandColor = branding.brandColor|default('#0f172a') -%}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0; padding:0; background-color:{{ c.bg }}; font-family:{{ c.font }};">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:{{ c.bg }}; padding:32px 0;">
+    <tr>
+        <td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:{{ c.surface }}; border-radius:{{ c.lg }}px; border:1px solid {{ c.border }}; overflow:hidden;">
+                <tr><td style="background-color:{{ brandColor }}; padding:6px 0;">&nbsp;</td></tr>
+                <tr>
+                    <td style="padding:32px 40px;">
+                        {% if branding.logoUrl|default(null) %}
+                            <p style="margin:0 0 24px;"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(hiveForm.title) }}" style="max-width:200px; max-height:80px; height:auto; border:0;"></p>
+                        {% endif %}
+                        <h1 style="margin:0 0 12px; font-size:22px; color:{{ c.text }};">{{ hiveForm.title }}</h1>
+                        <p style="margin:0 0 24px; font-size:15px; color:{{ c.body }}; line-height:1.6;">{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|date('d-m-Y H:i'), '%until%': until|date('d-m-Y H:i')}) }}</p>
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid {{ c.border }};">
+                            {% for entry in entries %}
+                                <tr>
+                                    <td style="padding:12px 0; border-bottom:1px solid {{ c.border }}; font-size:15px; color:{{ c.text }}; font-weight:700;">{{ entry.reference }}</td>
+                                    <td style="padding:12px 0; border-bottom:1px solid {{ c.border }}; font-size:14px; color:{{ c.muted }};">{{ entry.completedAt ? entry.completedAt|date('d-m-Y H:i') : '' }}</td>
+                                    <td align="right" style="padding:12px 0; border-bottom:1px solid {{ c.border }}; font-size:14px;">
+                                        {% if entry.url %}<a href="{{ entry.url }}" style="color:{{ brandColor }}; font-weight:700;">{{ 'yiggle_hive.mail.digest.open'|trans }}</a>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:20px 40px; background-color:{{ c.bg }}; border-top:1px solid {{ c.border }}; text-align:center;">
+                        <p style="font-size:12px; color:{{ c.subtle }};">
+                            {% if branding.footerText|default(null) %}
+                                {{ branding.footerText|nl2br }}
+                            {% else %}
+                                &copy; {{ "now"|date("Y") }} {{ senderName }}
+                            {% endif %}
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

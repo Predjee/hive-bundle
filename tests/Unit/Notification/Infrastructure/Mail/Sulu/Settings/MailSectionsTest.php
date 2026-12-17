@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
@@ -37,28 +38,22 @@ final class MailSectionsTest extends TestCase
     {
         $form = new Form('wizard');
 
-        self::assertTrue($this->adminMail()->read($form)['sendAdminMails']);
+        self::assertSame('per_submission', $this->adminMail()->read($form)['adminMailMode']);
         self::assertTrue($this->customerMail()->read($form)['sendCustomerMails']);
     }
 
     #[DataProvider('mailSwitches')]
-    public function testMailSwitchesAreTheInverseOfTheStoredDisableFlags(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
+    public function testTheConfirmationSwitchIsTheInverseOfTheStoredDisableFlag(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails($stored));
 
-        $this->adminMail()->write($form, [
-            'disableAdminMails' => $disable,
-            'sendAdminMails' => $send,
-        ]);
         $this->customerMail()->write($form, [
             'disableCustomerMails' => $disable,
             'sendCustomerMails' => $send,
         ]);
 
-        self::assertSame($expectedDisabled, $form->getMailSettings()->isDisableAdminMails());
         self::assertSame($expectedDisabled, $form->getMailSettings()->isDisableCustomerMails());
-        self::assertSame(! $expectedDisabled, $this->adminMail()->read($form)['sendAdminMails']);
         self::assertSame(! $expectedDisabled, $this->customerMail()->read($form)['sendCustomerMails']);
     }
 
@@ -74,6 +69,40 @@ final class MailSectionsTest extends TestCase
         yield 'switch off disables' => [false, null, false, true];
         yield 'switch wins over a stale disable key' => [true, true, true, false];
         yield 'switch off wins over a stale enable key' => [false, false, false, true];
+    }
+
+    #[DataProvider('adminMailModes')]
+    public function testTheAdminMailModeIsStoredAndReadBack(AdminMailMode $stored, ?string $chosen, AdminMailMode $expected): void
+    {
+        $form = new Form('wizard');
+        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode($stored));
+
+        $this->adminMail()->write($form, [
+            'adminMailMode' => $chosen,
+        ]);
+
+        self::assertSame($expected, $form->getMailSettings()->getAdminMailMode());
+        self::assertSame($expected->value, $this->adminMail()->read($form)['adminMailMode']);
+    }
+
+    /**
+     * @return iterable<string, array{AdminMailMode, ?string, AdminMailMode}>
+     */
+    public static function adminMailModes(): iterable
+    {
+        yield 'nothing sent keeps the mode' => [AdminMailMode::None, null, AdminMailMode::None];
+        yield 'daily summary' => [AdminMailMode::PerSubmission, 'daily_digest', AdminMailMode::DailyDigest];
+        yield 'none' => [AdminMailMode::DailyDigest, 'none', AdminMailMode::None];
+        yield 'per submission' => [AdminMailMode::None, 'per_submission', AdminMailMode::PerSubmission];
+    }
+
+    public function testAnUnknownAdminMailModeIsRejected(): void
+    {
+        $this->expectException(InvalidFormDefinition::class);
+
+        $this->adminMail()->write(new Form('wizard'), [
+            'adminMailMode' => 'hourly',
+        ]);
     }
 
     public function testReceiversAreStoredAndReadBack(): void
@@ -182,7 +211,7 @@ final class MailSectionsTest extends TestCase
     {
         $profile = PaymentProfiles::of(new InMemoryFormPaymentSettings());
 
-        self::assertSame(MailFormFacts::RECEIPT_APPLIES, $this->built($this->adminMail($profile), 'includeReceiptInAdminMail')?->visibleCondition());
+        self::assertSame('adminMailMode == "per_submission" && ' . MailFormFacts::RECEIPT_APPLIES, $this->built($this->adminMail($profile), 'includeReceiptInAdminMail')?->visibleCondition());
         self::assertSame(MailFormFacts::RECEIPT_APPLIES, $this->built($this->customerMail($profile), 'includeReceiptInCustomerMail')?->visibleCondition());
     }
 

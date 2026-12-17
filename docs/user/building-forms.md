@@ -210,11 +210,20 @@ are listed under *For administrators*.
 
 | Section | What you set |
 |---------|--------------|
-| **Mail to your organisation** | *Send a mail to your organisation* switch, **Send a mail to** (one or more receivers), subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
+| **Mail to your organisation** | *Mail your organisation* (see below), **Send a mail to** (one or more receivers) and, for a mail per submission, subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
 | **Confirmation to the person who filled in the form** | *Send a confirmation…* switch, the field holding their email address, subject, text, **Extra texts** with their rules, and the same two checkboxes. |
 | **Sender** and **Branding** | Sender address and name; brand color, logo, footer text and mail template. |
 
-Both switches are on for a new form.
+*Mail your organisation* has three choices:
+
+- **For every submission**: one mail per finished submission, with the answers if you want. This is the default.
+- **One summary a day**: one mail each morning at 7:00 that lists the submissions finished since the last summary,
+  each with its reference, time and a link that opens it in the admin. No mail on a day without submissions. Choose
+  it for a busy form, so the mails to your organisation do not use up what your hosting lets you send per hour.
+  Receiver rules do not apply to the summary: every receiver gets it.
+- **Don't send**: your organisation gets no mail; the submissions are still in the admin.
+
+A new form mails your organisation for every submission and sends a confirmation.
 
 ### Variables
 

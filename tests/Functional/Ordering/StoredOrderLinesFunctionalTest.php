@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -172,7 +173,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('meals');
         $hiveForm->rename('Meals');
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);

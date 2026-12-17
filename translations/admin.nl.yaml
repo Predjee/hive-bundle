@@ -7,7 +7,6 @@ yiggle_hive:
       limit_registrations: 'Het aantal inschrijvingen beperken'
       close_on_date: 'Het formulier op een datum sluiten'
       redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
-      send_admin_mails: 'Een mail naar je organisatie sturen'
       send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
     switch_errors:
       maxRegistrations: 'Vul het maximale aantal inschrijvingen in, of zet "Het aantal inschrijvingen beperken" uit.'
@@ -305,7 +304,14 @@ yiggle_hive:
       section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'
       section_admin: 'Mail naar je organisatie'
       section_admin_info: 'Laat je weten dat er een formulier is verstuurd, met de antwoorden als je dat wilt.'
-      section_admin_summary: '{state, select, off {Geen mail naar je organisatie} missing {Mail naar je organisatie, maar niemand ontvangt hem} other {Mail naar {to}{more, plural, =0 {} one { en # ander} other { en # anderen}}}}'
+      admin_mail_mode: 'Mail je organisatie'
+      admin_mail_mode_info: 'Eén overzicht per dag noemt de nieuwe inzendingen met een link naar elk, en scheelt mails als een formulier er veel krijgt.'
+      admin_mail_mode_invalid: 'Kies wanneer je organisatie een mail krijgt.'
+      admin_mail_modes:
+        per_submission: 'Bij elke inzending'
+        daily_digest: 'Eén overzicht per dag'
+        none: 'Niet sturen'
+      section_admin_summary: '{state, select, off {Geen mail naar je organisatie} missing {Mail naar je organisatie, maar niemand ontvangt hem} daily {Dagelijks overzicht naar {to}{more, plural, =0 {} one { en # ander} other { en # anderen}}} other {Mail naar {to}{more, plural, =0 {} one { en # ander} other { en # anderen}}}}'
       section_customer_summary: '{state, select, off {Geen bevestiging} missing {Bevestiging, maar geen adresveld gekozen} other {Bevestiging naar het adres in “{field}”}}'
       section_sender: Afzender
       section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'

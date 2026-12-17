@@ -56,7 +56,7 @@ final readonly class FormDefinitionValidator
             $problems = [...$problems, ...$this->conditionProblems($this->conditions($block['conditions'] ?? null), $fields, \sprintf('extra customer text %d', $index + 1))];
         }
 
-        if (! $form->getMailSettings()->isDisableAdminMails() && $form->getMailSettings()->getReceivers() === []) {
+        if ($form->getMailSettings()->getAdminMailMode()->mailsTheOrganisation() && $form->getMailSettings()->getReceivers() === []) {
             $problems[] = 'The mail to us is enabled, but there are no receivers.';
         }
 

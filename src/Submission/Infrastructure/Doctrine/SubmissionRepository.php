@@ -74,6 +74,21 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             ->toIterable();
     }
 
+    public function findCompletedBetween(string $formUuid, \DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        /** @var list<SubmissionInterface> */
+        return $this->createQueryBuilder('s')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->andWhere('s.completedAt >= :from')
+            ->andWhere('s.completedAt < :until')
+            ->setParameter('formUuid', $formUuid)
+            ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
+            ->setParameter('until', $until, Types::DATETIME_IMMUTABLE)
+            ->orderBy('s.completedAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /**
      * @internal port of the field usage in the admin, not part of the repository's public API
      */

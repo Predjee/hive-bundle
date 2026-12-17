@@ -7,7 +7,6 @@ yiggle_hive:
       limit_registrations: 'Limit the number of registrations'
       close_on_date: 'Close the form on a date'
       redirect_after_sending: 'Send people to another page after sending'
-      send_admin_mails: 'Send a mail to your organisation'
       send_customer_mails: 'Send a confirmation to the person who filled in the form'
     switch_errors:
       maxRegistrations: 'Enter the maximum number of registrations, or turn off "Limit the number of registrations".'
@@ -305,7 +304,14 @@ yiggle_hive:
       section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
       section_admin: 'Mail to your organisation'
       section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
-      section_admin_summary: '{state, select, off {No mail to your organisation} missing {Mail to your organisation, but nobody receives it} other {Mail to {to}{more, plural, =0 {} other { and # more}}}}'
+      admin_mail_mode: 'Mail your organisation'
+      admin_mail_mode_info: 'One summary a day lists the new submissions with a link to each, and saves mails when a form gets many.'
+      admin_mail_mode_invalid: 'Choose when your organisation gets a mail.'
+      admin_mail_modes:
+        per_submission: 'For every submission'
+        daily_digest: 'One summary a day'
+        none: 'Don''t send'
+      section_admin_summary: '{state, select, off {No mail to your organisation} missing {Mail to your organisation, but nobody receives it} daily {Daily summary to {to}{more, plural, =0 {} other { and # more}}} other {Mail to {to}{more, plural, =0 {} other { and # more}}}}'
       section_customer_summary: '{state, select, off {No confirmation} missing {Confirmation, but no address field chosen} other {Confirmation to the address in “{field}”}}'
       section_sender: Sender
       section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'

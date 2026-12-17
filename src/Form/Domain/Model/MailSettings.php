@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
@@ -50,8 +51,10 @@ final class MailSettings
     #[ORM\Column(name: 'customer_text_blocks', type: 'json', nullable: true)]
     private ?array $customerTextBlocks = null;
 
-    #[ORM\Column(name: 'disable_admin_mails', type: 'boolean')]
-    private bool $disableAdminMails = false;
+    #[ORM\Column(name: 'admin_mail_mode', length: 20, enumType: AdminMailMode::class, options: [
+        'default' => 'per_submission',
+    ])]
+    private AdminMailMode $adminMailMode = AdminMailMode::PerSubmission;
 
     #[ORM\Column(name: 'disable_customer_mails', type: 'boolean')]
     private bool $disableCustomerMails = false;
@@ -137,9 +140,9 @@ final class MailSettings
         return $this->customerTextBlocks ?? [];
     }
 
-    public function isDisableAdminMails(): bool
+    public function getAdminMailMode(): AdminMailMode
     {
-        return $this->disableAdminMails;
+        return $this->adminMailMode;
     }
 
     public function isDisableCustomerMails(): bool
@@ -258,10 +261,10 @@ final class MailSettings
         return $clone;
     }
 
-    public function withDisableAdminMails(bool $disableAdminMails): self
+    public function withAdminMailMode(AdminMailMode $adminMailMode): self
     {
         $clone = clone $this;
-        $clone->disableAdminMails = $disableAdminMails;
+        $clone->adminMailMode = $adminMailMode;
 
         return $clone;
     }

@@ -135,7 +135,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
     private function adminMail(FormInterface $form, SubmissionInterface $submission): void
     {
-        if ($form->getMailSettings()->isDisableAdminMails()) {
+        if (! $form->getMailSettings()->getAdminMailMode()->mailsEachSubmission()) {
             return;
         }
 

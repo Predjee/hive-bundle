@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -141,7 +142,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
         $hiveForm->rename('Evening walk');
         $published ? $hiveForm->publish() : $hiveForm->unpublish();
         $this->em->persist(new FormPaymentSettings($hiveForm, $payment));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true));
         $step = new Step('0193a1b2-0000-7000-8000-0000000000a2');
         $step->retitle('Only');
         $hiveForm->addStep($step);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
@@ -16,7 +17,7 @@ final class MailSettingsTest extends TestCase
     {
         $settings = new MailSettings();
 
-        self::assertFalse($settings->isDisableAdminMails());
+        self::assertSame(AdminMailMode::PerSubmission, $settings->getAdminMailMode());
         self::assertFalse($settings->isDisableCustomerMails());
         self::assertTrue($settings->isIncludeFormCopyInAdminMail());
         self::assertFalse($settings->isIncludeFormCopyInCustomerMail());
@@ -50,7 +51,7 @@ final class MailSettingsTest extends TestCase
             ->withCustomerEmailToField('email')
             ->withReceivers($receivers)
             ->withCustomerTextBlocks($blocks)
-            ->withDisableAdminMails(true)
+            ->withAdminMailMode(AdminMailMode::None)
             ->withDisableCustomerMails(true)
             ->withIncludeFormCopyInAdminMail(false)
             ->withIncludeFormCopyInCustomerMail(true)
@@ -67,7 +68,7 @@ final class MailSettingsTest extends TestCase
         self::assertSame('email', $changed->getCustomerEmailToField());
         self::assertSame($receivers, $changed->getReceivers());
         self::assertSame($blocks, $changed->getCustomerTextBlocks());
-        self::assertTrue($changed->isDisableAdminMails());
+        self::assertSame(AdminMailMode::None, $changed->getAdminMailMode());
         self::assertTrue($changed->isDisableCustomerMails());
         self::assertFalse($changed->isIncludeFormCopyInAdminMail());
         self::assertTrue($changed->isIncludeFormCopyInCustomerMail());

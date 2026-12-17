@@ -189,6 +189,10 @@ yiggle_hive:
     remove: Remove
     limit_reached: 'You have uploaded the maximum number of files.'
   mail:
+    digest:
+      subject: '%form%: one new submission|%form%: %count% new submissions'
+      intro: 'One submission came in between %from% and %until%.|%count% submissions came in between %from% and %until%.'
+      open: 'Open'
     status_mail:
       payment_failed:
         subject: 'Your payment did not go through'

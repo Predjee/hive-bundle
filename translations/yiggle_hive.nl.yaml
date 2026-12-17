@@ -189,6 +189,10 @@ yiggle_hive:
     remove: Verwijderen
     limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
   mail:
+    digest:
+      subject: '%form%: één nieuwe inzending|%form%: %count% nieuwe inzendingen'
+      intro: 'Tussen %from% en %until% kwam één inzending binnen.|Tussen %from% en %until% kwamen %count% inzendingen binnen.'
+      open: 'Openen'
     status_mail:
       payment_failed:
         subject: 'Je betaling is niet gelukt'

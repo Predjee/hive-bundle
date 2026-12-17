@@ -19,6 +19,8 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Invoice layouts and their immutable versions get their tables, with the layout *Standard* whose version 1 shows
  *   what a 0.7 invoice showed.
  * - Every invoice keeps the layout version it was issued with; the existing ones get *Standard* version 1.
+ * - The admin mail switch becomes a choice: a form that sent none gets *none*, every other form a mail per submission.
+ *   The daily summaries get their log.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -26,6 +28,10 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  */
 final class Version20270301120000 extends AbstractMigration
 {
+    private const string FORMS = 'hive_forms';
+
+    private const string SENT_DIGESTS = 'hive_sent_digests';
+
     private const string FORM_INVOICE_SETTINGS = 'hive_form_invoice_settings';
 
     private const string FORM_PAYMENT_SETTINGS = 'hive_form_payment_settings';
@@ -145,10 +151,42 @@ final class Version20270301120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * @var TableSpec
+     */
+    private const array SENT_DIGESTS_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::INTEGER, [
+                    'autoincrement' => true,
+                ]],
+            'form_uuid' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'digest_date' => [Types::DATE_IMMUTABLE, []],
+            'claimed_at' => [Types::DATETIME_IMMUTABLE, []],
+            'sent_at' => [
+                Types::DATETIME_IMMUTABLE, [
+                    'notnull' => false,
+                ]],
+        ],
+        'primary' => ['id'],
+        'unique' => [
+            'hive_sent_digest_unique' => ['form_uuid', 'digest_date'],
+        ],
+        'indexes' => [
+            'IDX_85329951455E54B1' => ['form_uuid'],
+        ],
+        'foreignKeys' => [
+            'FK_85329951455E54B1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries.';
     }
 
     #[\Override]
@@ -159,7 +197,13 @@ final class Version20270301120000 extends AbstractMigration
         $dropsReturnUrl = $schema->hasTable(self::SUBMISSION_PAYMENT) && $schema->getTable(self::SUBMISSION_PAYMENT)->hasColumn('return_url');
         $addsLayouts = ! $schema->hasTable(self::INVOICE_LAYOUTS);
         $linksInvoicesToLayouts = ! $schema->getTable(self::INVOICES)->hasColumn('layout_version_id');
-        $this->skipIf(! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && $schema->hasTable(self::FORM_INVOICE_SETTINGS), 'The database is already on 0.8.');
+        $choosesAdminMailMode = $schema->getTable(self::FORMS)->hasColumn('disable_admin_mails');
+        $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
+        $this->skipIf(
+            ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
+            'The database is already on 0.8.',
+        );
 
         $to = $schema;
         if (! $to->hasTable(self::FORM_INVOICE_SETTINGS)) {
@@ -198,11 +242,27 @@ final class Version20270301120000 extends AbstractMigration
             ]));
             $this->addSql('UPDATE hive_invoices SET layout_version_id = ?', [self::STANDARD_VERSION_ID]);
             $to = $this->migrateTo($to, MigrationSchema::withRequiredColumns($to, self::INVOICES, ['layout_version_id']));
-            $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICES, [
+            $to = $this->migrateTo($to, MigrationSchema::withKeys($to, self::INVOICES, [
                 'IDX_6DC030F7D1BB3765' => ['layout_version_id'],
             ], [
                 'FK_6DC030F7D1BB3765' => ['layout_version_id', self::INVOICE_LAYOUT_VERSIONS, 'id', 'RESTRICT'],
             ]));
+        }
+        if ($choosesAdminMailMode) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::FORMS, [
+                'admin_mail_mode' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'default' => 'per_submission',
+                    ]],
+            ]));
+            $this->addSql("UPDATE hive_forms SET admin_mail_mode = 'none' WHERE disable_admin_mails = 1");
+            $to = $this->migrateTo($to, MigrationSchema::withoutColumns($to, self::FORMS, ['disable_admin_mails']));
+        }
+        if ($addsDigestLog) {
+            $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::SENT_DIGESTS => self::SENT_DIGESTS_TABLE,
+            ], $this->tableOptions($to->getTable(self::FORMS))));
         }
     }
 
