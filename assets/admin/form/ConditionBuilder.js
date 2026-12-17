@@ -2,9 +2,8 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
 import { translate } from 'sulu-admin-bundle/utils';
-import {
-  Button, Icon, PillChoices, Popover, Select, TextInput, color, ensureStylesheet, fontSize, radius, space,
-} from '../shared/ui';
+import { Button, Icon, PillChoices, Popover, Select, TextInput } from '../shared/ui';
+import styles from './ConditionBuilder.scss';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
@@ -14,24 +13,10 @@ const LABEL_LENGTH = 70;
 // More values than fit as pills in a narrow panel go behind a button.
 const PILL_LIMIT = 12;
 
-const CONDITION_CSS = `
-.hive-condition { display: flex; flex-direction: column; gap: ${space.m}px; }
-.hive-condition__match { display: flex; flex-wrap: wrap; gap: ${space.s}px; align-items: center; }
-.hive-condition__sentence { display: flex; flex-wrap: wrap; gap: ${space.s}px; align-items: center; padding: ${space.m}px 14px; border: 1px dashed ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; }
-.hive-condition__sentence > .yh-select, .hive-condition__sentence > .yh-input { flex: 0 1 auto; max-width: 100%; }
-.hive-condition__sentence > .yh-input { width: 14em; }
-.hive-condition__values { flex: 1 1 100%; }
-.hive-condition__values .yh-popover .yh-pills { max-height: 280px; overflow-y: auto; }
-.hive-condition__remove { margin-left: auto; }
-.hive-condition__joiner { align-self: center; padding: 0 10px; border: 1px solid ${color.line}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.muted}; font-size: 11px; font-weight: 700; line-height: 20px; letter-spacing: .04em; text-transform: uppercase; }
-.hive-condition__issue { display: flex; flex: 1 1 100%; gap: 6px; align-items: flex-start; margin: 0; color: ${color.bad}; font-size: ${fontSize.small}px; }
-.hive-condition__hint { margin: 0; color: ${color.muted}; font-size: ${fontSize.small}px; }
-`;
-
 const truncate = (label) => (label.length > LABEL_LENGTH ? `${label.slice(0, LABEL_LENGTH - 1)}…` : label);
 
 const issueLine = (text, extra = {}) =>
-  h('p', { className: 'hive-condition__issue', ...extra }, h(Icon, { name: 'alert', size: 16 }), h('span', null, text));
+  h('p', { className: styles.issue, ...extra }, h(Icon, { name: 'alert', size: 16 }), h('span', null, text));
 
 /** Only earlier fields, the operators of their type and their own values are offered. */
 class ConditionBuilder extends React.Component {
@@ -198,48 +183,47 @@ class ConditionBuilder extends React.Component {
       onChange,
     });
     if (options.length <= PILL_LIMIT) {
-      return h('div', { className: 'hive-condition__values' }, pills);
+      return h('div', { className: styles.values }, pills);
     }
 
     const chosen = options.filter((option) => values.includes(option.value)).map((option) => option.label);
 
-    return h('div', { className: 'hive-condition__values' },
+    return h('div', { className: styles.values },
       h(Popover, { label: chosen.length > 0 ? truncate(chosen.join(', ')) : t('choose_values'), title: t('choose_values'), icon: 'chevronDown' }, pills));
   }
 
   renderRule(rule, index, prefix, groups, sourcesByKey, issue) {
     const source = sourcesByKey.get(sourceKey(rule.field));
 
-    return h('div', { key: index, className: 'hive-condition__sentence' },
+    return h('div', { key: index, className: styles.sentence },
       prefix ? h('span', null, prefix) : null,
       this.renderSourceSelect(index, rule, groups, sourcesByKey),
       source ? this.renderOperatorSelect(index, rule, source) : null,
       source && VALUE_INPUT[rule.operator] ? this.renderValueInput(index, rule, source) : null,
-      h('span', { className: 'hive-condition__remove' },
+      h('span', { className: styles.remove },
         h(Button, { variant: 'ghost', small: true, iconOnly: true, icon: 'x', onClick: () => this.handleRemoveRule(index) }, t('remove_rule'))),
       issue ? issueLine(t(issue)) : null);
   }
 
   render() {
-    ensureStylesheet('hive-condition-styles', CONDITION_CSS);
     const conditions = this.conditions;
     const groups = this.groups;
     if (!conditions) {
       // Nothing earlier to point at (e.g. the first field): offer the choice only once it can be used.
-      return h('div', { className: 'hive-condition' },
+      return h('div', { className: styles.condition },
         this.renderModeChoice(false, groups.length > 0),
-        groups.length === 0 ? h('p', { className: 'hive-condition__hint' }, t('no_sources')) : null);
+        groups.length === 0 ? h('p', { className: styles.hint }, t('no_sources')) : null);
     }
 
     const sourcesByKey = new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
     const issues = conditions.rules.map((rule) => ruleIssue(rule, sourcesByKey, this.fieldTypes, this.labels));
     const several = conditions.rules.length > 1;
 
-    return h('div', { className: 'hive-condition' },
+    return h('div', { className: styles.condition },
       this.renderModeChoice(true),
-      groups.length === 0 ? h('p', { className: 'hive-condition__hint' }, t('no_sources')) : null,
+      groups.length === 0 ? h('p', { className: styles.hint }, t('no_sources')) : null,
       several
-        ? h('div', { className: 'hive-condition__match' },
+        ? h('div', { className: styles.match },
           h('span', null, this.label('match_prefix')),
           h(Select, {
             shape: 'pill',
@@ -251,7 +235,7 @@ class ConditionBuilder extends React.Component {
         : null,
       ...conditions.rules.flatMap((rule, index) => [
         index > 0
-          ? h('span', { key: `joiner-${index}`, className: 'hive-condition__joiner', 'aria-hidden': true }, t(conditions.match === 'any' ? 'joiner_any' : 'joiner_all'))
+          ? h('span', { key: `joiner-${index}`, className: styles.joiner, 'aria-hidden': true }, t(conditions.match === 'any' ? 'joiner_any' : 'joiner_all'))
           : null,
         this.renderRule(rule, index, several ? null : this.label('match_prefix'), groups, sourcesByKey, issues[index]),
       ]),

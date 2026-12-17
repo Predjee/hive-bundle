@@ -1,0 +1,583 @@
+@import '../../shared/ui/tokens.scss';
+
+/* The host admin may reset outlines on native controls, so focus is drawn here. */
+.builder {
+    min-width: 0;
+    max-width: 100%;
+    color: $color-ink;
+    white-space: normal;
+    font-family: $font-family;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+
+    button:focus-visible,
+    select:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+}
+
+.card {
+    container: hive-builder / inline-size;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-rest;
+}
+
+.route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: $space-m;
+    padding: $space-l;
+    border-bottom: 1px solid $color-line;
+    border-radius: $radius-card $radius-card 0 0;
+    background: $color-canvas;
+}
+
+.routeSteps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.routeItem {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.routeItem + .routeItem::before,
+.routeAdd::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -$space-m;
+    width: $space-m;
+    border-top: 2px dashed $color-line-strong;
+}
+
+.routeAdd {
+    position: relative;
+    display: flex;
+}
+
+.routeStep {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    min-width: 0;
+    max-width: 260px;
+    min-height: 60px;
+    margin: 0;
+    padding: $space-s 14px $space-s $space-s;
+    border: 1px solid $color-line;
+    border-radius: calc($radius-field + 2px);
+    background: $color-paper;
+    color: $color-ink;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: $transition-lift;
+
+    &:hover {
+        border-color: $color-line-strong;
+        transform: translateY(-1px);
+        box-shadow: $shadow-rest;
+    }
+
+    &[aria-selected="true"] {
+        border-color: $color-accent;
+        background: $color-accent-wash;
+        box-shadow: $shadow-rest;
+    }
+
+    .routeItem[data-drop="step"] & {
+        border-color: $color-accent;
+        box-shadow: -4px 0 0 $color-accent;
+    }
+
+    .routeItem[data-drop="field"] & {
+        border-color: $color-accent;
+        background: $color-accent-wash;
+        box-shadow: 0 0 0 3px $color-halo;
+    }
+}
+
+.routeGrip,
+.fieldGrip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    color: $color-faint;
+    cursor: grab;
+}
+
+.routeNumber {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: $radius-pill;
+    background: $color-sunk;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+
+    .routeStep[aria-selected="true"] & {
+        background: $color-ink;
+        color: $color-paper;
+    }
+}
+
+.routeText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.routeTitle {
+    overflow: hidden;
+    font-size: $font-size-body;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.routeCount {
+    color: $color-muted;
+    font-size: $font-size-small;
+    white-space: nowrap;
+
+    .routeStep[aria-selected="true"] & {
+        color: $color-ink;
+    }
+}
+
+.routeMarks {
+    display: inline-flex;
+    flex: none;
+    gap: $space-xs;
+    align-items: center;
+}
+
+.routeMark {
+    display: inline-flex;
+    color: $color-muted;
+}
+
+.routeMarkBad {
+    color: $color-bad;
+}
+
+.add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-s;
+    box-sizing: border-box;
+    margin: 0;
+    border: 2px dashed $color-line-strong;
+    background: transparent;
+    color: $color-ink;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: $transition-lift;
+
+    &:hover,
+    &[aria-expanded="true"] {
+        border-color: $color-accent;
+        background: $color-accent-wash;
+    }
+}
+
+.addPlus {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: $color-accent;
+    color: $color-ink;
+}
+
+.addStep {
+    min-height: 60px;
+    padding: 0 18px 0 12px;
+    border-radius: calc($radius-field + 2px);
+}
+
+.addField {
+    width: 100%;
+    min-height: 72px;
+    padding: $space-m;
+    border-radius: calc($radius-card - 4px);
+    font-size: $font-size-body;
+}
+
+.addRow {
+    align-self: flex-start;
+    min-height: $control-height-regular;
+    padding: 0 14px 0 8px;
+    border-width: 1px;
+    border-radius: $radius-pill;
+    font-size: $font-size-small;
+
+    .addPlus {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+.body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.structure {
+    display: flex;
+    flex-direction: column;
+    gap: $space-m;
+    min-width: 0;
+    padding: $space-l;
+}
+
+.inspector {
+    min-width: 0;
+    border-left: 1px solid $color-line;
+    border-radius: 0 0 $radius-card 0;
+    background: $color-canvas;
+
+    label {
+        white-space: normal;
+    }
+}
+
+/* Sulu's Grid pulls its gutter out with margin-right: -20px; that strip is empty, so clip it instead of scrolling. */
+.inspectorInner {
+    position: sticky;
+    top: 0;
+    max-height: calc(100vh - 160px);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.stepHead {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    border: 1px solid transparent;
+    border-radius: calc($radius-card - 4px);
+    transition: $transition-lift;
+
+    &:hover {
+        background: $color-canvas;
+    }
+
+    &[data-selected] {
+        border-color: $color-wait-line;
+        background: $color-accent-wash;
+    }
+}
+
+.stepHeadButton {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    padding: $space-m 14px;
+    border: 0;
+    border-radius: calc($radius-card - 4px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.stepHeadEyebrow {
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.stepHeadTitle {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: $font-size-title;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stepHeadHint {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.stepHead[data-selected] .stepHeadEyebrow,
+.stepHead[data-selected] .stepHeadHint {
+    color: $color-ink;
+}
+
+.actions {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    align-items: center;
+    padding-right: $space-xs;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: $space-m;
+}
+
+.heading {
+    margin: $space-xs 0 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.fieldList {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.field {
+    min-width: 0;
+    border: 1px solid $color-line;
+    border-radius: calc($radius-card - 4px);
+    background: $color-paper;
+    transition: $transition-lift;
+
+    &:hover {
+        border-color: $color-line-strong;
+        box-shadow: $shadow-rest;
+    }
+
+    &[data-selected] {
+        border-color: $color-accent;
+        box-shadow: 0 0 0 3px $color-accent-wash;
+    }
+
+    &[data-drop] {
+        box-shadow: 0 -3px 0 $color-accent;
+    }
+}
+
+.fieldRow {
+    display: flex;
+    align-items: center;
+    gap: $space-xs;
+    min-width: 0;
+    min-height: 56px;
+    padding-left: $space-s;
+}
+
+.fieldButton {
+    display: flex;
+    flex: 1 1 auto;
+    gap: $space-m;
+    align-items: center;
+    min-width: 0;
+    padding: 10px $space-s;
+    border: 0;
+    border-radius: $radius-field;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fieldText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fieldLabel {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: $font-size-body;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+
+.fieldType {
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.fieldBadges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: $space-xs;
+}
+
+.fieldToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-l;
+    align-items: center;
+    padding: 0 $space-m 10px 56px;
+}
+
+.fieldNested {
+    border-radius: $radius-field;
+
+    .fieldRow {
+        min-height: 48px;
+    }
+
+    .fieldToolbar {
+        padding-left: $space-xl;
+    }
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+    margin: 0 $space-m $space-m 56px;
+    padding: $space-m;
+    border-radius: $radius-field;
+    background: $color-sunk;
+
+    .fieldList {
+        gap: 6px;
+    }
+}
+
+.groupHeading {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.groupEmpty {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-small;
+}
+
+@container hive-builder (max-width: 879px) {
+    .body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inspector {
+        border-top: 1px solid $color-line;
+        border-left: 0;
+        border-radius: 0 0 $radius-card $radius-card;
+    }
+
+    .inspectorInner {
+        position: static;
+        max-height: none;
+    }
+}
+
+@container hive-builder (max-width: 560px) {
+    .routeStep {
+        max-width: 100%;
+    }
+
+    .routeItem,
+    .routeAdd {
+        flex: 1 1 100%;
+    }
+
+    .routeItem + .routeItem::before,
+    .routeAdd::before {
+        display: none;
+    }
+
+    .group {
+        margin-left: $space-m;
+    }
+
+    .fieldToolbar {
+        padding-left: $space-m;
+    }
+
+    .structure {
+        padding: $space-m;
+    }
+
+    .stepHead {
+        flex-wrap: wrap;
+    }
+
+    .stepHeadButton {
+        flex-basis: 100%;
+    }
+
+    .stepHead .actions {
+        padding: 0 $space-s $space-s;
+    }
+
+    .fieldRow {
+        padding-left: $space-xs;
+    }
+
+    .fieldButton {
+        gap: $space-s;
+        padding-inline: $space-xs;
+    }
+
+    .field .actions {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .routeStep,
+    .add,
+    .field,
+    .stepHead {
+        transition: none;
+    }
+
+    .routeStep:hover {
+        transform: none;
+    }
+}

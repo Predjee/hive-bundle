@@ -1,12 +1,14 @@
 import React from 'react';
 import { Icon } from 'sulu-admin-bundle/components';
-import { CATEGORY_TONES } from './builderStyles';
+import styles from './BuilderVisuals.scss';
 
 const h = React.createElement;
 
-/** Decorative: the label next to it names the type. */
-export function FieldTile({ icon, category }) {
-  const tone = CATEGORY_TONES[category] ?? CATEGORY_TONES.advanced;
+const CATEGORIES = ['basic', 'choice', 'price', 'content', 'advanced'];
 
-  return h('span', { className: 'hive-field__tile', 'aria-hidden': true, style: tone }, h(Icon, { name: icon }));
+/** Decorative: the label next to it names the type. `size` in pixels follows the row it sits in. */
+export function FieldTile({ icon, category, size = 36 }) {
+  const tone = styles[CATEGORIES.includes(category) ? category : 'advanced'];
+
+  return h('span', { className: `${styles.tile} ${tone}`, 'aria-hidden': true, style: { '--hive-tile-size': `${size}px` } }, h(Icon, { name: icon }));
 }

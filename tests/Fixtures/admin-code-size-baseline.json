@@ -1,9 +1,6 @@
 {
-  "form/ConditionBuilder.js": {
-    "lines": 263
-  },
   "form/builder/StepsBuilder.js": {
-    "lines": 1299,
+    "lines": 1298,
     "functions": {
       "renderRowFields": 66
     }

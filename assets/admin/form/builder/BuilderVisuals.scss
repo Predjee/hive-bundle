@@ -1,0 +1,36 @@
+@import '../../shared/ui/tokens.scss';
+
+/* A wash per palette group, with an icon colour that keeps 3:1 against it. */
+.tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--hive-tile-size, 36px);
+    height: var(--hive-tile-size, 36px);
+    border-radius: calc($radius-field - 2px);
+}
+
+.basic {
+    background: $color-info-wash;
+    color: $color-info;
+}
+
+.choice {
+    background: $color-ok-wash;
+    color: $color-ok;
+}
+
+.price {
+    background: $color-accent-wash;
+    color: $color-accent-ink;
+}
+
+.content {
+    background: $avatar-4;
+    color: $color-ink;
+}
+
+.advanced {
+    background: $color-sunk;
+    color: $color-muted;
+}

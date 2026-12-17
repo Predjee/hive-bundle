@@ -1,12 +1,5 @@
 {
-  "form/ConditionBuilder.js": {
-    "ensureStylesheet": 1,
-    "cssStrings": 1
-  },
   "form/UuidField.js": {
-    "styleObjects": 1
-  },
-  "form/builder/BuilderVisuals.js": {
     "styleObjects": 1
   },
   "form/builder/FieldNameSetting.js": {
@@ -17,10 +10,6 @@
   },
   "form/builder/StepsBuilder.js": {
     "styleObjects": 24
-  },
-  "form/builder/builderStyles.js": {
-    "ensureStylesheet": 1,
-    "cssStrings": 1
   },
   "form/overview/FormOverview.js": {
     "styleObjects": 23

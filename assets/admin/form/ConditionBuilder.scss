@@ -1,0 +1,78 @@
+@import '../shared/ui/tokens.scss';
+
+.condition {
+    display: flex;
+    flex-direction: column;
+    gap: $space-m;
+}
+
+.match {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    align-items: center;
+}
+
+.sentence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    align-items: center;
+    padding: $space-m 14px;
+    border: 1px dashed $color-line-strong;
+    border-radius: $radius-field;
+    background: $color-paper;
+
+    > span,
+    > input {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    > input {
+        width: 14em;
+    }
+}
+
+.values {
+    flex: 1 1 100%;
+
+    [role="dialog"] fieldset {
+        max-height: 280px;
+        overflow-y: auto;
+    }
+}
+
+.remove {
+    margin-left: auto;
+}
+
+.joiner {
+    align-self: center;
+    padding: 0 10px;
+    border: 1px solid $color-line;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: $color-muted;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.issue {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 6px;
+    align-items: flex-start;
+    margin: 0;
+    color: $color-bad;
+    font-size: $font-size-small;
+}
+
+.hint {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
