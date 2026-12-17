@@ -51,6 +51,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   at once. `OrderInterface` gains `getPaymentMethod()` (`OrderPaymentMethod`), `PaymentSettings` gains
   `allowsBusinessTransfer()` and `CustomerTaxProfile` gains `isIdentifiedBusiness()`. See
   [Payments](docs/user/payments.md).
+- **Payment instructions.** An invoice issued when the order is placed shows the amount due, the due date, the payment
+  reference, the bank account and the payment terms in the new required **Payment instructions** block, which the
+  standard layout has. The confirmation mail shows the same instructions, and *Insert data* offers `{{amount_due}}`, `{{due_date}}`, `{{payment_reference}}` and
+  `{{bank_account}}` on forms that invoice on placement. Invoice blocks read them from `InvoiceView::$payment`
+  (`InvoicePaymentView`). See [Invoice layout](docs/user/invoice-layout.md).
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 

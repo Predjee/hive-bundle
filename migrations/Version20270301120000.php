@@ -63,9 +63,9 @@ final class Version20270301120000 extends AbstractMigration
      * Written out instead of taken from the code, so this release's migration stores the same version whatever later
      * releases ship as the standard layout.
      */
-    private const string STANDARD_DEFINITION = '{"bodyMode":"every_line","style":{"accentColor":"#222222","font":"sans","footerText":[]},"zones":{"header_left":[{"block":"hive.document_title","settings":[]}],"header_right":[{"block":"hive.seller","settings":[]}],"address_window":[{"block":"hive.buyer_address","settings":[]}],"details":[{"block":"hive.invoice_details","settings":[]}],"body":[{"block":"hive.lines","settings":[]}],"totals":[{"block":"hive.totals","settings":[]}],"notes":[{"block":"hive.tax_note","settings":[]}]}}';
+    private const string STANDARD_DEFINITION = '{"bodyMode":"every_line","style":{"accentColor":"#222222","font":"sans","footerText":[]},"zones":{"header_left":[{"block":"hive.document_title","settings":[]}],"header_right":[{"block":"hive.seller","settings":[]}],"address_window":[{"block":"hive.buyer_address","settings":[]}],"details":[{"block":"hive.invoice_details","settings":[]}],"body":[{"block":"hive.lines","settings":[]}],"totals":[{"block":"hive.totals","settings":[]}],"notes":[{"block":"hive.payment_instructions","settings":[]},{"block":"hive.tax_note","settings":[]}]}}';
 
-    private const string STANDARD_HASH = 'c75ca63f26cef6142d292b7d344e7796527765fc79a0072cad9c5291fd753b65';
+    private const string STANDARD_HASH = '1d9d1076b766e23de78e149206a22407b975937057f2c016caab7923893b61d4';
 
     /**
      * @var TableSpec

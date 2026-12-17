@@ -106,6 +106,10 @@ yiggle_hive:
       date: 'Submission date'
       total: 'Total amount'
       payment_status: 'Payment status'
+      amount_due: 'Amount due'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      bank_account: 'Bank account'
       form: 'Form name'
       group_repeat: 'repeat per row (block)…'
       group_list: 'list (one line per row)'
@@ -1153,6 +1157,8 @@ yiggle_hive:
         payment_details:
           label: 'Payment details'
           text: Text
+        payment_instructions:
+          label: 'Payment instructions'
         page_number:
           label: 'Page number'
       sample:

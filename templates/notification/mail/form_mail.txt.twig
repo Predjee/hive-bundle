@@ -16,6 +16,15 @@
 {%- if invoiceUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.invoice'|trans }}: {{ invoiceUrl }}
 
 {% endif %}
+{%- set payment = paymentInstructions|default(null) %}
+{%- if payment %}{{ 'yiggle_hive.commerce.mail.payment_instructions'|trans }}
+{{ 'yiggle_hive.commerce.invoice.amount_due'|trans }}: {{ payment.amountDue }}
+{{ 'yiggle_hive.commerce.invoice.due_date'|trans }}: {{ payment.dueDate }}
+{{ 'yiggle_hive.commerce.invoice.payment_reference'|trans }}: {{ payment.reference }}
+{% if payment.bankAccount %}{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}: {{ payment.bankAccount }}{% if payment.accountHolder %} · {{ payment.accountHolder }}{% endif %}
+{% endif %}{{ payment.terms }}
+
+{% endif %}
 {%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}
 
 {% endif %}

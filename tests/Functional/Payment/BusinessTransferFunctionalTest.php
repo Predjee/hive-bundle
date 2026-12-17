@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
@@ -14,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
@@ -39,6 +41,7 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
         $this->post([
             'company' => 'Acme BV',
             'vat' => 'BE0123456789',
+            'email' => 'buyer@example.test',
             PaymentMethodChoice::FIELD => 'offline',
         ]);
 
@@ -54,6 +57,16 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
         $invoices = $this->em->getRepository(Invoice::class)->findAll();
         self::assertCount(1, $invoices);
         self::assertSame($order->getTotal()->minor, $invoices[0]->getAmountDueMinor());
+
+        $mailer = self::getContainer()->get(CustomerMailerInterface::class);
+        self::assertInstanceOf(CustomerMailerInterface::class, $mailer);
+        self::assertTrue($mailer->sendCustomerMail($submission));
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(TemplatedEmail::class, $mail);
+        foreach ([(string) $mail->getHtmlBody(), (string) $mail->getTextBody()] as $body) {
+            self::assertStringContainsString((string) $invoices[0]->getPaymentReference(), $body);
+            self::assertStringContainsString('NL91 ABNA 0417 1643 00', $body);
+        }
     }
 
     public function testABuyerWithoutAVatNumberCannotPayByTransfer(): void
@@ -136,7 +149,7 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
             ->withBusinessTransferAllowed($businessTransfer);
         $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
         $this->em->persist(new FormInvoiceSettings($hiveForm, InvoiceMode::OnPlacement));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true)->withCustomerEmailToField('email')->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);
@@ -160,6 +173,7 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
             'vat' => [CoreFieldType::TEXT, [
                 'role' => FieldRole::TaxId->value,
             ]],
+            'email' => [CoreFieldType::EMAIL, []],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');
             $field->rename($name);

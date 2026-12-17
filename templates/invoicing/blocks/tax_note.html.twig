@@ -1,4 +1,4 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% if invoice.reverseCharged %}<p>{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>{% endif %}
 {% if not invoice.chargesTax %}<p>{{ 'yiggle_hive.commerce.invoice.no_vat'|trans }}</p>{% endif %}
-<p class="hive-muted">{{ 'yiggle_hive.commerce.invoice.paid'|trans }}</p>
+{% if invoice.payment is null %}<p class="hive-muted">{{ 'yiggle_hive.commerce.invoice.paid'|trans }}</p>{% endif %}

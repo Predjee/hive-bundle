@@ -130,6 +130,7 @@ yiggle_hive:
       payment_status: Betaalstatus
       invoice: 'Download je factuur'
       credit_note: 'Download je creditfactuur'
+      payment_instructions: 'Zo betaal je'
     invoice:
       invoice: Factuur
       credit_note: Creditfactuur
@@ -151,6 +152,11 @@ yiggle_hive:
       number: Nummer
       reference: 'Uw referentie'
       page: Pagina
+      amount_due: 'Te betalen'
+      due_date: Vervaldatum
+      payment_reference: Betalingskenmerk
+      pay_to: 'Betalen aan'
+      payment_terms: '{0} Graag direct betalen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|{1} Graag betalen binnen %count% dag, uiterlijk op %date%, onder vermelding van het betalingskenmerk.|]1,Inf] Graag betalen binnen %count% dagen, uiterlijk op %date%, onder vermelding van het betalingskenmerk.'
     payment_status:
       open: 'Nog niet betaald'
       pending: 'In behandeling'

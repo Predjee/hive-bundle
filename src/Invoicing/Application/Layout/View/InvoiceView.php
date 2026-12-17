@@ -16,6 +16,7 @@ final readonly class InvoiceView
     /**
      * @param list<InvoiceLineView>   $lines
      * @param list<InvoiceVatRowView> $vatRows
+     * @param InvoicePaymentView|null $payment null when the invoice asks for nothing: paid before it was issued, or a credit note
      */
     public function __construct(
         public string $locale,
@@ -30,6 +31,7 @@ final readonly class InvoiceView
         public string $subtotal,
         public array $vatRows,
         public string $total,
+        public ?InvoicePaymentView $payment,
         public bool $chargesTax,
         public bool $reverseCharged,
         public string $taxName,

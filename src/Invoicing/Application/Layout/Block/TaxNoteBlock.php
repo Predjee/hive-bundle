@@ -11,7 +11,8 @@ use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 
 /**
- * Says that the VAT is reverse-charged or that no tax is charged, whichever applies, and that the amount is paid.
+ * Says that the VAT is reverse-charged or that no tax is charged, whichever applies, and that the amount is paid
+ * unless the invoice still asks for money.
  *
  * @internal
  */

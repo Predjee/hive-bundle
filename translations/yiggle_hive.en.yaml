@@ -130,6 +130,7 @@ yiggle_hive:
       payment_status: 'Payment status'
       invoice: 'Download your invoice'
       credit_note: 'Download your credit note'
+      payment_instructions: 'How to pay'
     invoice:
       invoice: Invoice
       credit_note: 'Credit note'
@@ -151,6 +152,11 @@ yiggle_hive:
       number: Number
       reference: 'Your reference'
       page: Page
+      amount_due: 'Amount due'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      pay_to: 'Pay to'
+      payment_terms: '{0} Please pay on receipt, at the latest on %date%, stating the payment reference.|{1} Please pay within %count% day, at the latest on %date%, stating the payment reference.|]1,Inf] Please pay within %count% days, at the latest on %date%, stating the payment reference.'
     payment_status:
       open: 'Not paid yet'
       pending: Pending

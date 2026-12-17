@@ -52,6 +52,18 @@
                             </p>
                         {% endif %}
 
+                        {% set payment = paymentInstructions|default(null) %}
+                        {% if payment %}
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px; border:1px solid {{ c.border }}; border-radius:{{ c.md }}px; background:{{ c.bg }};">
+                                <tr><td colspan="2" style="padding:14px 16px 6px; font-size:11px; font-weight:700; text-transform:uppercase; color:{{ c.muted }}; letter-spacing:0.08em;">{{ 'yiggle_hive.commerce.mail.payment_instructions'|trans({}, 'yiggle_hive') }}</td></tr>
+                                <tr><td style="padding:4px 16px; font-size:15px; color:{{ c.body }};">{{ 'yiggle_hive.commerce.invoice.amount_due'|trans({}, 'yiggle_hive') }}</td><td style="padding:4px 16px; font-size:15px; font-weight:700; color:{{ c.text }}; text-align:right;">{{ payment.amountDue }}</td></tr>
+                                <tr><td style="padding:4px 16px; font-size:15px; color:{{ c.body }};">{{ 'yiggle_hive.commerce.invoice.due_date'|trans({}, 'yiggle_hive') }}</td><td style="padding:4px 16px; font-size:15px; color:{{ c.text }}; text-align:right;">{{ payment.dueDate }}</td></tr>
+                                <tr><td style="padding:4px 16px; font-size:15px; color:{{ c.body }};">{{ 'yiggle_hive.commerce.invoice.payment_reference'|trans({}, 'yiggle_hive') }}</td><td style="padding:4px 16px; font-size:15px; color:{{ c.text }}; text-align:right;">{{ payment.reference }}</td></tr>
+                                {% if payment.bankAccount %}<tr><td style="padding:4px 16px; font-size:15px; color:{{ c.body }}; vertical-align:top;">{{ 'yiggle_hive.commerce.invoice.pay_to'|trans({}, 'yiggle_hive') }}</td><td style="padding:4px 16px; font-size:15px; color:{{ c.text }}; text-align:right;">{{ payment.bankAccount }}{% if payment.accountHolder %}<br>{{ payment.accountHolder }}{% endif %}</td></tr>{% endif %}
+                                <tr><td colspan="2" style="padding:6px 16px 14px; font-size:13px; color:{{ c.muted }}; line-height:1.5;">{{ payment.terms }}</td></tr>
+                            </table>
+                        {% endif %}
+
                         {% if creditNoteUrl|default(null) %}
                             <p style="margin:24px 0;">
                                 <a href="{{ creditNoteUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_hive.commerce.mail.credit_note'|trans({}, 'yiggle_hive') }}</a>

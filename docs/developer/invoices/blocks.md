@@ -27,6 +27,10 @@ A block receives the formatted `InvoiceView`, never the entities: it cannot run 
 shows is already formatted for the invoice's currency and language. Every value it shows comes from customer input
 or settings, so its template escapes everything and never renders HTML from a value.
 
+`InvoiceView::$payment` (`InvoicePaymentView`) holds what an invoice issued before payment asks for: amount due, due
+date, payment terms, reference and the seller's account. It is `null` on an invoice issued on payment and on a credit
+note, so a block that shows payment details checks it first.
+
 ## Shipped blocks
 
 | Key | Block | Settings |
@@ -39,8 +43,9 @@ or settings, so its template escapes everything and never renders HTML from a va
 | `hive.lines` | Lines | — |
 | `hive.totals` | Totals | — |
 | `hive.tax_note` | Tax note | — |
+| `hive.payment_instructions` | Payment instructions | —; required, in the notes. Amount due, due date, payment reference, the bank account and the payment terms of an invoice issued before payment; empty on any other document |
 | `hive.free_text` | Free text | the text, per language |
-| `hive.payment_details` | Payment details | the text, per language; the bank account as it stood on the invoice |
+| `hive.payment_details` | Payment details | the text, per language; the bank account as it stood on the invoice, unless the payment instructions already name it |
 | `hive.page_number` | Page number | — |
 
 ## What a required block always shows

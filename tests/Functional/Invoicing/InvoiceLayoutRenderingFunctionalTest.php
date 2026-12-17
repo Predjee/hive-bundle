@@ -33,8 +33,20 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         self::assertSame(2, substr_count($html, 'Kaartje, volwassene'));
         self::assertStringContainsString('Bedankt voor uw bestelling', $html);
         self::assertStringContainsString('hive-page-counter', $html);
-        self::assertSame(1, substr_count($html, 'NL91 ABNA 0417 1643 00'), 'Only the payment details show the IBAN the seller block hides.');
+        self::assertSame(1, substr_count($html, 'NL91 ABNA 0417 1643 00'), 'Only the payment instructions show the IBAN the seller block hides.');
         self::assertStringContainsString('Betaald via iDEAL.', $html);
+    }
+
+    public function testAnInvoiceThatAsksForMoneySaysHowMuchByWhenAndWithWhichReference(): void
+    {
+        $sample = $this->sample();
+        $html = $this->html(self::definition('every_line'), null);
+
+        self::assertMatchesRegularExpression('/<strong>€\s65,00<\/strong>/u', $html);
+        self::assertStringContainsString($sample->getPaymentReference(), $html);
+        self::assertStringContainsString('Graag betalen binnen 14 dagen, uiterlijk op 16 maart 2027', $html);
+        self::assertStringNotContainsString('Dit bedrag is betaald', $html, 'An invoice that asks for money is not paid yet.');
+        self::assertStringNotContainsString('This amount has been paid', $html, 'An invoice that asks for money is not paid yet.');
     }
 
     public function testGroupedLinesShowTheTicketOnceWithTheSummedQuantity(): void
@@ -77,7 +89,7 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         self::assertSame(1, $version->getNumber());
         self::assertSame([
             'hive.buyer_address', 'hive.document_title', 'hive.free_text', 'hive.invoice_details', 'hive.lines', 'hive.logo',
-            'hive.page_number', 'hive.payment_details', 'hive.seller', 'hive.tax_note', 'hive.totals',
+            'hive.page_number', 'hive.payment_details', 'hive.payment_instructions', 'hive.seller', 'hive.tax_note', 'hive.totals',
         ], self::sorted(array_keys($registry->all())));
     }
 
@@ -156,7 +168,7 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
                 'details' => [$block('hive.invoice_details')],
                 'body' => [$block('hive.lines')],
                 'totals' => [$block('hive.totals')],
-                'notes' => [$block('hive.tax_note'), $block('hive.payment_details', [
+                'notes' => [$block('hive.payment_instructions'), $block('hive.tax_note'), $block('hive.payment_details', [
                     'text' => [
                         'nl' => 'Betaald via iDEAL.',
                     ],

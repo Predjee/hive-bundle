@@ -9,6 +9,7 @@ use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBuyerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceLineView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
@@ -27,6 +28,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *
  * @internal
  * @phpstan-import-type Line from InvoiceInterface
+ * @phpstan-import-type Seller from InvoiceInterface
  * @phpstan-import-type TaxRow from InvoiceInterface
  */
 final readonly class InvoiceDocument
@@ -57,7 +59,7 @@ final readonly class InvoiceDocument
             defaultLocale: $this->defaultLocale,
             title: $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
             number: $invoice->getNumber(),
-            date: (string) \IntlDateFormatter::formatObject($invoice->getIssueDate(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            date: $this->date($invoice->getIssueDate(), $locale),
             creditedNumber: $invoice->getCreditedInvoiceNumber(),
             seller: new InvoiceSellerView(
                 companyName: $seller['companyName'],
@@ -98,11 +100,38 @@ final readonly class InvoiceDocument
                 amount: $format($row['taxMinor']),
             ), $invoice->getTaxBreakdown()),
             total: $format($invoice->getTotalMinor()),
+            payment: $this->payment($invoice, $locale),
             chargesTax: $seller['chargesTax'],
             reverseCharged: $invoice->isReverseCharged(),
             taxName: $this->taxName($taxName, $locale),
             taxNameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
             taxNumberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
+        );
+    }
+
+    /**
+     * @return InvoicePaymentView|null null when the invoice asks for nothing
+     */
+    public function payment(InvoiceInterface $invoice, string $locale): ?InvoicePaymentView
+    {
+        $dueDate = $invoice->getDueDate();
+        $reference = $invoice->getPaymentReference();
+        if ($invoice->getAmountDueMinor() <= 0 || $dueDate === null || $reference === null) {
+            return null;
+        }
+        $seller = $invoice->getSeller();
+        $formattedDueDate = $this->date($dueDate, $locale);
+
+        return new InvoicePaymentView(
+            amountDue: $this->money->format($invoice->getAmountDueMinor(), $invoice->getCurrency(), $locale),
+            dueDate: $formattedDueDate,
+            terms: $this->trans('payment_terms', [
+                '%count%' => $invoice->getPaymentTermDays() ?? 0,
+                '%date%' => $formattedDueDate,
+            ], $locale),
+            reference: $reference,
+            bankAccount: $this->bankAccount($seller, $locale),
+            accountHolder: $seller['companyName'],
         );
     }
 
@@ -172,13 +201,46 @@ final readonly class InvoiceDocument
         return TaxDecision::TAX;
     }
 
+    private function date(\DateTimeImmutable $day, string $locale): string
+    {
+        return (string) \IntlDateFormatter::formatObject($day, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale);
+    }
+
+    /**
+     * @param Seller $seller
+     */
+    private function bankAccount(array $seller, string $locale): ?string
+    {
+        $accountNumber = $seller['accountNumber'] ?? null;
+        if ($seller['iban'] === null && $accountNumber === null) {
+            return null;
+        }
+        $parts = [];
+        if ($seller['iban'] !== null) {
+            $parts[] = $this->trans('iban', [], $locale) . ': ' . $seller['iban'];
+        } else {
+            $parts[] = $this->trans('account_number', [], $locale) . ': ' . $accountNumber;
+            if (($seller['bankCode'] ?? null) !== null) {
+                $parts[] = $this->trans('bank_code', [], $locale) . ': ' . $seller['bankCode'];
+            }
+            if (($seller['bankName'] ?? null) !== null) {
+                $parts[] = $seller['bankName'];
+            }
+        }
+        if (($seller['bic'] ?? null) !== null) {
+            $parts[] = $this->trans('bic', [], $locale) . ': ' . $seller['bic'];
+        }
+
+        return implode(' · ', $parts);
+    }
+
     private function country(string $code, string $locale): string
     {
         return Countries::exists($code) ? Countries::getName($code, $locale) : $code;
     }
 
     /**
-     * @param array<string, string> $parameters
+     * @param array<string, string|int> $parameters
      */
     private function trans(string $key, array $parameters, string $locale): string
     {

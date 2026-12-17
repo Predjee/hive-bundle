@@ -106,6 +106,10 @@ yiggle_hive:
       date: 'Datum van inzending'
       total: Totaalbedrag
       payment_status: Betaalstatus
+      amount_due: 'Te betalen'
+      due_date: Vervaldatum
+      payment_reference: Betalingskenmerk
+      bank_account: Rekeningnummer
       form: Formuliernaam
       group_repeat: 'herhaal per rij (blok)…'
       group_list: 'lijst (1 regel per rij)'
@@ -1153,6 +1157,8 @@ yiggle_hive:
         payment_details:
           label: Betaalgegevens
           text: Tekst
+        payment_instructions:
+          label: Betaalinstructies
         page_number:
           label: Paginanummer
       sample:

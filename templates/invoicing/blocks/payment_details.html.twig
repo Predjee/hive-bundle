@@ -1,3 +1,4 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% if text %}<p>{{ text|nl2br }}</p>{% endif %}
-{% if invoice.seller.iban or invoice.seller.accountNumber %}<p>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% if invoice.seller.companyName %} · {{ invoice.seller.companyName }}{% endif %}</p>{% endif %}
+{#- An invoice that asks for money already names the account in its payment instructions. -#}
+{% if invoice.payment is null and (invoice.seller.iban or invoice.seller.accountNumber) %}<p>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% if invoice.seller.companyName %} · {{ invoice.seller.companyName }}{% endif %}</p>{% endif %}

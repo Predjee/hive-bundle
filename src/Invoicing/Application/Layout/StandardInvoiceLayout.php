@@ -8,6 +8,7 @@ use Yiggle\Hive\Invoicing\Application\Layout\Block\BuyerAddressBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\DocumentTitleBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\InvoiceDetailsBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\LinesBlock;
+use Yiggle\Hive\Invoicing\Application\Layout\Block\PaymentInstructionsBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\SellerBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\TaxNoteBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\TotalsBlock;
@@ -39,7 +40,7 @@ final class StandardInvoiceLayout
                 InvoiceZone::Details->value => [new InvoiceBlockPlacement(InvoiceDetailsBlock::KEY)],
                 InvoiceZone::Body->value => [new InvoiceBlockPlacement(LinesBlock::KEY)],
                 InvoiceZone::Totals->value => [new InvoiceBlockPlacement(TotalsBlock::KEY)],
-                InvoiceZone::Notes->value => [new InvoiceBlockPlacement(TaxNoteBlock::KEY)],
+                InvoiceZone::Notes->value => [new InvoiceBlockPlacement(PaymentInstructionsBlock::KEY), new InvoiceBlockPlacement(TaxNoteBlock::KEY)],
             ],
         );
     }

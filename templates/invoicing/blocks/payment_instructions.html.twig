@@ -1,0 +1,11 @@
+{% trans_default_domain 'yiggle_hive' %}
+{% set payment = invoice.payment %}
+{% if payment %}
+<table class="hive-payment">
+    <tr><td>{{ 'yiggle_hive.commerce.invoice.amount_due'|trans }}</td><td class="hive-num"><strong>{{ payment.amountDue }}</strong></td></tr>
+    <tr><td>{{ 'yiggle_hive.commerce.invoice.due_date'|trans }}</td><td class="hive-num">{{ payment.dueDate }}</td></tr>
+    <tr><td>{{ 'yiggle_hive.commerce.invoice.payment_reference'|trans }}</td><td class="hive-num">{{ payment.reference }}</td></tr>
+    {% if payment.bankAccount %}<tr><td>{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}</td><td class="hive-num">{{ payment.bankAccount }}{% if payment.accountHolder %}<br>{{ payment.accountHolder }}{% endif %}</td></tr>{% endif %}
+</table>
+<p class="hive-muted">{{ payment.terms }}</p>
+{% endif %}

@@ -31,7 +31,7 @@ In **Look**:
 ## Place, move and remove blocks
 
 Each part of an invoice is a block: the logo, your business details, the customer's address, the invoice details, the
-lines, the totals, the tax note, the payment details, a free text, the document title and the page number.
+lines, the totals, the tax note, the payment instructions, the payment details, a free text, the document title and the page number.
 
 <!-- Screenshot: the Blocks tab with the palette, and a selected block on the page with its buttons. -->
 
@@ -42,7 +42,7 @@ lines, the totals, the tax note, the payment details, a free text, the document 
   takes it to another area that fits. With the keyboard: **Alt** with the up or down arrow.
 - **Remove a block**: select it and choose **Remove**, or press **Delete**. Blocks marked **Required** cannot be
   removed: every invoice needs your business details, the customer's address, the invoice details, the lines, the
-  totals and the tax note. They can be moved.
+  totals, the tax note and the payment instructions. They can be moved.
 
 ## Change what a block shows
 

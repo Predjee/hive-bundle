@@ -4,28 +4,54 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Mail;
 
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The other status mails go out before payment, so they have neither.
+ * The other status mails go out before payment, so they have neither. Payment instructions are only offered on forms
+ * that invoice an order when it is placed, and only while the order is still open.
  *
  * @internal
  */
 final readonly class InvoiceMailContextProvider implements MailContextProviderInterface
 {
+    private const string AMOUNT_DUE = 'amount_due';
+
+    private const string DUE_DATE = 'due_date';
+
+    private const string PAYMENT_REFERENCE = 'payment_reference';
+
+    private const string BANK_ACCOUNT = 'bank_account';
+
+    private const array DUTCH_ALIASES = [
+        'te_betalen' => self::AMOUNT_DUE,
+        'vervaldatum' => self::DUE_DATE,
+        'betalingskenmerk' => self::PAYMENT_REFERENCE,
+        'rekeningnummer' => self::BANK_ACCOUNT,
+    ];
+
     public function __construct(
         private OrderRepositoryInterface $orders,
         private InvoiceRepositoryInterface $invoices,
         private InvoiceLinkGeneratorInterface $links,
+        private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
+        private InvoiceDocument $document,
+        private FormLocale $locale,
     ) {
     }
 
@@ -37,6 +63,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
             return [
                 'invoiceUrl' => null,
                 'creditNoteUrl' => null,
+                'paymentInstructions' => null,
             ];
         }
         $invoice = $statusMail ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
@@ -48,18 +75,43 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         return [
             'invoiceUrl' => $invoice?->getType() === InvoiceType::Invoice ? $this->links->generate($invoice) : null,
             'creditNoteUrl' => $creditNote === null ? null : $this->links->generate($creditNote),
+            'paymentInstructions' => $invoice === null ? null : $this->instructions($form, $order, $invoice),
         ];
     }
 
     #[\Override]
     public function variableNames(FormInterface $form): array
     {
-        return [];
+        return $this->invoiceSettings->modeOf($form) === InvoiceMode::OnPlacement
+            ? [self::AMOUNT_DUE, self::DUE_DATE, self::PAYMENT_REFERENCE, self::BANK_ACCOUNT]
+            : [];
     }
 
     #[\Override]
     public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
     {
-        return [];
+        $order = $this->orders->findBySubmission($submission);
+        $invoice = $order === null ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
+        $instructions = $order === null || $invoice === null ? null : $this->instructions($form, $order, $invoice);
+        $variables = [
+            self::AMOUNT_DUE => $instructions->amountDue ?? '',
+            self::DUE_DATE => $instructions->dueDate ?? '',
+            self::PAYMENT_REFERENCE => $instructions->reference ?? '',
+            self::BANK_ACCOUNT => $instructions->bankAccount ?? '',
+        ];
+        foreach (self::DUTCH_ALIASES as $alias => $name) {
+            $variables[$alias] = $variables[$name];
+        }
+
+        return $variables;
+    }
+
+    private function instructions(FormInterface $form, OrderInterface $order, InvoiceInterface $invoice): ?InvoicePaymentView
+    {
+        if ($order->getState() !== OrderState::Placed || $invoice->getType() !== InvoiceType::Invoice) {
+            return null;
+        }
+
+        return $this->document->payment($invoice, $this->locale->of($form));
     }
 }
