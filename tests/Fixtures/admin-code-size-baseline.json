@@ -34,9 +34,6 @@
       "SubmissionDetail": 147
     }
   },
-  "submission/inbox/InboxView.js": {
-    "lines": 451
-  },
   "tax/TaxRatesField.js": {
     "lines": 313,
     "functions": {

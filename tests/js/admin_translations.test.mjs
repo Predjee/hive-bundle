@@ -75,8 +75,8 @@ const BUILT = {
   'assets/admin/submission/ExportDialog.js|`operator.${operator}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
   'assets/admin/submission/inbox/FilterPanel.js|`when_${value}`': each(['any', 'today', 'week', 'period'], (when) => `yiggle_hive.submission.inbox.filter.when_${when}`),
   'assets/admin/submission/inbox/FilterPanel.js|`handled_choice_${value}`': each(['either', 'yes', 'no'], (choice) => `yiggle_hive.submission.inbox.filter.handled_choice_${choice}`),
-  'assets/admin/submission/inbox/InboxView.js|`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : \'other\'}`': each(
-    [...matches('assets/admin/submission/inbox/InboxView.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]).concat('other'),
+  'assets/admin/submission/inbox/InboxEmpty.js|`empty.chip.${KNOWN_CHIPS.includes(store.chip) ? store.chip : \'other\'}`': each(
+    [...matches('assets/admin/submission/inbox/InboxEmpty.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]).concat('other'),
     (chip) => `yiggle_hive.submission.inbox.empty.chip.${chip}`,
   ),
   'assets/admin/submission/inbox/RowBadge.js|`yiggle_hive.submission.inbox.${badge.reason}`': each(enumValues('src/Ordering/Application/Admin/ExtraPayment/ExtraPaymentKind.php'), (kind) => `yiggle_hive.submission.inbox.${kind}`),

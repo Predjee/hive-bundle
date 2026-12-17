@@ -1,48 +1,25 @@
 import React from 'react';
-import { action, extendObservable, observable } from 'mobx';
+import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
-import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
-import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Avatar, Button, Card, ConsequenceDialog, FilterTokens, MoneyText, SearchField, ViewChips } from '../../shared/ui';
+import { ConsequenceDialog, classNames } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
-import SubmissionDetail from '../SubmissionDetail';
-import FilterPanel from './FilterPanel';
-import RowBadge from './RowBadge';
-import { downloadExport, loadFilterQuestions, loadList, removeSubmission } from './inboxRequests';
-import {
-  NO_FILTERS, filterParameters, filterTokens, isFiltering, withinQuestions, withoutToken,
-} from './inboxFilterState';
-import {
-  ALL_CHIP,
-  appendPage,
-  debounce,
-  emptyStateOf,
-  hasMore,
-  listQuery,
-  moveSelection,
-  relativeTime,
-  replaceRow,
-  rowSummary,
-  rowTitle,
-  selectionFromAttribute,
-} from './inboxState';
+import InboxList from './InboxList';
+import InboxPane from './InboxPane';
+import InboxRow from './InboxRow';
+import InboxStore from './InboxStore';
+import { exportList } from './inboxExport';
+import { removeSubmission } from './inboxRequests';
+import { debounce, moveSelection, replaceRow, rowTitle, selectionFromAttribute } from './inboxState';
 import styles from './InboxView.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, parameters);
 
-const PAGE_SIZE = 30;
-const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
 const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
-const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'charged_back', 'cancelled'];
-const SEARCH_ID = 'hive-inbox-search';
-
-const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
 /** The selection lives in the URL, so Back, a reload and a shared link open the same person. */
 class InboxView extends React.Component {
@@ -50,59 +27,34 @@ class InboxView extends React.Component {
 
   paneRef = React.createRef();
 
-  request = 0;
-
   constructor(props) {
     super(props);
 
     extendObservable(this, {
-      rows: [],
-      total: 0,
-      counts: [],
-      page: 1,
-      chip: ALL_CHIP,
-      search: '',
-      filters: NO_FILTERS,
-      questions: [],
-      published: true,
-      followUp: false,
-      pages: [],
-      loading: false,
-      failed: false,
       highlighted: null,
       narrow: false,
       exportOpen: false,
       exporting: false,
       deleteOpen: false,
-    }, { filters: observable.ref, questions: observable.ref });
+    });
+    this.store = new InboxStore(props.router.attributes.id);
 
     this.set = action((values) => Object.assign(this, values));
     this.commitSelection = debounce((id) => this.select(id));
-    this.searchLater = debounce(() => this.load(1), SEARCH_DEBOUNCE_MS);
-  }
-
-  get filterQuery() {
-    return filterParameters(this.filters, { followUp: this.followUp });
-  }
-
-  get filtering() {
-    return isFiltering(this.filters);
   }
 
   componentDidMount() {
     this.media = typeof window.matchMedia === 'function' ? window.matchMedia(NARROW_QUERY) : null;
     this.media?.addEventListener('change', this.handleMedia);
     this.set({ narrow: Boolean(this.media?.matches) });
-    this.load(1);
-    loadFilterQuestions(this.formId)
-      .then((data) => this.set({ questions: Array.isArray(data.questions) ? data.questions : [] }))
-      .catch(() => {});
+    this.store.load(1);
+    this.store.loadQuestions();
   }
 
   componentWillUnmount() {
     this.media?.removeEventListener('change', this.handleMedia);
     this.commitSelection.cancel();
-    this.searchLater.cancel();
+    this.store.dispose();
   }
 
   handleMedia = (event) => this.set({ narrow: event.matches });
@@ -123,32 +75,12 @@ class InboxView extends React.Component {
     return this.router.route.options;
   }
 
-  get selectedRow() {
-    return this.rows.find((row) => row.id === this.selectedId) ?? null;
+  get locale() {
+    return this.router.attributes.locale || document.documentElement.lang || undefined;
   }
 
-  load(page) {
-    const request = ++this.request;
-    this.set({ loading: true, failed: false });
-
-    loadList(this.formId, listQuery({ page, limit: PAGE_SIZE, chip: this.chip, search: this.search.trim(), filters: this.filterQuery }))
-      .then((data) => {
-        if (request !== this.request) {
-          return;
-        }
-        const nextRows = data._embedded?.hive_submissions ?? [];
-        this.set({
-          rows: page === 1 ? nextRows : appendPage(this.rows, nextRows),
-          total: data.total ?? 0,
-          counts: data.counts ?? [],
-          published: data.form?.published !== false,
-          followUp: data.form?.followUp === true,
-          pages: Array.isArray(data.form?.pages) ? data.form.pages.filter((title) => typeof title === 'string' && title !== '') : [],
-          page,
-          loading: false,
-        });
-      })
-      .catch(() => request === this.request && this.set({ loading: false, failed: true }));
+  get selectedRow() {
+    return this.store.rows.find((row) => row.id === this.selectedId) ?? null;
   }
 
   // Moving through people must not fill the Back button with every step.
@@ -164,39 +96,8 @@ class InboxView extends React.Component {
     return this.highlighted ?? this.selectedId;
   }
 
-  chooseChip(key) {
-    this.set({ chip: key });
-    this.load(1);
-  }
-
-  handleSearch = (search) => {
-    this.set({ search });
-    this.searchLater();
-  };
-
-  // A ticked pill applies at once; typed dates wait like the search does.
-  handleFilters = (filters) => {
-    this.searchLater.cancel();
-    this.set({ filters: withinQuestions(filters, this.questions) });
-    this.load(1);
-  };
-
-  handleFiltersLater = (filters) => {
-    this.set({ filters: withinQuestions(filters, this.questions) });
-    this.searchLater();
-  };
-
-  // When the last token is gone, focus goes back to the search the tokens sit under.
-  handleRemoveToken = (id) => {
-    const filters = withoutToken(this.filters, id);
-    this.handleFilters(filters);
-    if (!isFiltering(filters)) {
-      window.requestAnimationFrame(() => document.getElementById(SEARCH_ID)?.focus());
-    }
-  };
-
   handleListKeyDown = (event) => {
-    const ids = this.rows.map((row) => row.id);
+    const ids = this.store.rows.map((row) => row.id);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const next = moveSelection(ids, this.activeId, event.key === 'ArrowDown' ? 1 : -1);
@@ -232,36 +133,24 @@ class InboxView extends React.Component {
   };
 
   // Their row is replaced in place, so the selection and the loaded pages stay.
-  handleChanged = (row) => {
-    this.set({ rows: replaceRow(this.rows, row) });
-    loadList(this.formId, listQuery({ page: 1, limit: 1, chip: this.chip, search: this.search.trim(), filters: this.filterQuery }))
-      .then((data) => this.set({ counts: data.counts ?? this.counts, total: data.total ?? this.total }))
-      .catch(() => {});
-  };
+  handleChanged = (row) => this.store.replaceRow(row, replaceRow);
 
   handleDelete = () => {
     const id = this.selectedId;
-    const ids = this.rows.map((row) => row.id);
+    const ids = this.store.rows.map((row) => row.id);
     const next = ids.length > 1 ? moveSelection(ids, id, ids.indexOf(id) === ids.length - 1 ? -1 : 1) : null;
 
     return removeSubmission(id).then(() => {
       this.set({ deleteOpen: false });
       this.select(next);
-      this.load(1);
+      this.store.load(1);
     });
   };
 
   handleExport = (format, query) => {
     this.set({ exporting: true });
-    notify('info', translate('yiggle_hive.submission.export.preparing'));
-    downloadExport(this.formId, format, query)
-      .then(({ blob, filename }) => {
-        triggerBrowserDownload(blob, filename);
-        this.set({ exportOpen: false });
-        notify('success', translate('yiggle_hive.submission.export.success'));
-      })
-      .catch((error) => notify('error', `${translate('yiggle_hive.submission.export.error')} (${error.message})`))
-      .finally(() => this.set({ exporting: false }));
+    exportList(this.formId, format, query)
+      .then((done) => this.set({ exporting: false, exportOpen: !done }));
   };
 
   putOnline = () => {
@@ -273,147 +162,51 @@ class InboxView extends React.Component {
     return `hive-inbox-option-${id}`;
   }
 
-  nameOf(row) {
-    return rowTitle(row);
-  }
-
-  renderChips() {
-    return h(ViewChips, {
-      label: t('filters'),
-      views: this.counts.map((count) => ({ id: count.key, label: count.label, count: count.count })),
-      active: this.chip,
-      onSelect: (key) => this.chooseChip(key),
-    });
-  }
-
-  renderRow(row, now, locale) {
-    const name = this.nameOf(row);
-    const summary = rowSummary(row);
-
-    return h('li', {
-      key: row.id,
-      id: this.optionId(row.id),
-      role: 'option',
-      'aria-selected': row.id === this.activeId ? 'true' : 'false',
-      className: styles.row,
-      onClick: () => this.select(row.id),
-    },
-    h(Avatar, { name, colorKey: row.id }),
-    h('span', { className: styles.main },
-      h('span', { className: styles.title }, name),
-      summary ? h('span', { className: styles.sub }, summary) : null,
-      h('time', { dateTime: row.createdAt, className: styles.time }, relativeTime(row.createdAt, now, locale))),
-    h('span', { className: styles.meta },
-      Number.isSafeInteger(row.amount) && row.amount > 0
-        ? h('span', { className: styles.amount }, h(MoneyText, { amount: row.amount, currency: row.currency, locale }))
-        : null,
-      h(RowBadge, { row, followUp: this.followUp })));
-  }
-
-  renderEmpty(state) {
-    if (state === 'nobody') {
-      return h('div', { className: styles.empty },
-        h('p', null, t('empty.nobody')),
-        h('p', null, this.nextStep()),
-        this.published ? null : h(Button, { variant: 'primary', onClick: this.putOnline }, t('empty.put_online')));
-    }
-
-    const message = this.search.trim() !== ''
-      ? t('empty.search', { search: this.search.trim() })
-      : this.filtering ? t('empty.filters') : t(`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : 'other'}`);
-
-    return h('div', { className: styles.empty },
-      h('p', null, message),
-      h(Button, {
-        variant: 'ghost',
-        small: true,
-        onClick: () => {
-          this.set({ search: '', filters: NO_FILTERS });
-          this.chooseChip(ALL_CHIP);
-        },
-      }, t('empty.show_all')));
-  }
-
-  // The second answer of the same request is ignored: a pill applies at once, typed dates follow after a pause.
-  nextStep() {
-    if (!this.published) {
-      return t('empty.draft');
-    }
-
-    return this.pages.length === 0 ? t('empty.no_page') : t('empty.on_pages', { pages: this.pages.join(', ') });
-  }
-
-  renderList() {
-    const locale = this.router.attributes.locale || document.documentElement.lang || undefined;
+  renderRows() {
     const now = Date.now();
-    const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim(), filtering: this.filtering });
-    const tokens = filterTokens(this.filters, { questions: this.questions, followUp: this.followUp, t, locale });
+    const { locale } = this;
 
-    return h(Card, { as: 'section', 'aria-label': t('list'), className: styles.list },
-      h('div', { className: styles.find },
-        h(SearchField, { id: SEARCH_ID, label: t('search'), placeholder: t('search_placeholder'), value: this.search, onChange: this.handleSearch }),
-        h(FilterPanel, {
-          filters: this.filters,
-          questions: this.questions,
-          followUp: this.followUp,
-          activeCount: tokens.length,
-          onChange: this.handleFilters,
-          onChangeLater: this.handleFiltersLater,
-        })),
-      h(FilterTokens, { label: t('filter.active'), filters: tokens, onRemove: this.handleRemoveToken }),
-      this.renderChips(),
-      this.failed
-        ? h('p', { role: 'alert', className: styles.error }, t('load_error'))
-        : empty
-          ? this.renderEmpty(empty)
-          : h('ul', {
-            ref: this.listRef,
-            role: 'listbox',
-            tabIndex: 0,
-            'aria-label': t('list'),
-            'aria-controls': this.showPane ? 'hive-inbox-pane' : undefined,
-            'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
-            'aria-busy': this.loading ? 'true' : undefined,
-            className: styles.rows,
-            onKeyDown: this.handleListKeyDown,
-          }, this.rows.map((row) => this.renderRow(row, now, locale))),
-      this.loading && this.rows.length === 0 ? h(Loader) : null,
-      hasMore(this.rows, this.total) && !this.failed
-        ? h('div', { className: styles.more }, h(Button, { variant: 'ghost', small: true, disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
-        : null);
+    return h('ul', {
+      ref: this.listRef,
+      role: 'listbox',
+      tabIndex: 0,
+      'aria-label': t('list'),
+      'aria-controls': this.showPane ? 'hive-inbox-pane' : undefined,
+      'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
+      'aria-busy': this.store.loading ? 'true' : undefined,
+      className: styles.rows,
+      onKeyDown: this.handleListKeyDown,
+    }, this.store.rows.map((row) => h(InboxRow, {
+      key: row.id,
+      row,
+      optionId: this.optionId(row.id),
+      active: row.id === this.activeId,
+      followUp: this.store.followUp,
+      now,
+      locale,
+      onSelect: (id) => this.select(id),
+    })));
   }
 
   renderPane() {
-    const id = this.selectedId;
-
-    return h(Card, {
-      as: 'section', id: 'hive-inbox-pane',
+    return h(InboxPane, {
       ref: this.paneRef,
-      tabIndex: -1,
-      'aria-label': this.selectedRow ? this.nameOf(this.selectedRow) : t('pane'),
-      'aria-live': 'polite',
-      flush: true, className: styles.pane,
+      id: this.selectedId,
+      name: this.selectedRow ? rowTitle(this.selectedRow) : '',
+      hasRows: this.store.rows.length > 0,
+      narrow: this.narrow,
+      editable: this.options.editable === true,
+      deletable: this.options.deletable === true,
       onKeyDown: this.handlePaneKeyDown,
-    },
-    this.narrow
-      ? h('div', { className: styles.back }, h(Button, { variant: 'ghost', small: true, icon: 'chevronLeft', onClick: () => this.select(null) }, t('back_to_list')))
-      : null,
-    id
-      ? h(SubmissionDetail, {
-        key: id,
-        id,
-        name: this.selectedRow ? this.nameOf(this.selectedRow) : '',
-        editable: this.options.editable === true,
-        deletable: this.options.deletable === true,
-        onChanged: this.handleChanged,
-        onDelete: () => this.set({ deleteOpen: true }),
-      })
-      : this.rows.length > 0 ? h('p', { className: styles.hint }, t('pick_someone')) : null);
+      onBack: () => this.select(null),
+      onChanged: this.handleChanged,
+      onDelete: () => this.set({ deleteOpen: true }),
+    });
   }
 
   get showPane() {
     // Narrow screens show the list or the pane, not both.
-    return this.narrow ? this.selectedId !== null : this.selectedId !== null || this.rows.length > 0;
+    return this.narrow ? this.selectedId !== null : this.selectedId !== null || this.store.rows.length > 0;
   }
 
   render() {
@@ -421,8 +214,8 @@ class InboxView extends React.Component {
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,
-      h('div', { className: this.narrow ? `${styles.inbox} ${styles.narrow}` : styles.inbox, 'data-hive-screen': 'inbox' },
-        showList ? this.renderList() : null,
+      h('div', { className: classNames(styles.inbox, this.narrow && styles.narrow), 'data-hive-screen': 'inbox' },
+        showList ? h(InboxList, { store: this.store, locale: this.locale, onPutOnline: this.putOnline }, this.renderRows()) : null,
         showPane ? this.renderPane() : null),
       this.options.exportable
         ? h(ExportDialog, { formId: this.formId, open: this.exportOpen, loading: this.exporting, onCancel: () => this.set({ exportOpen: false }), onConfirm: this.handleExport })
@@ -430,7 +223,7 @@ class InboxView extends React.Component {
       h(ConsequenceDialog, {
         open: this.deleteOpen,
         title: t('delete.title'),
-        consequences: [t('delete.consequence', { name: this.selectedRow ? this.nameOf(this.selectedRow) : '' })],
+        consequences: [t('delete.consequence', { name: this.selectedRow ? rowTitle(this.selectedRow) : '' })],
         irreversibleText: t('delete.irreversible'),
         action: t('delete.confirm'),
         cancelText: translate('sulu_admin.cancel'),
