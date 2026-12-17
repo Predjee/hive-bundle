@@ -1,0 +1,231 @@
+@import '../../shared/ui/tokens.scss';
+
+.notice {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: $space-m 16px;
+    border: 1px solid;
+    border-radius: $radius-field;
+}
+
+.info {
+    border-color: $color-line;
+    background: $color-sunk;
+    color: $color-ink;
+}
+
+.pending {
+    border-color: $color-wait-line;
+    background: $color-wait-wash;
+    color: $color-wait;
+}
+
+.problem {
+    border-color: $color-bad-line;
+    background: $color-bad-wash;
+    color: $color-bad;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: minmax(120px, 35%) minmax(0, 1fr);
+    gap: $space-s 18px;
+    margin: 0;
+
+    dt {
+        color: $color-ink;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+.step {
+    margin: $space-l 0 $space-s;
+    font-size: $font-size-body;
+    font-weight: 700;
+
+    &:first-of-type {
+        margin-top: 0;
+    }
+}
+
+.entries {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+    margin: $space-xs 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: $space-m;
+    align-items: baseline;
+    padding: $space-s $space-m;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    background: $color-paper;
+    box-shadow: $shadow-rest;
+
+    dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: $space-s $space-l;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    dt {
+        color: $color-muted;
+        font-size: 12px;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}
+
+.entryNumber {
+    min-width: 1.5em;
+    color: $color-muted;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.entryField {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.amounts {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.amountRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $space-l;
+    padding: 6px 0;
+
+    dt {
+        overflow-wrap: anywhere;
+    }
+
+    dd {
+        margin: 0;
+        white-space: nowrap;
+    }
+}
+
+.amountDetail {
+    display: block;
+    color: $color-ink;
+    font-size: $font-size-small;
+    opacity: .8;
+}
+
+.total {
+    margin-top: $space-s;
+    padding-top: 10px;
+    border-top: 1px dashed $color-line-strong;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.footnote {
+    margin: $space-s 0 0;
+    font-size: $font-size-small;
+}
+
+.documents {
+    display: grid;
+    gap: $space-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: $space-l;
+        padding: 6px 0;
+        border-bottom: 1px solid $color-line;
+    }
+
+    a {
+        color: $color-accent-ink;
+        font-weight: 700;
+        white-space: nowrap;
+
+        &:focus-visible {
+            outline: $focus-outline;
+            outline-offset: $focus-offset;
+        }
+    }
+}
+
+.sectionActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    margin-top: $space-m;
+
+    [role="alert"] {
+        flex-basis: 100%;
+        margin: 0;
+        color: $color-bad;
+    }
+}
+
+.timeline {
+    margin: 0;
+    padding: 0 0 0 18px;
+    border-left: 2px dashed $color-line-strong;
+    list-style: none;
+
+    li {
+        position: relative;
+        padding: 0 0 $space-m $space-m;
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 6px;
+            left: -26px;
+            box-sizing: border-box;
+            width: 12px;
+            height: 12px;
+            border: 3px solid $color-accent;
+            border-radius: 50%;
+            background: $color-paper;
+        }
+    }
+
+    time {
+        display: block;
+        font-size: $font-size-small;
+        font-variant-numeric: tabular-nums;
+    }
+}

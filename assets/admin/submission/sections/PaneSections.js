@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Block, Button, StatusBadge } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
+import styles from './PaneSections.scss';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
 import { answerRows, renderableSections } from './sectionRules';
 
@@ -16,8 +17,8 @@ const formatTime = (value) =>
 function AmountRow({ label, detail = null, amount }) {
   const details = (Array.isArray(detail) ? detail : [detail]).filter(Boolean);
 
-  return h('div', { className: 'hive-amounts__row' },
-    h('dt', null, label, ...details.map((text, index) => h('span', { key: index, className: 'hive-amounts__detail' }, text))),
+  return h('div', { className: styles.amountRow },
+    h('dt', null, label, ...details.map((text, index) => h('span', { key: index, className: styles.amountDetail }, text))),
     h('dd', null, amount),
   );
 }
@@ -26,7 +27,7 @@ function Notice({ section, actions }) {
   const tone = NOTICE_TONES.includes(section.tone) ? section.tone : 'info';
 
   return h(React.Fragment, null,
-    h('p', { role: tone === 'problem' ? 'alert' : 'status', className: `hive-notice hive-notice--${tone}` }, section.text),
+    h('p', { role: tone === 'problem' ? 'alert' : 'status', className: `${styles.notice} ${styles[tone]}` }, section.text),
     actions,
   );
 }
@@ -40,13 +41,13 @@ function renderAnswer(answer) {
     return '–';
   }
 
-  return h('ol', { className: 'hive-entries' },
+  return h('ol', { className: styles.entries },
     ...rows.map((fields, rowIndex) =>
-      h('li', { key: rowIndex, className: 'hive-entry' },
-        h('span', { className: 'hive-entry__number', 'aria-hidden': true }, rowIndex + 1),
+      h('li', { key: rowIndex, className: styles.entry },
+        h('span', { className: styles.entryNumber, 'aria-hidden': true }, rowIndex + 1),
         h('dl', null,
           ...fields.map((field, index) =>
-            h('div', { key: index, className: 'hive-entry__field' },
+            h('div', { key: index, className: styles.entryField },
               h('dt', null, field.label),
               h('dd', null, field.value),
             ),
@@ -63,10 +64,10 @@ function Answers({ section, actions }) {
 
   return h(Block, { title: t('answers'), wide: true },
     ...section.steps.map((step, stepIndex) => [
-      titled ? h('h4', { key: `s${stepIndex}`, className: 'hive-answers__step' }, step.title) : null,
-      h('dl', { key: `l${stepIndex}`, className: 'hive-answers' },
+      titled ? h('h4', { key: `s${stepIndex}`, className: styles.step }, step.title) : null,
+      h('dl', { key: `l${stepIndex}`, className: styles.answers },
         ...step.answers.flatMap((answer, index) => {
-          const wide = answerRows(answer) !== null ? 'hive-answers__wide' : undefined;
+          const wide = answerRows(answer) !== null ? styles.wide : undefined;
 
           return [
             h('dt', { key: `t${index}`, className: wide }, answer.label),
@@ -81,7 +82,7 @@ function Answers({ section, actions }) {
 
 function Money({ section, actions }) {
   return h(Block, { title: t('payment'), aside: section.status ? h(StatusBadge, { kind: 'payment', status: section.status }) : null },
-    h('dl', { className: 'hive-amounts' },
+    h('dl', { className: styles.amounts },
       ...section.lines.map((line, index) =>
         h(AmountRow, {
           key: `l${index}`,
@@ -93,12 +94,12 @@ function Money({ section, actions }) {
       ...(section.discounts ?? []).map((discount, index) => h(AmountRow, { key: `d${index}`, label: discount.label, amount: discount.amount })),
       section.subtotal ? h(AmountRow, { key: 'subtotal', label: section.subtotalLabel, amount: section.subtotal }) : null,
       ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount })),
-      h('div', { key: 'total', className: 'hive-amounts__row hive-amounts__total' }, h('dt', null, t('total')), h('dd', null, section.total)),
+      h('div', { key: 'total', className: `${styles.amountRow} ${styles.total}` }, h('dt', null, t('total')), h('dd', null, section.total)),
       section.refunded ? h(AmountRow, { key: 'refunded', label: t('refunded'), amount: section.refunded }) : null,
     ),
-    section.note ? h('p', { className: 'hive-footnote' }, section.note) : null,
-    section.method ? h('p', { className: 'hive-footnote' }, section.method) : null,
-    section.refundHint ? h('p', { className: 'hive-footnote' }, section.refundHint) : null,
+    section.note ? h('p', { className: styles.footnote }, section.note) : null,
+    section.method ? h('p', { className: styles.footnote }, section.method) : null,
+    section.refundHint ? h('p', { className: styles.footnote }, section.refundHint) : null,
     actions,
   );
 }
@@ -106,8 +107,8 @@ function Money({ section, actions }) {
 function Documents({ section, actions }) {
   return h(Block, { title: t('documents') },
     section.items.length === 0
-      ? h('p', { className: 'hive-footnote' }, t('documents_empty'))
-      : h('ul', { className: 'hive-documents' },
+      ? h('p', { className: styles.footnote }, t('documents_empty'))
+      : h('ul', { className: styles.documents },
         ...section.items.map((item, index) =>
           h('li', { key: index },
             h('span', null, item.label),
@@ -121,7 +122,7 @@ function Documents({ section, actions }) {
 
 function History({ section, actions }) {
   return h(Block, { title: t('timeline') },
-    h('ol', { className: 'hive-timeline' },
+    h('ol', { className: styles.timeline },
       ...section.events.map((event, index) =>
         h('li', { key: index }, event.label, h('time', { dateTime: event.at }, formatTime(event.at))),
       ),
@@ -141,7 +142,7 @@ function SectionActions({ section, post, onDone }) {
   }
   const Dialog = dialog ? actionDialog(dialog.dialog) : null;
 
-  return h('div', { className: 'hive-section-actions' },
+  return h('div', { className: styles.sectionActions },
     ...actions.map((action) =>
       h(Button, {
         key: action.key,

@@ -12,10 +12,10 @@ let lastId = 0;
 /**
  * Escape closes it and returns focus to the button; a click outside closes it and leaves focus where the editor
  * clicked. `children` may be a function that receives `close`. A `menu` popover is a list of actions; the arrow keys,
- * Home and End move through it.
+ * Home and End move through it; `wide` makes room for a panel of filters.
  */
 export default function Popover({
-  label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, align = 'start', children,
+  label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, wide = false, align = 'start', children,
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
@@ -89,7 +89,7 @@ export default function Popover({
         'aria-labelledby': title ? ids.current.title : undefined,
         'aria-label': title ? undefined : label,
         tabIndex: -1,
-        className: classNames(styles.popover, align === 'end' && styles.end, menu && styles.menuPopover),
+        className: classNames(styles.popover, align === 'end' && styles.end, menu && styles.menuPopover, wide && styles.wide),
       },
       title ? h('h3', { id: ids.current.title, className: styles.title }, title) : null,
       h(menu ? 'div' : React.Fragment, menu ? { className: styles.menu } : null, typeof children === 'function' ? children({ close }) : children))

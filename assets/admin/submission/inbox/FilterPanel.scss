@@ -1,0 +1,131 @@
+@import '../../shared/ui/tokens.scss';
+
+.filter {
+    display: grid;
+    gap: 18px;
+    max-height: min(60vh, 560px);
+    margin: 0 -$space-s;
+    padding: 2px $space-s;
+    overflow-y: auto;
+}
+
+.group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legend {
+    margin: 0 0 $space-s;
+    padding: 0;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: $control-height-small;
+    padding: 0 14px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: $color-ink;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color $motion-duration ease, border-color $motion-duration ease;
+
+    &:hover {
+        border-color: $color-ink;
+    }
+
+    &:has(input:checked) {
+        padding-left: 10px;
+        border-color: $color-accent;
+        background: $color-accent-wash;
+    }
+
+    &:has(input:focus-visible) {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+
+    input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.period {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $space-s;
+    margin-top: -$space-s;
+}
+
+.date {
+    display: grid;
+    gap: $space-xs;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 600;
+}
+
+.input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc($control-height-small + 4px);
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-field;
+    background: $color-paper;
+    color: $color-ink;
+    font: inherit;
+    font-size: 14px;
+
+    &:focus {
+        border-color: $color-ink;
+        outline: none;
+        box-shadow: $focus-halo;
+    }
+}
+
+.actions {
+    position: sticky;
+    bottom: -2px;
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-s;
+    padding: $space-s 0 2px;
+    border-top: 1px solid $color-line;
+    background: $color-paper;
+}
+
+@media (max-width: 480px) {
+    .filter {
+        max-height: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pill {
+        transition: none;
+    }
+}

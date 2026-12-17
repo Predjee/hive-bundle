@@ -16,7 +16,6 @@ import { downloadExport, loadFilterQuestions, loadList, removeSubmission } from 
 import {
   NO_FILTERS, filterParameters, filterTokens, isFiltering, withinQuestions, withoutToken,
 } from './inboxFilterState';
-import { ensureInboxStyles } from './inboxStyles';
 import {
   ALL_CHIP,
   appendPage,
@@ -31,6 +30,7 @@ import {
   rowTitle,
   selectionFromAttribute,
 } from './inboxState';
+import styles from './InboxView.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, parameters);
@@ -54,7 +54,6 @@ class InboxView extends React.Component {
 
   constructor(props) {
     super(props);
-    ensureInboxStyles();
 
     extendObservable(this, {
       rows: [],
@@ -296,24 +295,24 @@ class InboxView extends React.Component {
       id: this.optionId(row.id),
       role: 'option',
       'aria-selected': row.id === this.activeId ? 'true' : 'false',
-      className: 'hive-row',
+      className: styles.row,
       onClick: () => this.select(row.id),
     },
     h(Avatar, { name, colorKey: row.id }),
-    h('span', { className: 'hive-row__main' },
-      h('span', { className: 'hive-row__title' }, name),
-      summary ? h('span', { className: 'hive-row__sub' }, summary) : null,
-      h('time', { dateTime: row.createdAt, className: 'hive-row__time' }, relativeTime(row.createdAt, now, locale))),
-    h('span', { className: 'hive-row__meta' },
+    h('span', { className: styles.main },
+      h('span', { className: styles.title }, name),
+      summary ? h('span', { className: styles.sub }, summary) : null,
+      h('time', { dateTime: row.createdAt, className: styles.time }, relativeTime(row.createdAt, now, locale))),
+    h('span', { className: styles.meta },
       Number.isSafeInteger(row.amount) && row.amount > 0
-        ? h('span', { className: 'hive-row__amount' }, h(MoneyText, { amount: row.amount, currency: row.currency, locale }))
+        ? h('span', { className: styles.amount }, h(MoneyText, { amount: row.amount, currency: row.currency, locale }))
         : null,
       h(RowBadge, { row, followUp: this.followUp })));
   }
 
   renderEmpty(state) {
     if (state === 'nobody') {
-      return h('div', { className: 'hive-inbox__empty' },
+      return h('div', { className: styles.empty },
         h('p', null, t('empty.nobody')),
         h('p', null, this.nextStep()),
         this.published ? null : h(Button, { variant: 'primary', onClick: this.putOnline }, t('empty.put_online')));
@@ -323,7 +322,7 @@ class InboxView extends React.Component {
       ? t('empty.search', { search: this.search.trim() })
       : this.filtering ? t('empty.filters') : t(`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : 'other'}`);
 
-    return h('div', { className: 'hive-inbox__empty' },
+    return h('div', { className: styles.empty },
       h('p', null, message),
       h(Button, {
         variant: 'ghost',
@@ -350,8 +349,8 @@ class InboxView extends React.Component {
     const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim(), filtering: this.filtering });
     const tokens = filterTokens(this.filters, { questions: this.questions, followUp: this.followUp, t, locale });
 
-    return h(Card, { as: 'section', 'aria-label': t('list'), className: 'hive-inbox__list' },
-      h('div', { className: 'hive-inbox__find' },
+    return h(Card, { as: 'section', 'aria-label': t('list'), className: styles.list },
+      h('div', { className: styles.find },
         h(SearchField, { id: SEARCH_ID, label: t('search'), placeholder: t('search_placeholder'), value: this.search, onChange: this.handleSearch }),
         h(FilterPanel, {
           filters: this.filters,
@@ -364,7 +363,7 @@ class InboxView extends React.Component {
       h(FilterTokens, { label: t('filter.active'), filters: tokens, onRemove: this.handleRemoveToken }),
       this.renderChips(),
       this.failed
-        ? h('p', { role: 'alert', className: 'hive-inbox__error' }, t('load_error'))
+        ? h('p', { role: 'alert', className: styles.error }, t('load_error'))
         : empty
           ? this.renderEmpty(empty)
           : h('ul', {
@@ -375,12 +374,12 @@ class InboxView extends React.Component {
             'aria-controls': this.showPane ? 'hive-inbox-pane' : undefined,
             'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
             'aria-busy': this.loading ? 'true' : undefined,
-            className: 'hive-inbox__rows',
+            className: styles.rows,
             onKeyDown: this.handleListKeyDown,
           }, this.rows.map((row) => this.renderRow(row, now, locale))),
       this.loading && this.rows.length === 0 ? h(Loader) : null,
       hasMore(this.rows, this.total) && !this.failed
-        ? h('div', { className: 'hive-inbox__more' }, h(Button, { variant: 'ghost', small: true, disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
+        ? h('div', { className: styles.more }, h(Button, { variant: 'ghost', small: true, disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
         : null);
   }
 
@@ -393,11 +392,11 @@ class InboxView extends React.Component {
       tabIndex: -1,
       'aria-label': this.selectedRow ? this.nameOf(this.selectedRow) : t('pane'),
       'aria-live': 'polite',
-      className: 'hive-inbox__pane',
+      flush: true, className: styles.pane,
       onKeyDown: this.handlePaneKeyDown,
     },
     this.narrow
-      ? h('div', { className: 'hive-inbox__back' }, h(Button, { variant: 'ghost', small: true, icon: 'chevronLeft', onClick: () => this.select(null) }, t('back_to_list')))
+      ? h('div', { className: styles.back }, h(Button, { variant: 'ghost', small: true, icon: 'chevronLeft', onClick: () => this.select(null) }, t('back_to_list')))
       : null,
     id
       ? h(SubmissionDetail, {
@@ -409,7 +408,7 @@ class InboxView extends React.Component {
         onChanged: this.handleChanged,
         onDelete: () => this.set({ deleteOpen: true }),
       })
-      : this.rows.length > 0 ? h('p', { className: 'hive-inbox__hint' }, t('pick_someone')) : null);
+      : this.rows.length > 0 ? h('p', { className: styles.hint }, t('pick_someone')) : null);
   }
 
   get showPane() {
@@ -422,7 +421,7 @@ class InboxView extends React.Component {
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,
-      h('div', { className: this.narrow ? 'hive-inbox hive-inbox--narrow' : 'hive-inbox', 'data-hive-screen': 'inbox' },
+      h('div', { className: this.narrow ? `${styles.inbox} ${styles.narrow}` : styles.inbox, 'data-hive-screen': 'inbox' },
         showList ? this.renderList() : null,
         showPane ? this.renderPane() : null),
       this.options.exportable

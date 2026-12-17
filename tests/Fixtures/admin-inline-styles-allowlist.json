@@ -86,15 +86,8 @@
   "submission/ExportDialog.js": {
     "styleObjects": 12
   },
-  "submission/SubmissionDetail.js": {
-    "styleObjects": 1
-  },
   "submission/inbox/CancelDialog.js": {
     "styleObjects": 3
-  },
-  "submission/inbox/inboxStyles.js": {
-    "ensureStylesheet": 1,
-    "cssStrings": 1
   },
   "tax/TaxRatesField.js": {
     "styleObjects": 31
