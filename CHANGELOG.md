@@ -59,6 +59,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Payment QR code.** The optional **Payment QR code** invoice block prints an EPC QR code that a banking app scans to
   fill in the transfer, on an invoice that asks for euro to an IBAN in a SEPA country. It needs
   `bacon/bacon-qr-code`; without it the block stays empty. `InvoicePaymentView::$transferCode` holds the code's text.
+- **Overdue invoices.** An invoice issued when the order is placed is overdue from the day after its due date, in the
+  shop's time zone, while money is still open. The inbox has an **Overdue** filter, the export has the columns
+  *Due date*, *Payment reference* and *Amount open*, and the daily summary says how many orders are overdue.
+  `InvoiceInterface` gains `isOverdueOn()`.
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 

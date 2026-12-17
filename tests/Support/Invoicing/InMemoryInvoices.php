@@ -78,6 +78,29 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function existAskingPaymentForForm(string $formUuid): bool
+    {
+        return array_any($this->ofForm($formUuid), static fn (InvoiceInterface $invoice): bool => $invoice->getAmountDueMinor() > 0);
+    }
+
+    #[\Override]
+    public function overdueOfForm(string $formUuid, \DateTimeImmutable $sellerDay): array
+    {
+        $overdue = array_values(array_filter($this->ofForm($formUuid), static fn (InvoiceInterface $invoice): bool => $invoice->isOverdueOn($sellerDay)));
+        usort($overdue, static fn (InvoiceInterface $a, InvoiceInterface $b): int => $a->getDueDate() <=> $b->getDueDate());
+
+        return $overdue;
+    }
+
+    /**
+     * @return list<InvoiceInterface>
+     */
+    private function ofForm(string $formUuid): array
+    {
+        return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid));
+    }
+
+    #[\Override]
     public function countPerLayoutVersion(): array
     {
         $counts = [];

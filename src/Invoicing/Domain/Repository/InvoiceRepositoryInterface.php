@@ -35,6 +35,16 @@ interface InvoiceRepositoryInterface
     public function existForForm(string $formUuid): bool;
 
     /**
+     * Whether an invoice of the form was issued before the money came in, so it asks for payment by a due date.
+     */
+    public function existAskingPaymentForForm(string $formUuid): bool;
+
+    /**
+     * @return list<InvoiceInterface> the form's invoices overdue on the seller's day, oldest due date first
+     */
+    public function overdueOfForm(string $formUuid, \DateTimeImmutable $sellerDay): array;
+
+    /**
      * @return array<string, int> invoices and credit notes per layout version id; versions without one are left out
      */
     public function countPerLayoutVersion(): array;

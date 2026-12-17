@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 
 /**
  * @internal
@@ -98,6 +101,40 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function existAskingPaymentForForm(string $formUuid): bool
+    {
+        $found = $this->ofForm($formUuid)
+            ->select('invoice.id')
+            ->andWhere('invoice.amountDueMinor > 0')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $found !== null;
+    }
+
+    #[\Override]
+    public function overdueOfForm(string $formUuid, \DateTimeImmutable $sellerDay): array
+    {
+        /** @var list<Invoice> $candidates */
+        $candidates = $this->ofForm($formUuid)
+            ->select('invoice')
+            ->andWhere('invoice.type = :invoice')
+            ->andWhere('invoice.amountDueMinor > 0')
+            ->andWhere('invoice.dueDate < :day')
+            ->andWhere('o.state IN (:open)')
+            ->setParameter('invoice', InvoiceType::Invoice->value)
+            ->setParameter('day', $sellerDay->format('Y-m-d'))
+            ->setParameter('open', [OrderState::Placed->value, OrderState::Paid->value])
+            ->orderBy('invoice.dueDate', 'ASC')
+            ->addOrderBy('invoice.number', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return array_values(array_filter($candidates, static fn (Invoice $invoice): bool => $invoice->isOverdueOn($sellerDay)));
+    }
+
+    #[\Override]
     public function countPerLayoutVersion(): array
     {
         $rows = $this->em->createQueryBuilder()
@@ -128,5 +165,15 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
 
             return $invoice;
         });
+    }
+
+    private function ofForm(string $formUuid): QueryBuilder
+    {
+        return $this->em->createQueryBuilder()
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->join('o.submission', 'submission')
+            ->where('IDENTITY(submission.form) = :form')
+            ->setParameter('form', $formUuid);
     }
 }

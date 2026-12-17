@@ -75,6 +75,7 @@ final readonly class AdminDigestMailer implements AdminDigestMailerInterface
                 'from' => $digest->from,
                 'until' => $digest->until,
                 'entries' => array_map($this->entry(...), $digest->submissions),
+                'notes' => $digest->notes,
             ]);
 
         $hasReceiver = false;

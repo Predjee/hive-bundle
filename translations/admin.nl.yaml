@@ -637,6 +637,7 @@ yiggle_hive:
         refunded: Terugbetaald
         charged_back: Teruggeboekt
         not_paid: 'Nog niet betaald'
+        overdue: Achterstallig
         cancelled: Geannuleerd
       not_handled: 'Nog niet afgehandeld'
       over_limit: 'Boven het maximum'
@@ -664,6 +665,7 @@ yiggle_hive:
           refunded: 'Niemand is terugbetaald.'
           charged_back: 'Geen betaling is teruggeboekt.'
           not_paid: 'Alle betalingen zijn binnen.'
+          overdue: 'Geen enkele factuur is achterstallig.'
           cancelled: 'Niemand is geannuleerd.'
           other: 'Niemand past bij dit filter.'
       delete:

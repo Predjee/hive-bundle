@@ -120,6 +120,11 @@ interface InvoiceInterface
      */
     public function getPaymentReference(): ?string;
 
+    /**
+     * Whether its due date lies before the seller's calendar day and its order still has an amount open.
+     */
+    public function isOverdueOn(\DateTimeImmutable $sellerDay): bool;
+
     public function getCurrency(): string;
 
     public function getNetMinor(): int;

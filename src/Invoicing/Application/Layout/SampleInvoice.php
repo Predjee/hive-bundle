@@ -113,6 +113,12 @@ final readonly class SampleInvoice implements InvoiceInterface
     }
 
     #[\Override]
+    public function isOverdueOn(\DateTimeImmutable $sellerDay): bool
+    {
+        return false;
+    }
+
+    #[\Override]
     public function getCurrency(): string
     {
         return 'EUR';

@@ -186,6 +186,9 @@ yiggle_hive:
       invoice_number: Factuurnummer
       credit_note_number: Creditnotanummer
       paid_on: 'Betaald op'
+      due_date: Vervaldatum
+      payment_reference: Betalingskenmerk
+      amount_open: 'Openstaand bedrag'
     payment:
       description: '%form% %reference%'
       success_title: Bedankt
@@ -210,6 +213,7 @@ yiggle_hive:
       subject: '%form%: één nieuwe inzending|%form%: %count% nieuwe inzendingen'
       intro: 'Tussen %from% en %until% kwam één inzending binnen.|Tussen %from% en %until% kwamen %count% inzendingen binnen.'
       open: 'Openen'
+      overdue: 'Eén bestelling is achterstallig: de factuur is niet op tijd betaald.|%count% bestellingen zijn achterstallig: de facturen zijn niet op tijd betaald.'
     status_mail:
       payment_failed:
         subject: 'Je betaling is niet gelukt'

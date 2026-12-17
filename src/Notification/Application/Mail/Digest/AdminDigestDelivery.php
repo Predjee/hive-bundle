@@ -6,10 +6,13 @@ namespace Yiggle\Hive\Notification\Application\Mail\Digest;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminDigestLogInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminDigestMailerInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\AdminDigestNoteInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -20,11 +23,16 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  */
 final readonly class AdminDigestDelivery
 {
+    /**
+     * @param iterable<AdminDigestNoteInterface> $notes
+     */
     public function __construct(
         private AdminDigestLogInterface $log,
         private SubmissionRepositoryInterface $submissions,
         private AdminDigestMailerInterface $mailer,
         private ClockInterface $clock = new NativeClock(),
+        #[AutowireIterator(AdminDigestNoteInterface::TAG)]
+        private iterable $notes = [],
     ) {
     }
 
@@ -47,7 +55,7 @@ final readonly class AdminDigestDelivery
             $from = $this->log->lastSentAt($formUuid) ?? $until->modify('-1 day');
             $digest = AdminDigest::collect($form, $this->submissions->findCompletedBetween($formUuid, $from, $until), $from, $until);
             if (! $digest->isEmpty()) {
-                $this->mailer->send($digest);
+                $this->mailer->send($digest->withNotes($this->notesFor($form)));
             }
         } catch (\Throwable $exception) {
             $this->log->release($formUuid, $until);
@@ -57,5 +65,18 @@ final readonly class AdminDigestDelivery
         $this->log->markSent($formUuid, $until);
 
         return ! $digest->isEmpty();
+    }
+
+    /**
+     * @return list<TranslatableInterface>
+     */
+    private function notesFor(FormInterface $form): array
+    {
+        $notes = [];
+        foreach ($this->notes as $source) {
+            array_push($notes, ...$source->notesFor($form));
+        }
+
+        return $notes;
     }
 }

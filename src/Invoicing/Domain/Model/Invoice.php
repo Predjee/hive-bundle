@@ -342,6 +342,17 @@ final class Invoice implements InvoiceInterface
         return $this->dueDate;
     }
 
+    public function isOverdueOn(\DateTimeImmutable $sellerDay): bool
+    {
+        // Compared as days, because a stored date carries the server's zone and the seller's day the shop's.
+        return $this->type === InvoiceType::Invoice
+            && $this->amountDueMinor > 0
+            && $this->dueDate !== null
+            && $this->dueDate->format('Y-m-d') < $sellerDay->format('Y-m-d')
+            && $this->order !== null
+            && $this->order->getOpenAmount()->minor > 0;
+    }
+
     public function getPaymentTermDays(): ?int
     {
         return $this->paymentTermDays;

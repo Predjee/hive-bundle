@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Digest;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -17,12 +18,14 @@ final readonly class AdminDigest
 {
     /**
      * @param list<SubmissionInterface> $submissions
+     * @param list<TranslatableInterface> $notes
      */
     private function __construct(
         public FormInterface $form,
         public \DateTimeImmutable $from,
         public \DateTimeImmutable $until,
         public array $submissions,
+        public array $notes = [],
     ) {
     }
 
@@ -45,6 +48,14 @@ final readonly class AdminDigest
         usort($submissions, static fn (SubmissionInterface $a, SubmissionInterface $b): int => $a->getCompletedAt() <=> $b->getCompletedAt());
 
         return new self($form, $from, $until, $submissions);
+    }
+
+    /**
+     * @param list<TranslatableInterface> $notes
+     */
+    public function withNotes(array $notes): self
+    {
+        return new self($this->form, $this->from, $this->until, $this->submissions, $notes);
     }
 
     public function isEmpty(): bool

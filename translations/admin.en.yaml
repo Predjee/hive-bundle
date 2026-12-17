@@ -637,6 +637,7 @@ yiggle_hive:
         refunded: Refunded
         charged_back: 'Charged back'
         not_paid: 'Not yet paid'
+        overdue: Overdue
         cancelled: Cancelled
       not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
@@ -664,6 +665,7 @@ yiggle_hive:
           refunded: 'Nobody has been refunded.'
           charged_back: 'No payment has been charged back.'
           not_paid: 'Every payment has come in.'
+          overdue: 'No invoice is overdue.'
           cancelled: 'Nobody has been cancelled.'
           other: 'Nobody matches this filter.'
       delete:

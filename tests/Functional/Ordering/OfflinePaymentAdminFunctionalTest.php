@@ -344,6 +344,26 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->ids('to_do'));
     }
 
+    public function testAnInvoicePastItsDueDateIsOverdueUntilItIsPaid(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $this->em->clear();
+        self::assertSame([], $this->ids('overdue'), 'Not overdue before its due date.');
+
+        $this->em->getConnection()->executeStatement('UPDATE hive_invoices SET due_date = ?', [new \DateTimeImmutable('-1 day')->format('Y-m-d')]);
+        $this->em->clear();
+        self::assertSame(['cash-submission'], $this->ids('overdue'));
+
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], $this->ids('overdue'));
+    }
+
     private function placedOrder(PaymentMode $mode = PaymentMode::Offline, InvoiceMode $invoiceMode = InvoiceMode::Off, bool $handled = false): void
     {
         $form = new Form('cash-walk');

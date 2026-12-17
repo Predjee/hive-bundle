@@ -186,6 +186,9 @@ yiggle_hive:
       invoice_number: 'Invoice number'
       credit_note_number: 'Credit note number'
       paid_on: 'Paid on'
+      due_date: 'Due date'
+      payment_reference: 'Payment reference'
+      amount_open: 'Amount open'
     payment:
       description: '%form% %reference%'
       success_title: 'Thank you'
@@ -210,6 +213,7 @@ yiggle_hive:
       subject: '%form%: one new submission|%form%: %count% new submissions'
       intro: 'One submission came in between %from% and %until%.|%count% submissions came in between %from% and %until%.'
       open: 'Open'
+      overdue: 'One order is overdue: its invoice has not been paid by the due date.|%count% orders are overdue: their invoices have not been paid by the due date.'
     status_mail:
       payment_failed:
         subject: 'Your payment did not go through'
