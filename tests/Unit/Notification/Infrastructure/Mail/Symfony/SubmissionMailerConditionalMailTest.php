@@ -75,10 +75,10 @@ final class SubmissionMailerConditionalMailTest extends TestCase
 
         $form = new Form('form');
         $form->rename('Walk');
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->changeMailSettings($form->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
-        $form->changeMailSettings($form->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withText('<p>Welcome</p>')));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withText('<p>Welcome</p>')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([
             [
                 'type' => 'receiver',
                 'email' => 'office@example.test',
@@ -88,8 +88,8 @@ final class SubmissionMailerConditionalMailTest extends TestCase
                 'email' => 'route@example.test',
                 'conditions' => $routeRule ?? self::distanceIs('10'),
             ],
-        ]));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerTextBlocks([
+        ])));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withTextBlocks([
             [
                 'text' => '<p>Long route for {{name}}</p>',
                 'conditions' => self::distanceIs('10'),
@@ -98,7 +98,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
                 'text' => '<p>Short route</p>',
                 'conditions' => self::distanceIs('5'),
             ],
-        ]));
+        ])));
 
         $step = new Step('route');
         $form->addStep($step);

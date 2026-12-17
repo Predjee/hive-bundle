@@ -102,11 +102,11 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $form = new Form('walk');
         $form->rename('Walk');
         $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'receiver',
             'email' => 'team@example.test',
-        ]]));
+        ]])));
 
         $step = new Step('contact');
         $form->addStep($step);

@@ -60,7 +60,7 @@ final readonly class SubmissionMailComposer
         $receipt = $this->receipts->of($submission, $submissionData);
         $variables = $this->variables->variables($form, $submission, $submissionData, $receipt);
         $lists = $this->variables->lists($form, $submissionData);
-        $introText = $statusMail['text'] ?? ($isAdmin ? $settings->getMailTextAdmin() : $settings->getMailTextCustomer());
+        $introText = $statusMail['text'] ?? ($isAdmin ? $settings->adminMail()->text() : $settings->customerMail()->text());
         $subject = $statusMail['subject'] ?? $this->subjectFor($form, $isAdmin);
         $branding = $this->branding->resolve($form, UrlOrigin::of($submission->getReturnUrl()), $this->locale->of($form));
         $intro = $this->introText($form, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
@@ -79,7 +79,7 @@ final readonly class SubmissionMailComposer
                 'fields' => $displayFields,
                 'introText' => $intro,
                 'introPlain' => self::plain($intro),
-                'showData' => $statusMail === null && ($isAdmin ? $settings->isIncludeFormCopyInAdminMail() : ($settings->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
+                'showData' => $statusMail === null && ($isAdmin ? $settings->adminMail()->includesFormCopy() : ($settings->customerMail()->includesFormCopy() || \count($displayFields) > 0)),
                 'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getReference(),
@@ -98,7 +98,7 @@ final readonly class SubmissionMailComposer
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
-            foreach ($form->getMailSettings()->getCustomerTextBlocks() as $block) {
+            foreach ($form->getMailSettings()->customerMail()->textBlocks() as $block) {
                 if ($this->conditions->meets($block['conditions'] ?? null, $visibleData)) {
                     $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
                 }
@@ -123,14 +123,14 @@ final readonly class SubmissionMailComposer
 
     private function subjectFor(FormInterface $form, bool $isAdmin): string
     {
-        $customerSubject = $isAdmin ? null : $form->getMailSettings()->getCustomerSubject();
+        $customerSubject = $isAdmin ? null : $form->getMailSettings()->customerMail()->subject();
 
-        return ($customerSubject ?: $form->getMailSettings()->getSubject()) ?: $form->getTitle();
+        return ($customerSubject ?: $form->getMailSettings()->adminMail()->subject()) ?: $form->getTitle();
     }
 
     private function receiptFor(FormInterface $form, ReceiptInterface $receipt, bool $isAdmin): ?ReceiptInterface
     {
-        $enabled = $isAdmin ? $form->getMailSettings()->isIncludeReceiptInAdminMail() : $form->getMailSettings()->isIncludeReceiptInCustomerMail();
+        $enabled = $isAdmin ? $form->getMailSettings()->adminMail()->includesReceipt() : $form->getMailSettings()->customerMail()->includesReceipt();
 
         return $enabled && ! $receipt->isEmpty() ? $receipt : null;
     }

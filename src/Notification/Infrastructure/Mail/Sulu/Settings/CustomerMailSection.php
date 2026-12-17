@@ -99,18 +99,18 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         $mail = $form->getMailSettings();
 
         return [
-            'sendCustomerMails' => ! $mail->isDisableCustomerMails(),
-            'disableCustomerMails' => $mail->isDisableCustomerMails(),
-            'customerEmailToField' => $mail->getCustomerEmailToField(),
-            'customerSubject' => $mail->getCustomerSubject(),
-            'mailTextCustomer' => $mail->getMailTextCustomer(),
+            'sendCustomerMails' => ! $mail->customerMail()->isDisabled(),
+            'disableCustomerMails' => $mail->customerMail()->isDisabled(),
+            'customerEmailToField' => $mail->customerMail()->toField(),
+            'customerSubject' => $mail->customerMail()->subject(),
+            'mailTextCustomer' => $mail->customerMail()->text(),
             'customerTextBlocks' => array_map(static fn (array $block): array => [
                 'type' => 'text_block',
                 'text' => $block['text'],
                 'conditions' => $block['conditions'] ?? null,
-            ], $mail->getCustomerTextBlocks()),
-            'includeFormCopyInCustomerMail' => $mail->isIncludeFormCopyInCustomerMail(),
-            'includeReceiptInCustomerMail' => $mail->isIncludeReceiptInCustomerMail(),
+            ], $mail->customerMail()->textBlocks()),
+            'includeFormCopyInCustomerMail' => $mail->customerMail()->includesFormCopy(),
+            'includeReceiptInCustomerMail' => $mail->customerMail()->includesReceipt(),
         ];
     }
 
@@ -122,20 +122,21 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         // Sulu sends the stored disable flag back next to the switch, so the switch wins.
         $send = $values->bool('sendCustomerMails');
 
-        $mail = $mail
-            ->withDisableCustomerMails($send !== null ? ! $send : ($values->bool('disableCustomerMails') ?? $mail->isDisableCustomerMails()))
-            ->withCustomerEmailToField($values->stringOr('customerEmailToField', $mail->getCustomerEmailToField()))
-            ->withCustomerSubject($values->stringOr('customerSubject', $mail->getCustomerSubject()))
-            ->withMailTextCustomer($values->stringOr('mailTextCustomer', $mail->getMailTextCustomer()))
-            ->withIncludeFormCopyInCustomerMail($values->bool('includeFormCopyInCustomerMail') ?? $mail->isIncludeFormCopyInCustomerMail())
-            ->withIncludeReceiptInCustomerMail($values->bool('includeReceiptInCustomerMail') ?? $mail->isIncludeReceiptInCustomerMail());
+        $customer = $mail->customerMail();
+        $customer = $customer
+            ->withDisabled($send !== null ? ! $send : ($values->bool('disableCustomerMails') ?? $customer->isDisabled()))
+            ->withToField($values->stringOr('customerEmailToField', $customer->toField()))
+            ->withSubject($values->stringOr('customerSubject', $customer->subject()))
+            ->withText($values->stringOr('mailTextCustomer', $customer->text()))
+            ->withFormCopy($values->bool('includeFormCopyInCustomerMail') ?? $customer->includesFormCopy())
+            ->withReceipt($values->bool('includeReceiptInCustomerMail') ?? $customer->includesReceipt());
 
         $blocks = $values->rows('customerTextBlocks');
         if ($blocks !== null) {
-            $mail = $mail->withCustomerTextBlocks($this->textBlocks($blocks));
+            $customer = $customer->withTextBlocks($this->textBlocks($blocks));
         }
 
-        $form->changeMailSettings($mail);
+        $form->changeMailSettings($mail->withCustomerMail($customer));
     }
 
     /**
@@ -145,13 +146,13 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     public function summary(FormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
-        $label = $this->fieldLabel($form, $mail->getCustomerEmailToField() ?? '');
+        $label = $this->fieldLabel($form, $mail->customerMail()->toField() ?? '');
 
-        $missing = ! $mail->isDisableCustomerMails() && $label === null;
+        $missing = ! $mail->customerMail()->isDisabled() && $label === null;
 
         return new SettingsSummary('yiggle_hive.form.email.section_customer_summary', [
             'state' => match (true) {
-                $mail->isDisableCustomerMails() => 'off',
+                $mail->customerMail()->isDisabled() => 'off',
                 $missing => 'missing',
                 default => 'on',
             },

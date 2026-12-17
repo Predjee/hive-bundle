@@ -37,7 +37,7 @@ final readonly class ExtraPaymentNotifier
     {
         $submission = $event->order->getSubmission();
         $settings = $submission->getForm()->getMailSettings();
-        if (! $settings->getAdminMailMode()->mailsEachSubmission() || $settings->getReceivers() === []) {
+        if (! $settings->adminMail()->mode()->mailsEachSubmission() || $settings->adminMail()->receivers() === []) {
             return;
         }
         // The attempt's number keeps the log type short; payment ids do not fit.

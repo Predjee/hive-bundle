@@ -40,7 +40,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
         $columns = [];
         foreach ($submissions as $submission) {
             $address = $this->customerMailer->customerAddress($submission);
-            $mailed = $address !== null && ! $submission->getForm()->getMailSettings()->isDisableCustomerMails();
+            $mailed = $address !== null && ! $submission->getForm()->getMailSettings()->customerMail()->isDisabled();
             $columns[$submission->getUuid()] = [
                 'email' => $address ?? $this->firstEmailAnswer($submission),
                 'confirmation' => $this->confirmation($submission, $mailed ? $sentAt[$submission->getUuid()] ?? null : null, $mailed, $locale),

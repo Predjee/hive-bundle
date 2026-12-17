@@ -85,9 +85,10 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
         $step->addStepField(new StepField($step, $field));
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('shop@example.test')
-            ->withCustomerEmailToField('email')
-            ->withAdminMailMode(AdminMailMode::None)
-            ->withDisableCustomerMails(true)
+            ->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None))
+            ->withCustomerMail($form->getMailSettings()->customerMail()
+                ->withToField('email')
+                ->withDisabled(true))
             ->withStatusMail(InvoiceMailType::InvoiceReminder, new StatusMail(true, self::SUBJECT)));
         $submission = new Submission($form, 'reminder-submission');
         $submission->recordAnswers([

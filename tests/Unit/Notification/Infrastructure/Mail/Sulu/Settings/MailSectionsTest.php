@@ -46,14 +46,14 @@ final class MailSectionsTest extends TestCase
     public function testTheConfirmationSwitchIsTheInverseOfTheStoredDisableFlag(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails($stored));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled($stored)));
 
         $this->customerMail()->write($form, [
             'disableCustomerMails' => $disable,
             'sendCustomerMails' => $send,
         ]);
 
-        self::assertSame($expectedDisabled, $form->getMailSettings()->isDisableCustomerMails());
+        self::assertSame($expectedDisabled, $form->getMailSettings()->customerMail()->isDisabled());
         self::assertSame(! $expectedDisabled, $this->customerMail()->read($form)['sendCustomerMails']);
     }
 
@@ -75,13 +75,13 @@ final class MailSectionsTest extends TestCase
     public function testTheAdminMailModeIsStoredAndReadBack(AdminMailMode $stored, ?string $chosen, AdminMailMode $expected): void
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode($stored));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode($stored)));
 
         $this->adminMail()->write($form, [
             'adminMailMode' => $chosen,
         ]);
 
-        self::assertSame($expected, $form->getMailSettings()->getAdminMailMode());
+        self::assertSame($expected, $form->getMailSettings()->adminMail()->mode());
         self::assertSame($expected->value, $this->adminMail()->read($form)['adminMailMode']);
     }
 
@@ -167,21 +167,21 @@ final class MailSectionsTest extends TestCase
 
         self::assertSame([[
             'text' => '<p>Route</p>',
-        ]], $form->getMailSettings()->getCustomerTextBlocks());
+        ]], $form->getMailSettings()->customerMail()->textBlocks());
     }
 
     public function testMissingTextsKeepWhatIsStoredAndNullClearsThem(): void
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withSubject('Stored'))->withCustomerMail($form->getMailSettings()->customerMail()->withSubject('Stored')));
 
         $this->adminMail()->write($form, []);
         $this->customerMail()->write($form, [
             'customerSubject' => null,
         ]);
 
-        self::assertSame('Stored', $form->getMailSettings()->getSubject());
-        self::assertNull($form->getMailSettings()->getCustomerSubject());
+        self::assertSame('Stored', $form->getMailSettings()->adminMail()->subject());
+        self::assertNull($form->getMailSettings()->customerMail()->subject());
     }
 
     public function testATemplateThatIsNotRegisteredFallsBackToTheDefault(): void
@@ -228,7 +228,7 @@ final class MailSectionsTest extends TestCase
     public function testTheFormTellsWhetherItCostsMoneyAndWhichVariablesItsMailsOffer(PaymentSettings $paymentSettings, bool $costsMoney, array $variables): void
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withIncludeReceiptInAdminMail(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceipt(true)));
         $settings = InMemoryFormPaymentSettings::with($form, $paymentSettings);
         $mailVariables = new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator(), [
             new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), new IdentityTranslator()),

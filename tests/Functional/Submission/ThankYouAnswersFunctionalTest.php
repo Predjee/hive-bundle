@@ -107,7 +107,7 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('walk');
         $hiveForm->rename('Walk');
         $hiveForm->showSummaryAfterSending($showSummary);
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
 
         $participant = $this->step($hiveForm, 'participant', 'Participant', 0);
         $this->field($participant, 'name', 'Name', 'text', 0);

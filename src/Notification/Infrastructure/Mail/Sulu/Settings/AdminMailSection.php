@@ -114,18 +114,18 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         return [
             MailFormFacts::COSTS_MONEY => $this->payments->costsMoney($form),
             MailFormFacts::VARIABLES => $this->variables->generalVariableNames($form),
-            self::MODE => $mail->getAdminMailMode()->value,
-            'subject' => $mail->getSubject(),
-            'mailTextAdmin' => $mail->getMailTextAdmin(),
-            'includeFormCopyInAdminMail' => $mail->isIncludeFormCopyInAdminMail(),
-            'includeReceiptInAdminMail' => $mail->isIncludeReceiptInAdminMail(),
+            self::MODE => $mail->adminMail()->mode()->value,
+            'subject' => $mail->adminMail()->subject(),
+            'mailTextAdmin' => $mail->adminMail()->text(),
+            'includeFormCopyInAdminMail' => $mail->adminMail()->includesFormCopy(),
+            'includeReceiptInAdminMail' => $mail->adminMail()->includesReceipt(),
             'receivers' => array_values(array_map(static fn (array $receiver): array => [
                 'type' => $receiver['type'],
                 'email' => $receiver['email'],
                 'name' => $receiver['name'] ?? null,
                 'receiverType' => $receiver['receiverType'] ?? $receiver['type'],
                 'conditions' => $receiver['conditions'] ?? null,
-            ], $mail->getReceivers())),
+            ], $mail->adminMail()->receivers())),
         ];
     }
 
@@ -136,28 +136,29 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $mail = $form->getMailSettings();
         $mode = $values->string(self::MODE);
 
-        $mail = $mail
-            ->withAdminMailMode($mode === null ? $mail->getAdminMailMode() : $this->mode($mode))
-            ->withSubject($values->stringOr('subject', $mail->getSubject()))
-            ->withMailTextAdmin($values->stringOr('mailTextAdmin', $mail->getMailTextAdmin()))
-            ->withIncludeFormCopyInAdminMail($values->bool('includeFormCopyInAdminMail') ?? $mail->isIncludeFormCopyInAdminMail())
-            ->withIncludeReceiptInAdminMail($values->bool('includeReceiptInAdminMail') ?? $mail->isIncludeReceiptInAdminMail());
+        $admin = $mail->adminMail();
+        $admin = $admin
+            ->withMode($mode === null ? $admin->mode() : $this->mode($mode))
+            ->withSubject($values->stringOr('subject', $admin->subject()))
+            ->withText($values->stringOr('mailTextAdmin', $admin->text()))
+            ->withFormCopy($values->bool('includeFormCopyInAdminMail') ?? $admin->includesFormCopy())
+            ->withReceipt($values->bool('includeReceiptInAdminMail') ?? $admin->includesReceipt());
 
         $receivers = $values->rows('receivers');
         if ($receivers !== null) {
-            $mail = $mail->withReceivers(array_map($this->receiver(...), $receivers));
+            $admin = $admin->withReceivers(array_map($this->receiver(...), $receivers));
         }
 
-        $form->changeMailSettings($mail);
+        $form->changeMailSettings($mail->withAdminMail($admin));
     }
 
     #[\Override]
     public function summary(FormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
-        $receivers = array_values(array_filter($mail->getReceivers(), static fn (array $receiver): bool => trim($receiver['email']) !== ''));
+        $receivers = array_values(array_filter($mail->adminMail()->receivers(), static fn (array $receiver): bool => trim($receiver['email']) !== ''));
         usort($receivers, static fn (array $a, array $b): int => (($a['receiverType'] ?? 'to') !== 'to') <=> (($b['receiverType'] ?? 'to') !== 'to'));
-        $mode = $mail->getAdminMailMode();
+        $mode = $mail->adminMail()->mode();
         $missing = $mode->mailsTheOrganisation() && $receivers === [];
 
         return new SettingsSummary('yiggle_hive.form.email.section_admin_summary', [

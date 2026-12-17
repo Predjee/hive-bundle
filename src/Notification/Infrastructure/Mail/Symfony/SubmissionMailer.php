@@ -135,7 +135,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
     private function adminMail(FormInterface $form, SubmissionInterface $submission): void
     {
-        if (! $form->getMailSettings()->getAdminMailMode()->mailsEachSubmission()) {
+        if (! $form->getMailSettings()->adminMail()->mode()->mailsEachSubmission()) {
             return;
         }
 
@@ -152,7 +152,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
         $visibleData = $this->conditions->visibleData($form, $submission);
         $hasReceiver = false;
-        foreach ($form->getMailSettings()->getReceivers() as $receiver) {
+        foreach ($form->getMailSettings()->adminMail()->receivers() as $receiver) {
             $emailAddress = $receiver['email'] ?? null;
             if (! \is_string($emailAddress) || ! filter_var($emailAddress, \FILTER_VALIDATE_EMAIL)) {
                 continue;
@@ -178,7 +178,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
     private function customerConfirmation(FormInterface $form, SubmissionInterface $submission): void
     {
-        if (! $form->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($form, $submission)) {
+        if (! $form->getMailSettings()->customerMail()->isDisabled() && $this->customers->mayMail($form, $submission)) {
             $this->mailCustomer($form, $submission);
         }
     }

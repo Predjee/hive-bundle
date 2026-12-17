@@ -84,8 +84,8 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('priced');
         $hiveForm->rename('Priced');
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online)));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);

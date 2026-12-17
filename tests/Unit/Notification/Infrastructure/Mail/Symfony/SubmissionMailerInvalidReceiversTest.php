@@ -9,6 +9,8 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\AdminMail;
+use Yiggle\Hive\Form\Domain\Model\CustomerMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -32,27 +34,29 @@ final class SubmissionMailerInvalidReceiversTest extends TestCase
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
-            ->withAdminMailMode(AdminMailMode::PerSubmission)
-            ->withDisableCustomerMails(true)
-            ->withReceivers([
-                [
-                    'type' => 'receiver',
-                    'email' => 'not-an-email',
-                    'name' => 'Bad',
-                    'receiverType' => 'to',
-                ],
-                [
-                    'type' => 'receiver',
-                    'email' => '',
-                    'name' => 'Empty',
-                    'receiverType' => 'cc',
-                ],
-            ])
+            ->withAdminMail(AdminMail::standard()
+                ->withMode(AdminMailMode::PerSubmission)
+                ->withReceivers([
+                    [
+                        'type' => 'receiver',
+                        'email' => 'not-an-email',
+                        'name' => 'Bad',
+                        'receiverType' => 'to',
+                    ],
+                    [
+                        'type' => 'receiver',
+                        'email' => '',
+                        'name' => 'Empty',
+                        'receiverType' => 'cc',
+                    ],
+                ])
+                ->withSubject(null)
+                ->withText(null))
+            ->withCustomerMail(CustomerMail::standard()
+                ->withDisabled(true)
+                ->withFormCopy(false))
             ->withFromEmail(null)
-            ->withFromName(null)
-            ->withSubject(null)
-            ->withMailTextAdmin(null)
-            ->withIncludeFormCopyInCustomerMail(false));
+            ->withFromName(null));
         $form->method('getSteps')->willReturn([]);
         $form->method('getTitle')->willReturn('Test Wizard');
 

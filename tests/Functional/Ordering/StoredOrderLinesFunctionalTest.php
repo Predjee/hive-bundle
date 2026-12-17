@@ -173,7 +173,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('meals');
         $hiveForm->rename('Meals');
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)->withReceipt(true))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true))->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);

@@ -10,6 +10,8 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\AdminMail;
+use Yiggle\Hive\Form\Domain\Model\CustomerMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -35,14 +37,16 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
-            ->withAdminMailMode(AdminMailMode::None)
-            ->withDisableCustomerMails(false)
-            ->withCustomerEmailToField('email')
+            ->withAdminMail(AdminMail::standard()
+                ->withMode(AdminMailMode::None)
+                ->withSubject(null))
+            ->withCustomerMail(CustomerMail::standard()
+                ->withDisabled(false)
+                ->withToField('email')
+                ->withText(null)
+                ->withFormCopy(false))
             ->withFromEmail(null)
-            ->withFromName(null)
-            ->withSubject(null)
-            ->withMailTextCustomer(null)
-            ->withIncludeFormCopyInCustomerMail(false));
+            ->withFromName(null));
         $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
         $field->rename('email');
         $field->changeType('email');
@@ -78,14 +82,16 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
-            ->withAdminMailMode(AdminMailMode::None)
-            ->withDisableCustomerMails(false)
-            ->withCustomerEmailToField('email')
+            ->withAdminMail(AdminMail::standard()
+                ->withMode(AdminMailMode::None)
+                ->withSubject(null))
+            ->withCustomerMail(CustomerMail::standard()
+                ->withDisabled(false)
+                ->withToField('email')
+                ->withText(null)
+                ->withFormCopy(false))
             ->withFromEmail(null)
-            ->withFromName(null)
-            ->withSubject(null)
-            ->withMailTextCustomer(null)
-            ->withIncludeFormCopyInCustomerMail(false));
+            ->withFromName(null));
         $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
         $field->rename('email');
         $field->changeType('email');

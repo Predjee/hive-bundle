@@ -68,15 +68,17 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
         $form->changeLocale($locale);
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
-            ->withReceivers([[
-                'type' => 'to',
-                'email' => 'office@example.test',
-            ]])
-            ->withCustomerEmailToField('email')
-            ->withIncludeFormCopyInAdminMail(true)
-            ->withIncludeFormCopyInCustomerMail(true)
-            ->withIncludeReceiptInAdminMail(true)
-            ->withIncludeReceiptInCustomerMail(true));
+            ->withAdminMail($form->getMailSettings()->adminMail()
+                ->withReceivers([[
+                    'type' => 'to',
+                    'email' => 'office@example.test',
+                ]])
+                ->withFormCopy(true)
+                ->withReceipt(true))
+            ->withCustomerMail($form->getMailSettings()->customerMail()
+                ->withToField('email')
+                ->withFormCopy(true)
+                ->withReceipt(true)));
         $step = new Step('only');
         $step->retitle('Only');
         $form->addStep($step);

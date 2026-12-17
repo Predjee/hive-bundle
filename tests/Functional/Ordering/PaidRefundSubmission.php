@@ -48,9 +48,10 @@ trait PaidRefundSubmission
         $step->addStepField(new StepField($step, $field));
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('shop@example.test')
-            ->withCustomerEmailToField('email')
-            ->withAdminMailMode(AdminMailMode::None)
-            ->withDisableCustomerMails(true)
+            ->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None))
+            ->withCustomerMail($form->getMailSettings()->customerMail()
+                ->withToField('email')
+                ->withDisabled(true))
             ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
         $submission = new Submission($form, 'refund-submission');
         $submission->recordAnswers([

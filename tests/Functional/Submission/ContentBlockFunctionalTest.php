@@ -64,8 +64,8 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('content');
         $hiveForm->rename('Content');
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);

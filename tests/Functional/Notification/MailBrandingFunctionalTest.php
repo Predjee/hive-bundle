@@ -54,7 +54,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $form = new Form('test-mail-form');
         $form->rename('Walk');
         $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
-        $form->changeMailSettings($form->getMailSettings()->withSubject('Registration of {{name}}'));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withSubject('Registration of {{name}}')));
         $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
         $step = new Step('contact');
         $form->addStep($step);

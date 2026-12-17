@@ -32,7 +32,7 @@ final readonly class CustomerRecipientResolver
 
     public function address(FormInterface $form, SubmissionInterface $submission): ?string
     {
-        $toFieldKey = $form->getMailSettings()->getCustomerEmailToField();
+        $toFieldKey = $form->getMailSettings()->customerMail()->toField();
         if (! $toFieldKey) {
             return null;
         }

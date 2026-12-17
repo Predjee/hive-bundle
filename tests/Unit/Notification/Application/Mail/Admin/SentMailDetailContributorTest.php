@@ -21,10 +21,10 @@ final class SentMailDetailContributorTest extends TestCase
     public function testMailsThatCouldGoOutAreShownAsSent(): void
     {
         $form = new Form('form');
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]));
+        ]])));
 
         self::assertSame(['mail.admin_notification', 'mail.confirmation', 'mail.payment_failed'], $this->keys($form, 'person@example.test'));
     }
@@ -32,7 +32,7 @@ final class SentMailDetailContributorTest extends TestCase
     public function testATurnedOffConfirmationIsNotShownAsSent(): void
     {
         $form = new Form('form');
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
 
         self::assertSame(['mail.payment_failed'], $this->keys($form, 'person@example.test'));
     }

@@ -79,11 +79,11 @@ final class SubmissionMailerStatusMailTest extends TestCase
 
         $form = new Form('form');
         $form->rename('Walk');
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->changeMailSettings($form->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerTextBlocks([[
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withText('<p>Confirmation</p>')));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withTextBlocks([[
             'text' => '<p>Extra</p>',
-        ]]));
+        ]])));
         $form->changeMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
         $step = new Step('contact');
         $form->addStep($step);

@@ -41,7 +41,7 @@ final readonly class FormDefinitionValidator
         $fields = $this->fieldIndex($form);
         $problems = $this->scanSteps($form, $fields);
 
-        foreach ($form->getMailSettings()->getReceivers() as $index => $receiver) {
+        foreach ($form->getMailSettings()->adminMail()->receivers() as $index => $receiver) {
             $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
             if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
                 $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
@@ -49,15 +49,15 @@ final readonly class FormDefinitionValidator
             $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($receiver['conditions'] ?? null), $receiverLabel)];
         }
 
-        foreach ($form->getMailSettings()->getCustomerTextBlocks() as $index => $block) {
+        foreach ($form->getMailSettings()->customerMail()->textBlocks() as $index => $block) {
             $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($block['conditions'] ?? null), \sprintf('extra customer text %d', $index + 1))];
         }
 
-        if ($form->getMailSettings()->getAdminMailMode()->mailsTheOrganisation() && $form->getMailSettings()->getReceivers() === []) {
+        if ($form->getMailSettings()->adminMail()->mode()->mailsTheOrganisation() && $form->getMailSettings()->adminMail()->receivers() === []) {
             $problems[] = 'The mail to us is enabled, but there are no receivers.';
         }
 
-        if (! $form->getMailSettings()->isDisableCustomerMails() && ($form->getMailSettings()->getCustomerEmailToField() ?? '') === '') {
+        if (! $form->getMailSettings()->customerMail()->isDisabled() && ($form->getMailSettings()->customerMail()->toField() ?? '') === '') {
             $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
         }
 

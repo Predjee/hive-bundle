@@ -79,7 +79,7 @@ final readonly class AdminDigestMailer implements AdminDigestMailerInterface
             ]);
 
         $hasReceiver = false;
-        foreach ($form->getMailSettings()->getReceivers() as $receiver) {
+        foreach ($form->getMailSettings()->adminMail()->receivers() as $receiver) {
             $address = $receiver['email'];
             if (! filter_var($address, \FILTER_VALIDATE_EMAIL)) {
                 continue;

@@ -84,13 +84,13 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     public function testEmailEditorHtmlIsSanitizedAndSubmissionValuesAreEscaped(bool $admin): void
     {
         $hiveForm = $this->createWizard();
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withMailTextAdmin(self::EDITOR_HTML));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withText(self::EDITOR_HTML)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withText(self::EDITOR_HTML)));
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
         $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
             'hiveForm' => $hiveForm,
-            'introText' => $admin ? $hiveForm->getMailSettings()->getMailTextAdmin() : $hiveForm->getMailSettings()->getMailTextCustomer(),
+            'introText' => $admin ? $hiveForm->getMailSettings()->adminMail()->text() : $hiveForm->getMailSettings()->customerMail()->text(),
             'fields' => [[
                 'label' => '<script>label</script>',
                 'value' => '<img src=x onerror=alert(5)>',

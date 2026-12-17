@@ -95,13 +95,13 @@ final class ConditionConsumersTest extends TestCase
     public function testEmailOmitsHiddenFieldsAndDoesNotUseHiddenRecipient(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'email' => 'admin@example.test',
             'name' => 'Admin',
             'receiverType' => 'to',
             'type' => 'receiver',
-        ]]));
+        ]])));
         $submission = new Submission($form, 'submission');
         $submission->recordAnswers($this->answers(), SearchText::none(), AnswerKeys::none());
         $mailer = $this->createMock(MailerInterface::class);

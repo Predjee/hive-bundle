@@ -310,7 +310,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withOwnCustomers($buyers, SalesRegion::Abroad);
         $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true))->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
         $hiveForm->addStep($step);

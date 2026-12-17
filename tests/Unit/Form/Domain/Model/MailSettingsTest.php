@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\AdminMail;
+use Yiggle\Hive\Form\Domain\Model\CustomerMail;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
@@ -16,16 +18,18 @@ final class MailSettingsTest extends TestCase
     public function testDefaultsSendBothMailsWithAFormCopyForTheAdminOnly(): void
     {
         $settings = new MailSettings();
+        $admin = $settings->adminMail();
+        $customer = $settings->customerMail();
 
-        self::assertSame(AdminMailMode::PerSubmission, $settings->getAdminMailMode());
-        self::assertFalse($settings->isDisableCustomerMails());
-        self::assertTrue($settings->isIncludeFormCopyInAdminMail());
-        self::assertFalse($settings->isIncludeFormCopyInCustomerMail());
-        self::assertFalse($settings->isIncludeReceiptInAdminMail());
-        self::assertFalse($settings->isIncludeReceiptInCustomerMail());
-        self::assertSame([], $settings->getReceivers());
-        self::assertSame([], $settings->getCustomerTextBlocks());
-        self::assertNull($settings->getSubject());
+        self::assertSame(AdminMailMode::PerSubmission, $admin->mode());
+        self::assertFalse($customer->isDisabled());
+        self::assertTrue($admin->includesFormCopy());
+        self::assertFalse($customer->includesFormCopy());
+        self::assertFalse($admin->includesReceipt());
+        self::assertFalse($customer->includesReceipt());
+        self::assertSame([], $admin->receivers());
+        self::assertSame([], $customer->textBlocks());
+        self::assertNull($admin->subject());
         self::assertNull($settings->getFromEmail());
         self::assertEquals(new MailBranding(), $settings->getMailBranding());
         self::assertFalse($settings->getStatusMail(StatusMailType::PaymentReminder)->enabled);
@@ -43,37 +47,53 @@ final class MailSettingsTest extends TestCase
         ]];
 
         $changed = $original
-            ->withSubject('New registration')
-            ->withCustomerSubject('Thanks')
             ->withFromName('Office')
-            ->withMailTextAdmin('<p>Admin</p>')
-            ->withMailTextCustomer('<p>Customer</p>')
-            ->withCustomerEmailToField('email')
-            ->withReceivers($receivers)
-            ->withCustomerTextBlocks($blocks)
-            ->withAdminMailMode(AdminMailMode::None)
-            ->withDisableCustomerMails(true)
-            ->withIncludeFormCopyInAdminMail(false)
-            ->withIncludeFormCopyInCustomerMail(true)
-            ->withIncludeReceiptInAdminMail(true)
-            ->withIncludeReceiptInCustomerMail(true);
+            ->withAdminMail(AdminMail::standard()
+                ->withSubject('New registration')
+                ->withText('<p>Admin</p>')
+                ->withReceivers($receivers)
+                ->withMode(AdminMailMode::None)
+                ->withFormCopy(false)
+                ->withReceipt(true))
+            ->withCustomerMail(CustomerMail::standard()
+                ->withSubject('Thanks')
+                ->withText('<p>Customer</p>')
+                ->withToField('email')
+                ->withTextBlocks($blocks)
+                ->withDisabled(true)
+                ->withFormCopy(true)
+                ->withReceipt(true));
 
         self::assertNotSame($original, $changed);
         self::assertEquals(new MailSettings(), $original);
-        self::assertSame('New registration', $changed->getSubject());
-        self::assertSame('Thanks', $changed->getCustomerSubject());
         self::assertSame('Office', $changed->getFromName());
-        self::assertSame('<p>Admin</p>', $changed->getMailTextAdmin());
-        self::assertSame('<p>Customer</p>', $changed->getMailTextCustomer());
-        self::assertSame('email', $changed->getCustomerEmailToField());
-        self::assertSame($receivers, $changed->getReceivers());
-        self::assertSame($blocks, $changed->getCustomerTextBlocks());
-        self::assertSame(AdminMailMode::None, $changed->getAdminMailMode());
-        self::assertTrue($changed->isDisableCustomerMails());
-        self::assertFalse($changed->isIncludeFormCopyInAdminMail());
-        self::assertTrue($changed->isIncludeFormCopyInCustomerMail());
-        self::assertTrue($changed->isIncludeReceiptInAdminMail());
-        self::assertTrue($changed->isIncludeReceiptInCustomerMail());
+        $admin = $changed->adminMail();
+        self::assertSame('New registration', $admin->subject());
+        self::assertSame('<p>Admin</p>', $admin->text());
+        self::assertSame($receivers, $admin->receivers());
+        self::assertSame(AdminMailMode::None, $admin->mode());
+        self::assertFalse($admin->includesFormCopy());
+        self::assertTrue($admin->includesReceipt());
+        $customer = $changed->customerMail();
+        self::assertSame('Thanks', $customer->subject());
+        self::assertSame('<p>Customer</p>', $customer->text());
+        self::assertSame('email', $customer->toField());
+        self::assertSame($blocks, $customer->textBlocks());
+        self::assertTrue($customer->isDisabled());
+        self::assertTrue($customer->includesFormCopy());
+        self::assertTrue($customer->includesReceipt());
+    }
+
+    public function testAPartsWithersLeaveThePartUntouched(): void
+    {
+        $admin = AdminMail::standard();
+        $customer = CustomerMail::standard();
+
+        $admin->withMode(AdminMailMode::DailyDigest)->withSubject('x');
+        $customer->withDisabled(true)->withToField('email');
+
+        self::assertEquals(AdminMail::standard(), $admin);
+        self::assertEquals(CustomerMail::standard(), $customer);
     }
 
     public function testFromEmailIsTrimmedAndLowerCased(): void
@@ -107,13 +127,13 @@ final class MailSettingsTest extends TestCase
 
     public function testEmptyTextBlocksAreStoredAsNone(): void
     {
-        $settings = new MailSettings()
-            ->withCustomerTextBlocks([[
+        $customer = CustomerMail::standard()
+            ->withTextBlocks([[
                 'text' => 'x',
             ]])
-            ->withCustomerTextBlocks([]);
+            ->withTextBlocks([]);
 
-        self::assertSame([], $settings->getCustomerTextBlocks());
-        self::assertEquals(new MailSettings(), $settings);
+        self::assertSame([], $customer->textBlocks());
+        self::assertEquals(CustomerMail::standard(), $customer);
     }
 }

@@ -227,8 +227,8 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
     {
         $form = new Form('form');
         $form->rename('Webhook form');
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
         $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('form-step');
         $step->retitle('Step');

@@ -77,7 +77,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->createSubmissions();
         $form = $this->em->find(Form::class, 'handling');
         self::assertInstanceOf(Form::class, $form);
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField(null)));
         $this->em->flush();
 
         $rows = array_column($this->request('GET', '/admin/api/hive/forms/handling/submissions')['_embedded']['hive_submissions'], null, 'id');
@@ -194,7 +194,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $form = new Form('handling');
         $form->rename('Walk')->followUpSubmissions(true);
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
         $step = new Step('contact');
         $step->retitle('Contact');
         $form->addStep($step);

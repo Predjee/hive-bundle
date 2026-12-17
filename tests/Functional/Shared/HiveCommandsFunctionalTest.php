@@ -118,8 +118,8 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
     {
         $form = new Form($uuid);
         $form->rename($title);
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step($uuid . '-step');
         $step->retitle('Step');
         $form->addStep($step);

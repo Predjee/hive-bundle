@@ -51,12 +51,12 @@ final class SubmissionMailerReceiptTest extends TestCase
         $form = new Form('form');
         $form->rename('Registration');
         $paymentSettings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
-        $form->changeMailSettings($form->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceipt($enabled)));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]));
+        ]])));
 
         $submission = Submissions::make($form, 'ref-1', status: SubmissionStatus::Completed, totalMinor: 1000);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
@@ -87,13 +87,13 @@ final class SubmissionMailerReceiptTest extends TestCase
 
         $form = new Form('form');
         $form->rename('Registration');
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
-        $form->changeMailSettings($form->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
-        $form->changeMailSettings($form->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withSubject('Thanks {{first_name}} ({{referentie}})')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withText('<p>Hello {{first_name}}, {{nickname|friend}}</p>')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]));
+        ]])));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('first-name');
@@ -136,13 +136,13 @@ final class SubmissionMailerReceiptTest extends TestCase
 
         $form = new Form('form');
         $form->rename('Registration');
-        $form->changeMailSettings($form->getMailSettings()->withSubject('New registration'));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerSubject($customerSubject));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withSubject('New registration')));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withSubject($customerSubject)));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]));
+        ]])));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('email-field');

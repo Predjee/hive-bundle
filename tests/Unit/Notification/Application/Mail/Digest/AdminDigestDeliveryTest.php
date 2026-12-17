@@ -232,7 +232,7 @@ final class AdminDigestDeliveryTest extends TestCase
     private function form(AdminMailMode $mode): Form
     {
         $form = new Form('wizard');
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode($mode));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode($mode)));
 
         return $form;
     }

@@ -59,18 +59,18 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testReceiverAndMailProblemsAreReported(): void
     {
         $form = $this->validForm();
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'to',
             'email' => 'not-an-address',
-        ]]));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        ]])));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField(null)));
 
         self::assertSame([
             'Receiver 1 (not-an-address) is not a valid e-mail address.',
             'The mail to the customer is enabled, but no e-mail field is chosen to send it to.',
         ], $this->validator()->validate($form));
 
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([]));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([])));
 
         self::assertContains('The mail to us is enabled, but there are no receivers.', $this->validator()->validate($form));
     }
@@ -78,10 +78,10 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testDisabledMailsNeedNoReceivers(): void
     {
         $form = $this->validForm();
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([]));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([])));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField(null)));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
 
         self::assertSame([], $this->validator()->validate($form));
     }
@@ -230,13 +230,13 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testReceiverConditionsAreChecked(): void
     {
         $form = $this->validForm();
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([
             [
                 'type' => 'to',
                 'email' => 'office@example.com',
                 'conditions' => $this->rule('step-1', 'removed')->toArray(),
             ],
-        ]));
+        ])));
 
         self::assertSame(
             ['A rule of receiver 1 (office@example.com) refers to the field "removed", which no longer exists.'],
@@ -366,11 +366,11 @@ final class FormDefinitionValidatorTest extends TestCase
         $step->retitle('Details');
         $form->addStep($step);
         $this->addField($form, 'email', 'email');
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'to',
             'email' => 'office@example.com',
-        ]]));
-        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        ]])));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
 
         return $form;
     }

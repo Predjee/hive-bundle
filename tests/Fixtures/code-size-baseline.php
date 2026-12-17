@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-// Classes over a size limit when the limits became hard. Entries only go down; see CodeSizeTest.
+// Classes over a size limit when the limits became hard. Entries only go down; see CodeSizeTest. An entry marked
+// approved stays on purpose, for the reason given.
 return [
     'Discount/Application/Admin/DiscountTerms.php::DiscountTerms' => [
         'methods' => [
@@ -68,11 +69,9 @@ return [
     'Form/Domain/Definition/StepDefinition.php::StepDefinition' => [
         'constructor' => 7,
     ],
+    // Approved: one getter per method of the @api FormInterface.
     'Form/Domain/Model/Form.php::Form' => [
         'lines' => 378,
-    ],
-    'Form/Domain/Model/MailSettings.php::MailSettings' => [
-        'lines' => 317,
     ],
     'Form/Domain/Receipt/Receipt.php::Receipt' => [
         'methods' => [
@@ -242,6 +241,7 @@ return [
             'planAmount' => 38,
         ],
     ],
+    // Approved: one getter per method of the @api OrderInterface.
     'Ordering/Domain/Model/Order.php::Order' => [
         'lines' => 363,
         'methods' => [
@@ -437,6 +437,7 @@ return [
             'of' => 32,
         ],
     ],
+    // Approved: one getter per method of the @api SubmissionInterface.
     'Submission/Domain/Model/Submission.php::Submission' => [
         'lines' => 302,
     ],

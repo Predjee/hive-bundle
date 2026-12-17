@@ -153,8 +153,8 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('uploads');
         $hiveForm->rename('Uploads');
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMailMode(AdminMailMode::None));
-        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],
         ]], ['contact', 'name', 'text', []]] as $position => [$stepId, $name, $type, $config]) {

@@ -60,8 +60,9 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
         $form->changeLocale($locale);
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
-            ->withCustomerEmailToField('email')
-            ->withIncludeFormCopyInCustomerMail(true));
+            ->withCustomerMail($form->getMailSettings()->customerMail()
+                ->withToField('email')
+                ->withFormCopy(true)));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('email-field');

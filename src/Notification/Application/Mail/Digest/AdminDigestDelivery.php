@@ -41,7 +41,7 @@ final readonly class AdminDigestDelivery
      */
     public function deliver(FormInterface $form): bool
     {
-        if ($form->getMailSettings()->getAdminMailMode() !== AdminMailMode::DailyDigest) {
+        if ($form->getMailSettings()->adminMail()->mode() !== AdminMailMode::DailyDigest) {
             return false;
         }
 

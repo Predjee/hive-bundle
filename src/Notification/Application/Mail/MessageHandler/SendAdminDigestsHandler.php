@@ -26,7 +26,7 @@ final readonly class SendAdminDigestsHandler
     public function __invoke(SendAdminDigests $message): void
     {
         foreach ($this->forms->findAll() as $form) {
-            if ($form->getMailSettings()->getAdminMailMode() === AdminMailMode::DailyDigest) {
+            if ($form->getMailSettings()->adminMail()->mode() === AdminMailMode::DailyDigest) {
                 $this->bus->dispatch(new SendAdminDigest($form->getUuid()));
             }
         }

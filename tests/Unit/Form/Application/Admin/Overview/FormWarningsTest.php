@@ -22,10 +22,10 @@ final class FormWarningsTest extends TestCase
     public function testAnOnlineFormWithReceiversOnlyWarnsAboutItsEmptyStep(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'to',
             'email' => 'office@example.com',
-        ]]));
+        ]])));
         $form->addStep(new Step('step'));
 
         self::assertSame([self::PREFIX . 'step_problems'], $this->keys($form));
@@ -52,7 +52,7 @@ final class FormWarningsTest extends TestCase
     public function testProblemsInTheStepsAreCounted(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
         $form->addStep(new Step('one'));
         $form->addStep(new Step('two'));
 
@@ -67,7 +67,7 @@ final class FormWarningsTest extends TestCase
     public function testAClosingDateStillAheadIsNoWarning(): void
     {
         $form = $this->form();
-        $form->changeMailSettings($form->getMailSettings()->withAdminMailMode(AdminMailMode::None));
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
         $form->changeAvailability(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-06-02')));
 
         self::assertNotContains(self::PREFIX . 'closed', $this->keys($form));
