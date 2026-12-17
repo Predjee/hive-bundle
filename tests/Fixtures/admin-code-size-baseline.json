@@ -9,9 +9,6 @@
       "RefundDialog": 108
     }
   },
-  "shared/settings/SettingsDocument.js": {
-    "lines": 453
-  },
   "shared/settings/SettingsField.js": {
     "functions": {
       "SettingsField": 80

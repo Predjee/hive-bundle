@@ -154,6 +154,18 @@ export function isVisible(field, data, evaluate) {
   }
 }
 
+/** A condition that fails to evaluate leaves the field editable. */
+export function isDisabled(field, data, evaluate) {
+  if (typeof field?.disabledCondition !== 'string' || field.disabledCondition === '') {
+    return false;
+  }
+  try {
+    return Boolean(evaluate(field.disabledCondition, data));
+  } catch {
+    return false;
+  }
+}
+
 export function saveState(changedCount) {
   return changedCount === 0
     ? { key: 'yiggle_hive.settings.all_saved', parameters: {} }
