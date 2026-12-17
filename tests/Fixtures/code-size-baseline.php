@@ -243,9 +243,7 @@ return [
         ],
     ],
     'Ordering/Application/Refund/RefundCalculator.php::RefundCalculator' => [
-        'lines' => 292,
         'methods' => [
-            'discountShares' => 33,
             'plan' => 41,
             'planAmount' => 38,
         ],

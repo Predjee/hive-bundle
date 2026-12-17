@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Ordering\Application\Refund;
 
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
@@ -36,7 +35,7 @@ final class RefundCalculator
         }
 
         $refunded = self::refundedQuantities($earlier);
-        $items = self::items($order);
+        $items = PaidItems::of($order);
         $selection ??= array_map(static fn (array $item): int => $item['line']->getQuantity() - ($refunded[$item['id']] ?? 0), $items);
 
         $lines = self::lines($selection, $items, $refunded);
@@ -92,7 +91,7 @@ final class RefundCalculator
             return self::plan($order, $earlier, null);
         }
 
-        $open = array_filter(self::openAmounts(self::items($order), $earlier), static fn (array $item): bool => $item['grossMinor'] > 0);
+        $open = array_filter(self::openAmounts(PaidItems::of($order), $earlier), static fn (array $item): bool => $item['grossMinor'] > 0);
         if ($open === []) {
             throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
         }
@@ -102,7 +101,7 @@ final class RefundCalculator
         $lines = [];
         $assigned = 0;
         foreach ($open as $id => $item) {
-            $gross = $id === $last ? $amountMinor - $assigned : self::proportion($amountMinor, $item['grossMinor'], $base);
+            $gross = $id === $last ? $amountMinor - $assigned : PaidItems::proportion($amountMinor, $item['grossMinor'], $base);
             $assigned += $gross;
             if ($gross === 0) {
                 continue;
@@ -111,7 +110,7 @@ final class RefundCalculator
                 'line' => $id,
                 'quantity' => 0,
                 'grossMinor' => $gross,
-                'taxMinor' => self::proportion($item['taxMinor'], $gross, $item['grossMinor']),
+                'taxMinor' => PaidItems::proportion($item['taxMinor'], $gross, $item['grossMinor']),
             ];
         }
 
@@ -177,85 +176,6 @@ final class RefundCalculator
         }
 
         return $lines;
-    }
-
-    /**
-     * With what the customer paid for each after the discount, gross and VAT.
-     *
-     * @return array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}>
-     */
-    private static function items(OrderInterface $order): array
-    {
-        $lines = [];
-        foreach ($order->getLines() as $line) {
-            $id = $line->getId();
-            if ($line->getKind() === OrderLineKind::Item && $id !== null) {
-                $lines[$id] = $line;
-            }
-        }
-        $discounts = self::discountShares($order, $lines);
-
-        $items = [];
-        foreach ($lines as $id => $line) {
-            $items[$id] = [
-                'id' => $id,
-                'line' => $line,
-                'grossMinor' => $line->getGrossMinor() + ($discounts[$id]['grossMinor'] ?? 0),
-                'taxMinor' => $line->getTaxMinor() + ($discounts[$id]['taxMinor'] ?? 0),
-            ];
-        }
-
-        return $items;
-    }
-
-    /**
-     * Spread the way OrderLineFactory spreads them, so a refund matches the order. Amounts are negative.
-     *
-     * @param array<int, OrderLineInterface> $items
-     * @return array<int, array{grossMinor: int, taxMinor: int}>
-     */
-    private static function discountShares(OrderInterface $order, array $items): array
-    {
-        $shares = [];
-        foreach ($order->getLines() as $discount) {
-            if ($discount->getKind() !== OrderLineKind::Discount) {
-                continue;
-            }
-            $key = $discount->getTaxDecision()?->key();
-            $atRate = array_filter($items, static fn (OrderLineInterface $item): bool => $item->getTaxDecision()?->key() === $key);
-            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossMinor(), $atRate));
-            if ($base <= 0) {
-                continue;
-            }
-            foreach ([
-                'grossMinor' => $discount->getGrossMinor(),
-                'taxMinor' => $discount->getTaxMinor(),
-            ] as $amount => $total) {
-                $assigned = 0;
-                $last = array_key_last($atRate);
-                foreach ($atRate as $id => $item) {
-                    $share = $id === $last ? $total - $assigned : self::proportion($total, $item->getGrossMinor(), $base);
-                    $assigned += $share;
-                    $shares[$id] ??= [
-                        'grossMinor' => 0,
-                        'taxMinor' => 0,
-                    ];
-                    $shares[$id][$amount] += $share;
-                }
-            }
-        }
-
-        return $shares;
-    }
-
-    /**
-     * Half away from zero, like the discount split for positive amounts.
-     */
-    private static function proportion(int $total, int $part, int $base): int
-    {
-        $rounded = intdiv(abs($total) * $part + intdiv($base, 2), $base);
-
-        return $total < 0 ? -$rounded : $rounded;
     }
 
     /**
