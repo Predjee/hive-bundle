@@ -116,6 +116,37 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testAFormInvoicedOnPlacementKeepsItsReminderDaysAndText(): void
+    {
+        $this->em->persist(InvoiceFixtures::completeShop());
+        $this->em->flush();
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Reminded by mail',
+        ]);
+        $form = $this->json();
+        $id = $form['id'];
+        self::assertIsString($id);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, array_replace($form, [
+            'invoiceMode' => 'on_placement',
+            'firstReminderDays' => '7',
+            'secondReminderDays' => '',
+            'thirdReminderDays' => 21,
+            'invoiceReminderSubject' => 'Still open',
+            'invoiceReminderText' => '<p>Please pay.</p>',
+        ]));
+        self::assertResponseIsSuccessful();
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        $stored = $this->json();
+        self::assertSame([7, 21, null], [$stored['firstReminderDays'], $stored['secondReminderDays'], $stored['thirdReminderDays']]);
+        self::assertSame('Still open', $stored['invoiceReminderSubject']);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, array_replace($stored, [
+            'secondReminderDays' => 3,
+        ]));
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testTheInvoiceLinkToTheShopSettingsFollowsTheirPermission(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [

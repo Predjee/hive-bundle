@@ -101,6 +101,12 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
      * Leaves the marker to the invoice, so a test sees its own rule tell it once.
      */
     #[\Override]
+    public function overdueOn(\DateTimeImmutable $sellerDay): array
+    {
+        return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->isOverdueOn($sellerDay)));
+    }
+
+    #[\Override]
     public function overdueNotNoticed(\DateTimeImmutable $sellerDay): array
     {
         return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->isOverdueOn($sellerDay)));

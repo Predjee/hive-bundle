@@ -218,6 +218,9 @@ yiggle_hive:
       payment_failed:
         subject: 'Je betaling is niet gelukt'
         text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
+      invoice_reminder:
+        subject: 'Herinnering: de vervaldatum van je factuur is verstreken'
+        text: 'We hebben de betaling van onze factuur voor %form% nog niet volledig ontvangen, en de vervaldatum is verstreken. Wil je het openstaande bedrag zo snel mogelijk betalen? Heb je inmiddels betaald, dan kun je deze mail negeren.'
       payment_reminder:
         subject: 'Je betaling staat nog open'
         text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'

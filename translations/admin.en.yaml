@@ -110,6 +110,8 @@ yiggle_hive:
       due_date: 'Due date'
       payment_reference: 'Payment reference'
       bank_account: 'Bank account'
+      amount_open: 'Amount still open'
+      reminder_number: 'Reminder number'
       form: 'Form name'
       group_repeat: 'repeat per row (block)…'
       group_list: 'list (one line per row)'
@@ -280,6 +282,7 @@ yiggle_hive:
         customer: 'Mail to the customer'
         payment_failed: 'Mail when the payment fails'
         payment_reminder: 'Payment reminder'
+        invoice_reminder: 'Invoice reminder'
         payment_refunded: 'Mail when money is refunded'
       field_category:
         basic: Basic
@@ -755,6 +758,7 @@ yiggle_hive:
         confirmation: 'Confirmation sent'
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'
+        invoice_reminder: 'Invoice reminder sent'
         payment_refunded: 'Refund mail sent'
         registration_cancelled: 'Cancellation mail sent'
         extra_payment: 'Mail about extra money sent'
@@ -1030,6 +1034,15 @@ yiggle_hive:
       blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} on_placement {Invoice when the order is placed} other {No invoice}}'
+    invoice_reminders:
+      title: 'Payment reminders'
+      info: 'When an invoice is not fully paid by its due date, the customer gets a reminder on the days you choose. Reminders stop once the money is in or the order is cancelled. Hive never adds interest or collection costs; mention them in your text if they apply.'
+      days_1: 'First reminder (days after the due date)'
+      days_2: 'Second reminder (days after the due date)'
+      days_3: 'Third reminder (days after the due date)'
+      days_invalid: 'Choose from 1 to 365 days for each reminder, each later than the one before, or leave them empty.'
+      text_info: 'Use "Insert data" for the amount still open, the due date, the payment reference and which reminder this is. Leave empty for a standard text.'
+      summary: '{count, plural, =0 {No reminders} one {One reminder} other {# reminders}}'
     invoice_layout:
       zone:
         header_left: 'Top left'
@@ -1419,6 +1432,7 @@ yiggle_hive:
         confirmation: 'Confirmations sent'
         payment_failed: 'Payment failed mails'
         payment_reminder: 'Payment reminders'
+        invoice_reminder: 'Invoice reminders'
         payment_refunded: 'Refund mails'
         registration_cancelled: 'Cancellation mails'
     columns:
@@ -1434,6 +1448,7 @@ yiggle_hive:
       confirmation: 'Confirmation after registration'
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
+      invoice_reminder: 'Invoice reminder'
       payment_refunded: 'Refund mail'
       registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Invoicing;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 
 final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepositoryInterface
@@ -15,9 +16,15 @@ final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepository
      */
     private \WeakMap $settings;
 
+    /**
+     * @var \WeakMap<FormInterface, ReminderSchedule>
+     */
+    private \WeakMap $reminders;
+
     public function __construct()
     {
         $this->settings = new \WeakMap();
+        $this->reminders = new \WeakMap();
     }
 
     public static function with(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays = null): self
@@ -44,6 +51,18 @@ final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepository
     public function save(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays): void
     {
         $this->settings[$form] = [$mode, $paymentTermDays];
+    }
+
+    #[\Override]
+    public function remindersOf(FormInterface $form): ReminderSchedule
+    {
+        return $this->reminders[$form] ?? ReminderSchedule::none();
+    }
+
+    #[\Override]
+    public function saveReminders(FormInterface $form, ReminderSchedule $reminders): void
+    {
+        $this->reminders[$form] = $reminders;
     }
 
     #[\Override]

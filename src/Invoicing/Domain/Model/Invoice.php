@@ -53,6 +53,11 @@ final class Invoice implements InvoiceInterface
     #[ORM\Column(name: 'overdue_noticed_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $overdueNoticedAt = null;
 
+    #[ORM\Column(name: 'reminders_sent', type: 'smallint', options: [
+        'default' => 0,
+    ])]
+    private int $remindersSent = 0;
+
     /**
      * @param Seller       $seller
      * @param Customer     $customer
@@ -370,6 +375,32 @@ final class Invoice implements InvoiceInterface
         $this->overdueNoticedAt = $now;
 
         return true;
+    }
+
+    /**
+     * Counted before the mail goes out, so a repeated run never reminds twice.
+     *
+     * @return int|null the number of the reminder to send, from 1
+     */
+    public function remind(\DateTimeImmutable $sellerDay, ReminderSchedule $schedule): ?int
+    {
+        if ($this->dueDate === null || ! $this->isOverdueOn($sellerDay)) {
+            return null;
+        }
+        $daysOverdue = (int) new \DateTimeImmutable($this->dueDate->format('Y-m-d'))
+            ->diff(new \DateTimeImmutable($sellerDay->format('Y-m-d')))
+            ->days;
+        $reminder = $schedule->dueReminder($daysOverdue, $this->remindersSent);
+        if ($reminder !== null) {
+            $this->remindersSent = $reminder;
+        }
+
+        return $reminder;
+    }
+
+    public function getRemindersSent(): int
+    {
+        return $this->remindersSent;
     }
 
     public function getPaymentTermDays(): ?int

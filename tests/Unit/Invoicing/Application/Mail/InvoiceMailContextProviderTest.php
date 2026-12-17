@@ -18,6 +18,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
+use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
@@ -82,9 +83,26 @@ final class InvoiceMailContextProviderTest extends TestCase
         self::assertNull($this->provider(InvoiceMode::OnPlacement)->context($this->form, $this->submission, false)['paymentInstructions']);
     }
 
+    public function testAReminderSaysWhatIsStillOpenAndWhichReminderItIs(): void
+    {
+        $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
+        $this->order->receivePayment(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
+        $provider = $this->provider(InvoiceMode::OnPlacement);
+
+        self::assertSame('', $provider->variables($this->form, $this->submission, new Receipt([], 0))['reminder_number']);
+
+        Invoice::of($this->invoices->issued[0])->remind(new \DateTimeImmutable('2027-03-20'), new ReminderSchedule([3]));
+        $variables = $provider->variables($this->form, $this->submission, new Receipt([], 0));
+
+        self::assertSame((new MoneyFormatter())->format($this->order->getTotal()->minor - 1000, $this->order->getCurrency(), 'en'), $variables['amount_open']);
+        self::assertSame($variables['amount_open'], $variables['openstaand_bedrag']);
+        self::assertSame('1', $variables['reminder_number']);
+        self::assertSame('1', $variables['herinnering']);
+    }
+
     public function testThePickerOffersThePaymentVariablesOnlyOnFormsThatInvoiceOnPlacement(): void
     {
-        self::assertSame(['amount_due', 'due_date', 'payment_reference', 'bank_account'], $this->provider(InvoiceMode::OnPlacement)->variableNames($this->form));
+        self::assertSame(['amount_due', 'amount_open', 'due_date', 'payment_reference', 'bank_account', 'reminder_number'], $this->provider(InvoiceMode::OnPlacement)->variableNames($this->form));
         self::assertSame([], $this->provider(InvoiceMode::OnPayment)->variableNames($this->form));
     }
 
@@ -108,6 +126,7 @@ final class InvoiceMailContextProviderTest extends TestCase
             InMemoryFormInvoiceSettings::with($this->form, $mode),
             new InvoiceDocument(new MoneyFormatter(), new IdentityTranslator(), 'en'),
             new FormLocale(new LocaleSwitcher('en', []), 'en'),
+            new MoneyFormatter(),
         );
     }
 }

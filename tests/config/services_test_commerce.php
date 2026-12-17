@@ -18,6 +18,7 @@ use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Inbox\InvoiceDocumentsDetailContributor;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceRemindersSection;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutAdminController;
@@ -75,6 +76,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(CustomerTaxSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(InvoiceSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(InvoiceRemindersSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentWarnings::class)
         ->tag(FormOverviewWarningsInterface::TAG);

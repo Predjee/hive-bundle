@@ -27,8 +27,14 @@ final class FormInvoiceSettings
         // Empty for the shop's payment term.
         #[ORM\Column(name: 'payment_term_days', type: 'integer', nullable: true)]
         private ?int $paymentTermDays = null,
+        /**
+         * @var list<int>|null
+         */
+        #[ORM\Column(name: 'reminder_days', type: 'json', nullable: true)]
+        private ?array $reminderDays = null,
     ) {
         self::assertTerm($paymentTermDays);
+        new ReminderSchedule($reminderDays ?? []);
     }
 
     public function getForm(): FormInterface
@@ -55,6 +61,16 @@ final class FormInvoiceSettings
     {
         self::assertTerm($days);
         $this->paymentTermDays = $days;
+    }
+
+    public function getReminders(): ReminderSchedule
+    {
+        return new ReminderSchedule($this->reminderDays ?? []);
+    }
+
+    public function changeReminders(ReminderSchedule $reminders): void
+    {
+        $this->reminderDays = $reminders->isEmpty() ? null : $reminders->days;
     }
 
     private static function assertTerm(?int $days): void

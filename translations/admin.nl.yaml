@@ -110,6 +110,8 @@ yiggle_hive:
       due_date: Vervaldatum
       payment_reference: Betalingskenmerk
       bank_account: Rekeningnummer
+      amount_open: 'Nog openstaand bedrag'
+      reminder_number: 'Nummer van de herinnering'
       form: Formuliernaam
       group_repeat: 'herhaal per rij (blok)…'
       group_list: 'lijst (1 regel per rij)'
@@ -280,6 +282,7 @@ yiggle_hive:
         customer: 'Mail naar de klant'
         payment_failed: 'Mail bij een mislukte betaling'
         payment_reminder: 'Betaalherinnering'
+        invoice_reminder: 'Factuurherinnering'
         payment_refunded: 'Mail bij een terugbetaling'
       field_category:
         basic: Basis
@@ -755,6 +758,7 @@ yiggle_hive:
         confirmation: 'Bevestiging verstuurd'
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
+        invoice_reminder: 'Factuurherinnering verstuurd'
         payment_refunded: 'Mail terugbetaling verstuurd'
         registration_cancelled: 'Annuleringsmail verstuurd'
         extra_payment: 'Mail over extra geld verstuurd'
@@ -1030,6 +1034,15 @@ yiggle_hive:
       blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} on_placement {Factuur bij de bestelling} other {Geen factuur}}'
+    invoice_reminders:
+      title: 'Betaalherinneringen'
+      info: 'Is een factuur op de vervaldatum nog niet helemaal betaald, dan krijgt de klant een herinnering op de dagen die je kiest. De herinneringen stoppen zodra het geld binnen is of de bestelling geannuleerd is. Hive rekent nooit rente of incassokosten; noem ze in je tekst als ze van toepassing zijn.'
+      days_1: 'Eerste herinnering (dagen na de vervaldatum)'
+      days_2: 'Tweede herinnering (dagen na de vervaldatum)'
+      days_3: 'Derde herinnering (dagen na de vervaldatum)'
+      days_invalid: 'Kies voor elke herinnering 1 tot 365 dagen, elke later dan de vorige, of laat ze leeg.'
+      text_info: 'Gebruik "Gegevens invoegen" voor het nog openstaande bedrag, de vervaldatum, het betalingskenmerk en de hoeveelste herinnering dit is. Laat leeg voor een standaardtekst.'
+      summary: '{count, plural, =0 {Geen herinneringen} one {Eén herinnering} other {# herinneringen}}'
     invoice_layout:
       zone:
         header_left: 'Linksboven'
@@ -1419,6 +1432,7 @@ yiggle_hive:
         confirmation: 'Bevestigingen verstuurd'
         payment_failed: 'Mails bij mislukte betaling'
         payment_reminder: Betaalherinneringen
+        invoice_reminder: Factuurherinneringen
         payment_refunded: 'Mails bij terugbetaling'
         registration_cancelled: 'Mails bij annulering'
     columns:
@@ -1434,6 +1448,7 @@ yiggle_hive:
       confirmation: 'Bevestiging na inschrijving'
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
+      invoice_reminder: Factuurherinnering
       payment_refunded: 'Mail bij terugbetaling'
       registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail

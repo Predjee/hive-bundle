@@ -45,6 +45,11 @@ interface InvoiceRepositoryInterface
     public function overdueOfForm(string $formUuid, \DateTimeImmutable $sellerDay): array;
 
     /**
+     * @return list<InvoiceInterface> invoices of every form overdue on the seller's day
+     */
+    public function overdueOn(\DateTimeImmutable $sellerDay): array;
+
+    /**
      * @return list<InvoiceInterface> invoices of every form overdue on the seller's day and not told yet
      */
     public function overdueNotNoticed(\DateTimeImmutable $sellerDay): array;

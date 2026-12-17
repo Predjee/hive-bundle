@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
+use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -94,6 +95,29 @@ final class InvoiceOverdueTest extends TestCase
         self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-02-28'), $now));
         self::assertTrue($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-01'), $now));
         self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-02'), $now), 'Told once, also on a later day.');
+    }
+
+    public function testItRemindsCountingDaysFromItsDueDateAcrossAMonthEnd(): void
+    {
+        $invoice = $this->invoice($this->order(), termDays: 28);
+        $schedule = new ReminderSchedule([1, 14]);
+
+        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-02-28'), $schedule), 'Not before it is overdue.');
+        self::assertSame(1, $invoice->remind(new \DateTimeImmutable('2027-03-01'), $schedule));
+        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-01'), $schedule), 'A repeated run reminds no second time.');
+        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-13'), $schedule));
+        self::assertSame(2, $invoice->remind(new \DateTimeImmutable('2027-03-14'), $schedule));
+        self::assertSame(2, $invoice->getRemindersSent());
+    }
+
+    public function testAPaidInvoiceIsNotReminded(): void
+    {
+        $order = $this->order();
+        $invoice = $this->invoice($order, termDays: 14);
+        $order->receivePayment($order->getTotal()->minor, new \DateTimeImmutable('2027-02-20'), new \DateTimeImmutable('2027-02-20 12:00'));
+
+        self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-31'), new ReminderSchedule([1])));
+        self::assertSame(0, $invoice->getRemindersSent());
     }
 
     private function invoice(Order $order, int $termDays): Invoice

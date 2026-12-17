@@ -63,6 +63,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   shop's time zone, while money is still open. The inbox has an **Overdue** filter, the export has the columns
   *Due date*, *Payment reference* and *Amount open*, and the daily summary says how many orders are overdue.
   `InvoiceInterface` gains `isOverdueOn()`.
+- **Payment reminders for invoices.** A form that invoices on placement can remind customers of an unpaid invoice up
+  to three times, on days after the due date the editor chooses (*Payment* tab, *Payment reminders*), with one
+  subject and text for all reminders. The reminders go out every morning at 06:30 and stop once the money is in or
+  the order is cancelled; each is sent once and shows in the submission's timeline. *Insert data* offers the amount
+  still open and the reminder number. Hive never adds interest or collection costs.
 - **Webhooks for payments received and overdue invoices.** A connection can also be called when an editor records a
   payment received (`submission.payment_received`, once per amount) and when an invoice becomes overdue
   (`submission.invoice_overdue`, once per invoice, checked every morning at 06:00). The payload's `submission` gains

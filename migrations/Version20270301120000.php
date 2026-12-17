@@ -22,6 +22,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - The admin mail switch becomes a choice: a form that sent none gets *none*, every other form a mail per submission.
  *   The daily summaries get their log.
  * - Every order records whether it is paid online or offline; a form may let businesses pay by transfer.
+ * - An invoice records when it was first overdue and how many reminders it sent; a form sets the reminder days.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -82,6 +83,10 @@ final class Version20270301120000 extends AbstractMigration
                 ]],
             'payment_term_days' => [
                 Types::INTEGER, [
+                    'notnull' => false,
+                ]],
+            'reminder_days' => [
+                Types::JSON, [
                     'notnull' => false,
                 ]],
         ],
@@ -353,6 +358,9 @@ final class Version20270301120000 extends AbstractMigration
         if ($addsOverdueNotice) {
             $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::INVOICES, [
                 'overdue_noticed_at' => [Types::DATETIME_IMMUTABLE, self::OPTIONAL],
+                'reminders_sent' => [Types::SMALLINT, [
+                    'default' => 0,
+                ]],
             ]));
         }
         if ($addsReceivedPayments) {

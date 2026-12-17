@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 
 /**
@@ -48,6 +49,24 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
 
         $entry->changeMode($mode);
         $entry->changePaymentTerm($paymentTermDays);
+    }
+
+    #[\Override]
+    public function remindersOf(FormInterface $form): ReminderSchedule
+    {
+        return $this->entry($form)?->getReminders() ?? ReminderSchedule::none();
+    }
+
+    #[\Override]
+    public function saveReminders(FormInterface $form, ReminderSchedule $reminders): void
+    {
+        $entry = $this->entry($form);
+        if ($entry === null) {
+            $entry = new FormInvoiceSettings(Form::of($form));
+            $this->getEntityManager()->persist($entry);
+        }
+
+        $entry->changeReminders($reminders);
     }
 
     #[\Override]

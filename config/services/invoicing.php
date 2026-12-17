@@ -122,6 +122,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ...($invoices ? [] : [
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Admin/',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php',
+            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceRemindersSection.php',
         ]),
     ]);
 

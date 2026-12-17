@@ -20,6 +20,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -38,11 +39,17 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
 
     private const string BANK_ACCOUNT = 'bank_account';
 
+    private const string AMOUNT_OPEN = 'amount_open';
+
+    private const string REMINDER_NUMBER = 'reminder_number';
+
     private const array DUTCH_ALIASES = [
         'te_betalen' => self::AMOUNT_DUE,
         'vervaldatum' => self::DUE_DATE,
         'betalingskenmerk' => self::PAYMENT_REFERENCE,
         'rekeningnummer' => self::BANK_ACCOUNT,
+        'openstaand_bedrag' => self::AMOUNT_OPEN,
+        'herinnering' => self::REMINDER_NUMBER,
     ];
 
     public function __construct(
@@ -52,6 +59,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
         private InvoiceDocument $document,
         private FormLocale $locale,
+        private MoneyFormatter $money,
     ) {
     }
 
@@ -83,7 +91,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     public function variableNames(FormInterface $form): array
     {
         return $this->invoiceSettings->modeOf($form) === InvoiceMode::OnPlacement
-            ? [self::AMOUNT_DUE, self::DUE_DATE, self::PAYMENT_REFERENCE, self::BANK_ACCOUNT]
+            ? [self::AMOUNT_DUE, self::AMOUNT_OPEN, self::DUE_DATE, self::PAYMENT_REFERENCE, self::BANK_ACCOUNT, self::REMINDER_NUMBER]
             : [];
     }
 
@@ -98,12 +106,21 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
             self::DUE_DATE => $instructions->dueDate ?? '',
             self::PAYMENT_REFERENCE => $instructions->reference ?? '',
             self::BANK_ACCOUNT => $instructions->bankAccount ?? '',
+            self::AMOUNT_OPEN => $order === null || $instructions === null ? '' : $this->openAmount($form, $order),
+            self::REMINDER_NUMBER => $invoice === null || Invoice::of($invoice)->getRemindersSent() === 0 ? '' : (string) Invoice::of($invoice)->getRemindersSent(),
         ];
         foreach (self::DUTCH_ALIASES as $alias => $name) {
             $variables[$alias] = $variables[$name];
         }
 
         return $variables;
+    }
+
+    private function openAmount(FormInterface $form, OrderInterface $order): string
+    {
+        $open = $order->getOpenAmount();
+
+        return $this->money->format(max(0, $open->minor), $open->currency, $this->locale->of($form));
     }
 
     private function instructions(FormInterface $form, OrderInterface $order, InvoiceInterface $invoice): ?InvoicePaymentView

@@ -120,6 +120,16 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function overdueOn(\DateTimeImmutable $sellerDay): array
+    {
+        $query = $this->em->createQueryBuilder()
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o');
+
+        return $this->overdue($query, $sellerDay);
+    }
+
+    #[\Override]
     public function overdueNotNoticed(\DateTimeImmutable $sellerDay): array
     {
         $query = $this->em->createQueryBuilder()

@@ -17,6 +17,7 @@ const MAIL_TEXTS = {
   payment_failed: ['failedMailSubject', 'failedMailText'],
   payment_reminder: ['reminderMailSubject', 'reminderMailText'],
   payment_refunded: ['refundedMailSubject', 'refundedMailText'],
+  invoice_reminder: ['invoiceReminderSubject', 'invoiceReminderText'],
 };
 
 /** The builder reads them to warn before a delete or move. */

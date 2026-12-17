@@ -102,6 +102,13 @@ export const invoicesSummary = (data) => ({
   parameters: { mode: String(data.invoiceMode ?? 'off') },
 });
 
+const REMINDER_DAYS = ['firstReminderDays', 'secondReminderDays', 'thirdReminderDays'];
+
+export const invoiceRemindersSummary = (data) => ({
+  key: 'yiggle_hive.commerce.invoice_reminders.summary',
+  parameters: { count: REMINDER_DAYS.filter((name) => Number(data[name]) > 0).length },
+});
+
 export const discountCodesSummary = (data) => ({
   key: 'yiggle_hive.commerce.discount_codes.summary',
   parameters: { enabled: data.discountCodesEnabled === true ? 'yes' : 'no' },
@@ -141,6 +148,7 @@ export const PAYMENT_SETTINGS_EXTENSIONS = {
     notes: (data) => customersNotes(data),
   },
   'commerce.invoices': { summary: invoicesSummary },
+  'commerce.invoice_reminders': { summary: invoiceRemindersSummary },
   'commerce.payment_texts': { summary: paymentTextsSummary },
   'commerce.payment_mails': { summary: paymentMailsSummary },
   'commerce.discount_codes': { summary: discountCodesSummary },

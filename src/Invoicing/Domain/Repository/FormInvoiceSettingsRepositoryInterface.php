@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Invoicing\Domain\Repository;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 
 /**
  * The answer to "Send an invoice?" per form; a form without one sends none.
@@ -22,6 +23,10 @@ interface FormInvoiceSettingsRepositoryInterface
     public function paymentTermOf(FormInterface $form): ?int;
 
     public function save(FormInterface $form, InvoiceMode $mode, ?int $paymentTermDays): void;
+
+    public function remindersOf(FormInterface $form): ReminderSchedule;
+
+    public function saveReminders(FormInterface $form, ReminderSchedule $reminders): void;
 
     public function anySendsInvoices(): bool;
 }

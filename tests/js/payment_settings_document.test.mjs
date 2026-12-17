@@ -11,6 +11,7 @@ import {
   missingRoles,
   paymentMailsSummary,
   paymentTextsSummary,
+  invoiceRemindersSummary,
 } from '../../assets/admin/payment/paymentSettingsExtensions.js';
 
 const payment = { key: 'commerce.payment', fields: [{ name: 'paymentProvider', options: { values: [{ name: 'mollie', title: 'Mollie' }] } }] };
@@ -97,4 +98,5 @@ test('the summaries mirror the sections in PHP', () => {
     failed: 'yes', reminder: 'yes', hours: 24, refunded: 'no',
   });
   assert.equal(paymentMailsSummary({ reminderMailAfterHours: '' }, { parameters: { hours: 48 } }).parameters.hours, 48);
+  assert.equal(invoiceRemindersSummary({ firstReminderDays: '7', secondReminderDays: 21, thirdReminderDays: '' }).parameters.count, 2);
 });
