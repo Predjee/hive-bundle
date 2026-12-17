@@ -116,7 +116,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         '../../src/Invoicing/Infrastructure/Sulu/'
     )->exclude([
         __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Search/',
-        ...($invoices ? [] : [__DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php']),
+        ...($invoices ? [] : [
+            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Admin/',
+            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php',
+        ]),
     ]);
 
     if ($invoices && $builder->hasExtension('sulu_search')) {

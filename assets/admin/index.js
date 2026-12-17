@@ -1,6 +1,7 @@
 import { fieldRegistry, listAdapterRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import { registerDiscount } from './discount';
 import { registerForm } from './form';
+import { registerInvoicing } from './invoicing';
 import { registerMail } from './notification/mail';
 import { registerWebhook } from './notification/webhook';
 import { registerOrdering } from './ordering';
@@ -25,3 +26,4 @@ registerPayment();
 registerDiscount();
 registerTax();
 registerOrdering();
+registerInvoicing();

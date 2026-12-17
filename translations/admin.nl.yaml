@@ -987,6 +987,61 @@ yiggle_hive:
       body_mode:
         every_line: 'Elke regel'
         grouped: 'Gegroepeerd'
+      editor:
+        tab_title: 'Factuuropmaak'
+        version: 'Versie {number}, opgeslagen {date}'
+        version_none: 'Nog niet opgeslagen: facturen gebruiken de standaardopmaak.'
+        read_only: 'Je mag de factuuropmaak bekijken, maar niet wijzigen.'
+        load_failed: 'De factuuropmaak kon niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.'
+        save_failed: 'De factuuropmaak kon niet worden opgeslagen. Probeer het nog eens.'
+        saved: 'Opgeslagen als versie {version}.'
+        preview: Voorbeeld
+        preview_sample: 'Met een voorbeeldfactuur'
+        preview_latest: 'Met de laatste factuur'
+        page: 'Factuurpagina'
+        keyboard_hint: 'Druk Alt met de pijl omhoog of omlaag om het blok te verplaatsen, Delete om het te verwijderen.'
+        panel: 'Instellingen van de factuuropmaak'
+        tab_look: Uiterlijk
+        tab_blocks: Blokken
+        tab_selected: Geselecteerd
+        required: Verplicht
+        required_help: 'Elke factuur heeft dit blok nodig: het kan verplaatst worden, maar niet verwijderd.'
+        unavailable_block: 'Niet beschikbaar blok'
+        unavailable_block_help: 'Dit blok is niet meer geïnstalleerd. Het ontbreekt op nieuwe facturen; verwijder het van de pagina.'
+        move_up: 'Omhoog'
+        move_down: 'Omlaag'
+        move_to: 'Verplaatsen naar…'
+        remove: Verwijderen
+        logo: Logo
+        logo_none: 'Geen logo'
+        logo_saved: 'Logo van de opgeslagen opmaak'
+        logo_choose: 'Logo kiezen'
+        logo_replace: Vervangen
+        logo_remove: 'Logo verwijderen'
+        logo_help: 'Een PNG of JPEG van hoogstens 500 KB. Het staat waar het blok Logo is geplaatst.'
+        accent_color: Accentkleur
+        accent_color_pick: 'Kies de accentkleur'
+        accent_color_help: 'Kleurt koppen en lijnen. Moet goed leesbaar blijven op wit.'
+        accent_color_format: 'Typ een kleur als # met zes tekens, bijvoorbeeld #B45309.'
+        accent_color_too_light: 'Deze kleur is te licht om op wit te lezen. Kies een donkerdere kleur.'
+        font: Lettertype
+        body_mode: 'Regels tonen als'
+        body_mode_help: 'Gegroepeerd toont hetzelfde artikel één keer, met het aantal. De totalen blijven gelijk.'
+        footer_text: Voettekst
+        footer_text_help: 'Staat onderaan elke pagina, bijvoorbeeld je betalingsvoorwaarden.'
+        in_language: 'In het {language}'
+        missing_required: 'Elke factuur heeft deze blokken nodig. Plaats ze op de pagina: {blocks}'
+        palette_help: 'Sleep een blok naar de pagina, of kies waar het komt.'
+        palette_help_read_only: 'Deze blokken staan niet op de pagina.'
+        palette_empty: 'Alle blokken staan op de pagina.'
+        add_to: '{block} plaatsen in'
+        add_to_placeholder: 'Plaatsen in…'
+        selected_none: 'Selecteer een blok op de pagina om te wijzigen wat het toont.'
+        selected_no_settings: 'Dit blok heeft niets in te stellen.'
+        announce_added: '{block} geplaatst in {zone}'
+        announce_moved: '{block} verplaatst naar positie {position}'
+        announce_moved_to: '{block} verplaatst naar {zone}'
+        announce_removed: '{block} verwijderd'
       errors:
         definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
         body_mode: 'Kies hoe de regels worden getoond.'

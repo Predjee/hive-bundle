@@ -20,6 +20,8 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Admin\InvoicingAdmin;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Admin\WebhookAdmin;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -107,6 +109,19 @@ final class ContextAdminsTest extends TestCase
         self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $this->views()[$details]->getType());
         self::assertSame(['sulu_admin.save'], $this->toolbarActions($this->views()[$details]));
         self::assertSame([], $this->toolbarActions($this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
+    }
+
+    public function testTheInvoiceLayoutIsAShopSettingsTabAfterTheirDetails(): void
+    {
+        $views = $this->views();
+
+        self::assertSame(
+            [OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details', InvoicingAdminKeys::LAYOUT_VIEW],
+            $this->tabsInSuluOrder($views, OrderingAdminKeys::SHOP_SETTINGS_VIEW),
+        );
+        self::assertSame(InvoicingAdminKeys::LAYOUT_VIEW_TYPE, $views[InvoicingAdminKeys::LAYOUT_VIEW]->getType());
+        self::assertLessThan(OrderingAdminKeys::SHOP_SETTINGS_ACTIVITY_TAB_ORDER, $views[InvoicingAdminKeys::LAYOUT_VIEW]->getOption('tabOrder'));
+        self::assertArrayNotHasKey(InvoicingAdminKeys::LAYOUT_VIEW, $this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)));
     }
 
     public function testDiscountDetailsAreSettingsDocumentsAndAddViewsOpenTheEditView(): void
@@ -315,6 +330,7 @@ final class ContextAdminsTest extends TestCase
             new PaymentAdmin($views, $security),
             new DiscountAdmin($views, $security),
             new OrderingAdmin($views, $security),
+            new InvoicingAdmin($views, $security),
             new WebhookAdmin(),
             new SubmissionAdmin($views, $security),
             new FormAdmin($views, $security),

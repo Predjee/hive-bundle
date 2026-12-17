@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { DISCOUNT_KINDS } from '../../assets/admin/discount/discountKinds.js';
 import { FIELD_TYPE_CATEGORIES } from '../../assets/admin/form/builder/builderState.js';
+import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
 import { SETTINGS_GROUPS } from '../../assets/admin/form/builder/settingsGroups.js';
 import { RECEIVER_TYPES } from '../../assets/admin/notification/mail/recipientRows.js';
 import { WHEN_CHOICES } from '../../assets/admin/notification/webhook/webhookRows.js';
@@ -43,6 +44,9 @@ const BUILT = {
   ),
   'assets/admin/form/builder/StepsBuilder.js|`mail_kind.${kind}`': each(matches('assets/admin/form/builder/builderFields.js', /^ {2}([a-z_]+): \[/gm), (kind) => `yiggle_hive.form.builder.mail_kind.${kind}`),
   'assets/admin/form/overview/FormOverview.js|`yiggle_hive.submission.filter.status.${item.status}`': each(enumValues('src/Submission/Domain/Model/SubmissionStatus.php'), (status) => `yiggle_hive.submission.filter.status.${status}`),
+  'assets/admin/invoicing/layout/InvoiceLayoutEditor.js|`preview_${source}`': each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
+  'assets/admin/invoicing/layout/LayoutPanel.js|`tab_${tab}`': each(PANEL_TABS, (tab) => `yiggle_hive.commerce.invoice_layout.editor.tab_${tab}`),
+  'assets/admin/invoicing/layout/LayoutPanel.js|`accent_color_${problem}`': each(['format', 'too_light'], (problem) => `yiggle_hive.commerce.invoice_layout.editor.accent_color_${problem}`),
   'assets/admin/notification/mail/MailTextField.js|`group_${name}`': each(['repeat', 'list', 'count', 'all', 'in_block'], (name) => `yiggle_hive.form.mail_variables.group_${name}`),
   'assets/admin/notification/mail/VariablePicker.js|`group_${name}`': each(['repeat', 'list', 'count', 'all', 'in_block'], (name) => `yiggle_hive.form.mail_variables.group_${name}`),
   'assets/admin/notification/mail/RecipientCard.js|`choices.${type}`': each(RECEIVER_TYPES, (type) => `yiggle_hive.form.email.choices.${type}`),

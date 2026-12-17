@@ -987,6 +987,61 @@ yiggle_hive:
       body_mode:
         every_line: 'Every line'
         grouped: 'Grouped'
+      editor:
+        tab_title: 'Invoice layout'
+        version: 'Version {number}, saved {date}'
+        version_none: 'Not saved yet: invoices use the standard layout.'
+        read_only: 'You may look at the invoice layout, but not change it.'
+        load_failed: 'The invoice layout could not be loaded. Reload the page and try again.'
+        save_failed: 'The invoice layout could not be saved. Please try again.'
+        saved: 'Saved as version {version}.'
+        preview: Preview
+        preview_sample: 'With a sample invoice'
+        preview_latest: 'With the latest invoice'
+        page: 'Invoice page'
+        keyboard_hint: 'Press Alt with the up or down arrow to move the block, Delete to remove it.'
+        panel: 'Invoice layout settings'
+        tab_look: Look
+        tab_blocks: Blocks
+        tab_selected: Selected
+        required: Required
+        required_help: 'Every invoice needs this block: it can move, but not be removed.'
+        unavailable_block: 'Unavailable block'
+        unavailable_block_help: 'This block is no longer installed. It is left out of new invoices; remove it from the page.'
+        move_up: 'Move up'
+        move_down: 'Move down'
+        move_to: 'Move to…'
+        remove: Remove
+        logo: Logo
+        logo_none: 'No logo'
+        logo_saved: 'Logo of the saved layout'
+        logo_choose: 'Choose logo'
+        logo_replace: Replace
+        logo_remove: 'Remove logo'
+        logo_help: 'A PNG or JPEG of at most 500 KB. It shows where the Logo block is placed.'
+        accent_color: 'Accent colour'
+        accent_color_pick: 'Pick the accent colour'
+        accent_color_help: 'Colours headings and lines. It must stay readable on white.'
+        accent_color_format: 'Type a colour as # followed by six characters, for example #B45309.'
+        accent_color_too_light: 'This colour is too light to read on white. Choose a darker colour.'
+        font: Font
+        body_mode: 'Lines shown as'
+        body_mode_help: 'Grouped shows the same item once, with the number bought. The totals stay the same.'
+        footer_text: 'Footer text'
+        footer_text_help: 'Shows at the bottom of every page, for example your terms of payment.'
+        in_language: 'In {language}'
+        missing_required: 'Every invoice needs these blocks. Place them on the page: {blocks}'
+        palette_help: 'Drag a block onto the page, or choose where it goes.'
+        palette_help_read_only: 'These blocks are not on the page.'
+        palette_empty: 'Every block is on the page.'
+        add_to: 'Place {block} in'
+        add_to_placeholder: 'Place in…'
+        selected_none: 'Select a block on the page to change what it shows.'
+        selected_no_settings: 'This block has nothing to set.'
+        announce_added: '{block} placed in {zone}'
+        announce_moved: '{block} moved to position {position}'
+        announce_moved_to: '{block} moved to {zone}'
+        announce_removed: '{block} removed'
       errors:
         definition: 'The layout could not be read. Reload the page and try again.'
         body_mode: 'Choose how the lines are shown.'

@@ -100,6 +100,7 @@ final class OrderingAdmin extends Admin
             $viewCollection->add(
                 $this->activityViewBuilderFactory
                     ->createActivityListViewBuilder(OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.activity', '/activities', OrderingAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
+                    ->setTabOrder(OrderingAdminKeys::SHOP_SETTINGS_ACTIVITY_TAB_ORDER)
                     ->setParent(OrderingAdminKeys::SHOP_SETTINGS_VIEW)
             );
         }

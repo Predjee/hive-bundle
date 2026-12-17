@@ -23,6 +23,11 @@ final class OrderingAdminKeys
     public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_hive.commerce.navigation.shop_settings';
 
     /**
+     * Last, so tabs other contexts add to the shop settings come before the activity log.
+     */
+    public const int SHOP_SETTINGS_ACTIVITY_TAB_ORDER = 4096;
+
+    /**
      * The shop settings are no tab of the form.
      */
     public const string OVERVIEW_TAB_SHOP_SETTINGS = 'shop_settings';
