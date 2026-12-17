@@ -10,6 +10,9 @@ is checked on the diff, by Claude, before `git commit`. A change that breaks one
 Read `git diff --cached` as a reviewer who did not write it, against each section below. Fix what fails, then commit.
 In the final summary, name any rule that was knowingly bent and why.
 
+List every touched file that is over a size limit or in a size or style baseline. For each one, the diff makes it
+smaller or the summary names the refactor ticket that will.
+
 ## Architectural quality before 1.0
 
 Judge a change by whether it moves the code towards the target architecture of ADR 030, not by how little it changes.
@@ -17,6 +20,10 @@ Judge a change by whether it moves the code towards the target architecture of A
 - **Report, don't patch around.** A structural flaw found while working (the core branching on an optional context,
   a fat handler, rules outside the model) is named in the summary as a proposed refactor ticket. It is not worked
   around with a flag, an adapter or an `instanceof` branch.
+- **Don't extend debt.** Before changing a file, check it against this document. If it already breaks a rule (size,
+  inline styles, a fat service, rules outside the model), adding to the broken part is breaking the rule: stop, name
+  it, and either fix it first in its own refactor commit or propose the ticket and wait. "The file already did it this
+  way" is never a reason.
 - **No new debt against ADR 030.** New code adds no `CommerceFeature` call to the core, no marker interface on
   field types, no public setter on an entity, and no new `Wizard*` name.
 - **Breaks count from tag to tag (ADR 038).** Everything after the last tag is a draft: no BC note, deprecation or
@@ -42,8 +49,11 @@ Judge a change by whether it moves the code towards the target architecture of A
 
 ## Design
 
-- **SOLID, pragmatically.** One reason to change per class. A class that grows past ~250 lines, a method past ~30,
-  or a constructor past ~6 dependencies is a signal to split by responsibility, not a hard limit; say why if kept.
+- **SOLID.** One reason to change per class.
+- **Size limits are hard.** A PHP class at most 250 lines, a method at most 30, a constructor at most 6
+  dependencies; an admin JS module at most 250 lines, a function or component at most 60. A change that would cross a
+  limit splits by responsibility first. `CodeSizeTest` and `tests/js/code_size.test.mjs` enforce this; the baseline of
+  older files only shrinks.
 - **Thin entry points.** Controllers, message handlers, console commands and Sulu admin classes translate input and
   delegate. Rules, calculations and decisions live in a domain object or one focused application service.
 - **No fat services.** A service that branches on a type, kind or mode to do unrelated work is split per case
@@ -54,7 +64,21 @@ Judge a change by whether it moves the code towards the target architecture of A
 - **Vertical slices.** New code goes into the context that owns the concept (`src/<Context>/<Layer>`). A concept two
   contexts need goes into `Shared`, never into one of them. deptrac must pass without new exceptions.
 - **No speculative abstraction.** An interface needs a second implementation or a host extension point (`@api`).
-- **Change one thing.** No drive-by refactors in a feature commit; propose them as a separate ticket.
+- **Change one thing.** No drive-by refactors in a feature commit. A refactor that a change needs (see *Don't extend
+  debt*) is its own commit before it.
+
+## Patterns
+
+- Pick a pattern for a concrete problem and name that problem in the commit body; never for its own sake.
+- **Decoration** through the container (`#[AsDecorator]`, `#[AutowireDecorated]`) to add behaviour around a service:
+  caching, logging, a PDF around the HTML renderer. Not by injecting the concrete class it wraps.
+- **Strategies** as tagged services behind an interface (`#[AutoconfigureTag]`, `#[AutowireIterator]`), never a
+  `match` on a type in a service.
+- **One instance** is the container's job: services are shared. No singleton class, no static state, no static
+  registry.
+- **Value objects and Doctrine embeddables** split a big entity by concern; the entity keeps its invariants through
+  them.
+- **Named constructors** on value objects and entities; `with*()` for changes.
 
 ## Sulu and Symfony first
 
@@ -67,6 +91,10 @@ Judge a change by whether it moves the code towards the target architecture of A
   wrapped by a Hive component, never restyled inside. Sulu's chrome (navigation, toolbar, Sulu-rendered lists and
   forms) keeps Sulu's look. Amber `#F5A524` is never text on a light ground; accent text uses `#B45309` or darker.
   No font or asset from a third-party host.
+- **Admin styles live in SCSS modules** next to their component (`Component.scss`, imported as a CSS module), built
+  by Sulu's own webpack configuration. Design tokens are SCSS variables in `shared/ui/tokens.scss`. No CSS in a JS
+  string, no `ensureStylesheet`, no `style` object except for a value only known at runtime (a width from a drag, a
+  colour the editor picked), and then as one CSS custom property.
 - Follow Sulu's conventions for bundles: admin classes register views and navigation only, metadata in XML or
   metadata providers, no business logic in `Admin` classes.
 
@@ -76,6 +104,8 @@ Judge a change by whether it moves the code towards the target architecture of A
   clarify, early returns, no `else` after `return`.
 - No magic strings repeated: a key used twice becomes a constant or an enum case.
 - Names say what something is in the domain language of AGENTS.md, never what it was before.
+- **No inline CSS in Twig.** The invoice, which dompdf needs as one document, embeds its stylesheet from its own file;
+  values from the layout (accent colour, font) are the only Twig variables in it.
 
 ## Tests
 
