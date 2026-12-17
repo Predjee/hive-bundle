@@ -3,18 +3,13 @@ import { action, extendObservable, reaction, toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import jexl from 'jexl';
 import { Loader } from 'sulu-admin-bundle/components';
-import {
-  FormInspector,
-  conditionDataProviderRegistry,
-  resourceFormStoreFactory,
-  withToolbar,
-} from 'sulu-admin-bundle/containers';
+import { FormInspector, conditionDataProviderRegistry, resourceFormStoreFactory, withToolbar } from 'sulu-admin-bundle/containers';
 import { Requester } from 'sulu-admin-bundle/services';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import { takeOpenRequestAmong } from '../sectionRequest';
-import Dialog from '../ui/Dialog';
+import { Dialog, classNames } from '../ui';
 import SaveBar from './SaveBar';
 import SettingsField from './SettingsField';
 import SettingsIndex from './SettingsIndex';
@@ -37,6 +32,7 @@ import {
   shownErrors,
   suluEntryOf,
 } from './documentModel';
+import styles from './SettingsDocument.scss';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
