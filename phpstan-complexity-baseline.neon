@@ -733,10 +733,10 @@ parameters:
 			path: src/Submission/Infrastructure/Doctrine/SubmissionPurger.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Doctrine\\SubmissionRepository\:\:filterCondition\(\)" is 17, keep it under 8$#'
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Doctrine\\SubmissionAdminListQuery\:\:filterCondition\(\)" is 17, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: src/Submission/Infrastructure/Doctrine/SubmissionRepository.php
+			path: src/Submission/Infrastructure/Doctrine/SubmissionAdminListQuery.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Export\\XlsxWriter\:\:cell\(\)" is 11, keep it under 8$#'

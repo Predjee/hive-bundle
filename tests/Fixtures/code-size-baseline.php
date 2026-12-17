@@ -450,15 +450,14 @@ return [
             'current' => 34,
         ],
     ],
+    'Submission/Infrastructure/Doctrine/SubmissionAdminListQuery.php::SubmissionAdminListQuery' => [
+        'methods' => [
+            'filterCondition' => 44,
+        ],
+    ],
     'Submission/Infrastructure/Doctrine/SubmissionPurger.php::SubmissionPurger' => [
         'methods' => [
             'purgeBefore' => 37,
-        ],
-    ],
-    'Submission/Infrastructure/Doctrine/SubmissionRepository.php::SubmissionRepository' => [
-        'lines' => 351,
-        'methods' => [
-            'filterCondition' => 44,
         ],
     ],
     'Submission/Infrastructure/Export/XlsxWriter.php::XlsxWriter' => [
