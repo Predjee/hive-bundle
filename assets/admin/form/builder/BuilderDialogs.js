@@ -11,11 +11,18 @@ import { submissionsOf } from './fieldNames';
 const h = React.createElement;
 const NO_IMPACT = { dependents: [], mails: [], prefill: '' };
 
+const DELETE_TEXTS = {
+  conditions: 'delete_field_dialog_conditions', mails: 'delete_field_dialog_mails', prefill: 'delete_field_dialog_prefill',
+};
+const RENAME_TEXTS = {
+  conditions: 'field_name_dialog_conditions', mails: 'field_name_dialog_mails', prefill: 'field_name_dialog_prefill',
+};
+
 // What else uses a field: conditions, mails and the prefill link.
-const impactLines = (impact, prefix) => [
-  impact.dependents.length > 0 ? h('div', { key: 'dependents' }, h('p', null, t(`${prefix}_conditions`)), labelList(impact.dependents)) : null,
-  impact.mails.length > 0 ? h('div', { key: 'mails' }, h('p', null, t(`${prefix}_mails`)), labelList(impact.mails.map((kind) => t(`mail_kind.${kind}`)))) : null,
-  impact.prefill !== '' ? h('p', { key: 'prefill' }, t(`${prefix}_prefill`, { name: impact.prefill })) : null,
+const impactLines = (impact, texts) => [
+  impact.dependents.length > 0 ? h('div', { key: 'dependents' }, h('p', null, t(texts.conditions)), labelList(impact.dependents)) : null,
+  impact.mails.length > 0 ? h('div', { key: 'mails' }, h('p', null, t(texts.mails)), labelList(impact.mails.map((kind) => t(`mail_kind.${kind}`)))) : null,
+  impact.prefill !== '' ? h('p', { key: 'prefill' }, t(texts.prefill, { name: impact.prefill })) : null,
 ];
 
 const deleteDialog = (open, title, onConfirm, onCancel, ...children) => h(Dialog, {
@@ -44,7 +51,7 @@ function FieldDeleteDialog({ store, builder }) {
 
   return deleteDialog(field !== null, t('delete_field_dialog_title', { label: field?.label || t('untitled_field') }), store.fields.confirmDelete, store.fields.cancelDelete,
     h('p', null, t('delete_field_dialog_text')),
-    ...impactLines(impact, 'delete_field_dialog'));
+    ...impactLines(impact, DELETE_TEXTS));
 }
 
 function RowDeleteDialog({ store, builder }) {
@@ -80,7 +87,7 @@ function NameDialog({ store, builder }) {
   },
   h('p', null, t('field_name_dialog_text')),
   h('p', null, t('field_name_dialog_submissions', { count: submissionsOf(usage, field?.id) })),
-  ...impactLines(impact, 'field_name_dialog'),
+  ...impactLines(impact, RENAME_TEXTS),
   webhooks > 0 ? h('p', null, t('field_name_dialog_webhooks', { count: webhooks })) : null,
   );
 }
