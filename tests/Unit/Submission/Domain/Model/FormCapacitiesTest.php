@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\SourcedOptionItems;
 
 final class FormCapacitiesTest extends TestCase
 {
@@ -98,11 +99,11 @@ final class FormCapacitiesTest extends TestCase
                 'value' => 'evening',
             ],
         ]);
-        $capacities = FormCapacities::of(self::formWith($field));
+        $form = self::formWith($field);
 
-        self::assertFalse($capacities->hasOptionPlaces());
-        self::assertTrue($capacities->hasSourcedItems());
-        self::assertEquals([new ItemReference('workshop:morning')], $capacities->sourcedItems([
+        self::assertFalse(FormCapacities::of($form)->hasOptionPlaces());
+        self::assertTrue(SourcedOptionItems::of($form)->exist());
+        self::assertEquals([new ItemReference('workshop:morning')], SourcedOptionItems::of($form)->chosen([
             'step' => [
                 'workshop' => ['morning', 'evening'],
             ],

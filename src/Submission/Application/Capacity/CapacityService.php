@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\SourcedOptionItems;
 
 /**
  * A place is a registration or a row of a repeatable group, as {@see FormCapacities} decides. Completed submissions
@@ -42,7 +43,7 @@ final readonly class CapacityService
     {
         $capacities = FormCapacities::of($form);
 
-        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $capacities->hasOptionPlaces() || $capacities->hasSourcedItems();
+        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $capacities->hasOptionPlaces() || SourcedOptionItems::of($form)->exist();
     }
 
     /**
@@ -148,7 +149,7 @@ final readonly class CapacityService
             }
         }
 
-        return [...$items, ...$capacities->sourcedItems($answers)];
+        return [...$items, ...SourcedOptionItems::of($form)->chosen($answers)];
     }
 
     /**

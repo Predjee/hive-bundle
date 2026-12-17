@@ -449,7 +449,6 @@ return [
         'constructor' => 9,
     ],
     'Submission/Domain/Model/FormCapacities.php::FormCapacities' => [
-        'lines' => 251,
         'methods' => [
             'of' => 32,
         ],

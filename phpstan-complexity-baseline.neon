@@ -739,7 +739,7 @@ parameters:
 			path: src/Submission/Domain/Model/AnswerKeys.php
 
 		-
-			message: '#^Class cognitive complexity is 93, keep it under 50$#'
+			message: '#^Class cognitive complexity is 67, keep it under 50$#'
 			identifier: complexity.classLike
 			count: 1
 			path: src/Submission/Domain/Model/FormCapacities.php
@@ -752,12 +752,6 @@ parameters:
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\FormCapacities\:\:of\(\)" is 25, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Domain/Model/FormCapacities.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\FormCapacities\:\:sourcedItems\(\)" is 19, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Domain/Model/FormCapacities.php

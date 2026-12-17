@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Domain\Model;
 
-use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -109,20 +108,6 @@ final readonly class FormCapacities
         return $places;
     }
 
-    public function hasSourcedItems(): bool
-    {
-        foreach ($this->form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getOptionSource() !== null && array_any(FieldConfig::of($field->getConfig())->options(), static fn (array $option): bool => $option['itemReference'] !== null)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
     public function placesOf(string $stepUuid, string $field, string $value): int
     {
         return $this->options[$stepUuid][$field][$value] ?? 0;
@@ -168,38 +153,6 @@ final readonly class FormCapacities
                 }
             }
         }
-    }
-
-    /**
-     * One place each.
-     *
-     * @param array<string, mixed> $answers answers per step
-     * @return list<ItemReference>
-     */
-    public function sourcedItems(array $answers): array
-    {
-        $items = [];
-        foreach ($this->form->getSteps() as $step) {
-            $stepAnswers = $answers[$step->getUuid()] ?? null;
-            if (! \is_array($stepAnswers)) {
-                continue;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getOptionSource() === null) {
-                    continue;
-                }
-                $chosen = $stepAnswers[$field->getName()] ?? null;
-                $chosen = array_map(strval(...), array_filter(\is_array($chosen) ? $chosen : [$chosen], \is_scalar(...)));
-                foreach (FieldConfig::of($field->getConfig())->options() as $option) {
-                    if ($option['itemReference'] !== null && \in_array($option['value'], $chosen, true)) {
-                        $items[] = new ItemReference($option['itemReference']);
-                    }
-                }
-            }
-        }
-
-        return $items;
     }
 
     /**
