@@ -568,11 +568,10 @@ return [
         ],
     ],
     'Submission/UserInterface/Form/Type/DynamicStepType.php::DynamicStepType' => [
-        'lines' => 254,
         'methods' => [
             'buildForm' => 43,
         ],
-        'constructor' => 8,
+        'constructor' => 7,
     ],
     'Submission/UserInterface/Form/Type/FileUploadType.php::FileUploadType' => [
         'methods' => [

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
+
+use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
+
+/**
+ * What the current request brings for a step: the answers the visitor saved earlier, and the values a link suggests or
+ * enforces.
+ *
+ * @internal
+ */
+final readonly class StepRequestAnswers
+{
+    public function __construct(
+        private RequestStack $requestStack,
+        private FlowPrefill $prefill,
+    ) {
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>} suggested and enforced values
+     */
+    public function prefilled(Step $step): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request === null) {
+            return [[], []];
+        }
+
+        $hiveForm = $step->getForm();
+
+        return [
+            $this->prefill->suggested($request, $hiveForm)[$step->getUuid()] ?? [],
+            $this->prefill->enforced($request, $hiveForm)[$step->getUuid()] ?? [],
+        ];
+    }
+
+    /**
+     * Without a visitor session nothing is saved, and no session is started for it.
+     *
+     * @return array<string, array<string, mixed>> answers per step
+     */
+    public function saved(Step $step): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request === null || ! VisitorSession::exists($request)) {
+            return [];
+        }
+
+        $saved = $request->getSession()->get(SubmissionFlowSession::answersKey($step->getForm()->getUuid()), []);
+
+        return SubmissionFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
+    }
+}

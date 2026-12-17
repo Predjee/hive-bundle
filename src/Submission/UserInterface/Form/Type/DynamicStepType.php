@@ -11,20 +11,15 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
-use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
-use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
-use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionContext;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
-use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * @extends AbstractType<mixed>
@@ -36,11 +31,10 @@ final class DynamicStepType extends AbstractType
     public function __construct(
         private readonly FieldTypeRegistryInterface $registry,
         private readonly WebsiteFieldTypes $websiteTypes,
-        private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ConditionalFieldOptions $conditionalFieldOptions,
-        private readonly FlowPrefill $prefill,
+        private readonly StepRequestAnswers $requestAnswers,
         private readonly FullOptionChoices $fullOptions = new FullOptionChoices(),
     ) {
     }
@@ -53,11 +47,11 @@ final class DynamicStepType extends AbstractType
         $stepFields = $this->orderedStepFields($step);
         $definitions = [];
 
-        $savedAnswers = $this->savedAnswers($step);
+        $savedAnswers = $this->requestAnswers->saved($step);
         $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $savedAnswers);
         $visibleAnswers = $visibility->filter($savedAnswers);
         $context = new ConditionContext($visibleAnswers);
-        [$suggested, $enforced] = $this->prefilledValues($step);
+        [$suggested, $enforced] = $this->requestAnswers->prefilled($step);
         $fullOptions = $this->fullOptions->of($step);
 
         foreach ($stepFields as $stepField) {
@@ -163,7 +157,7 @@ final class DynamicStepType extends AbstractType
         $data = array_replace(\is_array($data) ? $data : [], $enforced);
 
         $form = $event->getForm();
-        $answers = $this->savedAnswers($step);
+        $answers = $this->requestAnswers->saved($step);
         $answers[$step->getUuid()] = $this->normalizedAnswers($form, $data);
         $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $answers);
         $context->answers = $visibility->filter($answers);
@@ -212,24 +206,6 @@ final class DynamicStepType extends AbstractType
     }
 
     /**
-     * @return array{0: array<string, mixed>, 1: array<string, mixed>}
-     */
-    private function prefilledValues(Step $step): array
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if ($request === null) {
-            return [[], []];
-        }
-
-        $hiveForm = $step->getForm();
-
-        return [
-            $this->prefill->suggested($request, $hiveForm)[$step->getUuid()] ?? [],
-            $this->prefill->enforced($request, $hiveForm)[$step->getUuid()] ?? [],
-        ];
-    }
-
-    /**
      * @return list<StepField>
      */
     private function orderedStepFields(Step $step): array
@@ -238,21 +214,6 @@ final class DynamicStepType extends AbstractType
         usort($stepFields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $stepFields;
-    }
-
-    /**
-     * @return array<string, array<string, mixed>>
-     */
-    private function savedAnswers(Step $step): array
-    {
-        $request = $this->requestStack->getCurrentRequest();
-        if ($request === null || ! VisitorSession::exists($request)) {
-            return [];
-        }
-
-        $saved = $request->getSession()->get(SubmissionFlowSession::answersKey($step->getForm()->getUuid()), []);
-
-        return SubmissionFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
     }
 
     /**
