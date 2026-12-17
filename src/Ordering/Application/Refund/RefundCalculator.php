@@ -128,6 +128,19 @@ final class RefundCalculator
     }
 
     /**
+     * What a provider refunded that no refund of the bundle covers yet.
+     *
+     * @param list<RefundInterface> $earlier
+     * @param int|null              $refundedAtProviderMinor the provider's running total for the payment; null for all of it
+     */
+    public static function unreportedMinor(OrderInterface $order, array $earlier, ?int $refundedAtProviderMinor): int
+    {
+        $left = self::leftMinor($order, $earlier);
+
+        return $refundedAtProviderMinor === null ? $left : $refundedAtProviderMinor - ($order->getTotal()->minor - $left);
+    }
+
+    /**
      * Failed refunds left out.
      *
      * @param list<RefundInterface> $earlier

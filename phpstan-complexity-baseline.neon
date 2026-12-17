@@ -397,25 +397,7 @@ parameters:
 			path: src/Ordering/Application/OrderLine/SourceLine.php
 
 		-
-			message: '#^Class cognitive complexity is 58, keep it under 50$#'
-			identifier: complexity.classLike
-			count: 1
-			path: src/Ordering/Application/Refund/OrderRefunds.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:recordProviderRefund\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/Refund/OrderRefunds.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:refundExtraPayment\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/Refund/OrderRefunds.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:settle\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Ordering/Application/Refund/OrderRefunds.php

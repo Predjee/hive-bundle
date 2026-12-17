@@ -236,12 +236,6 @@ return [
         ],
         'constructor' => 8,
     ],
-    'Ordering/Application/Refund/OrderRefunds.php::OrderRefunds' => [
-        'lines' => 278,
-        'methods' => [
-            'recordProviderRefund' => 34,
-        ],
-    ],
     'Ordering/Application/Refund/RefundCalculator.php::RefundCalculator' => [
         'methods' => [
             'plan' => 41,

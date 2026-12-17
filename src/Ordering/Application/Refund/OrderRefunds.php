@@ -8,10 +8,8 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
@@ -34,6 +32,8 @@ final readonly class OrderRefunds
 {
     private const int MAX_KEY_LENGTH = 64;
 
+    private RefundSettlement $settlement;
+
     public function __construct(
         private RefundRepositoryInterface $refunds,
         private SubmissionPaymentRepositoryInterface $payments,
@@ -42,6 +42,7 @@ final readonly class OrderRefunds
         private ClockInterface $clock,
         private LoggerInterface $logger = new NullLogger(),
     ) {
+        $this->settlement = new RefundSettlement($refunds, $events, $clock, $logger);
     }
 
     /**
@@ -139,7 +140,7 @@ final readonly class OrderRefunds
                 if ($reference === null) {
                     $this->send($refund, $provider);
                 } else {
-                    $this->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
+                    $this->settlement->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
                 }
             } catch (\Throwable $exception) {
                 $this->logger->warning('Yiggle Hive: the status of refund {refund} could not be refreshed.', [
@@ -162,11 +163,7 @@ final readonly class OrderRefunds
         }
         $this->sync($order);
         $known = $this->refunds->forOrder($order);
-        $left = RefundCalculator::leftMinor($order, $known);
-        if ($left <= 0 || ! $order->getState()->hasRefundableMoney()) {
-            return null;
-        }
-        if ($refundedAtProviderMinor !== null && $refundedAtProviderMinor - ($order->getTotal()->minor - $left) <= 0) {
+        if (! $order->getState()->hasRefundableMoney() || RefundCalculator::leftMinor($order, $known) <= 0 || RefundCalculator::unreportedMinor($order, $known, $refundedAtProviderMinor) <= 0) {
             return null;
         }
 
@@ -174,10 +171,7 @@ final readonly class OrderRefunds
         $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId() . ($refundedAtProviderMinor === null ? '' : ':' . $refundedAtProviderMinor);
         try {
             $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
-                $unknown = $refundedAtProviderMinor === null
-                    ? RefundCalculator::leftMinor($order, $earlier)
-                    : $refundedAtProviderMinor - ($order->getTotal()->minor - RefundCalculator::leftMinor($order, $earlier));
-                $plan = RefundCalculator::planAmount($order, $earlier, $unknown);
+                $plan = RefundCalculator::planAmount($order, $earlier, RefundCalculator::unreportedMinor($order, $earlier, $refundedAtProviderMinor));
 
                 return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now());
             });
@@ -185,7 +179,7 @@ final readonly class OrderRefunds
             // Another request recorded the same money between the check and the lock.
             return null;
         }
-        $this->settle($refund, RefundStatus::Refunded, null);
+        $this->settlement->settle($refund, RefundStatus::Refunded, null);
 
         return $refund;
     }
@@ -220,51 +214,7 @@ final readonly class OrderRefunds
             throw RefundNotPossible::because(RefundNotPossible::PROVIDER_FAILED, $exception);
         }
 
-        $this->settle($refund, $answer->status, $answer->reference);
-    }
-
-    private function settle(RefundInterface $made, RefundStatus $status, ?string $reference): void
-    {
-        $refund = Refund::of($made);
-        if ($refund->isOfExtraPayment()) {
-            $this->settleExtraPayment($refund, $status, $reference);
-
-            return;
-        }
-        $order = Order::of($refund->getOrder());
-        // Read before the refund changes: reading refunds refreshes them from the database.
-        $refundedBefore = $this->refundedMinor($order, $refund);
-        $changed = $refund->follow($status, $reference, $this->clock->now());
-        if ($changed && $status === RefundStatus::Refunded) {
-            $order->followRefunds($refundedBefore + $refund->getAmountMinor(), $this->clock->now());
-            if ($order->getState() === OrderState::Refunded) {
-                SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
-            }
-        }
-        $this->refunds->save($refund);
-
-        if ($changed && $status === RefundStatus::Refunded) {
-            $this->events->dispatch(new OrderRefundedEvent($order, $refund->creditNoteKey(), $refund));
-        }
-        if ($changed && $status === RefundStatus::Failed) {
-            $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
-                'refund' => $refund->getId(),
-            ]);
-        }
-    }
-
-    private function settleExtraPayment(Refund $refund, RefundStatus $status, ?string $reference): void
-    {
-        $changed = $refund->follow($status, $reference, $this->clock->now());
-        if ($changed && $status === RefundStatus::Refunded) {
-            SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
-        }
-        $this->refunds->save($refund);
-        if ($changed && $status === RefundStatus::Failed) {
-            $this->logger->warning('Yiggle Hive: the payment provider did not send back extra payment {payment}.', [
-                'payment' => $refund->getPayment()->getId(),
-            ]);
-        }
+        $this->settlement->settle($refund, $answer->status, $answer->reference);
     }
 
     private static function assertKey(string $idempotencyKey): void
@@ -272,18 +222,6 @@ final readonly class OrderRefunds
         if ($idempotencyKey === '' || \strlen($idempotencyKey) > self::MAX_KEY_LENGTH || str_starts_with($idempotencyKey, Refund::PROVIDER_KEY_PREFIX)) {
             throw new \InvalidArgumentException('A refund needs an idempotency key of at most 64 characters.');
         }
-    }
-
-    private function refundedMinor(OrderInterface $order, RefundInterface $except): int
-    {
-        $cents = 0;
-        foreach ($this->refunds->forOrder($order) as $refund) {
-            if ($refund !== $except && $refund->getStatus() === RefundStatus::Refunded && ! $refund->isOfExtraPayment()) {
-                $cents += $refund->getAmountMinor();
-            }
-        }
-
-        return $cents;
     }
 
     private function paidPayment(OrderInterface $order): ?SubmissionPaymentInterface
