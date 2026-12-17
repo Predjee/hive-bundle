@@ -94,7 +94,7 @@ final class InvoiceMailContextProviderTest extends TestCase
         Invoice::of($this->invoices->issued[0])->remind(new \DateTimeImmutable('2027-03-20'), new ReminderSchedule([3]));
         $variables = $provider->variables($this->form, $this->submission, new Receipt([], 0));
 
-        self::assertSame((new MoneyFormatter())->format($this->order->getTotal()->minor - 1000, $this->order->getCurrency(), 'en'), $variables['amount_open']);
+        self::assertSame(new MoneyFormatter()->format($this->order->getTotal()->minor - 1000, $this->order->getCurrency(), 'en'), $variables['amount_open']);
         self::assertSame($variables['amount_open'], $variables['openstaand_bedrag']);
         self::assertSame('1', $variables['reminder_number']);
         self::assertSame('1', $variables['herinnering']);

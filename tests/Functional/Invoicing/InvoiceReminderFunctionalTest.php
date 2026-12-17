@@ -101,7 +101,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
         ], new \DateTimeImmutable('-2 days'), paymentMethod: OrderPaymentMethod::Offline);
         $this->em->persist($form);
         $this->em->persist($submission);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Offline, null)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Offline)));
         $this->em->persist(new FormInvoiceSettings($form, InvoiceMode::OnPlacement, 14, [1]));
         $this->em->persist($order);
         $this->em->persist(InvoiceFixtures::completeShop());

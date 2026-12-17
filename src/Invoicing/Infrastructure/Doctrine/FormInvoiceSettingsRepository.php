@@ -62,6 +62,9 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
     {
         $entry = $this->entry($form);
         if ($entry === null) {
+            if ($reminders->isEmpty()) {
+                return;
+            }
             $entry = new FormInvoiceSettings(Form::of($form));
             $this->getEntityManager()->persist($entry);
         }
