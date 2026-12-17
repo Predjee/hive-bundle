@@ -100,7 +100,7 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = $this->withTaxCategoriesAndChips(self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)))));
+        $before = self::withAdminMailMode($this->withTaxCategoriesAndChips(self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables))))));
         // 0.8 drops the payment's copy of the return URL; the submission keeps its own.
         foreach ($before['fw_submission_payment'] as $index => $row) {
             unset($before['fw_submission_payment'][$index]['return_url']);
@@ -115,7 +115,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_sent_digests', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
@@ -341,6 +341,27 @@ final class MySqlMigrationTest extends TestCase
         $rows['fw_forms'] = array_map(static fn (array $row): array => array_diff_key($row, [
             'enabled' => true,
         ]), $rows['fw_forms'] ?? []);
+
+        return $rows;
+    }
+
+    /**
+     * 0.8 turns the yes/no switch into a choice, added as the table's last column.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withAdminMailMode(array $rows): array
+    {
+        $rows['fw_forms'] = array_map(static function (array $row): array {
+            $none = (bool) ($row['disable_admin_mails'] ?? false);
+            unset($row['disable_admin_mails']);
+
+            return [
+                ...$row,
+                'admin_mail_mode' => $none ? 'none' : 'per_submission',
+            ];
+        }, $rows['fw_forms'] ?? []);
 
         return $rows;
     }
