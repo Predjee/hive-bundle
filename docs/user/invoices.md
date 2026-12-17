@@ -38,6 +38,11 @@ confirmation went out before the money came in, so marking the payment as paid s
 for 30 days and is never shown to search engines. When `dompdf/dompdf` is installed the invoice is a PDF, otherwise a
 page the customer can print or save.
 
+## How it looks
+
+Your logo, accent colour, font, footer text and where each part of the invoice goes are set in the
+[invoice layout](invoice-layout.md). An invoice keeps the layout it was issued with.
+
 ## In the inbox
 
 In the *Submissions* tab, the person's **Documents** block lists their invoice and credit notes with number, date and

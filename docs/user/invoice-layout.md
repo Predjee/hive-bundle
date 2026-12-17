@@ -1,0 +1,70 @@
+# Invoice layout
+
+> **Who is this for:** organisers and editors who want invoices in their own look.
+> **What you will know:** how to give invoices your logo, colour and texts, where each part of the invoice goes, and
+> what happens to invoices you already sent.
+
+The invoice layout is a shop setting: one look for every invoice and credit note. Open *Settings > Shop settings* and
+the **Invoice layout** tab. Viewing the shop settings lets you look at it; editing them lets you change it. The tab
+shows when invoices are on (`commerce.invoices.enabled`, see [Configuration](configuration.md#payments)).
+
+<!-- Screenshot: the Invoice layout tab, the A4 page on the left and the Look panel on the right. -->
+
+The left side is the A4 page with its areas: top left and top right, the address window, the invoice details, the
+lines, the totals, the notes and the footer. The right side is the panel with three tabs: **Look**, **Blocks** and
+**Selected**. Above the page, *Version 4, saved 17 Dec 2026* tells you which layout new invoices get.
+
+## Give invoices your look
+
+In **Look**:
+
+1. **Logo**: **Choose logo** opens the media library. Pick a PNG or JPEG of at most 500 KB. The logo shows where
+   the *Logo* block is placed; without that block on the page, it does not show.
+2. **Accent colour**: colours the headings and lines. Pick it or type it as `#B45309`. A colour too light to read on
+   white is refused, with the reason below the field.
+3. **Font**: *Modern* or *Classic*. Both are built in, so the PDF looks the same everywhere.
+4. **Lines shown as**: *Every line* shows each ticket or product on its own line; *Grouped* shows the same item once,
+   with the number bought. The totals are the same either way.
+5. **Footer text**: one text per language of your website, for example your terms of payment. An invoice shows the
+   text in the language of the form; when that one is empty, the text in the site's default language.
+
+## Place, move and remove blocks
+
+Each part of an invoice is a block: the logo, your business details, the customer's address, the invoice details, the
+lines, the totals, the tax note, the payment details, a free text, the document title and the page number.
+
+<!-- Screenshot: the Blocks tab with the palette, and a selected block on the page with its buttons. -->
+
+- **Place a block**: in **Blocks**, the blocks that are not on the page yet are listed. Drag one onto the page, or
+  choose under *Place in…* where it goes. Only the areas that fit the block are offered; while you drag, the other
+  areas fade.
+- **Move a block**: select it on the page. **Move up** and **Move down** change its place in its area, **Move to…**
+  takes it to another area that fits. With the keyboard: **Alt** with the up or down arrow.
+- **Remove a block**: select it and choose **Remove**, or press **Delete**. Blocks marked **Required** cannot be
+  removed: every invoice needs your business details, the customer's address, the invoice details, the lines, the
+  totals and the tax note. They can be moved.
+
+## Change what a block shows
+
+Select a block on the page and open **Selected**. A block with settings shows them there, such as the size of the logo,
+whether your business details show the bank account, or the text of *Free text* and *Payment details* in each
+language. A required block only offers settings that never hide what the law asks of an invoice.
+
+## Check before you save
+
+**Preview** in the toolbar opens the invoice as a PDF in a new tab, with what you see now, saved or not:
+
+- **With a sample invoice**: a made-up invoice with a ticket bought twice, so you see what *Grouped* does.
+- **With the latest invoice**: the invoice you issued last; the sample while you have none.
+
+**Save** makes a new version. A layout that cannot be saved names every reason next to its place, such as a required
+block that is not on the page.
+
+## Invoices you already sent
+
+An invoice keeps the version it was issued with: it looks the same when it is downloaded again, also after you change
+the layout. Saving a layout without changes makes no new version. Invoices from before the layout editor keep the
+*Standard* version, which looks like those invoices always did.
+
+A block that a developer added and later removed shows as *Unavailable block*. New invoices leave it out; remove it
+from the page.

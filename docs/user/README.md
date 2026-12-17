@@ -27,4 +27,5 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 | [Shop settings](shop-settings.md) | Business details, tax status and invoice numbers for forms that take payments |
 | [Tax](tax.md) | Which tax rules apply to your shop: EU VAT or your own rates, and where you set them up |
 | [Invoices](invoices.md) | Turning invoices on, what an invoice holds, credit notes, numbering |
+| [Invoice layout](invoice-layout.md) | Your logo, colour and texts on invoices, where each part goes, versions |
 | [Refunds](refunds.md) | Sending money back from the inbox, partial refunds, what the customer gets |
