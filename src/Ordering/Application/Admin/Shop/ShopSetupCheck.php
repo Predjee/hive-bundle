@@ -56,14 +56,14 @@ final readonly class ShopSetupCheck
         if ($this->invoices && $missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $sendsInvoices))) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
-        if (! $settings->chargesTax() || $categories === []) {
+        if (! $settings->tax()->chargesTax() || $categories === []) {
             return $issues;
         }
-        $inEu = EuMemberStates::contains($settings->getCountry());
-        if ($inEu && $sales !== null && self::sellsToEuBusinesses($sales) && ! $settings->checksVatNumbers()) {
+        $inEu = EuMemberStates::contains($settings->business()->country());
+        if ($inEu && $sales !== null && self::sellsToEuBusinesses($sales) && ! $settings->tax()->checksVatNumbers()) {
             $issues[] = ShopSetupIssue::vatNumbersUnchecked();
         }
-        if ($inEu && $sales !== null && $sales->isAbroad() && $sales->sellsAnyOf(SupplyKind::followingTheThreshold()) && ! $settings->hasAnsweredEuThreshold()) {
+        if ($inEu && $sales !== null && $sales->isAbroad() && $sales->sellsAnyOf(SupplyKind::followingTheThreshold()) && ! $settings->tax()->hasAnsweredEuThreshold()) {
             $issues[] = ShopSetupIssue::euThresholdUnanswered();
         }
 
@@ -73,7 +73,7 @@ final readonly class ShopSetupCheck
             if ($categories !== null && ! \in_array($category, $categories, true)) {
                 continue;
             }
-            array_push($issues, ...$this->rateIssues($settings->getCountry(), $category, $today, $categories !== null));
+            array_push($issues, ...$this->rateIssues($settings->business()->country(), $category, $today, $categories !== null));
         }
         $differences = \count($this->officialRates?->open() ?? []);
         if ($differences > 0) {

@@ -37,7 +37,7 @@ final readonly class ShopSettingsSummaries
     public function of(ShopSettings $settings, string $locale): array
     {
         $seller = implode(', ', array_filter(
-            [trim($settings->getCompanyName() ?? ''), trim($settings->getCity() ?? '')],
+            [trim($settings->business()->companyName() ?? ''), trim($settings->business()->city() ?? '')],
             static fn (string $part): bool => $part !== '',
         ));
         $summaries = [
@@ -47,13 +47,13 @@ final readonly class ShopSettingsSummaries
                 'seller' => $seller,
             ]),
             self::TAX => new SettingsSummary(self::KEY . 'tax.summary', [
-                'charges' => $settings->chargesTax() ? 'yes' : 'no',
-                'country' => \Locale::getDisplayRegion('-' . $settings->getCountry(), $locale),
+                'charges' => $settings->tax()->chargesTax() ? 'yes' : 'no',
+                'country' => \Locale::getDisplayRegion('-' . $settings->business()->country(), $locale),
             ]),
         ];
         if ($this->invoices) {
             $summaries[self::INVOICES] = new SettingsSummary(self::KEY . 'invoices.summary', [
-                'number' => $settings->getInvoiceNumberFormat()->format(1, $this->clock->now()),
+                'number' => $settings->invoicing()->numberFormat()->format(1, $this->clock->now()),
             ]);
         }
 
@@ -69,7 +69,7 @@ final readonly class ShopSettingsSummaries
     {
         $values = $settings->values();
         $required = ['companyName', 'address', 'postalCode', 'city', 'bankAccount', 'invoiceEmail'];
-        if ($settings->chargesTax()) {
+        if ($settings->tax()->chargesTax()) {
             $required[] = 'taxNumber';
         }
 

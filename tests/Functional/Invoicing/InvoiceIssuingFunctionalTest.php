@@ -98,7 +98,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
     public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeBankAccount(null);
+        $shop->changePayment($shop->payment()->withBankAccount(null));
         $this->createOpenPayment(InvoiceMode::OnPayment, $shop);
         $this->provider()->status = PaymentStatus::Completed;
         $this->webhook();

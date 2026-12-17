@@ -140,7 +140,7 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeEuThreshold(true);
+        $shop->changeTax($shop->tax()->withEuThreshold(true));
         $this->em->persist($shop);
         $hiveForm = new Form('supplies');
         $hiveForm->rename('Supplies');

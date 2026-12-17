@@ -26,24 +26,24 @@ final class InvoiceParty
      */
     public static function seller(ShopSettings $shop): array
     {
-        $account = $shop->getBankAccount();
+        $account = $shop->payment()->bankAccount();
 
         return [
-            'companyName' => $shop->getCompanyName(),
-            'address' => $shop->getAddress(),
-            'postalCode' => $shop->getPostalCode(),
-            'city' => $shop->getCity(),
-            'country' => $shop->getCountry(),
-            'taxNumber' => $shop->chargesTax() ? $shop->getTaxNumber() : null,
-            'chamberOfCommerceNumber' => $shop->getChamberOfCommerceNumber(),
+            'companyName' => $shop->business()->companyName(),
+            'address' => $shop->business()->address(),
+            'postalCode' => $shop->business()->postalCode(),
+            'city' => $shop->business()->city(),
+            'country' => $shop->business()->country(),
+            'taxNumber' => $shop->tax()->chargesTax() ? $shop->business()->taxNumber() : null,
+            'chamberOfCommerceNumber' => $shop->business()->chamberOfCommerceNumber(),
             'iban' => $account?->isIban() === true ? $account->formattedNumber() : null,
             'bic' => $account?->bic,
             'accountNumber' => $account?->accountNumber,
             'bankCode' => $account?->bankCode,
             'bankName' => $account?->bankName,
-            'email' => $shop->getInvoiceEmail(),
-            'chargesTax' => $shop->chargesTax(),
-            'electronicAddress' => $shop->getElectronicAddress()?->toString(),
+            'email' => $shop->invoicing()->invoiceEmail(),
+            'chargesTax' => $shop->tax()->chargesTax(),
+            'electronicAddress' => $shop->electronicAddress()?->toString(),
         ];
     }
 
@@ -64,7 +64,7 @@ final class InvoiceParty
             'street' => $billing->street,
             'postalCode' => $billing->postalCode ?? $customer->postalCode,
             'city' => $billing->city,
-            'countryCode' => $customer->country ?? $shop->getCountry(),
+            'countryCode' => $customer->country ?? $shop->business()->country(),
             'reference' => $billing->reference,
         ];
     }

@@ -367,24 +367,6 @@ parameters:
 			path: src/Ordering/Application/Admin/MessageHandler/RefundExtraPaymentMessageHandler.php
 
 		-
-			message: '#^Class cognitive complexity is 79, keep it under 50$#'
-			identifier: complexity.classLike
-			count: 1
-			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSettingsDataMapper\:\:applyInvoicing\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSettingsDataMapper\:\:applyPayments\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSetupCheck\:\:issues\(\)" is 15, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

@@ -62,7 +62,7 @@ final readonly class ModifyShopSettingsMessageHandler
 
         $sensitive = array_values(array_intersect(self::SENSITIVE, array_keys($changes)));
         $recipients = array_values(array_unique(array_filter(
-            [$before['invoiceEmail'], $settings->getInvoiceEmail()],
+            [$before['invoiceEmail'], $settings->invoicing()->invoiceEmail()],
             static fn (mixed $email): bool => \is_string($email) && $email !== '',
         )));
         $this->alert->sensitiveSettingsChanged($sensitive, $recipients);

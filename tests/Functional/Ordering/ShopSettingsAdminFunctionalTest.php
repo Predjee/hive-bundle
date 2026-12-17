@@ -76,7 +76,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(['consumers_and_businesses', 'abroad'], [$this->json()['buyers'], $this->json()['salesRegion']]);
         $stored = $this->stored();
         self::assertNotNull($stored);
-        self::assertSame([Buyers::ConsumersAndBusinesses, SalesRegion::Abroad], [$stored->getBuyers(), $stored->getSalesRegion()]);
+        self::assertSame([Buyers::ConsumersAndBusinesses, SalesRegion::Abroad], [$stored->tax()->buyers(), $stored->tax()->salesRegion()]);
 
         $this->send('PUT', self::URI, [
             'buyers' => 'everyone',
@@ -107,7 +107,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('above', $this->json()['euThreshold']);
-        self::assertTrue($this->stored()?->isAboveEuThreshold());
+        self::assertTrue($this->stored()?->tax()->isAboveEuThreshold());
         self::assertSame(['GB', 'NO'], $this->json()['vatRegistrations']);
         self::assertSame(['GB', 'NO'], array_map(static fn (TaxJurisdiction $registration): string => $registration->code(), $this->seller()->registrations()));
     }

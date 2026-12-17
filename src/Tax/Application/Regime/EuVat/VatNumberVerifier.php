@@ -23,7 +23,7 @@ final readonly class VatNumberVerifier
 
     public function verify(VatNumber $number): TaxIdCheck
     {
-        if ($this->settings->find()?->checksVatNumbers() !== true) {
+        if ($this->settings->find()?->tax()->checksVatNumbers() !== true) {
             return TaxIdCheck::FormatOnly;
         }
 

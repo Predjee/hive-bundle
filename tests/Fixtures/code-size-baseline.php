@@ -233,12 +233,6 @@ return [
             '__invoke' => 31,
         ],
     ],
-    'Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php::ShopSettingsDataMapper' => [
-        'lines' => 391,
-        'methods' => [
-            'read' => 37,
-        ],
-    ],
     'Ordering/Application/Admin/Shop/ShopSetupCheck.php::ShopSetupCheck' => [
         'methods' => [
             'issues' => 34,
@@ -291,9 +285,6 @@ return [
         'methods' => [
             '__construct' => 37,
         ],
-    ],
-    'Ordering/Domain/Model/ShopSettings.php::ShopSettings' => [
-        'lines' => 452,
     ],
     'Ordering/Infrastructure/Sulu/Metadata/ShopSettingsForm.php::ShopSettingsForm' => [
         'methods' => [

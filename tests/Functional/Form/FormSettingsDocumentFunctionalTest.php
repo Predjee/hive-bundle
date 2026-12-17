@@ -186,7 +186,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
     public function testASellerWithoutTaxSeesNoCustomerQuestions(): void
     {
         $shop = new ShopSettings();
-        $shop->changeTaxStatus(false);
+        $shop->changeTax($shop->tax()->withTaxCharged(false));
         $this->em->persist($shop);
         $this->em->flush();
 

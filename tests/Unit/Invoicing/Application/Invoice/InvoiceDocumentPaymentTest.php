@@ -39,7 +39,7 @@ final class InvoiceDocumentPaymentTest extends TestCase
     public function testADomesticAccountNamesItsNumberBankCodeBankAndBic(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeBankAccount(BankAccount::domestic('123456789', '021000021', 'First Bank', 'FBNKUS33'));
+        $shop->changePayment($shop->payment()->withBankAccount(BankAccount::domestic('123456789', '021000021', 'First Bank', 'FBNKUS33')));
         $invoice = Invoice::forOrder($this->order(), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'), new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
 
         $payment = $this->document()->payment($invoice, 'en');

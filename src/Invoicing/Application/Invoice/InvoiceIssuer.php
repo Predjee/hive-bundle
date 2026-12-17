@@ -185,7 +185,7 @@ final readonly class InvoiceIssuer
     private function numbered(ShopSettings $shop, \Closure $create): InvoiceInterface
     {
         $at = $this->clock->now();
-        $format = $shop->getInvoiceNumberFormat();
+        $format = $shop->invoicing()->numberFormat();
         $year = $format->withYear ? (int) $at->format('Y') : 0;
         $layout = $this->layout->version();
 

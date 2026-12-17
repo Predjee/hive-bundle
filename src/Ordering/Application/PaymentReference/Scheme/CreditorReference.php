@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\PaymentReference\Scheme;
 
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
 use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemeInterface;
-use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Ordering\Domain\Model\Shop\PaymentDetails;
 use Yiggle\Hive\Ordering\Domain\Shop\Mod97;
 
 /**
@@ -17,7 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Shop\Mod97;
 #[AsPaymentReferenceScheme(alias: self::ALIAS)]
 final readonly class CreditorReference implements PaymentReferenceSchemeInterface
 {
-    public const string ALIAS = ShopSettings::DEFAULT_PAYMENT_REFERENCE_SCHEME;
+    public const string ALIAS = PaymentDetails::DEFAULT_PAYMENT_REFERENCE_SCHEME;
 
     private const int MAX_REFERENCE_LENGTH = 21;
 

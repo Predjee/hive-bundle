@@ -17,7 +17,7 @@ final class InMemoryShopSettings implements ShopSettingsRepositoryInterface
     public static function checkingVatNumbers(): self
     {
         $settings = new ShopSettings();
-        $settings->changeVatNumberCheck(true);
+        $settings->changeTax($settings->tax()->withVatNumberCheck(true));
 
         return new self($settings);
     }
@@ -25,7 +25,7 @@ final class InMemoryShopSettings implements ShopSettingsRepositoryInterface
     public static function aboveEuThreshold(bool $above): self
     {
         $settings = new ShopSettings();
-        $settings->changeEuThreshold($above);
+        $settings->changeTax($settings->tax()->withEuThreshold($above));
 
         return new self($settings);
     }

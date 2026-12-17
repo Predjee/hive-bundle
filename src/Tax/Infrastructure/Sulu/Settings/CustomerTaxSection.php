@@ -126,7 +126,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             self::CUSTOMERS => $this->settings->settingsFor($form)->hasOwnCustomers() ? self::OWN : self::SHOP,
             'buyers' => $sales->buyers->value,
             'salesRegion' => $sales->region->value,
-            self::CHARGES_TAX => $this->shop()->chargesTax(),
+            self::CHARGES_TAX => $this->shop()->tax()->chargesTax(),
             // The notes beside these questions follow these facts.
             'taxRegime' => $this->taxes->regimeAlias(),
             'taxIdChangesTax' => $this->taxes->taxIdChangesTax($sales->kinds),
@@ -137,7 +137,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     #[\Override]
     public function summary(FormInterface $form): ?SettingsSummary
     {
-        if (! $this->shop()->chargesTax()) {
+        if (! $this->shop()->tax()->chargesTax()) {
             return null;
         }
         $sales = $this->sales->of($form);

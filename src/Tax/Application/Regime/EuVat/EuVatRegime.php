@@ -46,7 +46,7 @@ final readonly class EuVatRegime implements TaxRegimeInterface
     #[\Override]
     public function quote(TaxTransaction $transaction): TaxQuote
     {
-        $aboveThreshold = $this->settings?->find()?->isAboveEuThreshold() ?? false;
+        $aboveThreshold = $this->settings?->find()?->tax()->isAboveEuThreshold() ?? false;
         $registeredOutsideEu = array_values(array_unique(array_filter(
             array_map(static fn (TaxJurisdiction $registration): string => $registration->country, $transaction->sellerRegistrations),
             static fn (string $country): bool => ! EuMemberStates::contains($country),

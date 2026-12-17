@@ -72,7 +72,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
      */
     private function missingRoles(FormInterface $form, Sales $sales): array
     {
-        if (! ($this->shopSettings->find()?->chargesTax() ?? true)) {
+        if (! ($this->shopSettings->find()?->tax()->chargesTax() ?? true)) {
             return [];
         }
         $needed = [];

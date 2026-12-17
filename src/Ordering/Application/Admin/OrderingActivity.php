@@ -82,7 +82,7 @@ final readonly class OrderingActivity
      */
     public static function shopSettingsModified(ShopSettings $settings, array $changes): self
     {
-        return new self(OrderingActivityType::ShopSettingsModified, self::SHOP_SETTINGS_ID, $settings->getCompanyName() ?? '', [
+        return new self(OrderingActivityType::ShopSettingsModified, self::SHOP_SETTINGS_ID, $settings->business()->companyName() ?? '', [
             'changes' => $changes,
         ]);
     }

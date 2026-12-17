@@ -8,6 +8,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\Section\BusinessSectionMapper;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\Section\InvoicingSectionMapper;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\Section\PaymentSectionMapper;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\Section\TaxSectionMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemes;
 use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
@@ -42,14 +46,14 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame('Wandelclub', $read['companyName']);
         self::assertSame('NL', $read['country']);
         self::assertSame('NL819197009B01', $read['taxNumber']);
-        self::assertSame('NL91ABNA0417164300', $settings->getBankAccount()?->iban);
+        self::assertSame('NL91ABNA0417164300', $settings->payment()->bankAccount()?->iban);
         self::assertSame(30, $read['paymentTermDays']);
         self::assertSame(ShopSettingsDataMapper::TAX_CHARGED, $read['taxStatus']);
-        self::assertTrue($settings->checksVatNumbers());
-        self::assertTrue($settings->isAboveEuThreshold());
+        self::assertTrue($settings->tax()->checksVatNumbers());
+        self::assertTrue($settings->tax()->isAboveEuThreshold());
         self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
         self::assertNull($read['electronicAddress']);
-        self::assertSame('0106:40123456', $settings->getElectronicAddress()?->toString());
+        self::assertSame('0106:40123456', $settings->electronicAddress()?->toString());
     }
 
     public function testADomesticAccountIsStoredWhereBanksHaveNoIban(): void
@@ -104,7 +108,7 @@ final class ShopSettingsDataMapperTest extends TestCase
             'bankAccount' => '',
         ]);
 
-        self::assertNull($settings->getBankAccount());
+        self::assertNull($settings->payment()->bankAccount());
     }
 
     public function testAGivenPeppolIdIsStoredAndEmptiedAgain(): void
@@ -134,7 +138,7 @@ final class ShopSettingsDataMapperTest extends TestCase
             'taxNumber' => '12-3456789',
         ]);
 
-        self::assertSame('US-CA', $settings->getJurisdiction()->code());
+        self::assertSame('US-CA', $settings->business()->jurisdiction()->code());
         self::assertSame('12-3456789', $mapper->read($settings)['taxNumber']);
 
         $mapper->apply($settings, [
@@ -142,7 +146,7 @@ final class ShopSettingsDataMapperTest extends TestCase
             'subdivision' => null,
             'taxNumber' => null,
         ]);
-        self::assertSame('NL', $settings->getJurisdiction()->code());
+        self::assertSame('NL', $settings->business()->jurisdiction()->code());
     }
 
     public function testNoVatRegistrationsOutsideTheEuIsAnEmptyList(): void
@@ -176,10 +180,10 @@ final class ShopSettingsDataMapperTest extends TestCase
             'euThreshold' => null,
         ]);
 
-        self::assertSame('BE', $settings->getCountry());
-        self::assertSame('facturen@example.be', $settings->getInvoiceEmail());
-        self::assertTrue($settings->hasAnsweredEuThreshold(), 'Leaving the threshold empty keeps the earlier answer.');
-        self::assertFalse($settings->isAboveEuThreshold());
+        self::assertSame('BE', $settings->business()->country());
+        self::assertSame('facturen@example.be', $settings->invoicing()->invoiceEmail());
+        self::assertTrue($settings->tax()->hasAnsweredEuThreshold(), 'Leaving the threshold empty keeps the earlier answer.');
+        self::assertFalse($settings->tax()->isAboveEuThreshold());
     }
 
     /**
@@ -269,9 +273,16 @@ final class ShopSettingsDataMapperTest extends TestCase
 
     private static function mapper(): ShopSettingsDataMapper
     {
-        return new ShopSettingsDataMapper(new PaymentReferenceSchemes(new ServiceLocator([
+        $schemes = new PaymentReferenceSchemes(new ServiceLocator([
             CreditorReference::ALIAS => static fn (): CreditorReference => new CreditorReference(),
             BelgianStructuredCommunication::ALIAS => static fn (): BelgianStructuredCommunication => new BelgianStructuredCommunication(),
-        ])));
+        ]));
+
+        return new ShopSettingsDataMapper([
+            new BusinessSectionMapper(),
+            new PaymentSectionMapper($schemes),
+            new TaxSectionMapper(),
+            new InvoicingSectionMapper(),
+        ]);
     }
 }

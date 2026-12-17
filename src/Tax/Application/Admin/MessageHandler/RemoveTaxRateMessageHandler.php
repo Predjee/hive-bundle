@@ -47,7 +47,7 @@ final readonly class RemoveTaxRateMessageHandler
 
         $settings = $this->settings->find();
         $this->activityLog->record(OrderingActivity::taxRateRemoved($settings, $entry));
-        $invoiceEmail = $settings?->getInvoiceEmail();
+        $invoiceEmail = $settings?->invoicing()->invoiceEmail();
         $this->alert->sensitiveSettingsChanged([OrderingActivity::TAX_RATE], $invoiceEmail === null || $invoiceEmail === '' ? [] : [$invoiceEmail]);
     }
 }

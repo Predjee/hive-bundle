@@ -32,14 +32,14 @@ final readonly class FormSales
     {
         return new Sales(
             $this->buyersOf($form),
-            $this->paymentSettings->settingsFor($form)->getSalesRegion() ?? $this->shopSettings->find()?->getSalesRegion() ?? SalesRegion::HomeCountry,
+            $this->paymentSettings->settingsFor($form)->getSalesRegion() ?? $this->shopSettings->find()?->tax()->salesRegion() ?? SalesRegion::HomeCountry,
             $this->kinds($form),
         );
     }
 
     public function buyersOf(FormInterface $form): Buyers
     {
-        return $this->paymentSettings->settingsFor($form)->getBuyers() ?? $this->shopSettings->find()?->getBuyers() ?? Buyers::Consumers;
+        return $this->paymentSettings->settingsFor($form)->getBuyers() ?? $this->shopSettings->find()?->tax()->buyers() ?? Buyers::Consumers;
     }
 
     /**

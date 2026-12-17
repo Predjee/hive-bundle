@@ -77,7 +77,7 @@ final class InvoiceIssuerTest extends TestCase
     public function testTheFormsPaymentTermAndTheShopsReferenceSchemeApply(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changePaymentReferenceScheme(BelgianStructuredCommunication::ALIAS);
+        $shop->changePayment($shop->payment()->withPaymentReferenceScheme(BelgianStructuredCommunication::ALIAS));
         $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
 
         $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, paymentTermDays: 30)->invoiceOnPlacement($order);
@@ -129,7 +129,7 @@ final class InvoiceIssuerTest extends TestCase
     public function testNumbersFollowTheShopsFormatAndRunOn(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeInvoiceNumberFormat(new InvoiceNumberFormat('INV-', false, 4));
+        $shop->changeInvoicing($shop->invoicing()->withNumberFormat(new InvoiceNumberFormat('INV-', false, 4)));
         $first = $this->paidOrder();
         $second = $this->paidOrder('second');
         $issuer = $this->issuer($first, $shop);

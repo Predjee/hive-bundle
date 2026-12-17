@@ -40,7 +40,7 @@ final readonly class ShopTaxRateFindings
             return [];
         }
         $country = $this->seller->getJurisdiction()->country;
-        $abroad = $this->shop->find()?->isAboveEuThreshold() ?? false;
+        $abroad = $this->shop->find()?->tax()->isAboveEuThreshold() ?? false;
         $this->rates->reset();
         $today = $this->clock->now()->setTime(0, 0);
 

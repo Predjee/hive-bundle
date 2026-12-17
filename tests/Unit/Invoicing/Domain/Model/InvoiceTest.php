@@ -60,7 +60,7 @@ final class InvoiceTest extends TestCase
     public function testTheInvoiceKeepsADomesticBankAccountWhereNoIbanExists(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeBankAccount(BankAccount::domestic('000123456789', '026009593', 'Bank of America', 'BOFAUS3N'));
+        $shop->changePayment($shop->payment()->withBankAccount(BankAccount::domestic('000123456789', '026009593', 'Bank of America', 'BOFAUS3N')));
 
         $seller = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'))->getSeller();
 
@@ -128,7 +128,7 @@ final class InvoiceTest extends TestCase
     public function testABusinessInvoiceHoldsEveryMandatoryEn16931Term(): void
     {
         $shop = InvoiceFixtures::completeShop();
-        $shop->changeChamberOfCommerceNumber('40123456');
+        $shop->changeBusiness($shop->business()->withChamberOfCommerceNumber('40123456'));
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
         $billing = new BillingDetails(null, 'Grote Markt 1', '1000', 'Brussel', 'PO-4711');
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge, $billing), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'));

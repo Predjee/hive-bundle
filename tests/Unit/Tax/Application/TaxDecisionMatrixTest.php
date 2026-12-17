@@ -142,7 +142,8 @@ final class TaxDecisionMatrixTest extends TestCase
         $vies = $case['vies'] ?? null;
         $verifier = null;
         if ($vies !== null) {
-            $shop->find()?->changeVatNumberCheck(true);
+            $stored = $shop->find();
+            $stored?->changeTax($stored->tax()->withVatNumberCheck(true));
             $registry = new FakeVatNumberRegistry($vies === 'registered' && $case['answers']['taxId'] !== null ? [$case['answers']['taxId']] : []);
             $registry->down = $vies === 'down';
             $verifier = new VatNumberVerifier($shop, $registry);

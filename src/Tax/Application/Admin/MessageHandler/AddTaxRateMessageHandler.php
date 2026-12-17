@@ -56,7 +56,7 @@ final readonly class AddTaxRateMessageHandler
 
         $settings = $this->settings->find();
         $this->activityLog->record(OrderingActivity::taxRateAdded($settings, $entry));
-        $invoiceEmail = $settings?->getInvoiceEmail();
+        $invoiceEmail = $settings?->invoicing()->invoiceEmail();
         $this->alert->sensitiveSettingsChanged([OrderingActivity::TAX_RATE], $invoiceEmail === null || $invoiceEmail === '' ? [] : [$invoiceEmail]);
 
         return $entry;

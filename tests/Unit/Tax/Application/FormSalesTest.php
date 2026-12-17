@@ -32,7 +32,7 @@ final class FormSalesTest extends TestCase
     {
         $form = self::form([]);
         $shop = new ShopSettings();
-        $shop->changeCustomers(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad);
+        $shop->changeTax($shop->tax()->withCustomers(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad));
 
         $followsShop = self::sales($form, new PaymentSettings(), $shop)->of($form);
         self::assertSame([Buyers::ConsumersAndBusinesses, SalesRegion::Abroad], [$followsShop->buyers, $followsShop->region]);

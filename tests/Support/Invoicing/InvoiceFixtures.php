@@ -45,10 +45,10 @@ final class InvoiceFixtures
     public static function completeShop(): ShopSettings
     {
         $settings = new ShopSettings();
-        $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
-        $settings->changeBankAccount(BankAccount::iban('NL91ABNA0417164300'));
-        $settings->changeInvoiceEmail('invoices@example.org');
-        $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
+        $settings->changeBusiness($settings->business()->withAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam'));
+        $settings->changePayment($settings->payment()->withBankAccount(BankAccount::iban('NL91ABNA0417164300')));
+        $settings->changeInvoicing($settings->invoicing()->withInvoiceEmail('invoices@example.org'));
+        $settings->changeBusiness($settings->business()->withHome(TaxJurisdiction::country('NL'), 'NL123456789B01'));
 
         return $settings;
     }

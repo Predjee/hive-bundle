@@ -129,7 +129,7 @@ final class ShopSetupCheckTest extends TestCase
     public function testASellerWithoutVatHasNoRateIssues(): void
     {
         $settings = $this->complete();
-        $settings->changeTaxStatus(false);
+        $settings->changeTax($settings->tax()->withTaxCharged(false));
 
         self::assertSame([], $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $settings)->issues());
     }
@@ -195,7 +195,7 @@ final class ShopSetupCheckTest extends TestCase
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad, $kinds)));
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad)), 'A ticket never depends on the VAT number.');
 
-        $settings->changeVatNumberCheck(true);
+        $settings->changeTax($settings->tax()->withVatNumberCheck(true));
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad, $kinds)));
     }
 
@@ -208,7 +208,7 @@ final class ShopSetupCheckTest extends TestCase
         self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad)), 'Tickets abroad do not follow the threshold.');
         self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::HomeCountry, [SupplyKind::Admission, SupplyKind::Digital])));
 
-        $settings->changeEuThreshold(false);
+        $settings->changeTax($settings->tax()->withEuThreshold(false));
         self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad, [SupplyKind::Admission, SupplyKind::Digital])));
     }
 
@@ -242,10 +242,10 @@ final class ShopSetupCheckTest extends TestCase
     private function complete(): ShopSettings
     {
         $settings = new ShopSettings();
-        $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
-        $settings->changeBankAccount(BankAccount::iban('NL91ABNA0417164300'));
-        $settings->changeInvoiceEmail('invoices@example.org');
-        $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
+        $settings->changeBusiness($settings->business()->withAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam'));
+        $settings->changePayment($settings->payment()->withBankAccount(BankAccount::iban('NL91ABNA0417164300')));
+        $settings->changeInvoicing($settings->invoicing()->withInvoiceEmail('invoices@example.org'));
+        $settings->changeBusiness($settings->business()->withHome(TaxJurisdiction::country('NL'), 'NL123456789B01'));
 
         return $settings;
     }

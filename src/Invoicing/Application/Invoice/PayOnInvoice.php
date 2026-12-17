@@ -47,8 +47,8 @@ final readonly class PayOnInvoice
 
         return new PaymentRequest(
             $shop->calendarDay($issuedAt),
-            $this->invoiceSettings->paymentTermOf($order->getSubmission()->getForm()) ?? $shop->getPaymentTermDays(),
-            $this->references->get($shop->getPaymentReferenceScheme())->reference($invoiceNumber),
+            $this->invoiceSettings->paymentTermOf($order->getSubmission()->getForm()) ?? $shop->payment()->paymentTermDays(),
+            $this->references->get($shop->payment()->paymentReferenceScheme())->reference($invoiceNumber),
         );
     }
 }

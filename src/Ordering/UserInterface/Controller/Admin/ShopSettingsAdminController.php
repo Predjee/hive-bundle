@@ -166,11 +166,11 @@ final class ShopSettingsAdminController extends AbstractController
         $settings = $this->settings->find() ?? new ShopSettings();
 
         return [
-            'country' => $settings->getCountry(),
-            'chargesTax' => $settings->chargesTax(),
+            'country' => $settings->business()->country(),
+            'chargesTax' => $settings->tax()->chargesTax(),
             'canEdit' => $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
-            'categories' => $this->taxRates->of($settings->getCountry()),
-            'types' => $this->taxRates->types($settings->getCountry()),
+            'categories' => $this->taxRates->of($settings->business()->country()),
+            'types' => $this->taxRates->types($settings->business()->country()),
             'findings' => $this->findings->rows(),
         ];
     }

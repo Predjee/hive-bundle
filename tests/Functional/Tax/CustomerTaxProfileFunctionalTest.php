@@ -301,9 +301,9 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $shop = new ShopSettings();
-        $shop->changeVatNumberCheck($checkVatNumbers);
-        $shop->changeTaxStatus($chargesTax);
-        $shop->changeEuThreshold(true);
+        $shop->changeTax($shop->tax()->withVatNumberCheck($checkVatNumbers));
+        $shop->changeTax($shop->tax()->withTaxCharged($chargesTax));
+        $shop->changeTax($shop->tax()->withEuThreshold(true));
         $this->em->persist($shop);
         $hiveForm = new Form('tickets');
         $hiveForm->rename('Tickets');
