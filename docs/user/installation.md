@@ -186,6 +186,7 @@ framework:
         routing:
             'Yiggle\Hive\Submission\Application\Message\ProcessSubmission': async
             'Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail': async
+            'Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest': async
             'Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook': async
             'Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices': async  # with invoices
 ```

@@ -31,8 +31,9 @@
 5. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
    constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
    replacement for reading it.
-6. **Daily summaries.** A form can send its organisation one summary a day. With `symfony/scheduler` the bundle
-   schedules it at 07:00; without it, add `0 7 * * * bin/console yiggle:hive:send-digests --quiet` to cron. Its links
+6. **Daily summaries.** A form can send its organisation one summary a day. Route
+   `Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest` to the async transport, so each form's summary
+   retries on its own; `yiggle:hive:check` fails until it is. With `symfony/scheduler` the bundle schedules it at 07:00; without it, add `0 7 * * * bin/console yiggle:hive:send-digests --quiet` to cron. Its links
    to the admin are built outside a request, so set `framework.router.default_uri` to the site's address, for
    example `https://example.com`.
 7. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`

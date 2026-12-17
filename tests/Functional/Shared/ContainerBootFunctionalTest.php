@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
@@ -50,7 +51,7 @@ final class ContainerBootFunctionalTest extends FunctionalTestCase
     public function testTheSetupCheckExpectsEveryQueuedMessageOfTheEnabledContexts(): void
     {
         self::assertSame(
-            [ProcessSubmission::class, SendStatusMail::class, SendWebhook::class, IssueMissedInvoices::class],
+            [ProcessSubmission::class, SendStatusMail::class, SendAdminDigest::class, SendWebhook::class, IssueMissedInvoices::class],
             static::getContainer()->getParameter(SetupCheckParameters::QUEUED_MESSAGES),
         );
     }

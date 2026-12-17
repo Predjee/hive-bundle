@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
@@ -37,7 +38,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
-    SetupCheckParameters::addQueuedMessages($builder, SendStatusMail::class, SendWebhook::class);
+    SetupCheckParameters::addQueuedMessages($builder, SendStatusMail::class, SendAdminDigest::class, SendWebhook::class);
     // What the sender defaults to without YIGGLE_HIVE_DEFAULT_FROM_EMAIL / _NAME; the setup check warns about the address.
     $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_email', MailerCheck::PLACEHOLDER_SENDER);
     $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_name', 'Yiggle Hive');
