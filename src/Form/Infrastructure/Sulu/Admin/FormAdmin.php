@@ -8,7 +8,6 @@ use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilde
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
-use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\Admin\View\ReferenceViewBuilderFactoryInterface;
@@ -17,14 +16,18 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
-use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormEditTabs;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormInsightsViews;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormKindViews;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormListViews;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsCheck;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsView;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormViewConfiguratorInterface;
 
 /**
- * Other contexts run after it (lower priority) and hang their sub items and tabs onto it.
+ * Navigation and security contexts; the views come from the configurators, in order. Other contexts run after it (lower
+ * priority) and hang their sub items and tabs onto it.
  *
  * @internal
  */
@@ -39,23 +42,35 @@ final class FormAdmin extends Admin
         FormAdminKeys::OVERVIEW_VIEW,
         FormAdminKeys::EDIT_VIEW . '.steps',
         FormAdminKeys::EDIT_VIEW . '.email',
-        self::INSIGHTS_VIEW,
-        self::INSIGHTS_VIEW . '.activity',
-        self::INSIGHTS_VIEW . '.reference',
-        self::PERMISSIONS_VIEW,
+        FormInsightsViews::VIEW,
+        FormInsightsViews::VIEW . '.activity',
+        FormInsightsViews::VIEW . '.reference',
+        FormPermissionsView::VIEW,
     ];
 
-    private const string INSIGHTS_VIEW = FormAdminKeys::EDIT_VIEW . '.insights';
+    private readonly FormKindViews $kindViews;
 
-    private const string PERMISSIONS_VIEW = FormAdminKeys::EDIT_VIEW . '.permissions';
+    /**
+     * @var list<FormViewConfiguratorInterface>
+     */
+    private readonly array $configurators;
 
     public function __construct(
-        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
-        private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
-        private readonly ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
-        private readonly FormKindRegistry $kinds = new FormKindRegistry(),
+        ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
+        ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
+        FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
+        $permissions = new FormPermissionsCheck($securityChecker);
+        $this->kindViews = new FormKindViews($viewBuilderFactory, $permissions, $kinds);
+        $this->configurators = [
+            new FormListViews($viewBuilderFactory, $permissions),
+            new FormEditTabs($viewBuilderFactory, $permissions),
+            new FormInsightsViews($viewBuilderFactory, $activityViewBuilderFactory, $referenceViewBuilderFactory),
+            new FormPermissionsView($viewBuilderFactory, $permissions),
+            $this->kindViews,
+        ];
     }
 
     // Sulu runs admins by descending priority: Form 40, Submission 30, Webhook 20, money contexts 10, Processing 5.
@@ -81,12 +96,12 @@ final class FormAdmin extends Admin
         $forms->setChildViews(self::FORM_DETAIL_VIEWS);
         $navigationItemCollection->add($forms);
 
-        foreach ($this->kindNavigations() as $key => $navigation) {
+        foreach ($this->kindViews->navigations() as $key => $navigation) {
             $item = new NavigationItem($navigation->label);
             $item->setIcon($navigation->icon);
             $item->setPosition($navigation->position);
-            $item->setView(self::kindListView($key));
-            $item->setChildViews([self::kindAddView($key), self::kindAddView($key) . '.details']);
+            $item->setView(FormKindViews::listView($key));
+            $item->setChildViews([FormKindViews::addView($key), FormKindViews::addView($key) . '.details']);
             $navigationItemCollection->add($item);
         }
     }
@@ -98,11 +113,9 @@ final class FormAdmin extends Admin
             return;
         }
 
-        $this->configureListViews($viewCollection);
-        $this->configureEditTabs($viewCollection);
-        $this->configureInsightsViews($viewCollection);
-        $this->configurePermissionsView($viewCollection);
-        $this->configureKindViews($viewCollection);
+        foreach ($this->configurators as $configurator) {
+            $configurator->configure($viewCollection);
+        }
     }
 
     #[\Override]
@@ -123,282 +136,8 @@ final class FormAdmin extends Admin
         ];
     }
 
-    /**
-     * The list of forms and adding a new one.
-     */
-    private function configureListViews(ViewCollection $viewCollection): void
-    {
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/hive/forms')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setListKey(FormAdminKeys::LIST_KEY)
-                ->setTitle('yiggle_hive.form.forms')
-                ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions($this->emptyFormList()->adapterOptions())
-                ->addToolbarActions($this->actions([
-                    PermissionTypes::ADD => 'sulu_admin.add',
-                    PermissionTypes::DELETE => 'sulu_admin.delete',
-                ]))
-                ->setAddView(FormAdminKeys::ADD_VIEW)
-                ->setEditView(FormAdminKeys::EDIT_VIEW)
-        );
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::ADD_VIEW, '/forms/add', 'sulu_admin.resource_tabs')
-                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setOption('backView', FormAdminKeys::LIST_VIEW)
-        );
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createFormViewBuilder(FormAdminKeys::ADD_VIEW . '.details', '/details')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_ADD)
-                ->setTabTitle('yiggle_hive.form.tabs.settings')
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
-                ->setEditView(FormAdminKeys::EDIT_VIEW)
-                ->setParent(FormAdminKeys::ADD_VIEW)
-        );
-    }
-
-    /**
-     * The tabs of a form: settings, overview, steps and emails.
-     */
-    private function configureEditTabs(ViewCollection $viewCollection): void
-    {
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::EDIT_VIEW, '/forms/:id', 'sulu_admin.resource_tabs')
-                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setOption('backView', FormAdminKeys::LIST_VIEW)
-                ->setOption('titleProperty', 'title')
-        );
-
-        // Our own settings document. It takes Sulu's form toolbar actions; save is drawn by the document.
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_hive.form.tabs.settings')
-                ->setOption('tabOrder', FormAdminKeys::TAB_SETTINGS)
-                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
-                ->setOption('toolbarActions', [...$this->actions([
-                    PermissionTypes::EDIT => 'sulu_admin.save',
-                    PermissionTypes::DELETE => 'sulu_admin.delete',
-                ]), new ToolbarAction('yiggle_hive.form_preview')])
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
-
-        // Read only: no toolbar actions, the tabs it links to save their own data.
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::OVERVIEW_VIEW, '/overview', FormAdminKeys::OVERVIEW_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_hive.form.tabs.overview')
-                ->setOption('tabOrder', FormAdminKeys::TAB_OVERVIEW)
-                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.steps', '/steps')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_STEPS)
-                ->addRouterAttributesToFormMetadata(['id'])
-                ->setTabTitle('yiggle_hive.form.tabs.steps')
-                ->setTabOrder(FormAdminKeys::TAB_STEPS)
-                ->addToolbarActions([...$this->actions([
-                    PermissionTypes::EDIT => 'sulu_admin.save',
-                ]), new ToolbarAction('yiggle_hive.form_preview')])
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
-
-        // The email fields to send the confirmation to are read from the form, hence the id on the requests.
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_hive.form.tabs.email')
-                ->setOption('tabOrder', FormAdminKeys::TAB_EMAILS)
-                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::EMAILS))
-                ->setOption('toolbarActions', [
-                    ...$this->actions([
-                        PermissionTypes::EDIT => 'sulu_admin.save',
-                    ]), new ToolbarAction('yiggle_hive.mail_preview'), ...$this->actions([
-                        PermissionTypes::ADD => 'yiggle_hive.test_mail',
-                    ])])
-                ->setOption('routerAttributesToFormRequest', ['id'])
-                ->setOption('routerAttributesToFormMetadata', ['id'])
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
-    }
-
-    /**
-     * Editing uses the form views above.
-     */
-    private function configureKindViews(ViewCollection $viewCollection): void
-    {
-        foreach (array_intersect_key($this->kinds->all(), $this->kindNavigations()) as $key => $kind) {
-            $viewCollection->add(
-                $this->viewBuilderFactory
-                    ->createListViewBuilder(self::kindListView($key), '/form-kinds/' . $key)
-                    ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                    ->setListKey(FormAdminKeys::LIST_KEY)
-                    ->setTitle($kind->label())
-                    ->addListAdapters([EmptyListState::ADAPTER])
-                    ->addAdapterOptions($this->emptyFormList()->adapterOptions())
-                    ->addRequestParameters([
-                        'kind' => $key,
-                    ])
-                    ->addToolbarActions($this->actions([
-                        PermissionTypes::ADD => 'sulu_admin.add',
-                        PermissionTypes::DELETE => 'sulu_admin.delete',
-                    ]))
-                    ->setAddView(self::kindAddView($key))
-                    ->setEditView(FormAdminKeys::EDIT_VIEW)
-            );
-
-            $viewCollection->add(
-                $this->viewBuilderFactory
-                    ->createViewBuilder(self::kindAddView($key), '/form-kinds/' . $key . '/add', 'sulu_admin.resource_tabs')
-                    ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                    ->setOption('backView', self::kindListView($key))
-            );
-
-            $viewCollection->add(
-                $this->viewBuilderFactory
-                    ->createFormViewBuilder(self::kindAddView($key) . '.details', '/details')
-                    ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                    ->setFormKey(FormAdminKeys::FORM_ADD)
-                    ->setTabTitle('yiggle_hive.form.tabs.settings')
-                    ->addRequestParameters([
-                        'kind' => $key,
-                    ])
-                    ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
-                    ->setEditView(FormAdminKeys::EDIT_VIEW)
-                    ->setParent(self::kindAddView($key))
-            );
-        }
-    }
-
-    /**
-     * @return array<string, FormKindNavigation>
-     */
-    private function kindNavigations(): array
-    {
-        return array_filter(array_map(static fn (FormKindInterface $kind): ?FormKindNavigation => $kind->navigation(), $this->kinds->all()));
-    }
-
-    private static function kindListView(string $key): string
-    {
-        return FormAdminKeys::LIST_VIEW . '.kind.' . $key;
-    }
-
-    private static function kindAddView(string $key): string
-    {
-        return FormAdminKeys::ADD_VIEW . '.kind.' . $key;
-    }
-
     private function canView(): bool
     {
         return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
-    }
-
-    private function emptyFormList(): EmptyListState
-    {
-        return new EmptyListState(
-            'yiggle_hive.form.list_empty',
-            'yiggle_hive.form.list_empty_next',
-            $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD) ? 'yiggle_hive.form.list_add_first' : null,
-        );
-    }
-
-    /**
-     * So a view-only user is not offered a button that would fail.
-     *
-     * @param array<string, string> $actionsByPermission
-     * @return list<ToolbarAction>
-     */
-    private function actions(array $actionsByPermission): array
-    {
-        $actions = [];
-        foreach ($actionsByPermission as $permission => $action) {
-            if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, $permission)) {
-                $actions[] = new ToolbarAction($action);
-            }
-        }
-
-        return $actions;
-    }
-
-    /**
-     * Changed by and which pages embed it (references). The last tab, after the tabs other contexts add; hidden without
-     * either bundle permission.
-     */
-    private function configureInsightsViews(ViewCollection $viewCollection): void
-    {
-        $activity = $this->activityViewBuilderFactory?->hasActivityListPermission() === true
-            ? $this->activityViewBuilderFactory
-            : null;
-        $references = $this->referenceViewBuilderFactory?->hasReferenceListPermission() === true
-            ? $this->referenceViewBuilderFactory
-            : null;
-
-        if ($activity === null && $references === null) {
-            return;
-        }
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createResourceTabViewBuilder(self::INSIGHTS_VIEW, '/insights')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setTabOrder(FormAdminKeys::TAB_INSIGHTS)
-                ->setTabTitle('sulu_admin.insights')
-                ->setTitleProperty('')
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
-
-        if ($activity !== null) {
-            $viewCollection->add(
-                $activity
-                    ->createActivityListViewBuilder(self::INSIGHTS_VIEW . '.activity', '/activities', FormAdminKeys::RESOURCE_KEY)
-                    ->setParent(self::INSIGHTS_VIEW)
-            );
-        }
-
-        if ($references !== null) {
-            $viewCollection->add(
-                $references
-                    ->createReferenceListViewBuilder(self::INSIGHTS_VIEW . '.reference', '/references', FormAdminKeys::RESOURCE_KEY)
-                    ->setParent(self::INSIGHTS_VIEW)
-            );
-        }
-    }
-
-    /**
-     * As on pages: a form without permissions of its own follows the roles.
-     */
-    private function configurePermissionsView(ViewCollection $viewCollection): void
-    {
-        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::SECURITY)) {
-            return;
-        }
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createFormViewBuilder(self::PERMISSIONS_VIEW, '/permissions')
-                ->setResourceKey('permissions')
-                ->setFormKey('permission_details')
-                ->addRequestParameters([
-                    'resourceKey' => FormAdminKeys::RESOURCE_KEY,
-                ])
-                ->setTabTitle('sulu_security.permissions')
-                ->setTabOrder(FormAdminKeys::TAB_PERMISSIONS)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
-                ->setTitleVisible(true)
-                ->setParent(FormAdminKeys::EDIT_VIEW)
-        );
     }
 }

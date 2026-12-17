@@ -100,15 +100,6 @@ return [
             'generate' => 50,
         ],
     ],
-    'Form/Infrastructure/Sulu/Admin/FormAdmin.php::FormAdmin' => [
-        'lines' => 373,
-        'methods' => [
-            'configureEditTabs' => 68,
-            'configureInsightsViews' => 39,
-            'configureKindViews' => 44,
-            'configureListViews' => 36,
-        ],
-    ],
     'Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php::FieldMetadataFactory' => [
         'methods' => [
             'createFromHandler' => 41,

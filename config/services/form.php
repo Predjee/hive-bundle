@@ -162,7 +162,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
-            ->exclude(__DIR__ . '/../../src/Form/Infrastructure/Sulu/Search/');
+            ->exclude([
+                __DIR__ . '/../../src/Form/Infrastructure/Sulu/Search/',
+                // Built by FormAdmin from its own dependencies.
+                __DIR__ . '/../../src/Form/Infrastructure/Sulu/Admin/View/',
+            ]);
 
         if ($builder->hasExtension('sulu_search')) {
             $services->set(AdminFormReindexProvider::class)
