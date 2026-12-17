@@ -69,6 +69,12 @@ final class Order implements OrderInterface
     private Collection $lines;
 
     /**
+     * @var Collection<int, ReceivedPayment>
+     */
+    #[ORM\OneToMany(targetEntity: ReceivedPayment::class, mappedBy: 'order', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $receivedPayments;
+
+    /**
      * @param non-empty-list<OrderLine> $lines
      *
      * @internal orders are placed by the bundle together with their submission
@@ -90,6 +96,7 @@ final class Order implements OrderInterface
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = new Money(0, $currency)->currency;
         $this->lines = new ArrayCollection();
+        $this->receivedPayments = new ArrayCollection();
         $this->totalMinor = 0;
         foreach ($lines as $line) {
             $line->attachTo($this);
@@ -257,51 +264,132 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Today keeps the current time; an earlier day never puts the payment before the order.
+     * Each amount counts towards the total; the order is paid on the day the amounts reach it. Today keeps the current
+     * time; an earlier day never puts the payment before the order.
      *
-     * @return bool whether the state changed; false when the order is paid already
+     * @return ReceivedPayment|null null when the order is paid already
      * @internal driven by the bundle's offline payments
      */
-    public function receivePayment(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
+    public function receivePayment(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ?ReceivedPayment
     {
         if ($this->state === OrderState::Paid) {
-            return false;
+            return null;
         }
-        if ($this->state !== OrderState::Placed) {
+        $this->assertOpenOn($day, $now);
+
+        return $this->record(new ReceivedPayment($this, ReceivedPaymentKind::Received, $amountMinor, $day, $now), $day, $now);
+    }
+
+    /**
+     * Closes what a short payment left open, so the order counts as paid.
+     *
+     * @internal driven by the bundle's offline payments
+     */
+    public function settleDifference(string $reason, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    {
+        $this->assertOpenOn($day, $now);
+        if ($this->receivedPayments->isEmpty()) {
+            throw new \DomainException(\sprintf('Order %s has received nothing; cancel it instead of settling all of it.', $this->id));
+        }
+
+        return $this->record(new ReceivedPayment($this, ReceivedPaymentKind::Difference, $this->openMinor(), $day, $now, $reason), $day, $now);
+    }
+
+    /**
+     * @internal driven by the bundle's offline payments
+     */
+    public function payBack(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    {
+        if ($this->state !== OrderState::Paid || $amountMinor > -$this->openMinor()) {
+            throw new \DomainException(\sprintf('Order %s holds no %d paid too much.', $this->id, $amountMinor));
+        }
+        if (! $this->canReceivePaymentOn($day, $now)) {
+            throw new \DomainException(\sprintf('Order %s cannot pay back on %s.', $this->id, $day->format('Y-m-d')));
+        }
+        $payment = new ReceivedPayment($this, ReceivedPaymentKind::PaidBack, $amountMinor, $day, $now);
+        $this->receivedPayments->add($payment);
+
+        return $payment;
+    }
+
+    /**
+     * Only the latest, so what is left always adds up; an order paid by it is open again.
+     *
+     * @return ReceivedPayment|null the payment taken back; null when there is none
+     * @internal driven by the bundle's offline payments
+     */
+    public function undoLatestReceivedPayment(): ?ReceivedPayment
+    {
+        $latest = $this->getReceivedPayments()[\count($this->receivedPayments) - 1] ?? null;
+        if ($latest === null) {
+            return null;
+        }
+        if (! \in_array($this->state, [OrderState::Placed, OrderState::Paid], true)) {
+            throw new \DomainException(\sprintf('Order %s is %s; its payments cannot be taken back.', $this->id, $this->state->value));
+        }
+
+        $this->receivedPayments->removeElement($latest);
+        if ($this->state === OrderState::Paid && $this->openMinor() > 0) {
+            $this->state = OrderState::Placed;
+            $this->paidAt = null;
+        }
+
+        return $latest;
+    }
+
+    /**
+     * @return list<ReceivedPayment> in the order they were recorded
+     */
+    public function getReceivedPayments(): array
+    {
+        $payments = $this->receivedPayments->toArray();
+        usort($payments, static fn (ReceivedPayment $a, ReceivedPayment $b): int => [$a->getRecordedAt(), $a->getId()] <=> [$b->getRecordedAt(), $b->getId()]);
+
+        return $payments;
+    }
+
+    #[\Override]
+    public function getOpenAmount(): Money
+    {
+        return new Money($this->openMinor(), $this->currency);
+    }
+
+    /**
+     * Negative when the customer paid too much.
+     */
+    private function openMinor(): int
+    {
+        if ($this->paidByPaymentId !== null || ! \in_array($this->state, [OrderState::Placed, OrderState::Paid], true)) {
+            return 0;
+        }
+
+        return $this->totalMinor - array_sum(array_map(
+            static fn (ReceivedPayment $payment): int => $payment->settledMinor(),
+            $this->receivedPayments->toArray(),
+        ));
+    }
+
+    private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void
+    {
+        if ($this->state !== OrderState::Placed || $this->openMinor() <= 0) {
             throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->state->value));
         }
         if (! $this->canReceivePaymentOn($day, $now)) {
             throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $this->id, $day->format('Y-m-d')));
         }
-
-        $this->state = OrderState::Paid;
-        $this->paidAt = $day->format('Y-m-d') === $now->format('Y-m-d')
-            ? $now
-            : max($this->placedAt, $day->setTime(0, 0));
-
-        return true;
     }
 
-    /**
-     * For an order marked as paid by mistake.
-     *
-     * @return bool whether the state changed; false when the order is not paid
-     * @internal driven by the bundle's offline payments
-     */
-    public function undoReceivedPayment(): bool
+    private function record(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
-        if ($this->state === OrderState::Placed) {
-            return false;
-        }
-        if ($this->state !== OrderState::Paid) {
-            throw new \DomainException(\sprintf('Order %s is %s; its payment cannot be taken back.', $this->id, $this->state->value));
+        $this->receivedPayments->add($payment);
+        if ($this->openMinor() <= 0) {
+            $this->state = OrderState::Paid;
+            $this->paidAt = $day->format('Y-m-d') === $now->format('Y-m-d')
+                ? $now
+                : max($this->placedAt, $day->setTime(0, 0));
         }
 
-        $this->state = OrderState::Placed;
-        $this->paidAt = null;
-        $this->paidByPaymentId = null;
-
-        return true;
+        return $payment;
     }
 
     /**

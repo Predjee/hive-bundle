@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin;
 
-use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
@@ -46,24 +47,33 @@ final readonly class OrderingActivity
         ]);
     }
 
-    public static function paymentReceived(OrderInterface $order, \DateTimeImmutable $receivedOn): self
+    public static function paymentRecorded(ReceivedPayment $payment): self
     {
-        $submission = $order->getSubmission();
-
-        return new self(OrderingActivityType::PaymentReceived, $submission->getUuid(), $submission->getForm()->getTitle(), [
-            'orderId' => $order->getId(),
-            'receivedOn' => $receivedOn->format('Y-m-d'),
-            'amountMinor' => $order->getTotal()->minor,
-            'currency' => $order->getCurrency(),
-        ]);
+        return self::ofPayment(match ($payment->getKind()) {
+            ReceivedPaymentKind::Received => OrderingActivityType::PaymentReceived,
+            ReceivedPaymentKind::Difference => OrderingActivityType::PaymentDifferenceSettled,
+            ReceivedPaymentKind::PaidBack => OrderingActivityType::OverpaymentPaidBack,
+        }, $payment);
     }
 
-    public static function paymentReceiptUndone(OrderInterface $order): self
+    public static function paymentReceiptUndone(ReceivedPayment $payment): self
     {
+        return self::ofPayment(OrderingActivityType::PaymentReceiptUndone, $payment);
+    }
+
+    private static function ofPayment(OrderingActivityType $type, ReceivedPayment $payment): self
+    {
+        $order = $payment->getOrder();
         $submission = $order->getSubmission();
 
-        return new self(OrderingActivityType::PaymentReceiptUndone, $submission->getUuid(), $submission->getForm()->getTitle(), [
+        return new self($type, $submission->getUuid(), $submission->getForm()->getTitle(), [
             'orderId' => $order->getId(),
+            'paymentId' => $payment->getId(),
+            'kind' => $payment->getKind()->value,
+            'receivedOn' => $payment->getReceivedOn()->format('Y-m-d'),
+            'amountMinor' => $payment->getAmountMinor(),
+            'currency' => $order->getCurrency(),
+            'reason' => $payment->getReason(),
         ]);
     }
 

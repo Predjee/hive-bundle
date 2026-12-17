@@ -49,6 +49,12 @@ interface OrderInterface
     public function getChargedBackAt(): ?\DateTimeImmutable;
 
     /**
+     * What is still to be paid by hand; negative when the customer paid too much, zero once paid online or no longer
+     * open.
+     */
+    public function getOpenAmount(): Money;
+
+    /**
      * @return list<OrderLineInterface> in receipt order
      */
     public function getLines(): array;

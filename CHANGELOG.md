@@ -38,6 +38,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   payment as received later makes no second invoice. `InvoiceInterface` gains `getIssueDate()`,
   `getAmountDueMinor()`, `getDueDate()`, `getPaymentTermDays()` and `getPaymentReference()`; `InvoiceMode` gains
   `OnPlacement`. Invoices are dated by the seller's calendar day in the shop's time zone. See [Invoices](docs/user/invoices.md).
+- **Amounts received by hand.** An order paid outside the site keeps every amount recorded for it and is paid on the
+  day they reach its total; a short remainder can be accepted as a payment difference with a reason, and money paid
+  too much is recorded as paid back. The admin API takes an `amount` when marking a payment and has
+  `/offline-payment/difference` and `/offline-payment/pay-back`; *Undo* takes back the latest amount.
+  `OrderInterface` gains `getOpenAmount()`.
 
 ### Changed
 
@@ -56,7 +61,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created;
   `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code`, `bank_name`, `payment_reference_scheme`
   (`rf`) and `time_zone`; `hive_invoices` gets `issue_date`, `amount_due_cents` (0 for every existing invoice),
-  `due_date`, `payment_term_days` and `payment_reference`; `hive_form_invoice_settings` gets `payment_term_days`.
+  `due_date`, `payment_term_days` and `payment_reference`; `hive_form_invoice_settings` gets `payment_term_days`;
+  `hive_order_received_payments` is created, with one row for every order marked as paid by hand before.
 
 ## [0.7.2] - 2026-12-17
 

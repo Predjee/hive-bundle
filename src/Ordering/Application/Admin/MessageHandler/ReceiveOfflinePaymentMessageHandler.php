@@ -8,14 +8,13 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflineOrders;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 
 /**
- * The caller checked the permissions and the access to the form. A second message for a paid order changes nothing and
- * logs no second activity.
+ * The caller checked the permissions and the access to the form.
  *
  * @internal
  */
@@ -23,31 +22,24 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 final readonly class ReceiveOfflinePaymentMessageHandler
 {
     public function __construct(
-        private SubmissionRepositoryInterface $submissions,
-        private OrderRepositoryInterface $orders,
+        private OfflineOrders $orders,
         private OfflinePayments $offlinePayments,
         private OrderingActivityLogInterface $activityLog,
     ) {
     }
 
     /**
-     * @return bool whether the order became paid
+     * @return ReceivedPayment|null null when the order was paid already
      *
      * @throws OfflinePaymentNotPossible
      */
-    public function __invoke(ReceiveOfflinePaymentMessage $message): bool
+    public function __invoke(ReceiveOfflinePaymentMessage $message): ?ReceivedPayment
     {
-        $submission = $this->submissions->findByUuid($message->submissionUuid);
-        $order = $submission === null ? null : $this->orders->findBySubmission($submission);
-        if ($order === null) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
+        $payment = $this->offlinePayments->receive($this->orders->ofSubmission($message->submissionUuid), $message->amountMinor, $message->receivedOn);
+        if ($payment !== null) {
+            $this->activityLog->record(OrderingActivity::paymentRecorded($payment));
         }
 
-        $received = $this->offlinePayments->receive($order, $message->receivedOn);
-        if ($received) {
-            $this->activityLog->record(OrderingActivity::paymentReceived($order, $message->receivedOn));
-        }
-
-        return $received;
+        return $payment;
     }
 }

@@ -31,6 +31,12 @@ final readonly class InvoiceOrderDocuments implements OrderDocumentsInterface
     }
 
     #[\Override]
+    public function hasInvoiceForPayment(OrderInterface $order): bool
+    {
+        return $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY)?->getAmountDueMinor() === 0;
+    }
+
+    #[\Override]
     public function sendsInvoices(FormInterface $form): bool
     {
         return $this->settings->modeOf($form)->sendsInvoices();

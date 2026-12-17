@@ -160,6 +160,96 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(OrderState::Paid, $this->order()->getState());
     }
 
+    public function testPartPaymentsAShortRemainderAndAnUndoFollowTheOpenAmount(): void
+    {
+        $this->placedOrder();
+        $today = new \DateTimeImmutable()->format('Y-m-d');
+
+        $data = $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => $today,
+            'amount' => 600,
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('still open', (string) $data['message']);
+        self::assertSame(OrderState::Placed, $this->order()->getState());
+
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => $today,
+            'amount' => 890,
+        ]);
+        $options = $this->request('GET', self::ENDPOINT);
+        self::assertSame(10, $options['open']);
+        self::assertCount(2, $options['payments']);
+        self::assertTrue($options['actions']['settleDifference']);
+
+        $this->request('POST', self::ENDPOINT . '/difference', [
+            'settledOn' => $today,
+            'reason' => 'Bank charges',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(OrderState::Paid, $this->order()->getState());
+
+        $this->request('POST', self::ENDPOINT . '/undo');
+        self::assertResponseIsSuccessful();
+        self::assertSame(OrderState::Placed, $this->order()->getState());
+        self::assertSame(10, $this->order()->getOpenAmount()->minor);
+    }
+
+    public function testAnOverpaymentIsPaidBackUpToWhatWasPaidTooMuch(): void
+    {
+        $this->placedOrder();
+        $today = new \DateTimeImmutable()->format('Y-m-d');
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => $today,
+            'amount' => 2000,
+        ]);
+        self::assertSame(-500, $this->request('GET', self::ENDPOINT)['open']);
+
+        $refused = $this->request('POST', self::ENDPOINT . '/pay-back', [
+            'paidBackOn' => $today,
+            'amount' => 501,
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('Enter an amount more than zero, and no more than was paid too much.', $refused['message']);
+
+        $this->request('POST', self::ENDPOINT . '/pay-back', [
+            'paidBackOn' => $today,
+            'amount' => 500,
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $this->order()->getOpenAmount()->minor);
+    }
+
+    public function testNothingReceivedIsNoDifferenceToSettle(): void
+    {
+        $this->placedOrder();
+
+        $this->request('POST', self::ENDPOINT . '/difference', [
+            'settledOn' => new \DateTimeImmutable()->format('Y-m-d'),
+            'reason' => 'Never paid',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame(OrderState::Placed, $this->order()->getState());
+    }
+
+    public function testAPaymentOfAnOrderInvoicedWhenPlacedCanStillBeUndone(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+        ]);
+
+        $this->request('POST', self::ENDPOINT . '/undo');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(OrderState::Placed, $this->order()->getState());
+        self::assertCount(1, $this->em->getRepository(Invoice::class)->findAll());
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -168,6 +258,8 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         yield 'dialog' => ['GET', self::ENDPOINT];
         yield 'mark' => ['POST', self::ENDPOINT];
         yield 'undo' => ['POST', self::ENDPOINT . '/undo'];
+        yield 'difference' => ['POST', self::ENDPOINT . '/difference'];
+        yield 'pay back' => ['POST', self::ENDPOINT . '/pay-back'];
     }
 
     #[DataProvider('endpoints')]

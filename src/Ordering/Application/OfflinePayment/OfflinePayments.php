@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -52,86 +53,169 @@ final readonly class OfflinePayments
     {
         return $this->isOffline($order)
             && $order->getState() === OrderState::Placed
+            && $order->getOpenAmount()->minor > 0
             && $order->getSubmission()->getStatus() === SubmissionStatus::Completed;
     }
 
     /**
-     * Only before anything followed from the payment: no invoice and no refund.
+     * Only once something came in and the rest is accepted as paid.
+     */
+    public function canSettleDifference(OrderInterface $order): bool
+    {
+        return $this->canReceive($order) && Order::of($order)->getReceivedPayments() !== [];
+    }
+
+    public function canPayBack(OrderInterface $order): bool
+    {
+        return $this->isOffline($order) && $order->getState() === OrderState::Paid && $order->getOpenAmount()->minor < 0;
+    }
+
+    /**
+     * Not after a refund, and not once an invoice followed from the payment; an invoice that asked for the payment
+     * stays right without it.
      */
     public function canUndo(OrderInterface $order): bool
     {
-        return $this->isOffline($order)
-            && $order->getState() === OrderState::Paid
-            && $this->documents?->hasInvoice($order) !== true;
+        if (! $this->isOffline($order) || Order::of($order)->getReceivedPayments() === []) {
+            return false;
+        }
+
+        return $order->getState() === OrderState::Placed
+            || ($order->getState() === OrderState::Paid && $this->documents?->hasInvoiceForPayment($order) !== true);
     }
 
     /**
-     * @return bool whether the order became paid; false when it was paid already
+     * @param int|null $amountMinor null for everything still open
+     *
+     * @return ReceivedPayment|null null when the order was paid already
      *
      * @throws OfflinePaymentNotPossible
      */
-    public function receive(OrderInterface $order, \DateTimeImmutable $day): bool
+    public function receive(OrderInterface $order, ?int $amountMinor, \DateTimeImmutable $day): ?ReceivedPayment
     {
-        return $this->orders->exclusively(Order::of($order), fn (Order $locked): bool => $this->receiveLocked($locked, $day));
+        return $this->orders->exclusively(Order::of($order), fn (Order $locked): ?ReceivedPayment => $this->changeLocked(
+            $locked,
+            $day,
+            static function (Order $order, \DateTimeImmutable $now) use ($amountMinor, $day): ?ReceivedPayment {
+                if ($order->getState() === OrderState::Paid) {
+                    return null;
+                }
+                $amount = $amountMinor ?? $order->getOpenAmount()->minor;
+                if ($amount <= 0) {
+                    throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_AMOUNT);
+                }
+
+                return $order->receivePayment($amount, $day, $now);
+            },
+        ));
     }
 
     /**
-     * @return bool whether the payment was taken back; false when the order was not paid
+     * @throws OfflinePaymentNotPossible
+     */
+    public function settleDifference(OrderInterface $order, string $reason, \DateTimeImmutable $day): ReceivedPayment
+    {
+        $payment = $this->orders->exclusively(Order::of($order), fn (Order $locked): ?ReceivedPayment => $this->changeLocked(
+            $locked,
+            $day,
+            function (Order $order, \DateTimeImmutable $now) use ($reason, $day): ReceivedPayment {
+                if (! $this->canSettleDifference($order)) {
+                    throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOTHING_RECEIVED);
+                }
+                $reason = trim($reason);
+                if ($reason === '' || mb_strlen($reason) > ReceivedPayment::MAX_REASON_LENGTH) {
+                    throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NO_REASON);
+                }
+
+                return $order->settleDifference($reason, $day, $now);
+            },
+        ));
+
+        return $payment ?? throw new \LogicException('A settled difference is always recorded.');
+    }
+
+    /**
+     * @throws OfflinePaymentNotPossible
+     */
+    public function payBack(OrderInterface $order, int $amountMinor, \DateTimeImmutable $day): ReceivedPayment
+    {
+        return $this->orders->exclusively(Order::of($order), function (Order $locked) use ($amountMinor, $day): ReceivedPayment {
+            if (! $this->canPayBack($locked)) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OVERPAID);
+            }
+            if ($amountMinor <= 0 || $amountMinor > -$locked->getOpenAmount()->minor) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_AMOUNT);
+            }
+            $now = $this->clock->now();
+            if (! $locked->canReceivePaymentOn($day, $now)) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
+            }
+
+            $payment = $locked->payBack($amountMinor, $day, $now);
+            $this->submissions->save($locked->getSubmission());
+
+            return $payment;
+        });
+    }
+
+    /**
+     * @return ReceivedPayment|null the payment taken back; null when there was none
      *
      * @throws OfflinePaymentNotPossible
      */
-    public function undo(OrderInterface $order): bool
+    public function undo(OrderInterface $order): ?ReceivedPayment
     {
-        return $this->orders->exclusively(Order::of($order), $this->undoLocked(...));
+        return $this->orders->exclusively(Order::of($order), function (Order $locked): ?ReceivedPayment {
+            if (! $this->isOffline($locked)) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
+            }
+            if ($locked->getReceivedPayments() === []) {
+                return null;
+            }
+            if (! \in_array($locked->getState(), [OrderState::Placed, OrderState::Paid], true)) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
+            }
+            if (! $this->canUndo($locked)) {
+                throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::INVOICED);
+            }
+
+            $payment = $locked->undoLatestReceivedPayment();
+            $this->submissions->save($locked->getSubmission());
+
+            return $payment;
+        });
     }
 
     /**
+     * Stores the change and tells the order is paid when it made it so.
+     *
+     * @param \Closure(Order, \DateTimeImmutable): ?ReceivedPayment $change
+     *
      * @throws OfflinePaymentNotPossible
      */
-    private function receiveLocked(Order $order, \DateTimeImmutable $day): bool
+    private function changeLocked(Order $order, \DateTimeImmutable $day, \Closure $change): ?ReceivedPayment
     {
         if (! $this->isOffline($order)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
         }
-        if ($order->getState() === OrderState::Paid) {
-            return false;
-        }
-        if (! $this->canReceive($order)) {
+        $wasPaid = $order->getState() === OrderState::Paid;
+        if (! $wasPaid && ! $this->canReceive($order)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
         }
         $now = $this->clock->now();
-        if (! $order->canReceivePaymentOn($day, $now)) {
+        if (! $wasPaid && ! $order->canReceivePaymentOn($day, $now)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
         }
 
-        $order->receivePayment($day, $now);
+        $payment = $change($order, $now);
+        if ($payment === null) {
+            return null;
+        }
         $this->submissions->save($order->getSubmission());
-        $this->events->dispatch(new OrderPaidEvent($order));
-
-        return true;
-    }
-
-    /**
-     * @throws OfflinePaymentNotPossible
-     */
-    private function undoLocked(Order $order): bool
-    {
-        if (! $this->isOffline($order)) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
-        }
-        if ($order->getState() === OrderState::Placed) {
-            return false;
-        }
-        if ($order->getState() !== OrderState::Paid) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
-        }
-        if (! $this->canUndo($order)) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::INVOICED);
+        if (! $wasPaid && $order->getState() === OrderState::Paid) {
+            $this->events->dispatch(new OrderPaidEvent($order));
         }
 
-        $order->undoReceivedPayment();
-        $this->submissions->save($order->getSubmission());
-
-        return true;
+        return $payment;
     }
 }

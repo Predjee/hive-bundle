@@ -19,6 +19,14 @@ final class OfflinePaymentNotPossible extends \DomainException
 
     public const string INVOICED = 'invoiced';
 
+    public const string WRONG_AMOUNT = 'wrong_amount';
+
+    public const string NOTHING_RECEIVED = 'nothing_received';
+
+    public const string NO_REASON = 'no_reason';
+
+    public const string NOT_OVERPAID = 'not_overpaid';
+
     private function __construct(
         public readonly string $reason,
     ) {

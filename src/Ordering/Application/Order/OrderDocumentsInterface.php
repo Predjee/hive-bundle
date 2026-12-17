@@ -18,6 +18,11 @@ interface OrderDocumentsInterface
     public function hasInvoice(OrderInterface $order): bool;
 
     /**
+     * An invoice issued because the money came in, which taking the payment back would leave wrong.
+     */
+    public function hasInvoiceForPayment(OrderInterface $order): bool;
+
+    /**
      * The form answers "Send an invoice?" with yes, whether or not the business details allow one yet.
      */
     public function sendsInvoices(FormInterface $form): bool;

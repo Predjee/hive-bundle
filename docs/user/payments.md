@@ -179,7 +179,8 @@ submissions, under **To do**, also when the person is marked as handled.
   twice changes nothing.
 - When the form sends invoices (*Send an invoice?* on the *Payment* tab), marking makes the invoice, and *Mail the
   invoice to the customer* (on by default) sends the confirmation again with the link to it.
-- **Undo "paid"** takes it back, for a payment marked by mistake. Once an invoice is made, it cannot be undone.
+- **Undo "paid"** takes it back, for a payment marked by mistake. Once an invoice is made because the money came in,
+  it cannot be undone; an invoice made when the order was placed stays as it is, so that payment can still be undone.
 - The export of such a form has a **Paid on** column; the activity log records who marked or undid a payment.
 
 ## What happens to a payment

@@ -46,6 +46,10 @@ final class Version20270301120000 extends AbstractMigration
 
     private const string SHOP_SETTINGS = 'hive_shop_settings';
 
+    private const string ORDERS = 'hive_orders';
+
+    private const string RECEIVED_PAYMENTS = 'hive_order_received_payments';
+
     private const array OPTIONAL = [
         'notnull' => false,
     ];
@@ -193,10 +197,45 @@ final class Version20270301120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * @var TableSpec
+     */
+    private const array RECEIVED_PAYMENTS_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'order_id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'kind' => [
+                Types::STRING, [
+                    'length' => 20,
+                ]],
+            'amount_cents' => [Types::INTEGER, []],
+            'received_on' => [Types::DATE_IMMUTABLE, []],
+            'recorded_at' => [Types::DATETIME_IMMUTABLE, []],
+            'reason' => [
+                Types::STRING, [
+                    'length' => 255,
+                    'notnull' => false,
+                ]],
+        ],
+        'primary' => ['id'],
+        'indexes' => [
+            'IDX_444B64288D9F6D38' => ['order_id'],
+        ],
+        'foreignKeys' => [
+            'FK_444B64288D9F6D38' => ['order_id', self::ORDERS, 'id', 'CASCADE'],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand.';
     }
 
     #[\Override]
@@ -212,8 +251,9 @@ final class Version20270301120000 extends AbstractMigration
         $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
         $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
         $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
+        $addsReceivedPayments = ! $schema->hasTable(self::RECEIVED_PAYMENTS);
         $this->skipIf(
-            ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -306,6 +346,18 @@ final class Version20270301120000 extends AbstractMigration
                         'length' => 40,
                     ]],
             ]));
+        }
+        if ($addsReceivedPayments) {
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::RECEIVED_PAYMENTS => self::RECEIVED_PAYMENTS_TABLE,
+            ], $this->tableOptions($to->getTable(self::ORDERS))));
+            // An order paid by hand before 0.8 was paid in one go; one row per order, so its id stays unique.
+            $this->addSql(
+                'INSERT INTO hive_order_received_payments (id, order_id, kind, amount_cents, received_on, recorded_at, reason)'
+                . " SELECT o.id, o.id, 'received', o.total_cents, DATE(o.paid_at), o.paid_at, NULL FROM hive_orders o"
+                . ' WHERE o.paid_at IS NOT NULL AND o.paid_by_payment_id IS NULL AND o.total_cents > 0'
+                . ' AND NOT EXISTS (SELECT 1 FROM hive_submission_payment p WHERE p.submission_uuid = o.submission_uuid)',
+            );
         }
         if ($choosesAdminMailMode) {
             $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::FORMS, [

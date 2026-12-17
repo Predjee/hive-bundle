@@ -28,7 +28,9 @@ final readonly class SuluOrderingActivityLog implements OrderingActivityLogInter
             OrderingActivityType::ShopSettingsModified => new ShopSettingsModifiedActivityEvent($activity->uuid, $activity->title, $activity->context),
             OrderingActivityType::SubmissionRefunded => new SubmissionRefundedActivityEvent($activity->uuid, $activity->title, $activity->context),
             OrderingActivityType::PaymentReceived,
-            OrderingActivityType::PaymentReceiptUndone => new OfflinePaymentActivityEvent($activity->type->value, $activity->uuid, $activity->title, $activity->context),
+            OrderingActivityType::PaymentReceiptUndone,
+            OrderingActivityType::PaymentDifferenceSettled,
+            OrderingActivityType::OverpaymentPaidBack => new OfflinePaymentActivityEvent($activity->type->value, $activity->uuid, $activity->title, $activity->context),
         });
     }
 }

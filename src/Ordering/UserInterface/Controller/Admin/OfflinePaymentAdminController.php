@@ -20,11 +20,17 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
+use Yiggle\Hive\Ordering\Application\Admin\Message\PayBackOverpaymentMessage;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
+use Yiggle\Hive\Ordering\Application\Admin\Message\SettlePaymentDifferenceMessage;
 use Yiggle\Hive\Ordering\Application\Admin\Message\UndoOfflinePaymentMessage;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
@@ -52,6 +58,7 @@ final class OfflinePaymentAdminController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly ClockInterface $clock,
         private readonly ConfirmationResender $confirmations,
+        private readonly OfflinePayments $offlinePayments,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
@@ -68,6 +75,20 @@ final class OfflinePaymentAdminController extends AbstractController
 
         return new JsonResponse([
             'amount' => $order->getTotal()->minor,
+            'open' => $order->getOpenAmount()->minor,
+            'payments' => array_map(static fn (ReceivedPayment $payment): array => [
+                'id' => $payment->getId(),
+                'kind' => $payment->getKind()->value,
+                'amount' => $payment->getAmountMinor(),
+                'on' => $payment->getReceivedOn()->format(self::DAY_FORMAT),
+                'reason' => $payment->getReason(),
+            ], Order::of($order)->getReceivedPayments()),
+            'actions' => [
+                'receive' => $this->offlinePayments->canReceive($order),
+                'settleDifference' => $this->offlinePayments->canSettleDifference($order),
+                'payBack' => $this->offlinePayments->canPayBack($order),
+                'undo' => $this->offlinePayments->canUndo($order),
+            ],
             'currency' => $order->getCurrency(),
             'locale' => $request->getLocale(),
             'placedOn' => $order->getPlacedAt()->format(self::DAY_FORMAT),
@@ -83,36 +104,85 @@ final class OfflinePaymentAdminController extends AbstractController
     {
         $order = $this->order($uuid);
         $payload = $request->toArray();
-        $raw = $payload['receivedOn'] ?? null;
-        $day = \is_string($raw) ? \DateTimeImmutable::createFromFormat('!' . self::DAY_FORMAT, $raw) : false;
-        if ($day === false || $day->format(self::DAY_FORMAT) !== $raw) {
-            return new JsonResponse([
-                'message' => 'receivedOn must be a date as YYYY-MM-DD.',
-            ], Response::HTTP_BAD_REQUEST);
-        }
+        $day = self::day($payload, 'receivedOn');
+        $amount = $payload['amount'] ?? null;
         $sendInvoice = $payload['sendInvoice'] ?? false;
-        if (! \is_bool($sendInvoice)) {
-            return new JsonResponse([
-                'message' => 'sendInvoice must be true or false.',
-            ], Response::HTTP_BAD_REQUEST);
+        if ($day === null || ($amount !== null && ! \is_int($amount)) || ! \is_bool($sendInvoice)) {
+            return self::badRequest('receivedOn must be a date as YYYY-MM-DD, amount an integer in cents or absent, sendInvoice true or false.');
         }
         $locale = $request->getLocale();
 
         try {
-            $received = $this->handleSynchronously(new Envelope(new ReceiveOfflinePaymentMessage($uuid, $day), [new EnableFlushStamp()]));
+            $payment = $this->handleSynchronously(new Envelope(new ReceiveOfflinePaymentMessage($uuid, $day, $amount), [new EnableFlushStamp()]));
         } catch (OfflinePaymentNotPossible $exception) {
             return $this->refused($exception, $locale);
         }
-        $messages = [$this->trans('done', [
-            '%amount%' => $this->money->format($order->getTotal()->minor, $order->getCurrency(), $locale),
-        ], $locale)];
-        if ($received === true && $sendInvoice && $this->sendsInvoice($order)) {
+        $paid = $order->getState() === OrderState::Paid;
+        $messages = [$paid
+            ? $this->trans('done', [
+                '%amount%' => $this->money->format($order->getTotal()->minor, $order->getCurrency(), $locale),
+            ], $locale)
+            : $this->trans('received', [
+                '%amount%' => $this->money->format($payment instanceof ReceivedPayment ? $payment->getAmountMinor() : 0, $order->getCurrency(), $locale),
+                '%open%' => $this->money->format($order->getOpenAmount()->minor, $order->getCurrency(), $locale),
+            ], $locale)];
+        if ($payment instanceof ReceivedPayment && $paid && $sendInvoice && $this->sendsInvoice($order)) {
             $result = $this->confirmations->resend($order->getSubmission());
             $messages[] = $this->translator->trans('yiggle_hive.submission.inbox.resend.' . $result->value, [], self::DOMAIN, $locale);
         }
 
         return new JsonResponse([
             'message' => implode(' ', $messages),
+        ]);
+    }
+
+    #[Route('/admin/api/hive/submissions/{uuid}/offline-payment/difference', name: 'hive_offline_payment_difference', methods: ['POST'])]
+    public function settleDifference(string $uuid, Request $request): JsonResponse
+    {
+        $order = $this->order($uuid);
+        $payload = $request->toArray();
+        $day = self::day($payload, 'settledOn');
+        $reason = $payload['reason'] ?? null;
+        if ($day === null || ! \is_string($reason)) {
+            return self::badRequest('settledOn must be a date as YYYY-MM-DD and reason a text.');
+        }
+        $locale = $request->getLocale();
+
+        try {
+            $payment = $this->handleSynchronously(new Envelope(new SettlePaymentDifferenceMessage($uuid, $reason, $day), [new EnableFlushStamp()]));
+        } catch (OfflinePaymentNotPossible $exception) {
+            return $this->refused($exception, $locale);
+        }
+
+        return new JsonResponse([
+            'message' => $this->trans('settled', [
+                '%amount%' => $this->money->format($payment instanceof ReceivedPayment ? $payment->getAmountMinor() : 0, $order->getCurrency(), $locale),
+            ], $locale),
+        ]);
+    }
+
+    #[Route('/admin/api/hive/submissions/{uuid}/offline-payment/pay-back', name: 'hive_offline_payment_pay_back', methods: ['POST'])]
+    public function payBack(string $uuid, Request $request): JsonResponse
+    {
+        $order = $this->order($uuid);
+        $payload = $request->toArray();
+        $day = self::day($payload, 'paidBackOn');
+        $amount = $payload['amount'] ?? null;
+        if ($day === null || ! \is_int($amount)) {
+            return self::badRequest('paidBackOn must be a date as YYYY-MM-DD and amount an integer in cents.');
+        }
+        $locale = $request->getLocale();
+
+        try {
+            $this->handleSynchronously(new Envelope(new PayBackOverpaymentMessage($uuid, $amount, $day), [new EnableFlushStamp()]));
+        } catch (OfflinePaymentNotPossible $exception) {
+            return $this->refused($exception, $locale);
+        }
+
+        return new JsonResponse([
+            'message' => $this->trans('paid_back', [
+                '%amount%' => $this->money->format($amount, $order->getCurrency(), $locale),
+            ], $locale),
         ]);
     }
 
@@ -131,6 +201,24 @@ final class OfflinePaymentAdminController extends AbstractController
         return new JsonResponse([
             'message' => $this->trans('undone', [], $locale),
         ]);
+    }
+
+    /**
+     * @param array<mixed> $payload
+     */
+    private static function day(array $payload, string $key): ?\DateTimeImmutable
+    {
+        $raw = $payload[$key] ?? null;
+        $day = \is_string($raw) ? \DateTimeImmutable::createFromFormat('!' . self::DAY_FORMAT, $raw) : false;
+
+        return $day === false || $day->format(self::DAY_FORMAT) !== $raw ? null : $day;
+    }
+
+    private static function badRequest(string $message): JsonResponse
+    {
+        return new JsonResponse([
+            'message' => $message,
+        ], Response::HTTP_BAD_REQUEST);
     }
 
     private function order(string $uuid): OrderInterface

@@ -13,7 +13,8 @@
    form `per_submission`, and adds `bic`, `domestic_account_number`, `bank_code`, `bank_name`,
    `payment_reference_scheme` (`rf`) and `time_zone` to `hive_shop_settings`, `issue_date`, `amount_due_cents`,
    `due_date`, `payment_term_days` and `payment_reference` to `hive_invoices` (every existing invoice was paid, so its
-   amount due is 0) and `payment_term_days` to `hive_form_invoice_settings`.
+   amount due is 0) and `payment_term_days` to `hive_form_invoice_settings`, and creates `hive_order_received_payments`
+   with the full amount of every order marked as paid by hand.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:

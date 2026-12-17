@@ -13,4 +13,6 @@ enum OrderingActivityType: string
     case SubmissionRefunded = 'submission_refunded';
     case PaymentReceived = 'payment_received';
     case PaymentReceiptUndone = 'payment_receipt_undone';
+    case PaymentDifferenceSettled = 'payment_difference_settled';
+    case OverpaymentPaidBack = 'overpayment_paid_back';
 }

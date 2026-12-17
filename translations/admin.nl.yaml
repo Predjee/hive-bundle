@@ -962,12 +962,19 @@ yiggle_hive:
       summary: '{own, select, yes {Dit formulier: } other {Zoals de winkel: }}{buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
     offline_payment:
       done: '%amount% is als betaald gemarkeerd.'
+      received: '%amount% is als ontvangen geboekt; er staat nog %open% open.'
+      settled: 'Het verschil van %amount% is geaccepteerd; de bestelling geldt als betaald.'
+      paid_back: '%amount% is als terugbetaald geboekt.'
       undone: 'De betaling staat niet meer als ontvangen.'
       errors:
         not_offline: 'Alleen een bestelling die contant of per overboeking wordt betaald, kun je hier als betaald markeren.'
         not_open: 'Deze bestelling kan nu niet als betaald of onbetaald worden gemarkeerd.'
         wrong_day: 'Kies een dag vanaf de dag van de bestelling tot en met vandaag.'
         invoiced: 'Voor deze betaling is al een factuur gemaakt, dus die kan niet meer ongedaan worden gemaakt.'
+        wrong_amount: 'Vul een bedrag in van meer dan nul, en niet meer dan er te veel is betaald.'
+        nothing_received: 'Alleen een verschil na een betaling kan worden geaccepteerd. Is er niets betaald, annuleer de bestelling dan.'
+        no_reason: 'Geef een reden voor het verschil, hoogstens 255 tekens.'
+        not_overpaid: 'Bij deze bestelling is niets te veel betaald.'
       dialog:
         title: 'Markeren als betaald'
         received_on: 'Ontvangen op'
@@ -1462,6 +1469,8 @@ sulu_activity:
       refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
       payment_received: '{userFullName} heeft een betaling voor een inzending van het formulier "{resourceTitle}" als ontvangen gemarkeerd'
       payment_receipt_undone: '{userFullName} heeft een als ontvangen gemarkeerde betaling voor een inzending van het formulier "{resourceTitle}" ongedaan gemaakt'
+      payment_difference_settled: '{userFullName} heeft een betalingsverschil geaccepteerd voor een inzending van het formulier "{resourceTitle}"'
+      overpayment_paid_back: '{userFullName} heeft een terugbetaling geboekt voor een inzending van het formulier "{resourceTitle}"'
     hive_discount_codes:
       removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
     hive_discount_code_series:

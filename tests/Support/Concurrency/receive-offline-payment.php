@@ -27,6 +27,6 @@ $orders = new OrderRepository($doctrine);
 time_sleep_until((float) $startAt);
 
 $now = new DateTimeImmutable();
-echo $orders->exclusively($order, static fn (Order $locked): bool => $locked->receivePayment($now, $now)) ? 'received' : 'already';
+echo $orders->exclusively($order, static fn (Order $locked): bool => $locked->receivePayment($locked->getOpenAmount()->minor, $now, $now) !== null) ? 'received' : 'already';
 
 $kernel->shutdown();

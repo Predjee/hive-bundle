@@ -962,12 +962,19 @@ yiggle_hive:
       summary: '{own, select, yes {This form: } other {As the shop: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
     offline_payment:
       done: '%amount% is marked as paid.'
+      received: '%amount% is recorded as received; %open% is still open.'
+      settled: 'The difference of %amount% is accepted; the order counts as paid.'
+      paid_back: '%amount% is recorded as paid back.'
       undone: 'The payment is no longer marked as received.'
       errors:
         not_offline: 'Only an order paid in cash or by transfer can be marked as paid here.'
         not_open: 'This order cannot be marked as paid or unpaid right now.'
         wrong_day: 'Choose a day from the day of the order up to today.'
         invoiced: 'An invoice has already been made for this payment, so it can no longer be undone.'
+        wrong_amount: 'Enter an amount more than zero, and no more than was paid too much.'
+        nothing_received: 'Only a difference after a payment can be accepted. Without any payment, cancel the order instead.'
+        no_reason: 'Give a reason for the difference, up to 255 characters.'
+        not_overpaid: 'This order holds nothing paid too much.'
       dialog:
         title: 'Mark as paid'
         received_on: 'Received on'
@@ -1462,6 +1469,8 @@ sulu_activity:
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
       payment_received: '{userFullName} has marked a payment for a submission of the form "{resourceTitle}" as received'
       payment_receipt_undone: '{userFullName} has undone a payment marked as received for a submission of the form "{resourceTitle}"'
+      payment_difference_settled: '{userFullName} has accepted a payment difference for a submission of the form "{resourceTitle}"'
+      overpayment_paid_back: '{userFullName} has recorded money paid back for a submission of the form "{resourceTitle}"'
     hive_discount_codes:
       removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
     hive_discount_code_series:
