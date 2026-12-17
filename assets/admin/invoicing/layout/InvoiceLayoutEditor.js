@@ -6,7 +6,7 @@ import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Note, visuallyHidden } from '../../shared/ui';
+import { Button, Note, VisuallyHidden } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import InvoicePage, { blockId } from './InvoicePage';
 import LayoutPanel from './LayoutPanel';
@@ -18,7 +18,7 @@ import {
 import {
   loadInvoiceLayout, loadInvoiceLayoutVersion, loadInvoiceLayoutVersions, previewInvoiceLayout, previewInvoiceLayoutVersion, saveInvoiceLayout,
 } from './invoiceLayoutRequests';
-import { ensureInvoiceLayoutStyles } from './invoiceLayoutStyles';
+import styles from './InvoiceLayoutEditor.scss';
 
 const h = React.createElement;
 
@@ -79,7 +79,6 @@ class InvoiceLayoutEditor extends React.Component {
   }
 
   componentDidMount() {
-    ensureInvoiceLayoutStyles();
     loadInvoiceLayout().then(action((data) => {
       this.data = data;
       this.definition = data.layout.definition;
@@ -274,14 +273,14 @@ class InvoiceLayoutEditor extends React.Component {
     if (this.viewing) {
       const viewed = this.viewing.layout.version;
 
-      return h('div', { className: 'yh-il__viewing' },
+      return h('div', { className: styles.viewing },
         h(Note, null, t('viewing_version', { number: viewed.number, date: formatDate(viewed.savedAt) })),
-        h('div', { className: 'yh-il__viewing-actions' },
+        h('div', { className: styles.viewingActions },
           h(Button, { id: VIEWING_BACK_ID, small: true, icon: 'chevronLeft', onClick: this.showVersions }, t('versions_back_to_list')),
           h(Button, { small: true, variant: 'ghost', onClick: this.backToLayout }, t('versions_back'))));
     }
 
-    return h('div', { className: 'yh-il__version' },
+    return h('div', { className: styles.version },
       h('p', null, version ? t('version', { number: version.number, date: formatDate(version.savedAt) }) : t('version_none')),
       version ? h(Button, { small: true, variant: 'ghost', icon: 'list', onClick: this.showVersions }, t('versions_show')) : null);
   }
@@ -311,7 +310,7 @@ class InvoiceLayoutEditor extends React.Component {
     return h('div', null,
       this.versionLine(),
       !this.data.canEdit && !this.viewing ? h(Note, null, t('read_only')) : null,
-      h('div', { className: 'yh-il' },
+      h('div', { className: styles.editor },
         h(InvoicePage, {
           catalog: this.data,
           definition: shown.definition,
@@ -346,7 +345,7 @@ class InvoiceLayoutEditor extends React.Component {
           onDragStart: this.handleDragStart,
           onDragEnd: this.handleDragEnd,
         })),
-      h('div', { role: 'status', style: visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null));
+      h(VisuallyHidden, { as: 'div', role: 'status' }, announcement ? h('span', { key: announcement.id }, announcement.text) : null));
   }
 }
 

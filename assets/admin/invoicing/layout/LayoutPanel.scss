@@ -1,0 +1,121 @@
+@import '../../shared/ui/tokens.scss';
+
+.panel {
+    position: sticky;
+    top: $space-l;
+}
+
+.title {
+    margin: 0;
+    color: $color-ink;
+    font-size: $font-size-body;
+    font-weight: 700;
+}
+
+.tabs {
+    display: flex;
+    gap: $space-xs;
+    margin: 0 0 $space-l;
+    padding: $space-xs;
+    border-radius: $radius-pill;
+    background: $color-sunk;
+}
+
+.tab {
+    flex: 1;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 $space-m;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $color-muted;
+    font-family: $font-family;
+    font-size: $font-size-small;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color $motion-duration ease, color $motion-duration ease;
+
+    &[aria-selected="true"] {
+        background: $color-paper;
+        color: $color-ink;
+        box-shadow: $shadow-rest;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+    }
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: $space-l;
+}
+
+.color {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+}
+
+.swatch {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-field;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+    }
+}
+
+.sample {
+    color: var(--hive-sample);
+    font-size: $font-size-body;
+    font-weight: 700;
+}
+
+.palette {
+    display: flex;
+    flex-direction: column;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: grid;
+    grid-template-columns: 1fr minmax(150px, 190px);
+    align-items: center;
+    gap: $space-s;
+    padding: $space-s $space-s $space-s $space-m;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    background: $color-paper;
+    font-size: $font-size-small;
+    font-weight: 600;
+
+    &[draggable="true"] {
+        cursor: grab;
+    }
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tab {
+        transition: none;
+    }
+}

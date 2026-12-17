@@ -9,6 +9,7 @@ import { blank } from '../Support/jsSource.mjs';
 const ADMIN = new URL('../../assets/admin/', import.meta.url);
 const ALLOWLIST = new URL('../Fixtures/admin-inline-styles-allowlist.json', import.meta.url);
 const CSS_RULE = /(?:^|[\s};])[.#@:*\[a-z][^{};]*\{[^{}]*?[a-z-]+\s*:[^{}]*\}/i;
+const REACT = "import React from 'react';\n";
 const CUSTOM_PROPERTIES_ONLY = /^\s*(?:['"]--[\w-]+['"]\s*:\s*[^,]+,?\s*)*$/;
 
 function closingBrace(code, open) {
@@ -23,9 +24,11 @@ function closingBrace(code, open) {
   return code.length;
 }
 
+// A `style` key outside a React module is data, such as the style section of an invoice layout.
 function styleObjects(source, code) {
   let count = 0;
-  for (const match of code.matchAll(/\bstyle\s*:\s*/g)) {
+  const keys = /from\s+['"]react['"]/.test(source) ? code.matchAll(/\bstyle\s*:\s*/g) : [];
+  for (const match of keys) {
     const at = match.index + match[0].length;
     if (code[at] === "'" || code[at] === '"') {
       continue;
@@ -71,15 +74,16 @@ test('admin styles come from SCSS modules beyond the allowlist', () => {
 test('finds stylesheets, CSS strings and style objects', () => {
   assert.deepEqual(inlineStyles("ensureStylesheet('id', CSS);"), { ensureStylesheet: 1 });
   assert.deepEqual(inlineStyles('const CSS = `.a { color: ${color.ink}; }`;'), { cssStrings: 1 });
-  assert.deepEqual(inlineStyles("h('div', { style: { margin: 0 } });"), { styleObjects: 1 });
-  assert.deepEqual(inlineStyles("h('div', { style: styles.row });"), { styleObjects: 1 });
+  assert.deepEqual(inlineStyles(`${REACT}h('div', { style: { margin: 0 } });`), { styleObjects: 1 });
+  assert.deepEqual(inlineStyles(`${REACT}h('div', { style: styles.row });`), { styleObjects: 1 });
   assert.deepEqual(inlineStyles('element.style.width = `${x}px`;'), { styleObjects: 1 });
 });
 
 test('a runtime value as a CSS custom property and ordinary templates pass', () => {
-  assert.deepEqual(inlineStyles("h('div', { style: { '--hive-width': `${width}px` } });"), {});
+  assert.deepEqual(inlineStyles(`${REACT}h('div', { style: { '--hive-width': \`\${width}px\` } });`), {});
   assert.deepEqual(inlineStyles("element.style.setProperty('--hive-width', value);"), {});
-  assert.deepEqual(inlineStyles("new Intl.NumberFormat(locale, { style: 'currency', currency });"), {});
+  assert.deepEqual(inlineStyles(`${REACT}new Intl.NumberFormat(locale, { style: 'currency', currency });`), {});
+  assert.deepEqual(inlineStyles('return { ...definition, style: { ...definition.style, [name]: value } };'), {});
   assert.deepEqual(inlineStyles('const url = `/admin/api/hive/forms/${id}`;'), {});
   assert.deepEqual(inlineStyles("const label = `${count} items: ${names.join(', ')}`;"), {});
 });

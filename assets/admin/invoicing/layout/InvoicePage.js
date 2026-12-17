@@ -1,6 +1,7 @@
 import React from 'react';
-import { Badge, Button, Icon, Select, visuallyHidden } from '../../shared/ui';
+import { Badge, Button, Icon, Select, VisuallyHidden, classNames } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
+import styles from './InvoicePage.scss';
 import { blockOf, canGoIn, canRemove, placementViolation, placementsIn } from './invoiceLayoutState';
 
 const h = React.createElement;
@@ -23,7 +24,7 @@ function BlockTools({ catalog, definition, at, onStep, onMove, onRemove }) {
   const count = placementsIn(definition, at.zone).length;
   const otherZones = catalog.zones.filter((zone) => zone.key !== at.zone && canGoIn(block, zone.key));
 
-  return h('div', { className: 'yh-il-tools' },
+  return h('div', { className: styles.tools },
     h(Button, { small: true, iconOnly: true, icon: 'chevronUp', disabled: at.index === 0, onClick: () => onStep(at, -1) }, t('move_up')),
     h(Button, { small: true, iconOnly: true, icon: 'chevronDown', disabled: at.index === count - 1, onClick: () => onStep(at, 1) }, t('move_down')),
     otherZones.length > 0 ? h(Select, {
@@ -54,7 +55,7 @@ function PlacedBlock({ catalog, definition, at, selected, invalid, readOnly, onS
       onRemove(at);
     }
   };
-  const className = ['yh-il-block', invalid && 'yh-il-block--invalid', !block && 'yh-il-block--unavailable'].filter(Boolean).join(' ');
+  const className = classNames(styles.block, invalid && styles.invalid, !block && styles.unavailable);
 
   return h('button', {
     id: blockId(at),
@@ -72,8 +73,8 @@ function PlacedBlock({ catalog, definition, at, selected, invalid, readOnly, onS
     },
     onDragEnd,
   },
-  readOnly ? null : h('span', { className: 'yh-il-block__grip', 'aria-hidden': 'true' }, h(Icon, { name: 'grip', size: 14 })),
-  h('span', { className: 'yh-il-block__label' }, blockLabel(catalog, placement)),
+  readOnly ? null : h('span', { className: styles.blockGrip, 'aria-hidden': 'true' }, h(Icon, { name: 'grip', size: 14 })),
+  h('span', { className: styles.blockLabel }, blockLabel(catalog, placement)),
   block?.required ? h(Badge, { tone: 'neutral' }, t('required')) : null);
 }
 
@@ -81,12 +82,12 @@ function Zone({ catalog, zone, drag, readOnly, onDrop, children }) {
   const [over, setOver] = React.useState(false);
   const block = drag ? blockOf(catalog, drag.key) : null;
   const open = Boolean(drag) && canGoIn(block, zone.key);
-  const className = ['yh-il-zone', `yh-il-zone--${zone.key}`, open && over && 'yh-il-zone--target', drag && !open && 'yh-il-zone--closed'].filter(Boolean).join(' ');
+  const className = classNames(styles.zone, zone.key === 'footer' && styles.footer, open && over && styles.target, drag && !open && styles.closed);
   const titleId = `yh-il-zone-${zone.key}`;
 
   return h('section', {
     className,
-    style: { gridArea: zone.key },
+    style: { '--hive-zone': zone.key },
     'aria-labelledby': titleId,
     onDragOver: readOnly || !open ? undefined : (event) => {
       event.preventDefault();
@@ -99,7 +100,7 @@ function Zone({ catalog, zone, drag, readOnly, onDrop, children }) {
       onDrop(zone.key, Number.MAX_SAFE_INTEGER);
     },
   },
-  h('h3', { id: titleId, className: 'yh-il-zone__title' }, serverLabel(zone.label)),
+  h('h3', { id: titleId, className: styles.zoneTitle }, serverLabel(zone.label)),
   children);
 }
 
@@ -117,11 +118,11 @@ export default function InvoicePage({
     onDragEnd();
   };
 
-  return h('div', { className: 'yh-il-page', role: 'group', 'aria-label': t('page') },
-    h('span', { className: 'yh-il-page__rule', style: { background: accentColor }, 'aria-hidden': 'true' }),
-    readOnly ? null : h('p', { id: KEYBOARD_HINT_ID, style: visuallyHidden }, t('keyboard_hint')),
+  return h('div', { className: styles.page, role: 'group', 'aria-label': t('page') },
+    h('span', { className: styles.rule, style: { '--hive-accent': accentColor }, 'aria-hidden': 'true' }),
+    readOnly ? null : h(VisuallyHidden, { as: 'p', id: KEYBOARD_HINT_ID }, t('keyboard_hint')),
     catalog.zones.map((zone) => h(Zone, { key: zone.key, catalog, zone, drag, readOnly, onDrop: drop },
-      h('ol', { className: 'yh-il-zone__list' }, placementsIn(definition, zone.key).map((placement, index) => {
+      h('ol', { className: styles.zoneList }, placementsIn(definition, zone.key).map((placement, index) => {
         const at = { zone: zone.key, index };
         const error = placementViolation(violations, at);
         const isSelected = sameAt(selected, at);
@@ -130,7 +131,7 @@ export default function InvoicePage({
           h(PlacedBlock, {
             catalog, definition, at, selected: isSelected, invalid: error !== null, readOnly, onSelect, onStep, onRemove, onDragStart, onDragEnd,
           }),
-          error ? h('p', { className: 'yh-il-block__error' }, error) : null,
+          error ? h('p', { className: styles.blockError }, error) : null,
           isSelected && !readOnly ? h(BlockTools, { catalog, definition, at, onStep, onMove, onRemove }) : null);
       })))));
 }

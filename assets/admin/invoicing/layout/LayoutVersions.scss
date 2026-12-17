@@ -1,0 +1,88 @@
+@import '../../shared/ui/tokens.scss';
+
+.versions {
+    max-width: 880px;
+    padding-bottom: $space-xl;
+    color: $color-ink;
+    font-family: $font-family;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-m;
+    margin: 0 0 $space-m;
+}
+
+.title {
+    margin: 0;
+    font-size: $font-size-title;
+    font-weight: 700;
+
+    &:focus {
+        outline: none;
+    }
+}
+
+.table {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: $radius-card;
+    background: $color-paper;
+    box-shadow: $shadow-rest;
+    font-size: $font-size-body;
+
+    th,
+    td {
+        padding: $space-m $space-l;
+        border-bottom: 1px solid $color-line;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    thead th {
+        background: $color-sunk;
+        color: $color-muted;
+        font-size: $font-size-small;
+        font-weight: 600;
+    }
+
+    tbody tr:last-child > * {
+        border-bottom: 0;
+    }
+
+    tbody th {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .count {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.caption {
+    caption-side: top;
+    padding: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+    text-align: left;
+}
+
+.action {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.badge {
+    margin-left: $space-s;
+}
+
+.unknown {
+    color: $color-muted;
+}

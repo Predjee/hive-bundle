@@ -73,7 +73,7 @@ unchanged.
 
 ## Enforcement
 
-- `tests/js/inline_styles.test.mjs` fails on `ensureStylesheet`, on a CSS rule in a JavaScript string and on a `style`
-  object that holds more than CSS custom properties, beyond `tests/Fixtures/admin-inline-styles-allowlist.json`; the
+- `tests/js/inline_styles.test.mjs` fails on `ensureStylesheet`, on a CSS rule in a JavaScript string, on an
+  `element.style` assignment and on a `style` object in a React module that holds more than CSS custom properties, beyond `tests/Fixtures/admin-inline-styles-allowlist.json`; the
   allowlist only goes down until it is empty.
 - `tests/js/admin_tokens.test.mjs` fails when `tokens.scss` and `tokens.js` name different values.

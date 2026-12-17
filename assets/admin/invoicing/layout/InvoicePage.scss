@@ -1,0 +1,153 @@
+@import '../../shared/ui/tokens.scss';
+
+/* The page keeps A4's proportions; the zones sit where the renderer puts them, so the editor reads as the invoice. */
+.page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto 1fr auto;
+    grid-template-areas: "header_left header_right" "address_window details" "body body" ". totals" "notes notes" "footer footer";
+    gap: $space-m $space-l;
+    align-content: start;
+    box-sizing: border-box;
+    aspect-ratio: 210 / 297;
+    padding: 6% 7%;
+    border: 1px solid $color-line;
+    border-radius: 4px;
+    background: $color-paper;
+    box-shadow: $shadow-lifted;
+}
+
+.rule {
+    position: absolute;
+    top: 0;
+    right: 7%;
+    left: 7%;
+    height: 4px;
+    border-radius: 0 0 4px 4px;
+    background: var(--hive-accent);
+}
+
+.zone {
+    grid-area: var(--hive-zone);
+    min-height: 56px;
+    margin: 0;
+    padding: $space-s;
+    border: 1px dashed $color-line;
+    border-radius: $radius-field;
+    transition: border-color $motion-duration ease, background-color $motion-duration ease, opacity $motion-duration ease;
+}
+
+.zoneTitle {
+    margin: 0 0 $space-xs;
+    color: $color-muted;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.zoneList {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.target {
+    border-color: $color-accent;
+    background: $color-accent-wash;
+}
+
+.closed {
+    opacity: .45;
+}
+
+.footer {
+    align-self: end;
+}
+
+.block {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px $space-s;
+    border: 1px solid $color-line-strong;
+    border-radius: 10px;
+    background: $color-paper;
+    color: $color-ink;
+    font-family: $font-family;
+    font-size: $font-size-small;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color $motion-duration ease, box-shadow $motion-duration ease, transform $motion-duration $motion-ease;
+
+    &[draggable="true"] {
+        cursor: grab;
+    }
+
+    &:hover {
+        border-color: $color-muted;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+        box-shadow: $focus-halo;
+    }
+
+    &[aria-pressed="true"] {
+        border-color: $color-ink;
+        box-shadow: inset 3px 0 0 $color-accent;
+    }
+}
+
+.invalid {
+    border-color: $color-bad-line;
+    background: $color-bad-wash;
+}
+
+.unavailable {
+    border-style: dashed;
+    color: $color-muted;
+}
+
+.blockLabel {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.blockGrip {
+    color: $color-faint;
+}
+
+.blockError {
+    margin: 2px 0 0;
+    color: $color-bad;
+    font-size: 12px;
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-s;
+    margin-top: $space-s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zone,
+    .block {
+        transition: none;
+    }
+}

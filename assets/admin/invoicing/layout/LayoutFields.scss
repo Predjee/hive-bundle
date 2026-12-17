@@ -1,0 +1,41 @@
+@import '../../shared/ui/tokens.scss';
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.label {
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.help {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.error {
+    margin: 0;
+    color: $color-bad;
+    font-size: $font-size-small;
+}
+
+.textarea {
+    min-height: 88px;
+    padding: 10px 14px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: $space-m;
+}

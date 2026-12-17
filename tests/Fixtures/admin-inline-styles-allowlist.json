@@ -14,25 +14,6 @@
   "form/overview/FormOverview.js": {
     "styleObjects": 23
   },
-  "invoicing/layout/InvoiceLayoutEditor.js": {
-    "styleObjects": 1
-  },
-  "invoicing/layout/InvoicePage.js": {
-    "styleObjects": 3
-  },
-  "invoicing/layout/LayoutPanel.js": {
-    "styleObjects": 1
-  },
-  "invoicing/layout/LayoutVersions.js": {
-    "styleObjects": 1
-  },
-  "invoicing/layout/invoiceLayoutState.js": {
-    "styleObjects": 1
-  },
-  "invoicing/layout/invoiceLayoutStyles.js": {
-    "ensureStylesheet": 1,
-    "cssStrings": 1
-  },
   "notification/mail/MailPreviewDialog.js": {
     "styleObjects": 10
   },
@@ -68,9 +49,6 @@
   },
   "processing/ProcessingOverview.js": {
     "styleObjects": 23
-  },
-  "shared/ui/stylesheet.js": {
-    "ensureStylesheet": 1
   },
   "submission/ExportDialog.js": {
     "styleObjects": 12

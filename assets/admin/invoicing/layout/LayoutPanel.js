@@ -2,6 +2,8 @@ import React from 'react';
 import { Badge, Note, PillChoices, Select, TextInput } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import { BlockSettingField, Field, LocalizedTextField } from './LayoutFields';
+import fieldStyles from './LayoutFields.scss';
+import styles from './LayoutPanel.scss';
 import LogoField from './LogoField';
 import { PANEL_TABS, accentColorProblem, blockOf, missingRequiredBlocks, paletteBlocks, placementAt } from './invoiceLayoutState';
 
@@ -24,13 +26,13 @@ function Tabs({ current, onChange }) {
     document.getElementById(tabId(tab))?.focus();
   };
 
-  return h('div', { className: 'yh-il-tabs', role: 'tablist', 'aria-label': t('panel'), onKeyDown: handleKeyDown },
+  return h('div', { className: styles.tabs, role: 'tablist', 'aria-label': t('panel'), onKeyDown: handleKeyDown },
     PANEL_TABS.map((tab) => h('button', {
       key: tab,
       id: tabId(tab),
       type: 'button',
       role: 'tab',
-      className: 'yh-il-tab',
+      className: styles.tab,
       'aria-selected': tab === current ? 'true' : 'false',
       'aria-controls': panelId(tab),
       tabIndex: tab === current ? 0 : -1,
@@ -51,10 +53,10 @@ function AccentColorField({ value, serverError, readOnly, onChange }) {
   };
 
   return h(Field, { id: 'yh-il-accent', label: t('accent_color'), help: t('accent_color_help'), error },
-    h('div', { className: 'yh-il-color' },
+    h('div', { className: styles.color },
       h('input', {
         type: 'color',
-        className: 'yh-il-color__swatch',
+        className: styles.swatch,
         value: problem === 'format' ? value : draft,
         disabled: readOnly,
         'aria-label': t('accent_color_pick'),
@@ -69,13 +71,13 @@ function AccentColorField({ value, serverError, readOnly, onChange }) {
         'aria-invalid': error ? 'true' : undefined,
         onChange: (event) => apply(event.target.value.trim()),
       }),
-      problem === 'format' ? null : h('span', { className: 'yh-il-color__sample', style: { color: draft }, 'aria-hidden': 'true' }, 'Aa')));
+      problem === 'format' ? null : h('span', { className: styles.sample, style: { '--hive-sample': draft }, 'aria-hidden': 'true' }, 'Aa')));
 }
 
 function LookTab({ data, definition, logo, logoMedia, violations, readOnly, onStyle, onBodyMode, onLogo }) {
   const { style } = definition;
 
-  return h('div', { className: 'yh-il-fields' },
+  return h('div', { className: styles.fields },
     h(LogoField, { logo, hasSavedLogo: data.layout.hasLogo, media: logoMedia, readOnly, error: violations['style.logo'], onChange: onLogo }),
     h(AccentColorField, { value: style.accentColor, serverError: violations['style.accentColor'], readOnly, onChange: (hex) => onStyle('accentColor', hex) }),
     h(PillChoices, {
@@ -86,7 +88,7 @@ function LookTab({ data, definition, logo, logoMedia, violations, readOnly, onSt
       choices: data.fonts.map((font) => ({ value: font.value, label: serverLabel(font.label) })),
       onChange: (font) => onStyle('font', font),
     }),
-    h('div', { className: 'yh-il-field' },
+    h('div', { className: fieldStyles.field },
       h(PillChoices, {
         name: 'yh-il-body-mode',
         legend: t('body_mode'),
@@ -95,7 +97,7 @@ function LookTab({ data, definition, logo, logoMedia, violations, readOnly, onSt
         choices: data.bodyModes.map((mode) => ({ value: mode.value, label: serverLabel(mode.label) })),
         onChange: onBodyMode,
       }),
-      h('p', { className: 'yh-il-field__help' }, t('body_mode_help'))),
+      h('p', { className: fieldStyles.help }, t('body_mode_help'))),
     h(LocalizedTextField, {
       id: 'yh-il-footer',
       label: t('footer_text'),
@@ -113,15 +115,15 @@ function BlocksTab({ data, definition, readOnly, onAdd, onDragStart, onDragEnd }
   const missing = missingRequiredBlocks(data, definition);
   const palette = paletteBlocks(data, definition);
 
-  return h('div', { className: 'yh-il-fields' },
+  return h('div', { className: styles.fields },
     missing.length > 0 ? h(Note, { tone: 'attention' }, t('missing_required', { blocks: missing.map((block) => serverLabel(block.label)).join(', ') })) : null,
     palette.length === 0
-      ? h('p', { className: 'yh-il-field__help' }, t('palette_empty'))
+      ? h('p', { className: fieldStyles.help }, t('palette_empty'))
       : h(React.Fragment, null,
-        h('p', { className: 'yh-il-field__help' }, t(readOnly ? 'palette_help_read_only' : 'palette_help')),
-        h('ul', { className: 'yh-il-palette' }, palette.map((block) => h('li', {
+        h('p', { className: fieldStyles.help }, t(readOnly ? 'palette_help_read_only' : 'palette_help')),
+        h('ul', { className: styles.palette }, palette.map((block) => h('li', {
           key: block.key,
-          className: 'yh-il-palette__item',
+          className: styles.item,
           draggable: readOnly ? undefined : 'true',
           onDragStart: readOnly ? undefined : (event) => {
             event.dataTransfer.effectAllowed = 'move';
@@ -130,7 +132,7 @@ function BlocksTab({ data, definition, readOnly, onAdd, onDragStart, onDragEnd }
           },
           onDragEnd,
         },
-        h('span', { className: 'yh-il-palette__name' },
+        h('span', { className: styles.name },
           serverLabel(block.label),
           block.required ? h(Badge, { tone: 'warning' }, t('required')) : null),
         readOnly ? null : h(Select, {
@@ -146,7 +148,7 @@ function BlocksTab({ data, definition, readOnly, onAdd, onDragStart, onDragEnd }
 function SelectedTab({ data, definition, selected, violations, readOnly, onSetting }) {
   const placement = placementAt(definition, selected);
   if (!placement) {
-    return h('p', { className: 'yh-il-field__help' }, t('selected_none'));
+    return h('p', { className: fieldStyles.help }, t('selected_none'));
   }
   const block = blockOf(data, placement.block);
   if (!block) {
@@ -154,11 +156,11 @@ function SelectedTab({ data, definition, selected, violations, readOnly, onSetti
   }
   const prefix = `zones.${selected.zone}.${selected.index}.settings.`;
 
-  return h('div', { className: 'yh-il-fields' },
-    h('h3', { className: 'yh-il-panel__title' }, serverLabel(block.label)),
+  return h('div', { className: styles.fields },
+    h('h3', { className: styles.title }, serverLabel(block.label)),
     block.required ? h(Note, null, t('required_help')) : null,
     block.settings.length === 0
-      ? h('p', { className: 'yh-il-field__help' }, t('selected_no_settings'))
+      ? h('p', { className: fieldStyles.help }, t('selected_no_settings'))
       : block.settings.map((setting) => h(BlockSettingField, {
         key: setting.name,
         setting,
@@ -174,7 +176,7 @@ export default function LayoutPanel(props) {
   const { tab, onTab } = props;
   const content = { look: LookTab, blocks: BlocksTab, selected: SelectedTab }[tab];
 
-  return h('div', { className: 'yh-il-panel' },
+  return h('div', { className: styles.panel },
     h(Tabs, { current: tab, onChange: onTab }),
     h('div', { id: panelId(tab), role: 'tabpanel', 'aria-labelledby': tabId(tab), tabIndex: 0 }, h(content, props)));
 }

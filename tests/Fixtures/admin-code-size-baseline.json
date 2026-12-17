@@ -9,7 +9,7 @@
     "lines": 355
   },
   "invoicing/layout/InvoiceLayoutEditor.js": {
-    "lines": 374,
+    "lines": 373,
     "functions": {
       "render": 62
     }
