@@ -203,32 +203,10 @@ final readonly class FormSettingsSections
             if (! \array_key_exists($key, $payload)) {
                 continue;
             }
-            if (! \array_key_exists($key, $stored) || self::canonical($payload[$key]) !== self::canonical($stored[$key])) {
+            if (! \array_key_exists($key, $stored) || ! SubmittedValue::equals($payload[$key], $stored[$key])) {
                 throw SettingsAccessDenied::forSection($section::key());
             }
         }
-    }
-
-    /**
-     * Key order and number forms (`10` or `10.0`) do not survive the browser reliably.
-     */
-    private static function canonical(mixed $value): string
-    {
-        return json_encode(self::sortKeys($value), \JSON_THROW_ON_ERROR);
-    }
-
-    private static function sortKeys(mixed $value): mixed
-    {
-        if (! \is_array($value)) {
-            return $value;
-        }
-
-        $value = array_map(self::sortKeys(...), $value);
-        if (! array_is_list($value)) {
-            ksort($value);
-        }
-
-        return $value;
     }
 
     /**

@@ -35,9 +35,6 @@ return [
             'of' => 32,
         ],
     ],
-    'Form/Application/Admin/Settings/FormSettingsSections.php::FormSettingsSections' => [
-        'lines' => 255,
-    ],
     'Form/Application/Admin/Settings/SettingsField.php::SettingsField' => [
         'lines' => 265,
     ],
