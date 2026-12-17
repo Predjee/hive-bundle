@@ -1,10 +1,9 @@
 // What the editor does to the fields of the selected step. Free of React and Sulu, like StepCommands.
-import {
-  addField, duplicateField, moveField, moveWarnings, removeField, updateField,
-} from './builderFields.js';
+import { addField, duplicateField, moveField, removeField, updateField } from './builderFields.js';
 import { focusId, moveButtonAfter, positionAfterDelete } from './builderFocus.js';
 import { fieldKeyAt, fieldLabelAt } from './builderPlaces.js';
 import { fieldsOf, fieldTypeCatalog, selectedStep, stepTitle } from './builderState.js';
+import { moveWarnings } from './fieldDependents.js';
 import { isSaved } from './fieldNames.js';
 import { uuidV7 } from './uuid.js';
 

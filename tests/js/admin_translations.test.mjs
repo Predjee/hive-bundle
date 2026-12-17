@@ -43,7 +43,7 @@ const BUILT = {
     problemKinds.filter((kind) => !['boolean', 'number', 'string'].includes(kind) && !kind.startsWith('is_')),
     (kind) => `yiggle_hive.form.builder.problems.${kind}`,
   ),
-  'assets/admin/form/builder/BuilderDialogs.js|`mail_kind.${kind}`': each(matches('assets/admin/form/builder/builderFields.js', /^ {2}([a-z_]+): \[/gm), (kind) => `yiggle_hive.form.builder.mail_kind.${kind}`),
+  'assets/admin/form/builder/BuilderDialogs.js|`mail_kind.${kind}`': each(matches('assets/admin/form/builder/fieldDependents.js', /^ {2}([a-z_]+): \[/gm), (kind) => `yiggle_hive.form.builder.mail_kind.${kind}`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.conditions': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_conditions`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.mails': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_mails`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.prefill': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_prefill`),

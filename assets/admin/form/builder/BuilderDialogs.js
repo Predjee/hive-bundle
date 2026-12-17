@@ -2,7 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Dialog } from '../../shared/ui';
-import { fieldDeleteImpact } from './builderFields';
+import { fieldDeleteImpact } from './fieldDependents';
 import { labelList, stepName, t } from './builderParts';
 import { rowFieldDeleteImpact } from './builderRows';
 import { fieldRows, fieldsOf, rowFieldRows, selectedStep, stepDeleteImpact } from './builderState';

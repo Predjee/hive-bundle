@@ -1,5 +1,5 @@
 import { action, computed, extendObservable, observable, toJS } from 'mobx';
-import { MAIL_SETTING_KEYS } from './builderFields';
+import { MAIL_SETTING_KEYS } from './fieldDependents';
 import { focusMarked } from './builderFocus';
 import {
   fieldTypeCatalog, isPricedType, load, save, selectField, selectRow, selectStep,

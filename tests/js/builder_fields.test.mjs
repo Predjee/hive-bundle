@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { load, save, selectField, selectStep } from '../../assets/admin/form/builder/builderState.js';
 import {
-  addField, canMoveField, duplicateField, fieldDeleteImpact, moveField, moveWarnings, removeField, uniqueFieldName,
+  addField, canMoveField, duplicateField, moveField, removeField, uniqueFieldName,
 } from '../../assets/admin/form/builder/builderFields.js';
+import { fieldDeleteImpact, moveWarnings } from '../../assets/admin/form/builder/fieldDependents.js';
 import { assertRoundTrip } from './support/roundTrip.mjs';
 
 const rule = (step, name) => ({ field: { step, name }, operator: 'is_filled', value: null });

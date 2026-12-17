@@ -1,7 +1,4 @@
 {
-  "form/builder/builderFields.js": {
-    "lines": 355
-  },
   "ordering/offlinePayment/OfflinePaymentDialog.js": {
     "functions": {
       "OfflinePaymentDialog": 128
