@@ -33,11 +33,5 @@
     "functions": {
       "SubmissionDetail": 147
     }
-  },
-  "tax/TaxRatesField.js": {
-    "lines": 313,
-    "functions": {
-      "TaxRatesField": 262
-    }
   }
 }

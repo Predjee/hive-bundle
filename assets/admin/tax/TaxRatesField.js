@@ -1,278 +1,43 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { observer } from 'mobx-react';
-import { DatePicker } from 'sulu-admin-bundle/components';
-import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Button, ConsequenceDialog, Note, Select, TextInput } from '../shared/ui';
+import { Button, Note } from '../shared/ui';
+import RemoveRateDialog from './RemoveRateDialog';
+import TaxRateFindings from './TaxRateFindings';
+import TaxRateForm from './TaxRateForm';
+import TaxRateList from './TaxRateList';
 import classes from './TaxRatesField.scss';
-import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from './taxRates';
+import { isoDate, rateFromFinding, suggestedRate } from './taxRates';
+import { countryName, t } from './taxRateText';
+import useRateChanges from './useRateChanges';
+import useTaxRates from './useTaxRates';
 
 const h = React.createElement;
-const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
-const t = (key, parameters) => translate(KEY + key, parameters);
-const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
-const TYPE_ID = 'hive-tax-rate-type';
-
-const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);
-
-function dateOf(iso) {
-  const [year, month, day] = iso.split('-').map(Number);
-
-  return new Date(year, month - 1, day);
-}
-
-function formatDate(iso) {
-  return dateOf(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
-}
-
-function request(method, url, body) {
-  return fetch(url, {
-    method,
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }).then((response) => response.json().catch(() => ({})).then((data) => {
-    if (!response.ok) {
-      const error = new Error(typeof data.detail === 'string' ? data.detail : `HTTP ${response.status}`);
-      error.property = data.property;
-      throw error;
-    }
-
-    return data;
-  }));
-}
 
 /** Stores no form value: every change is its own request, logged and alerted by the server. */
 function TaxRatesField({ disabled, saving, typedCountry }) {
-  const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const rates = useTaxRates(saving);
+  const changes = useRateChanges(rates);
   const [draft, setDraft] = useState({ category: 'standard', rate: '', validFrom: '' });
-  const [error, setError] = useState(null);
-  const [status, setStatus] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [removing, setRemoving] = useState(null);
   const [open, setOpen] = useState(false);
-  const mounted = useRef(true);
   const opener = useRef(null);
-  const rateInput = useRef(null);
-
-  const load = useCallback(() => request('GET', URL)
-    .then((loaded) => {
-      if (mounted.current) {
-        setData(ratesOf(loaded));
-        setFailed(false);
-      }
-    })
-    .catch(() => {
-      if (mounted.current) {
-        setFailed(true);
-      }
-    }), []);
-
-  useEffect(() => {
-    mounted.current = true;
-    load();
-
-    return () => {
-      mounted.current = false;
-    };
-  }, [load]);
-
-  // The rates follow the stored country, so they are read again once a save has finished.
-  const wasSaving = useRef(saving);
-  useEffect(() => {
-    if (wasSaving.current && !saving) {
-      load();
-    }
-    wasSaving.current = saving;
-  }, [saving, load]);
-
-  useEffect(() => {
-    if (open) {
-      document.getElementById(TYPE_ID)?.focus();
-    }
-  }, [open]);
-
+  const { data } = rates;
   if (data === null) {
-    return failed ? h('p', { role: 'alert', className: classes.error }, t('load_error')) : null;
+    return rates.failed ? h('p', { role: 'alert', className: classes.error }, t('load_error')) : null;
   }
-
-  const today = new Date();
   const editable = data.canEdit && !disabled;
-  const countryName = (code) => {
-    try {
-      return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(code) ?? code;
-    } catch {
-      return code;
-    }
-  };
 
   const openForm = () => {
-    setDraft({ category: draft.category, rate: suggestedRate(data.types, draft.category), validFrom: isoDate(today) });
-    setError(null);
-    setStatus('');
+    setDraft({ category: draft.category, rate: suggestedRate(data.types, draft.category), validFrom: isoDate(new Date()) });
+    changes.setError(null);
+    changes.setStatus('');
     setOpen(true);
   };
-
   // Focus goes back to the button that opened the form, so keyboard users keep their place.
   const closeForm = () => {
     setOpen(false);
-    setError(null);
+    changes.setError(null);
     window.setTimeout(() => opener.current?.focus(), 0);
   };
-
-  const add = () => {
-    if (adding) {
-      return;
-    }
-    if (toPpm(draft.rate) === null) {
-      setError({ property: 'rate', message: t('invalid_rate') });
-      rateInput.current?.focus();
-      return;
-    }
-    if (!isValidStartDate(draft.validFrom, today)) {
-      setError({ property: 'validFrom', message: t('invalid_date') });
-      return;
-    }
-
-    setAdding(true);
-    setError(null);
-    request('POST', URL, draft)
-      .then((saved) => {
-        if (!mounted.current) {
-          return;
-        }
-        setData(ratesOf(saved));
-        setStatus(t('added', { category: categoryLabel(draft.category), rate: draft.rate, date: formatDate(draft.validFrom) }));
-        closeForm();
-      })
-      .catch((exception) => mounted.current && setError({ property: exception.property ?? null, message: exception.message }))
-      .finally(() => mounted.current && setAdding(false));
-  };
-
-  const takeOver = (finding) => {
-    if (adding) {
-      return;
-    }
-    const rate = rateFromFinding(finding);
-    setAdding(true);
-    setError(null);
-    request('POST', URL, rate)
-      .then((saved) => {
-        if (!mounted.current) {
-          return;
-        }
-        setData(ratesOf(saved));
-        setStatus(t('added', { category: categoryLabel(rate.category), rate: rate.rate, date: formatDate(rate.validFrom) }));
-      })
-      .catch((exception) => mounted.current && setError({ property: null, message: exception.message }))
-      .finally(() => mounted.current && setAdding(false));
-  };
-
-  const findingText = (finding) => t(`finding.${finding.kind}`, {
-    country: countryName(finding.country),
-    category: categoryLabel(finding.category),
-    official: finding.official.map((rate) => `${rate}%`).join(', '),
-    yours: finding.yours === null ? t('finding_none') : `${finding.yours}%`,
-    date: formatDate(finding.appliesOn),
-  });
-
-  const findings = data.findings.length === 0 ? null : h('div', { role: 'region', 'aria-label': t('findings_title') },
-    h('p', { className: classes.help }, t('findings_info')),
-    h('ul', { className: classes.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}` },
-      h(Note, { tone: 'attention' },
-        h('span', { className: classes.finding },
-          h('span', { className: classes.findingText }, findingText(finding)),
-          editable && finding.canBeAdded
-            ? h(Button, {
-              small: true,
-              disabled: adding,
-              'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }),
-              onClick: () => takeOver(finding),
-            }, t('finding_add'))
-            : null))))));
-
-  const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
-    if (!mounted.current) {
-      return;
-    }
-    setData(ratesOf(saved));
-    setStatus(t('removed', { category: categoryLabel(removing.category), rate: removing.rate.rate }));
-    setRemoving(null);
-  });
-
-  // Enter in a field adds the rate instead of saving the surrounding shop settings form; Escape closes the form.
-  // Only typed fields: the type dropdown handles its own keys.
-  const onKeyDown = (event) => {
-    if (event.target.tagName !== 'INPUT') {
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      add();
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      closeForm();
-    }
-  };
-
-  const valid = (property) => error?.property !== property;
-
-  const items = data.categories.map(({ category, current, upcoming }) => h('li', { key: category, className: classes.item },
-    h('div', { className: classes.line },
-      h('span', { className: classes.name }, categoryLabel(category)),
-      current === null
-        ? h('span', { className: classes.muted }, t('none_yet'))
-        : h('span', { className: classes.rate }, `${current.rate}%`),
-      current?.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null),
-    upcoming.map((rate) => h('div', { key: `${rate.since}-${rate.id ?? 'bundled'}`, className: classes.change },
-      h('span', null, t('becomes', { rate: rate.rate, date: formatDate(rate.since) })),
-      rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
-      editable && rate.removable
-        ? h('span', { className: classes.push },
-          h(Button, {
-            variant: 'ghost',
-            small: true,
-            icon: 'trash',
-            'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
-            onClick: () => setRemoving({ category, rate }),
-          }, t('remove')))
-        : null))));
-
-  const form = h('fieldset', { className: classes.form, onKeyDown },
-    h('legend', { className: classes.legend }, t('add_title')),
-    h('p', { className: classes.note }, t('add_note')),
-    h('div', { className: classes.row },
-      h('label', { className: classes.label }, t('type'),
-        h('span', { className: classes.type },
-          h(Select, {
-            id: TYPE_ID,
-            value: draft.category,
-            items: data.types.map(({ category }) => ({ value: category, label: categoryLabel(category) })),
-            onChange: (category) => setDraft({ ...draft, category, rate: suggestedRate(data.types, category) }),
-          }))),
-      h('label', { className: classes.label }, t('rate'),
-        h('span', { className: classes.percent },
-          h(TextInput, {
-            ref: rateInput,
-            className: classes.rateInput,
-            inputMode: 'decimal',
-            autoComplete: 'off',
-            value: draft.rate,
-            'aria-invalid': valid('rate') ? undefined : 'true',
-            onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
-          }),
-          h('span', { 'aria-hidden': 'true' }, '%'))),
-      h('label', { className: classes.label }, t('start'),
-        h('span', { className: classes.date },
-          h(DatePicker, {
-            value: draft.validFrom === '' ? null : dateOf(draft.validFrom),
-            valid: valid('validFrom'),
-            onChange: (date) => setDraft({ ...draft, validFrom: date ? isoDate(date) : '' }),
-          }))),
-      h('div', { className: classes.actions },
-        h(Button, { variant: 'primary', disabled: adding, 'aria-busy': adding ? 'true' : undefined, onClick: add }, t('add')),
-        h(Button, { onClick: closeForm }, t('cancel')))),
-    error ? h('p', { role: 'alert', className: classes.error }, error.message) : null);
 
   return h('div', { role: 'group', 'aria-labelledby': 'hive-tax-rates-title', className: classes.root },
     h('div', null,
@@ -281,28 +46,26 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
       ? h('div', { role: 'status' }, h(Note, { tone: 'attention' }, t('country_changed', { country: countryName(typedCountry) })))
       : null,
-    findings,
-    !open && error ? h('p', { role: 'alert', className: classes.error }, error.message) : null,
-    items.length > 0 ? h('ul', { className: classes.list }, items) : h('p', { className: classes.empty }, t('empty')),
-    editable && open ? form : null,
-    editable && !open
-      ? h('span', { className: classes.link },
-        h(Button, { ref: opener, small: true, icon: 'plus', onClick: openForm }, t('add')))
+    h(TaxRateFindings, { findings: data.findings, editable, adding: changes.adding, onTakeOver: (finding) => changes.add(rateFromFinding(finding)) }),
+    !open && changes.error ? h('p', { role: 'alert', className: classes.error }, changes.error.message) : null,
+    h(TaxRateList, { categories: data.categories, editable, onRemove: changes.setRemoving }),
+    editable && open
+      ? h(TaxRateForm, {
+        draft,
+        types: data.types,
+        error: changes.error,
+        adding: changes.adding,
+        onChange: setDraft,
+        onInvalid: changes.setError,
+        onAdd: () => changes.add(draft).then((added) => added && closeForm()),
+        onClose: closeForm,
+      })
       : null,
-    h('p', { role: 'status', 'aria-live': 'polite', className: classes.status }, status),
-    h(ConsequenceDialog, {
-      open: removing !== null,
-      title: t('remove_title'),
-      consequences: removing === null ? [] : [
-        t('remove_consequence', { category: categoryLabel(removing.category), rate: removing.rate.rate, date: formatDate(removing.rate.since) }),
-        t('remove_alert'),
-      ],
-      action: t('remove'),
-      cancelText: t('cancel'),
-      errorText: t('remove_error'),
-      onConfirm: remove,
-      onCancel: () => setRemoving(null),
-    }));
+    editable && !open
+      ? h('span', { className: classes.link }, h(Button, { ref: opener, small: true, icon: 'plus', onClick: openForm }, t('add')))
+      : null,
+    h('p', { role: 'status', 'aria-live': 'polite', className: classes.status }, changes.status),
+    h(RemoveRateDialog, { removing: changes.removing, onConfirm: changes.remove, onCancel: () => changes.setRemoving(null) }));
 }
 
 // Sulu's mobx-react 5 turns an observer function into a class, where hooks fail; this shell reads the form store.

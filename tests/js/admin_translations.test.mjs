@@ -102,8 +102,8 @@ test('every key the admin translates as written exists in English and Dutch', ()
 
 test('every key built from a value is listed with its values', () => {
   const unlisted = calls
-    // TaxRatesField names a category through categoryLabel(); TAX_CATEGORIES covers every category.
-    .filter((call) => call.keys === null && !call.file.endsWith('TaxRatesField.js'))
+    // The tax rate field names a category through categoryLabel(); TAX_CATEGORIES covers every category.
+    .filter((call) => call.keys === null && !call.file.includes('assets/admin/tax/'))
     .map((call) => `${call.file}|${call.argument}`)
     .filter((site) => !(site in BUILT) && !CHECKED_BY_THE_SERVER.has(site));
 
