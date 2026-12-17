@@ -36,6 +36,16 @@ Two checks are not part of `composer qa`:
 - **Database.** Schema changes ship as a new migration in `migrations/`. Never edit a released migration.
 - **Language.** Everything in the repository is English. User-facing text goes into `translations/*.en.yaml` and
   `translations/*.nl.yaml`, always both.
+- **Size and complexity.** A PHP class has at most 250 lines, a method 30 and a constructor 6 parameters; an admin
+  JavaScript module 250 lines and a function 60. PHPStan keeps a method's cognitive complexity at 8 or below and a
+  class's at 50. Code that was over a limit when the limits came in is listed in a baseline:
+  `tests/Fixtures/code-size-baseline.php`, `tests/Fixtures/admin-code-size-baseline.json` and
+  `phpstan-complexity-baseline.neon`. A baseline only goes down: code that grows fails, and code that shrinks must
+  lower or remove its entry, so a file leaves the baseline once it is split.
+- **Styles.** Admin styles live in SCSS modules next to their component. A `style` object only passes a value known at
+  runtime, as a CSS custom property. Twig templates have no `<style>` and no hand-written `style` attribute; a mail
+  prints a style value prepared from the brand. `tests/Fixtures/admin-inline-styles-allowlist.json` and
+  `TwigInlineStyleTest` count the places left from before; those counts only go down.
 - **Tests.** Unit tests for logic, a functional test for HTTP flows. Condition logic exists in PHP and JavaScript: change
   both and add a case to `tests/Fixtures/condition-cases.json`.
 - **Docs.** Update the page that describes the behaviour, following [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md), and add a

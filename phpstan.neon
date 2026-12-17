@@ -18,7 +18,21 @@ parameters:
     scanDirectories:
         - vendor/mollie/mollie-api-php/src
 
+    # Quality gate: only the bundle's own code; tests, migrations and config read better as one flow.
+    cognitive_complexity:
+        class: 50
+        function: 8
+
     ignoreErrors:
+        -
+            identifiers:
+                - complexity.functionLike
+                - complexity.classLike
+            paths:
+                - config/*
+                - migrations/*
+                - tests/*
+            reportUnmatched: false
         # Migration tests replay generated migration SQL and database dumps; no visitor input reaches them.
         -
             identifier: yiggle.sqlLiteralString
@@ -42,6 +56,9 @@ parameters:
         constantHassers: false
 
     treatPhpDocTypesAsCertain: false
+
+includes:
+    - phpstan-complexity-baseline.neon
 
 rules:
     # ADR 006 enforcement: query text is a literal string, values are parameters.

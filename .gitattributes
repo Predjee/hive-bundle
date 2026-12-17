@@ -11,6 +11,7 @@
 /tests export-ignore
 /.github export-ignore
 /phpstan.neon export-ignore
+/phpstan-complexity-baseline.neon export-ignore
 /phpunit.xml.dist export-ignore
 /ecs.php export-ignore
 /rector.php export-ignore

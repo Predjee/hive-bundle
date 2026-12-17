@@ -1,0 +1,973 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\Admin\\DiscountCodeDataMapper\:\:apply\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Application/Admin/DiscountCodeDataMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\Admin\\DiscountTerms\:\:fromAdmin\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Application/Admin/DiscountTerms.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\DiscountCodeIssuer\:\:issue\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Application/DiscountCodeIssuer.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\DiscountResolver\:\:resolve\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Application/DiscountResolver.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Infrastructure\\Sulu\\Admin\\DiscountAdmin\:\:configureSeries\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Infrastructure/Sulu/Admin/DiscountAdmin.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Infrastructure\\Sulu\\Admin\\DiscountAdmin\:\:configureViews\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Discount/Infrastructure/Sulu/Admin/DiscountAdmin.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\AdminConditionParser\:\:configWithConditions\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/AdminConditionParser.php
+
+		-
+			message: '#^Class cognitive complexity is 79, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldCapabilities\(\)" is 17, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldNames\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertKindRules\(\)" is 30, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertUniquePrefillParams\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureSynchronizer\:\:syncFields\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/FormStructureSynchronizer.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Overview\\FormOverview\:\:of\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/Overview/FormOverview.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Admin/Settings/FormSettingsSections.php
+
+		-
+			message: '#^Class cognitive complexity is 87, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Form/Application/Condition/ConditionEvaluator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:matches\(\)" is 20, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Condition/ConditionEvaluator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:sanitizeRows\(\)" is 16, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Condition/ConditionEvaluator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:visibleFields\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Condition/ConditionEvaluator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Pricing\\FormPrices\:\:onFields\(\)" is 19, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Pricing/FormPrices.php
+
+		-
+			message: '#^Class cognitive complexity is 93, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:conditionProblems\(\)" is 20, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:fieldIndex\(\)" is 22, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:fieldProblems\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:rowProblems\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:validate\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Application/Validation/FormDefinitionValidator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionSet\:\:pairContradicts\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/Condition/ConditionSet.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\VisibilityMap\:\:filter\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/Condition/VisibilityMap.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Definition\\FormDefinition\:\:asForm\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/Definition/FormDefinition.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\FieldType\\RoleAnswers\:\:of\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/FieldType/RoleAnswers.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Model\\FieldConfig\:\:options\(\)" is 19, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/Model/FieldConfig.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Webhook\\Webhook\:\:fromArray\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Domain/Webhook/Webhook.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Console\\ValidateFormsCommand\:\:execute\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Console/ValidateFormsCommand.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Admin\\PlaceUnitValuesProvider\:\:groups\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Admin/PlaceUnitValuesProvider.php
+
+		-
+			message: '#^Class cognitive complexity is 73, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:applyParams\(\)" is 20, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:createFromHandler\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:mapPropertyToMetadata\(\)" is 24, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:withoutAbsentParts\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataVisitor\:\:declaresPricePart\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataVisitor.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\SettingsSectionKeysPass\:\:process\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/Infrastructure/Symfony/DependencyInjection/Compiler/SettingsSectionKeysPass.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\UserInterface\\Admin\\List\\FormList\:\:withColumns\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Form/UserInterface/Admin/List/FormList.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Application\\Invoice\\InvoiceDocument\:\:bankAccount\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Application/Invoice/InvoiceDocument.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Application\\Invoice\\MissedInvoices\:\:issue\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Application/Invoice/MissedInvoices.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Invoice\:\:creditNoteForRefund\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Domain/Model/Invoice.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceLayoutDefinition\:\:zonesFrom\(\)" is 20, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Domain/Model/Layout/InvoiceLayoutDefinition.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceLayoutVersion\:\:violations\(\)" is 22, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Domain/Model/Layout/InvoiceLayoutVersion.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceStyle\:\:fromArray\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Invoicing/Domain/Model/Layout/InvoiceStyle.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Admin\\ConfirmationSubmissionListColumn\:\:firstEmailAnswer\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Admin/ConfirmationSubmissionListColumn.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Branding\\MailBrandingResolver\:\:themeTokenError\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Branding/MailBrandingResolver.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Composition\\MailAnswers\:\:fields\(\)" is 19, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Composition/MailAnswers.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Composition\\SubmissionMailComposer\:\:compose\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Composition/SubmissionMailComposer.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Recipient\\CustomerRecipientResolver\:\:findValueRecursive\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Recipient/CustomerRecipientResolver.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Template\\MailVariableBuilder\:\:rows\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Template/MailVariableBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Template\\MailVariableBuilder\:\:variables\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Mail/Template/MailVariableBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Webhook\\Payload\\WebhookPayloadBuilder\:\:scalarize\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Application/Webhook/Payload/WebhookPayloadBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Infrastructure\\Mail\\Sulu\\Admin\\EmailFieldProvider\:\:getValues\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Infrastructure/Mail/Sulu/Admin/EmailFieldProvider.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Infrastructure\\Mail\\Sulu\\Settings\\CustomerMailSection\:\:fieldLabel\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Infrastructure/Mail/Sulu/Settings/CustomerMailSection.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Infrastructure\\Mail\\Symfony\\SubmissionMailer\:\:adminMail\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Infrastructure/Mail/Symfony/SubmissionMailer.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Infrastructure\\Webhook\\Sulu\\Settings\\WebhooksSection\:\:webhooks\(\)" is 24, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Notification/Infrastructure/Webhook/Sulu/Settings/WebhooksSection.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\MessageHandler\\RefundExtraPaymentMessageHandler\:\:__invoke\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Admin/MessageHandler/RefundExtraPaymentMessageHandler.php
+
+		-
+			message: '#^Class cognitive complexity is 79, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSettingsDataMapper\:\:applyInvoicing\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSettingsDataMapper\:\:applyPayments\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Admin/Shop/ShopSettingsDataMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSetupCheck\:\:issues\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Admin/Shop/ShopSetupCheck.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\Shop\\ShopSetupCheck\:\:rateIssues\(\)" is 22, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Admin/Shop/ShopSetupCheck.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\OfflinePayment\\OfflinePayments\:\:changeLocked\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/OfflinePayment/OfflinePayments.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Order\\OrderLineFactory\:\:linesOf\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Order/OrderLineFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Order\\OrderLineFactory\:\:shareDiscounts\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Order/OrderLineFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\OrderLine\\SourceLine\:\:__construct\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/OrderLine/SourceLine.php
+
+		-
+			message: '#^Class cognitive complexity is 58, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Ordering/Application/Refund/OrderRefunds.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:recordProviderRefund\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/OrderRefunds.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:refundExtraPayment\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/OrderRefunds.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:settle\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/OrderRefunds.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\OrderRefunds\:\:sync\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/OrderRefunds.php
+
+		-
+			message: '#^Class cognitive complexity is 56, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Ordering/Application/Refund/RefundCalculator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\RefundCalculator\:\:discountShares\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/RefundCalculator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\RefundCalculator\:\:plan\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/RefundCalculator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Refund\\RefundCalculator\:\:planAmount\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/Application/Refund/RefundCalculator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\OfflinePaymentAdminController\:\:receive\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/UserInterface/Controller/Admin/OfflinePaymentAdminController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\RefundAdminController\:\:quantities\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Application\\PaymentInitiator\:\:startPayment\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Payment/Application/PaymentInitiator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Application\\PaymentStatusProcessor\:\:apply\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Payment/Application/PaymentStatusProcessor.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Infrastructure\\Check\\PaymentProviderCheck\:\:check\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Payment/Infrastructure/Check/PaymentProviderCheck.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Infrastructure\\Sulu\\Settings\\PaymentSection\:\:write\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Payment/Infrastructure/Sulu/Settings/PaymentSection.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\UserInterface\\Controller\\Website\\PaymentRetryController\:\:__invoke\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Payment/UserInterface/Controller/Website/PaymentRetryController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\FieldPriceLines\:\:addGroup\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Pricing/Application/FieldPriceLines.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\PendingReceipt\:\:price\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Pricing/Application/PendingReceipt.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\PriceCalculator\:\:getReceipt\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Pricing/Application/PriceCalculator.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\UserInterface\\Form\\ReceiptTriggerTypeExtension\:\:fieldConfigs\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Pricing/UserInterface/Form/ReceiptTriggerTypeExtension.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Processing\\Infrastructure\\Check\\MessengerCheck\:\:sendersOf\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Processing/Infrastructure/Check/MessengerCheck.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Domain\\Money\\Currency\:\:toMinorWith\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Shared/Domain/Money/Currency.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Console\\CheckCommand\:\:execute\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Shared/Infrastructure/Console/CheckCommand.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Install\\HostInstaller\:\:controllers\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Shared/Infrastructure/Install/HostInstaller.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Install\\HostInstaller\:\:routeFiles\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Shared/Infrastructure/Install/HostInstaller.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\UniqueTaggedKeysPass\:\:process\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/UniqueTaggedKeysPass.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\FieldUsage\:\:of\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/FieldUsage.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\Inbox\\InboxAnswerFilters\:\:answersFrom\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/Inbox/InboxAnswerFilters.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\OptionPlaces\:\:of\(\)" is 23, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/OptionPlaces.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\PersonNameSubmissionListColumn\:\:fieldsByName\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/PersonNameSubmissionListColumn.php
+
+		-
+			message: '#^Class cognitive complexity is 77, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionDetailBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionDetailBuilder\:\:display\(\)" is 21, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionDetailBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionDetailBuilder\:\:rows\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionDetailBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionDetailBuilder\:\:steps\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionDetailBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionListFilter\:\:and\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionListFilter.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionListFilter\:\:fromQuery\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Admin/SubmissionListFilter.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Capacity\\CapacityService\:\:assertAvailable\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Capacity/CapacityService.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Completion\\CompletionService\:\:heldResult\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Completion/CompletionService.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFieldCells\:\:groupRows\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/ExportFieldCells.php
+
+		-
+			message: '#^Class cognitive complexity is 83, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Submission/Application/Export/ExportFilterFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterFactory\:\:choices\(\)" is 17, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/ExportFilterFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterFactory\:\:fieldFilters\(\)" is 17, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/ExportFilterFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterFactory\:\:questions\(\)" is 26, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/ExportFilterFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportQuestions\:\:of\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/ExportQuestions.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\SubmissionCsvExporter\:\:answerCells\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/SubmissionCsvExporter.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\SubmissionExportFilter\:\:matchingRows\(\)" is 21, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Export/SubmissionExportFilter.php
+
+		-
+			message: '#^Class cognitive complexity is 69, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Submission/Application/FieldValue/FieldValueMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\FieldValue\\FieldValueMapper\:\:mapEntry\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/FieldValue/FieldValueMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\FieldValue\\FieldValueMapper\:\:mapList\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/FieldValue/FieldValueMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\FieldValue\\FieldValueMapper\:\:mapScalar\(\)" is 17, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/FieldValue/FieldValueMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\FieldValue\\FieldValueMapper\:\:resolve\(\)" is 15, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/FieldValue/FieldValueMapper.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Sample\\SampleSubmissionFactory\:\:sample\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Sample/SampleSubmissionFactory.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Summary\\AnswerSummaryBuilder\:\:entry\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Application/Summary/AnswerSummaryBuilder.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Answer\\Answers\:\:of\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Answer/Answers.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\AnswerKeys\:\:keysOf\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Model/AnswerKeys.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\AnswerKeys\:\:of\(\)" is 36, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Model/AnswerKeys.php
+
+		-
+			message: '#^Class cognitive complexity is 93, keep it under 50$#'
+			identifier: complexity.classLike
+			count: 1
+			path: src/Submission/Domain/Model/FormCapacities.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\FormCapacities\:\:count\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Model/FormCapacities.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\FormCapacities\:\:of\(\)" is 25, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Model/FormCapacities.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Domain\\Model\\FormCapacities\:\:sourcedItems\(\)" is 19, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Domain/Model/FormCapacities.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Console\\PurgeSubmissionsCommand\:\:execute\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Infrastructure/Console/PurgeSubmissionsCommand.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Doctrine\\SubmissionPurger\:\:purgeBefore\(\)" is 19, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Infrastructure/Doctrine/SubmissionPurger.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Doctrine\\SubmissionRepository\:\:filterCondition\(\)" is 17, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Infrastructure/Doctrine/SubmissionRepository.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Export\\XlsxWriter\:\:cell\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Infrastructure/Export/XlsxWriter.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Infrastructure\\Security\\ReturnUrlService\:\:normalize\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/Infrastructure/Security/ReturnUrlService.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Admin\\SubmissionFileDownloadController\:\:find\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Website\\FormContentController\:\:indexAction\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Controller/Website/FormContentController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Website\\FormContentController\:\:resolveSuluParameters\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Controller/Website/FormContentController.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\Handler\\DateFieldTypeHandler\:\:getConstraints\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/FieldType/Handler/DateFieldTypeHandler.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\WebsitePartPass\:\:process\(\)" is 13, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/FieldType/WebsitePartPass.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Flow\\FlowPrefill\:\:capture\(\)" is 20, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Flow/FlowPrefill.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Flow\\FlowPrefill\:\:enforced\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Flow/FlowPrefill.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Condition\\ConditionalFieldOptions\:\:withOptionRules\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Condition/ConditionalFieldOptions.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Flow\\MergingSessionDataStorage\:\:save\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Flow/MergingSessionDataStorage.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Flow\\SubmissionFlowType\:\:isLastVisibleStep\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Flow/SubmissionFlowType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\DynamicStepType\:\:buildForm\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/DynamicStepType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\DynamicStepType\:\:normalizedAnswers\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/DynamicStepType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\FileUploadType\:\:buildForm\(\)" is 9, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/FileUploadType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\FileUploadType\:\:keptFiles\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/FileUploadType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\FileUploadType\:\:receive\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/FileUploadType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\FullOptionChoices\:\:labelAndRefuse\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/FullOptionChoices.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\RepeatableRowType\:\:applyRules\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/RepeatableRowType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\RepeatableRowType\:\:hasRules\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Submission/UserInterface/Form/Type/RepeatableRowType.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\Admin\\SellerTaxRateSchedule\:\:of\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Application/Admin/SellerTaxRateSchedule.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\FormSales\:\:kinds\(\)" is 18, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Application/FormSales.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\FormTaxCategories\:\:of\(\)" is 11, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Application/FormTaxCategories.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\Regime\\EuVat\\EuVatRules\:\:decide\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Application/Regime/EuVat/EuVatRules.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\TaxRates\:\:schedules\(\)" is 14, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Application/TaxRates.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Doctrine\\TaxRateFindingRepository\:\:replaceAll\(\)" is 10, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Infrastructure/Doctrine/TaxRateFindingRepository.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Tedb\\TedbTaxRateSource\:\:parse\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/Infrastructure/Tedb/TedbTaxRateSource.php
+
+		-
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\UserInterface\\Form\\TaxIdStepTypeExtension\:\:buildForm\(\)" is 12, keep it under 8$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: src/Tax/UserInterface/Form/TaxIdStepTypeExtension.php

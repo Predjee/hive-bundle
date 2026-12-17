@@ -1,0 +1,70 @@
+{
+  "form/ConditionBuilder.js": {
+    "lines": 263
+  },
+  "form/builder/StepsBuilder.js": {
+    "lines": 1299,
+    "functions": {
+      "renderRowFields": 66
+    }
+  },
+  "form/builder/builderFields.js": {
+    "lines": 355
+  },
+  "invoicing/layout/InvoiceLayoutEditor.js": {
+    "lines": 374,
+    "functions": {
+      "render": 62
+    }
+  },
+  "ordering/offlinePayment/OfflinePaymentDialog.js": {
+    "functions": {
+      "OfflinePaymentDialog": 129
+    }
+  },
+  "ordering/refund/RefundDialog.js": {
+    "functions": {
+      "RefundDialog": 108
+    }
+  },
+  "shared/settings/SettingsDocument.js": {
+    "lines": 458
+  },
+  "shared/settings/SettingsField.js": {
+    "functions": {
+      "SettingsField": 87
+    }
+  },
+  "shared/settings/documentModel.js": {
+    "lines": 325
+  },
+  "shared/ui/ConsequenceDialog.js": {
+    "functions": {
+      "ConsequenceDialog": 85
+    }
+  },
+  "shared/ui/Popover.js": {
+    "functions": {
+      "Popover": 80
+    }
+  },
+  "submission/ExportDialog.js": {
+    "functions": {
+      "ExportDialog": 148
+    }
+  },
+  "submission/SubmissionDetail.js": {
+    "functions": {
+      "SubmissionDetail": 147
+    }
+  },
+  "submission/inbox/InboxView.js": {
+    "lines": 452
+  },
+  "tax/TaxRatesField.js": {
+    "lines": 344,
+    "functions": {
+      "TaxRatesField": 263
+    }
+  }
+}
