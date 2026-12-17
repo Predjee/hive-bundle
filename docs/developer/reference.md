@@ -24,9 +24,11 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Ordering\Domain\Event\OrderPaidEvent` | Once per order, when an online payment completes or the amounts an editor recorded reach the total | `order` |
 | `Ordering\Domain\Event\OrderCancelledEvent` | Once per order, when its registration is cancelled before any money came in | `order` |
 | `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` |
+| `Ordering\Domain\Event\OrderPaymentReceivedEvent` | Once per amount an editor records as received for an order paid outside the site, before `OrderPaidEvent` when it pays the order in full; not for a settled difference or money paid back | `order`, `paymentId`, `amount`, `receivedOn` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
 | `Invoicing\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
+| `Invoicing\Domain\Event\InvoiceOverdueEvent` | Once per invoice, by the daily check at 06:00, when its due date passed in the shop's time zone and money is open; after it is stored as told | `invoice` |
 | `Ordering\Domain\Event\BusinessDetailsCompletedEvent` | When a save of the shop settings completes the business details an invoice needs; before they are stored | none |
 
 ## Messages

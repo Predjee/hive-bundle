@@ -236,7 +236,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once.';
     }
 
     #[\Override]
@@ -254,8 +254,9 @@ final class Version20270301120000 extends AbstractMigration
         $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
         $addsReceivedPayments = ! $schema->hasTable(self::RECEIVED_PAYMENTS);
         $addsPaymentMethod = ! $schema->getTable(self::ORDERS)->hasColumn('payment_method');
+        $addsOverdueNotice = ! $schema->getTable(self::INVOICES)->hasColumn('overdue_noticed_at');
         $this->skipIf(
-            ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -347,6 +348,11 @@ final class Version20270301120000 extends AbstractMigration
                     Types::STRING, self::OPTIONAL + [
                         'length' => 40,
                     ]],
+            ]));
+        }
+        if ($addsOverdueNotice) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::INVOICES, [
+                'overdue_noticed_at' => [Types::DATETIME_IMMUTABLE, self::OPTIONAL],
             ]));
         }
         if ($addsReceivedPayments) {

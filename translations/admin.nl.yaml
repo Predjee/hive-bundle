@@ -1327,6 +1327,8 @@ yiggle_hive:
       when_both: 'een formulier is verstuurd en als het is afgerond'
       when_cancelled: 'Ook als een aanmelding wordt geannuleerd'
       when_refunded: 'Ook als er geld wordt terugbetaald'
+      when_payment_received: 'Ook als er een betaling binnenkomt'
+      when_invoice_overdue: 'Ook als een factuur te laat is betaald'
       test: 'Testbericht versturen'
       save_first: 'Sla je wijzigingen eerst op.'
       history_show: 'Eerdere verzendingen tonen ({count})'

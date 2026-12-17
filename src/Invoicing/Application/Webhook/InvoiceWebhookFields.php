@@ -10,7 +10,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContribut
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The latest of each; null when none was issued.
+ * The latest of each; null when none was issued. Due date and open amount only for an invoice that asks for payment.
  *
  * @internal
  */
@@ -24,17 +24,21 @@ final readonly class InvoiceWebhookFields implements WebhookPayloadContributorIn
     #[\Override]
     public function submissionFields(SubmissionInterface $submission): array
     {
-        $numbers = [
+        $latest = [
             InvoiceType::Invoice->value => null,
             InvoiceType::CreditNote->value => null,
         ];
         foreach ($this->invoices->forSubmissions([$submission->getUuid()])[$submission->getUuid()] ?? [] as $invoice) {
-            $numbers[$invoice->getType()->value] = $invoice->getNumber();
+            $latest[$invoice->getType()->value] = $invoice;
         }
+        $invoice = $latest[InvoiceType::Invoice->value];
+        $asksPayment = $invoice !== null && $invoice->getAmountDueMinor() > 0;
 
         return [
-            'invoiceNumber' => $numbers[InvoiceType::Invoice->value],
-            'creditNoteNumber' => $numbers[InvoiceType::CreditNote->value],
+            'invoiceNumber' => $invoice?->getNumber(),
+            'creditNoteNumber' => $latest[InvoiceType::CreditNote->value]?->getNumber(),
+            'dueDate' => $asksPayment ? $invoice->getDueDate()?->format('Y-m-d') : null,
+            'amountOpenMinor' => $asksPayment ? $invoice->getOrder()?->getOpenAmount()->minor : null,
         ];
     }
 

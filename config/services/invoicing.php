@@ -85,6 +85,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Invoicing/Application/Admin/Message/',
             __DIR__ . '/../../src/Invoicing/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Invoicing/Application/Invoice/Message/',
+            __DIR__ . '/../../src/Invoicing/Application/Overdue/Message/',
             __DIR__ . '/../../src/Invoicing/Domain/',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Invoicing/UserInterface/Controller/Admin/',

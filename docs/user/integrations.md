@@ -54,6 +54,8 @@ receiving system right away. Do this when the secret may have leaked.
 | `submission.completed` | The payment succeeded, or the form completed without payment. |
 | `submission.cancelled` | An editor cancelled the registration in the inbox. It refunds nothing; a refund sends `submission.refunded`. |
 | `submission.refunded` | Money went back to the customer: once per refund, also for a partial one. |
+| `submission.payment_received` | An editor recorded money received for an order paid by transfer or in cash: once per amount, also for a part. A settled difference or money paid back sends nothing. |
+| `submission.invoice_overdue` | An invoice that asks for payment is still not paid in full the day after its due date: once per invoice, in the morning. |
 
 A `POST` with `Content-Type: application/json` and these headers:
 
@@ -107,7 +109,9 @@ A `POST` with `Content-Type: application/json` and these headers:
   `jurisdiction` whose rate applied (`NL`, or `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`,
   `reverse_charge`, `zero_rated`, `exempt`).
 - With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was
-  started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
+  started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued), and for an
+  invoice that asks for payment its `dueDate` (`Y-m-d`) and `amountOpenMinor` (what is still to pay; below zero when
+  paid too much), both `null` otherwise.
   `submission.paymentStatus` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`,
   `charged_back`.
 - New keys may be added within version 1; existing keys keep their meaning.

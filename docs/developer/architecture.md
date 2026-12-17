@@ -220,6 +220,12 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 `OrderRefundedEvent` with the refund; `RefundNotifier` then queues the `payment_refunded` mail and the
 `submission.refunded` webhook, both once per refund (the occurrence is the refund's sequence).
 
+**Payments received and overdue.** `OfflinePayments` dispatches `OrderPaymentReceivedEvent` for each amount an editor
+records as received (not for a settled difference or money paid back), before `OrderPaidEvent`. Overdue is derived;
+the daily `NoticeOverdueInvoices` task (06:00) stores `overdue_noticed_at` on each newly overdue invoice and then
+dispatches `InvoiceOverdueEvent`, so a missed or repeated run tells each invoice once. Both events queue their
+webhook (`submission.payment_received`, `submission.invoice_overdue`) with the payment or invoice id as occurrence.
+
 **Invoices.** `InvoiceIssuer` (`Invoicing`) issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode
 (`hive_form_invoice_settings`) sends invoices, or on `OrderPlacedEvent` for an order paid outside the site when the mode
 is *on placement* ([ADR 047](../adr/047-pay-on-invoice.md)). It issues a credit note on `OrderRefundedEvent`: for the

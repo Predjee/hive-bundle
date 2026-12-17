@@ -8,12 +8,15 @@ use Psr\Clock\ClockInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
+use Yiggle\Hive\Ordering\Domain\Event\OrderPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
+use Yiggle\Hive\Ordering\Domain\Model\ReceivedPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -180,7 +183,7 @@ final readonly class OfflinePayments
     }
 
     /**
-     * Stores the change and tells the order is paid when it made it so.
+     * Stores the change, tells money came in and that the order is paid when it made it so.
      *
      * @param \Closure(Order, \DateTimeImmutable): ?ReceivedPayment $change
      *
@@ -205,6 +208,9 @@ final readonly class OfflinePayments
             return null;
         }
         $this->submissions->save($order->getSubmission());
+        if ($payment->getKind() === ReceivedPaymentKind::Received) {
+            $this->events->dispatch(new OrderPaymentReceivedEvent($order, $payment->getId(), new Money($payment->getAmountMinor(), $order->getCurrency()), $payment->getReceivedOn()));
+        }
         if (! $wasPaid && $order->getState() === OrderState::Paid) {
             $this->events->dispatch(new OrderPaidEvent($order));
         }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EVENT_CANCELLED, EVENT_REFUNDED, eventsOf, eventsWithWhen, hasEvent, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, whenOf, withEvent } from '../../assets/admin/notification/webhook/webhookRows.js';
+import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, eventsOf, eventsWithWhen, hasEvent, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, whenOf, withEvent } from '../../assets/admin/notification/webhook/webhookRows.js';
 
 test('the "when" choice round-trips the stored events', () => {
   for (const events of [['submission.created'], ['submission.completed'], ['submission.created', 'submission.completed']]) {
@@ -55,4 +55,12 @@ test('a changed refund checkbox counts as unsaved', () => {
   const saved = savedIndex([{ id: 'a', url: 'https://x.test/hook', events: ['submission.completed'] }]);
 
   assert.equal(savedAsShown({ id: 'a', url: 'https://x.test/hook', events: ['submission.completed', 'submission.refunded'] }, saved), false);
+});
+
+test('the payment received and overdue checkboxes survive a new "when" choice and count as unsaved', () => {
+  const events = withEvent(withEvent(['submission.completed'], EVENT_PAYMENT_RECEIVED, true), EVENT_INVOICE_OVERDUE, true);
+  const saved = savedIndex([{ id: 'a', url: 'https://x.test/hook', events: ['submission.completed', 'submission.payment_received'] }]);
+
+  assert.deepEqual(eventsWithWhen(events, 'created'), ['submission.created', 'submission.payment_received', 'submission.invoice_overdue']);
+  assert.equal(savedAsShown({ id: 'a', url: 'https://x.test/hook', events }, saved), false);
 });

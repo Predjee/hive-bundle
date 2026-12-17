@@ -86,6 +86,16 @@ final class InvoiceOverdueTest extends TestCase
         self::assertFalse($invoice->isOverdueOn(new \DateTimeImmutable('2027-12-31')));
     }
 
+    public function testItIsNoticedOverdueOnceAndNotBeforeItIsOverdue(): void
+    {
+        $invoice = $this->invoice($this->order(), termDays: 28);
+        $now = new \DateTimeImmutable('2027-03-01 06:00');
+
+        self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-02-28'), $now));
+        self::assertTrue($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-01'), $now));
+        self::assertFalse($invoice->noticeOverdue(new \DateTimeImmutable('2027-03-02'), $now), 'Told once, also on a later day.');
+    }
+
     private function invoice(Order $order, int $termDays): Invoice
     {
         $issuedAt = new \DateTimeImmutable(self::PLACED);

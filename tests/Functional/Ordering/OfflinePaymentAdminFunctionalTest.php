@@ -9,6 +9,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Invoicing\Application\Overdue\OverdueNotices;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
@@ -362,6 +363,23 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame([], $this->ids('overdue'));
+    }
+
+    public function testAnOverdueInvoiceIsToldOnceAndStoredAsTold(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $this->em->getConnection()->executeStatement('UPDATE hive_invoices SET due_date = ?', [new \DateTimeImmutable('-1 day')->format('Y-m-d')]);
+        $this->em->clear();
+        $notices = self::getContainer()->get(OverdueNotices::class);
+        self::assertInstanceOf(OverdueNotices::class, $notices);
+
+        self::assertSame(1, $notices->notice());
+        $this->em->clear();
+        self::assertSame(0, $notices->notice(), 'A second run tells it no second time.');
+        self::assertNotNull($this->em->getConnection()->fetchOne('SELECT overdue_noticed_at FROM hive_invoices'));
     }
 
     private function placedOrder(PaymentMode $mode = PaymentMode::Offline, InvoiceMode $invoiceMode = InvoiceMode::Off, bool $handled = false): void

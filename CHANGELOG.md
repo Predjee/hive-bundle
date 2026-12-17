@@ -63,6 +63,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   shop's time zone, while money is still open. The inbox has an **Overdue** filter, the export has the columns
   *Due date*, *Payment reference* and *Amount open*, and the daily summary says how many orders are overdue.
   `InvoiceInterface` gains `isOverdueOn()`.
+- **Webhooks for payments received and overdue invoices.** A connection can also be called when an editor records a
+  payment received (`submission.payment_received`, once per amount) and when an invoice becomes overdue
+  (`submission.invoice_overdue`, once per invoice, checked every morning at 06:00). The payload's `submission` gains
+  `dueDate` and `amountOpenMinor`. Hosts listen to `OrderPaymentReceivedEvent` and `InvoiceOverdueEvent`. See
+  [Integrations](docs/user/integrations.md).
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 

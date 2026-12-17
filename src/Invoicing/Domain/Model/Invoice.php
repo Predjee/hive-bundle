@@ -48,6 +48,12 @@ final class Invoice implements InvoiceInterface
     private string $id;
 
     /**
+     * Overdue itself is derived; only the moment it was first told is kept, so it is told once.
+     */
+    #[ORM\Column(name: 'overdue_noticed_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $overdueNoticedAt = null;
+
+    /**
      * @param Seller       $seller
      * @param Customer     $customer
      * @param list<Line>   $lines
@@ -351,6 +357,19 @@ final class Invoice implements InvoiceInterface
             && $this->dueDate->format('Y-m-d') < $sellerDay->format('Y-m-d')
             && $this->order !== null
             && $this->order->getOpenAmount()->minor > 0;
+    }
+
+    /**
+     * @return bool true only the first time it is overdue
+     */
+    public function noticeOverdue(\DateTimeImmutable $sellerDay, \DateTimeImmutable $now): bool
+    {
+        if ($this->overdueNoticedAt !== null || ! $this->isOverdueOn($sellerDay)) {
+            return false;
+        }
+        $this->overdueNoticedAt = $now;
+
+        return true;
     }
 
     public function getPaymentTermDays(): ?int

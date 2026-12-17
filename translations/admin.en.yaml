@@ -1327,6 +1327,8 @@ yiggle_hive:
       when_both: 'a form is sent and when it is completed'
       when_cancelled: 'Also when a registration is cancelled'
       when_refunded: 'Also when money is refunded'
+      when_payment_received: 'Also when a payment is received'
+      when_invoice_overdue: 'Also when an invoice is overdue'
       test: 'Send test message'
       save_first: 'Save your changes first.'
       history_show: 'Show earlier deliveries ({count})'

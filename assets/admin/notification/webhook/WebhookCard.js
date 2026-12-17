@@ -1,7 +1,7 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, color, fontSize, font, space } from '../../shared/ui';
-import { EVENT_CANCELLED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
+import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
 
 const h = React.createElement;
 export const t = (key, parameters) => translate(`yiggle_hive.webhook.card.${key}`, parameters);
@@ -87,9 +87,13 @@ export default class WebhookCard extends React.Component {
       onChange: this.handleEvent(name),
     });
 
+    const moneyEvent = (name, label) => (areRefundsAvailable() || hasEvent(row.events, name) ? event(name, label) : null);
+
     return h('div', { style: styles.events },
       event(EVENT_CANCELLED, 'when_cancelled'),
-      areRefundsAvailable() || hasEvent(row.events, EVENT_REFUNDED) ? event(EVENT_REFUNDED, 'when_refunded') : null);
+      moneyEvent(EVENT_REFUNDED, 'when_refunded'),
+      moneyEvent(EVENT_PAYMENT_RECEIVED, 'when_payment_received'),
+      moneyEvent(EVENT_INVOICE_OVERDUE, 'when_invoice_overdue'));
   }
 
   renderDelivery() {

@@ -116,8 +116,34 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     #[\Override]
     public function overdueOfForm(string $formUuid, \DateTimeImmutable $sellerDay): array
     {
+        return $this->overdue($this->ofForm($formUuid), $sellerDay);
+    }
+
+    #[\Override]
+    public function overdueNotNoticed(\DateTimeImmutable $sellerDay): array
+    {
+        $query = $this->em->createQueryBuilder()
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->where('invoice.overdueNoticedAt IS NULL');
+
+        return $this->overdue($query, $sellerDay);
+    }
+
+    #[\Override]
+    public function save(InvoiceInterface $invoice): void
+    {
+        $this->em->persist(Invoice::of($invoice));
+        $this->em->flush();
+    }
+
+    /**
+     * @return list<Invoice>
+     */
+    private function overdue(QueryBuilder $query, \DateTimeImmutable $sellerDay): array
+    {
         /** @var list<Invoice> $candidates */
-        $candidates = $this->ofForm($formUuid)
+        $candidates = $query
             ->select('invoice')
             ->andWhere('invoice.type = :invoice')
             ->andWhere('invoice.amountDueMinor > 0')

@@ -28,4 +28,14 @@ enum WebhookEvent: string
      * Once per refund. Only with Commerce.
      */
     case Refunded = 'submission.refunded';
+
+    /**
+     * Once per amount an editor records as received for an order paid by transfer. Only with Commerce.
+     */
+    case PaymentReceived = 'submission.payment_received';
+
+    /**
+     * Once per invoice, the day after its due date when money is still open. Only with Commerce.
+     */
+    case InvoiceOverdue = 'submission.invoice_overdue';
 }

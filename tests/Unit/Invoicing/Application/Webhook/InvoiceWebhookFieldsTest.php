@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Application\Webhook\InvoiceWebhookFields;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
@@ -30,6 +32,8 @@ final class InvoiceWebhookFieldsTest extends TestCase
         self::assertSame([
             'invoiceNumber' => null,
             'creditNoteNumber' => null,
+            'dueDate' => null,
+            'amountOpenMinor' => null,
         ], new InvoiceWebhookFields($this->invoices)->submissionFields($this->submission('a')));
     }
 
@@ -41,7 +45,23 @@ final class InvoiceWebhookFieldsTest extends TestCase
         self::assertSame([
             'invoiceNumber' => '2027-00001',
             'creditNoteNumber' => '2027-00002',
+            'dueDate' => null,
+            'amountOpenMinor' => null,
         ], new InvoiceWebhookFields($this->invoices)->submissionFields($submission));
+    }
+
+    public function testAnInvoiceThatAsksForPaymentReportsItsDueDateAndWhatIsOpen(): void
+    {
+        $submission = $this->submission('a');
+        $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('2027-03-01 10:00'), paymentMethod: OrderPaymentMethod::Offline);
+        $issuedAt = new \DateTimeImmutable('2027-03-01');
+        $this->invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', $issuedAt, new PaymentRequest($issuedAt, 14, '2027-00001'));
+        $order->receivePayment(1000, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
+
+        $fields = new InvoiceWebhookFields($this->invoices)->submissionFields($submission);
+
+        self::assertSame('2027-03-15', $fields['dueDate']);
+        self::assertSame($order->getTotal()->minor - 1000, $fields['amountOpenMinor']);
     }
 
     private function submission(string $uuid): Submission

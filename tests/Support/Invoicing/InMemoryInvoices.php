@@ -93,6 +93,26 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     /**
+     * @var list<InvoiceInterface>
+     */
+    public array $saved = [];
+
+    /**
+     * Leaves the marker to the invoice, so a test sees its own rule tell it once.
+     */
+    #[\Override]
+    public function overdueNotNoticed(\DateTimeImmutable $sellerDay): array
+    {
+        return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->isOverdueOn($sellerDay)));
+    }
+
+    #[\Override]
+    public function save(InvoiceInterface $invoice): void
+    {
+        $this->saved[] = $invoice;
+    }
+
+    /**
      * @return list<InvoiceInterface>
      */
     private function ofForm(string $formUuid): array
