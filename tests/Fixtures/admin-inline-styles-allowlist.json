@@ -1,19 +1,4 @@
 {
-  "form/UuidField.js": {
-    "styleObjects": 1
-  },
-  "form/builder/FieldNameSetting.js": {
-    "styleObjects": 2
-  },
-  "form/builder/OptionCapacityField.js": {
-    "styleObjects": 1
-  },
-  "form/builder/StepsBuilder.js": {
-    "styleObjects": 24
-  },
-  "form/overview/FormOverview.js": {
-    "styleObjects": 23
-  },
   "notification/mail/MailPreviewDialog.js": {
     "styleObjects": 10
   },

@@ -1,4 +1,5 @@
 import React from 'react';
+import classes from './UuidField.scss';
 
 const STEP_ID_PATH = /^\/steps\/(\d+)\/id$/;
 
@@ -15,10 +16,9 @@ export default class UuidField extends React.Component {
   marker = React.createRef();
 
   componentDidMount() {
-    // Sulu still renders a grid item (with label space and margins) around a field that shows nothing.
     const item = this.marker.current?.closest('[class*="grid-item"]');
     if (item) {
-      item.style.display = 'none';
+      item.classList.add(classes.hiddenItem);
     }
 
     this.ensureUnique();

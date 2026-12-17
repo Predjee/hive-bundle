@@ -2,14 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
-import { color, fontSize, space } from '../../shared/ui/tokens';
 import { optionPaths, placesOf } from './optionPlaces';
+import classes from './OptionCapacityField.scss';
 
 const h = React.createElement;
-
-const styles = {
-  places: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small, fontVariantNumeric: 'tabular-nums' },
-};
 
 const MAX_AGE = 30000;
 const loaded = new Map();
@@ -53,7 +49,7 @@ function OptionCapacityField(props) {
 
   return h(React.Fragment, null,
     h(NumberField, numberFieldProps(props)),
-    places ? h('p', { style: styles.places, 'aria-live': 'polite' }, translate('yiggle_hive.form.field.choice.places', places)) : null,
+    places ? h('p', { className: classes.places, 'aria-live': 'polite' }, translate('yiggle_hive.form.field.choice.places', places)) : null,
   );
 }
 

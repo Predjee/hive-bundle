@@ -1,0 +1,16 @@
+@import '../../shared/ui/tokens.scss';
+
+.locked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 40px;
+}
+
+.value {
+    padding: 8px 12px;
+    border-radius: 3px;
+    background: $color-sunk;
+    overflow-wrap: anywhere;
+}

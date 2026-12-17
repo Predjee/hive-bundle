@@ -1,0 +1,8 @@
+@import '../../shared/ui/tokens.scss';
+
+.places {
+    margin: $space-xs 0 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-variant-numeric: tabular-nums;
+}

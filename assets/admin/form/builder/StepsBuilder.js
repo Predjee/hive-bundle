@@ -30,8 +30,9 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, Button as HiveButton, Dialog, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
-import { color, visuallyHidden } from '../../shared/ui/tokens';
+import {
+  Badge, Button as HiveButton, Dialog, EmptyState, Icon as HiveIcon, SectionHeader, VisuallyHidden, buttonAttributes, formatDecimalMoney,
+} from '../../shared/ui';
 import { FieldTile } from './BuilderVisuals';
 import { fieldBadges } from './fieldBadges';
 import classes from './StepsBuilder.scss';
@@ -39,34 +40,10 @@ import classes from './StepsBuilder.scss';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
-const styles = {
-  inspectorHeader: { margin: 0, padding: '14px 20px', borderBottom: `1px solid ${color.line}`, background: color.paper },
-  eyebrow: { display: 'block', color: color.muted, fontSize: 12, fontWeight: 400 },
-  inspectorTitle: { display: 'block', overflowWrap: 'anywhere', fontSize: 16, fontWeight: 700 },
-  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.line}` },
-  chevron: { flex: '0 0 auto', color: color.muted },
-  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 14px', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.waitWash },
-  warningIcon: { flex: '0 0 auto', color: color.wait, paddingTop: 2 },
-  warningText: { flex: '1 1 auto', minWidth: 0 },
-  warningParagraph: { margin: '0 0 4px' },
-  settings: { padding: 20 },
-  liveForm: { margin: '0 0 16px', padding: '12px 16px', whiteSpace: 'normal', overflowWrap: 'anywhere', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.accentWash },
-  problems: { marginBottom: 16, border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.waitWash },
-  problemsToggle: {
-    display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '12px 16px', border: 0, borderRadius: 12, background: 'transparent',
-    color: color.ink, font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
-  },
-  problemsHint: { flex: '1 1 auto', color: color.ink, fontSize: 12, fontWeight: 400 },
-  problemList: { listStyle: 'none', margin: 0, padding: '0 16px 12px 42px' },
-  problemLink: { display: 'inline-block', padding: '4px 0', textAlign: 'left' },
-  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.bad : color.ink }),
-  dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
-};
-
 const tabId = (key) => `hive-builder-tab-${key}`;
 
 // Sulu's Icon labels itself with its icon name, so decorative icons are wrapped and hidden from screen readers.
-const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, { name }));
+const icon = (name, className) => h('span', { 'aria-hidden': true, className }, h(Icon, { name }));
 
 const iconButton = (name, label, onClick, disabled = false, focus = undefined) => h(HiveButton, {
   variant: 'ghost',
@@ -309,7 +286,7 @@ class StepsBuilder extends React.Component {
       return null;
     }
 
-    return h('p', { role: 'status', style: styles.liveForm }, t('live_form'));
+    return h('p', { role: 'status', className: classes.liveForm }, t('live_form'));
   }
 
   renderProblems(builder, problems) {
@@ -320,26 +297,26 @@ class StepsBuilder extends React.Component {
     const open = this.state.problemsOpen;
     const listId = 'hive-builder-problems';
 
-    return h('section', { 'aria-label': t('problems.label'), style: styles.problems },
+    return h('section', { 'aria-label': t('problems.label'), className: classes.problems },
       h('button', {
         type: 'button',
         'aria-expanded': open,
         'aria-controls': open ? listId : undefined,
         onClick: () => this.setState({ problemsOpen: !open }),
-        style: styles.problemsToggle,
+        className: classes.problemsToggle,
       },
-      icon('su-exclamation-triangle', styles.warningIcon),
+      icon('su-exclamation-triangle', classes.warningIcon),
       h('span', null, t('problems.title', { count: problems.length })),
-      h('span', { style: styles.problemsHint }, t('problems.hint')),
-      icon(open ? 'su-angle-up' : 'su-angle-down', styles.chevron)),
-      open ? h('ul', { id: listId, style: styles.problemList }, problems.map((problem, index) => {
+      h('span', { className: classes.problemsHint }, t('problems.hint')),
+      icon(open ? 'su-angle-up' : 'su-angle-down', classes.chevron)),
+      open ? h('ul', { id: listId, className: classes.problemList }, problems.map((problem, index) => {
         const text = this.describeProblem(problem, builder.steps);
         const server = problem.kind === 'server';
 
         return h('li', { key: `${problem.kind}-${problem.step}-${problem.field}-${problem.row}-${problem.option}-${index}` },
           problem.step === null
-            ? h('span', { style: styles.problemText(server) }, text)
-            : h('span', { style: styles.problemLink },
+            ? h('span', { className: server ? `${classes.problemText} ${classes.problemTextServer}` : classes.problemText }, text)
+            : h('span', { className: classes.problemLink },
               h(Button, { skin: 'link', icon: server ? 'su-exclamation-triangle' : undefined, onClick: () => this.showProblem(problem) }, text)));
       })) : null);
   }
@@ -684,7 +661,7 @@ class StepsBuilder extends React.Component {
     const { statuses } = this.analysisOf(builder.steps);
 
     return h('div', { className: classes.route },
-      h('h3', { id: 'hive-builder-steps', style: visuallyHidden }, t('steps')),
+      h(VisuallyHidden, { as: 'h3', id: 'hive-builder-steps' }, t('steps')),
       h('ol', { role: 'tablist', 'aria-labelledby': 'hive-builder-steps', className: classes.routeSteps, onKeyDown: this.handleTabKeyDown },
         builder.steps.map((step, index) => {
           const selected = index === builder.selectedStep;
@@ -768,9 +745,9 @@ class StepsBuilder extends React.Component {
       name = fieldLabelAt(step, builder.selectedField);
     }
 
-    return h('h3', { id: 'hive-builder-settings', style: styles.inspectorHeader },
-      h('span', { style: styles.eyebrow }, context),
-      h('span', { style: styles.inspectorTitle }, name));
+    return h('h3', { id: 'hive-builder-settings', className: classes.inspectorHeader },
+      h('span', { className: classes.eyebrow }, context),
+      h('span', { className: classes.inspectorTitle }, name));
   }
 
   renderFields(builder) {
@@ -942,16 +919,16 @@ class StepsBuilder extends React.Component {
       return null;
     }
 
-    const list = (labels) => h('ul', { style: styles.dialogList }, labels.map((label) => h('li', { key: label }, label)));
+    const list = (labels) => h('ul', { className: classes.dialogList }, labels.map((label) => h('li', { key: label }, label)));
 
-    return h('div', { role: 'status', style: styles.warning },
-      icon('su-exclamation-triangle', styles.warningIcon),
-      h('div', { style: styles.warningText },
-        warning.dependents.length > 0 ? h('p', { style: styles.warningParagraph }, t('move_warning_dependents', { label: warning.label })) : null,
+    return h('div', { role: 'status', className: classes.warning },
+      icon('su-exclamation-triangle', classes.warningIcon),
+      h('div', { className: classes.warningText },
+        warning.dependents.length > 0 ? h('p', { className: classes.warningParagraph }, t('move_warning_dependents', { label: warning.label })) : null,
         warning.dependents.length > 0 ? list(warning.dependents) : null,
-        warning.sources.length > 0 ? h('p', { style: styles.warningParagraph }, t('move_warning_sources', { label: warning.label })) : null,
+        warning.sources.length > 0 ? h('p', { className: classes.warningParagraph }, t('move_warning_sources', { label: warning.label })) : null,
         warning.sources.length > 0 ? list(warning.sources) : null,
-        warning.mail ? h('p', { style: styles.warningParagraph }, t('move_warning_mail', { label: warning.label })) : null),
+        warning.mail ? h('p', { className: classes.warningParagraph }, t('move_warning_mail', { label: warning.label })) : null),
       iconButton('x', t('dismiss_warning'), this.handleWarningDismiss),
     );
   }
@@ -970,7 +947,7 @@ class StepsBuilder extends React.Component {
 
     const titleError = this.stepTitleHasError(builder.selectedStep);
 
-    return h('div', { 'data-hive-focus': 'step-settings', style: styles.settings }, readOnlyGroup(this.readOnly, h(Form, null,
+    return h('div', { 'data-hive-focus': 'step-settings', className: classes.settings }, readOnlyGroup(this.readOnly, h(Form, null,
       h(Form.Field, { id: 'hive-builder-step-title', label: t('step_title'), required: true, error: titleError ? t('step_title_required') : undefined },
         h(Input, {
           id: 'hive-builder-step-title',
@@ -998,7 +975,7 @@ class StepsBuilder extends React.Component {
 
     const index = builder.selectedStep;
 
-    return h('section', { 'aria-labelledby': 'hive-builder-step-visibility', style: styles.settingsGroup },
+    return h('section', { 'aria-labelledby': 'hive-builder-step-visibility', className: classes.settingsGroup },
       h(SectionHeader, { id: 'hive-builder-step-visibility', title: t('settings_group.visibility') }),
       h(Renderer, {
         key: selectedStep(builder)?.id || `index-${index}`,
@@ -1177,7 +1154,7 @@ class StepsBuilder extends React.Component {
       ? { dependents: field && row !== null ? rowFieldDeleteImpact(field, row) : [], mails: [], prefill: '' }
       : fieldDeleteImpact(builder.steps, { step: builder.selectedStep, field: builder.selectedField }, this.mailSettings);
     const webhooks = usage?.webhooks ?? 0;
-    const list = (labels) => h('ul', { style: styles.dialogList }, labels.map((item) => h('li', { key: item }, item)));
+    const list = (labels) => h('ul', { className: classes.dialogList }, labels.map((item) => h('li', { key: item }, item)));
 
     return h(Dialog, {
       open: field !== null,
@@ -1212,7 +1189,7 @@ class StepsBuilder extends React.Component {
     },
     h('p', null, t('delete_row_field_dialog_text')),
     dependents.length > 0
-      ? h('div', null, h('p', null, t('delete_field_dialog_conditions')), h('ul', { style: styles.dialogList }, dependents.map((label) => h('li', { key: label }, label))))
+      ? h('div', null, h('p', null, t('delete_field_dialog_conditions')), h('ul', { className: classes.dialogList }, dependents.map((label) => h('li', { key: label }, label))))
       : null,
     );
   }
@@ -1232,7 +1209,7 @@ class StepsBuilder extends React.Component {
     },
     h('p', null, t('delete_dialog_fields', { count: impact.fields })),
     impact.dependents.length > 0
-      ? h('div', null, h('p', null, t('delete_dialog_conditions')), h('ul', { style: styles.dialogList }, impact.dependents.map((label) => h('li', { key: label }, label))))
+      ? h('div', null, h('p', null, t('delete_dialog_conditions')), h('ul', { className: classes.dialogList }, impact.dependents.map((label) => h('li', { key: label }, label))))
       : null,
     );
   }
@@ -1244,7 +1221,7 @@ class StepsBuilder extends React.Component {
     const impact = field
       ? fieldDeleteImpact(builder.steps, { step: builder.selectedStep, field: index }, this.mailSettings)
       : { dependents: [], mails: [], prefill: '' };
-    const list = (labels) => h('ul', { style: styles.dialogList }, labels.map((label) => h('li', { key: label }, label)));
+    const list = (labels) => h('ul', { className: classes.dialogList }, labels.map((label) => h('li', { key: label }, label)));
 
     return h(Dialog, {
       open: field !== null,
@@ -1268,7 +1245,7 @@ class StepsBuilder extends React.Component {
     const { announcement } = this.state;
 
     return h('div', { className: classes.builder, 'data-hive-screen': 'builder', ref: (root) => { this.root = root; } },
-      h('div', { role: 'status', style: visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
+      h(VisuallyHidden, { as: 'div', role: 'status' }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),
       this.renderProblems(builder, problems),
       h('div', { className: classes.card },
