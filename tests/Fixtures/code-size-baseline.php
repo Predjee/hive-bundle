@@ -462,10 +462,8 @@ return [
         ],
     ],
     'Submission/Infrastructure/Export/XlsxWriter.php::XlsxWriter' => [
-        'lines' => 279,
         'methods' => [
             'cell' => 32,
-            'finish' => 33,
         ],
     ],
     'Submission/UserInterface/Controller/Admin/SubmissionAdminController.php::SubmissionAdminController' => [

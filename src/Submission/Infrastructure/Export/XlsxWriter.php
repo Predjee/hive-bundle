@@ -88,8 +88,29 @@ final class XlsxWriter
      */
     public function finish(): string
     {
-        fclose($this->rows);
+        $sheetPath = $this->writeSheet();
+        $path = $this->tempFile();
+        $zip = new \ZipArchive();
+        if ($zip->open($path, \ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('Unable to create the XLSX file.');
+        }
+        foreach (XlsxPackage::FIXED_PARTS as $part => $xml) {
+            $zip->addFromString($part, $xml);
+        }
+        $zip->addFromString('xl/workbook.xml', $this->workbook());
+        $zip->addFile($sheetPath, 'xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($sheetPath);
 
+        return $path;
+    }
+
+    /**
+     * The rows written so far between the sheet's head and its end.
+     */
+    private function writeSheet(): string
+    {
+        fclose($this->rows);
         $sheetPath = $this->tempFile();
         $sheet = fopen($sheetPath, 'wb');
         $rows = fopen($this->rowsPath, 'rb');
@@ -103,21 +124,7 @@ final class XlsxWriter
         fclose($sheet);
         unlink($this->rowsPath);
 
-        $path = $this->tempFile();
-        $zip = new \ZipArchive();
-        if ($zip->open($path, \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Unable to create the XLSX file.');
-        }
-        $zip->addFromString('[Content_Types].xml', $this->contentTypes());
-        $zip->addFromString('_rels/.rels', $this->rootRelations());
-        $zip->addFromString('xl/workbook.xml', $this->workbook());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', $this->workbookRelations());
-        $zip->addFromString('xl/styles.xml', $this->styles());
-        $zip->addFile($sheetPath, 'xl/worksheets/sheet1.xml');
-        $zip->close();
-        unlink($sheetPath);
-
-        return $path;
+        return $sheetPath;
     }
 
     private function cell(string $reference, string|int|float|\DateTimeInterface|ExportAmount|null $value, int $style, int $column): string
@@ -227,57 +234,6 @@ final class XlsxWriter
             . '<sheets><sheet name="' . htmlspecialchars($name, \ENT_XML1 | \ENT_QUOTES, 'UTF-8') . '" sheetId="1" r:id="rId1"/></sheets>'
             . $definedNames
             . '</workbook>';
-    }
-
-    private function contentTypes(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-            . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-            . '<Default Extension="xml" ContentType="application/xml"/>'
-            . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-            . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
-            . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
-            . '</Types>';
-    }
-
-    private function rootRelations(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
-            . '</Relationships>';
-    }
-
-    private function workbookRelations(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-            . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-            . '</Relationships>';
-    }
-
-    private function styles(): string
-    {
-        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-            . '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd-mm-yyyy hh:mm"/><numFmt numFmtId="165" formatCode="#,##0.000"/><numFmt numFmtId="166" formatCode="#,##0.0000"/></numFmts>'
-            . '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-            . '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
-            . '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-            . '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            . '<cellXfs count="7">'
-            . '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-            . '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-            . '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-            . '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-            . '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-            . '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-            . '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-            . '</cellXfs>'
-            . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
-            . '</styleSheet>';
     }
 
     private function tempFile(): string
