@@ -17,7 +17,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockSetting;
  */
 final readonly class InvoiceBlockRegistry implements InvoiceBlockCatalogInterface
 {
-    private const string CHOICES = 'values';
+    public const string CHOICES = 'values';
 
     /**
      * @param ServiceProviderInterface<InvoiceBlockInterface> $blocks

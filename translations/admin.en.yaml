@@ -981,6 +981,12 @@ yiggle_hive:
         totals: 'Totals'
         notes: 'Notes'
         footer: 'Footer'
+      font:
+        sans: 'Modern (sans serif)'
+        serif: 'Classic (serif)'
+      body_mode:
+        every_line: 'Every line'
+        grouped: 'Grouped'
       errors:
         definition: 'The layout could not be read. Reload the page and try again.'
         body_mode: 'Choose how the lines are shown.'

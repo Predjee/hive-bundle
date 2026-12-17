@@ -6,6 +6,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
@@ -25,6 +27,8 @@ use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
 use Yiggle\Hive\Invoicing\Infrastructure\Dompdf\PdfInvoiceRenderer;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLogoSource;
+use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceTextLocales;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Invoicing\Infrastructure\Symfony\InvoiceLinkGenerator;
@@ -76,6 +80,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->load('Yiggle\\Hive\\Invoicing\\', '../../src/Invoicing/')
         ->exclude([
+            __DIR__ . '/../../src/Invoicing/Application/Admin/Message/',
+            __DIR__ . '/../../src/Invoicing/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Invoicing/Application/Invoice/Message/',
             __DIR__ . '/../../src/Invoicing/Domain/',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/',
@@ -133,6 +139,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 'event' => 'postFlush',
             ]);
     }
+    $services->alias(InvoiceLogoSourceInterface::class, SuluInvoiceLogoSource::class);
+    $services->alias(InvoiceTextLocalesInterface::class, SuluInvoiceTextLocales::class);
+    // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
+    $services->load(
+        'Yiggle\\Hive\\Invoicing\\Application\\Admin\\MessageHandler\\',
+        '../../src/Invoicing/Application/Admin/MessageHandler/'
+    );
     $services->load(
         'Yiggle\\Hive\\Invoicing\\UserInterface\\Controller\\Admin\\',
         '../../src/Invoicing/UserInterface/Controller/Admin/'

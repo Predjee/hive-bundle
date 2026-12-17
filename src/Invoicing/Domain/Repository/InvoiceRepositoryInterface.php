@@ -15,6 +15,11 @@ interface InvoiceRepositoryInterface
     public function find(string $id): ?InvoiceInterface;
 
     /**
+     * The invoice or credit note issued last.
+     */
+    public function latest(): ?InvoiceInterface;
+
+    /**
      * @return list<InvoiceInterface> oldest first
      */
     public function forOrder(OrderInterface $order): array;

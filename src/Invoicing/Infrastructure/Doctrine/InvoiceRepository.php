@@ -27,6 +27,14 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function latest(): ?InvoiceInterface
+    {
+        return $this->em->getRepository(Invoice::class)->findOneBy([], [
+            'issuedAt' => 'DESC',
+        ]);
+    }
+
+    #[\Override]
     public function forOrder(OrderInterface $order): array
     {
         return $this->em->getRepository(Invoice::class)->findBy([

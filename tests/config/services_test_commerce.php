@@ -14,9 +14,12 @@ use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Inbox\InvoiceDocumentsDetailContributor;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutAdminController;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
@@ -39,6 +42,8 @@ use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
+use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
+use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceTextLocales;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Tax\FakeVatNumberRegistry;
 
@@ -84,7 +89,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ExtraPaymentDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
 
-    foreach (['Discount', 'Tax', 'Ordering'] as $context) {
+    foreach (['Discount', 'Tax', 'Ordering', 'Invoicing'] as $context) {
         $services->load(
             'Yiggle\\Hive\\' . $context . '\\Application\\Admin\\MessageHandler\\',
             '../../src/' . $context . '/Application/Admin/MessageHandler/'
@@ -107,6 +112,12 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
         ->tag('controller.service_arguments');
+    $services->set(InvoiceLayoutAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(FakeInvoiceLogoSource::class);
+    $services->alias(InvoiceLogoSourceInterface::class, FakeInvoiceLogoSource::class);
+    $services->set(FixedInvoiceTextLocales::class);
+    $services->alias(InvoiceTextLocalesInterface::class, FixedInvoiceTextLocales::class);
     $services->set(RefundAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(OfflinePaymentAdminController::class)

@@ -981,6 +981,12 @@ yiggle_hive:
         totals: 'Totalen'
         notes: 'Opmerkingen'
         footer: 'Voettekst'
+      font:
+        sans: 'Modern (schreefloos)'
+        serif: 'Klassiek (met schreef)'
+      body_mode:
+        every_line: 'Elke regel'
+        grouped: 'Gegroepeerd'
       errors:
         definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
         body_mode: 'Kies hoe de regels worden getoond.'

@@ -36,12 +36,20 @@ final readonly class CurrentInvoiceLayout
             return $version;
         }
 
-        $now = $this->clock->now();
+        return $this->layout()->saveVersion(StandardInvoiceLayout::definition(), null, $this->blocks, null, $this->clock->now());
+    }
+
+    /**
+     * The installation's layout, made on first use.
+     */
+    public function layout(): InvoiceLayout
+    {
+        $layout = $this->layouts->findDefault();
         if (! $layout instanceof InvoiceLayout) {
-            $layout = new InvoiceLayout(self::STANDARD_NAME, $now);
+            $layout = new InvoiceLayout(self::STANDARD_NAME, $this->clock->now());
             $this->layouts->add($layout);
         }
 
-        return $layout->saveVersion(StandardInvoiceLayout::definition(), null, $this->blocks, null, $now);
+        return $layout;
     }
 }

@@ -33,6 +33,12 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function latest(): ?InvoiceInterface
+    {
+        return $this->issued === [] ? null : $this->issued[array_key_last($this->issued)];
+    }
+
+    #[\Override]
     public function forOrder(OrderInterface $order): array
     {
         return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->getOrder() === $order));
