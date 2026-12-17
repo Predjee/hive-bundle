@@ -42,6 +42,15 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   existing invoice gets `hive_invoices.layout_version_id` pointing to it; `hive_forms.disable_admin_mails` becomes
   `admin_mail_mode` (a form that sent no admin mail gets *none*); `hive_sent_digests` is created.
 
+## [0.7.2] - Unreleased
+
+### Fixed
+
+- **A partial save keeps the way of paying.** Saving a form's payment settings without `paymentProvider` or
+  `fixedAmount`, as an API client or host that only changes another setting does, no longer clears them. A priced
+  form created online without choosing a provider now goes online through the site's only payment provider instead
+  of being refused. The admin always sent both values, so editors saw no difference.
+
 ## [0.7.1] - 2026-12-16
 
 ### Changed
