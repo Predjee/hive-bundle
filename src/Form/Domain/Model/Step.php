@@ -112,6 +112,16 @@ final class Step
         return $this->position;
     }
 
+    /**
+     * Whatever steps conditions hide on the way.
+     */
+    public function isLast(): bool
+    {
+        $positions = array_map(static fn (Step $other): int => $other->getPosition(), iterator_to_array($this->getForm()->getSteps(), false));
+
+        return $positions === [] || $this->position >= max($positions);
+    }
+
     public function placeAt(int $position): self
     {
         $this->position = $position;

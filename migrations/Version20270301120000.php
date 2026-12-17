@@ -21,6 +21,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Every invoice keeps the layout version it was issued with; the existing ones get *Standard* version 1.
  * - The admin mail switch becomes a choice: a form that sent none gets *none*, every other form a mail per submission.
  *   The daily summaries get their log.
+ * - Every order records whether it is paid online or offline; a form may let businesses pay by transfer.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -252,8 +253,9 @@ final class Version20270301120000 extends AbstractMigration
         $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
         $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
         $addsReceivedPayments = ! $schema->hasTable(self::RECEIVED_PAYMENTS);
+        $addsPaymentMethod = ! $schema->getTable(self::ORDERS)->hasColumn('payment_method');
         $this->skipIf(
-            ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -357,6 +359,26 @@ final class Version20270301120000 extends AbstractMigration
                 . " SELECT o.id, o.id, 'received', o.total_cents, DATE(o.paid_at), o.paid_at, NULL FROM hive_orders o"
                 . ' WHERE o.paid_at IS NOT NULL AND o.paid_by_payment_id IS NULL AND o.total_cents > 0'
                 . ' AND NOT EXISTS (SELECT 1 FROM hive_submission_payment p WHERE p.submission_uuid = o.submission_uuid)',
+            );
+        }
+        if ($addsPaymentMethod) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::ORDERS, [
+                'payment_method' => [Types::STRING, [
+                    'length' => 20,
+                    'default' => 'online',
+                ]],
+            ]));
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::FORM_PAYMENT_SETTINGS, [
+                'business_transfer_allowed' => [Types::BOOLEAN, [
+                    'default' => false,
+                ]],
+            ]));
+            // Before 0.8 an order was paid offline when its form was and no online payment was ever started for it.
+            $this->addSql(
+                "UPDATE hive_orders SET payment_method = 'offline'"
+                . ' WHERE NOT EXISTS (SELECT 1 FROM hive_submission_payment p WHERE p.submission_uuid = hive_orders.submission_uuid)'
+                . ' AND NOT EXISTS (SELECT 1 FROM hive_submission s JOIN hive_form_payment_settings f ON f.form_uuid = s.form_uuid'
+                . " WHERE s.uuid = hive_orders.submission_uuid AND f.payment_mode = 'online')",
             );
         }
         if ($choosesAdminMailMode) {

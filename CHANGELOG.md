@@ -44,6 +44,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `/offline-payment/difference` and `/offline-payment/pay-back`; *Undo the last payment* takes back the latest amount.
   The *Mark as paid* dialog asks for the amount, lists what came in so far and offers to accept the rest as a
   difference or to record money paid back. `OrderInterface` gains `getOpenAmount()`.
+- **Businesses may pay by transfer on an online form.** *Payment* tab, with online payment: **Businesses may pay by
+  bank transfer after the invoice** (off by default). A buyer with a company name and a VAT number then chooses on the
+  last step to pay online or by transfer; the server refuses transfer to anyone else. An order paid by transfer skips
+  the payment provider, is followed up as a payment received by hand and, with *When the order is placed*, invoiced
+  at once. `OrderInterface` gains `getPaymentMethod()` (`OrderPaymentMethod`), `PaymentSettings` gains
+  `allowsBusinessTransfer()` and `CustomerTaxProfile` gains `isIdentifiedBusiness()`. See
+  [Payments](docs/user/payments.md).
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
 
@@ -65,7 +72,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_shop_settings` gets `bic`, `domestic_account_number`, `bank_code`, `bank_name`, `payment_reference_scheme`
   (`rf`) and `time_zone`; `hive_invoices` gets `issue_date`, `amount_due_cents` (0 for every existing invoice),
   `due_date`, `payment_term_days` and `payment_reference`; `hive_form_invoice_settings` gets `payment_term_days`;
-  `hive_order_received_payments` is created, with one row for every order marked as paid by hand before.
+  `hive_order_received_payments` is created, with one row for every order marked as paid by hand before;
+  `hive_orders` gets `payment_method` (`offline` for an order of a form paid outside the site that never started an
+  online payment) and `hive_form_payment_settings` gets `business_transfer_allowed` (off).
 
 ## [0.7.2] - 2026-12-17
 

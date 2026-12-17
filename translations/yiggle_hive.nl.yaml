@@ -117,6 +117,12 @@ yiggle_hive:
     discount_code:
       label: Kortingscode
       help: 'Heb je een kortingscode? Vul die hier in.'
+    payment_method:
+      label: 'Hoe betaal je?'
+      help: 'Betalen na de factuur is voor bedrijven: vul je bedrijfsnaam en btw-nummer in.'
+      online: 'Online, nu'
+      offline: 'Per overboeking, na ontvangst van de factuur'
+      businesses_only: 'Alleen bedrijven met een bedrijfsnaam en een geldig btw-nummer kunnen per overboeking betalen. Vul ze in of kies voor online betalen.'
     receipt:
       discount: 'Korting (%code%)'
     mail:

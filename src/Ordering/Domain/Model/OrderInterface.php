@@ -35,6 +35,8 @@ interface OrderInterface
 
     public function getState(): OrderState;
 
+    public function getPaymentMethod(): OrderPaymentMethod;
+
     public function getPlacedAt(): \DateTimeImmutable;
 
     public function getPaidAt(): ?\DateTimeImmutable;

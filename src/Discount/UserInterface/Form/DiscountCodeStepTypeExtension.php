@@ -30,7 +30,7 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $step = $options['step'];
-        if (! $step instanceof Step || ! $this->isLastStep($step)) {
+        if (! $step instanceof Step || ! $step->isLast()) {
             return;
         }
 
@@ -38,12 +38,5 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
         if ($definition !== null) {
             $builder->add(DiscountResolver::CODE_FIELD, ...$definition);
         }
-    }
-
-    private function isLastStep(Step $step): bool
-    {
-        $positions = array_map(static fn (Step $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
-
-        return $positions === [] || $step->getPosition() >= max($positions);
     }
 }

@@ -117,6 +117,12 @@ yiggle_hive:
     discount_code:
       label: 'Discount code'
       help: 'Have a discount code? Enter it here.'
+    payment_method:
+      label: 'How do you pay?'
+      help: 'Paying after the invoice is for businesses: fill in your company name and VAT number.'
+      online: 'Online, now'
+      offline: 'By bank transfer, after receiving the invoice'
+      businesses_only: 'Only businesses with a company name and a valid VAT number can pay by bank transfer. Fill them in or choose to pay online.'
     receipt:
       discount: 'Discount (%code%)'
     mail:

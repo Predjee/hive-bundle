@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -22,13 +23,15 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
         private PaymentInitiatorInterface $paymentInitiator,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private PaymentStatusProcessor $statusProcessor,
+        private PaymentMethodChoice $methods,
     ) {
     }
 
     public function holds(FormInterface $form, SubmissionInterface $submission): bool
     {
         return $this->paymentSettings->settingsFor($form)->getPaymentMode() === PaymentMode::Online
-            && ($submission->getTotalAmountMinor() ?? 0) > 0;
+            && ($submission->getTotalAmountMinor() ?? 0) > 0
+            && $this->methods->chosen($form, $submission->getData()) === OrderPaymentMethod::Online;
     }
 
     public function start(FormInterface $form, SubmissionInterface $submission): string

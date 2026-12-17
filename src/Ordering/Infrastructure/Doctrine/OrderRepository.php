@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -106,9 +107,11 @@ final class OrderRepository extends ServiceEntityRepository implements OrderStor
             ->join('o.submission', 's')
             ->andWhere('IDENTITY(s.form) = :formUuid')
             ->andWhere('o.state = :placed')
+            ->andWhere('o.paymentMethod = :offline')
             ->andWhere('s.status = :completed')
             ->setParameter('formUuid', $formUuid)
             ->setParameter('placed', OrderState::Placed->value)
+            ->setParameter('offline', OrderPaymentMethod::Offline->value)
             ->setParameter('completed', SubmissionStatus::Completed->value)
             ->getQuery()
             ->getArrayResult();

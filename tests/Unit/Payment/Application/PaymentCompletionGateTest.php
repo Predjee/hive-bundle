@@ -8,8 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -17,6 +19,8 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
@@ -57,6 +61,21 @@ final class PaymentCompletionGateTest extends TestCase
         yield 'required, free' => [PaymentMode::Online, 0, false];
         yield 'required, no total' => [PaymentMode::Online, null, false];
         yield 'no payments' => [PaymentMode::Offline, 500, false];
+    }
+
+    public function testDoesNotHoldABusinessThatPaysByTransfer(): void
+    {
+        $form = new Form('wizard');
+        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Online)->withBusinessTransferAllowed(true));
+        $submission = new Submission($form, 'submission');
+        $submission->price(500, 'EUR');
+        $submission->recordAnswers([
+            'step' => [
+                PaymentMethodChoice::FIELD => OrderPaymentMethod::Offline->value,
+            ],
+        ], SearchText::none(), AnswerKeys::none());
+
+        self::assertFalse($this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings)->holds($form, $submission));
     }
 
     public function testStartReturnsTheCheckoutUrl(): void

@@ -49,7 +49,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['paymentMode', 'fixedAmount', 'paymentProvider', 'currency', 'showReceipt'];
+        return ['paymentMode', 'fixedAmount', 'paymentProvider', 'currency', 'showReceipt', 'businessTransfer'];
     }
 
     #[\Override]
@@ -91,6 +91,9 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->singleSelect('paymentProvider', 'yiggle_hive.commerce.payment.provider')->colspan(4)
             ->visibleIf(PaymentConditions::ONLINE)
             ->choicesFrom(PaymentProviderValuesProvider::class);
+        $section->switch('businessTransfer', 'yiggle_hive.commerce.payment.business_transfer')->colspan(8)
+            ->visibleIf(PaymentConditions::ONLINE)
+            ->help('yiggle_hive.commerce.payment.business_transfer_info');
         $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
             ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(self::CURRENCIES[0])
@@ -111,6 +114,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             'currency' => $settings->getCurrency(),
             'fixedAmount' => $settings->getFixedAmount(),
             'showReceipt' => $settings->getShowReceipt(),
+            'businessTransfer' => $settings->isBusinessTransferAllowed(),
         ];
     }
 
@@ -127,6 +131,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $provider = \array_key_exists('paymentProvider', $payload) ? $payload['paymentProvider'] : $current->getPaymentProvider();
         $fixedAmount = \array_key_exists('fixedAmount', $payload) ? $payload['fixedAmount'] : $current->getFixedAmount();
         $showReceipt = $payload['showReceipt'] ?? null;
+        $businessTransfer = $payload['businessTransfer'] ?? null;
 
         try {
             $settings = $current
@@ -134,7 +139,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
                 ->withPaymentProvider(\is_string($provider) ? $provider : null)
                 ->withCurrency(\is_string($currency) && preg_match(self::CURRENCY, $currency) === 1 ? $currency : $current->getCurrency())
                 ->withFixedAmount(\is_scalar($fixedAmount) ? (string) $fixedAmount : null)
-                ->withShowReceipt(\is_bool($showReceipt) ? $showReceipt : $current->getShowReceipt());
+                ->withShowReceipt(\is_bool($showReceipt) ? $showReceipt : $current->getShowReceipt())
+                ->withBusinessTransferAllowed(\is_bool($businessTransfer) ? $businessTransfer : $current->isBusinessTransferAllowed());
         } catch (\InvalidArgumentException $exception) {
             throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }

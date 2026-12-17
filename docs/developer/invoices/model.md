@@ -107,10 +107,15 @@ The one 0.8 migration:
 4. moves every form's `invoice_mode` into `hive_form_invoice_settings` and drops the column from
    `hive_form_payment_settings`;
 5. drops `hive_submission_payment.return_url`, unused since 0.7;
-6. adds the payment columns to `hive_invoices`: existing invoices were all issued once paid, so their amount due is 0.
+6. adds the payment columns to `hive_invoices`: existing invoices were all issued once paid, so their amount due is 0;
+7. adds `hive_orders.payment_method`: `offline` for an order of a form paid outside the site that never started an
+   online payment, `online` for every other order; and `hive_form_payment_settings.business_transfer_allowed`, off.
 
-An invoice is issued on placement only for an order of a form paid outside the site (`PaymentMode::Offline`) whose
-*Send an invoice?* is `on_placement`; an order paid online is invoiced on payment, with nothing due. Paying the order
+Every order records how it is paid, `OrderInterface::getPaymentMethod()`: always `OrderPaymentMethod::Offline` on a
+form paid outside the site, and on an online form that allows business transfer when an identified business
+(`CustomerTaxProfile::isIdentifiedBusiness()`: company name and a tax id not reported unknown) chose it; the server
+rejects the choice for anyone else. An invoice is issued on placement only for an `Offline` order whose *Send an
+invoice?* is `on_placement`; an order paid online is invoiced on payment, with nothing due. Paying the order
 later issues no second invoice.
 
 A host that overrode the 0.7 invoice template moves its changes into block templates or the layout; the UPGRADE step

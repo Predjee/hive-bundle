@@ -15,11 +15,10 @@ use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -29,7 +28,6 @@ use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
-use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class InvoiceIssuerTest extends TestCase
 {
@@ -62,8 +60,8 @@ final class InvoiceIssuerTest extends TestCase
 
     public function testAnOrderPaidByTransferIsInvoicedWhenPlacedAndAskedToPay(): void
     {
-        $order = InvoiceFixtures::order($this->submission('placed'));
-        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline);
+        $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
+        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement);
 
         $invoice = $issuer->invoiceOnPlacement($order);
 
@@ -80,9 +78,9 @@ final class InvoiceIssuerTest extends TestCase
     {
         $shop = InvoiceFixtures::completeShop();
         $shop->changePaymentReferenceScheme(BelgianStructuredCommunication::ALIAS);
-        $order = InvoiceFixtures::order($this->submission('placed'));
+        $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
 
-        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline, paymentTermDays: 30)->invoiceOnPlacement($order);
+        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, paymentTermDays: 30)->invoiceOnPlacement($order);
 
         self::assertNotNull($invoice);
         self::assertSame('2027-03-31', $invoice->getDueDate()?->format('Y-m-d'));
@@ -93,9 +91,9 @@ final class InvoiceIssuerTest extends TestCase
     {
         $shop = InvoiceFixtures::completeShop();
         $shop->changeTimeZone(new \DateTimeZone('Pacific/Auckland'));
-        $order = InvoiceFixtures::order($this->submission('placed'));
+        $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
 
-        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, now: '2027-03-01 13:00 UTC', paymentMode: PaymentMode::Offline)->invoiceOnPlacement($order);
+        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, now: '2027-03-01 13:00 UTC')->invoiceOnPlacement($order);
 
         self::assertNotNull($invoice);
         self::assertSame('2027-03-02', $invoice->getIssueDate()->format('Y-m-d'));
@@ -118,8 +116,8 @@ final class InvoiceIssuerTest extends TestCase
 
     public function testPayingAnInvoicedOrderIssuesNoSecondInvoice(): void
     {
-        $order = InvoiceFixtures::order($this->submission('placed'));
-        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement, paymentMode: PaymentMode::Offline);
+        $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
+        $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement);
         $invoice = $issuer->invoiceOnPlacement($order);
 
         $order->receivePayment($order->getTotal()->minor, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
@@ -224,7 +222,7 @@ final class InvoiceIssuerTest extends TestCase
         return new Submission($this->form ??= new Form('form'), $uuid);
     }
 
-    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment, string $now = '2027-03-01 10:05', PaymentMode $paymentMode = PaymentMode::Online, ?int $paymentTermDays = null): InvoiceIssuer
+    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment, string $now = '2027-03-01 10:05', ?int $paymentTermDays = null): InvoiceIssuer
     {
         $this->invoices = new InMemoryInvoices();
         $this->owed = new InMemoryOrdersOwedAnInvoice($this->invoices);
@@ -236,8 +234,6 @@ final class InvoiceIssuerTest extends TestCase
         }
 
         $invoiceSettings = InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), $mode, $paymentTermDays);
-        $form = $order->getSubmission()->getForm();
-
         return new InvoiceIssuer(
             $this->invoices,
             $invoiceSettings,
@@ -245,7 +241,7 @@ final class InvoiceIssuerTest extends TestCase
             $this->owed,
             new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
             $events,
-            InvoiceFixtures::payOnInvoice($invoiceSettings, InMemoryFormPaymentSettings::with($form, new PaymentSettings($paymentMode))),
+            InvoiceFixtures::payOnInvoice($invoiceSettings),
             new MockClock($now),
         );
     }

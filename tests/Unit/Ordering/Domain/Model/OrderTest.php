@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -118,6 +119,14 @@ final class OrderTest extends TestCase
         self::assertSame(OrderState::ChargedBack, $order->getState());
         self::assertSame($at, $order->getChargedBackAt());
         self::assertFalse($order->getState()->hasRefundableMoney());
+    }
+
+    public function testOnlyItsPaymentProviderPaysAnOrderPaidOnline(): void
+    {
+        $order = $this->order();
+
+        $this->expectException(\DomainException::class);
+        $order->receivePayment(750, new \DateTimeImmutable(), new \DateTimeImmutable());
     }
 
     public function testMoneyReceivedTodayPaysThePlacedOrderOnceAtTheCurrentTime(): void
@@ -274,6 +283,6 @@ final class OrderTest extends TestCase
     {
         return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
             new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 500, true, 1000, 0, 1000),
-        ], new \DateTimeImmutable($at));
+        ], new \DateTimeImmutable($at), paymentMethod: OrderPaymentMethod::Offline);
     }
 }

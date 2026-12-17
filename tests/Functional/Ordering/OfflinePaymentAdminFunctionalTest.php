@@ -17,6 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -361,7 +362,7 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormInvoiceSettings($form, $invoiceMode));
         $this->em->persist(new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Walk', 1, 1500, true, 1500, 0, 1500),
-        ], new \DateTimeImmutable('-2 days')));
+        ], new \DateTimeImmutable('-2 days'), paymentMethod: $mode === PaymentMode::Online ? OrderPaymentMethod::Online : OrderPaymentMethod::Offline));
         $this->em->persist(InvoiceFixtures::completeShop());
         $this->em->flush();
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Integration\Ordering\Infrastructure\Doctrine;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -31,7 +32,7 @@ final class OrderLockMySqlTest extends MySqlConcurrencyTestCase
         $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
         $submission->complete();
         // Paid on its day or later, and the workers pay it today.
-        $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('today'));
+        $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('today'), paymentMethod: OrderPaymentMethod::Offline);
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($order);

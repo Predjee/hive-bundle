@@ -10,26 +10,22 @@ use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Only an order of a form paid outside the site that never had an online payment qualifies; the order is stored before
- * `OrderPaidEvent`, so an invoice follows as for an online payment.
+ * Only an order paid outside the site qualifies; the order is stored before `OrderPaidEvent`, so an invoice follows as
+ * for an online payment.
  *
  * @internal
  */
 final readonly class OfflinePayments
 {
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $paymentSettings,
-        private SubmissionPaymentRepositoryInterface $payments,
         private SubmissionRepositoryInterface $submissions,
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
@@ -43,10 +39,7 @@ final readonly class OfflinePayments
      */
     public function isOffline(OrderInterface $order): bool
     {
-        $submission = $order->getSubmission();
-
-        return $this->paymentSettings->settingsFor($submission->getForm())->getPaymentMode() === PaymentMode::Offline
-            && $this->payments->latestOf($submission) === null;
+        return $order->getPaymentMethod() === OrderPaymentMethod::Offline;
     }
 
     public function canReceive(OrderInterface $order): bool

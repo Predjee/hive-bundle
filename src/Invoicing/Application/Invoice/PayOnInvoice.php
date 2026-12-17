@@ -9,10 +9,9 @@ use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\PaymentReference\PaymentReferenceSchemes;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
  * Which orders are invoiced before the money comes in, and what their invoice asks the customer to pay.
@@ -23,7 +22,6 @@ final readonly class PayOnInvoice
 {
     public function __construct(
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
-        private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private PaymentReferenceSchemes $references,
     ) {
     }
@@ -33,11 +31,9 @@ final readonly class PayOnInvoice
      */
     public function invoicesOnPlacement(OrderInterface $order): bool
     {
-        $form = $order->getSubmission()->getForm();
-
         return $order->getState() === OrderState::Placed
-            && $this->invoiceSettings->modeOf($form) === InvoiceMode::OnPlacement
-            && $this->paymentSettings->settingsFor($form)->getPaymentMode() === PaymentMode::Offline;
+            && $order->getPaymentMethod() === OrderPaymentMethod::Offline
+            && $this->invoiceSettings->modeOf($order->getSubmission()->getForm()) === InvoiceMode::OnPlacement;
     }
 
     /**

@@ -940,6 +940,8 @@ yiggle_hive:
       amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
       provider: 'Pay through'
       no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
+      business_transfer: 'Businesses may pay by bank transfer after the invoice'
+      business_transfer_info: 'A business buyer with a company name and VAT number may choose to pay later, by transfer. You then follow up the payment yourself.'
     customers:
       title: 'Customers'
       info: 'Who buys and where they live decide the VAT each customer pays. The shop settings answer it for every form; a form can differ.'

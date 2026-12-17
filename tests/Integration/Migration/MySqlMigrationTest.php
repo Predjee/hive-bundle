@@ -161,6 +161,7 @@ final class MySqlMigrationTest extends TestCase
             'hive_form_payment_settings' => [
                 'buyers' => null,
                 'sales_region' => null,
+                'business_transfer_allowed' => 0,
             ],
             'hive_submission_payment' => [
                 'charged_back_cents' => 0,
@@ -247,8 +248,12 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         MigrationDatabase::baseline($this->connection);
         MigrationDatabase::upgrade($this->connection, Version20270101120000::class);
-        [$paidTwice, $refunded, $cancelled] = $this->connection->fetchFirstColumn('SELECT uuid FROM hive_submission ORDER BY uuid LIMIT 3');
-        $this->connection->executeStatement('DELETE FROM hive_submission_payment WHERE submission_uuid IN (?, ?, ?)', [$paidTwice, $refunded, $cancelled]);
+        [$paidTwice, $refunded, $cancelled, $byHand] = $this->connection->fetchFirstColumn('SELECT uuid FROM hive_submission ORDER BY uuid LIMIT 4');
+        $this->connection->executeStatement('DELETE FROM hive_submission_payment WHERE submission_uuid IN (?, ?, ?, ?)', [$paidTwice, $refunded, $cancelled, $byHand]);
+        $this->connection->executeStatement(
+            "UPDATE hive_form_payment_settings SET payment_mode = 'offline' WHERE form_uuid = (SELECT form_uuid FROM hive_submission WHERE uuid = ?)",
+            [$byHand],
+        );
         $payments = [
             'p-first' => [$paidTwice, 'completed', '2026-12-01 10:00:00'],
             'p-second' => [$paidTwice, 'completed', '2026-12-01 11:00:00'],
@@ -266,6 +271,7 @@ final class MySqlMigrationTest extends TestCase
             'o-twice' => [$paidTwice, 'paid'],
             'o-refunded' => [$refunded, 'partially_refunded'],
             'o-cancelled' => [$cancelled, 'placed'],
+            'o-by-hand' => [$byHand, 'placed'],
         ] as $id => [$submission, $state]) {
             $this->connection->executeStatement(
                 "INSERT INTO hive_orders (id, submission_uuid, currency, total_cents, state, placed_at) VALUES (?, ?, 'EUR', 1000, ?, '2026-12-01 09:00:00')",
@@ -283,15 +289,23 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::upgrade($this->connection, from: Version20270101120000::class);
 
         self::assertSame([
+            'o-by-hand' => '',
             'o-cancelled' => '',
             'o-refunded' => 'p-refunded',
             'o-twice' => 'p-first',
         ], $this->keyValue('SELECT id, paid_by_payment_id FROM hive_orders ORDER BY id'));
         self::assertSame([
+            'o-by-hand' => '0',
             'o-cancelled' => '0',
             'o-refunded' => '0',
             'o-twice' => '1',
         ], $this->keyValue('SELECT id, invoice_owed FROM hive_orders ORDER BY id'), 'Only an order with an invoice is known to be owed one.');
+        self::assertSame([
+            'o-by-hand' => 'offline',
+            'o-cancelled' => 'online',
+            'o-refunded' => 'online',
+            'o-twice' => 'online',
+        ], $this->keyValue('SELECT id, payment_method FROM hive_orders ORDER BY id'), 'Only an order of an offline form without an online payment was paid offline.');
     }
 
     /**

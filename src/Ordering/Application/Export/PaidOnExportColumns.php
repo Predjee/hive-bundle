@@ -8,7 +8,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -58,7 +57,7 @@ final readonly class PaidOnExportColumns implements SubmissionExportColumnsInter
 
     private function applies(FormInterface $form): bool
     {
-        return $this->paymentSettings->settingsFor($form)->getPaymentMode() === PaymentMode::Offline
+        return $this->paymentSettings->settingsFor($form)->takesOfflinePayments()
             && $this->orders->countByForm($form->getUuid()) > 0;
     }
 

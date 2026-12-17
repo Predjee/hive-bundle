@@ -940,6 +940,8 @@ yiggle_hive:
       amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
       provider: 'Betalen via'
       no_provider: 'Kies een betaalmanier die klaar is, anders kunnen bezoekers niet betalen.'
+      business_transfer: 'Bedrijven mogen na de factuur per overboeking betalen'
+      business_transfer_info: 'Een zakelijke koper met bedrijfsnaam en btw-nummer mag kiezen om later per overboeking te betalen. Je volgt de betaling dan zelf op.'
     customers:
       title: 'Klanten'
       info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De winkelinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'

@@ -55,6 +55,17 @@ final readonly class CustomerTaxProfile
     }
 
     /**
+     * A register that is down or absent does not count against the buyer, so trade never waits for one.
+     */
+    public function isIdentifiedBusiness(): bool
+    {
+        return $this->business
+            && $this->companyName !== null
+            && $this->taxId !== null
+            && $this->taxIdCheck !== TaxIdCheck::NotRegistered;
+    }
+
+    /**
      * The order was decided without relying on it.
      */
     public function isTaxIdCheckPending(): bool

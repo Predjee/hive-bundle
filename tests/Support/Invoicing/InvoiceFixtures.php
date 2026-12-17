@@ -21,9 +21,9 @@ use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -31,13 +31,12 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class InvoiceFixtures
 {
-    public static function payOnInvoice(FormInvoiceSettingsRepositoryInterface $invoiceSettings, FormPaymentSettingsRepositoryInterface $paymentSettings = new InMemoryFormPaymentSettings()): PayOnInvoice
+    public static function payOnInvoice(FormInvoiceSettingsRepositoryInterface $invoiceSettings): PayOnInvoice
     {
-        return new PayOnInvoice($invoiceSettings, $paymentSettings, new PaymentReferenceSchemes(new ServiceLocator([
+        return new PayOnInvoice($invoiceSettings, new PaymentReferenceSchemes(new ServiceLocator([
             CreditorReference::ALIAS => static fn (): CreditorReference => new CreditorReference(),
             BelgianStructuredCommunication::ALIAS => static fn (): BelgianStructuredCommunication => new BelgianStructuredCommunication(),
         ])));
@@ -57,7 +56,7 @@ final class InvoiceFixtures
     /**
      * Two tickets at 21%, a book at 9% and a discount on the tickets: € 20,00 + € 10,00 − € 2,00.
      */
-    public static function order(SubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Origin, BillingDetails $billing = new BillingDetails(), \DateTimeImmutable $placedAt = new \DateTimeImmutable('2027-03-01 10:00')): Order
+    public static function order(SubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Origin, BillingDetails $billing = new BillingDetails(), \DateTimeImmutable $placedAt = new \DateTimeImmutable('2027-03-01 10:00'), OrderPaymentMethod $paymentMethod = OrderPaymentMethod::Online): Order
     {
         $standard = new TaxDecision(TaxCategory::Standard, $scheme === TaxScheme::ReverseCharge ? 0 : 210000, TaxJurisdiction::country('NL'), $scheme);
         $reduced = new TaxDecision(TaxCategory::Reduced, $scheme === TaxScheme::ReverseCharge ? 0 : 90000, TaxJurisdiction::country('NL'), $scheme);
@@ -72,7 +71,7 @@ final class InvoiceFixtures
                 new OrderLine(2, OrderLineKind::Discount, 'Discount', 1, -200, true, -165, -35, -200, $standard),
             ];
 
-        return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing);
+        return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing, paymentMethod: $paymentMethod);
     }
 
     /**

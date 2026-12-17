@@ -92,6 +92,10 @@ final class Order implements OrderInterface
         private CustomerTaxProfile $customer = new CustomerTaxProfile(),
         #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
         private BillingDetails $billing = new BillingDetails(),
+        #[ORM\Column(name: 'payment_method', length: 20, enumType: OrderPaymentMethod::class, options: [
+            'default' => 'online',
+        ])]
+        private OrderPaymentMethod $paymentMethod = OrderPaymentMethod::Online,
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = new Money(0, $currency)->currency;
@@ -149,6 +153,11 @@ final class Order implements OrderInterface
     public function getState(): OrderState
     {
         return $this->state;
+    }
+
+    public function getPaymentMethod(): OrderPaymentMethod
+    {
+        return $this->paymentMethod;
     }
 
     public function getPlacedAt(): \DateTimeImmutable
@@ -388,6 +397,9 @@ final class Order implements OrderInterface
 
     private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void
     {
+        if ($this->paymentMethod !== OrderPaymentMethod::Offline) {
+            throw new \DomainException(\sprintf('Order %s is paid online; only its payment provider pays it.', $this->id));
+        }
         if ($this->state !== OrderState::Placed || $this->openMinor() <= 0) {
             throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->state->value));
         }

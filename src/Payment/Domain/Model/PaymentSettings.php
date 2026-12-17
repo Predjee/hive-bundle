@@ -43,6 +43,10 @@ final class PaymentSettings
         private ?Buyers $buyers = null,
         #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
         private ?SalesRegion $salesRegion = null,
+        #[ORM\Column(name: 'business_transfer_allowed', type: 'boolean', options: [
+            'default' => false,
+        ])]
+        private bool $businessTransferAllowed = false,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
@@ -115,6 +119,27 @@ final class PaymentSettings
         return $this->salesRegion;
     }
 
+    /**
+     * Whether a business buyer on an online form may pay by bank transfer after the invoice instead.
+     */
+    public function allowsBusinessTransfer(): bool
+    {
+        return $this->paymentMode === PaymentMode::Online && $this->businessTransferAllowed;
+    }
+
+    /**
+     * Whether some of its orders may be paid outside the site, so an editor records the money.
+     */
+    public function takesOfflinePayments(): bool
+    {
+        return $this->paymentMode === PaymentMode::Offline || $this->allowsBusinessTransfer();
+    }
+
+    public function isBusinessTransferAllowed(): bool
+    {
+        return $this->businessTransferAllowed;
+    }
+
     public function hasOwnCustomers(): bool
     {
         return $this->buyers !== null || $this->salesRegion !== null;
@@ -132,6 +157,14 @@ final class PaymentSettings
     {
         $clone = clone $this;
         $clone->paymentProvider = $paymentProvider;
+
+        return $clone;
+    }
+
+    public function withBusinessTransferAllowed(bool $allowed): self
+    {
+        $clone = clone $this;
+        $clone->businessTransferAllowed = $allowed;
 
         return $clone;
     }

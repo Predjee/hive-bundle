@@ -9,6 +9,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -33,6 +34,6 @@ trait BuildsPaymentCompletionGate
             $this->createStub(MessageBusInterface::class),
             $payments,
             new PaymentMailTypes($payments),
-        ));
+        ), new PaymentMethodChoice($settings));
     }
 }

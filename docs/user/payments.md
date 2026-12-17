@@ -23,6 +23,11 @@ With prices the tab asks **How do visitors pay?**:
   *Pay through*, *Texts while paying* and *Payment mails* appear, and *Invoices* when the site sends invoices
   (`commerce.invoices.enabled`). The form can only go online once the
   chosen way of paying is ready; *Payment* is marked *Needs attention* until then.
+  **Businesses may pay by bank transfer after the invoice** (off by default) lets a business buyer choose, on the last
+  step, *By bank transfer, after receiving the invoice* instead of paying online. Only a buyer who fills in a company
+  name and a VAT number gets it; anyone else is asked to fill them in or to pay online. Such an order is followed up
+  like one paid [in cash or by transfer](#payments-in-cash-or-by-transfer), and with *Send an invoice?* set to *When
+  the order is placed* it gets its invoice at once.
 
 A form whose payment settings were never saved pays **online** through the site's payment provider when exactly one is
 set up, such as Mollie, and **themselves** otherwise. Once the settings are saved the form keeps its choice, also when
@@ -170,7 +175,8 @@ used it), the visitor sees the message on the last step instead of paying the fu
 
 ## Payments in cash or by transfer
 
-On a form paid in cash or by transfer the bundle cannot see the money come in, so an editor says so. Until then the
+On a form paid in cash or by transfer, and for a business that chose to pay by transfer on an online form, the bundle
+cannot see the money come in, so an editor says so. Until then the
 order counts as *not yet paid*: the inbox lists it under the view **Not yet paid** and, on a form that follows up its
 submissions, under **To do**, also when the person is marked as handled.
 
