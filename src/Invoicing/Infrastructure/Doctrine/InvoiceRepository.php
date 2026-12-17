@@ -98,6 +98,24 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function countPerLayoutVersion(): array
+    {
+        $rows = $this->em->createQueryBuilder()
+            ->select('IDENTITY(invoice.layoutVersion) AS version', 'COUNT(invoice.id) AS invoices')
+            ->from(Invoice::class, 'invoice')
+            ->groupBy('invoice.layoutVersion')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['version']] = (int) $row['invoices'];
+        }
+
+        return $counts;
+    }
+
+    #[\Override]
     public function issueNumbered(string $series, int $year, \Closure $create): InvoiceInterface
     {
         $sequence = new InvoiceNumberSequence($this->em->getConnection());

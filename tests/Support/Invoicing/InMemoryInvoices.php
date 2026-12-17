@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Invoicing;
 
+use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
@@ -74,6 +75,18 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     public function existForForm(string $formUuid): bool
     {
         return array_any($this->issued, fn (InvoiceInterface $invoice): bool => $invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid);
+    }
+
+    #[\Override]
+    public function countPerLayoutVersion(): array
+    {
+        $counts = [];
+        foreach ($this->issued as $invoice) {
+            $version = Invoice::of($invoice)->getLayoutVersion()->getId();
+            $counts[$version] = ($counts[$version] ?? 0) + 1;
+        }
+
+        return $counts;
     }
 
     #[\Override]

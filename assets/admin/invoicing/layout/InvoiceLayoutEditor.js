@@ -6,18 +6,24 @@ import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Note, visuallyHidden } from '../../shared/ui';
+import { Button, Note, visuallyHidden } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import InvoicePage, { blockId } from './InvoicePage';
 import LayoutPanel from './LayoutPanel';
+import LayoutVersions from './LayoutVersions';
 import {
   LOGO_KEEP, PREVIEW_SOURCES, addBlock, blockOf, changeBodyMode, changeSetting, changeStyle, isChanged, moveBlock,
   moveWithinZone, placementAt, removeBlock, violationsByPath,
 } from './invoiceLayoutState';
-import { loadInvoiceLayout, previewInvoiceLayout, saveInvoiceLayout } from './invoiceLayoutRequests';
+import {
+  loadInvoiceLayout, loadInvoiceLayoutVersion, loadInvoiceLayoutVersions, previewInvoiceLayout, previewInvoiceLayoutVersion, saveInvoiceLayout,
+} from './invoiceLayoutRequests';
 import { ensureInvoiceLayoutStyles } from './invoiceLayoutStyles';
 
 const h = React.createElement;
+
+const VERSIONS_TITLE_ID = 'yh-il-versions-title';
+const VIEWING_BACK_ID = 'yh-il-viewing-back';
 
 const formatDate = (value) => new Date(value).toLocaleDateString(userStore.systemLocale || undefined, { dateStyle: 'medium' });
 
@@ -42,8 +48,15 @@ class InvoiceLayoutEditor extends React.Component {
       previewing: false,
       drag: null,
       announcement: null,
+      showingVersions: false,
+      versions: null,
+      versionsFailed: false,
+      viewing: null,
       get readOnly() {
-        return !this.data?.canEdit;
+        return !this.data?.canEdit || this.viewing !== null;
+      },
+      get shown() {
+        return this.viewing ?? { layout: this.data.layout, definition: this.definition, logo: this.logo, violations: this.violations };
       },
       get changed() {
         return this.data !== null && isChanged(this.data.layout.definition, this.definition, this.logo);
@@ -57,7 +70,10 @@ class InvoiceLayoutEditor extends React.Component {
       violations: observable.ref,
       drag: observable.ref,
       announcement: observable.ref,
+      versions: observable.ref,
+      viewing: observable.ref,
       readOnly: computed,
+      shown: computed,
       changed: computed,
     });
   }
@@ -197,11 +213,44 @@ class InvoiceLayoutEditor extends React.Component {
       }));
   });
 
+  showVersions = action(() => {
+    this.showingVersions = true;
+    this.viewing = null;
+    this.selected = null;
+    this.versions = null;
+    this.versionsFailed = false;
+    this.focusAfterUpdate = VERSIONS_TITLE_ID;
+    loadInvoiceLayoutVersions().then(action((versions) => {
+      this.versions = versions;
+    })).catch(action(() => {
+      this.versionsFailed = true;
+    }));
+  });
+
+  openVersion = (version) => loadInvoiceLayoutVersion(version.id)
+    .then(action((layout) => {
+      this.viewing = { id: version.id, layout, definition: layout.definition, logo: LOGO_KEEP, violations: {} };
+      this.showingVersions = false;
+      this.selected = null;
+      this.tab = 'look';
+      this.focusAfterUpdate = VIEWING_BACK_ID;
+    }))
+    .catch(() => snackbarStore.add({ type: 'error', text: t('versions_load_failed') }, 6000));
+
+  backToLayout = action(() => {
+    this.showingVersions = false;
+    this.viewing = null;
+    this.selected = null;
+  });
+
   preview = action((source) => {
     // Opened before the request, so pop-up blockers treat it as a direct result of the click.
     const tab = window.open('', '_blank');
     this.previewing = true;
-    previewInvoiceLayout(this.definition, this.logo, source, this.locale)
+    const request = this.viewing
+      ? previewInvoiceLayoutVersion(this.viewing.id, source, this.locale)
+      : previewInvoiceLayout(this.definition, this.logo, source, this.locale);
+    request
       .then((blob) => {
         const url = URL.createObjectURL(blob);
         if (tab) {
@@ -220,12 +269,21 @@ class InvoiceLayoutEditor extends React.Component {
       }));
   });
 
-  version() {
+  versionLine() {
     const { version } = this.data.layout;
+    if (this.viewing) {
+      const viewed = this.viewing.layout.version;
 
-    return version
-      ? t('version', { number: version.number, date: formatDate(version.savedAt) })
-      : t('version_none');
+      return h('div', { className: 'yh-il__viewing' },
+        h(Note, null, t('viewing_version', { number: viewed.number, date: formatDate(viewed.savedAt) })),
+        h('div', { className: 'yh-il__viewing-actions' },
+          h(Button, { id: VIEWING_BACK_ID, small: true, icon: 'chevronLeft', onClick: this.showVersions }, t('versions_back_to_list')),
+          h(Button, { small: true, variant: 'ghost', onClick: this.backToLayout }, t('versions_back'))));
+    }
+
+    return h('div', { className: 'yh-il__version' },
+      h('p', null, version ? t('version', { number: version.number, date: formatDate(version.savedAt) }) : t('version_none')),
+      version ? h(Button, { small: true, variant: 'ghost', icon: 'list', onClick: this.showVersions }, t('versions_show')) : null);
   }
 
   render() {
@@ -236,19 +294,31 @@ class InvoiceLayoutEditor extends React.Component {
       return h(Loader);
     }
 
-    const { announcement } = this;
+    if (this.showingVersions) {
+      return h(LayoutVersions, {
+        versions: this.versions,
+        failed: this.versionsFailed,
+        titleId: VERSIONS_TITLE_ID,
+        formatDate,
+        onOpen: this.openVersion,
+        onBack: this.backToLayout,
+      });
+    }
+
+    const { announcement, shown } = this;
+    const data = this.viewing ? { ...this.data, layout: shown.layout } : this.data;
 
     return h('div', null,
-      h('p', { className: 'yh-il__version' }, this.version()),
-      this.readOnly ? h(Note, null, t('read_only')) : null,
+      this.versionLine(),
+      !this.data.canEdit && !this.viewing ? h(Note, null, t('read_only')) : null,
       h('div', { className: 'yh-il' },
         h(InvoicePage, {
           catalog: this.data,
-          definition: this.definition,
+          definition: shown.definition,
           selected: this.selected,
-          violations: this.violations,
+          violations: shown.violations,
           readOnly: this.readOnly,
-          accentColor: this.definition.style.accentColor,
+          accentColor: shown.definition.style.accentColor,
           drag: this.drag,
           onSelect: this.handleSelect,
           onMove: this.handleMove,
@@ -260,12 +330,12 @@ class InvoiceLayoutEditor extends React.Component {
         }),
         h(LayoutPanel, {
           tab: this.tab,
-          data: this.data,
-          definition: this.definition,
+          data,
+          definition: shown.definition,
           selected: this.selected,
-          logo: this.logo,
-          logoMedia: this.logoMedia,
-          violations: this.violations,
+          logo: shown.logo,
+          logoMedia: this.viewing ? null : this.logoMedia,
+          violations: shown.violations,
           readOnly: this.readOnly,
           onTab: this.handleTab,
           onStyle: this.handleStyle,
@@ -296,7 +366,7 @@ export default withToolbar(observer(InvoiceLayoutEditor), function () {
         label: t('preview'),
         icon: 'su-eye',
         loading: this.previewing,
-        disabled: this.data === null || this.previewing,
+        disabled: this.data === null || this.showingVersions || this.previewing,
         options: PREVIEW_SOURCES.map((source) => ({ label: t(`preview_${source}`), onClick: () => this.preview(source) })),
       },
     ],

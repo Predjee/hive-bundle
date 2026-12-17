@@ -1042,6 +1042,23 @@ yiggle_hive:
         announce_moved: '{block} verplaatst naar positie {position}'
         announce_moved_to: '{block} verplaatst naar {zone}'
         announce_removed: '{block} verwijderd'
+        versions_show: Versies
+        versions_title: 'Opgeslagen versies'
+        versions_help: 'Elke opgeslagen versie blijft zoals hij was, zodat elke factuur de opmaak houdt waarmee hij is gemaakt. Open een versie om hem te bekijken.'
+        versions_none: 'De factuuropmaak is nog niet opgeslagen.'
+        versions_load_failed: 'De versies konden niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.'
+        versions_number: Versie
+        versions_name: 'Versie {number}'
+        versions_saved_at: Opgeslagen
+        versions_saved_by: 'Opgeslagen door'
+        versions_saved_by_unknown: Onbekend
+        versions_invoices: Facturen
+        versions_current: 'In gebruik'
+        versions_open: Openen
+        versions_open_number: 'Versie {number} openen'
+        versions_back: 'Terug naar de huidige opmaak'
+        versions_back_to_list: 'Terug naar de versies'
+        viewing_version: 'Je bekijkt versie {number}, opgeslagen {date}. Een opgeslagen versie kan niet worden gewijzigd.'
       errors:
         definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
         body_mode: 'Kies hoe de regels worden getoond.'

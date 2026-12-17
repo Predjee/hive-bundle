@@ -9,8 +9,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\SampleInvoice;
+use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 
@@ -40,13 +42,27 @@ final readonly class InvoiceLayoutPreview
     {
         $layout = InvoiceLayoutDefinition::fromArray($definition);
         $currentLogo = $this->layouts->findDefault()?->getCurrentVersion()?->logo();
-        $invoice = $source === InvoicePreviewSource::Latest ? $this->invoices->latest() : null;
 
         return $this->renderer->renderWithLayout(
-            $invoice ?? SampleInvoice::in($this->translator, $locale, $this->clock->now()),
+            $this->invoice($source, $locale),
             $locale,
             $layout,
             $logo->applyTo($currentLogo, $this->logos),
         );
+    }
+
+    /**
+     * A saved version as it was saved, logo included.
+     */
+    public function renderVersion(InvoiceLayoutVersion $version, InvoicePreviewSource $source, string $locale): RenderedInvoice
+    {
+        return $this->renderer->renderWithLayout($this->invoice($source, $locale), $locale, $version->definition(), $version->logo());
+    }
+
+    private function invoice(InvoicePreviewSource $source, string $locale): InvoiceInterface
+    {
+        $invoice = $source === InvoicePreviewSource::Latest ? $this->invoices->latest() : null;
+
+        return $invoice ?? SampleInvoice::in($this->translator, $locale, $this->clock->now());
     }
 }

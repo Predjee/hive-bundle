@@ -1042,6 +1042,23 @@ yiggle_hive:
         announce_moved: '{block} moved to position {position}'
         announce_moved_to: '{block} moved to {zone}'
         announce_removed: '{block} removed'
+        versions_show: Versions
+        versions_title: 'Saved versions'
+        versions_help: 'Every saved version stays as it was, so each invoice keeps the look it was issued with. Open a version to see it.'
+        versions_none: 'The invoice layout has not been saved yet.'
+        versions_load_failed: 'The versions could not be loaded. Reload the page and try again.'
+        versions_number: Version
+        versions_name: 'Version {number}'
+        versions_saved_at: Saved
+        versions_saved_by: 'Saved by'
+        versions_saved_by_unknown: Unknown
+        versions_invoices: Invoices
+        versions_current: 'In use'
+        versions_open: Open
+        versions_open_number: 'Open version {number}'
+        versions_back: 'Back to the current layout'
+        versions_back_to_list: 'Back to the versions'
+        viewing_version: 'You are looking at version {number}, saved {date}. A saved version cannot be changed.'
       errors:
         definition: 'The layout could not be read. Reload the page and try again.'
         body_mode: 'Choose how the lines are shown.'

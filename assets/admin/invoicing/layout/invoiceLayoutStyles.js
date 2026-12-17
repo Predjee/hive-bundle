@@ -6,7 +6,25 @@ const STYLESHEET_ID = 'yh-invoice-layout-styles';
 const CSS = `
 .yh-il { display: grid; grid-template-columns: minmax(420px, 640px) minmax(320px, 1fr); gap: ${space.xl}px; align-items: start; max-width: 1200px; padding-bottom: ${space.xl}px; font-family: ${font.family}; color: ${color.ink}; }
 @media (max-width: 1100px) { .yh-il { grid-template-columns: 1fr; } }
-.yh-il__version { margin: 0 0 ${space.m}px; color: ${color.muted}; font-size: ${fontSize.small}px; }
+.yh-il__version { display: flex; flex-wrap: wrap; align-items: center; gap: ${space.s}px ${space.m}px; margin: 0 0 ${space.m}px; font-family: ${font.family}; }
+.yh-il__version p { margin: 0; color: ${color.muted}; font-size: ${fontSize.small}px; }
+.yh-il__viewing { display: grid; gap: ${space.s}px; max-width: 1200px; margin: 0 0 ${space.m}px; font-family: ${font.family}; }
+.yh-il__viewing-actions { display: flex; flex-wrap: wrap; gap: ${space.s}px; }
+
+.yh-il-versions { max-width: 880px; padding-bottom: ${space.xl}px; font-family: ${font.family}; color: ${color.ink}; }
+.yh-il-versions__header { display: flex; align-items: center; justify-content: space-between; gap: ${space.m}px; margin: 0 0 ${space.m}px; }
+.yh-il-versions__title { margin: 0; font-size: ${fontSize.title}px; font-weight: 700; }
+.yh-il-versions__title:focus { outline: none; }
+.yh-il-versions__table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; overflow: hidden; font-size: ${fontSize.body}px; }
+.yh-il-versions__caption { caption-side: top; padding: 0 0 ${space.m}px; color: ${color.muted}; font-size: ${fontSize.small}px; text-align: left; }
+.yh-il-versions__table th, .yh-il-versions__table td { padding: ${space.m}px ${space.l}px; border-bottom: 1px solid ${color.line}; text-align: left; vertical-align: middle; }
+.yh-il-versions__table thead th { background: ${color.sunk}; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 600; }
+.yh-il-versions__table tbody tr:last-child > * { border-bottom: 0; }
+.yh-il-versions__table tbody th { font-weight: 600; white-space: nowrap; }
+.yh-il-versions__table .yh-il-versions__count { text-align: right; font-variant-numeric: tabular-nums; }
+.yh-il-versions__action { text-align: right; white-space: nowrap; }
+.yh-il-versions__badge { margin-left: ${space.s}px; }
+.yh-il-versions__unknown { color: ${color.muted}; }
 
 .yh-il-page { position: relative; aspect-ratio: 210 / 297; box-sizing: border-box; padding: 6% 7%; border: 1px solid ${color.line}; border-radius: 4px; background: ${color.paper}; box-shadow: ${shadow.lifted}; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto 1fr auto; grid-template-areas: "header_left header_right" "address_window details" "body body" ". totals" "notes notes" "footer footer"; gap: ${space.m}px ${space.l}px; align-content: start; }
 .yh-il-page__rule { position: absolute; left: 7%; right: 7%; top: 0; height: 4px; border-radius: 0 0 4px 4px; }

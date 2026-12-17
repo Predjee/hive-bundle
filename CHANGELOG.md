@@ -13,7 +13,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   the blocks of the invoice on an A4 page, with the mouse or the keyboard, and set the logo from the media library,
   an accent colour that stays readable, the font, how lines are shown and the footer text per language. Required
   blocks cannot be removed. **Preview** shows the unsaved layout with a sample or the latest invoice; **Save** makes
-  a new version. See [Invoice layout](docs/user/invoice-layout.md).
+  a new version. **Versions** lists every saved version with its date, who saved it and how many invoices use it;
+  a version opens read-only, with its own preview. See [Invoice layout](docs/user/invoice-layout.md).
 - **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
   a block to invoice layouts: the zones it may go to, whether it is required, its settings and the template it
   renders with an `InvoiceView`. Two blocks with the same key fail the container build. See [Invoices: blocks](docs/developer/invoices/blocks.md).

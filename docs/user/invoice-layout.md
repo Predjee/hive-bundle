@@ -68,3 +68,15 @@ the layout. Saving a layout without changes makes no new version. Invoices from 
 
 A block that a developer added and later removed shows as *Unavailable block*. New invoices leave it out; remove it
 from the page.
+
+## Look at an earlier version
+
+Next to the version above the page, **Versions** lists every saved version, newest first: its number, when and by
+whom it was saved, and how many invoices and credit notes use it. The version new invoices get is marked *In use*.
+
+**Open version 3** shows that version on the page and in the panel, as it was saved. Nothing can be changed there:
+a saved version is never edited or deleted, because invoices point to it. **Preview** shows the version with the
+sample or the latest invoice. A block that is no longer installed shows as *Unavailable block*.
+**Back to the current layout** returns to the layout you were editing, unsaved changes included.
+
+<!-- Screenshot: Versions list with one version in use and the invoice counts. -->

@@ -35,6 +35,11 @@ interface InvoiceRepositoryInterface
     public function existForForm(string $formUuid): bool;
 
     /**
+     * @return array<string, int> invoices and credit notes per layout version id; versions without one are left out
+     */
+    public function countPerLayoutVersion(): array;
+
+    /**
      * In one transaction: a failure gives the number back, so numbers never repeat or skip.
      *
      * @param \Closure(int): InvoiceInterface $create receives the sequence number
