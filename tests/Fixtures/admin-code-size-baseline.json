@@ -1,10 +1,4 @@
 {
-  "form/builder/StepsBuilder.js": {
-    "lines": 1275,
-    "functions": {
-      "renderRowFields": 66
-    }
-  },
   "form/builder/builderFields.js": {
     "lines": 355
   },

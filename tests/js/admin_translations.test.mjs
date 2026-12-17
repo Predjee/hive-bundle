@@ -22,6 +22,7 @@ const each = (values, key) => values.map(key);
 const operators = enumValues('src/Form/Domain/Condition/ConditionOperator.php');
 const mailTypes = [...enumValues('src/Form/Domain/Mail/RegistrationMailType.php'), ...enumValues('src/Payment/Domain/Mail/StatusMailType.php')];
 const signalStatuses = enumValues('src/Processing/Application/Monitoring/SignalStatus.php');
+const IMPACT_DIALOGS = ['delete_field_dialog', 'field_name_dialog'];
 const problemKinds = matches('assets/admin/form/builder/definitionProblems.js', /add\('([a-z_]+)'/g)
   .concat(matches('assets/admin/form/builder/definitionProblems.js', /\[\s*'([a-z_]+)'\s*[,\]]/g));
 
@@ -37,12 +38,15 @@ const BUILT = {
   'assets/admin/form/ConditionBuilder.js|issue': each(matches('assets/admin/form/conditionSources.js', /return '([a-z_]+)';/g), (issue) => `yiggle_hive.form.condition.${issue}`),
   'assets/admin/form/builder/FieldPalette.js|`field_category.${group.category}`': each(FIELD_TYPE_CATEGORIES, (category) => `yiggle_hive.form.builder.field_category.${category}`),
   'assets/admin/form/builder/FieldSettings.js|`settings_group.${group.key}`': each(SETTINGS_GROUPS, (group) => `yiggle_hive.form.builder.settings_group.${group}`),
-  'assets/admin/form/builder/StepsBuilder.js|`yiggle_hive.form.condition.operator.${key}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
-  'assets/admin/form/builder/StepsBuilder.js|`problems.${problem.kind}${inGroup ? \'_in_group\' : \'\'}`': each(
+  'assets/admin/form/builder/builderText.js|`yiggle_hive.form.condition.operator.${key}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
+  'assets/admin/form/builder/ProblemList.js|`problems.${problem.kind}${inGroup ? \'_in_group\' : \'\'}`': each(
     problemKinds.filter((kind) => !['boolean', 'number', 'string'].includes(kind) && !kind.startsWith('is_')),
     (kind) => `yiggle_hive.form.builder.problems.${kind}`,
   ),
-  'assets/admin/form/builder/StepsBuilder.js|`mail_kind.${kind}`': each(matches('assets/admin/form/builder/builderFields.js', /^ {2}([a-z_]+): \[/gm), (kind) => `yiggle_hive.form.builder.mail_kind.${kind}`),
+  'assets/admin/form/builder/BuilderDialogs.js|`mail_kind.${kind}`': each(matches('assets/admin/form/builder/builderFields.js', /^ {2}([a-z_]+): \[/gm), (kind) => `yiggle_hive.form.builder.mail_kind.${kind}`),
+  'assets/admin/form/builder/BuilderDialogs.js|`${prefix}_conditions`': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_conditions`),
+  'assets/admin/form/builder/BuilderDialogs.js|`${prefix}_mails`': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_mails`),
+  'assets/admin/form/builder/BuilderDialogs.js|`${prefix}_prefill`': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_prefill`),
   'assets/admin/form/overview/FormOverview.js|`yiggle_hive.submission.filter.status.${item.status}`': each(enumValues('src/Submission/Domain/Model/SubmissionStatus.php'), (status) => `yiggle_hive.submission.filter.status.${status}`),
   'assets/admin/invoicing/layout/InvoiceLayoutEditor.js|`preview_${source}`': each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
   'assets/admin/invoicing/layout/LayoutPanel.js|`tab_${tab}`': each(PANEL_TABS, (tab) => `yiggle_hive.commerce.invoice_layout.editor.tab_${tab}`),
