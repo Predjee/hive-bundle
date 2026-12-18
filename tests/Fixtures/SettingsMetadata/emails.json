@@ -441,41 +441,6 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "mailBrandColor",
-                "kind": "field",
-                "label": "yiggle_hive.form.email.brand_color",
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "color",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "mailLogo",
-                "kind": "field",
-                "label": "yiggle_hive.form.email.logo",
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "single_media_selection",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "types",
-                        "type": "string",
-                        "value": "image",
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "mailFooterText",
                 "kind": "field",
                 "label": "yiggle_hive.form.email.footer_text",

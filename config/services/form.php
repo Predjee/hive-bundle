@@ -40,8 +40,10 @@ use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
+use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\FormBrandRepository;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\FormRepository;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
@@ -152,6 +154,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(TaxRatePercentagesInterface::class, NoTaxRatePercentages::class);
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
     $services->alias(FormRepositoryInterface::class, FormRepository::class);
+    $services->alias(FormBrandRepositoryInterface::class, FormBrandRepository::class);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')

@@ -35,7 +35,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['mailBrandColor', 'mailLogo', 'mailFooterText', 'mailTemplate'];
+        return ['mailFooterText', 'mailTemplate'];
     }
 
     #[\Override]
@@ -63,8 +63,6 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
             ->title('yiggle_hive.form.email.section_branding')
             ->help('yiggle_hive.form.email.section_branding_info')
             ->technical();
-        $section->color('mailBrandColor', 'yiggle_hive.form.email.brand_color');
-        $section->image('mailLogo', 'yiggle_hive.form.email.logo');
         $section->textArea('mailFooterText', 'yiggle_hive.form.email.footer_text');
 
         $choices = $this->templates->choices();
@@ -82,10 +80,6 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
         $branding = $form->getMailSettings()->getMailBranding();
 
         return [
-            'mailBrandColor' => $branding->brandColor,
-            'mailLogo' => $branding->logoMediaId === null ? null : [
-                'id' => $branding->logoMediaId,
-            ],
             'mailFooterText' => $branding->footerText,
             'mailTemplate' => $branding->template,
         ];
@@ -96,8 +90,6 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     {
         $branding = $form->getMailSettings()->getMailBranding();
         $parts = [
-            'logo' => $branding->logoMediaId !== null,
-            'color' => $branding->brandColor !== null,
             'footer' => $branding->footerText !== null,
             'design' => $branding->template !== null,
         ];
@@ -117,12 +109,9 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();
         $current = $mail->getMailBranding();
-        $logo = $values->has('mailLogo') ? $values->object('mailLogo')['id'] ?? null : $current->logoMediaId;
         $template = $values->stringOr('mailTemplate', $current->template);
 
         $form->changeMailSettings($mail->withMailBranding(new MailBranding(
-            $values->stringOr('mailBrandColor', $current->brandColor),
-            \is_int($logo) ? $logo : null,
             $values->stringOr('mailFooterText', $current->footerText),
             $this->templates->has($template) ? $template : null,
         )));

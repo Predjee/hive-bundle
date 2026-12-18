@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Settings;
+
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
+use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
+use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
+
+/**
+ * The part of the house style one form may set for itself: its main colour and its logo, on the form, its mails and
+ * nowhere else.
+ *
+ * @internal
+ */
+final readonly class FormAppearanceSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
+{
+    private const string COLOR = 'brandPrimaryColor';
+
+    private const string LOGO = 'brandLogo';
+
+    private const string LABEL = 'yiggle_hive.form.settings.appearance.';
+
+    public function __construct(
+        private FormBrandRepositoryInterface $brands,
+    ) {
+    }
+
+    #[\Override]
+    public static function key(): string
+    {
+        return 'form.appearance';
+    }
+
+    #[\Override]
+    public static function payloadKeys(): array
+    {
+        return [self::COLOR, self::LOGO];
+    }
+
+    #[\Override]
+    public function tab(): string
+    {
+        return FormSettingsTab::SETTINGS;
+    }
+
+    #[\Override]
+    public function position(): int
+    {
+        return 450;
+    }
+
+    #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->colspan(6)->title(self::LABEL . 'title')
+            ->help(self::LABEL . 'info');
+        $section->color(self::COLOR, self::LABEL . 'primary_color');
+        $section->image(self::LOGO, self::LABEL . 'logo');
+    }
+
+    #[\Override]
+    public function read(FormInterface $form): array
+    {
+        $own = $this->brands->overridesOf($form);
+        $logo = $own->logo?->mediaId;
+
+        return [
+            self::COLOR => ($own->colors[BrandColorRole::Primary->value] ?? null)?->hex,
+            self::LOGO => $logo === null ? null : [
+                'id' => $logo,
+            ],
+        ];
+    }
+
+    #[\Override]
+    public function write(FormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $own = $this->brands->overridesOf($form);
+        $color = $values->has(self::COLOR) ? self::color($values->string(self::COLOR)) : ($own->colors[BrandColorRole::Primary->value] ?? null);
+        $logo = $values->has(self::LOGO) ? $values->object(self::LOGO)['id'] ?? null : $own->logo?->mediaId;
+
+        $this->brands->save($form, $color, \is_int($logo) && $logo > 0 ? BrandLogo::fromMedia($logo) : null);
+    }
+
+    #[\Override]
+    public function summary(FormInterface $form): SettingsSummary
+    {
+        $own = $this->brands->overridesOf($form);
+
+        return new SettingsSummary(self::LABEL . 'summary', [
+            'color' => isset($own->colors[BrandColorRole::Primary->value]) ? 'yes' : 'no',
+            'logo' => $own->logo !== null ? 'yes' : 'no',
+        ]);
+    }
+
+    private static function color(?string $hex): ?BrandColor
+    {
+        if ($hex === null || trim($hex) === '') {
+            return null;
+        }
+        try {
+            return BrandColor::fromHex($hex);
+        } catch (InvalidBrand) {
+            throw InvalidFormDefinition::forSetting(self::COLOR, self::LABEL . 'invalid_color');
+        }
+    }
+}

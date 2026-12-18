@@ -49,7 +49,8 @@ A form can set its own sender on its *Emails* tab, under *Sender*.
 | `mail.theme.<token>` | bundle defaults | The mail must match your house style more closely. Tokens: `text`, `body`, `muted`, `subtle`, `border`, `border_strong`, `background`, `surface`, `on_brand`, `font_family`, `radius_lg`, `radius_md`, `radius_sm`. Colors are hex, radii whole pixels (0–40). |
 | `mail.templates.<name>` | none | Editors need a different mail layout for some forms. |
 
-Editors can override color, logo and footer per form. Templates you register appear as a choice under *Branding* on the form's *Emails* tab:
+Editors can give a form its own main colour and logo under *Appearance* on its *Settings* tab, and its own footer
+under *Mail design* on its *Emails* tab. Templates you register appear as a choice under *Mail design*:
 
 ```yaml
 yiggle_hive:

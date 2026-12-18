@@ -41,8 +41,9 @@ final class MailSectionSummariesTest extends TestCase
     public static function brandings(): iterable
     {
         yield 'standard' => [new MailBranding(), 'Standard look', 'Standaardopmaak'];
-        yield 'logo and color' => [new MailBranding('#112233', 5), 'With logo · own color', 'Met logo · eigen kleur'];
-        yield 'footer and template' => [new MailBranding(footerText: 'Bye', template: 'plain'), 'No logo · standard color · own footer text · own template', 'Zonder logo · standaardkleur · eigen tekst onderaan · eigen template'];
+        yield 'footer' => [new MailBranding('Bye'), 'Own footer text', 'Eigen tekst onderaan'];
+        yield 'footer and template' => [new MailBranding('Bye', 'plain'), 'Own footer text · own template', 'Eigen tekst onderaan · eigen template'];
+        yield 'template' => [new MailBranding(template: 'plain'), 'Own template', 'Eigen template'];
     }
 
     #[DataProvider('brandings')]

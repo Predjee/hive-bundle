@@ -136,6 +136,33 @@ final class Version20270301120000Test extends TestCase
         $this->connection->executeStatement(\sprintf($digest, '2027-03-01 08:00:00'));
     }
 
+    public function testAFormsColourAndLogoLeaveItsMailBrandingForItsBrand(): void
+    {
+        $branding = [
+            'a' => '{"brandColor":"#FF6600","logoMediaId":7,"footerText":"Bye","template":null}',
+            'b' => '{"brandColor":"red","logoMediaId":null,"footerText":null,"template":null}',
+        ];
+        foreach ($branding as $form => $json) {
+            $this->connection->update('hive_forms', [
+                'mail_branding' => $json,
+            ], [
+                'uuid' => $form,
+            ]);
+        }
+
+        $this->migrate();
+
+        self::assertSame([[
+            'form_uuid' => 'a',
+            'primary_color' => '#ff6600',
+            'logo_media_id' => 7,
+        ]], $this->connection->fetchAllAssociative('SELECT form_uuid, primary_color, logo_media_id FROM hive_form_brand'));
+        self::assertSame([
+            'a' => '{"footerText":"Bye"}',
+            'b' => null,
+        ], $this->connection->fetchAllKeyValue('SELECT uuid, mail_branding FROM hive_forms ORDER BY uuid'));
+    }
+
     public function testASecondRunIsSkipped(): void
     {
         $this->migrate();

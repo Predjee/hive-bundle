@@ -27,6 +27,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAppearanceSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
@@ -45,8 +46,8 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
@@ -59,7 +60,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
 {
     private const array CORE = [
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class,
-        FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class,
+        FormPrivacySection::class, FormAppearanceSection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class,
         MailBrandingSection::class, AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
         FollowUpSection::class,
     ];

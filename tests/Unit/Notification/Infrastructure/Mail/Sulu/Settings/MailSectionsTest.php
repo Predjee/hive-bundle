@@ -190,18 +190,10 @@ final class MailSectionsTest extends TestCase
         $section = new MailBrandingSection(new MailTemplateRegistry());
 
         $section->write($form, [
-            'mailBrandColor' => '#ff0000',
-            'mailLogo' => [
-                'id' => 7,
-            ],
             'mailTemplate' => 'gone',
         ]);
 
         self::assertSame([
-            'mailBrandColor' => '#ff0000',
-            'mailLogo' => [
-                'id' => 7,
-            ],
             'mailFooterText' => null,
             'mailTemplate' => null,
         ], $section->read($form));

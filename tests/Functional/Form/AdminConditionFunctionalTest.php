@@ -215,8 +215,8 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     public function testMailBrandingRoundTrip(): void
     {
         $payload = $this->payload(null);
-        $payload['mailBrandColor'] = '#FF6600';
-        $payload['mailLogo'] = [
+        $payload['brandPrimaryColor'] = '#FF6600';
+        $payload['brandLogo'] = [
             'id' => 12,
         ];
         $payload['mailFooterText'] = 'Walking club';
@@ -228,10 +228,10 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
-        self::assertSame('#ff6600', $form['mailBrandColor']);
+        self::assertSame('#ff6600', $form['brandPrimaryColor']);
         self::assertSame([
             'id' => 12,
-        ], $form['mailLogo']);
+        ], $form['brandLogo']);
         self::assertSame('Walking club', $form['mailFooterText']);
         self::assertNull($form['mailTemplate']);
     }

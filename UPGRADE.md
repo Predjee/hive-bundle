@@ -22,7 +22,9 @@
    - creates `hive_order_received_payments` with the full amount of every order marked as paid by hand;
    - adds `payment_method` to `hive_orders` (`offline` for an order of a form paid in cash or by transfer, `online`
      for the rest) and `business_transfer_allowed` to `hive_form_payment_settings`;
-   - creates `hive_brand`, the one row of the house style.
+   - creates `hive_brand`, the one row of the house style;
+   - creates `hive_form_brand` and moves each form's `brandColor` and `logoMediaId` out of `hive_forms.mail_branding`
+     into it.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:

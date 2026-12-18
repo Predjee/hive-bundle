@@ -24,6 +24,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Every order records whether it is paid online or offline; a form may let businesses pay by transfer.
  * - An invoice records when it was first overdue and how many reminders it sent; a form sets the reminder days.
  * - The house style an editor sets for the whole site gets its row in `hive_brand`.
+ * - A form's own colour and logo move out of its mail branding into `hive_form_brand`.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -50,6 +51,8 @@ final class Version20270301120000 extends AbstractMigration
     private const string SHOP_SETTINGS = 'hive_shop_settings';
 
     private const string BRAND = 'hive_brand';
+
+    private const string FORM_BRAND = 'hive_form_brand';
 
     private const string ORDERS = 'hive_orders';
 
@@ -177,6 +180,27 @@ final class Version20270301120000 extends AbstractMigration
     /**
      * @var TableSpec
      */
+    private const array FORM_BRAND_TABLE = [
+        'columns' => [
+            'form_uuid' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'primary_color' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 7,
+                ]],
+            'logo_media_id' => [Types::INTEGER, self::OPTIONAL],
+        ],
+        'primary' => ['form_uuid'],
+        'foreignKeys' => [
+            'FK_45D65EA4455E54B1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+        ],
+    ];
+
+    /**
+     * @var TableSpec
+     */
     private const array BRAND_TABLE = [
         'columns' => [
             'id' => [
@@ -268,7 +292,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style and a brand per form.';
     }
 
     #[\Override]
@@ -282,6 +306,7 @@ final class Version20270301120000 extends AbstractMigration
         $choosesAdminMailMode = $schema->getTable(self::FORMS)->hasColumn('disable_admin_mails');
         $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
         $addsBrand = ! $schema->hasTable(self::BRAND);
+        $addsFormBrand = ! $schema->hasTable(self::FORM_BRAND);
         $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
         $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
         $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
@@ -289,7 +314,7 @@ final class Version20270301120000 extends AbstractMigration
         $addsPaymentMethod = ! $schema->getTable(self::ORDERS)->hasColumn('payment_method');
         $addsOverdueNotice = ! $schema->getTable(self::INVOICES)->hasColumn('overdue_noticed_at');
         $this->skipIf(
-            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand
+            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand && ! $addsFormBrand
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -440,9 +465,15 @@ final class Version20270301120000 extends AbstractMigration
             ], $this->tableOptions($to->getTable(self::FORMS))));
         }
         if ($addsBrand) {
-            $this->migrateTo($to, MigrationSchema::withTables($to, [
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
                 self::BRAND => self::BRAND_TABLE,
             ], $this->tableOptions($to->getTable(self::FORMS))));
+        }
+        if ($addsFormBrand) {
+            $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::FORM_BRAND => self::FORM_BRAND_TABLE,
+            ], $this->tableOptions($to->getTable(self::FORMS))));
+            $this->moveFormBrands();
         }
     }
 
@@ -450,6 +481,31 @@ final class Version20270301120000 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('0.8 cannot be folded back into 0.7; restore a database backup instead.');
+    }
+
+    /**
+     * A form's own colour and logo leave its mail branding for its brand; the footer text and template stay. Only a
+     * colour the mails accepted moves, as a mail ignored any other.
+     */
+    private function moveFormBrands(): void
+    {
+        foreach ($this->connection->fetchAllAssociative('SELECT uuid, mail_branding FROM hive_forms WHERE mail_branding IS NOT NULL') as $row) {
+            $branding = json_decode((string) $row['mail_branding'], true);
+            if (! \is_array($branding) || (! \array_key_exists('brandColor', $branding) && ! \array_key_exists('logoMediaId', $branding))) {
+                continue;
+            }
+            $color = \is_string($branding['brandColor'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/D', $branding['brandColor']) === 1
+                ? strtolower($branding['brandColor']) : null;
+            $logo = \is_int($branding['logoMediaId'] ?? null) ? $branding['logoMediaId'] : null;
+            if ($color !== null || $logo !== null) {
+                $this->addSql('INSERT INTO hive_form_brand (form_uuid, primary_color, logo_media_id) VALUES (?, ?, ?)', [$row['uuid'], $color, $logo]);
+            }
+            $rest = array_filter(array_diff_key($branding, [
+                'brandColor' => true,
+                'logoMediaId' => true,
+            ]), static fn (mixed $value): bool => $value !== null);
+            $this->addSql('UPDATE hive_forms SET mail_branding = ? WHERE uuid = ?', [$rest === [] ? null : json_encode($rest, \JSON_THROW_ON_ERROR), $row['uuid']]);
+        }
     }
 
     /**

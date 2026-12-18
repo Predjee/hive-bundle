@@ -71,6 +71,13 @@ yiggle_hive:
           official_rates_differ: '{count, plural, one {Eén btw-tarief wijkt} other {# btw-tarieven wijken}} af van de officiële tarieven van de Europese Commissie. Bekijk ze in de winkelinstellingen.'
           eu_threshold_unanswered: 'Dit formulier verkoopt producten die je opstuurt of iets digitaals. Geef in de winkelinstellingen aan of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen; dat bepaalt welke btw geldt.'
     settings:
+      appearance:
+        title: Uitstraling
+        info: 'De hoofdkleur en het logo van dit formulier, zijn pagina''s en zijn mails. Laat leeg om de huisstijl te volgen.'
+        primary_color: Hoofdkleur
+        logo: Logo
+        summary: '{color, select, yes {{logo, select, yes {Eigen kleur en logo} other {Eigen kleur}}} other {{logo, select, yes {Eigen logo} other {Volgt de huisstijl}}}}'
+        invalid_color: 'Kies een kleur met de kleurkiezer.'
       add:
         title: 'Nieuw formulier'
         info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'
@@ -323,16 +330,14 @@ yiggle_hive:
       section_sender: Afzender
       section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'
       section_sender_summary: '{sender, select, own {Verstuurd vanaf {address}} other {Verstuurd vanaf het standaardadres van de website}}'
-      section_branding: Huisstijl
-      section_branding_info: 'Hoe de mails eruitzien. Laat leeg voor de standaardopmaak.'
-      section_branding_summary: '{changed, plural, =0 {Standaardopmaak} other {{logo, select, yes {Met logo} other {Zonder logo}} · {color, select, yes {eigen kleur} other {standaardkleur}}{footer, select, yes { · eigen tekst onderaan} other {}}{design, select, yes { · eigen template} other {}}}}'
+      section_branding: 'Opmaak van de mails'
+      section_branding_info: 'De tekst onderaan en het template van de mails. Kleuren en logo komen uit de huisstijl en de uitstraling van het formulier.'
+      section_branding_summary: '{changed, plural, =0 {Standaardopmaak} other {{footer, select, yes {Eigen tekst onderaan{design, select, yes { · eigen template} other {}}} other {Eigen template}}}}'
       subject: 'E-mail onderwerp'
       from_email: 'Afzender e-mailadres'
       from_name: 'Afzender naam'
       customer_email_field: 'Veld met het e-mailadres van de klant'
       include_copy: 'Ingevulde gegevens tonen'
-      brand_color: Huisstijlkleur
-      logo: Logo
       footer_text: 'Tekst onderaan'
       template: Mailtemplate
       template_default: Standaard

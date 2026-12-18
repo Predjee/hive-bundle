@@ -10,9 +10,19 @@ use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
+use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
+use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
 
 final class MailBrandingResolverTest extends TestCase
 {
+    private InMemoryFormBrands $brands;
+
+    protected function setUp(): void
+    {
+        $this->brands = new InMemoryFormBrands();
+    }
+
     public function testConfigurationIsTheDefault(): void
     {
         $branding = $this->resolver()->resolve(new Form('form'), 'https://example.test', 'en');
@@ -27,7 +37,8 @@ final class MailBrandingResolverTest extends TestCase
     public function testFormOverridesWin(): void
     {
         $form = new Form('form');
-        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ABCDEF', 7, 'Own footer', 'event')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('Own footer', 'event')));
+        $this->brands->save($form, BrandColor::fromHex('#ABCDEF'), BrandLogo::fromMedia(7));
 
         $branding = $this->resolver()->resolve($form, 'https://example.test', 'nl');
 
@@ -41,7 +52,7 @@ final class MailBrandingResolverTest extends TestCase
     public function testUnsafeOrUnknownValuesFallBack(): void
     {
         $form = new Form('form');
-        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('red;background:url(x)', template: 'removed')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding(template: 'removed')));
 
         $branding = $this->resolver()->resolve($form, null, 'en');
 
@@ -53,7 +64,7 @@ final class MailBrandingResolverTest extends TestCase
     public function testEmptyBrandingIsNotStored(): void
     {
         $form = new Form('form');
-        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding(footerText: '  ')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('  ')));
 
         self::assertEquals(new MailBranding(), $form->getMailSettings()->getMailBranding());
     }
@@ -71,6 +82,7 @@ final class MailBrandingResolverTest extends TestCase
                     'text' => null,
                 ],
             ]),
+            $this->brands,
             '#123456',
             '/logo.png',
             'Walking club',

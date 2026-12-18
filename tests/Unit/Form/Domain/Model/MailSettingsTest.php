@@ -117,7 +117,7 @@ final class MailSettingsTest extends TestCase
 
     public function testBrandingRoundTripsAndAnEmptyBrandingResetsToDefaults(): void
     {
-        $branding = new MailBranding('#ff6600', 7, 'Footer');
+        $branding = new MailBranding('Footer', 'event');
 
         $settings = new MailSettings()->withMailBranding($branding);
         self::assertEquals($branding, $settings->getMailBranding());

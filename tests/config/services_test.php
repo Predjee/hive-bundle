@@ -42,6 +42,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\FormReferences;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAppearanceSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
@@ -165,7 +166,7 @@ return static function (ContainerConfigurator $container): void {
     // The settings sections a Sulu host gets; the test kernel runs without enable_sulu.
     foreach ([
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class, FormPrivacySection::class,
-        FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
+        FormAppearanceSection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
         AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class, FollowUpSection::class,
     ] as $section) {
         $services->set($section)->tag(FormSettingsSectionInterface::TAG);

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
-use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
@@ -32,8 +31,8 @@ final readonly class SubmissionMailComposer
         private FormLocale $locale,
         private MailSender $sender,
         private MailAnswers $answers,
+        private MailBrandingResolver $branding,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
-        private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
     ) {

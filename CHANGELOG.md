@@ -12,6 +12,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A house style for the whole site.** *Settings > House style* sets the colours, fonts, corners and logo that
   forms, emails and invoices share, with a live preview; an empty field keeps what the configuration and the host
   set. Its own permission, *House style* (`yiggle.hive.brand`), makes it read-only or hides it.
+- **A form's own colour and logo.** *Appearance* on a form's *Settings* tab sets its main colour and logo; empty
+  follows the house style. The colour and logo a form set under *Branding* on its *Emails* tab move there, and that
+  section, now *Mail design*, keeps the footer text and the template.
 - **Invoices in your own look.** *Settings > Shop settings* has an **Invoice layout** tab: place, move and remove
   the blocks of the invoice on an A4 page, with the mouse or the keyboard, and set the logo from the media library,
   an accent colour that stays readable, the font, how lines are shown and the footer text per language. Required

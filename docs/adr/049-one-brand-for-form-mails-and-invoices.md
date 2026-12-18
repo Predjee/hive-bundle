@@ -158,8 +158,9 @@ their status.
   each to its `yiggle_hive.brand` key. `mail.footer_text` and `mail.templates` stay: they are mail content.
 - The theme variables in mail templates are renamed (`on_brand` → `on_primary`, `body` → `text`, `subtle` and
   `border_strong` become derived, `font_family` → `font_body`); UPGRADE.md lists them for overridden templates.
-- The 0.8 migration creates `hive_brand`, adds the form's `brand_primary_color` and `brand_logo_media_id`, and moves
-  `brandColor` and `logoMediaId` out of every form's `mail_branding`; `footerText` and `template` stay there.
+- The 0.8 migration creates `hive_brand` and `hive_form_brand`, one row per form that sets a brand of its own, and
+  moves `brandColor` and `logoMediaId` out of every form's `mail_branding` into it; `footerText` and `template` stay
+  there. The form's brand is a table of its own, not columns of `hive_forms`, so `FormInterface` gains no method.
 - Invoice layouts are new in 0.8, so their `style` changes without a migration step.
 
 ### 9. The installer, later

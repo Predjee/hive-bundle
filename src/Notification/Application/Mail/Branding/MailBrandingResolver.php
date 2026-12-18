@@ -8,7 +8,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
 
 /**
  * @internal Combines the bundle configuration with the overrides of a form.
@@ -38,6 +40,7 @@ final readonly class MailBrandingResolver
 
     public function __construct(
         private MailTemplateRegistry $templates,
+        private FormBrandRepositoryInterface $formBrands,
         #[Autowire(param: 'yiggle_hive.mail.brand_color')]
         private string $brandColor = self::DEFAULT_COLOR,
         #[Autowire(param: 'yiggle_hive.mail.logo_url')]
@@ -95,11 +98,13 @@ final readonly class MailBrandingResolver
     public function resolve(FormInterface $form, ?string $origin, string $locale): ResolvedMailBranding
     {
         $own = $form->getMailSettings()->getMailBranding();
-        $configColor = new MailBranding($this->brandColor)->brandColor ?? self::DEFAULT_COLOR;
-        $logo = $own->logoMediaId !== null ? $this->logoUrls?->resolve($own->logoMediaId, $locale) : null;
+        $brand = $this->formBrands->overridesOf($form);
+        $configColor = preg_match(MailBranding::COLOR_PATTERN, $this->brandColor) === 1 ? strtolower($this->brandColor) : self::DEFAULT_COLOR;
+        $logoId = $brand->logo?->mediaId;
+        $logo = $logoId !== null ? $this->logoUrls?->resolve($logoId, $locale) : null;
 
         return new ResolvedMailBranding(
-            $own->brandColor ?? $configColor,
+            isset($brand->colors[BrandColorRole::Primary->value]) ? $brand->colors[BrandColorRole::Primary->value]->hex : $configColor,
             $this->absolute($logo ?? $this->logoUrl, $origin),
             $own->footerText ?? $this->footerText,
             $this->templates->html($own->template),

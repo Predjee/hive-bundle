@@ -7,12 +7,13 @@ namespace Yiggle\Hive\Tests\Functional\Notification;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
-use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormBrand;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Application\Mail\Branding\ResolvedMailBranding;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
 
@@ -55,7 +56,6 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $form->rename('Walk');
         $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
         $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withSubject('Registration of {{name}}')));
-        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('name-field');
@@ -65,6 +65,8 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($form);
+        $this->em->persist($brand = new FormBrand($form));
+        $brand->rebrand(BrandColor::fromHex('#ff6600'), null);
         $this->em->flush();
 
         $this->client->request('POST', '/admin/api/hive/forms/test-mail-form/test-mail');

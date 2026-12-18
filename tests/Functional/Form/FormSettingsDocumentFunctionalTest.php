@@ -13,6 +13,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
 {
     private const array SETTINGS = [
         'title' => 'Every setting',
+        'brandPrimaryColor' => '#0a7d8c',
         'locale' => 'default',
         'limitRegistrations' => true,
         'maxRegistrations' => 40,
@@ -80,7 +81,6 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         'includeFormCopyInCustomerMail' => true,
         'fromEmail' => 'events@example.com',
         'fromName' => 'Events',
-        'mailBrandColor' => '#0a7d8c',
         'mailFooterText' => 'Our address',
     ];
 

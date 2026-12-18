@@ -205,14 +205,14 @@ answers behind.
 
 The *Emails* tab is one page with the same list on the left as *Settings*. Each mail says who gets it, for example
 "Mail to treasurer@example.com and 1 more" or "Confirmation to the address in “Your email”". A mail that is on but
-reaches nobody (no receiver, or no address field chosen) is marked *Needs attention*. **Sender** and **Branding**
+reaches nobody (no receiver, or no address field chosen) is marked *Needs attention*. **Sender** and **Mail design**
 are listed under *For administrators*.
 
 | Section | What you set |
 |---------|--------------|
 | **Mail to your organisation** | *Mail your organisation* (see below), **Send a mail to** (one or more receivers) and, for a mail per submission, subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
 | **Confirmation to the person who filled in the form** | *Send a confirmation…* switch, the field holding their email address, subject, text, **Extra texts** with their rules, and the same two checkboxes. |
-| **Sender** and **Branding** | Sender address and name; brand color, logo, footer text and mail template. |
+| **Sender** and **Mail design** | Sender address and name; footer text and mail template. |
 
 *Mail your organisation* has three choices:
 
@@ -256,8 +256,9 @@ out after the form is finished, so these rules may use any field of the form.
 
 ### Look and testing
 
-Under **Branding** you override the site's color, logo and footer for this form, or pick a registered
-template. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
+Under **Mail design** you override the site's footer for this form, or pick a registered template. The colour and
+logo of the mails come from the house style (*Settings > House style*), or from **Appearance** on the form's *Settings*
+tab when the form has its own. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
 saved settings.
 
 ## Places and closing date

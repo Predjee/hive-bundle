@@ -419,6 +419,52 @@
         ]
     },
     {
+        "name": "appearance",
+        "kind": "section",
+        "label": "yiggle_hive.form.settings.appearance.title",
+        "description": "yiggle_hive.form.settings.appearance.info",
+        "colspan": 6,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "brandPrimaryColor",
+                "kind": "field",
+                "label": "yiggle_hive.form.settings.appearance.primary_color",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "color",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "brandLogo",
+                "kind": "field",
+                "label": "yiggle_hive.form.settings.appearance.logo",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_media_selection",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "types",
+                        "type": "string",
+                        "value": "image",
+                        "title": null
+                    }
+                ],
+                "types": []
+            }
+        ]
+    },
+    {
         "name": "advanced",
         "kind": "section",
         "label": "yiggle_hive.form.settings.advanced.title",
