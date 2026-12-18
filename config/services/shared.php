@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
+use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
@@ -19,10 +20,11 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{commerce: array{enabled: bool}} $config */
+    /** @var array{commerce: array{enabled: bool}, brand: array<string, mixed>} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     // Each money context registers nothing while it is off.
     $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
+    $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
 

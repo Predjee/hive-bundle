@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
 
 /*
  * Configuration tree of `yiggle_hive`, imported by the bundle class. Every node has an info() so
@@ -42,6 +43,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->end()
+        ->append(BrandConfiguration::node())
         ->arrayNode('mail')
         ->info('Look of the mails; editors can override color, logo, footer and template per form.')
         ->addDefaultsIfNotSet()

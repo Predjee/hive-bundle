@@ -206,7 +206,7 @@ without a deploy. `yiggle_hive.brand` in configuration stays the developer's pla
 
 ## Affected contexts
 
-`Shared` (Domain: `Brand` and its parts, `BrandOverrides`, `BrandProviderInterface`; Application: `BrandResolver`;
+`Shared` (Domain: `Brand` and its parts, `BrandOverrides`; Application: `BrandProviderInterface`, `BrandResolver`;
 Infrastructure: `hive_brand`, the *House style* settings section), `Form` (the per-form brand, the form's root
 custom properties), `Notification` (mail theme from the brand, the mail Twig blocks, `MailBranding` without colour
 and logo), `Invoicing` (the brand in layout versions, `InvoiceStyle` without accent colour and font, the footer
