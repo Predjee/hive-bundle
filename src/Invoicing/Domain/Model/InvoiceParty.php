@@ -34,7 +34,7 @@ final class InvoiceParty
             'postalCode' => $shop->business()->postalCode(),
             'city' => $shop->business()->city(),
             'country' => $shop->business()->country(),
-            'taxNumber' => $shop->tax()->chargesTax() ? $shop->business()->taxNumber() : null,
+            'taxNumber' => $shop->business()->taxNumber(),
             'chamberOfCommerceNumber' => $shop->business()->chamberOfCommerceNumber(),
             'iban' => $account?->isIban() === true ? $account->formattedNumber() : null,
             'bic' => $account?->bic,

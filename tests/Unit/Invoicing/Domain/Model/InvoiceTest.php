@@ -95,6 +95,17 @@ final class InvoiceTest extends TestCase
         self::assertSame(Invoice::INVOICE_KEY, $invoice->getIssueKey());
     }
 
+    public function testASellerWithoutTaxKeepsItsTaxNumberForTheEInvoice(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeTax($shop->tax()->withTaxCharged(false));
+
+        $seller = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, InvoiceFixtures::layoutVersion(), '2027-00001', new \DateTimeImmutable('2027-03-01'))->getSeller();
+
+        self::assertFalse($seller['chargesTax']);
+        self::assertSame('NL123456789B01', $seller['taxNumber']);
+    }
+
     public function testAReverseChargedLineAsksForTheReverseChargeNote(): void
     {
         $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);

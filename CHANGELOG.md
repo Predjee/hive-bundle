@@ -88,6 +88,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **An invoice keeps the seller's tax number also when the seller charges no tax.** `InvoiceInterface::getSeller()`
+  returns `taxNumber` for a seller under a small-business scheme too, because an e-invoice with an exempt line has to
+  name it. The PDF still hides it for such a seller.
 - **Invoices wear the house style.** Saving the invoice layout keeps the house style's colour, fonts and logo in the
   new version, so an issued invoice never changes; the layout editor shows them read-only, links to *House style* and
   says when the house style changed since. The layout's own accent colour, font and logo upload are gone. A brand font

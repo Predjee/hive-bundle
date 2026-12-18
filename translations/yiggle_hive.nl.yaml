@@ -148,6 +148,8 @@ yiggle_hive:
       amount: Bedrag
       over: 'over %amount%'
       no_vat: 'Er wordt geen belasting berekend.'
+      exempt: 'Deze levering is vrijgesteld van %tax%.'
+      pdf_copy: 'Pdf-kopie van %number%'
       paid: 'Dit bedrag is betaald.'
       number: Nummer
       reference: 'Uw referentie'

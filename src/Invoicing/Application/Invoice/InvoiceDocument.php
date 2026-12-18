@@ -68,7 +68,7 @@ final readonly class InvoiceDocument
                 postalCode: $seller['postalCode'],
                 city: $seller['city'],
                 countryName: $this->country($seller['country'], $locale),
-                taxNumber: $seller['taxNumber'],
+                taxNumber: $seller['chargesTax'] ? $seller['taxNumber'] : null,
                 chamberOfCommerceNumber: $seller['chamberOfCommerceNumber'],
                 iban: $seller['iban'],
                 email: $seller['email'],

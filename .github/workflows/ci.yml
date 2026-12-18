@@ -149,6 +149,45 @@ jobs:
       - name: Runtime without dev autoload
         run: composer smoke-no-dev
 
+  peppol-validation:
+    name: E-invoices against the official Peppol BIS rules
+    runs-on: ubuntu-latest
+    env:
+      # phorm 3.1.4 ships Peppol BIS Billing 3.1.0 as VES 2026.11; bump both with each Peppol release.
+      PEPPOL_VES_VERSION: '2026.11'
+      HIVE_EINVOICE_SCENARIO_DIR: ${{ github.workspace }}/var/einvoice-scenarios
+    services:
+      phorm:
+        image: phelger/phorm:3.1.4
+        ports:
+          - 8080:8080
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Write the scenario documents
+        run: |
+          mkdir -p "$HIVE_EINVOICE_SCENARIO_DIR"
+          vendor/bin/phpunit --filter PeppolBisUblWriterTest
+      - name: Validate them with phorm
+        run: |
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/ready > /dev/null && break; sleep 2; done
+          failed=0
+          for file in "$HIVE_EINVOICE_SCENARIO_DIR"/*.xml; do
+            kind=$(basename "$file" | cut -d- -f1)
+            result=$(curl -sS -X POST -H 'X-Token: phorm-dev-token' -H 'Content-Type: application/xml' \
+              --data-binary @"$file" "http://localhost:8080/api/validate/eu.peppol.bis3:$kind:$PEPPOL_VES_VERSION")
+            echo "$(basename "$file"): $(echo "$result" | jq -r '.validity')"
+            echo "$result" | jq -r '.results[].items[] | "  \(.errorLevel) \(.errorText)"'
+            if [ "$(echo "$result" | jq -r '.validity')" != "valid" ]; then failed=1; cat "$file"; fi
+          done
+          exit $failed
   bc-check:
     name: Backward compatibility (@api since the last release)
     runs-on: ubuntu-latest

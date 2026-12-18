@@ -148,6 +148,8 @@ yiggle_hive:
       amount: Amount
       over: 'over %amount%'
       no_vat: 'No tax is charged.'
+      exempt: 'This supply is exempt from %tax%.'
+      pdf_copy: 'PDF copy of %number%'
       paid: 'This amount has been paid.'
       number: Number
       reference: 'Your reference'
