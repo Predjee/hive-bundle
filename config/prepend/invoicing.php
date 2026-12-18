@@ -22,6 +22,19 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
+    if ($builder->hasExtension('sulu_admin')) {
+        $builder->prependExtensionConfig('sulu_admin', [
+            'resources' => [
+                InvoicingAdminKeys::RESOURCE_KEY_INVOICES => [
+                    'routes' => [
+                        'list' => 'hive_invoices_list',
+                        'detail' => 'hive_invoice_download',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
     if ($builder->hasExtension('sulu_search')) {
         $builder->prependExtensionConfig('sulu_search', [
             'admin' => [

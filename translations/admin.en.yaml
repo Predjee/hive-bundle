@@ -852,6 +852,7 @@ yiggle_hive:
       reset: 'Clear answers'
   commerce:
     navigation:
+      invoices: Invoices
       sales: Sales
       discount_codes: 'Discount codes'
       shop_settings: 'Shop settings'
@@ -1083,6 +1084,25 @@ yiggle_hive:
         confirm: 'Mark as paid'
         cancel: Cancel
     invoices:
+      empty: 'No invoices yet'
+      empty_next: 'Invoices appear here once a form sends them. Set that on a form''s Payment tab.'
+      number: Number
+      issued_at: Date
+      customer: Customer
+      form: Form
+      amount: Amount
+      amount_open: Open
+      due_date: 'Due date'
+      kind:
+        title: Kind
+        invoice: Invoice
+        credit_note: 'Credit note'
+      status:
+        title: Status
+        paid: Paid
+        open: Open
+        overdue: Overdue
+        credited: Credited
       title: 'Invoices'
       info: 'An invoice with a number is made when the payment comes in: online at once, in cash or by transfer once you mark it as paid in the submissions. Or, for orders paid by transfer, when the order is placed: the invoice then asks to pay within the payment term. Refunds get a credit note.'
       send: 'Send an invoice?'

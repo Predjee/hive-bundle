@@ -852,6 +852,7 @@ yiggle_hive:
       reset: 'Antwoorden wissen'
   commerce:
     navigation:
+      invoices: Facturen
       sales: Verkoop
       discount_codes: 'Kortingscodes'
       shop_settings: 'Winkelinstellingen'
@@ -1083,6 +1084,25 @@ yiggle_hive:
         confirm: 'Markeren als betaald'
         cancel: Annuleren
     invoices:
+      empty: 'Nog geen facturen'
+      empty_next: 'Facturen staan hier zodra een formulier ze verstuurt. Dat stel je in op het tabblad Betaling van een formulier.'
+      number: Nummer
+      issued_at: Datum
+      customer: Klant
+      form: Formulier
+      amount: Bedrag
+      amount_open: Open
+      due_date: Vervaldatum
+      kind:
+        title: Soort
+        invoice: Factuur
+        credit_note: Creditnota
+      status:
+        title: Status
+        paid: Betaald
+        open: Open
+        overdue: 'Te laat'
+        credited: Gecrediteerd
       title: 'Facturen'
       info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur. Of, voor bestellingen die per overboeking betaald worden, bij de bestelling: de factuur vraagt dan om binnen de betaaltermijn te betalen.'
       send: 'Factuur sturen?'

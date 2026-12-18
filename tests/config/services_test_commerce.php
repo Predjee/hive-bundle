@@ -22,6 +22,7 @@ use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutAdminController;
 use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceLayoutVersionsAdminController;
+use Yiggle\Hive\Invoicing\UserInterface\Controller\Admin\InvoiceListAdminController;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
@@ -119,6 +120,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ShopSettingsAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(InvoiceListAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(InvoiceLayoutAdminController::class)
         ->tag('controller.service_arguments');

@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Dompdf\Dompdf;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListQueryInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
@@ -27,6 +28,7 @@ use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceListQuery;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLayoutAuthors;
@@ -102,6 +104,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(InvoiceListQueryInterface::class, InvoiceListQuery::class);
     $services->alias(InvoiceLayoutRepositoryInterface::class, InvoiceLayoutRepository::class);
     $services->alias(InvoiceBlockCatalogInterface::class, InvoiceBlockRegistry::class);
     $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
@@ -122,6 +125,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Search/',
         ...($invoices ? [] : [
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Admin/',
+            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceRemindersSection.php',
         ]),

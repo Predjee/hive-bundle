@@ -16,10 +16,12 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
- * Only registered with invoices enabled. The layout is a shop setting and needs their permission; it is an item of
- * *Sales*, after the shop settings.
+ * Only registered with invoices enabled. *Invoices* opens *Sales*, as daily work comes first, and needs its own
+ * permission; the layout is a shop setting and needs theirs, so it comes after the shop settings.
  *
  * @internal
  */
@@ -35,6 +37,12 @@ final class InvoicingAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
+        if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
+            $invoices = new NavigationItem(InvoicingAdminKeys::NAVIGATION_INVOICES);
+            $invoices->setPosition(5);
+            $invoices->setView(InvoicingAdminKeys::LIST_VIEW);
+            SalesNavigation::in($navigationItemCollection)->addChild($invoices);
+        }
         if (! $this->canView()) {
             return;
         }
@@ -48,6 +56,18 @@ final class InvoicingAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
+        if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createListViewBuilder(InvoicingAdminKeys::LIST_VIEW, '/invoices')
+                    ->setResourceKey(InvoicingAdminKeys::RESOURCE_KEY_INVOICES)
+                    ->setListKey(InvoicingAdminKeys::LIST_KEY)
+                    ->setTitle('yiggle_hive.commerce.invoices.title')
+                    ->addListAdapters([EmptyListState::ADAPTER])
+                    ->addAdapterOptions(new EmptyListState('yiggle_hive.commerce.invoices.empty', 'yiggle_hive.commerce.invoices.empty_next')->adapterOptions())
+                    ->disableColumnOptions()
+            );
+        }
         if (! $this->canView()) {
             return;
         }
@@ -58,9 +78,30 @@ final class InvoicingAdmin extends Admin
         );
     }
 
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                HiveAdminKeys::SECURITY_GROUP => [
+                    InvoicingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW],
+                ],
+            ],
+        ];
+    }
+
     private function canView(): bool
     {
-        return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            && $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
+        return $this->canForm() && $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT);
+    }
+
+    private function canForm(): bool
+    {
+        return $this->can(FormAdminPermissions::SECURITY_CONTEXT);
+    }
+
+    private function can(string $context): bool
+    {
+        return $this->securityChecker->hasPermission($context, PermissionTypes::VIEW);
     }
 }

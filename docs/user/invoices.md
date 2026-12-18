@@ -73,8 +73,9 @@ page the customer can print or save.
 
 ## How it looks
 
-Your logo, accent colour, font, footer text and where each part of the invoice goes are set in the
-[invoice layout](invoice-layout.md). An invoice keeps the layout it was issued with.
+Colours, fonts and logo come from the house style (*Settings > House style*); the footer text and where each part of
+the invoice goes are set in the [invoice layout](invoice-layout.md) under *Sales > Invoice layout*. An invoice keeps
+the layout and house style it was issued with.
 
 ## In the inbox
 
@@ -83,7 +84,13 @@ amount. **Download** saves the file; it needs permission to view the form's subm
 
 ## Finding an invoice
 
-Type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
+*Sales > Invoices* lists every invoice and credit note, newest first: number, kind, date, customer, form, amount,
+what is still open, due date and status (*Paid*, *Open*, *Overdue*, *Credited*). Filter by kind, status and date, and
+search by number or customer. Seeing the list needs the *Invoices* permission (`yiggle.hive.invoices`); invoices of a
+form whose submissions you may not view are left out. An issued invoice never changes: a correction is a refund with
+a credit note.
+
+You can also type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
 You see it when you may view the form's submissions.
 
 In the export, forms that issued an invoice get the columns **Invoice number** and **Credit note number**.

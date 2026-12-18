@@ -34,7 +34,7 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v16' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v17' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
@@ -172,6 +172,7 @@ class MinimalTestKernel extends Kernel
             $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Admin/InvoiceListAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutVersionsAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');

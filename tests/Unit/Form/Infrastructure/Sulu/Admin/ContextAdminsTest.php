@@ -49,7 +49,7 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
         self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
         self::assertSame(
-            [DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
             $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
@@ -82,10 +82,10 @@ final class ContextAdminsTest extends TestCase
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
     }
 
-    public function testWithoutThePaymentPermissionSalesHoldsOnlyTheShopSettings(): void
+    public function testWithoutThePaymentPermissionSalesHasNoDiscountCodes(): void
     {
         self::assertSame(
-            [OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
             $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertFalse($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES), 'Without an item Sales is left out.');
@@ -121,6 +121,15 @@ final class ContextAdminsTest extends TestCase
         self::assertNull($views[InvoicingAdminKeys::LAYOUT_VIEW]->getParent());
         self::assertSame([OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details'], $this->tabsInSuluOrder($views, OrderingAdminKeys::SHOP_SETTINGS_VIEW));
         self::assertArrayNotHasKey(InvoicingAdminKeys::LAYOUT_VIEW, $this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)));
+    }
+
+    public function testTheInvoiceListNeedsItsOwnPermission(): void
+    {
+        $denied = $this->denying(InvoicingAdminKeys::SECURITY_CONTEXT);
+
+        self::assertNotContains(InvoicingAdminKeys::LIST_VIEW, $this->childViews($this->navigation($denied), PaymentAdminKeys::NAVIGATION_SALES));
+        self::assertArrayNotHasKey(InvoicingAdminKeys::LIST_VIEW, $this->views($denied));
+        self::assertSame(InvoicingAdminKeys::LIST_KEY, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getOption('listKey'));
     }
 
     public function testDiscountDetailsAreSettingsDocumentsAndAddViewsOpenTheEditView(): void
@@ -295,6 +304,7 @@ final class ContextAdminsTest extends TestCase
             PaymentAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
+            InvoicingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW],
         ], $contexts['Sulu']['Yiggle Hive']);
     }
 

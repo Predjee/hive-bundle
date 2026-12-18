@@ -38,7 +38,8 @@ changes only come in a major release and are listed in
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
 - **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
-  reminder mails. Off unless `commerce.enabled` is set.
+  reminder mails, all under one *Sales* menu (invoices, discount codes, shop settings, invoice layout). Off unless
+  `commerce.enabled` is set.
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).

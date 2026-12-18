@@ -82,7 +82,8 @@
    invoice is marked overdue and no reminder goes out: install it when a form invoices on placement.
 11. **Roles for the house style.** In *Settings > User roles*, give the roles that may change the site's look the new
    *House style* permission (`yiggle.hive.brand`): *View* to see it, *Edit* to change it. Leave it out where the
-   brand stays in the configuration.
+   brand stays in the configuration. Give the roles that look up invoices the new *Invoices* permission
+   (`yiggle.hive.invoices`) for the list under *Sales > Invoices*.
 12. **Mail look from the brand.** `yiggle_hive.mail.brand_color`, `mail.logo_url` and `mail.theme` are gone; set them
    under `yiggle_hive.brand` (see the house style in [Configuration](docs/user/configuration.md#house-style)):
 

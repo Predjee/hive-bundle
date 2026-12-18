@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Invoicing;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
@@ -28,6 +31,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 {
@@ -93,6 +97,74 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 
         $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId());
         self::assertResponseIsSuccessful();
+    }
+
+    public function testTheInvoiceListShowsInvoicesAndCreditNotesNewestFirstAndFiltersThem(): void
+    {
+        $this->createOpenPayment(InvoiceMode::OnPayment);
+        $provider = $this->provider();
+        $provider->status = PaymentStatus::Completed;
+        $this->webhook();
+        $provider->status = PaymentStatus::Refunded;
+        $this->webhook();
+        [$invoice, $creditNote] = $this->invoices();
+
+        $rows = $this->invoiceList([]);
+        self::assertSame([$creditNote->getNumber(), $invoice->getNumber()], array_column($rows, 'number'));
+        self::assertSame('Credited', $rows[1]['status']);
+        self::assertNull($rows[0]['status'], 'A credit note has no status of its own.');
+
+        self::assertSame([$creditNote->getNumber()], array_column($this->invoiceList([
+            'filter' => [
+                'kind' => 'credit_note',
+            ],
+        ]), 'number'));
+        self::assertSame([$invoice->getNumber()], array_column($this->invoiceList([
+            'filter' => [
+                'status' => 'credited',
+            ],
+        ]), 'number'));
+        self::assertSame([], $this->invoiceList([
+            'filter' => [
+                'status' => 'paid,open,overdue',
+            ],
+        ]));
+        self::assertSame([$invoice->getNumber()], array_column($this->invoiceList([
+            'search' => $invoice->getNumber(),
+        ]), 'number'));
+        self::assertSame([], $this->invoiceList([
+            'filter' => [
+                'issuedAt' => [
+                    'to' => '2000-01-01',
+                ],
+            ],
+        ]));
+    }
+
+    public function testTheInvoiceListNeedsItsPermission(): void
+    {
+        $checker = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $checker);
+        $checker->deny(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        $this->client->request('GET', '/admin/api/hive/invoices');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function invoiceList(array $query): array
+    {
+        $this->client->request('GET', '/admin/api/hive/invoices?' . http_build_query($query));
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        return $data['_embedded']['hive_invoices'];
     }
 
     public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void
