@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * Empty on purpose: FieldMetadataVisitor adds the steps editor to it.

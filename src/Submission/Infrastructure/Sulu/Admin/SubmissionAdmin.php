@@ -13,6 +13,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -76,7 +77,7 @@ final class SubmissionAdmin extends Admin
     {
         return [
             'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
+                HiveAdminKeys::SECURITY_GROUP => [
                     SubmissionAdminKeys::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Shop\PaymentDetails;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;

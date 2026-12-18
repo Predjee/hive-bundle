@@ -15,11 +15,11 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * Only registered with commerce enabled.
@@ -245,7 +245,7 @@ final class DiscountAdmin extends Admin
     private function document(string $name, string $resourceKey, string $formKey, array $toolbarActions, string $parent, ?string $editView = null): ViewBuilderInterface
     {
         $builder = $this->viewBuilderFactory
-            ->createViewBuilder($name, '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+            ->createViewBuilder($name, '/details', HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
             ->setOption('tabTitle', 'sulu_admin.details')
             ->setOption('resourceKey', $resourceKey)
             ->setOption('formKey', $formKey)

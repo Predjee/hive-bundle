@@ -20,12 +20,8 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountsList;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\FormListColumnInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
@@ -34,7 +30,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
@@ -48,6 +43,10 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
@@ -104,7 +103,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         sort($tagged);
 
         self::assertSame($expected, $tagged);
-        self::assertTrue($builder->getDefinition(SettingsFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
+        self::assertTrue($builder->getDefinition(SettingsScreenMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
     }
 
     public function testTheInvoiceSectionComesWithTheInvoiceSwitch(): void
@@ -129,7 +128,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::TAG))),
         );
         self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));
-        self::assertTrue($builder->getDefinition(AdminFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
+        self::assertTrue($builder->getDefinition(SettingsScreenMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
     }
 
     /**

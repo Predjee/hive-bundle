@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
@@ -18,6 +17,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * The days live with the form's invoice settings, the text with its other lifecycle mails. One text serves every

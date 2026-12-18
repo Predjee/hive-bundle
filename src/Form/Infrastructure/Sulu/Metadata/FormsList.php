@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 
 /**
  * @internal

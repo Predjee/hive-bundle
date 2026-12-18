@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * Keyed by the form's uuid, as documented in docs/developer/extending/own-data.md.

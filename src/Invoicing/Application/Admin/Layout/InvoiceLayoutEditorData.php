@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Admin\Layout;
 
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
@@ -16,6 +14,8 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption;
 
 /**
  * Everything the layout editor shows: the current version and the blocks, zones and choices it may use. Labels are

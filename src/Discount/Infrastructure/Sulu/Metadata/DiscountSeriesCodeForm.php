@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * Everything comes from the series, so it can only be switched off on its own.

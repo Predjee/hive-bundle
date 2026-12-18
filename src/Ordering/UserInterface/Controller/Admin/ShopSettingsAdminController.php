@@ -32,6 +32,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
 use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
@@ -201,7 +202,7 @@ final class ShopSettingsAdminController extends AbstractController
                 ],
                 $this->summaries->of($settings, $locale),
             ),
-            FormSettingsSections::READ_ONLY_KEY => $canEdit ? [] : ShopSettingsSummaries::SECTIONS,
+            SettingsConditions::READ_ONLY_KEY => $canEdit ? [] : ShopSettingsSummaries::SECTIONS,
         ];
     }
 }

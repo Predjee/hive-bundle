@@ -37,26 +37,44 @@
    | `Yiggle\Hive\Ordering\Domain\Model\InvoiceMode` | `Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode` |
    | `Yiggle\Hive\Ordering\Domain\Model\InvoiceType` | `Yiggle\Hive\Invoicing\Domain\Model\InvoiceType` |
 
-4. **Messenger routing (with invoices).** Route `Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices`
+4. **Admin list, admin form and settings field types moved to `Shared`.** Each keeps its name; only the context in the
+   namespace changes, from Form to Shared. The tags `yiggle_hive.admin.list` and `yiggle_hive.admin.form` stay. The
+   same Rector set renames the imports, or by hand:
+
+   | 0.7 | 0.8 |
+   |-----|-----|
+   | `Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder` | `Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder` |
+   | `Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface` | `Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface` |
+   | `Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder` | `Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListBuilder` |
+   | `Yiggle\Hive\Form\Application\Admin\Metadata\AdminListColumn` | `Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListColumn` |
+   | `Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface` | `Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsField` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsFields` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFields` |
+   | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder` |
+
+5. **Messenger routing (with invoices).** Route `Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices`
    instead of the 0.7 name; `bin/console yiggle:hive:check` reports it while it is missing.
-5. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
+6. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
    constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
    replacement for reading it.
-6. **Daily summaries.** A form can send its organisation one summary a day. Route
+7. **Daily summaries.** A form can send its organisation one summary a day. Route
    `Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest` to the async transport, so each form's summary
    retries on its own; `yiggle:hive:check` fails until it is. With `symfony/scheduler` the bundle schedules it at 07:00; without it, add `0 7 * * * bin/console yiggle:hive:send-digests --quiet` to cron. Its links
    to the admin are built outside a request, so set `framework.router.default_uri` to the site's address, for
    example `https://example.com`.
-7. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
+8. **Template override.** The invoice is built from blocks now, so `@YiggleHive/ordering/invoice/invoice.html.twig`
    is gone. Move an override of it into the block templates it touches, under
    `templates/bundles/YiggleHiveBundle/invoicing/blocks/<key>.html.twig` (for example `lines.html.twig`), into the
    frame `invoicing/page.html.twig`, or for a change of look into its stylesheet `invoicing/invoice.css.twig`. The
    blocks receive an `InvoiceView` object instead of the `invoice` array.
-8. **Pay on invoice in the `@api` types.** `InvoiceMode` gains `OnPlacement` (`on_placement`): a `match` over it
+9. **Pay on invoice in the `@api` types.** `InvoiceMode` gains `OnPlacement` (`on_placement`): a `match` over it
    needs the new case. `InvoiceInterface` gains `getIssueDate()`, `getAmountDueMinor()`, `getDueDate()`,
    `getPaymentTermDays()`, `getPaymentReference()` and `isOverdueOn()`, which a class of your own implementing it must
    add; its `Seller` shape gains the optional keys `bic`, `accountNumber`, `bankCode` and `bankName`.
-9. **Overdue invoices and reminders need the scheduler.** With `symfony/scheduler` the bundle checks for overdue
+10. **Overdue invoices and reminders need the scheduler.** With `symfony/scheduler` the bundle checks for overdue
    invoices every morning at 06:00 and sends invoice reminders at 06:30, before the daily summary. Without it no
    invoice is marked overdue and no reminder goes out: install it when a form invoices on placement.
 

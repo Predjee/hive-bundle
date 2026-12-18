@@ -30,7 +30,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTabScreens;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
@@ -51,7 +51,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
-use Yiggle\Hive\Form\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
@@ -68,6 +67,10 @@ use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
+use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
+use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
@@ -174,6 +177,12 @@ return static function (ContainerConfigurator $container): void {
     // Sulu's, as the settings schema reads choices from a service with it.
     $services->set('sulu_admin.expression_language', ExpressionLanguage::class)
         ->args([null, [inline_service(ContainerExpressionLanguageProvider::class)->args([service('service_container')])]]);
+    $services->set(FormSettingsTabScreens::class)
+        ->autowire()
+        ->tag(SettingsScreenInterface::TAG);
+    $services->set(AdminFormScreens::class)
+        ->autowire()
+        ->tag(SettingsScreenInterface::TAG);
     $services->set(SettingsSchema::class)
         ->autowire();
     $services->set(SettingsSchemaAdminController::class)

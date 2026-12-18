@@ -235,10 +235,10 @@ parameters:
 			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataVisitor.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: src/Form/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
+			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\SettingsSectionKeysPass\:\:process\(\)" is 13, keep it under 8$#'

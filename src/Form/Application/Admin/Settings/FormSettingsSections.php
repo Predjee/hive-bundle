@@ -17,16 +17,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  */
 final readonly class FormSettingsSections
 {
-    /**
-     * The admin disables those fields.
-     */
-    public const string READ_ONLY_KEY = '_readOnly';
-
-    /**
-     * The admin leaves them out.
-     */
-    public const string HIDDEN_KEY = '_hidden';
-
     public const string STEPS = 'steps';
 
     public const string SUMMARIES_KEY = '_summaries';

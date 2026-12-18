@@ -14,19 +14,20 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountAmountFields;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsMetadataFactory;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -161,15 +162,15 @@ final class AdminMetadataParityTest extends TestCase
         );
     }
 
-    private function formLoader(TranslatorInterface $translator = new IdentityTranslator()): AdminFormMetadataLoader
+    private function formLoader(TranslatorInterface $translator = new IdentityTranslator()): SettingsScreenMetadataLoader
     {
         $forms = [new FormAddForm(), new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
 
-        return new AdminFormMetadataLoader(
-            new ServiceLocator(array_combine(
+        return new SettingsScreenMetadataLoader(
+            [new AdminFormScreens(new ServiceLocator(array_combine(
                 array_map(static fn (AdminFormInterface $form): string => $form::key(), $forms),
                 array_map(static fn (AdminFormInterface $form): \Closure => static fn (): AdminFormInterface => $form, $forms),
-            )),
+            )))],
             new SettingsMetadataFactory($translator),
             new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );

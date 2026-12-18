@@ -14,10 +14,10 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * Only registered with commerce enabled.
@@ -67,7 +67,7 @@ final class OrderingAdmin extends Admin
     {
         return [
             'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
+                HiveAdminKeys::SECURITY_GROUP => [
                     OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
                 ],
             ],
@@ -88,7 +88,7 @@ final class OrderingAdmin extends Admin
         );
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->createViewBuilder(OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details', HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
                 ->setOption('tabTitle', 'yiggle_hive.commerce.shop_settings.title')
                 ->setOption('resourceKey', OrderingAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
                 ->setOption('formKey', OrderingAdminKeys::FORM_SHOP_SETTINGS)

@@ -23,6 +23,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -179,7 +180,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertArrayNotHasKey('webhooks', $this->json());
-        self::assertSame([WebhooksSection::key()], $this->json()[FormSettingsSections::HIDDEN_KEY]);
+        self::assertSame([WebhooksSection::key()], $this->json()[SettingsConditions::HIDDEN_KEY]);
         self::assertStringNotContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
     }
 
@@ -191,8 +192,8 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/form');
 
         self::assertResponseIsSuccessful();
-        self::assertSame([WebhooksSection::key()], $this->json()[FormSettingsSections::READ_ONLY_KEY]);
-        self::assertSame([], $this->json()[FormSettingsSections::HIDDEN_KEY]);
+        self::assertSame([WebhooksSection::key()], $this->json()[SettingsConditions::READ_ONLY_KEY]);
+        self::assertSame([], $this->json()[SettingsConditions::HIDDEN_KEY]);
     }
 
     public function testWithoutFormEditThePayloadMarksTheBuilderAndEverySectionReadOnly(): void
@@ -203,7 +204,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/form');
 
         self::assertResponseIsSuccessful();
-        $readOnly = $this->json()[FormSettingsSections::READ_ONLY_KEY];
+        $readOnly = $this->json()[SettingsConditions::READ_ONLY_KEY];
         self::assertIsArray($readOnly);
         self::assertContains(FormSettingsSections::STEPS, $readOnly);
         self::assertContains(WebhooksSection::key(), $readOnly);

@@ -106,11 +106,6 @@ return [
             'referencingResources' => 31,
         ],
     ],
-    'Form/Infrastructure/Sulu/Settings/SettingsMetadataFactory.php::SettingsMetadataFactory' => [
-        'methods' => [
-            'field' => 34,
-        ],
-    ],
     'Form/UserInterface/Admin/List/FormList.php::FormList' => [
         'methods' => [
             'page' => 32,
@@ -380,6 +375,11 @@ return [
     'Shared/Infrastructure/Install/HostInstaller.php::HostInstaller' => [
         'methods' => [
             'controllers' => 50,
+        ],
+    ],
+    'Shared/Infrastructure/Sulu/Metadata/SettingsMetadataFactory.php::SettingsMetadataFactory' => [
+        'methods' => [
+            'field' => 34,
         ],
     ],
     'Submission/Application/Admin/FieldUsage.php::FieldUsage' => [

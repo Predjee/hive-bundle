@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata;
 
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 

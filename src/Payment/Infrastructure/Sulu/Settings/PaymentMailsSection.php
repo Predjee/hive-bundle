@@ -7,12 +7,12 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * Stored in the form's mail settings under their lifecycle mail key; only the admin fields live here.

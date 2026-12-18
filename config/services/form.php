@@ -19,8 +19,6 @@ use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
@@ -28,7 +26,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTabScreens;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
@@ -59,7 +57,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvid
 use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Content\FormResourceLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Content\FormSelectionPropertyResolver;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\FormReferences;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
@@ -127,10 +124,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->addTag(FormOverviewBlockInterface::TAG);
     $builder->registerForAutoconfiguration(FormOverviewWarningsInterface::class)
         ->addTag(FormOverviewWarningsInterface::TAG);
-    $builder->registerForAutoconfiguration(AdminListInterface::class)
-        ->addTag(AdminListInterface::TAG);
-    $builder->registerForAutoconfiguration(AdminFormInterface::class)
-        ->addTag(AdminFormInterface::TAG);
     $builder->registerForAutoconfiguration(FormListColumnInterface::class)
         ->addTag(FormListColumnInterface::TAG);
 
@@ -190,7 +183,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Form/UserInterface/Controller/Admin/'
         );
         $services->set(FormSettingsSections::class);
-        $services->set(SettingsSchema::class);
+        $services->set(FormSettingsTabScreens::class);
         $services->set(FormOverview::class);
         $services->set(FormWarnings::class);
         $services->set(FormListColumns::class);
@@ -217,9 +210,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\Hive\\Form\\Application\\Admin\\MessageHandler\\',
             '../../src/Form/Application/Admin/MessageHandler/'
         );
-
-        // The forms list controller reads its field descriptors here instead of from Sulu's XML lists.
-        $services->alias('yiggle_hive.admin.lists', AdminLists::class);
 
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();

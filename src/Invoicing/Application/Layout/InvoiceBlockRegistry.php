@@ -6,11 +6,11 @@ namespace Yiggle\Hive\Invoicing\Application\Layout;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockRule;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockSetting;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption;
 
 /**
  * @internal

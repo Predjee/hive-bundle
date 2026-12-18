@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Form\UserInterface\Admin\Resource;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 
 /**
  * @internal
@@ -64,8 +65,8 @@ final readonly class FormResource implements \JsonSerializable
             'title' => $this->title,
             'steps' => $this->steps,
             'revision' => $this->revision,
-            FormSettingsSections::READ_ONLY_KEY => $this->readOnly,
-            FormSettingsSections::HIDDEN_KEY => $this->hidden,
+            SettingsConditions::READ_ONLY_KEY => $this->readOnly,
+            SettingsConditions::HIDDEN_KEY => $this->hidden,
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

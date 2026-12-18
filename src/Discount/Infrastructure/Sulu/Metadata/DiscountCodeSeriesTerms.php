@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 
 /**
  * @internal

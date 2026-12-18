@@ -16,11 +16,6 @@ final class FormAdminKeys
      */
     public const string NAVIGATION_FORMS = 'yiggle_hive.form.navigation.forms';
 
-    /**
-     * Sulu shows it untranslated in *Settings > User roles*.
-     */
-    public const string SECURITY_GROUP = 'Yiggle Hive';
-
     public const string RESOURCE_KEY = 'hive_forms';
 
     public const string LIST_KEY = 'hive_forms_list';
@@ -43,8 +38,6 @@ final class FormAdminKeys
     public const string OVERVIEW_VIEW = self::EDIT_VIEW . '.overview';
 
     public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.form_overview';
-
-    public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
     /**
      * The lowest opens first; gaps leave room for host tabs.

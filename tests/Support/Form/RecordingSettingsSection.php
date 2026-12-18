@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Tests\Support\Form;
 
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 final class RecordingSettingsSection implements SecuredFormSettingsSectionInterface
 {

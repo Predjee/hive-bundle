@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * Only registered with commerce enabled.
@@ -59,7 +60,7 @@ final class PaymentAdmin extends Admin
     {
         return [
             'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
+                HiveAdminKeys::SECURITY_GROUP => [
                     PaymentAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
                 ],
             ],
@@ -77,7 +78,7 @@ final class PaymentAdmin extends Admin
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(PaymentAdminKeys::PAYMENT_VIEW, '/payment', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->createViewBuilder(PaymentAdminKeys::PAYMENT_VIEW, '/payment', HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
                 ->setOption('tabTitle', 'yiggle_hive.commerce.tabs.payment')
                 ->setOption('tabOrder', FormAdminKeys::TAB_PAYMENT)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)

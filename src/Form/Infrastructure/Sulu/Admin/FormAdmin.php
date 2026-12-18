@@ -24,6 +24,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormListViews;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsCheck;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsView;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormViewConfiguratorInterface;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * Navigation and security contexts; the views come from the configurators, in order. Other contexts run after it (lower
@@ -123,7 +124,7 @@ final class FormAdmin extends Admin
     {
         return [
             'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
+                HiveAdminKeys::SECURITY_GROUP => [
                     FormAdminPermissions::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::ADD,

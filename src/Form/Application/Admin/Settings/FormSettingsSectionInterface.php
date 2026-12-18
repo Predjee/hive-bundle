@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * Replace or remove a bundle section by decorating its service. Autoconfigured services are tagged automatically.

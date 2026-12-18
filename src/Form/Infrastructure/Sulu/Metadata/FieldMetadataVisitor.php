@@ -22,7 +22,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 
 /**
  * @internal
@@ -68,7 +68,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         $stepsBlock->setLabel($this->translator->trans('yiggle_hive.form.steps', [], 'admin', $locale), $locale);
         $stepsBlock->setDefaultType('step');
         $stepsBlock->setMinOccurs(1);
-        $stepsBlock->setDisabledCondition(SettingsMetadataFactory::disabledFor(FormSettingsSections::STEPS));
+        $stepsBlock->setDisabledCondition(SettingsConditions::disabledFor(FormSettingsSections::STEPS));
 
         $formId = $metadataOptions['id'] ?? null;
         $form = \is_string($formId) && $formId !== '' ? $this->forms?->findByUuid($formId) : null;

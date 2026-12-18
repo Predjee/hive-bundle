@@ -53,7 +53,7 @@ tagged through autoconfiguration, and no Sulu XML is needed.
 ```php
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 final readonly class CostCenterSection implements FormSettingsSectionInterface
 {

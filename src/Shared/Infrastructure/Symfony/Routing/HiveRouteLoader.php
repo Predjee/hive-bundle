@@ -21,6 +21,7 @@ final class HiveRouteLoader extends Loader
     private const array DIRECTORIES = [
         'website' => ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Website/'],
         'admin' => [
+            '@YiggleHiveBundle/src/Shared/UserInterface/Controller/Admin/',
             '@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/',
             '@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/',
             '@YiggleHiveBundle/src/Notification/UserInterface/Mail/Controller/Admin/',

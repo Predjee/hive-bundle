@@ -31,6 +31,7 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -106,7 +107,7 @@ final class ContextAdminsTest extends TestCase
     {
         $details = OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details';
 
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $this->views()[$details]->getType());
+        self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $this->views()[$details]->getType());
         self::assertSame(['sulu_admin.save'], $this->toolbarActions($this->views()[$details]));
         self::assertSame([], $this->toolbarActions($this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
     }
@@ -132,15 +133,15 @@ final class ContextAdminsTest extends TestCase
             DiscountAdminKeys::DISCOUNT_ADD_VIEW => DiscountAdminKeys::DISCOUNT_EDIT_VIEW,
             DiscountAdminKeys::SERIES_ADD_VIEW => DiscountAdminKeys::SERIES_EDIT_VIEW,
         ] as $add => $edit) {
-            self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$add . '.details']->getType());
+            self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$add . '.details']->getType());
             self::assertSame($edit, $views[$add . '.details']->getOption('editView'));
-            self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$edit . '.details']->getType());
+            self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$edit . '.details']->getType());
         }
         self::assertSame(
             ['sulu_admin.save', 'sulu_admin.delete', DiscountAdminKeys::DOWNLOAD_CODES_ACTION],
             $this->toolbarActions($views[DiscountAdminKeys::SERIES_EDIT_VIEW . '.details']),
         );
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[DiscountAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
+        self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[DiscountAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
     }
 
     public function testShopSettingsDoNotNeedThePaymentPermission(): void
@@ -174,9 +175,9 @@ final class ContextAdminsTest extends TestCase
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_hive.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame('hive_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.details']->getType());
+        self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.details']->getType());
         self::assertSame('/details', $views[FormAdminKeys::EDIT_VIEW . '.details']->getPath());
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.email']->getType());
+        self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.email']->getType());
         self::assertSame(['id'], $views[FormAdminKeys::EDIT_VIEW . '.email']->getOption('routerAttributesToFormMetadata'));
     }
 
@@ -194,7 +195,7 @@ final class ContextAdminsTest extends TestCase
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
         self::assertSame('hive_form_payment', $payment->getOption('formKey'));
         self::assertSame('yiggle_hive.commerce.tabs.payment', $payment->getOption('tabTitle'));
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $payment->getType());
+        self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $payment->getType());
     }
 
     public function testPaymentIsHiddenWithoutItsViewPermission(): void

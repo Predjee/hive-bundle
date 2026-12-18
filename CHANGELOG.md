@@ -88,6 +88,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   template per block under `@YiggleHive/invoicing/`. *Send an invoice?* stays on the *Payment* tab but is no payment setting
   anymore: `PaymentSettings` loses `getInvoiceMode()` and `withInvoiceMode()`. Nothing changes for editors or
   customers. See [UPGRADE.md](UPGRADE.md#07-to-08) and the Rector set `rector/upgrade-0.8.php`.
+- **Admin lists, admin forms and settings fields are shared.** `AdminListInterface`, `AdminFormInterface`, their
+  builders, `AdminListColumn` and the settings field types (`SettingsField`, `SettingsFields`, `SettingsFieldOption`,
+  `SettingsBlockType`, `SettingsChoiceCard`, `SettingsSectionBuilder`) keep their names and move from
+  `Yiggle\Hive\Form\Application\Admin` to `Yiggle\Hive\Shared\Application\Admin`, so screens that belong to no form
+  use them too. `FormSettingsSectionInterface` and the other form tab types stay. See [UPGRADE.md](UPGRADE.md#07-to-08)
+  and the Rector set `rector/upgrade-0.8.php`.
 - **Admin styles are part of Sulu's admin build.** The Yiggle Hive screens no longer add stylesheets to the page while
   they render; their styles are SCSS modules that Sulu's own webpack configuration compiles into the admin CSS file. A
   host rebuilds the admin as after every update and needs no extra loader. Nothing changes for editors.

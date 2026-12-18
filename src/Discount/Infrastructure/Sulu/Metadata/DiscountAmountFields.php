@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 
 /**
  * The amount field follows the kind: a percentage, or an amount in the currency the forms taking codes charge in.

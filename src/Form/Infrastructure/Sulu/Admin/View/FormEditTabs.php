@@ -10,6 +10,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * The tabs of a form: settings, overview, steps and emails.
@@ -45,7 +46,7 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
     {
         $views->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details', HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
                 ->setOption('tabTitle', 'yiggle_hive.form.tabs.settings')
                 ->setOption('tabOrder', FormAdminKeys::TAB_SETTINGS)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
@@ -93,7 +94,7 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
     {
         $views->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email', HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
                 ->setOption('tabTitle', 'yiggle_hive.form.tabs.email')
                 ->setOption('tabOrder', FormAdminKeys::TAB_EMAILS)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)

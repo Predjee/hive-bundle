@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * Changes apply to all its codes; *Add codes* makes more in the same format on save.

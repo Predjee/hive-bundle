@@ -13,9 +13,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -124,7 +124,7 @@ final class ProcessingAdmin extends Admin
     {
         return [
             'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
+                HiveAdminKeys::SECURITY_GROUP => [
                     ProcessingAdminKeys::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,

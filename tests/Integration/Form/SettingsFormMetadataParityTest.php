@@ -17,18 +17,16 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTabScreens;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
@@ -40,6 +38,10 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsMetadataFactory;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
@@ -97,7 +99,7 @@ final class SettingsFormMetadataParityTest extends TestCase
         self::assertInstanceOf(FormMetadata::class, $settings);
 
         self::assertSame(
-            SettingsMetadataFactory::disabledFor(WebhooksSection::key()),
+            SettingsConditions::disabledFor(WebhooksSection::key()),
             $settings->getFlatFieldMetadata()['webhooks']->getDisabledCondition(),
         );
     }
@@ -108,7 +110,7 @@ final class SettingsFormMetadataParityTest extends TestCase
         self::assertInstanceOf(FormMetadata::class, $settings);
 
         self::assertSame(
-            SettingsMetadataFactory::visibleFor(WebhooksSection::key()),
+            SettingsConditions::visibleFor(WebhooksSection::key()),
             $settings->getItems()['webhooks']->getVisibleCondition(),
         );
     }
@@ -174,10 +176,12 @@ final class SettingsFormMetadataParityTest extends TestCase
         }, $items);
     }
 
-    private function loader(bool $commerce, TranslatorInterface $translator = new IdentityTranslator()): SettingsFormMetadataLoader
+    private function loader(bool $commerce, TranslatorInterface $translator = new IdentityTranslator()): SettingsScreenMetadataLoader
     {
-        return new SettingsFormMetadataLoader(
-            new FormSettingsSections(new FixedSettingsAccess(), $this->sections($commerce)),
+        $access = new FixedSettingsAccess();
+
+        return new SettingsScreenMetadataLoader(
+            [new FormSettingsTabScreens(new FormSettingsSections($access, $this->sections($commerce)), $access)],
             new SettingsMetadataFactory($translator),
             new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );

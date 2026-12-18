@@ -7,12 +7,18 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
 use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
@@ -20,13 +26,22 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{commerce: array{enabled: bool}, brand: array<string, mixed>} $config */
+    /** @var array{enable_sulu: bool, commerce: array{enabled: bool}, brand: array<string, mixed>} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     // Each money context registers nothing while it is off.
     $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
     $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
+
+    // Explicit, as the interfaces live in an excluded directory where their attributes are never read; this also
+    // tags a host's own lists and forms.
+    $builder->registerForAutoconfiguration(AdminListInterface::class)
+        ->addTag(AdminListInterface::TAG);
+    $builder->registerForAutoconfiguration(AdminFormInterface::class)
+        ->addTag(AdminFormInterface::TAG);
+    $builder->registerForAutoconfiguration(SettingsScreenInterface::class)
+        ->addTag(SettingsScreenInterface::TAG);
 
     $services = $container->services();
 
@@ -39,7 +54,21 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/',
             __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
+            __DIR__ . '/../../src/Shared/Application/Admin/Metadata/',
+            __DIR__ . '/../../src/Shared/Application/Admin/Settings/',
+            __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
+            __DIR__ . '/../../src/Shared/UserInterface/Controller/',
         ]);
+
+    // The admin screens are built from Sulu's metadata, which only exists with Sulu.
+    if ($config['enable_sulu']) {
+        $services->set(AdminFormScreens::class);
+        $services->set(SettingsSchema::class);
+        $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Metadata\\', '../../src/Shared/Infrastructure/Sulu/Metadata/');
+        $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Admin\\', '../../src/Shared/UserInterface/Controller/Admin/');
+        // The lists controllers read their field descriptors here instead of from Sulu's XML lists.
+        $services->alias('yiggle_hive.admin.lists', AdminLists::class);
+    }
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
         $services->set(YiggleHiveScheduleProvider::class);

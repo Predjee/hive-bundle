@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 
 /**
  * @internal Single codes and code series in one list.
