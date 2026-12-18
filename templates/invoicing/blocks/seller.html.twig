@@ -1,11 +1,32 @@
 {% trans_default_domain 'yiggle_hive' %}
-<p>
-    <strong>{{ invoice.seller.companyName }}</strong><br>
-    {{ invoice.seller.address }}<br>
-    {{ invoice.seller.postalCode }} {{ invoice.seller.city }}<br>
-    {{ invoice.seller.countryName }}
-    {% if invoice.seller.taxNumber %}<br>{{ invoice.taxNumberLabel }}: {{ invoice.seller.taxNumber }}{% endif %}
-    {% if invoice.seller.chamberOfCommerceNumber %}<br>{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ invoice.seller.chamberOfCommerceNumber }}{% endif %}
-    {% if showIban and (invoice.seller.iban or invoice.seller.accountNumber) %}<br>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% endif %}
-    {% if showEmail and invoice.seller.email %}<br>{{ invoice.seller.email }}{% endif %}
-</p>
+{% set seller = invoice.seller %}
+{% if zone == 'footer' %}
+    {#- Three columns, so the details fit the footer's height: who and where, the numbers the law asks for, where to pay. -#}
+    <table class="hive-row hive-seller-columns"><tr>
+        <td>
+            <strong>{{ seller.companyName }}</strong><br>
+            {{ seller.address }}<br>
+            {{ seller.postalCode }} {{ seller.city }}<br>
+            {{ seller.countryName }}
+            {% if showEmail and seller.email %}<br>{{ seller.email }}{% endif %}
+        </td>
+        <td>
+            {% if seller.taxNumber %}{{ invoice.taxNumberLabel }}: {{ seller.taxNumber }}{% endif %}
+            {% if seller.chamberOfCommerceNumber %}{% if seller.taxNumber %}<br>{% endif %}{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ seller.chamberOfCommerceNumber }}{% endif %}
+        </td>
+        <td>
+            {% if showIban and (seller.iban or seller.accountNumber) %}{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% endif %}
+        </td>
+    </tr></table>
+{% else %}
+    <p>
+        <strong>{{ seller.companyName }}</strong><br>
+        {{ seller.address }}<br>
+        {{ seller.postalCode }} {{ seller.city }}<br>
+        {{ seller.countryName }}
+        {% if seller.taxNumber %}<br>{{ invoice.taxNumberLabel }}: {{ seller.taxNumber }}{% endif %}
+        {% if seller.chamberOfCommerceNumber %}<br>{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ seller.chamberOfCommerceNumber }}{% endif %}
+        {% if showIban and (seller.iban or seller.accountNumber) %}<br>{{ include('@YiggleHive/invoicing/bank_account.html.twig') }}{% endif %}
+        {% if showEmail and seller.email %}<br>{{ seller.email }}{% endif %}
+    </p>
+{% endif %}

@@ -88,6 +88,7 @@ final readonly class HtmlInvoiceRenderer implements InvoiceLayoutRendererInterfa
                         ...$block->context($invoice, $placement->settings),
                         'invoice' => $invoice,
                         'layout' => $layout,
+                        'zone' => $zone->value,
                     ],
                 ];
             }

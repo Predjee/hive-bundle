@@ -5,13 +5,13 @@
 {% for face in brand.faces %}
 @font-face { font-family: "{{ face.family }}"; src: url("{{ face.src }}") format("truetype"); font-weight: {{ face.weight }}; font-style: normal; }
 {% endfor %}
-@page { size: A4; margin: 45mm 20mm 37mm 20mm; }
+@page { size: A4; margin: 45mm 20mm 47mm 20mm; }
 body { font-family: "{{ brand.body.family }}", {{ brand.body.fallback }}; font-size: 10pt; color: #222; margin: 0; }
 h1 { font-family: "{{ brand.heading.family }}", {{ brand.heading.fallback }}; font-size: 18pt; margin: 0 0 2mm; color: {{ brand.accent }}; }
 p { margin: 0 0 2mm; }
 .hive-muted { color: #555; }
 .hive-header { position: fixed; top: -30mm; left: 0; right: 0; height: 25mm; }
-.hive-footer { position: fixed; bottom: -22mm; left: 0; right: 0; height: 20mm; font-size: 8pt; color: #555; border-top: 0.3mm solid {{ brand.accent }}; padding-top: 2mm; }
+.hive-footer { position: fixed; bottom: -32mm; left: 0; right: 0; height: 30mm; font-size: 8pt; color: #555; border-top: 0.3mm solid {{ brand.accent }}; padding-top: 2mm; }
 .hive-row { width: 100%; border-collapse: collapse; }
 .hive-row > tbody > tr > td { vertical-align: top; padding: 0; }
 .hive-header-left { width: 50%; }
@@ -37,12 +37,14 @@ p { margin: 0 0 2mm; }
 .hive-num { text-align: right; }
 .hive-page-counter:after { content: counter(page) " / " counter(pages); }
 @media screen {
-    body { position: relative; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 45mm 20mm 37mm; }
+    body { position: relative; box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 45mm 20mm 47mm; }
     .hive-header { position: absolute; top: 15mm; left: 20mm; right: 20mm; }
     .hive-footer { position: absolute; bottom: 15mm; left: 20mm; right: 20mm; }
     .hive-page-counter { display: none; }
 }
 .hive-logo { display: block; }
+.hive-seller-name { font-size: 14pt; margin: 0; }
+.hive-seller-columns > tbody > tr > td { width: 33%; padding-right: 3mm; }
 .hive-logo--small { height: 12mm; }
 .hive-logo--medium { height: 18mm; }
 .hive-logo--large { height: 25mm; }

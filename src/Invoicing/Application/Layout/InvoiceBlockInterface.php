@@ -33,7 +33,7 @@ interface InvoiceBlockInterface
 
     /**
      * The Twig template that renders the block. It receives `invoice` (the InvoiceView), `layout` (`footerText` and
-     * `logo` as a data URI or null) and the values context() returns. A host overrides it like any bundle template.
+     * `logo` as a data URI or null), `zone` (the zone's key) and the values context() returns. A host overrides it like any bundle template.
      */
     public function template(): string;
 

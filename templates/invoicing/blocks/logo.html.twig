@@ -1,1 +1,2 @@
-{% if layout.logo %}<img src="{{ layout.logo }}" alt="" class="hive-logo hive-logo--{{ size }}">{% endif %}
+{#- Without a logo the seller's name stands in its place, so the header still says who sends the invoice. -#}
+{% if layout.logo %}<img src="{{ layout.logo }}" alt="{{ invoice.seller.companyName }}" class="hive-logo hive-logo--{{ size }}">{% else %}<p class="hive-seller-name"><strong>{{ invoice.seller.companyName }}</strong></p>{% endif %}

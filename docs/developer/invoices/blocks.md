@@ -15,7 +15,7 @@ with `#[AsInvoiceBlock]`.
 | `allowedZones()` | `list<InvoiceZone>` | Where the editor may place it. |
 | `isRequired()` | `bool` | Required blocks cannot be removed from a layout. |
 | `settings()` | `InvoiceBlockSettings` | The block's settings, built like a settings section's fields: text (one value or one per locale), a switch or a single choice. |
-| `template()` | `string` | The Twig template that renders it. It receives `invoice`, `layout` (`footerText`, `logo` as a data URI or null) and the values of `context()`. |
+| `template()` | `string` | The Twig template that renders it. It receives `invoice`, `layout` (`footerText`, `logo` as a data URI or null), `zone` (the zone's key) and the values of `context()`. |
 | `context(InvoiceView $invoice, array $settings)` | `array<string, mixed>` | The values its template receives besides those. |
 
 Register a block with `#[AsInvoiceBlock(key: 'app.loyalty_points')]`; autoconfiguration tags it. The key is a unique

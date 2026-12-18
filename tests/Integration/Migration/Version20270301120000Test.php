@@ -12,9 +12,11 @@ use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockPlacement;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Migrations\Version20270301120000;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
@@ -106,7 +108,11 @@ final class Version20270301120000Test extends TestCase
         self::assertSame(1, (int) $version['number']);
         self::assertNull($version['logo']);
         $definition = InvoiceLayoutDefinition::fromArray(json_decode((string) $version['definition'], true, flags: \JSON_THROW_ON_ERROR));
-        self::assertEquals(StandardInvoiceLayout::definition(), $definition);
+        self::assertSame(['hive.seller'], array_map(
+            static fn (InvoiceBlockPlacement $placement): string => $placement->block,
+            $definition->placementsIn(InvoiceZone::HeaderRight),
+        ), 'An invoice issued with 0.7 keeps the seller top right, as it was printed.');
+        self::assertSame([], $definition->placementsIn(InvoiceZone::Footer));
         $brand = InvoiceBrand::fromArray(json_decode((string) $version['brand'], true, flags: \JSON_THROW_ON_ERROR));
         self::assertTrue(StandardInvoiceLayout::brand()->equals($brand));
         self::assertSame(InvoiceLayoutVersion::hashOf($definition, null, $brand), $version['hash']);

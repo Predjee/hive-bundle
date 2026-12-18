@@ -19,20 +19,24 @@ details only appear on the first.
 │                           totals             │  after the body
 │  notes                                       │  after the totals
 │                                              │
-│  footer                                      │  last 20 mm of every page
+│  footer                                      │  last 30 mm of every page
 └──────────────────────────────────────────────┘
 ```
 
 | Zone (`InvoiceZone`) | Place | Repeats | Holds |
 |----------------------|-------|---------|-------|
-| `HeaderLeft` | top left, 15–40 mm | every page | logo, seller name |
-| `HeaderRight` | top right, 15–40 mm | every page | seller details, document title |
+| `HeaderLeft` | top left, 15–40 mm | every page | logo, or the seller's name without one |
+| `HeaderRight` | top right, 15–40 mm | every page | document title |
 | `AddressWindow` | 20 mm from the left, 45 mm from the top, 85 × 45 mm | first page | buyer address |
 | `Details` | right of the window, 45–90 mm | first page | number, date, credited invoice, buyer reference |
 | `Body` | full width from 100 mm | flows | lines |
 | `Totals` | right half, after the body | once | subtotal, VAT per rate, total |
 | `Notes` | full width, after the totals | once | reverse-charge note, free text, payment details |
-| `Footer` | last 20 mm | every page | footer text, page number |
+| `Footer` | last 30 mm | every page | seller details in three columns, footer text, page number |
+
+The standard layout puts the seller's details in the footer, in three columns: name, address and contact; VAT and
+chamber of commerce number; bank account. In a header zone the block shows them as one column. A block template
+receives `zone`, so a host's own block can do the same.
 
 The address window follows the position of DIN 5008 form B, which fits the left-window envelopes sold in the
 Netherlands and Belgium (C5/6 and DL). A buyer address set there is readable through the window when the page is

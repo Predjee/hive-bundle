@@ -142,6 +142,17 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('body { font-family: "House Sans", sans-serif', $html);
     }
 
+    public function testTheStandardLayoutPutsTheSellerInThreeFooterColumnsAndItsNameOnTop(): void
+    {
+        $html = $this->html(StandardInvoiceLayout::definition(), null);
+
+        self::assertMatchesRegularExpression('#<div class="hive-footer">\s*<table class="hive-row hive-seller-columns">#', $html);
+        $columns = substr($html, (int) strpos($html, 'class="hive-row hive-seller-columns"'));
+        self::assertSame(3, substr_count(substr($columns, 0, (int) strpos($columns, '</table>')), '<td>'));
+        self::assertMatchesRegularExpression('#<p class="hive-seller-name"><strong>Voorbeeld Evenementen</strong></p>#', $html);
+        self::assertStringContainsString('margin: 45mm 20mm 47mm 20mm', $html);
+    }
+
     public function testTheConfiguredRendererTurnsTheSamePageIntoAPdf(): void
     {
         $renderer = self::getContainer()->get(InvoiceLayoutRendererInterface::class);
