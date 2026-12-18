@@ -38,6 +38,8 @@ To change one form only, set them on an element around it instead of `:root`.
 | `--hive-danger` | `#be123c` | Error text and the remove buttons |
 | `--hive-danger-bg` | `rgba(190, 18, 60, 0.08)` | Background of error messages |
 | `--hive-danger-border` | `rgba(190, 18, 60, 0.25)` | Border of error messages |
+| `--hive-font-body` | `"Inter", system-ui, …, sans-serif` | Font of the form |
+| `--hive-font-heading` | `var(--hive-font-body)` | Font of the step title |
 | `--hive-radius-xl` | `24px` | Corners of the form card |
 | `--hive-radius-lg` | `16px` | Corners of repeated groups, the summary and the payment page card |
 | `--hive-radius-md` | `12px` | Corners of fields, buttons and choice cards |
@@ -67,6 +69,13 @@ To change its wording or layout, override one of its Twig blocks (`order_summary
 `order_summary_total` and others); the list is in
 [Templates and styling](../developer/extending/templates.md#order-summary).
 
+## The house style
+
+Editors set colours, fonts, corners and logo under *Settings > House style*, and a form's own main colour and logo
+under *Appearance* on its *Settings* tab (see [Brand](../developer/extending/brand.md) for the order of the
+sources). The form then links a small stylesheet that sets only the tokens that differ, on the form's own element, so
+they win over tokens you set on `:root`. A site that styles the form with its own CSS leaves the house style empty.
+
 ## Your CSS wins
 
 The stylesheet sits in three cascade layers, `yiggle.tokens`, `yiggle.base` and `yiggle.components`. CSS outside a
@@ -95,4 +104,4 @@ selectors.
 - Amounts are formatted on the server in the form's language, so a Dutch form shows `€ 12,50` and an English one
   `€12.50`.
 - The stylesheet and the bundle's scripts need no inline styles or scripts, so they work under a strict
-  Content Security Policy.
+  Content Security Policy. The house style comes as a stylesheet from your own site, so it does too.

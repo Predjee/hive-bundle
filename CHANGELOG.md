@@ -12,6 +12,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A house style for the whole site.** *Settings > House style* sets the colours, fonts, corners and logo that
   forms, emails and invoices share, with a live preview; an empty field keeps what the configuration and the host
   set. Its own permission, *House style* (`yiggle.hive.brand`), makes it read-only or hides it.
+- **The form wears the house style.** A form with a house style or a colour of its own links a small stylesheet from
+  your own site with only the tokens that differ, so it works under a strict Content Security Policy; a form without
+  one renders as before. Configure the defaults under `yiggle_hive.brand`, including fonts you host yourself;
+  `yiggle:hive:check` reports a missing font file. `hive.css` gains the tokens `--hive-font-body` and
+  `--hive-font-heading`.
 - **A form's own colour and logo.** *Appearance* on a form's *Settings* tab sets its main colour and logo; empty
   follows the house style. The colour and logo a form set under *Branding* on its *Emails* tab move there, and that
   section, now *Mail design*, keeps the footer text and the template.

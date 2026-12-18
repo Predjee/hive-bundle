@@ -59,13 +59,18 @@ maps the same names, and the mapping is part of the `@api`:
 | `radii.small`, `medium`, `large` | `--hive-radius-sm`, `-md`, `-lg` | `radius_sm`, `radius_md`, `radius_lg` | – |
 | `logo` | – (the page has its own) | the header image | the `logo` block |
 
-Tokens that follow from others are not part of `Brand`: `hive.css` derives `--hive-primary-dark`,
-`--hive-primary-soft`, `--hive-danger-bg`, `--hive-danger-border` and `--hive-radius-xl` with `color-mix()` and
-`calc()`, and mails derive their lighter text and stronger border the same way in `BrandMailTheme`.
+Tokens that follow from others are not part of `Brand`: the brand stylesheet derives `--hive-primary-dark`,
+`--hive-primary-soft`, `--hive-danger-bg`, `--hive-danger-border` and `--hive-radius-xl` only when their source
+differs, so the defaults in `hive.css` stay exactly as they are; mails derive their lighter text and stronger border
+the same way in `BrandMailTheme`. The form has no small corners: fields and buttons share the medium radius.
 
-**The form** writes the brand as custom properties in a `style` attribute on its root element, only the tokens that
-differ from the stylesheet's defaults, so a form without a configured brand renders exactly as today. A token set
-through the brand wins over a host's CSS for the same token; a host that styles with CSS leaves the brand unset.
+**The form** links a stylesheet of its brand from the site's own origin, `/_hive/brand/<form>.css`, with the
+custom properties scoped to its root element (`data-hive-brand`) and the `@font-face` rules of its fonts. It holds only
+the tokens that differ from the stylesheet's defaults, so a form without a configured brand links nothing and renders
+exactly as today. A file and not a `style` attribute, because the form promises to run under `style-src 'self'`, which
+blocks style attributes and inline `<style>`; the link carries the brand's version, so the file is cached until the
+brand changes. A token set through the brand wins over a host's CSS for the same token; a host that styles with CSS
+leaves the brand unset.
 
 **Mails** get the resolved values as the Twig variable `theme`, as today, under the names above.
 

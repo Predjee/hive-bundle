@@ -1,6 +1,8 @@
 {% trans_default_domain 'yiggle_hive' %}
 
-<div class="{{ hive_class('shell') }}">
+{% set hiveBrand = hive_brand(hiveForm|default(null)) %}
+{% if hiveBrand %}<link rel="stylesheet" href="{{ hiveBrand.url }}">{% endif %}
+<div class="{{ hive_class('shell') }}"{% if hiveBrand %} data-hive-brand="{{ hiveBrand.scope }}"{% endif %}>
     {% if leaveTo|default(null) %}
         {% include '@YiggleHive/submission/flow/_leave.html.twig' with { url: leaveTo } only %}
     {% elseif completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}

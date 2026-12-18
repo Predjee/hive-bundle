@@ -590,8 +590,8 @@ yiggle_hive:
       corners:
         title: Hoeken
         info: 'Hoe rond de hoeken zijn, in pixels: 0 is recht, 40 het rondst.'
-        small: 'Velden en kleine onderdelen'
-        medium: Knoppen
+        small: 'Kleine onderdelen van mails en facturen'
+        medium: 'Velden en knoppen'
         large: 'Vakken en kaarten'
       logo:
         title: Logo

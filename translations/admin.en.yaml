@@ -590,8 +590,8 @@ yiggle_hive:
       corners:
         title: Corners
         info: 'How round the corners are, in pixels: 0 is square, 40 the roundest.'
-        small: 'Fields and small parts'
-        medium: Buttons
+        small: 'Small parts of mails and invoices'
+        medium: 'Fields and buttons'
         large: 'Boxes and cards'
       logo:
         title: Logo

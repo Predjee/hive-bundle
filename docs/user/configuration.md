@@ -39,6 +39,46 @@ yiggle_hive:
 
 A form can set its own sender on its *Emails* tab, under *Sender*.
 
+## House style
+
+The colours, fonts, corners and logo of the forms, the mails and the invoices. Editors change them under
+*Settings > House style*; what you set here is what an empty field there falls back to. Every key is optional.
+
+```yaml
+yiggle_hive:
+    brand:
+        colors:
+            primary: '#0f766e'
+            on_primary: '#ffffff'
+            primary_text: '#0f766e'
+        fonts:
+            inter:
+                family: 'Inter'
+                fallback: sans-serif
+                regular: '/fonts/inter-regular.woff2'
+                bold: '/fonts/inter-bold.woff2'
+        typography:
+            body: inter
+            heading: classic
+        radii:
+            medium: 8
+            large: 12
+        logo:
+            path: '/images/logo.svg'
+            alt: 'Avond4daagse Utrecht'
+```
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `brand.colors.<role>` | the stylesheet's colours | Your house colours differ. Roles: `primary`, `on_primary`, `primary_text`, `text`, `muted`, `border`, `surface`, `background`, `danger`; hex `#rrggbb`. |
+| `brand.fonts.<name>` | none | You host a font of your own. Files are paths under `public/`, `.woff2` or `.ttf`; `yiggle:hive:check` reports a missing one. Never from another host. |
+| `brand.typography.body`, `.heading` | `system` | Another font for text or headings: `system`, `modern` (DejaVu Sans), `classic` (DejaVu Serif) or one of your own. |
+| `brand.radii.<size>` | `small` 6, `medium` 12, `large` 16 | Rounder or squarer corners, 0–40 whole pixels. On the form, `medium` rounds fields and buttons, `large` the cards. |
+| `brand.logo.path`, `.alt` | none | A logo for the mails and invoices: a path from the site root or an https URL. |
+
+A developer can add sources of their own, for example one brand per webspace: see
+[Brand](../developer/extending/brand.md).
+
 ## Look of the mails
 
 | Option | Default | Change it when |

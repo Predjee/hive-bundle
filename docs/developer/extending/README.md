@@ -27,6 +27,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Include own data in privacy exports | [Personal data](personal-data.md) | Autoconfigured interface |
 | Send own data to webhook receivers or the export | [Webhook keys and export columns](webhook-and-export-data.md) | Autoconfigured interface |
 | Use another captcha than Turnstile | [Captcha](captcha.md) | Service alias |
+| Keep the house style in code, or one per webspace | [Brand](brand.md) | Autoconfigured interface |
 | Change markup and styling | [Templates and styling](templates.md) | `theme.*`, template overrides |
 | Add or replace browser behaviour | [Stimulus controllers](stimulus.md) | `assets/controllers.json`, `hive_form_attributes()` |
 
