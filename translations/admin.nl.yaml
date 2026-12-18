@@ -1084,6 +1084,10 @@ yiggle_hive:
         confirm: 'Markeren als betaald'
         cancel: Annuleren
     invoices:
+      view:
+        download: Downloaden
+        open_submission: 'Aanmelding openen'
+        load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de aanmeldingen van het formulier niet bekijken.'
       empty: 'Nog geen facturen'
       empty_next: 'Facturen staan hier zodra een formulier ze verstuurt. Dat stel je in op het tabblad Betaling van een formulier.'
       number: Nummer

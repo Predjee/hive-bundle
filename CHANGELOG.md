@@ -108,7 +108,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Invoices have a list.** *Sales > Invoices* shows every invoice and credit note with its customer, form, amount,
   what is still open, due date and status, filtered by kind, status and date and searchable by number or customer. It
   needs the new *Invoices* permission (`yiggle.hive.invoices`) and leaves out forms whose submissions the editor may
-  not view.
+  not view. A row opens the invoice as issued, read-only, with **Download** and **Open submission**.
 - **Repeated answers read as rows.** In the inbox, each entry of a repeated question (for example one per
   participant) is a row of its own across the full width, its fields side by side with the label above the value.
 - **Invoices have their own context, `Invoicing`.** The invoice `@api` types keep their names and move from

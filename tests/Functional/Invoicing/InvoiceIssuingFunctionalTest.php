@@ -141,14 +141,35 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         ]));
     }
 
+    public function testTheInvoiceViewShowsTheDocumentAsIssuedAndWhereTheSubmissionIs(): void
+    {
+        $this->createOpenPayment(InvoiceMode::OnPayment);
+        $this->provider()->status = PaymentStatus::Completed;
+        $this->webhook();
+        [$invoice] = $this->invoices();
+
+        $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId() . '/summary');
+        self::assertResponseIsSuccessful();
+        $summary = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($summary);
+        self::assertSame($invoice->getNumber(), $summary['number']);
+        self::assertSame('invoice-submission', $summary['submissionId']);
+
+        $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId() . '/document');
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('inline', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
+    }
+
     public function testTheInvoiceListNeedsItsPermission(): void
     {
+        $this->client->disableReboot();
         $checker = self::getContainer()->get(TestSecurityChecker::class);
         self::assertInstanceOf(TestSecurityChecker::class, $checker);
         $checker->deny(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
 
         $this->client->request('GET', '/admin/api/hive/invoices');
-
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        $this->client->request('GET', '/admin/api/hive/invoices/any/summary');
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 

@@ -1084,6 +1084,10 @@ yiggle_hive:
         confirm: 'Mark as paid'
         cancel: Cancel
     invoices:
+      view:
+        download: Download
+        open_submission: 'Open submission'
+        load_failed: 'This invoice could not be loaded. You may lack the permission to view the submissions of its form.'
       empty: 'No invoices yet'
       empty_next: 'Invoices appear here once a form sends them. Set that on a form''s Payment tab.'
       number: Number

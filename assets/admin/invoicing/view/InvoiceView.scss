@@ -1,0 +1,16 @@
+@import '../../shared/ui/tokens.scss';
+
+.view {
+    display: flex;
+    justify-content: center;
+}
+
+.document {
+    width: 100%;
+    max-width: 900px;
+    height: calc(100vh - 200px);
+    min-height: 600px;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+}

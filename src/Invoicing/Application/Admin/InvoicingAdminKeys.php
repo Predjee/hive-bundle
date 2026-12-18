@@ -20,6 +20,10 @@ final class InvoicingAdminKeys
 
     public const string LIST_VIEW = 'yiggle_hive.invoices';
 
+    public const string INVOICE_VIEW = 'yiggle_hive.invoice';
+
+    public const string INVOICE_VIEW_TYPE = 'yiggle_hive.invoice_view';
+
     public const string NAVIGATION_INVOICES = 'yiggle_hive.commerce.navigation.invoices';
 
     public const string LAYOUT_VIEW = 'yiggle_hive.invoice_layout';

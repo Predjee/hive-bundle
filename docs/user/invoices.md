@@ -87,8 +87,8 @@ amount. **Download** saves the file; it needs permission to view the form's subm
 *Sales > Invoices* lists every invoice and credit note, newest first: number, kind, date, customer, form, amount,
 what is still open, due date and status (*Paid*, *Open*, *Overdue*, *Credited*). Filter by kind, status and date, and
 search by number or customer. Seeing the list needs the *Invoices* permission (`yiggle.hive.invoices`); invoices of a
-form whose submissions you may not view are left out. An issued invoice never changes: a correction is a refund with
-a credit note.
+form whose submissions you may not view are left out. A row opens the invoice as it was issued, with **Download** and
+**Open submission** in the toolbar. An issued invoice never changes: a correction is a refund with a credit note.
 
 You can also type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
 You see it when you may view the form's submissions.
