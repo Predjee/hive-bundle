@@ -284,12 +284,6 @@ parameters:
 			path: src/Notification/Application/Mail/Admin/ConfirmationSubmissionListColumn.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Branding\\MailBrandingResolver\:\:themeTokenError\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Branding/MailBrandingResolver.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Composition\\MailAnswers\:\:fields\(\)" is 19, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

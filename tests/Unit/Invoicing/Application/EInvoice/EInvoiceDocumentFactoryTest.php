@@ -41,7 +41,7 @@ final class EInvoiceDocumentFactoryTest extends TestCase
         $subtotals = $this->factory()->create($invoice, 'en')->lines->taxSubtotals;
 
         self::assertSame([['S', 210000, 1488, 312], ['S', 90000, 917, 83], ['E', 0, 5000, 0]], array_map(
-            static fn ($subtotal): array => [$subtotal->category, $subtotal->ratePpm, $subtotal->taxableMinor, $subtotal->taxMinor],
+            static fn (\Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceTaxSubtotal $subtotal): array => [$subtotal->category, $subtotal->ratePpm, $subtotal->taxableMinor, $subtotal->taxMinor],
             $subtotals,
         ));
         self::assertSame('yiggle_hive.commerce.invoice.exempt', $subtotals[2]->exemptionReason);

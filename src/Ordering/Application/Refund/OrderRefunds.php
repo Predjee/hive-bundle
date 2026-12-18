@@ -38,7 +38,7 @@ final readonly class OrderRefunds
         private RefundRepositoryInterface $refunds,
         private SubmissionPaymentRepositoryInterface $payments,
         private PaymentProviderRegistryInterface $providers,
-        private EventDispatcherInterface $events,
+        EventDispatcherInterface $events,
         private ClockInterface $clock,
         private LoggerInterface $logger = new NullLogger(),
     ) {

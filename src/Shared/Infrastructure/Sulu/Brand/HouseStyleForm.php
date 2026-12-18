@@ -52,7 +52,10 @@ final readonly class HouseStyleForm implements AdminFormInterface
     private function typography(SettingsSectionBuilder $typography): void
     {
         $typography->title(self::LABEL . 'typography.title')->help(self::LABEL . 'typography.info');
-        foreach ([HouseStyleFields::BODY_FONT => 'body', HouseStyleFields::HEADING_FONT => 'heading'] as $field => $label) {
+        foreach ([
+            HouseStyleFields::BODY_FONT => 'body',
+            HouseStyleFields::HEADING_FONT => 'heading',
+        ] as $field => $label) {
             $typography->singleSelect($field, self::LABEL . 'typography.' . $label)->colspan(6)
                 ->choicesFrom(BrandFontValuesProvider::class);
         }

@@ -35,7 +35,7 @@ final readonly class EInvoiceDocument
 
     public function amountDueMinor(): int
     {
-        return $this->payment === null ? 0 : $this->payment->amountDueMinor;
+        return $this->payment->amountDueMinor ?? 0;
     }
 
     /**
