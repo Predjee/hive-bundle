@@ -1,7 +1,7 @@
 # Mails
 
 > **Who is this for:** developers who add mails for own lifecycle states or give mails their own design.
-> **What you will know:** how to register lifecycle mail types, add mail templates and set the mail design tokens.
+> **What you will know:** how to register lifecycle mail types, add mail templates and change one part of a mail.
 
 | `@api` type | Role |
 |-------------|------|
@@ -59,28 +59,43 @@ Register extra designs editors can pick per form with `yiggle_hive.mail.template
 template; both are described in [Configuration](../../user/configuration.md#look-of-the-mails). Overridden
 templates receive the variables listed there.
 
-## Mail design tokens
+## One part of a mail
 
-Mails need inline styles, so the template takes every color, the font and the radii from tokens instead of a stylesheet. Set them to your design system:
+`form_mail.html.twig` and `admin_digest.html.twig` extend one frame and fill its blocks, which are `@api`:
+
+| Block | Holds |
+|-------|-------|
+| `hive_mail_head` | Extra `<head>` content, empty by default. |
+| `hive_mail_header` | Logo and title. |
+| `hive_mail_intro` | Notices and the mail's text. |
+| `hive_mail_actions` | Buttons (pay, invoice, credit note) and payment instructions. |
+| `hive_mail_answers` | The answers, or the list of a daily summary. |
+| `hive_mail_receipt` | The cost overview with the reference. |
+| `hive_mail_footer` | The footer text, or the sender's name. |
+
+Register a template that extends the bundle's and overrides one block; the rest stays the bundle's and follows its
+updates:
+
+```twig
+{# templates/emails/event.html.twig #}
+{% extends '@YiggleHive/notification/mail/form_mail.html.twig' %}
+
+{% block hive_mail_footer %}
+    See you on the route! · {{ parent() }}
+{% endblock %}
+```
 
 ```yaml
 yiggle_hive:
     mail:
-        brand_color: '#a3c644'      # top bar, button, links (per form overridable in the admin)
-        theme:
-            text: '#0f172a'
-            body: '#475569'
-            muted: '#64748b'
-            subtle: '#94a3b8'
-            border: '#e2e8f0'
-            border_strong: '#cbd5e1'
-            background: '#f8fafc'
-            surface: '#ffffff'
-            on_brand: '#ffffff'
-            font_family: 'Inter, Arial, sans-serif'
-            radius_lg: 16
-            radius_md: 10
-            radius_sm: 6
+        templates:
+            event: 'emails/event.html.twig'
 ```
 
-Only hex colors, plain font names and pixel radii (0–40) are accepted; anything else falls back to the default. Templates get them as `branding.theme`.
+## Colours and fonts
+
+Mails take the brand (see [Brand](brand.md)) as the Twig variable `theme`: `primary`, `on_primary`,
+`primary_text`, `text`, `muted`, `border`, `surface`, `background`, `danger`, the derived `subtle` (a lighter muted
+text) and `border_strong`, `font_body`, `font_heading` (family with fallback: mail clients load no fonts) and
+`radius_sm`, `radius_md`, `radius_lg` in pixels. Mail clients ignore stylesheets, so the frame builds every style once
+from `theme` into `s`; write `style="{{ s.button }}"` instead of a colour of your own.

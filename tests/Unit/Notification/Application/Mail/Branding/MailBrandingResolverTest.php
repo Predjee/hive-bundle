@@ -13,6 +13,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
 use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
 use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
+use Yiggle\Hive\Tests\Support\Shared\TestBrands;
 
 final class MailBrandingResolverTest extends TestCase
 {
@@ -23,18 +24,18 @@ final class MailBrandingResolverTest extends TestCase
         $this->brands = new InMemoryFormBrands();
     }
 
-    public function testConfigurationIsTheDefault(): void
+    public function testTheSiteBrandIsTheDefault(): void
     {
         $branding = $this->resolver()->resolve(new Form('form'), 'https://example.test', 'en');
 
-        self::assertSame('#123456', $branding->brandColor);
+        self::assertSame('#123456', $branding->theme['primary']);
         self::assertSame('https://example.test/logo.png', $branding->logoUrl);
         self::assertSame('Walking club', $branding->footerText);
         self::assertSame(MailTemplateRegistry::DEFAULT_HTML, $branding->htmlTemplate);
         self::assertSame(MailTemplateRegistry::DEFAULT_TEXT, $branding->textTemplate);
     }
 
-    public function testFormOverridesWin(): void
+    public function testWhatTheFormSetWins(): void
     {
         $form = new Form('form');
         $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('Own footer', 'event')));
@@ -42,21 +43,20 @@ final class MailBrandingResolverTest extends TestCase
 
         $branding = $this->resolver()->resolve($form, 'https://example.test', 'nl');
 
-        self::assertSame('#abcdef', $branding->brandColor);
+        self::assertSame('#abcdef', $branding->theme['primary']);
         self::assertSame('https://example.test/media/7/nl.png', $branding->logoUrl);
         self::assertSame('Own footer', $branding->footerText);
         self::assertSame('emails/event.html.twig', $branding->htmlTemplate);
         self::assertSame(MailTemplateRegistry::DEFAULT_TEXT, $branding->textTemplate);
     }
 
-    public function testUnsafeOrUnknownValuesFallBack(): void
+    public function testUnknownTemplatesAndRelativeLogosWithoutASiteFallBack(): void
     {
         $form = new Form('form');
         $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding(template: 'removed')));
 
         $branding = $this->resolver()->resolve($form, null, 'en');
 
-        self::assertSame('#123456', $branding->brandColor);
         self::assertNull($branding->logoUrl, 'A relative logo cannot be used without knowing the site.');
         self::assertSame(MailTemplateRegistry::DEFAULT_HTML, $branding->htmlTemplate);
     }
@@ -82,9 +82,10 @@ final class MailBrandingResolverTest extends TestCase
                     'text' => null,
                 ],
             ]),
+            TestBrands::resolver([
+                'primary' => '#123456',
+            ], '/logo.png'),
             $this->brands,
-            '#123456',
-            '/logo.png',
             'Walking club',
             $logos,
         );

@@ -10,15 +10,14 @@ namespace Yiggle\Hive\Notification\Application\Mail\Branding;
 final readonly class ResolvedMailBranding
 {
     public function __construct(
-        public string $brandColor,
+        /**
+         * @var array<string, string|int> by the names of BrandMailTheme
+         */
+        public array $theme,
         public ?string $logoUrl,
         public ?string $footerText,
         public string $htmlTemplate,
         public string $textTemplate,
-        /**
-         * @var array<string, string|int>
-         */
-        public array $theme = MailBrandingResolver::THEME,
     ) {
     }
 }

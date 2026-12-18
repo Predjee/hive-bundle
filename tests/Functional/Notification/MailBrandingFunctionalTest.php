@@ -12,8 +12,11 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormBrand;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Notification\Application\Mail\Branding\BrandMailTheme;
 use Yiggle\Hive\Notification\Application\Mail\Branding\ResolvedMailBranding;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
+use Yiggle\Hive\Shared\Domain\Brand\BrandDefaults;
+use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
 
@@ -21,7 +24,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
 {
     public function testHtmlMailUsesTheBranding(): void
     {
-        $html = $this->render('html', new ResolvedMailBranding('#ff6600', 'https://example.test/logo.png', "Walking club\nUtrecht", '', ''));
+        $html = $this->render('html', self::branding('#ff6600', 'https://example.test/logo.png', "Walking club\nUtrecht"));
 
         self::assertStringContainsString('background-color:#ff6600', $html);
         self::assertStringContainsString('<img src="https://example.test/logo.png"', $html);
@@ -32,7 +35,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
 
     public function testWithoutFooterTextTheSenderIsShown(): void
     {
-        $html = $this->render('html', new ResolvedMailBranding('#0f172a', null, null, '', ''));
+        $html = $this->render('html', self::branding('#0f172a', null, null));
 
         self::assertStringContainsString('&copy; ' . date('Y') . ' Walking club', $html);
         self::assertStringNotContainsString('<img', $html);
@@ -40,7 +43,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
 
     public function testPlainTextVersion(): void
     {
-        $text = $this->render('txt', new ResolvedMailBranding('#0f172a', null, 'Footer & more', '', ''));
+        $text = $this->render('txt', self::branding('#0f172a', null, 'Footer & more'));
 
         self::assertStringContainsString("Registration\n\nHello Ann & Bob", $text);
         self::assertStringContainsString('Name: Ann', $text);
@@ -96,6 +99,15 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertEmailCount(0);
+    }
+
+    private static function branding(string $primary, ?string $logoUrl, ?string $footerText): ResolvedMailBranding
+    {
+        $brand = BrandDefaults::brand()->withOverrides(new BrandOverrides(colors: [
+            'primary' => BrandColor::fromHex($primary),
+        ]));
+
+        return new ResolvedMailBranding(BrandMailTheme::of($brand), $logoUrl, $footerText, '', '');
     }
 
     private function render(string $format, ResolvedMailBranding $branding): string

@@ -83,6 +83,24 @@
 11. **Roles for the house style.** In *Settings > User roles*, give the roles that may change the site's look the new
    *House style* permission (`yiggle.hive.brand`): *View* to see it, *Edit* to change it. Leave it out where the
    brand stays in the configuration.
+12. **Mail look from the brand.** `yiggle_hive.mail.brand_color`, `mail.logo_url` and `mail.theme` are gone; set them
+   under `yiggle_hive.brand` (see the house style in [Configuration](docs/user/configuration.md#house-style)):
+
+   | 0.7 | 0.8 |
+   |-----|-----|
+   | `mail.brand_color` | `brand.colors.primary` |
+   | `mail.logo_url` | `brand.logo.path` |
+   | `mail.theme.text`, `.body` | `brand.colors.text` |
+   | `mail.theme.muted`, `.border`, `.background`, `.surface` | `brand.colors.muted`, `.border`, `.background`, `.surface` |
+   | `mail.theme.on_brand` | `brand.colors.on_primary` |
+   | `mail.theme.font_family` | `brand.typography.body` with a font under `brand.fonts` |
+   | `mail.theme.radius_sm`, `_md`, `_lg` | `brand.radii.small`, `medium`, `large` |
+   | `mail.theme.subtle`, `.border_strong` | derived, no setting |
+
+   An overridden `form_mail.html.twig` or `admin_digest.html.twig` reads `branding.theme` under the new names
+   (`on_brand` → `on_primary`, `body` → `text`, `font_family` → `font_body`) and no longer gets `branding.brandColor`
+   (use `branding.theme.primary`). Better: extend the bundle's template and override only the block you change (see
+   [Mails](docs/developer/extending/mails.md#one-part-of-a-mail)).
 
 ## 0.6 to 0.7
 

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
 
 /*
@@ -45,44 +44,9 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->append(BrandConfiguration::node())
         ->arrayNode('mail')
-        ->info('Look of the mails; editors can override color, logo, footer and template per form.')
+        ->info('Footer and templates of the mails; colours, fonts and logo come from yiggle_hive.brand.')
         ->addDefaultsIfNotSet()
         ->children()
-        ->scalarNode('brand_color')
-        ->info('Color of buttons and accents.')
-        ->defaultValue(MailBrandingResolver::DEFAULT_COLOR)
-        ->validate()
-        ->ifTrue(static fn (mixed $value): bool => ! \is_string($value) || preg_match('/^#[0-9a-fA-F]{6}$/D', $value) !== 1)
-        ->thenInvalid('%s is not a 6-digit hex color like "#0f172a".')
-        ->end()
-        ->end()
-        ->scalarNode('logo_url')
-        ->info('Logo above the mail; absolute, or relative to the site the form was filled in on. Null shows no logo.')
-        ->example('/build/images/logo-mail.png')
-        ->defaultNull()
-        ->end()
-        ->arrayNode('theme')
-        ->info('Design tokens of the mail: ' . implode(', ', array_keys(MailBrandingResolver::THEME)) . '. Colors are hex, radii whole pixels (0-40).')
-        ->example([
-            'text' => '#111827',
-            'font_family' => 'Inter, Arial, sans-serif',
-            'radius_md' => 8,
-        ])
-        ->useAttributeAsKey('token')
-        ->variablePrototype()->end()
-        ->validate()
-        ->always(static function (array $theme): array {
-            foreach ($theme as $key => $value) {
-                $error = MailBrandingResolver::themeTokenError((string) $key, $value);
-                if ($error !== null) {
-                    throw new InvalidArgumentException($error . '.');
-                }
-            }
-
-            return $theme;
-        })
-        ->end()
-        ->end()
         ->scalarNode('footer_text')
         ->info('Text at the bottom of every mail, e.g. the address of your organisation. Null shows none.')
         ->defaultNull()

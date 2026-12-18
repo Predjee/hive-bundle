@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Shared;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\ArrayNode;
 use Symfony\Component\Config\Definition\BaseNode;
-use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\NodeInterface;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\Definition\PrototypedArrayNode;
@@ -32,57 +30,6 @@ final class ConfigurationTest extends TestCase
     public function testEnableSuluDefaultsToAutomaticDetection(): void
     {
         self::assertNull($this->process([])['enable_sulu']);
-    }
-
-    public function testValidThemeTokensAreAccepted(): void
-    {
-        $config = $this->process([
-            'mail' => [
-                'theme' => [
-                    'text' => '#111827',
-                    'font_family' => 'Inter, Arial, sans-serif',
-                    'radius_md' => 8,
-                ],
-            ],
-        ]);
-
-        self::assertSame(8, $config['mail']['theme']['radius_md']);
-    }
-
-    /**
-     * @param array<string, mixed> $theme
-     */
-    #[DataProvider('invalidThemes')]
-    public function testInvalidThemeTokenNamesTheProblem(array $theme, string $message): void
-    {
-        $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('yiggle_hive.mail.theme');
-        $this->expectExceptionMessage($message);
-
-        $this->process([
-            'mail' => [
-                'theme' => $theme,
-            ],
-        ]);
-    }
-
-    /**
-     * @return iterable<string, array{array<string, mixed>, string}>
-     */
-    public static function invalidThemes(): iterable
-    {
-        yield 'unknown token' => [[
-            'primary' => '#000000',
-        ], 'unknown token "primary"; allowed: text, body'];
-        yield 'color' => [[
-            'text' => 'red',
-        ], '"text" must be a hex color'];
-        yield 'radius' => [[
-            'radius_lg' => 64,
-        ], '"radius_lg" must be a whole number of pixels between 0 and 40'];
-        yield 'font' => [[
-            'font_family' => 'Arial; color: red',
-        ], '"font_family" must be a plain font list'];
     }
 
     /**

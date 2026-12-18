@@ -27,6 +27,7 @@ use Yiggle\Hive\Pricing\Application\Mail\TotalMailContextProvider;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
+use Yiggle\Hive\Tests\Support\Shared\TestBrands;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
@@ -62,7 +63,7 @@ trait BuildsSubmissionMailer
                 new MailAnswers($variables, new FieldTypeRegistry(new ServiceLocator([
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
-                new MailBrandingResolver(new MailTemplateRegistry(), new InMemoryFormBrands()),
+                new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()),
                 contextProviders: $contextProviders,
             ),
             new CustomerRecipientResolver($conditions),

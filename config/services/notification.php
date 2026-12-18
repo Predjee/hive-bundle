@@ -33,7 +33,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * @var array{
      *     enable_sulu: bool,
      *     notifiers: array{email: array{default_from_email: string, default_from_name: string}},
-     *     mail: array{brand_color: string, logo_url: ?string, footer_text: ?string, theme: array<string, mixed>, templates: array<array-key, array{label: ?string, html: string, text: ?string}>},
+     *     mail: array{footer_text: ?string, templates: array<array-key, array{label: ?string, html: string, text: ?string}>},
      *     spam_protection: array{interval: int, max_customer_mails: int},
      * } $config
      */
@@ -44,10 +44,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_name', 'Yiggle Hive');
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_email', $config['notifiers']['email']['default_from_email']);
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_name', $config['notifiers']['email']['default_from_name']);
-    $builder->setParameter('yiggle_hive.mail.brand_color', $config['mail']['brand_color']);
-    $builder->setParameter('yiggle_hive.mail.logo_url', $config['mail']['logo_url']);
     $builder->setParameter('yiggle_hive.mail.footer_text', $config['mail']['footer_text']);
-    $builder->setParameter('yiggle_hive.mail.theme', $config['mail']['theme']);
     $templates = [];
     foreach ($config['mail']['templates'] as $name => $template) {
         $templates[(string) $name] = [

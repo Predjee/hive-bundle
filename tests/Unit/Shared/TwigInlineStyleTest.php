@@ -11,8 +11,7 @@ use Symfony\Component\Finder\Finder;
 /**
  * Styles live in a stylesheet. A document that must be one file, as the invoice for dompdf, embeds its stylesheet from
  * a `.css.twig` file of its own. A mail needs styles inline, so there a `style` attribute may only print a value
- * prepared from the brand, never hand-written CSS. The allowlist counts what was there when the rule became hard; a
- * count only goes down.
+ * prepared from the brand, never hand-written CSS.
  */
 final class TwigInlineStyleTest extends TestCase
 {
@@ -20,14 +19,7 @@ final class TwigInlineStyleTest extends TestCase
 
     private const string HAND_WRITTEN_STYLE = '/\sstyle\s*=\s*"(?!\s*\{\{[^}]*\}\}\s*")/i';
 
-    private const array ALLOWLIST = [
-        'notification/mail/admin_digest.html.twig' => [
-            'styleAttributes' => 17,
-        ],
-        'notification/mail/form_mail.html.twig' => [
-            'styleAttributes' => 62,
-        ],
-    ];
+    private const array ALLOWLIST = [];
 
     public function testNoTemplateWritesCssBeyondTheAllowlist(): void
     {

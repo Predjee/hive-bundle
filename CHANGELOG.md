@@ -89,6 +89,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **Mails wear the house style, and a host changes one part.** The mails take their colours, fonts, corners and logo
+  from the brand; `mail.brand_color`, `mail.logo_url` and `mail.theme` are gone (see
+  [UPGRADE.md](UPGRADE.md#07-to-08)). The form mail and the daily summary have `@api` Twig blocks
+  (`hive_mail_header`, `hive_mail_intro`, `hive_mail_actions`, `hive_mail_answers`, `hive_mail_receipt`,
+  `hive_mail_footer`, `hive_mail_head`), so a registered template can extend the bundle's and replace one of them.
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
   payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
   The permissions are unchanged.

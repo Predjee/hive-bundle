@@ -6,90 +6,27 @@ namespace Yiggle\Hive\Notification\Application\Mail\Branding;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
-use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
+use Yiggle\Hive\Shared\Application\Brand\BrandResolver;
+use Yiggle\Hive\Shared\Domain\Brand\BrandChannel;
+use Yiggle\Hive\Shared\Domain\Brand\BrandContext;
+use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
 
 /**
- * @internal Combines the bundle configuration with the overrides of a form.
+ * @internal The brand of a form's mails, with its footer text and template.
  */
 final readonly class MailBrandingResolver
 {
-    public const string DEFAULT_COLOR = '#0f172a';
-
-    /**
-     * Hosts set their own under yiggle_hive.mail.theme instead of overriding the template.
-     */
-    public const array THEME = [
-        'text' => '#0f172a',
-        'body' => '#475569',
-        'muted' => '#64748b',
-        'subtle' => '#94a3b8',
-        'border' => '#e2e8f0',
-        'border_strong' => '#cbd5e1',
-        'background' => '#f8fafc',
-        'surface' => '#ffffff',
-        'on_brand' => '#ffffff',
-        'font_family' => 'sans-serif',
-        'radius_lg' => 16,
-        'radius_md' => 10,
-        'radius_sm' => 6,
-    ];
-
     public function __construct(
         private MailTemplateRegistry $templates,
+        private BrandResolver $brands,
         private FormBrandRepositoryInterface $formBrands,
-        #[Autowire(param: 'yiggle_hive.mail.brand_color')]
-        private string $brandColor = self::DEFAULT_COLOR,
-        #[Autowire(param: 'yiggle_hive.mail.logo_url')]
-        private ?string $logoUrl = null,
         #[Autowire(param: 'yiggle_hive.mail.footer_text')]
         private ?string $footerText = null,
         private ?MailLogoUrlResolverInterface $logoUrls = null,
-        /**
-         * @var array<string, mixed>
-         */
-        #[Autowire(param: 'yiggle_hive.mail.theme')]
-        private array $theme = [],
     ) {
-    }
-
-    /**
-     * Values end up in style attributes, so only hex colors, plain font names and whole pixel radii pass.
-     *
-     * @return array<string, string|int>
-     */
-    public function theme(): array
-    {
-        $theme = self::THEME;
-        foreach ($this->theme as $key => $value) {
-            if (\is_string($key) && self::themeTokenError($key, $value) === null) {
-                $theme[$key] = $value;
-            }
-        }
-
-        return $theme;
-    }
-
-    /**
-     * Shared with the configuration tree, so a wrong token fails at container build time.
-     */
-    public static function themeTokenError(string $key, mixed $value): ?string
-    {
-        if (! \array_key_exists($key, self::THEME)) {
-            return \sprintf('unknown token "%s"; allowed: %s', $key, implode(', ', array_keys(self::THEME)));
-        }
-
-        return match (true) {
-            $key === 'font_family' => \is_string($value) && preg_match('/^[A-Za-z0-9 ,\'"-]{1,120}$/D', $value) === 1
-                ? null : '"font_family" must be a plain font list of at most 120 letters, digits, spaces, commas, quotes or dashes',
-            str_starts_with($key, 'radius') => \is_int($value) && $value >= 0 && $value <= 40
-                ? null : \sprintf('"%s" must be a whole number of pixels between 0 and 40', $key),
-            default => \is_string($value) && preg_match(MailBranding::COLOR_PATTERN, $value) === 1
-                ? null : \sprintf('"%s" must be a hex color like "#0f172a"', $key),
-        };
     }
 
     /**
@@ -98,19 +35,28 @@ final readonly class MailBrandingResolver
     public function resolve(FormInterface $form, ?string $origin, string $locale): ResolvedMailBranding
     {
         $own = $form->getMailSettings()->getMailBranding();
-        $brand = $this->formBrands->overridesOf($form);
-        $configColor = preg_match(MailBranding::COLOR_PATTERN, $this->brandColor) === 1 ? strtolower($this->brandColor) : self::DEFAULT_COLOR;
-        $logoId = $brand->logo?->mediaId;
-        $logo = $logoId !== null ? $this->logoUrls?->resolve($logoId, $locale) : null;
+        $brand = $this->brands->resolve(new BrandContext(
+            BrandChannel::Mail,
+            formUuid: $form->getUuid(),
+            formBrand: $this->formBrands->overridesOf($form),
+        ));
 
         return new ResolvedMailBranding(
-            isset($brand->colors[BrandColorRole::Primary->value]) ? $brand->colors[BrandColorRole::Primary->value]->hex : $configColor,
-            $this->absolute($logo ?? $this->logoUrl, $origin),
+            BrandMailTheme::of($brand),
+            $this->absolute($this->logoUrl($brand->logo, $locale), $origin),
             $own->footerText ?? $this->footerText,
             $this->templates->html($own->template),
             $this->templates->text($own->template),
-            $this->theme(),
         );
+    }
+
+    private function logoUrl(?BrandLogo $logo, string $locale): ?string
+    {
+        if ($logo?->mediaId !== null) {
+            return $this->logoUrls?->resolve($logo->mediaId, $locale);
+        }
+
+        return $logo?->path;
     }
 
     private function absolute(?string $url, ?string $origin): ?string
@@ -118,7 +64,6 @@ final readonly class MailBrandingResolver
         if ($url === null || $url === '') {
             return null;
         }
-
         if (preg_match('#^https?://#i', $url) === 1) {
             return $url;
         }

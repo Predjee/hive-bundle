@@ -1,0 +1,112 @@
+{#-
+    The frame of every bundle mail. Mail clients ignore stylesheets, so each element gets its style from `s`, built
+    here once from `theme` (the brand); a template writes style="{{ s.name }}" and never a colour of its own.
+    Blocks: hive_mail_head, hive_mail_header, hive_mail_intro, hive_mail_actions, hive_mail_answers, hive_mail_receipt,
+    hive_mail_footer.
+-#}
+{%- set theme = branding.theme -%}
+{%- set s = {
+    page: 'margin:0; padding:0; background-color:' ~ theme.background ~ '; font-family:' ~ theme.font_body ~ ';',
+    outer: 'background-color:' ~ theme.background ~ '; padding:32px 0;',
+    card: 'max-width:600px; width:100%; background-color:' ~ theme.surface ~ '; border-radius:' ~ theme.radius_lg ~ 'px; border:1px solid ' ~ theme.border ~ '; overflow:hidden;',
+    bar: 'background-color:' ~ theme.primary ~ '; padding:6px 0;',
+    content: 'padding:32px 40px;',
+    logo_wrap: 'margin:0 0 24px;',
+    logo: 'max-width:200px; max-height:80px; height:auto; border:0;',
+    title: 'margin:0 0 ' ~ title_gap|default(20) ~ 'px; font-size:22px; font-family:' ~ theme.font_heading ~ '; color:' ~ theme.text ~ ';',
+    notice: 'margin:0 0 20px; padding:12px 16px; background-color:' ~ theme.background ~ '; border-left:4px solid ' ~ theme.primary ~ '; border-radius:' ~ theme.radius_sm ~ 'px; font-size:15px; font-weight:700; color:' ~ theme.text ~ '; line-height:1.5;',
+    note: 'margin:0 0 24px; padding:12px 16px; font-size:15px; color:' ~ theme.text ~ '; line-height:1.6; background-color:' ~ theme.background ~ '; border:1px solid ' ~ theme.border ~ '; border-radius:8px;',
+    intro: 'font-size:15px; color:' ~ theme.text ~ '; line-height:1.7; white-space:pre-wrap;',
+    lead: 'margin:0 0 24px; font-size:15px; color:' ~ theme.text ~ '; line-height:1.6;',
+    button_wrap: 'margin:24px 0;',
+    button: 'display:inline-block; background:' ~ theme.primary ~ '; color:' ~ theme.on_primary ~ '; text-decoration:none; border-radius:' ~ theme.radius_sm ~ 'px; padding:12px 20px; font-weight:700;',
+    link: 'color:' ~ theme.primary_text ~ ';',
+    link_strong: 'color:' ~ theme.primary_text ~ '; font-weight:700;',
+    panel: 'margin:0 0 24px; border:1px solid ' ~ theme.border ~ '; border-radius:' ~ theme.radius_md ~ 'px; background:' ~ theme.background ~ ';',
+    panel_heading: 'padding:14px 16px 6px; font-size:11px; font-weight:700; text-transform:uppercase; color:' ~ theme.muted ~ '; letter-spacing:0.08em;',
+    panel_label: 'padding:4px 16px; font-size:15px; color:' ~ theme.text ~ ';',
+    panel_label_top: 'padding:4px 16px; font-size:15px; color:' ~ theme.text ~ '; vertical-align:top;',
+    panel_value: 'padding:4px 16px; font-size:15px; color:' ~ theme.text ~ '; text-align:right;',
+    panel_value_strong: 'padding:4px 16px; font-size:15px; font-weight:700; color:' ~ theme.text ~ '; text-align:right;',
+    panel_note: 'padding:6px 16px 14px; font-size:13px; color:' ~ theme.muted ~ '; line-height:1.5;',
+    section_title: 'margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:' ~ theme.muted ~ '; letter-spacing:0.08em;',
+    group: 'margin-bottom:12px; border:1px solid ' ~ theme.border ~ '; border-radius:' ~ theme.radius_md ~ 'px; padding:14px 16px; background:' ~ theme.background ~ ';',
+    group_label: 'font-size:11px; font-weight:700; color:' ~ theme.muted ~ '; text-transform:uppercase; margin-bottom:10px; letter-spacing:0.05em;',
+    group_row: 'background:' ~ theme.surface ~ '; border:1px solid ' ~ theme.border_strong ~ '; border-radius:' ~ theme.radius_sm ~ 'px; padding:12px; margin-bottom:8px;',
+    group_field: 'margin-bottom:8px;',
+    group_field_label: 'font-size:10px; font-weight:700; color:' ~ theme.subtle ~ '; text-transform:uppercase; margin-bottom:2px;',
+    group_field_value: 'font-size:14px; color:' ~ theme.text ~ ';',
+    answer: 'margin-bottom:12px; background:' ~ theme.background ~ '; border:1px solid ' ~ theme.border ~ '; border-radius:' ~ theme.radius_md ~ 'px; padding:14px 16px;',
+    answer_label: 'font-size:11px; font-weight:700; color:' ~ theme.muted ~ '; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.05em;',
+    answer_value: 'font-size:15px; color:' ~ theme.text ~ '; line-height:1.5; font-weight:500;',
+    empty: 'color:' ~ theme.subtle ~ ';',
+    receipt: 'border:1px solid ' ~ theme.border ~ '; border-radius:' ~ theme.radius_md ~ 'px; border-collapse:separate; font-size:14px; color:' ~ theme.text ~ ';',
+    receipt_line: 'padding:10px 16px; border-bottom:1px solid ' ~ theme.border ~ ';',
+    receipt_amount: 'padding:10px 16px; border-bottom:1px solid ' ~ theme.border ~ '; white-space:nowrap;',
+    receipt_group: 'padding:12px 16px 4px; font-weight:700;',
+    receipt_item_line: 'padding:6px 16px 6px 28px; border-bottom:1px solid ' ~ theme.border ~ ';',
+    receipt_item_amount: 'padding:6px 16px; border-bottom:1px solid ' ~ theme.border ~ '; white-space:nowrap;',
+    receipt_detail: 'font-size:12px; color:' ~ theme.muted ~ ';',
+    receipt_subtotal: 'padding:8px 16px 2px; color:' ~ theme.muted ~ ';',
+    receipt_subtotal_amount: 'padding:8px 16px 2px; color:' ~ theme.muted ~ '; white-space:nowrap;',
+    receipt_tax: 'padding:2px 16px; color:' ~ theme.muted ~ ';',
+    receipt_tax_amount: 'padding:2px 16px; color:' ~ theme.muted ~ '; white-space:nowrap;',
+    receipt_total: 'padding:12px 16px; font-weight:700;',
+    receipt_total_amount: 'padding:12px 16px; font-weight:700; white-space:nowrap;',
+    receipt_included: 'padding:0 16px 4px; font-size:13px; color:' ~ theme.muted ~ ';',
+    receipt_reference: 'padding:12px 16px; background:' ~ theme.background ~ '; font-size:12px; color:' ~ theme.text ~ '; border-top:1px solid ' ~ theme.border ~ ';',
+    list: 'border-top:1px solid ' ~ theme.border ~ ';',
+    list_key: 'padding:12px 0; border-bottom:1px solid ' ~ theme.border ~ '; font-size:15px; color:' ~ theme.text ~ '; font-weight:700;',
+    list_detail: 'padding:12px 0; border-bottom:1px solid ' ~ theme.border ~ '; font-size:14px; color:' ~ theme.muted ~ ';',
+    list_action: 'padding:12px 0; border-bottom:1px solid ' ~ theme.border ~ '; font-size:14px;',
+    footer: 'padding:20px 40px; background-color:' ~ theme.background ~ '; border-top:1px solid ' ~ theme.border ~ '; text-align:center;',
+    footer_text: 'font-size:12px; color:' ~ theme.subtle ~ ';',
+} -%}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block hive_mail_head %}{% endblock %}
+</head>
+<body style="{{ s.page }}">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ s.outer }}">
+    <tr>
+        <td align="center">
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="{{ s.card }}">
+                <tr><td style="{{ s.bar }}">&nbsp;</td></tr>
+                <tr>
+                    <td style="{{ s.content }}">
+                        {% block hive_mail_header %}
+                            {% if branding.logoUrl|default(null) %}
+                                <p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(hiveForm.title) }}" style="{{ s.logo }}"></p>
+                            {% endif %}
+                            <h1 style="{{ s.title }}">{{ hiveForm.title }}</h1>
+                        {% endblock %}
+                        {% block hive_mail_intro %}{% endblock %}
+                        {% block hive_mail_actions %}{% endblock %}
+                        {% block hive_mail_answers %}{% endblock %}
+                        {% block hive_mail_receipt %}{% endblock %}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="{{ s.footer }}">
+                        <p style="{{ s.footer_text }}">
+                            {% block hive_mail_footer %}
+                                {% if branding.footerText|default(null) %}
+                                    {{ branding.footerText|nl2br }}
+                                {% else %}
+                                    &copy; {{ "now"|date("Y") }} {{ senderName|default(hiveForm.mailSettings.fromName) }}
+                                {% endif %}
+                            {% endblock %}
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

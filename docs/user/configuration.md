@@ -22,9 +22,12 @@ yiggle_hive:
     notifiers:
         email:
             default_from_name: 'Avond4daagse Utrecht'
+    brand:
+        colors:
+            primary: '#a3c644'
+        logo:
+            path: '/images/logo-mail.png'
     mail:
-        brand_color: '#a3c644'
-        logo_url: '/images/logo-mail.png'
         footer_text: "Avond4daagse Utrecht\ninfo@example.com"
     retention:
         months: 24
@@ -81,12 +84,11 @@ A developer can add sources of their own, for example one brand per webspace: se
 
 ## Look of the mails
 
+The colours, fonts and logo of the mails come from the [house style](#house-style).
+
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `mail.brand_color` | `#0f172a` | You want buttons and accents in your house color. |
-| `mail.logo_url` | `null` (no logo) | You want a logo above every mail. Absolute, or relative to the site the form was filled in on. |
 | `mail.footer_text` | `null` (none) | You want your address or contact details below every mail. |
-| `mail.theme.<token>` | bundle defaults | The mail must match your house style more closely. Tokens: `text`, `body`, `muted`, `subtle`, `border`, `border_strong`, `background`, `surface`, `on_brand`, `font_family`, `radius_lg`, `radius_md`, `radius_sm`. Colors are hex, radii whole pixels (0–40). |
 | `mail.templates.<name>` | none | Editors need a different mail layout for some forms. |
 
 Editors can give a form its own main colour and logo under *Appearance* on its *Settings* tab, and its own footer
@@ -102,9 +104,10 @@ yiggle_hive:
                 text: 'emails/event.txt.twig' # optional, defaults to the bundle's plain-text template
 ```
 
-To change the default template for the whole site, override it the standard Symfony way: copy
+To change one part of every mail, see [Mails](../developer/extending/mails.md#one-part-of-a-mail). To replace the
+default template for the whole site, override it the standard Symfony way: copy
 `templates/notification/mail/form_mail.html.twig` (and `form_mail.txt.twig`) from the bundle to
-`templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `hiveForm`, `branding` (`brandColor`,
+`templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `hiveForm`, `branding` (`theme`,
 `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and
 `reference`; with payments also `paymentStatus` and `paymentUrl` (use `|default(null)`, they are absent otherwise).
 
