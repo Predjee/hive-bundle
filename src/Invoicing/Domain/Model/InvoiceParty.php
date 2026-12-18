@@ -66,6 +66,7 @@ final class InvoiceParty
             'city' => $billing->city,
             'countryCode' => $customer->country ?? $shop->business()->country(),
             'reference' => $billing->reference,
+            'chamberOfCommerceNumber' => $billing->chamberOfCommerceNumber,
         ];
     }
 }

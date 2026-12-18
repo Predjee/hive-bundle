@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Admin\InvoiceList;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDeliveryStatus;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 
@@ -23,6 +25,7 @@ final readonly class InvoiceList
         private SellerCalendar $calendar,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
+        private EInvoiceDeliveryRepositoryInterface $deliveries,
     ) {
     }
 
@@ -44,10 +47,14 @@ final readonly class InvoiceList
         }
 
         $result = $this->query->page($criteria, $open, $overdue, $page, $limit);
+        $deliveries = $this->deliveries->statusesOf(array_map(static fn (array $row): string => $row['invoice']->getId(), $result['rows']));
 
         return [
             'rows' => array_map(
-                fn (array $row): array => $this->row($row['invoice'], $row['form'], InvoiceListStatus::of($row['invoice'], $row['credited'], $today), $locale),
+                fn (array $row): array => [
+                    ...$this->row($row['invoice'], $row['form'], InvoiceListStatus::of($row['invoice'], $row['credited'], $today), $locale),
+                    'eInvoice' => $this->deliveryLabel($deliveries[$row['invoice']->getId()] ?? null, $locale),
+                ],
                 $result['rows'],
             ),
             'total' => $result['total'],
@@ -75,5 +82,10 @@ final readonly class InvoiceList
             'dueDate' => $invoice->getDueDate()?->format('Y-m-d'),
             'status' => $status === null ? null : $this->translator->trans($status->label(), [], 'admin', $locale),
         ];
+    }
+
+    private function deliveryLabel(?EInvoiceDeliveryStatus $status, string $locale): ?string
+    {
+        return $status === null ? null : $this->translator->trans(self::LABEL . 'e_invoice.' . $status->value, [], 'admin', $locale);
     }
 }

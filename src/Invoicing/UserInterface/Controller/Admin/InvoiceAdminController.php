@@ -20,6 +20,7 @@ use Yiggle\Hive\Invoicing\Application\EInvoice\EInvoiceFiles;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceGap;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -39,6 +40,7 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
         private FormAccessInterface $formAccess,
         private SecurityCheckerInterface $securityChecker,
         private EInvoiceFiles $eInvoices,
+        private EInvoiceDeliveryRepositoryInterface $deliveries,
     ) {
     }
 
@@ -82,6 +84,7 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
             'formId' => $submission?->getForm()->getUuid(),
             'submissionId' => $submission?->getUuid(),
             'eInvoiceGaps' => array_map(static fn (EInvoiceGap $gap): string => $gap->value, $this->eInvoices->gaps($invoice, $request->getLocale())),
+            'eInvoiceDelivery' => $this->delivery($invoice),
         ]);
     }
 
@@ -104,6 +107,20 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
         $this->formAccess->isGranted($form->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
 
         return $invoice;
+    }
+
+    /**
+     * @return array{status: string, recipient: ?string, error: ?string}|null
+     */
+    private function delivery(InvoiceInterface $invoice): ?array
+    {
+        $delivery = $this->deliveries->forInvoice($invoice->getId());
+
+        return $delivery === null ? null : [
+            'status' => $delivery->status()->value,
+            'recipient' => $delivery->recipient(),
+            'error' => $delivery->lastError(),
+        ];
     }
 
     private function requireList(): void

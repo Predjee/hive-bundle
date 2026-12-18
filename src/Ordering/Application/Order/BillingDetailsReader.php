@@ -33,6 +33,7 @@ final readonly class BillingDetailsReader
             postalCode: $answers->text(FieldRole::BillingPostalCode, BillingDetails::MAX_POSTAL_CODE_LENGTH),
             city: $answers->text(FieldRole::BillingCity, BillingDetails::MAX_CITY_LENGTH),
             reference: $business ? $answers->text(FieldRole::BuyerReference, BillingDetails::MAX_REFERENCE_LENGTH) : null,
+            chamberOfCommerceNumber: $business ? $answers->text(FieldRole::ChamberOfCommerceNumber, BillingDetails::MAX_CHAMBER_OF_COMMERCE_NUMBER_LENGTH) : null,
         );
     }
 }

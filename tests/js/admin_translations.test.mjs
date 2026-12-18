@@ -52,6 +52,10 @@ const BUILT = {
     enumValues('src/Invoicing/Domain/EInvoice/EInvoiceGap.php').filter((gap) => gap !== 'buyer_is_consumer'),
     (gap) => `yiggle_hive.commerce.invoices.view.e_invoice_gap.${gap}`,
   ),
+  'assets/admin/invoicing/view/InvoiceView.js|delivery.key': each(
+    enumValues('src/Invoicing/Domain/EInvoice/EInvoiceDeliveryStatus.php'),
+    (status) => `yiggle_hive.commerce.invoices.view.e_invoice_delivery.${status}`,
+  ),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
     ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
     'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',

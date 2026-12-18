@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
+use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Inbox\InvoiceDocumentsDetailContributor;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceRemindersSection;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
@@ -49,6 +50,7 @@ use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
+use Yiggle\Hive\Tests\Support\Invoicing\FakePeppolAccessPoint;
 use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceLayoutAuthors;
 use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceTextLocales;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
@@ -68,6 +70,11 @@ return static function (ContainerConfigurator $container): void {
         ]);
 
     // Tests never call the real EU VAT register.
+    $services->set(FakePeppolAccessPoint::class)
+        ->public()
+        ->tag(AsPeppolAccessPoint::TAG, [
+            'alias' => 'test',
+        ]);
     $services->set(FakeVatNumberRegistry::class);
     $services->alias(VatNumberRegistryInterface::class, FakeVatNumberRegistry::class)->public();
 

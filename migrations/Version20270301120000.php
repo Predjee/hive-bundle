@@ -58,6 +58,8 @@ final class Version20270301120000 extends AbstractMigration
 
     private const string RECEIVED_PAYMENTS = 'hive_order_received_payments';
 
+    private const string EINVOICE_DELIVERY = 'hive_einvoice_delivery';
+
     private const array OPTIONAL = [
         'notnull' => false,
     ];
@@ -292,10 +294,59 @@ final class Version20270301120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * @var TableSpec
+     */
+    private const array EINVOICE_DELIVERY_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::INTEGER, [
+                    'autoincrement' => true,
+                ]],
+            'channel' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 40,
+                ]],
+            'recipient' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 64,
+                ]],
+            'message_id' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 100,
+                ]],
+            'status' => [
+                Types::STRING, [
+                    'length' => 20,
+                ]],
+            'attempts' => [Types::SMALLINT, [
+                'default' => 0,
+            ]],
+            'last_error' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 1000,
+                ]],
+            'updated_at' => [Types::DATETIME_IMMUTABLE, []],
+            'invoice_id' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'created_at' => [Types::DATETIME_IMMUTABLE, []],
+        ],
+        'primary' => ['id'],
+        'unique' => [
+            'hive_einvoice_delivery_invoice' => ['invoice_id'],
+        ],
+        'indexes' => [
+            'hive_einvoice_delivery_message' => ['channel', 'message_id'],
+            'hive_einvoice_delivery_status' => ['status', 'updated_at'],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style and a brand per form.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style and a brand per form, e-invoice deliveries and the chamber of commerce number of a Dutch business buyer.';
     }
 
     #[\Override]
@@ -316,8 +367,10 @@ final class Version20270301120000 extends AbstractMigration
         $addsReceivedPayments = ! $schema->hasTable(self::RECEIVED_PAYMENTS);
         $addsPaymentMethod = ! $schema->getTable(self::ORDERS)->hasColumn('payment_method');
         $addsOverdueNotice = ! $schema->getTable(self::INVOICES)->hasColumn('overdue_noticed_at');
+        $addsEInvoiceDeliveries = ! $schema->hasTable(self::EINVOICE_DELIVERY);
+        $addsBuyerRegistration = ! $schema->getTable(self::ORDERS)->hasColumn('billing_chamber_of_commerce_number');
         $this->skipIf(
-            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand && ! $addsFormBrand
+            ! $addsEInvoiceDeliveries && ! $addsBuyerRegistration && ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand && ! $addsFormBrand
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -473,10 +526,23 @@ final class Version20270301120000 extends AbstractMigration
             ], $this->tableOptions($to->getTable(self::FORMS))));
         }
         if ($addsFormBrand) {
-            $this->migrateTo($to, MigrationSchema::withTables($to, [
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
                 self::FORM_BRAND => self::FORM_BRAND_TABLE,
             ], $this->tableOptions($to->getTable(self::FORMS))));
             $this->moveFormBrands();
+        }
+        if ($addsBuyerRegistration) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::ORDERS, [
+                'billing_chamber_of_commerce_number' => [
+                    Types::STRING, self::OPTIONAL + [
+                        'length' => 20,
+                    ]],
+            ]));
+        }
+        if ($addsEInvoiceDeliveries) {
+            $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::EINVOICE_DELIVERY => self::EINVOICE_DELIVERY_TABLE,
+            ], $this->tableOptions($to->getTable(self::INVOICES))));
         }
     }
 

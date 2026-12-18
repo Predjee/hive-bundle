@@ -5,11 +5,11 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Note } from '../../shared/ui';
-import { documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, loadInvoiceSummary, submissionTarget } from './invoiceViewRequests';
+import { deliveryNote, documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, loadInvoiceSummary, submissionTarget } from './invoiceViewRequests';
 import styles from './InvoiceView.scss';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_hive.commerce.invoices.view.${key}`);
+const t = (key, parameters) => translate(`yiggle_hive.commerce.invoices.view.${key}`, parameters);
 
 /** An issued invoice as it was sent, read-only: a correction is a refund with a credit note. */
 class InvoiceView extends React.Component {
@@ -39,10 +39,14 @@ class InvoiceView extends React.Component {
     }
 
     const gaps = eInvoiceGaps(this.summary);
+    const delivery = deliveryNote(this.summary);
 
     return h('div', { className: styles.view },
       h('a', { ref: this.downloadLink, href: downloadUrl(this.summary.id), download: '', hidden: true, tabIndex: -1 }),
       h('a', { ref: this.eInvoiceLink, href: eInvoiceUrl(this.summary.id), download: '', hidden: true, tabIndex: -1 }),
+      delivery && h('div', { className: styles.gaps }, h(Note, { tone: delivery.tone }, h('div', null,
+        h('p', null, t(delivery.key, delivery.parameters)),
+        delivery.technical && h('p', { className: styles.technical }, t('e_invoice_technical', { error: delivery.technical }))))),
       gaps.length > 0 && h('div', { className: styles.gaps }, h(Note, { tone: 'info' }, h('div', null,
         h('p', null, t('e_invoice_missing')),
         h('ul', null, gaps.map((gap) => h('li', { key: gap }, t(`e_invoice_gap.${gap}`))))))),

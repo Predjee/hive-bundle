@@ -22,24 +22,26 @@ final class BillingDetailsReaderTest extends TestCase
         'postal' => '3511 AB',
         'city' => 'Utrecht',
         'reference' => 'PO-4711',
+        'kvk' => '30123456',
     ];
 
-    public function testABusinessBuyerGivesNameAddressAndReference(): void
+    public function testABusinessBuyerGivesNameAddressReferenceAndRegistration(): void
     {
         $billing = new BillingDetailsReader()->read(self::form(), [
             'step' => self::ANSWERS,
         ], true);
 
-        self::assertEquals(new BillingDetails('Ada Jansen', 'Kerkstraat 12', '3511 AB', 'Utrecht', 'PO-4711'), $billing);
+        self::assertEquals(new BillingDetails('Ada Jansen', 'Kerkstraat 12', '3511 AB', 'Utrecht', 'PO-4711', '30123456'), $billing);
     }
 
-    public function testAConsumerHasNoReference(): void
+    public function testAConsumerHasNoReferenceAndNoRegistration(): void
     {
         $billing = new BillingDetailsReader()->read(self::form(), [
             'step' => self::ANSWERS,
         ], false);
 
         self::assertNull($billing->reference);
+        self::assertNull($billing->chamberOfCommerceNumber);
         self::assertSame('Ada Jansen', $billing->name);
     }
 
@@ -64,6 +66,7 @@ final class BillingDetailsReaderTest extends TestCase
             'postal' => FieldRole::BillingPostalCode,
             'city' => FieldRole::BillingCity,
             'reference' => FieldRole::BuyerReference,
+            'kvk' => FieldRole::ChamberOfCommerceNumber,
         ] as $name => $role) {
             $field = new Field($name);
             $field->rename($name);

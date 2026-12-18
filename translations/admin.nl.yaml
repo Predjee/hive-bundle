@@ -460,6 +460,7 @@ yiggle_hive:
         billing_street: 'Straat en huisnummer (factuur)'
         billing_city: 'Plaats (factuur)'
         buyer_reference: 'Referentie op de factuur'
+        chamber_of_commerce_number: 'KvK-nummer (Nederlandse bedrijven)'
         company_name: Bedrijfsnaam
         tax_id: Belastingnummer
       tel:
@@ -1086,7 +1087,21 @@ yiggle_hive:
         confirm: 'Markeren als betaald'
         cancel: Annuleren
     invoices:
+      e_invoice:
+        title: 'E-factuur'
+        queued: 'Wacht'
+        sent: 'Verstuurd'
+        delivered: 'Afgeleverd'
+        not_reached: 'Per mail'
+        failed: 'Mislukt'
       view:
+        e_invoice_delivery:
+          queued: 'De e-factuur wacht om via Peppol te gaan.'
+          sent: 'De e-factuur ging via Peppol naar {recipient}; de aflevering is nog niet bevestigd.'
+          delivered: 'De e-factuur is via Peppol afgeleverd bij {recipient}.'
+          not_reached: 'De klant zit niet op Peppol, dus de e-factuur gaat mee met de mail.'
+          failed: 'De e-factuur kon niet via Peppol; de klant krijgt hem met de mail.'
+        e_invoice_technical: 'Technische details: {error}'
         download_e_invoice: 'E-factuur downloaden'
         e_invoice_missing: 'Deze factuur heeft geen e-factuur (UBL), want:'
         e_invoice_gap:
@@ -1510,6 +1525,9 @@ yiggle_hive:
       open_payments:
         label: 'Openstaande betalingen'
         hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+      e_invoices_failed:
+        label: 'Mislukte e-facturen'
+        hint: 'E-facturen die een access point weigerde of waarvan de pogingen op zijn. Open de factuur onder Verkoop > Facturen voor de fout van het access point; yiggle:hive:check test het access point.'
       missed_invoices:
         label: 'Betaalde bestellingen zonder factuur'
         hint: 'Betaalde bestellingen die een factuur moeten krijgen en die nog niet hebben, meestal omdat er een bedrijfsgegeven ontbrak. Het aanvullen van de bedrijfsgegevens maakt ze alsnog; anders draai je yiggle:hive:invoices:issue-missed en lees je het log.'

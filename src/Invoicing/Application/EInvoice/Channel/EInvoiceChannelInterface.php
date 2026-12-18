@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\EInvoice\Channel;
 
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDeliveryFailed;
+use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDeliveryStatus;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDocument;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceReceipt;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceRoute;
@@ -30,4 +31,11 @@ interface EInvoiceChannelInterface
      * @throws EInvoiceDeliveryFailed
      */
     public function send(EInvoiceDocument $document, EInvoiceRoute $route, string $idempotencyKey): EInvoiceReceipt;
+
+    /**
+     * Asked for a sent document whose final status has not come in.
+     *
+     * @throws EInvoiceDeliveryFailed temporarily when the channel could not be asked
+     */
+    public function status(string $messageId): EInvoiceDeliveryStatus;
 }

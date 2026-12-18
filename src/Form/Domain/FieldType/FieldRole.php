@@ -22,6 +22,7 @@ enum FieldRole: string
     case BuyerReference = 'buyer_reference';
     case CompanyName = 'company_name';
     case TaxId = 'tax_id';
+    case ChamberOfCommerceNumber = 'chamber_of_commerce_number';
 
     public static function fromConfig(mixed $value): ?self
     {
@@ -35,7 +36,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::TaxId, self::BillingRegion => true,
-            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::BuyerReference => false,
+            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::BuyerReference, self::ChamberOfCommerceNumber => false,
         };
     }
 
@@ -46,7 +47,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::FirstName, self::LastName => false,
-            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::TaxId, self::BuyerReference => true,
+            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::TaxId, self::BuyerReference, self::ChamberOfCommerceNumber => true,
         };
     }
 }

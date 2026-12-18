@@ -34,7 +34,7 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v17' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v18' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
@@ -117,6 +117,10 @@ class MinimalTestKernel extends Kernel
                 ],
                 'invoices' => [
                     'enabled' => $this->invoicesEnabled(),
+                    'peppol' => [
+                        'enabled' => $this->invoicesEnabled(),
+                        'access_point' => 'test',
+                    ],
                 ],
             ],
         ]);

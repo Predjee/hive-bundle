@@ -24,6 +24,8 @@ final readonly class BillingDetails
 
     public const int MAX_REFERENCE_LENGTH = 100;
 
+    public const int MAX_CHAMBER_OF_COMMERCE_NUMBER_LENGTH = 20;
+
     public function __construct(
         #[ORM\Column(name: 'name', type: 'string', length: self::MAX_NAME_LENGTH, nullable: true)]
         public ?string $name = null,
@@ -35,12 +37,15 @@ final readonly class BillingDetails
         public ?string $city = null,
         #[ORM\Column(name: 'reference', type: 'string', length: self::MAX_REFERENCE_LENGTH, nullable: true)]
         public ?string $reference = null,
+        #[ORM\Column(name: 'chamber_of_commerce_number', type: 'string', length: self::MAX_CHAMBER_OF_COMMERCE_NUMBER_LENGTH, nullable: true)]
+        public ?string $chamberOfCommerceNumber = null,
     ) {
         self::assertText($name, self::MAX_NAME_LENGTH, 'name');
         self::assertText($street, self::MAX_STREET_LENGTH, 'street');
         self::assertText($postalCode, self::MAX_POSTAL_CODE_LENGTH, 'postal code');
         self::assertText($city, self::MAX_CITY_LENGTH, 'city');
         self::assertText($reference, self::MAX_REFERENCE_LENGTH, 'reference');
+        self::assertText($chamberOfCommerceNumber, self::MAX_CHAMBER_OF_COMMERCE_NUMBER_LENGTH, 'chamber of commerce number');
     }
 
     private static function assertText(?string $value, int $limit, string $what): void

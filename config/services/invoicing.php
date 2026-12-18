@@ -12,6 +12,8 @@ use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Channel\AsEInvoiceChannel;
+use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries;
+use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
@@ -25,9 +27,11 @@ use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
+use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\EInvoiceDeliveryRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceListQuery;
@@ -69,7 +73,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $builder->setParameter('yiggle_hive.commerce.invoices.peppol.recommand.' . $name, $value);
     }
     if ($invoices) {
-        SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class);
+        SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class, SendEInvoice::class, ReconcileEInvoiceDeliveries::class);
     }
     $builder->registerAttributeForAutoconfiguration(
         AsInvoiceBlock::class,
@@ -113,6 +117,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Invoicing/Application/Admin/Message/',
             __DIR__ . '/../../src/Invoicing/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Invoicing/Application/Invoice/Message/',
+            __DIR__ . '/../../src/Invoicing/Application/EInvoice/Delivery/Message/',
             __DIR__ . '/../../src/Invoicing/Application/Overdue/Message/',
             __DIR__ . '/../../src/Invoicing/Domain/',
             ...(class_exists(Dompdf::class) ? [] : [__DIR__ . '/../../src/Invoicing/Infrastructure/Dompdf/']),
@@ -125,10 +130,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Invoicing/Application/Invoice/MessageHandler/',
                 __DIR__ . '/../../src/Invoicing/Application/Invoice/Monitoring/',
                 __DIR__ . '/../../src/Invoicing/UserInterface/Command/IssueMissedInvoicesCommand.php',
+                __DIR__ . '/../../src/Invoicing/Application/EInvoice/Delivery/SendEInvoiceOnIssue.php',
+                __DIR__ . '/../../src/Invoicing/Application/EInvoice/Delivery/MessageHandler/',
+                __DIR__ . '/../../src/Invoicing/Application/EInvoice/Delivery/EInvoiceDeliverySignalProvider.php',
+                __DIR__ . '/../../src/Invoicing/Infrastructure/Scheduler/EInvoiceDeliveryTasks.php',
             ]),
         ]);
 
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(EInvoiceDeliveryRepositoryInterface::class, EInvoiceDeliveryRepository::class);
     $services->alias(InvoiceListQueryInterface::class, InvoiceListQuery::class);
     $services->alias(InvoiceLayoutRepositoryInterface::class, InvoiceLayoutRepository::class);
     $services->alias(InvoiceBlockCatalogInterface::class, InvoiceBlockRegistry::class);

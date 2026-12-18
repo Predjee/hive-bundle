@@ -36,6 +36,7 @@ final readonly class InvoicesList implements AdminListInterface
         $list->column('amount', self::LABEL . 'amount')->alwaysVisible()->notSortable()->shrink();
         $list->column('amountOpen', self::LABEL . 'amount_open')->alwaysVisible()->notSortable()->shrink();
         $list->column('dueDate', self::LABEL . 'due_date')->visible()->notSortable()->type('date')->shrink();
+        $list->column('eInvoice', self::LABEL . 'e_invoice.title')->visible()->notSortable()->shrink();
         $list->column('status', self::LABEL . 'status.title')->alwaysVisible()->notSortable()->shrink()
             ->filterOptions(self::options(array_map(static fn (InvoiceListStatus $status): string => $status->value, InvoiceListStatus::cases()), 'status.'));
     }

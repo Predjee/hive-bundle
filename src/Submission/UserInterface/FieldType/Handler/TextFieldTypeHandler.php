@@ -31,6 +31,7 @@ final class TextFieldTypeHandler extends AbstractFieldTypeHandler implements Web
             FieldRole::CompanyName,
             FieldRole::TaxId,
             FieldRole::BuyerReference,
+            FieldRole::ChamberOfCommerceNumber,
             FieldRole::BillingStreet,
             FieldRole::BillingPostalCode,
             FieldRole::BillingCity,

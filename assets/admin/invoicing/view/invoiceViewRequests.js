@@ -36,3 +36,21 @@ export function eInvoiceGaps(summary) {
 export function hasEInvoice(summary) {
   return Array.isArray(summary?.eInvoiceGaps) && summary.eInvoiceGaps.length === 0;
 }
+
+const ATTENTION = ['failed'];
+
+/** How the e-invoice went out, in plain words; the access point's error only where it failed. */
+export function deliveryNote(summary) {
+  const delivery = summary?.eInvoiceDelivery;
+  if (!delivery || typeof delivery.status !== 'string') {
+    return null;
+  }
+  const failed = ATTENTION.includes(delivery.status);
+
+  return {
+    tone: failed ? 'attention' : 'info',
+    key: `e_invoice_delivery.${delivery.status}`,
+    parameters: { recipient: delivery.recipient ?? '' },
+    technical: failed && delivery.error ? delivery.error : null,
+  };
+}

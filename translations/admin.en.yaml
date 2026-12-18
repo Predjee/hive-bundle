@@ -460,6 +460,7 @@ yiggle_hive:
         billing_street: 'Billing street and number'
         billing_city: 'Billing city'
         buyer_reference: 'Reference for the invoice'
+        chamber_of_commerce_number: 'Chamber of commerce number (Dutch businesses)'
         company_name: 'Company name'
         tax_id: 'Tax number'
       tel:
@@ -1086,7 +1087,21 @@ yiggle_hive:
         confirm: 'Mark as paid'
         cancel: Cancel
     invoices:
+      e_invoice:
+        title: 'E-invoice'
+        queued: 'Waiting'
+        sent: 'Sent'
+        delivered: 'Delivered'
+        not_reached: 'By mail'
+        failed: 'Failed'
       view:
+        e_invoice_delivery:
+          queued: 'The e-invoice is waiting to go out over Peppol.'
+          sent: 'The e-invoice went out over Peppol to {recipient}; its delivery is not confirmed yet.'
+          delivered: 'The e-invoice was delivered over Peppol to {recipient}.'
+          not_reached: 'The customer is not on Peppol, so the e-invoice goes along with the mail.'
+          failed: 'The e-invoice could not go out over Peppol; the customer gets it with the mail.'
+        e_invoice_technical: 'Technical detail: {error}'
         download_e_invoice: 'Download e-invoice'
         e_invoice_missing: 'This invoice has no e-invoice (UBL) because:'
         e_invoice_gap:
@@ -1510,6 +1525,9 @@ yiggle_hive:
       open_payments:
         label: 'Open payments'
         hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+      e_invoices_failed:
+        label: 'Failed e-invoices'
+        hint: 'E-invoices an access point refused or that ran out of attempts. Open the invoice under Sales > Invoices for the access point''s error; yiggle:hive:check tests the access point.'
       missed_invoices:
         label: 'Paid orders without invoice'
         hint: 'Paid orders that are owed an invoice and did not get one, usually because a business detail was missing. Completing the business details issues them; otherwise run yiggle:hive:invoices:issue-missed and read the log.'
