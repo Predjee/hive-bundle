@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-16)
+Accepted (2026-12-16). [ADR 049](049-one-brand-for-form-mails-and-invoices.md) amends point 5: a layout version takes
+its colour, fonts and logo from the brand, and the seller's details sit in the footer.
 
 ## Context
 
