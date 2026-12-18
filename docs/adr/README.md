@@ -16,6 +16,7 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
+| [050](050-e-invoices-go-out-through-channels.md) | Send e-invoices through channels, written from one EN 16931 document | Accepted | `Invoicing`, `Ordering`, `Notification`, `Processing` |
 | [049](049-one-brand-for-form-mails-and-invoices.md) | Read one Brand in the form, the mails and the invoices | Accepted | `Shared`, `Form`, `Notification`, `Invoicing` |
 | [048](048-admin-styles-in-scss-modules.md) | Keep admin styles in a SCSS module next to each component | Accepted | `Shared`, admin screens |
 | [047](047-pay-on-invoice.md) | Let an order be paid on invoice: invoice first, money after, followed until paid | Accepted | `Ordering`, `Invoicing`, `Payment`, `Notification`, `Submission` |
