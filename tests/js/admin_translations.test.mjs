@@ -53,7 +53,6 @@ const BUILT = {
     'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',
   ],
   'assets/admin/invoicing/layout/LayoutPanel.js|`tab_${tab}`': each(PANEL_TABS, (tab) => `yiggle_hive.commerce.invoice_layout.editor.tab_${tab}`),
-  'assets/admin/invoicing/layout/LayoutPanel.js|`accent_color_${problem}`': each(['format', 'too_light'], (problem) => `yiggle_hive.commerce.invoice_layout.editor.accent_color_${problem}`),
   'assets/admin/notification/mail/MailTextField.js|`group_${name}`': each(['repeat', 'list', 'count', 'all', 'in_block'], (name) => `yiggle_hive.form.mail_variables.group_${name}`),
   'assets/admin/notification/mail/VariablePicker.js|`group_${name}`': each(['repeat', 'list', 'count', 'all', 'in_block'], (name) => `yiggle_hive.form.mail_variables.group_${name}`),
   'assets/admin/notification/mail/RecipientCard.js|`choices.${type}`': each(RECEIVER_TYPES, (type) => `yiggle_hive.form.email.choices.${type}`),

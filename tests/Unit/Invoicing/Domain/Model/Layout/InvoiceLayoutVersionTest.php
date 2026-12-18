@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Invoicing\Domain\Model\Layout;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutViolation;
@@ -14,7 +15,7 @@ final class InvoiceLayoutVersionTest extends TestCase
 {
     public function testAValidLayoutIsSaved(): void
     {
-        $version = self::layout()->saveVersion(InvoiceLayoutFixtures::definition(), null, InvoiceLayoutFixtures::catalog(), 7, new \DateTimeImmutable('2027-03-02'));
+        $version = self::layout()->saveVersion(InvoiceLayoutFixtures::definition(), null, StandardInvoiceLayout::brand(), InvoiceLayoutFixtures::catalog(), 7, new \DateTimeImmutable('2027-03-02'));
 
         self::assertSame(1, $version->getNumber());
         self::assertSame(7, $version->getCreatedBy());
@@ -31,7 +32,7 @@ final class InvoiceLayoutVersionTest extends TestCase
         try {
             self::layout()->saveVersion(InvoiceLayoutFixtures::definition([
                 'zones' => $zones,
-            ]), null, InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
+            ]), null, StandardInvoiceLayout::brand(), InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
             self::fail('The layout was saved.');
         } catch (InvalidInvoiceLayout $invalid) {
             self::assertSame($expected, self::byPath($invalid));
@@ -114,7 +115,7 @@ final class InvoiceLayoutVersionTest extends TestCase
             ],
         ];
 
-        $version = self::layout()->saveVersion(InvoiceLayoutFixtures::definition($definition), null, InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
+        $version = self::layout()->saveVersion(InvoiceLayoutFixtures::definition($definition), null, StandardInvoiceLayout::brand(), InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
 
         self::assertSame(1, $version->getNumber());
     }
@@ -122,16 +123,16 @@ final class InvoiceLayoutVersionTest extends TestCase
     public function testABlockNoLongerRegisteredStaysButCanNeverBeAdded(): void
     {
         $layout = self::layout();
-        $layout->saveVersion(InvoiceLayoutFixtures::definition(), null, InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
+        $layout->saveVersion(InvoiceLayoutFixtures::definition(), null, StandardInvoiceLayout::brand(), InvoiceLayoutFixtures::catalog(), null, new \DateTimeImmutable());
         $withoutLogo = InvoiceLayoutFixtures::catalog(without: ['hive.logo']);
 
         $kept = InvoiceLayoutFixtures::definitionArray();
         $kept['bodyMode'] = 'grouped';
-        $version = $layout->saveVersion(InvoiceLayoutFixtures::definition($kept), null, $withoutLogo, null, new \DateTimeImmutable());
+        $version = $layout->saveVersion(InvoiceLayoutFixtures::definition($kept), null, StandardInvoiceLayout::brand(), $withoutLogo, null, new \DateTimeImmutable());
         self::assertContains('hive.logo', $version->definition()->blockKeys());
 
         $this->expectException(InvalidInvoiceLayout::class);
-        self::layout()->saveVersion(InvoiceLayoutFixtures::definition(), null, $withoutLogo, null, new \DateTimeImmutable());
+        self::layout()->saveVersion(InvoiceLayoutFixtures::definition(), null, StandardInvoiceLayout::brand(), $withoutLogo, null, new \DateTimeImmutable());
     }
 
     private static function layout(): InvoiceLayout

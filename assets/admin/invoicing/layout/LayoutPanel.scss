@@ -54,34 +54,6 @@
     gap: $space-l;
 }
 
-.color {
-    display: flex;
-    align-items: center;
-    gap: $space-s;
-}
-
-.swatch {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid $color-line-strong;
-    border-radius: $radius-field;
-    background: none;
-    cursor: pointer;
-
-    &:focus-visible {
-        outline: $focus-outline;
-        outline-offset: $focus-offset;
-    }
-}
-
-.sample {
-    color: var(--hive-sample);
-    font-size: $font-size-body;
-    font-weight: 700;
-}
-
 .palette {
     display: flex;
     flex-direction: column;

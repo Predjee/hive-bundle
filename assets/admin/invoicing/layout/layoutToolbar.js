@@ -1,7 +1,7 @@
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { t } from './editorText';
-import { LOGO_KEEP, previewChoices, violationsByPath } from './invoiceLayoutState';
+import { previewChoices, violationsByPath } from './invoiceLayoutState';
 import { previewInvoiceLayout, previewInvoiceLayoutVersion, saveInvoiceLayout } from './invoiceLayoutRequests';
 
 /** Which tab shows a reason the server gave, so the editor lands where it can fix it. */
@@ -18,9 +18,9 @@ function refused(store, error) {
 
 function save(store) {
   store.set({ saving: true });
-  saveInvoiceLayout(store.definition, store.logo)
+  saveInvoiceLayout(store.definition)
     .then((layout) => {
-      store.set({ data: { ...store.data, layout }, definition: layout.definition, logo: LOGO_KEEP, logoMedia: null, violations: {} });
+      store.set({ data: { ...store.data, layout }, definition: layout.definition, violations: {} });
       snackbarStore.add({ type: 'success', text: t('saved', { version: layout.version.number }) }, 3000);
     })
     .catch((error) => refused(store, error))
@@ -33,7 +33,7 @@ function preview(store, source) {
   store.set({ previewing: true });
   const request = store.viewing
     ? previewInvoiceLayoutVersion(store.viewing.id, source, store.locale)
-    : previewInvoiceLayout(store.definition, store.logo, source, store.locale);
+    : previewInvoiceLayout(store.definition, source, store.locale);
   request
     .then((blob) => {
       const url = URL.createObjectURL(blob);

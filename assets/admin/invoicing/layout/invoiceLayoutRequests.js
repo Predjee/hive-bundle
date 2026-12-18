@@ -29,12 +29,12 @@ export const loadInvoiceLayoutVersions = () => get('/versions').then(json).then(
 /** A saved version as the editor reads a layout: definition, whether it has a logo, number and date. */
 export const loadInvoiceLayoutVersion = (id) => get(`/versions/${encodeURIComponent(id)}`).then(json);
 
-/** `logo` is `'keep'`, `null` to remove it, or the id of the media item to copy. */
-export const saveInvoiceLayout = (definition, logo) => send('PUT', '', { definition, logo }).then(json);
+/** The house style and its logo are taken as they are now. */
+export const saveInvoiceLayout = (definition) => send('PUT', '', { definition }).then(json);
 
 /** Resolves to the rendered invoice as a Blob. */
-export const previewInvoiceLayout = (definition, logo, source, locale) =>
-  send('POST', '/preview', { definition, logo, source, locale }).then((response) => (response.ok ? response.blob() : json(response)));
+export const previewInvoiceLayout = (definition, source, locale) =>
+  send('POST', '/preview', { definition, source, locale }).then((response) => (response.ok ? response.blob() : json(response)));
 
 /** Resolves to a saved version rendered as a Blob. */
 export const previewInvoiceLayoutVersion = (id, source, locale) =>

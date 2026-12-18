@@ -1,11 +1,11 @@
 import React from 'react';
-import { Badge, Note, PillChoices, Select, TextInput } from '../../shared/ui';
+import { Badge, Note, PillChoices, Select } from '../../shared/ui';
 import { serverLabel, t } from './editorText';
 import { BlockSettingField, Field, LocalizedTextField } from './LayoutFields';
 import fieldStyles from './LayoutFields.scss';
 import styles from './LayoutPanel.scss';
-import LogoField from './LogoField';
-import { PANEL_TABS, accentColorProblem, blockOf, missingRequiredBlocks, paletteBlocks, placementAt } from './invoiceLayoutState';
+import HouseStyleField from './HouseStyleField';
+import { PANEL_TABS, blockOf, missingRequiredBlocks, paletteBlocks, placementAt } from './invoiceLayoutState';
 
 const h = React.createElement;
 
@@ -40,54 +40,18 @@ function Tabs({ current, onChange }) {
     }, t(`tab_${tab}`))));
 }
 
-function AccentColorField({ value, serverError, readOnly, onChange }) {
-  const [draft, setDraft] = React.useState(value);
-  React.useEffect(() => setDraft(value), [value]);
-  const problem = accentColorProblem(draft);
-  const error = problem ? t(`accent_color_${problem}`) : serverError;
-  const apply = (hex) => {
-    setDraft(hex);
-    if (accentColorProblem(hex) !== 'format') {
-      onChange(hex.toUpperCase());
-    }
-  };
-
-  return h(Field, { id: 'yh-il-accent', label: t('accent_color'), help: t('accent_color_help'), error },
-    h('div', { className: styles.color },
-      h('input', {
-        type: 'color',
-        className: styles.swatch,
-        value: problem === 'format' ? value : draft,
-        disabled: readOnly,
-        'aria-label': t('accent_color_pick'),
-        onChange: (event) => apply(event.target.value),
-      }),
-      h(TextInput, {
-        id: 'yh-il-accent',
-        value: draft,
-        readOnly,
-        maxLength: 7,
-        spellCheck: false,
-        'aria-invalid': error ? 'true' : undefined,
-        onChange: (event) => apply(event.target.value.trim()),
-      }),
-      problem === 'format' ? null : h('span', { className: styles.sample, style: { '--hive-sample': draft }, 'aria-hidden': 'true' }, 'Aa')));
-}
-
-function LookTab({ data, definition, logo, logoMedia, violations, readOnly, onStyle, onBodyMode, onLogo }) {
+function LookTab({ data, viewing, definition, violations, readOnly, router, onStyle, onBodyMode }) {
   const { style } = definition;
 
   return h('div', { className: styles.fields },
-    h(LogoField, { logo, hasSavedLogo: data.layout.hasLogo, media: logoMedia, readOnly, error: violations['style.logo'], onChange: onLogo }),
-    h(AccentColorField, { value: style.accentColor, serverError: violations['style.accentColor'], readOnly, onChange: (hex) => onStyle('accentColor', hex) }),
-    h(PillChoices, {
-      name: 'yh-il-font',
-      legend: t('font'),
-      value: style.font,
-      disabled: readOnly,
-      choices: data.fonts.map((font) => ({ value: font.value, label: serverLabel(font.label) })),
-      onChange: (font) => onStyle('font', font),
+    h(HouseStyleField, {
+      houseStyle: data.houseStyle,
+      kept: viewing ? data.layout.brand : null,
+      hasLogo: viewing ? data.layout.hasLogo : data.houseStyle?.hasLogo,
+      readOnly,
+      router,
     }),
+    violations['brand.accent'] || violations['style.logo'] ? h(Note, { tone: 'attention' }, violations['brand.accent'] ?? violations['style.logo']) : null,
     h('div', { className: fieldStyles.field },
       h(PillChoices, {
         name: 'yh-il-body-mode',

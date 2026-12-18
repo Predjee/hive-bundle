@@ -41,12 +41,13 @@ final class InvoiceLayout
     public function saveVersion(
         InvoiceLayoutDefinition $definition,
         ?InvoiceLogo $logo,
+        InvoiceBrand $brand,
         InvoiceBlockCatalogInterface $catalog,
         ?int $createdBy,
         \DateTimeImmutable $now,
     ): InvoiceLayoutVersion {
         $current = $this->currentVersion;
-        if ($current instanceof InvoiceLayoutVersion && $current->getHash() === InvoiceLayoutVersion::hashOf($definition, $logo)) {
+        if ($current instanceof InvoiceLayoutVersion && $current->getHash() === InvoiceLayoutVersion::hashOf($definition, $logo, $brand)) {
             return $current;
         }
 
@@ -55,6 +56,7 @@ final class InvoiceLayout
             ($current?->getNumber() ?? 0) + 1,
             $definition,
             $logo,
+            $brand,
             $catalog,
             $current,
             $createdBy,

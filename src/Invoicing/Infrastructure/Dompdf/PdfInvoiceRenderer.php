@@ -12,6 +12,7 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
 
@@ -31,11 +32,16 @@ final readonly class PdfInvoiceRenderer implements InvoiceLayoutRendererInterfac
     }
 
     #[\Override]
-    public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): RenderedInvoice
+    public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): RenderedInvoice
     {
-        // Customer data ends up in the HTML: no remote fetches, no embedded PHP, no files outside the font cache. The
-        // logo comes inline as a data URI and the fonts ship with dompdf.
+        // Customer data ends up in the HTML: no remote fetches, no embedded PHP, no files outside the temporary
+        // directory. The logo and the brand's fonts come inline as data URIs; their metrics are cached there.
+        $fontCache = sys_get_temp_dir() . '/yiggle-hive-dompdf-fonts';
+        if (! is_dir($fontCache)) {
+            @mkdir($fontCache, 0o775, true);
+        }
         $options = new Options();
+        $options->setFontCache($fontCache);
         $options->setIsRemoteEnabled(false);
         $options->setIsPhpEnabled(false);
         $options->setIsJavascriptEnabled(false);
@@ -44,7 +50,7 @@ final readonly class PdfInvoiceRenderer implements InvoiceLayoutRendererInterfac
         $options->setDefaultMediaType('print');
 
         $pdf = new Dompdf($options);
-        $pdf->loadHtml($this->html->renderWithLayout($invoice, $locale, $definition, $logo)->content, 'UTF-8');
+        $pdf->loadHtml($this->html->renderWithLayout($invoice, $locale, $definition, $logo, $brand)->content, 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();
 

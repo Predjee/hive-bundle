@@ -1,11 +1,13 @@
-{#- The A4 frame with its fixed zones; each block renders through its own template. Every value is escaped; never mark one as raw. -#}
+{#- The A4 frame with its fixed zones; each block renders through its own template. Every value is escaped; never mark one as raw.
+    Blocks for a host: hive_invoice_styles (the stylesheet), hive_invoice_head (more in the head). -#}
 {% trans_default_domain 'yiggle_hive' %}
 <!DOCTYPE html>
 <html lang="{{ invoice.locale }}">
 <head>
     <meta charset="utf-8">
     <title>{{ invoice.title }} {{ invoice.number }}</title>
-    <style>{{ include('@YiggleHive/invoicing/invoice.css.twig') }}</style>
+    {% block hive_invoice_styles %}<style>{{ include('@YiggleHive/invoicing/invoice.css.twig') }}</style>{% endblock %}
+    {% block hive_invoice_head %}{% endblock %}
 </head>
 <body>
 {%- set footer -%}

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Admin\Message;
 
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoChange;
-
 /**
  * @internal
  */
@@ -16,7 +14,6 @@ final readonly class SaveInvoiceLayoutMessage
      */
     public function __construct(
         public array $definition,
-        public InvoiceLogoChange $logo,
         public ?int $savedBy,
     ) {
     }

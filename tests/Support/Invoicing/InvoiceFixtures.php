@@ -81,7 +81,7 @@ final class InvoiceFixtures
     {
         $now = new \DateTimeImmutable('2027-03-01');
 
-        return new InvoiceLayout('Standard', $now)->saveVersion($definition ?? StandardInvoiceLayout::definition(), null, self::anyBlock(), null, $now);
+        return new InvoiceLayout('Standard', $now)->saveVersion($definition ?? StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), self::anyBlock(), null, $now);
     }
 
     public static function anyBlock(): InvoiceBlockCatalogInterface

@@ -36,7 +36,7 @@ final readonly class CurrentInvoiceLayout
             return $version;
         }
 
-        return $this->layout()->saveVersion(StandardInvoiceLayout::definition(), null, $this->blocks, null, $this->clock->now());
+        return $this->layout()->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), $this->blocks, null, $this->clock->now());
     }
 
     /**

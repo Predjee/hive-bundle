@@ -69,8 +69,6 @@ final class InvoiceLayoutFixtures
         return [
             'bodyMode' => 'every_line',
             'style' => [
-                'accentColor' => '#B45309',
-                'font' => 'sans',
                 'footerText' => [
                     'en' => 'Thank you!',
                     'nl' => 'Bedankt!',

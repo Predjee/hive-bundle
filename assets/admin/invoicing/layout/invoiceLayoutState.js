@@ -1,8 +1,6 @@
 // The invoice layout editor's rules, free of React. Every function returns a new definition and leaves the one it got
 // unchanged; a change the rules do not allow returns the definition it got. The server checks the same rules on save.
 
-export const LOGO_KEEP = 'keep';
-
 export const PREVIEW_SOURCES = ['sample', 'latest'];
 
 /**
@@ -19,9 +17,7 @@ export function previewChoices(hasInvoice) {
 
 export const PANEL_TABS = ['look', 'blocks', 'selected'];
 
-const MINIMUM_CONTRAST = 4.5;
 
-const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export function blockOf(catalog, key) {
   return catalog.blocks.find((block) => block.key === key) ?? null;
@@ -158,27 +154,7 @@ export function withText(value, locale, defaultLocale, text) {
   return texts;
 }
 
-/** WCAG 2.2 contrast of a `#RRGGBB` colour against white. */
-export function contrastAgainstWhite(hex) {
-  const [red, green, blue] = [1, 3, 5].map((offset) => {
-    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
-
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-
-  return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05);
-}
-
-/** `null` when the colour is fine, otherwise `format` or `too_light`. */
-export function accentColorProblem(hex) {
-  if (typeof hex !== 'string' || !HEX.test(hex)) {
-    return 'format';
-  }
-
-  return contrastAgainstWhite(hex) < MINIMUM_CONTRAST ? 'too_light' : null;
-}
-
-/** The server's reasons by their place in the definition, e.g. `zones.body.0` or `style.accentColor`. */
+/** The server's reasons by their place in the definition, e.g. `zones.body.0` or `brand.accent`. */
 export function violationsByPath(violations) {
   return Object.fromEntries((violations ?? []).map((violation) => [violation.path, violation.message]));
 }
@@ -190,6 +166,6 @@ export function placementViolation(violations, at) {
   return path === undefined ? null : violations[path];
 }
 
-export function isChanged(saved, definition, logo) {
-  return logo !== LOGO_KEEP || JSON.stringify(saved) !== JSON.stringify(definition);
+export function isChanged(saved, definition) {
+  return JSON.stringify(saved) !== JSON.stringify(definition);
 }

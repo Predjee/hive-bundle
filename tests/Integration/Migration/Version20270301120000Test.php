@@ -12,6 +12,7 @@ use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Migrations\Version20270301120000;
@@ -75,7 +76,7 @@ final class Version20270301120000Test extends TestCase
         $this->migrate();
         $this->connection->executeStatement('PRAGMA foreign_keys = ON');
         $this->connection->executeStatement("INSERT INTO hive_invoice_layouts (id, name, updated_at) VALUES ('l', 'Standard', '2027-03-01 00:00:00')");
-        $version = "INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, hash, created_at) VALUES ('%s', 'l', 1, '{}', 'h', '2027-03-01 00:00:00')";
+        $version = "INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, brand, hash, created_at) VALUES ('%s', 'l', 1, '{}', '{}', 'h', '2027-03-01 00:00:00')";
         $this->connection->executeStatement(\sprintf($version, 'v1'));
         $this->connection->executeStatement("UPDATE hive_invoice_layouts SET current_version_id = 'v1' WHERE id = 'l'");
 
@@ -99,14 +100,16 @@ final class Version20270301120000Test extends TestCase
         $layout = $this->connection->fetchAssociative('SELECT id, name, current_version_id FROM hive_invoice_layouts');
         self::assertIsArray($layout);
         self::assertSame('Standard', $layout['name']);
-        $version = $this->connection->fetchAssociative('SELECT id, number, definition, hash, logo FROM hive_invoice_layout_versions WHERE layout_id = ?', [$layout['id']]);
+        $version = $this->connection->fetchAssociative('SELECT id, number, definition, brand, hash, logo FROM hive_invoice_layout_versions WHERE layout_id = ?', [$layout['id']]);
         self::assertIsArray($version);
         self::assertSame($layout['current_version_id'], $version['id']);
         self::assertSame(1, (int) $version['number']);
         self::assertNull($version['logo']);
         $definition = InvoiceLayoutDefinition::fromArray(json_decode((string) $version['definition'], true, flags: \JSON_THROW_ON_ERROR));
         self::assertEquals(StandardInvoiceLayout::definition(), $definition);
-        self::assertSame(InvoiceLayoutVersion::hashOf($definition, null), $version['hash']);
+        $brand = InvoiceBrand::fromArray(json_decode((string) $version['brand'], true, flags: \JSON_THROW_ON_ERROR));
+        self::assertTrue(StandardInvoiceLayout::brand()->equals($brand));
+        self::assertSame(InvoiceLayoutVersion::hashOf($definition, null, $brand), $version['hash']);
         self::assertSame($version['id'], $this->connection->fetchOne("SELECT layout_version_id FROM hive_invoices WHERE id = 'i-a'"));
 
         $this->connection->executeStatement('PRAGMA foreign_keys = ON');

@@ -4,7 +4,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { serverLabel, t } from './editorText';
 import { blockId } from './InvoicePage';
 import {
-  LOGO_KEEP, addBlock, blockOf, changeBodyMode, changeSetting, changeStyle, isChanged, moveBlock, moveWithinZone,
+  addBlock, blockOf, changeBodyMode, changeSetting, changeStyle, isChanged, moveBlock, moveWithinZone,
   placementAt, removeBlock,
 } from './invoiceLayoutState';
 import { loadInvoiceLayout, loadInvoiceLayoutVersion, loadInvoiceLayoutVersions } from './invoiceLayoutRequests';
@@ -13,7 +13,7 @@ export const VERSIONS_TITLE_ID = 'yh-il-versions-title';
 export const VIEWING_BACK_ID = 'yh-il-viewing-back';
 
 // Plain values replaced whole on every change, so mobx does not wrap the definition.
-const REFERENCES = ['data', 'definition', 'logoMedia', 'selected', 'violations', 'drag', 'announcement', 'versions', 'viewing'];
+const REFERENCES = ['data', 'definition', 'selected', 'violations', 'drag', 'announcement', 'versions', 'viewing'];
 
 /**
  * The layout being edited, or a saved version being viewed, and what the editor has selected. A placement that changed
@@ -27,8 +27,6 @@ export default class InvoiceLayoutStore {
       data: null,
       failed: false,
       definition: null,
-      logo: LOGO_KEEP,
-      logoMedia: null,
       selected: null,
       tab: 'look',
       violations: {},
@@ -44,10 +42,10 @@ export default class InvoiceLayoutStore {
         return !this.data?.canEdit || this.viewing !== null;
       },
       get shown() {
-        return this.viewing ?? { layout: this.data.layout, definition: this.definition, logo: this.logo, violations: this.violations };
+        return this.viewing ?? { layout: this.data.layout, definition: this.definition, violations: this.violations };
       },
       get changed() {
-        return this.data !== null && isChanged(this.data.layout.definition, this.definition, this.logo);
+        return this.data !== null && isChanged(this.data.layout.definition, this.definition);
       },
     }, {
       ...Object.fromEntries(REFERENCES.map((name) => [name, observable.ref])),
@@ -130,8 +128,6 @@ export default class InvoiceLayoutStore {
 
   changeBodyMode = (bodyMode) => this.set({ definition: changeBodyMode(this.definition, bodyMode) });
 
-  changeLogo = (logo, media) => this.set({ logo, logoMedia: media });
-
   showTab = (tab) => this.set({ tab });
 
   startDrag = (drag) => this.set({ drag });
@@ -150,7 +146,7 @@ export default class InvoiceLayoutStore {
     .then((layout) => {
       this.focusAfterUpdate = VIEWING_BACK_ID;
       this.set({
-        viewing: { id: version.id, layout, definition: layout.definition, logo: LOGO_KEEP, violations: {} },
+        viewing: { id: version.id, layout, definition: layout.definition, violations: {} },
         showingVersions: false,
         selected: null,
         tab: 'look',

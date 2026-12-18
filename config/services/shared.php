@@ -14,11 +14,13 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
 use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Brand\HouseStyleRepository;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
+use Yiggle\Hive\Shared\Infrastructure\File\PublicFiles;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
@@ -89,6 +91,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
     $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);
+    $services->alias(PublicFilesInterface::class, PublicFiles::class);
 
     // DoctrineMigrationsBundle is optional; the check reports it when missing.
     $services->get(MigrationsCheck::class)

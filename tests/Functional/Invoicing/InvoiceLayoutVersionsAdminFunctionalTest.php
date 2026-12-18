@@ -155,10 +155,10 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
         ];
 
         $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
-        $first = $layout->saveVersion(InvoiceLayoutDefinition::fromArray($withGoneBlock), null, InvoiceFixtures::anyBlock(), FixedInvoiceLayoutAuthors::EDITOR, new \DateTimeImmutable('2027-03-01 09:00'));
+        $first = $layout->saveVersion(InvoiceLayoutDefinition::fromArray($withGoneBlock), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), FixedInvoiceLayoutAuthors::EDITOR, new \DateTimeImmutable('2027-03-01 09:00'));
         $this->em->persist($layout);
         $this->em->flush();
-        $second = $layout->saveVersion(StandardInvoiceLayout::definition(), null, InvoiceFixtures::anyBlock(), 99, new \DateTimeImmutable('2027-03-02 09:00'));
+        $second = $layout->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), 99, new \DateTimeImmutable('2027-03-02 09:00'));
         $this->em->flush();
 
         return [$first, $second];

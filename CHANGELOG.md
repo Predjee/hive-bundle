@@ -89,6 +89,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **Invoices wear the house style.** Saving the invoice layout keeps the house style's colour, fonts and logo in the
+  new version, so an issued invoice never changes; the layout editor shows them read-only, links to *House style* and
+  says when the house style changed since. The layout's own accent colour, font and logo upload are gone. A brand font
+  with a `.ttf` file is embedded in the PDF. `page.html.twig` has the `@api` blocks `hive_invoice_styles` and
+  `hive_invoice_head`.
 - **Mails wear the house style, and a host changes one part.** The mails take their colours, fonts, corners and logo
   from the brand; `mail.brand_color`, `mail.logo_url` and `mail.theme` are gone (see
   [UPGRADE.md](UPGRADE.md#07-to-08)). The form mail and the daily summary have `@api` Twig blocks

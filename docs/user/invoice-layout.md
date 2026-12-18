@@ -18,14 +18,14 @@ lines, the totals, the notes and the footer. The right side is the panel with th
 
 In **Look**:
 
-1. **Logo**: **Choose logo** opens the media library. Pick a PNG or JPEG of at most 500 KB. The logo shows where
-   the *Logo* block is placed; without that block on the page, it does not show.
-2. **Accent colour**: colours the headings and lines. Pick it or type it as `#B45309`. A colour too light to read on
-   white is refused, with the reason below the field.
-3. **Font**: *Modern* or *Classic*. Both are built in, so the PDF looks the same everywhere.
-4. **Lines shown as**: *Every line* shows each ticket or product on its own line; *Grouped* shows the same item once,
+1. **House style**: the colour, the fonts and the logo come from *Settings > House style*; **Open house style** takes
+   you there. The colour is the house style's *Links and highlighted text*, as it colours headings and totals: one too
+   light to read on paper cannot be saved. The logo shows where the *Logo* block is placed. Saving the layout keeps the
+   house style as it is in the new version, so invoices already sent never change; when the house style changes
+   later, the panel says so and saving again gives new invoices the new look.
+2. **Lines shown as**: *Every line* shows each ticket or product on its own line; *Grouped* shows the same item once,
    with the number bought. The totals are the same either way.
-5. **Footer text**: one text per language of your website, for example your terms of payment. An invoice shows the
+3. **Footer text**: one text per language of your website, for example your terms of payment. An invoice shows the
    text in the language of the form; when that one is empty, the text in the site's default language.
 
 ## Place, move and remove blocks

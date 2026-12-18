@@ -8,7 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Never changes once saved: an invoice issued with it looks the same in five years.
+ * Never changes once saved: an invoice issued with it looks the same in five years, as it keeps the house style and
+ * the logo of the moment it was published.
  *
  * @internal
  * @phpstan-import-type DefinitionArray from InvoiceLayoutDefinition
@@ -38,6 +39,11 @@ final class InvoiceLayoutVersion
         private mixed $logo,
         #[ORM\Column(name: 'logo_type', type: 'string', length: 20, nullable: true)]
         private ?string $logoType,
+        /**
+         * @var array<string, mixed>
+         */
+        #[ORM\Column(name: 'brand', type: 'json')]
+        private array $brand,
         #[ORM\Column(name: 'hash', type: 'string', length: 64)]
         private string $hash,
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
@@ -59,6 +65,7 @@ final class InvoiceLayoutVersion
         int $number,
         InvoiceLayoutDefinition $definition,
         ?InvoiceLogo $logo,
+        InvoiceBrand $brand,
         InvoiceBlockCatalogInterface $catalog,
         ?self $previous,
         ?int $createdBy,
@@ -69,12 +76,12 @@ final class InvoiceLayoutVersion
             throw new InvalidInvoiceLayout($violations);
         }
 
-        return new self($layout, $number, $definition->toArray(), $logo?->bytes, $logo?->type, self::hashOf($definition, $logo), $now, $createdBy);
+        return new self($layout, $number, $definition->toArray(), $logo?->bytes, $logo?->type, $brand->toArray(), self::hashOf($definition, $logo, $brand), $now, $createdBy);
     }
 
-    public static function hashOf(InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): string
+    public static function hashOf(InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): string
     {
-        $json = json_encode($definition->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+        $json = json_encode([$definition->toArray(), $brand->toArray()], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
 
         return hash('sha256', $json . "\0" . ($logo->bytes ?? ''));
     }
@@ -106,6 +113,11 @@ final class InvoiceLayoutVersion
         }
 
         return \is_string($this->logo) && $this->logoType !== null ? InvoiceLogo::fromBytes($this->logo) : null;
+    }
+
+    public function brand(): InvoiceBrand
+    {
+        return InvoiceBrand::fromArray($this->brand);
     }
 
     public function getHash(): string

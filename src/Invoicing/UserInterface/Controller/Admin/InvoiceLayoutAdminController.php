@@ -20,7 +20,6 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutEditorData;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutPreview;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoChange;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoicePreviewSource;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
 use Yiggle\Hive\Invoicing\Application\Admin\Message\SaveInvoiceLayoutMessage;
@@ -42,8 +41,6 @@ final class InvoiceLayoutAdminController extends AbstractController
     use HandlesSynchronously;
 
     private const string DEFINITION = 'definition';
-
-    private const string LOGO = 'logo';
 
     public function __construct(
         private readonly InvoiceLayoutEditorData $editorData,
@@ -77,7 +74,6 @@ final class InvoiceLayoutAdminController extends AbstractController
         try {
             $version = $this->handleSynchronously(new Envelope(new SaveInvoiceLayoutMessage(
                 self::definitionOf($data),
-                InvoiceLogoChange::fromRequest($data[self::LOGO] ?? null, \array_key_exists(self::LOGO, $data)),
                 $user instanceof UserInterface ? $user->getId() : null,
             ), [new EnableFlushStamp()]));
         } catch (InvalidInvoiceLayout $invalid) {
@@ -101,7 +97,6 @@ final class InvoiceLayoutAdminController extends AbstractController
         try {
             $rendered = $this->preview->render(
                 self::definitionOf($data),
-                InvoiceLogoChange::fromRequest($data[self::LOGO] ?? null, \array_key_exists(self::LOGO, $data)),
                 $source ?? InvoicePreviewSource::Sample,
                 $locale,
             );

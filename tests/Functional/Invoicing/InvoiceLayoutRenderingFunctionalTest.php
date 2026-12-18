@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Invoicing;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\SampleInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
@@ -24,8 +28,8 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
     {
         $html = $this->html(self::definition('every_line'), InvoiceLogo::fromBytes("\x89PNG\r\n\x1a\n" . 'logo'));
 
-        self::assertStringContainsString('color: #1D4ED8', $html);
-        self::assertStringContainsString('font-family: "DejaVu Serif"', $html);
+        self::assertStringContainsString('color: #1d4ed8', $html);
+        self::assertStringContainsString('h1 { font-family: "DejaVu Serif", serif', $html);
         self::assertStringContainsString('src="data:image/png;base64,' . base64_encode("\x89PNG\r\n\x1a\n" . 'logo') . '"', $html);
         self::assertStringContainsString('height: 25mm', $html);
         self::assertStringContainsString('Voorbeeld Evenementen', $html);
@@ -85,7 +89,7 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(InvoiceBlockRegistry::class, $registry);
 
         $version = new InvoiceLayout('Standard', new \DateTimeImmutable())
-            ->saveVersion(StandardInvoiceLayout::definition(), null, $registry, null, new \DateTimeImmutable());
+            ->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), $registry, null, new \DateTimeImmutable());
 
         self::assertSame(1, $version->getNumber());
         self::assertSame([
@@ -94,12 +98,56 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         ], self::sorted(array_keys($registry->all())));
     }
 
+    public function testAHostReplacesTheStylesheetBlockAndTheBrandsFontIsEmbedded(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $loader = $twig->getLoader();
+        $twig->setLoader(new ChainLoader([new ArrayLoader([
+            'host_page.html.twig' => "{% extends '@YiggleHive/invoicing/page.html.twig' %}{% block hive_invoice_head %}<meta name=\"host\" content=\"yes\">{% endblock %}",
+        ]), $loader]));
+        $template = $twig->load('host_page.html.twig');
+
+        self::assertTrue($template->hasBlock('hive_invoice_styles'));
+        self::assertTrue($template->hasBlock('hive_invoice_head'));
+
+        $projectDir = self::getContainer()->getParameter('kernel.project_dir');
+        self::assertIsString($projectDir);
+        $dir = $projectDir . '/public/fonts';
+        $file = 'brand-test-' . bin2hex(random_bytes(3)) . '.ttf';
+        $created = ! is_dir($projectDir . '/public');
+        @mkdir($dir, recursive: true);
+        file_put_contents($dir . '/' . $file, 'ttf-bytes');
+        try {
+            $brand = InvoiceBrand::fromArray([
+                'accent' => '#1D4ED8',
+                'body' => [
+                    'family' => 'House Sans',
+                    'fallback' => 'sans-serif',
+                    'regular' => '/fonts/' . $file,
+                ],
+            ]);
+            $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
+            self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
+            $html = $renderer->renderWithLayout($this->sample(), 'nl', self::definition('every_line'), null, $brand)->content;
+        } finally {
+            @unlink($dir . '/' . $file);
+            if ($created) {
+                @rmdir($dir);
+                @rmdir($projectDir . '/public');
+            }
+        }
+
+        self::assertStringContainsString('font-family: "House Sans"; src: url("data:font/ttf;base64,' . base64_encode('ttf-bytes') . '")', $html);
+        self::assertStringContainsString('body { font-family: "House Sans", sans-serif', $html);
+    }
+
     public function testTheConfiguredRendererTurnsTheSamePageIntoAPdf(): void
     {
         $renderer = self::getContainer()->get(InvoiceLayoutRendererInterface::class);
         self::assertInstanceOf(InvoiceLayoutRendererInterface::class, $renderer);
 
-        $rendered = $renderer->renderWithLayout($this->sample(), 'nl', self::definition('every_line'), InvoiceLogo::fromBytes((string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true)));
+        $rendered = $renderer->renderWithLayout($this->sample(), 'nl', self::definition('every_line'), InvoiceLogo::fromBytes((string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true)), self::brand());
 
         self::assertSame('application/pdf', $rendered->mimeType);
         self::assertStringStartsWith('%PDF', $rendered->content);
@@ -122,7 +170,22 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
         self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
 
-        return $renderer->renderWithLayout($this->sample(), 'nl', $definition, $logo)->content;
+        return $renderer->renderWithLayout($this->sample(), 'nl', $definition, $logo, self::brand())->content;
+    }
+
+    private static function brand(): InvoiceBrand
+    {
+        return InvoiceBrand::fromArray([
+            'accent' => '#1D4ED8',
+            'body' => [
+                'family' => 'DejaVu Sans',
+                'fallback' => 'sans-serif',
+            ],
+            'heading' => [
+                'family' => 'DejaVu Serif',
+                'fallback' => 'serif',
+            ],
+        ]);
     }
 
     private function sample(): SampleInvoice
@@ -151,8 +214,6 @@ final class InvoiceLayoutRenderingFunctionalTest extends FunctionalTestCase
         return [
             'bodyMode' => $bodyMode,
             'style' => [
-                'accentColor' => '#1D4ED8',
-                'font' => 'serif',
                 'footerText' => [
                     'en' => 'Thank you',
                     'nl' => 'Bedankt voor uw bestelling',

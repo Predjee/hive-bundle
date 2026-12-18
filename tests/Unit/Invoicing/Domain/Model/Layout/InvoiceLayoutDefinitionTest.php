@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Tests\Unit\Invoicing\Domain\Model\Layout;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceFont;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutViolation;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
@@ -19,7 +18,6 @@ final class InvoiceLayoutDefinitionTest extends TestCase
         $definition = InvoiceLayoutFixtures::definition();
 
         self::assertSame(InvoiceBodyMode::EveryLine, $definition->bodyMode);
-        self::assertSame(InvoiceFont::Sans, $definition->style->font);
         self::assertSame('Bedankt!', $definition->style->footerText->in('nl', 'en'));
         self::assertSame(['hive.logo', 'hive.seller', 'hive.lines'], $definition->blockKeys());
         self::assertEquals($definition, InvoiceLayoutDefinition::fromArray($definition->toArray()));
@@ -48,8 +46,6 @@ final class InvoiceLayoutDefinitionTest extends TestCase
             InvoiceLayoutDefinition::fromArray([
                 'bodyMode' => 'simplified',
                 'style' => [
-                    'accentColor' => '#F5A524',
-                    'font' => 'comic',
                     'footerText' => [
                         'en' => str_repeat('x', 2001),
                     ],
@@ -65,8 +61,6 @@ final class InvoiceLayoutDefinitionTest extends TestCase
         } catch (InvalidInvoiceLayout $invalid) {
             self::assertSame([
                 'bodyMode' => InvoiceLayoutViolation::BODY_MODE,
-                'style.accentColor' => InvoiceLayoutViolation::ACCENT_COLOR,
-                'style.font' => InvoiceLayoutViolation::FONT,
                 'style.footerText' => InvoiceLayoutViolation::TEXT,
                 'zones.sidebar' => InvoiceLayoutViolation::DEFINITION,
                 'zones.body.0' => InvoiceLayoutViolation::DEFINITION,

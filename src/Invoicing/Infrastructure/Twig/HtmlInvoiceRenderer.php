@@ -9,9 +9,11 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceFontFaces;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLogo;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
@@ -30,28 +32,47 @@ final readonly class HtmlInvoiceRenderer implements InvoiceLayoutRendererInterfa
         private Environment $twig,
         private InvoiceDocument $document,
         private InvoiceBlockRegistry $blocks,
+        private InvoiceFontFaces $fonts,
     ) {
     }
 
     #[\Override]
-    public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): RenderedInvoice
+    public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): RenderedInvoice
     {
         return new RenderedInvoice(
-            $this->html($this->document->view($invoice, $locale, $definition->bodyMode), $definition, $logo),
+            $this->html($this->document->view($invoice, $locale, $definition->bodyMode), $definition, $logo, $brand),
             'text/html',
             $this->document->filename($invoice, 'html'),
         );
     }
 
-    private function html(InvoiceView $invoice, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo): string
+    private function html(InvoiceView $invoice, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): string
     {
         $layout = [
-            'accentColor' => $definition->style->accentColor->hex,
-            'font' => $definition->style->font->family(),
             'footerText' => $definition->style->footerText->in($invoice->locale, $invoice->defaultLocale),
             'logo' => $logo instanceof InvoiceLogo ? 'data:' . $logo->type . ';base64,' . base64_encode($logo->bytes) : null,
         ];
 
+        return $this->twig->render(self::TEMPLATE, [
+            'invoice' => $invoice,
+            'layout' => $layout,
+            'brand' => [
+                'accent' => $brand->accent,
+                'body' => $brand->body,
+                'heading' => $brand->heading,
+                'faces' => $this->fonts->of($brand),
+            ],
+            'zones' => $this->zones($invoice, $definition, $layout),
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $layout
+     *
+     * @return array<string, list<array{template: string, vars: array<string, mixed>}>>
+     */
+    private function zones(InvoiceView $invoice, InvoiceLayoutDefinition $definition, array $layout): array
+    {
         $zones = [];
         foreach (InvoiceZone::cases() as $zone) {
             $zones[$zone->value] = [];
@@ -72,10 +93,6 @@ final readonly class HtmlInvoiceRenderer implements InvoiceLayoutRendererInterfa
             }
         }
 
-        return $this->twig->render(self::TEMPLATE, [
-            'invoice' => $invoice,
-            'layout' => $layout,
-            'zones' => $zones,
-        ]);
+        return $zones;
     }
 }

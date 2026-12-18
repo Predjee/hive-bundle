@@ -14,6 +14,10 @@ use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
+use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
+use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
+use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
@@ -65,11 +69,14 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertNull($this->layout(), 'Reading the layout never stores one.');
     }
 
-    public function testSavingMakesANewVersionWithTheLogoCopiedFromTheMediaItem(): void
+    public function testSavingKeepsTheHouseStyleAndItsLogoInTheVersion(): void
     {
+        $this->houseStyle(new BrandOverrides(colors: [
+            'primary_text' => BrandColor::fromHex('#1D4ED8'),
+        ], logo: BrandLogo::fromMedia(FakeInvoiceLogoSource::PNG)));
+
         $this->send('PUT', self::URI, [
-            'definition' => $this->definition('#1D4ED8'),
-            'logo' => FakeInvoiceLogoSource::PNG,
+            'definition' => $this->definition(),
         ]);
 
         self::assertResponseIsSuccessful();
@@ -77,26 +84,29 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertTrue($this->json()['hasLogo']);
         $version = $this->layout()?->getCurrentVersion();
         self::assertInstanceOf(InvoiceLayoutVersion::class, $version);
-        self::assertSame('#1D4ED8', $version->definition()->style->accentColor->hex);
+        self::assertSame('#1d4ed8', $version->brand()->accent);
         self::assertSame(base64_decode(FakeInvoiceLogoSource::PNG_BASE64, true), $version->logo()?->bytes);
 
         $this->send('PUT', self::URI, [
-            'definition' => $this->definition('#1D4ED8'),
-            'logo' => 'keep',
+            'definition' => $this->definition(),
         ]);
         self::assertSame(1, $this->json()['version']['number'], 'An unchanged layout makes no new version.');
 
+        $this->houseStyle(new BrandOverrides(colors: [
+            'primary_text' => BrandColor::fromHex('#B45309'),
+        ]));
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['houseStyle']['changed'], 'The editor says the house style differs from the published version.');
         $this->send('PUT', self::URI, [
-            'definition' => $this->definition('#1D4ED8'),
-            'logo' => null,
+            'definition' => $this->definition(),
         ]);
-        self::assertSame(2, $this->json()['version']['number']);
+        self::assertSame(2, $this->json()['version']['number'], 'A changed house style reaches invoices once published.');
         self::assertFalse($this->json()['hasLogo']);
     }
 
     public function testARefusedLayoutNamesEveryReasonWithItsPlace(): void
     {
-        $definition = $this->definition('#FFE680');
+        $definition = $this->definition();
         $definition['zones']['body'] = [];
         $definition['zones']['notes'][] = [
             'block' => 'hive.logo',
@@ -107,22 +117,26 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
             'definition' => $definition,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame([
-            'style.accentColor' => 'This colour is too light to read on white. Choose a darker colour.',
-        ], array_column($this->json()['violations'], 'message', 'path'));
-
-        $definition['style']['accentColor'] = '#1D4ED8';
-        $this->send('PUT', self::URI, [
-            'definition' => $definition,
-        ]);
-        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         $paths = array_column($this->json()['violations'], 'path');
         self::assertContains('blocks.hive.lines', $paths);
         self::assertContains('zones.notes.' . (\count($definition['zones']['notes']) - 1), $paths);
+        self::assertNull($this->layout()?->getCurrentVersion());
+    }
 
+    public function testAHouseStyleTooLightForPaperOrWithABrokenLogoCannotBePublished(): void
+    {
+        $this->houseStyle(new BrandOverrides(colors: [
+            'primary_text' => BrandColor::fromHex('#FFE680'),
+        ]));
         $this->send('PUT', self::URI, [
-            'definition' => $this->definition('#1D4ED8'),
-            'logo' => FakeInvoiceLogoSource::TEXT_FILE,
+            'definition' => $this->definition(),
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame(['brand.accent'], array_column($this->json()['violations'], 'path'));
+
+        $this->houseStyle(new BrandOverrides(logo: BrandLogo::fromMedia(FakeInvoiceLogoSource::TEXT_FILE)));
+        $this->send('PUT', self::URI, [
+            'definition' => $this->definition(),
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame(['style.logo'], array_column($this->json()['violations'], 'path'));
@@ -132,7 +146,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
     public function testThePreviewRendersTheUnsavedLayoutWithTheSampleInvoice(): void
     {
         $this->send('POST', self::URI . '/preview', [
-            'definition' => $this->definition('#1D4ED8'),
+            'definition' => $this->definition(),
             'source' => 'sample',
             'locale' => 'nl',
         ]);
@@ -149,7 +163,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertFalse($this->json()['hasInvoice']);
 
         $this->send('POST', self::URI . '/preview', [
-            'definition' => $this->definition('#1D4ED8'),
+            'definition' => $this->definition(),
             'source' => 'latest',
             'locale' => 'nl',
         ]);
@@ -161,7 +175,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
     public function testOnceAnInvoiceIsIssuedThePreviewShowsIt(): void
     {
         $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
-        $version = $layout->saveVersion(StandardInvoiceLayout::definition(), null, InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-01 09:00'));
+        $version = $layout->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-01 09:00'));
         $form = new Form('latest-preview-form');
         $submission = new Submission($form, 'latest-preview-submission');
         $order = InvoiceFixtures::order($submission);
@@ -175,7 +189,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertTrue($this->json()['hasInvoice']);
 
         $this->send('POST', self::URI . '/preview', [
-            'definition' => $this->definition('#1D4ED8'),
+            'definition' => $this->definition(),
             'source' => 'latest',
             'locale' => 'nl',
         ]);
@@ -200,7 +214,7 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         $this->securityChecker()->deny(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
 
         $this->send($method, self::URI . $path, $method === 'GET' ? null : [
-            'definition' => $this->definition('#1D4ED8'),
+            'definition' => $this->definition(),
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
@@ -219,12 +233,20 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private function definition(string $accentColor): array
+    private function definition(): array
     {
-        $definition = StandardInvoiceLayout::definition()->toArray();
-        $definition['style']['accentColor'] = $accentColor;
+        return StandardInvoiceLayout::definition()->toArray();
+    }
 
-        return $definition;
+    private function houseStyle(BrandOverrides $overrides): void
+    {
+        $houseStyle = $this->em->find(HouseStyle::class, HouseStyle::ID);
+        if (! $houseStyle instanceof HouseStyle) {
+            $houseStyle = new HouseStyle();
+            $this->em->persist($houseStyle);
+        }
+        $houseStyle->restyle($overrides);
+        $this->em->flush();
     }
 
     private function layout(): ?InvoiceLayout

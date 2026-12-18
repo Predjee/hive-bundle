@@ -49,10 +49,34 @@ final readonly class BrandColor
     }
 
     /**
+     * The WCAG 2.2 contrast ratio, from 1 to 21.
+     */
+    public function contrastAgainst(self $other): float
+    {
+        [$lighter, $darker] = [max($this->luminance(), $other->luminance()), min($this->luminance(), $other->luminance())];
+
+        return ($lighter + 0.05) / ($darker + 0.05);
+    }
+
+    /**
      * @return list<int> red, green and blue, 0 to 255
      */
     public function channels(): array
     {
         return array_map(static fn (string $pair): int => (int) hexdec($pair), str_split(substr($this->hex, 1), 2));
+    }
+
+    private function luminance(): float
+    {
+        [$red, $green, $blue] = array_map(
+            static function (int $channel): float {
+                $value = $channel / 255;
+
+                return $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+            },
+            $this->channels(),
+        );
+
+        return 0.2126 * $red + 0.7152 * $green + 0.0722 * $blue;
     }
 }

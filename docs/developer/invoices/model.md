@@ -25,14 +25,16 @@
 | `definition` | `json` | zones with their block placements, body mode and style (below) |
 | `logo` | `mediumblob` null | the logo itself, PNG or JPEG, at most 500 KB |
 | `logo_type` | `varchar(20)` null | `image/png` or `image/jpeg` |
-| `hash` | `varchar(64)` | SHA-256 of the definition and logo; saving an unchanged layout makes no new version |
+| `brand` | `json` | the house style as published: accent, body and heading font with their `.ttf` paths |
+| `hash` | `varchar(64)` | SHA-256 of the definition, brand and logo; saving an unchanged layout makes no new version |
 | `created_at` | `datetime_immutable` | |
 | `created_by` | `int` null | Sulu user id, for the activity log |
 
 A version is never updated or deleted while an invoice refers to it.
 
-The logo is copied into the version instead of pointing to a Sulu media item: replacing or deleting the media later
-would otherwise change invoices that are already issued.
+The house style's logo is copied into the version instead of pointing to a Sulu media item, and its colour and fonts
+are kept with it: changing the house style or the media later would otherwise change invoices that are already
+issued.
 
 ### `hive_invoices` (existing)
 
@@ -84,9 +86,9 @@ no longer know invoices.
 
 - **Body mode** (`InvoiceBodyMode`): `every_line` shows each order line; `grouped` adds lines with the same label,
   unit price and tax decision into one line with their summed quantity. Both add up to the same totals.
-- **Style** (`InvoiceStyle`): an accent colour as a hex colour that reaches 4.5:1 against white (it colours headings
-  and rules, and must stay readable as text); one of the two fonts dompdf ships, `sans` (DejaVu Sans) or `serif` (DejaVu Serif),
-  so the bundle carries no font file; a footer text per language.
+- **Style** (`InvoiceStyle`): a footer text per language. The colour, fonts and logo are the house style's
+  (`InvoiceBrand`, kept per version): the accent is the brand's *primary text* colour and must reach 4.5:1 against
+  white, as it colours headings and totals.
 - **Texts per language**: free text, payment details and the footer hold one text per locale. An invoice renders in
   its form's language and falls back to the application's default locale when that text is empty.
 
@@ -98,8 +100,8 @@ Checked on save by `InvoiceLayoutVersion`, whatever the admin sends:
 - every block sits in a zone it allows;
 - every block key is registered (a missing block can only be kept from an older version, never added);
 - the settings pass the block's own fields;
-- the accent colour reaches 4.5:1 against white;
-- the logo is a PNG or JPEG of at most 500 KB.
+- the house style's accent reaches 4.5:1 against white;
+- the house style's logo is a PNG or JPEG of at most 500 KB.
 
 ## Migration
 

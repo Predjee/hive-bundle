@@ -13,8 +13,6 @@ final readonly class InvoiceLayoutViolation
 
     public const string BODY_MODE = 'yiggle_hive.commerce.invoice_layout.errors.body_mode';
 
-    public const string FONT = 'yiggle_hive.commerce.invoice_layout.errors.font';
-
     public const string ACCENT_COLOR = 'yiggle_hive.commerce.invoice_layout.errors.accent_color';
 
     public const string TEXT = 'yiggle_hive.commerce.invoice_layout.errors.text';

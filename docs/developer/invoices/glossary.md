@@ -18,8 +18,8 @@ Every later invoice change uses these words. The editor words are the admin labe
 | Required block | `InvoiceBlockInterface::isRequired()` | Required / Verplicht | *Lines*: can be moved, never removed |
 | Block settings | `InvoiceBlockPlacement::$settings` | Settings / Instellingen | the free text of a *Free text* block |
 | Body mode | `InvoiceBodyMode` | Lines shown as / Regels tonen als | *Every line* or *Grouped* |
-| Style | `InvoiceStyle` | Look / Uitstraling | logo, accent colour, font, footer text |
-| Accent colour | `InvoiceStyle::$accentColor` | Accent colour / Accentkleur | `#B45309` |
+| Style | `InvoiceStyle` | Look / Uitstraling | footer text |
+| House style of a version | `InvoiceBrand` | House style / Huisstijl | accent `#B45309`, fonts, logo kept at save |
 | Sample invoice | `SampleInvoice` | Preview / Voorbeeld | a made-up invoice to check a layout before saving |
 | Snapshot | the stored fields of `Invoice` | — | seller, customer, lines and VAT as at issue |
 
@@ -33,5 +33,5 @@ Every later invoice change uses these words. The editor words are the admin labe
   zone that allows it, in an order the editor chooses.
 - **A required block is what the law asks of a tax invoice.** The editor may move it between the zones that allow
   it and change its settings, never remove it.
-- **The style is the look, not the content.** It never hides a required value; an accent colour that would make text
-  unreadable is refused.
+- **The style is the look, not the content.** It never hides a required value; a house style whose accent would make
+  text unreadable is refused.

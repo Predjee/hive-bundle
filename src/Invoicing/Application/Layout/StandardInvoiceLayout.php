@@ -12,10 +12,9 @@ use Yiggle\Hive\Invoicing\Application\Layout\Block\PaymentInstructionsBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\SellerBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\TaxNoteBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\Block\TotalsBlock;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\AccentColor;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockPlacement;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceFont;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceStyle;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
@@ -28,11 +27,16 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\LocalizedText;
  */
 final class StandardInvoiceLayout
 {
+    private const array DEJAVU_SANS = [
+        'family' => 'DejaVu Sans',
+        'fallback' => 'sans-serif',
+    ];
+
     public static function definition(): InvoiceLayoutDefinition
     {
         return InvoiceLayoutDefinition::of(
             InvoiceBodyMode::EveryLine,
-            new InvoiceStyle(AccentColor::fromHex('#222222'), InvoiceFont::Sans, LocalizedText::empty()),
+            new InvoiceStyle(LocalizedText::empty()),
             [
                 InvoiceZone::HeaderLeft->value => [new InvoiceBlockPlacement(DocumentTitleBlock::KEY)],
                 InvoiceZone::HeaderRight->value => [new InvoiceBlockPlacement(SellerBlock::KEY)],
@@ -43,5 +47,17 @@ final class StandardInvoiceLayout
                 InvoiceZone::Notes->value => [new InvoiceBlockPlacement(PaymentInstructionsBlock::KEY), new InvoiceBlockPlacement(TaxNoteBlock::KEY)],
             ],
         );
+    }
+
+    /**
+     * The 0.7 colour and font: until an editor publishes a layout, an invoice keeps the 0.7 look.
+     */
+    public static function brand(): InvoiceBrand
+    {
+        return InvoiceBrand::fromArray([
+            'accent' => '#222222',
+            'body' => self::DEJAVU_SANS,
+            'heading' => self::DEJAVU_SANS,
+        ]);
     }
 }

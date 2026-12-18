@@ -6,14 +6,16 @@ namespace Yiggle\Hive\Invoicing\Application\Admin\Layout;
 
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceHouseStyle;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceFont;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption;
 
@@ -39,6 +41,7 @@ final readonly class InvoiceLayoutEditorData
         private InvoiceBlockRegistry $blocks,
         private InvoiceTextLocalesInterface $locales,
         private InvoiceRepositoryInterface $invoices,
+        private InvoiceHouseStyle $houseStyle,
     ) {
     }
 
@@ -50,14 +53,16 @@ final readonly class InvoiceLayoutEditorData
      */
     public function of(bool $canEdit): array
     {
+        $version = $this->layouts->findDefault()?->getCurrentVersion();
+
         return [
             'canEdit' => $canEdit,
             'hasInvoice' => $this->invoices->latest() instanceof InvoiceInterface,
-            'layout' => self::layout($this->layouts->findDefault()?->getCurrentVersion()),
+            'layout' => self::layout($version),
+            'houseStyle' => $this->houseStyle($version),
             'locales' => $this->locales->locales(),
             'zones' => self::zones(),
             'blocks' => array_values(array_map(self::block(...), array_keys($this->blocks->all()), $this->blocks->all())),
-            'fonts' => self::choices(InvoiceFont::cases(), 'font.'),
             'bodyModes' => self::choices(InvoiceBodyMode::cases(), 'body_mode.'),
         ];
     }
@@ -70,11 +75,54 @@ final readonly class InvoiceLayoutEditorData
         return [
             'definition' => ($version?->definition() ?? StandardInvoiceLayout::definition())->toArray(),
             'hasLogo' => $version?->logo() !== null,
+            'brand' => $version?->brand()->toArray(),
             'version' => $version instanceof InvoiceLayoutVersion ? [
                 'number' => $version->getNumber(),
                 'savedAt' => $version->getCreatedAt()->format(\DATE_ATOM),
             ] : null,
         ];
+    }
+
+    /**
+     * The house style the next version takes, read-only here: it is changed on its own screen. `problem` names why it
+     * cannot be published; `changed` says it differs from the published version.
+     *
+     * @return array{view: string, accent: string|null, body: string|null, heading: string|null, hasLogo: bool, problem: string|null, changed: bool}
+     */
+    private function houseStyle(?InvoiceLayoutVersion $version): array
+    {
+        try {
+            $brand = $this->houseStyle->brand();
+        } catch (InvalidInvoiceLayout $invalid) {
+            return [
+                'view' => BrandAdminKeys::VIEW,
+                'accent' => null,
+                'body' => null,
+                'heading' => null,
+                'hasLogo' => false,
+                'problem' => $invalid->violations[0]->message ?? null,
+                'changed' => false,
+            ];
+        }
+
+        return [
+            'view' => BrandAdminKeys::VIEW,
+            'accent' => $brand->accent,
+            'body' => $brand->body->family,
+            'heading' => $brand->heading->family,
+            'hasLogo' => $this->hasLogo(),
+            'problem' => null,
+            'changed' => $version instanceof InvoiceLayoutVersion && ! $version->brand()->equals($brand),
+        ];
+    }
+
+    private function hasLogo(): bool
+    {
+        try {
+            return $this->houseStyle->logo() !== null;
+        } catch (InvalidInvoiceLayout) {
+            return false;
+        }
     }
 
     /**

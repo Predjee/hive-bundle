@@ -25,6 +25,6 @@ final readonly class InvoiceRenderer implements InvoiceRendererInterface
     {
         $layout = Invoice::of($invoice)->getLayoutVersion();
 
-        return $this->layoutRenderer->renderWithLayout($invoice, $locale, $layout->definition(), $layout->logo());
+        return $this->layoutRenderer->renderWithLayout($invoice, $locale, $layout->definition(), $layout->logo(), $layout->brand());
     }
 }

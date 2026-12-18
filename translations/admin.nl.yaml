@@ -1114,9 +1114,6 @@ yiggle_hive:
         totals: 'Totalen'
         notes: 'Opmerkingen'
         footer: 'Voettekst'
-      font:
-        sans: 'Modern (schreefloos)'
-        serif: 'Klassiek (met schreef)'
       body_mode:
         every_line: 'Elke regel'
         grouped: 'Gegroepeerd'
@@ -1148,18 +1145,15 @@ yiggle_hive:
         move_to: 'Verplaatsen naar…'
         remove: Verwijderen
         logo: Logo
-        logo_none: 'Geen logo'
-        logo_saved: 'Logo van de opgeslagen opmaak'
-        logo_choose: 'Logo kiezen'
-        logo_replace: Vervangen
-        logo_remove: 'Logo verwijderen'
-        logo_help: 'Een PNG of JPEG van hoogstens 500 KB. Het staat waar het blok Logo is geplaatst.'
         accent_color: Accentkleur
-        accent_color_pick: 'Kies de accentkleur'
-        accent_color_help: 'Kleurt koppen en lijnen. Moet goed leesbaar blijven op wit.'
-        accent_color_format: 'Typ een kleur als # met zes tekens, bijvoorbeeld #B45309.'
-        accent_color_too_light: 'Deze kleur is te licht om op wit te lezen. Kies een donkerdere kleur.'
-        font: Lettertype
+        house_style: Huisstijl
+        house_style_help: 'De kleur, lettertypen en het logo van de facturen komen uit de huisstijl. Opslaan bewaart ze in de nieuwe versie, zodat verstuurde facturen nooit veranderen.'
+        house_style_changed: 'De huisstijl is veranderd sinds deze versie. Sla de opmaak op om nieuwe facturen de nieuwe stijl te geven.'
+        house_style_open: 'Huisstijl openen'
+        font_body: 'Lettertype voor tekst'
+        font_heading: 'Lettertype voor koppen'
+        logo_none: 'Geen logo'
+        logo_kept: 'Logo uit de huisstijl'
         body_mode: 'Regels tonen als'
         body_mode_help: 'Gegroepeerd toont hetzelfde artikel één keer, met het aantal. De totalen blijven gelijk.'
         footer_text: Voettekst
@@ -1197,8 +1191,7 @@ yiggle_hive:
       errors:
         definition: 'De opmaak kon niet worden gelezen. Laad de pagina opnieuw en probeer het nog eens.'
         body_mode: 'Kies hoe de regels worden getoond.'
-        font: 'Kies een van de lettertypen.'
-        accent_color: 'Deze kleur is te licht om op wit te lezen. Kies een donkerdere kleur.'
+        accent_color: 'De tekst in de hoofdkleur van de huisstijl is te licht om op papier te lezen. Kies een donkerdere onder Huisstijl.'
         text: 'Deze tekst is te lang.'
         logo: 'Upload een PNG- of JPEG-afbeelding van maximaal 500 KB.'
         unknown_block: 'Dit blok bestaat niet meer. Haal het uit de opmaak.'

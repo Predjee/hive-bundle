@@ -1114,9 +1114,6 @@ yiggle_hive:
         totals: 'Totals'
         notes: 'Notes'
         footer: 'Footer'
-      font:
-        sans: 'Modern (sans serif)'
-        serif: 'Classic (serif)'
       body_mode:
         every_line: 'Every line'
         grouped: 'Grouped'
@@ -1148,18 +1145,15 @@ yiggle_hive:
         move_to: 'Move to…'
         remove: Remove
         logo: Logo
-        logo_none: 'No logo'
-        logo_saved: 'Logo of the saved layout'
-        logo_choose: 'Choose logo'
-        logo_replace: Replace
-        logo_remove: 'Remove logo'
-        logo_help: 'A PNG or JPEG of at most 500 KB. It shows where the Logo block is placed.'
         accent_color: 'Accent colour'
-        accent_color_pick: 'Pick the accent colour'
-        accent_color_help: 'Colours headings and lines. It must stay readable on white.'
-        accent_color_format: 'Type a colour as # followed by six characters, for example #B45309.'
-        accent_color_too_light: 'This colour is too light to read on white. Choose a darker colour.'
-        font: Font
+        house_style: 'House style'
+        house_style_help: 'The colour, fonts and logo of the invoices come from the house style. Saving the layout keeps them in the new version, so issued invoices never change.'
+        house_style_changed: 'The house style has changed since this version. Save the layout to give new invoices the new look.'
+        house_style_open: 'Open house style'
+        font_body: 'Font for text'
+        font_heading: 'Font for headings'
+        logo_none: 'No logo'
+        logo_kept: 'Logo of the house style'
         body_mode: 'Lines shown as'
         body_mode_help: 'Grouped shows the same item once, with the number bought. The totals stay the same.'
         footer_text: 'Footer text'
@@ -1197,8 +1191,7 @@ yiggle_hive:
       errors:
         definition: 'The layout could not be read. Reload the page and try again.'
         body_mode: 'Choose how the lines are shown.'
-        font: 'Choose one of the fonts.'
-        accent_color: 'This colour is too light to read on white. Choose a darker colour.'
+        accent_color: 'The house style''s text in the main colour is too light to read on paper. Choose a darker one under House style.'
         text: 'This text is too long.'
         logo: 'Upload a PNG or JPEG image of at most 500 KB.'
         unknown_block: 'This block no longer exists. Remove it from the layout.'

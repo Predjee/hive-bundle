@@ -11,7 +11,7 @@ namespace Yiggle\Hive\Invoicing\Domain\Model\Layout;
  * @internal
  * @phpstan-type DefinitionArray array{
  *     bodyMode: string,
- *     style: array{accentColor: string, font: string, footerText: array<string, string>},
+ *     style: array{footerText: array<string, string>},
  *     zones: array<string, list<array{block: string, settings: array<string, mixed>}>>,
  * }
  */

@@ -70,9 +70,11 @@ final class Version20270301120000 extends AbstractMigration
      * Written out instead of taken from the code, so this release's migration stores the same version whatever later
      * releases ship as the standard layout.
      */
-    private const string STANDARD_DEFINITION = '{"bodyMode":"every_line","style":{"accentColor":"#222222","font":"sans","footerText":[]},"zones":{"header_left":[{"block":"hive.document_title","settings":[]}],"header_right":[{"block":"hive.seller","settings":[]}],"address_window":[{"block":"hive.buyer_address","settings":[]}],"details":[{"block":"hive.invoice_details","settings":[]}],"body":[{"block":"hive.lines","settings":[]}],"totals":[{"block":"hive.totals","settings":[]}],"notes":[{"block":"hive.payment_instructions","settings":[]},{"block":"hive.tax_note","settings":[]}]}}';
+    private const string STANDARD_DEFINITION = '{"bodyMode":"every_line","style":{"footerText":[]},"zones":{"header_left":[{"block":"hive.document_title","settings":[]}],"header_right":[{"block":"hive.seller","settings":[]}],"address_window":[{"block":"hive.buyer_address","settings":[]}],"details":[{"block":"hive.invoice_details","settings":[]}],"body":[{"block":"hive.lines","settings":[]}],"totals":[{"block":"hive.totals","settings":[]}],"notes":[{"block":"hive.payment_instructions","settings":[]},{"block":"hive.tax_note","settings":[]}]}}';
 
-    private const string STANDARD_HASH = '1d9d1076b766e23de78e149206a22407b975937057f2c016caab7923893b61d4';
+    private const string STANDARD_BRAND = '{"accent":"#222222","body":{"family":"DejaVu Sans","fallback":"sans-serif","regular":null,"bold":null},"heading":{"family":"DejaVu Sans","fallback":"sans-serif","regular":null,"bold":null}}';
+
+    private const string STANDARD_HASH = '15adccd281383eed17028a2145d6e73bc279c7bd9d79b913a98ec8f3920c84e6';
 
     /**
      * @var TableSpec
@@ -151,6 +153,7 @@ final class Version20270301120000 extends AbstractMigration
                     'length' => 20,
                     'notnull' => false,
                 ]],
+            'brand' => [Types::JSON, []],
             'hash' => [
                 Types::STRING, [
                     'length' => 64,
@@ -519,8 +522,8 @@ final class Version20270301120000 extends AbstractMigration
             [self::STANDARD_LAYOUT_ID, 'Standard', $now],
         );
         $this->addSql(
-            'INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, hash, created_at) VALUES (?, ?, 1, ?, ?, ?)',
-            [self::STANDARD_VERSION_ID, self::STANDARD_LAYOUT_ID, self::STANDARD_DEFINITION, self::STANDARD_HASH, $now],
+            'INSERT INTO hive_invoice_layout_versions (id, layout_id, number, definition, brand, hash, created_at) VALUES (?, ?, 1, ?, ?, ?, ?)',
+            [self::STANDARD_VERSION_ID, self::STANDARD_LAYOUT_ID, self::STANDARD_DEFINITION, self::STANDARD_BRAND, self::STANDARD_HASH, $now],
         );
         $this->addSql(
             'UPDATE hive_invoice_layouts SET current_version_id = ? WHERE id = ?',

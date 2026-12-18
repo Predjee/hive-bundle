@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  LOGO_KEEP, accentColorProblem, addBlock, canRemove, changeSetting, contrastAgainstWhite, isChanged, missingRequiredBlocks,
+  addBlock, canRemove, changeSetting, isChanged, missingRequiredBlocks,
   moveBlock, moveWithinZone, paletteBlocks, placementViolation, previewChoices, removeBlock, textIn, violationsByPath, withText,
 } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
 
@@ -16,7 +16,7 @@ const catalog = {
 
 const definition = Object.freeze({
   bodyMode: 'every_line',
-  style: { accentColor: '#B45309', font: 'sans', footerText: {} },
+  style: { footerText: {} },
   zones: {
     header_right: [{ block: 'hive.seller', settings: {} }],
     body: [{ block: 'hive.lines', settings: {} }],
@@ -87,31 +87,20 @@ test('texts are kept per language and a plain text belongs to the default langua
   assert.deepEqual(withText(undefined, 'en', 'en', 'Thanks'), { en: 'Thanks' });
 });
 
-test('the accent colour must read on white like the server demands', () => {
-  assert.ok(contrastAgainstWhite('#000000') > 20);
-  assert.equal(accentColorProblem('#B45309'), null);
-  assert.equal(accentColorProblem('#1D4ED8'), null);
-  assert.equal(accentColorProblem('#F5A524'), 'too_light');
-  assert.equal(accentColorProblem('#FFE680'), 'too_light');
-  assert.equal(accentColorProblem('B45309'), 'format');
-  assert.equal(accentColorProblem('#B4530'), 'format');
-});
-
 test('the server reasons are found by their place', () => {
   const violations = violationsByPath([
     { path: 'zones.body.0.settings.size', message: 'Not allowed' },
-    { path: 'style.accentColor', message: 'Too light' },
+    { path: 'brand.accent', message: 'Too light' },
   ]);
 
-  assert.equal(violations['style.accentColor'], 'Too light');
+  assert.equal(violations['brand.accent'], 'Too light');
   assert.equal(placementViolation(violations, { zone: 'body', index: 0 }), 'Not allowed');
   assert.equal(placementViolation(violations, { zone: 'body', index: 1 }), null);
 });
 
-test('a layout counts as changed when the definition or the logo changes', () => {
-  assert.equal(isChanged(definition, { ...definition }, LOGO_KEEP), false);
-  assert.equal(isChanged(definition, { ...definition, bodyMode: 'grouped' }, LOGO_KEEP), true);
-  assert.equal(isChanged(definition, definition, null), true);
+test('a layout counts as changed when its definition changes', () => {
+  assert.equal(isChanged(definition, { ...definition }), false);
+  assert.equal(isChanged(definition, { ...definition, bodyMode: 'grouped' }), true);
 });
 
 test('the latest invoice is offered once one is issued, and says why it is off before that', () => {

@@ -153,11 +153,6 @@ return [
             'provide' => 36,
         ],
     ],
-    'Invoicing/Infrastructure/Twig/HtmlInvoiceRenderer.php::HtmlInvoiceRenderer' => [
-        'methods' => [
-            'html' => 35,
-        ],
-    ],
     'Notification/Application/Mail/Composition/ComposedMail.php::ComposedMail' => [
         'constructor' => 7,
     ],

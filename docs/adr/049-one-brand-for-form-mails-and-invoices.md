@@ -49,9 +49,9 @@ maps the same names, and the mapping is part of the `@api`:
 
 | Brand | Form (`--hive-*`) | Mail (`theme.*` in Twig) | Invoice (`invoice.css.twig`) |
 |-------|-------------------|--------------------------|------------------------------|
-| `colors.primary` | `--hive-primary` | `primary` | the accent: rules, headings, totals |
+| `colors.primary` | `--hive-primary` | `primary` | – |
 | `colors.onPrimary` | `--hive-on-primary` | `on_primary` | – |
-| `colors.primaryText` | `--hive-primary-text` | `primary_text` | – |
+| `colors.primaryText` | `--hive-primary-text` | `primary_text` | the accent: rules, headings, totals |
 | `colors.text`, `muted`, `border` | `--hive-text`, `--hive-muted`, `--hive-border` | `text`, `muted`, `border` | body text, muted text, rules |
 | `colors.surface`, `background` | `--hive-card`, `--hive-bg` | `surface`, `background` | – (paper is white) |
 | `colors.danger` | `--hive-danger` | `danger` | – |
@@ -137,6 +137,10 @@ after the house style changes; a new look reaches new invoices once the editor p
 layout editor says so when the brand differs from its last version. `InvoiceStyle` keeps only `footerText`;
 `AccentColor`, `InvoiceFont` and the layout's own logo upload go. The layout editor shows the colour, font and logo
 read-only from the house style, with a link to it.
+
+The invoice's accent colours headings and totals as text on white paper, so it is the brand's `primaryText`, the
+colour made for text in the primary colour, and it must reach 4.5:1 against white; a version cannot be published
+while it does not. The primary colour itself is often too light for that.
 
 ### 6. The seller's details go to the footer
 

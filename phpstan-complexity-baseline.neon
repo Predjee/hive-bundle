@@ -276,11 +276,6 @@ parameters:
 			count: 1
 			path: src/Invoicing/Domain/Model/Layout/InvoiceLayoutVersion.php
 
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceStyle\:\:fromArray\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Invoicing/Domain/Model/Layout/InvoiceStyle.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Admin\\ConfirmationSubmissionListColumn\:\:firstEmailAnswer\(\)" is 10, keep it under 8$#'

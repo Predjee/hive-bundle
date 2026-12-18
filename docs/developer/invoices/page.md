@@ -61,8 +61,13 @@ can only go there (`Body`, `Totals`, `Notes`).
 
 The renderer turns a layout version and an invoice snapshot into HTML, and the HTML into a PDF with dompdf. Each
 block renders through its own Twig template, `@YiggleHive/invoicing/blocks/<key>.html.twig`, which a host overrides
-like any bundle template. The page and zone frame is the bundle's; hosts change the look through the style, the
+like any bundle template. The page and zone frame is the bundle's; hosts change the look through the house style, the
 block templates and the stylesheet `@YiggleHive/invoicing/invoice.css.twig`, not through the frame. dompdf reads one
-document, so the page embeds that stylesheet; the layout's accent colour and font are its only variables.
+document, so the page embeds that stylesheet; its only variables are `brand`: the accent, the body and heading fonts
+and their font faces. `page.html.twig` has two `@api` blocks for a host that extends it: `hive_invoice_styles` holds
+the stylesheet, `hive_invoice_head` is empty for more in the head.
 
-dompdf reads no remote files: fonts and the logo come from the bundle and the layout version, never from a URL.
+dompdf reads no remote files: the logo and the fonts come from the layout version, never from a URL. A version keeps
+the paths of the house style's font files; the renderer reads them from `public/` and embeds them as data URIs. dompdf
+reads only TrueType, so give a font a `.ttf` file for invoices; without one the invoice uses the font's generic
+family.

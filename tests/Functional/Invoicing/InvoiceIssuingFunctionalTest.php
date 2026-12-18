@@ -14,8 +14,8 @@ use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
@@ -88,8 +88,8 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(HtmlInvoiceRenderer::class, $htmlRenderer);
         $renderer = new InvoiceRenderer($htmlRenderer);
         $html = $renderer->render($invoice, 'nl')->content;
-        self::assertStringContainsString('#1D4ED8', $html);
-        self::assertStringNotContainsString('#B45309', $html);
+        self::assertStringContainsString('#1d4ed8', $html, 'An issued invoice keeps the brand of its version.');
+        self::assertStringNotContainsString('#b45309', $html);
 
         $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId());
         self::assertResponseIsSuccessful();
@@ -150,12 +150,11 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 
     private function saveLayout(InvoiceLayout $layout, string $accentColor): void
     {
-        $definition = StandardInvoiceLayout::definition()->toArray();
-        $definition['style']['accentColor'] = $accentColor;
         $blocks = self::getContainer()->get(InvoiceBlockRegistry::class);
         self::assertInstanceOf(InvoiceBlockRegistry::class, $blocks);
-
-        $layout->saveVersion(InvoiceLayoutDefinition::fromArray($definition), null, $blocks, null, new \DateTimeImmutable());
+        $brand = StandardInvoiceLayout::brand()->toArray();
+        $brand['accent'] = $accentColor;
+        $layout->saveVersion(StandardInvoiceLayout::definition(), null, InvoiceBrand::fromArray($brand), $blocks, null, new \DateTimeImmutable());
         $this->em->persist($layout);
         $this->em->flush();
     }

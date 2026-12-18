@@ -12,8 +12,8 @@ menu as **Invoice layout** (*Factuuropmaak*) and needs the shop settings permiss
 │ ┌ A4 page ─────────────────────┐  ┌ Panel ────────────────────┐ │
 │ │ [Logo]        [Title][Seller]│  │ Look | Blocks | Selected  │ │
 │ │                              │  │                           │ │
-│ │ [Buyer]       [Details]      │  │ accent colour, font,      │ │
-│ │                              │  │ logo, footer text         │ │
+│ │ [Buyer]       [Details]      │  │ house style (read-only),  │ │
+│ │                              │  │ footer text               │ │
 │ │ [Lines ...................]  │  │                           │ │
 │ │                    [Totals]  │  │                           │ │
 │ │ [Free text]                  │  │                           │ │
@@ -31,8 +31,10 @@ built from the shared admin components (`assets/admin/shared/ui`) in the Yiggle 
 ### Give invoices our look
 
 1. Open *Invoice layout*. The page shows the current layout, the panel opens on *Look*.
-2. Upload a logo, pick an accent colour and a font, type a footer text in each language.
-3. An accent colour that is too light is refused with the reason next to the field.
+2. The panel shows the house style's colour, fonts and logo, read-only, with a link to *House style*; type a footer
+   text in each language.
+3. A house style whose accent is too light to read on paper is named in the panel, and saving is refused until it
+   changes.
 4. **Preview** opens the sample invoice as PDF in a new tab. **Save** makes a new version; *Version 4, saved today*
    shows under the title.
 
