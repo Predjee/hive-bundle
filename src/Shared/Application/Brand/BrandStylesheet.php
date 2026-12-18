@@ -75,7 +75,7 @@ final class BrandStylesheet
             }
             $properties[$role->cssProperty()] = $color->hex;
             if ($role === BrandColorRole::Primary) {
-                $properties['--hive-primary-dark'] = self::darker($color);
+                $properties['--hive-primary-dark'] = $color->mixedWith(BrandColor::fromHex('#000000'), 0.12)->hex;
                 $properties['--hive-primary-soft'] = self::transparent($color, 0.12);
             }
             if ($role === BrandColorRole::Danger) {
@@ -156,27 +156,8 @@ final class BrandStylesheet
         return $faces;
     }
 
-    /**
-     * Twelve percent towards black, for the primary button's hover.
-     */
-    private static function darker(BrandColor $color): string
-    {
-        return '#' . implode('', array_map(
-            static fn (int $channel): string => str_pad(dechex((int) round($channel * 0.88)), 2, '0', \STR_PAD_LEFT),
-            self::channels($color),
-        ));
-    }
-
     private static function transparent(BrandColor $color, float $alpha): string
     {
-        return \sprintf('rgba(%s, %s)', implode(', ', self::channels($color)), rtrim(rtrim(number_format($alpha, 2, '.', ''), '0'), '.'));
-    }
-
-    /**
-     * @return list<int>
-     */
-    private static function channels(BrandColor $color): array
-    {
-        return array_map(static fn (string $pair): int => (int) hexdec($pair), str_split(substr($color->hex, 1), 2));
+        return \sprintf('rgba(%s, %s)', implode(', ', $color->channels()), rtrim(rtrim(number_format($alpha, 2, '.', ''), '0'), '.'));
     }
 }

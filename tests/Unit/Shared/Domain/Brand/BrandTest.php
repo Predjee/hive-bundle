@@ -147,4 +147,14 @@ final class BrandTest extends TestCase
             'accent' => BrandColor::fromHex('#000000'),
         ]);
     }
+
+    public function testAColourMixesTowardsAnother(): void
+    {
+        $slate = BrandColor::fromHex('#64748b');
+
+        self::assertSame('#9aa5b4', $slate->mixedWith(BrandColor::fromHex('#ffffff'), 0.35)->hex);
+        self::assertSame($slate->hex, $slate->mixedWith(BrandColor::fromHex('#ffffff'), 0)->hex);
+        self::assertSame('#ffffff', $slate->mixedWith(BrandColor::fromHex('#ffffff'), 2)->hex);
+        self::assertSame([100, 116, 139], $slate->channels());
+    }
 }

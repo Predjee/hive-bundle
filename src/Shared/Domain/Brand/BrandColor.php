@@ -32,4 +32,27 @@ final readonly class BrandColor
     {
         return $this->hex === $other->hex;
     }
+
+    /**
+     * Moved towards another colour by a share between 0 (unchanged) and 1 (the other colour).
+     */
+    public function mixedWith(self $other, float $share): self
+    {
+        $share = max(0.0, min(1.0, $share));
+        $theirs = $other->channels();
+
+        return new self('#' . implode('', array_map(
+            static fn (int $mine, int $their): string => str_pad(dechex((int) round($mine + ($their - $mine) * $share)), 2, '0', \STR_PAD_LEFT),
+            $this->channels(),
+            $theirs,
+        )));
+    }
+
+    /**
+     * @return list<int> red, green and blue, 0 to 255
+     */
+    public function channels(): array
+    {
+        return array_map(static fn (string $pair): int => (int) hexdec($pair), str_split(substr($this->hex, 1), 2));
+    }
 }
