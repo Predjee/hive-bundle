@@ -45,7 +45,7 @@ Facts that bind the decision:
    constant `CustomizationID` and `ProfileID`) and hands it to an access point:
    `PeppolAccessPointInterface` (`@api`) tagged by `#[AsPeppolAccessPoint(alias:)]`, resolved by alias like payment
    providers. It looks a participant up for a document type, sends, reports status and verifies its own webhook. The
-   bundle ships Recommand. Configuration lives under `yiggle_hive.commerce.invoicing.peppol` (`enabled`,
+   bundle ships Recommand. Configuration lives under `yiggle_hive.commerce.invoices.peppol` (`enabled`,
    `access_point` and the access point's keys from the environment); off by default.
 4. **Routing at sending, through the access point.** Only a business buyer is routed. The candidate ids come from
    the snapshot: Belgium `0208` then `9925`, the Netherlands `0106` then `9944`, with the KvK number from an optional *chamber of

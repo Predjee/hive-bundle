@@ -43,6 +43,7 @@ once `commerce.enabled` is on.
 | Add lines from a cart to the order of a form kind | [Order line sources](order-line-sources.md) | `#[AsOrderLineSource('key', kind: 'kind')]` |
 | Take payments through another provider | [Payment providers](payment-providers.md) | `#[AsPaymentProvider('alias')]` |
 | Let payers refer to an invoice the way your country does | [Payment references](payment-references.md) | `#[AsPaymentReferenceScheme(alias: 'alias')]` |
+| Send e-invoices through another Peppol access point or network | [E-invoice channels](e-invoice-channels.md) | `#[AsPeppolAccessPoint(alias: 'alias')]`, `#[AsEInvoiceChannel(alias: 'alias')]` |
 | Change how tax is decided, or sell from another country | [Tax rates and decisions](tax.md), [Writing a tax regime](tax-regime.md) | `#[AsTaxRegime('alias')]` |
 
 ## Not an extension point

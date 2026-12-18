@@ -88,6 +88,17 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **E-invoices for business customers.** An invoice to a business customer can be downloaded as a Peppol BIS
   e-invoice (UBL) from *Sales > Invoices*, and goes along with the customer's mail that links the invoice, as does a
   credit note's with the status mail that links it. When an invoice cannot be one, its view says what is missing.
+- **Invoices over Peppol.** With `commerce.invoices.peppol.enabled`, an invoice or credit note to a business on the
+  Peppol network goes straight to its accounting package, through Recommand out of the box; a customer not on Peppol
+  keeps getting the e-invoice by mail. *Sales > Invoices* shows each e-invoice's status, the Processing dashboard the
+  failed ones, the shop settings what Peppol still needs, and `yiggle:hive:check` whether the access point can send.
+  Route the new `SendEInvoice` and `ReconcileEInvoiceDeliveries` messages to your async transport. See
+  [Invoices](docs/user/invoices.md#over-peppol).
+- **A Dutch business customer's chamber of commerce number.** A text field *Used for* **Chamber of commerce number
+  (Dutch businesses)** puts it on the invoice and looks the customer up on Peppol by it.
+- **Your own Peppol access point or e-invoice network.** Implement `PeppolAccessPointInterface` with
+  `#[AsPeppolAccessPoint]`, or `EInvoiceChannelInterface` with `#[AsEInvoiceChannel]`; both get the issued invoice as
+  an `EInvoiceDocument`. See [E-invoice channels](docs/developer/extending/e-invoice-channels.md).
 
 ### Changed
 

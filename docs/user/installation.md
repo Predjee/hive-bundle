@@ -189,6 +189,8 @@ framework:
             'Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest': async
             'Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook': async
             'Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices': async  # with invoices
+            'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice': async  # with invoices
+            'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
 ```
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down

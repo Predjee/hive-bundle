@@ -25,6 +25,8 @@
    - creates `hive_brand`, the one row of the house style;
    - creates `hive_form_brand` and moves each form's `brandColor` and `logoMediaId` out of `hive_forms.mail_branding`
      into it.
+   - adds `billing_chamber_of_commerce_number` to `hive_orders`;
+   - creates `hive_einvoice_delivery`, one row per invoice sent as an e-invoice.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
@@ -59,7 +61,9 @@
    | `Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder` | `Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder` |
 
 5. **Messenger routing (with invoices).** Route `Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices`
-   instead of the 0.7 name; `bin/console yiggle:hive:check` reports it while it is missing.
+   instead of the 0.7 name, and the new `Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice`
+   and `...\ReconcileEInvoiceDeliveries` to the same async transport; `bin/console yiggle:hive:check` reports any that
+   is missing. Peppol itself stays off until you turn it on (`commerce.invoices.peppol.enabled`).
 6. **Payment settings.** `PaymentSettings` no longer has `getInvoiceMode()`, `withInvoiceMode()` or the `invoiceMode`
    constructor argument: whether a form sends invoices is no payment setting anymore, and the `@api` has no
    replacement for reading it.

@@ -71,6 +71,60 @@ confirmation went out before the money came in, so marking the payment as paid s
 for 30 days and is never shown to search engines. When `dompdf/dompdf` is installed the invoice is a PDF, otherwise a
 page the customer can print or save.
 
+## E-invoices for businesses
+
+A business customer also gets the invoice as an e-invoice: a Peppol BIS file (UBL) their accounting package reads
+without typing. It goes along with the mail that links the invoice, and a credit note's with the mail that links the
+credit note. In *Sales > Invoices* the invoice's view has **Download e-invoice**; when an invoice cannot be one, the
+view says what is missing, such as the customer's address or your Peppol ID.
+
+To give a Dutch business customer's chamber of commerce number, add a text field to the form and set *Used for* to
+**Chamber of commerce number (Dutch businesses)**. It is only asked of the customers you ask it of; without it the VAT
+number is used.
+
+### Over Peppol
+
+With Peppol on, an invoice to a business on the Peppol network goes straight into their accounting package instead.
+You need an account with a Peppol access point; the bundle works with [Recommand](https://recommand.eu) out of the box.
+
+1. In Recommand, create a team, then your company in it with the same VAT and chamber of commerce or enterprise number
+   as in *Sales > Shop settings*. Create an API key and secret.
+2. Add a webhook in Recommand to `https://your-site/_hive/e-invoice/webhook` with a signing secret.
+3. Set the keys and turn Peppol on:
+
+   ```yaml
+   # config/packages/yiggle_hive.yaml
+   yiggle_hive:
+       commerce:
+           invoices:
+               enabled: true
+               peppol:
+                   enabled: true
+                   recommand:
+                       api_key: '%env(RECOMMAND_API_KEY)%'
+                       api_secret: '%env(RECOMMAND_API_SECRET)%'
+                       company_id: '%env(RECOMMAND_COMPANY_ID)%'
+                       webhook_secret: '%env(RECOMMAND_WEBHOOK_SECRET)%'
+   ```
+
+4. Run `bin/console yiggle:hive:check`. It says whether Recommand can send for your company; a team that requires a
+   verified company sends nothing until Recommand verified it.
+
+Try it first with a Recommand playground team: its keys work the same and never send a real invoice.
+
+Each invoice then shows its e-invoice status in *Sales > Invoices*:
+
+| Status | Means |
+|--------|-------|
+| Waiting | Going out shortly; a passing failure is tried again. |
+| Sent | Handed to the Peppol network; delivery not confirmed yet. |
+| Delivered | The customer's provider took it. |
+| By mail | The customer is not on Peppol, or the invoice lacks something; the mail carries the e-invoice. |
+| Failed | Peppol refused it. The view shows the reason; the mail carried the e-invoice. |
+
+Hive only sends. Invoices you receive keep going to your accounting package. Each sent document counts towards your
+access point's plan.
+
 ## How it looks
 
 Colours, fonts and logo come from the house style (*Settings > House style*); the footer text and where each part of
