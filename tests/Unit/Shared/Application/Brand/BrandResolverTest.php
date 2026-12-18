@@ -15,6 +15,8 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandContext;
 use Yiggle\Hive\Shared\Domain\Brand\BrandDefaults;
 use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
+use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryHouseStyleRepository;
 
 final class BrandResolverTest extends TestCase
 {
@@ -52,6 +54,32 @@ final class BrandResolverTest extends TestCase
         self::assertSame('#222222', $brand->colors->get(BrandColorRole::Muted)->hex, 'a form sets only its primary colour');
     }
 
+    public function testTheHouseStyleComesAfterTheProvidersAndBeforeTheForm(): void
+    {
+        $houseStyle = new HouseStyle();
+        $houseStyle->restyle(new BrandOverrides(colors: [
+            'primary' => BrandColor::fromHex('#555555'),
+            'text' => BrandColor::fromHex('#555555'),
+        ], headingFont: BrandFont::builtIn()[BrandFont::CLASSIC]));
+        $resolver = $this->resolverWith($houseStyle, [], $this->provider([
+            'text' => '#222222',
+            'muted' => '#222222',
+        ]));
+        $form = new BrandOverrides(colors: [
+            'primary' => BrandColor::fromHex('#444444'),
+        ]);
+
+        $brand = $resolver->resolve(new BrandContext(BrandChannel::Form, formBrand: $form));
+        $invoice = $resolver->resolve(new BrandContext(BrandChannel::Invoice, formBrand: $form));
+
+        self::assertSame('#555555', $brand->colors->get(BrandColorRole::Text)->hex);
+        self::assertSame('#222222', $brand->colors->get(BrandColorRole::Muted)->hex);
+        self::assertSame('#444444', $brand->colors->get(BrandColorRole::Primary)->hex);
+        self::assertSame('#555555', $invoice->colors->get(BrandColorRole::Primary)->hex);
+        self::assertSame(BrandFont::CLASSIC, $brand->typography->heading->name);
+        self::assertSame('#222222', $resolver->beneathTheHouseStyle(new BrandContext(BrandChannel::Form))->colors->get(BrandColorRole::Text)->hex);
+    }
+
     public function testAnInvoiceSkipsWhatTheFormSet(): void
     {
         $form = new BrandOverrides(colors: [
@@ -83,7 +111,15 @@ final class BrandResolverTest extends TestCase
      */
     private function resolver(array $colors = [], BrandProviderInterface ...$providers): BrandResolver
     {
-        return new BrandResolver(new ConfiguredBrand($this->config($colors)), $providers);
+        return $this->resolverWith(null, $colors, ...$providers);
+    }
+
+    /**
+     * @param array<string, string> $colors
+     */
+    private function resolverWith(?HouseStyle $houseStyle, array $colors = [], BrandProviderInterface ...$providers): BrandResolver
+    {
+        return new BrandResolver(new ConfiguredBrand($this->config($colors)), new InMemoryHouseStyleRepository($houseStyle), $providers);
     }
 
     /**

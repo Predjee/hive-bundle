@@ -16,8 +16,11 @@ use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\Brand\HouseStyleRepository;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -56,6 +59,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shared/Application/Admin/Metadata/',
             __DIR__ . '/../../src/Shared/Application/Admin/Settings/',
+            __DIR__ . '/../../src/Shared/Application/Admin/MessageHandler/',
+            __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Brand/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Shared/UserInterface/Controller/',
         ]);
@@ -66,6 +71,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(SettingsSchema::class);
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Metadata\\', '../../src/Shared/Infrastructure/Sulu/Metadata/');
         $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Admin\\', '../../src/Shared/UserInterface/Controller/Admin/');
+        // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
+        $services->load('Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\', '../../src/Shared/Application/Admin/MessageHandler/');
+        $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Brand\\', '../../src/Shared/Infrastructure/Sulu/Brand/');
+        // Read by the font choices of the house style through `service()`.
+        $services->get(BrandFontValuesProvider::class)->public();
         // The lists controllers read their field descriptors here instead of from Sulu's XML lists.
         $services->alias('yiggle_hive.admin.lists', AdminLists::class);
     }
@@ -78,6 +88,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
+    $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);
 
     // DoctrineMigrationsBundle is optional; the check reports it when missing.
     $services->get(MigrationsCheck::class)

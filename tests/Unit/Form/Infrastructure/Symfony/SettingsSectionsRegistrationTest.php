@@ -46,6 +46,7 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsLi
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
@@ -81,7 +82,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         FormsList::class, SubmissionsList::class, UnconfirmedSubmissionsList::class, FailedMessagesList::class,
     ];
 
-    private const array CORE_FORMS = [FormAddForm::class, FormStepsForm::class];
+    private const array CORE_FORMS = [FormAddForm::class, FormStepsForm::class, HouseStyleForm::class];
 
     /**
      * @return iterable<string, array{bool}>

@@ -21,7 +21,8 @@
      is 0);
    - creates `hive_order_received_payments` with the full amount of every order marked as paid by hand;
    - adds `payment_method` to `hive_orders` (`offline` for an order of a form paid in cash or by transfer, `online`
-     for the rest) and `business_transfer_allowed` to `hive_form_payment_settings`.
+     for the rest) and `business_transfer_allowed` to `hive_form_payment_settings`;
+   - creates `hive_brand`, the one row of the house style.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
@@ -77,6 +78,9 @@
 10. **Overdue invoices and reminders need the scheduler.** With `symfony/scheduler` the bundle checks for overdue
    invoices every morning at 06:00 and sends invoice reminders at 06:30, before the daily summary. Without it no
    invoice is marked overdue and no reminder goes out: install it when a form invoices on placement.
+11. **Roles for the house style.** In *Settings > User roles*, give the roles that may change the site's look the new
+   *House style* permission (`yiggle.hive.brand`): *View* to see it, *Edit* to change it. Leave it out where the
+   brand stays in the configuration.
 
 ## 0.6 to 0.7
 

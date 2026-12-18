@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Composer\InstalledVersions;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 
 /*
  * Framework and Sulu configuration shared by every context.
@@ -29,6 +30,19 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
+    $builder->prependExtensionConfig('doctrine', [
+        'orm' => [
+            'mappings' => [
+                'YiggleHiveBundleSharedBrand' => [
+                    'is_bundle' => false,
+                    'type' => 'attribute',
+                    'dir' => $bundlePath . '/src/Shared/Domain/Brand',
+                    'prefix' => 'Yiggle\Hive\Shared\Domain\Brand',
+                ],
+            ],
+        ],
+    ]);
+
     // The entities are final, which Doctrine can only load lazily as native lazy objects; DoctrineBundle 3 always
     // uses them, 2.x needs the switch.
     if ($builder->hasExtension('doctrine') && version_compare(InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '3', '3.0.0', '<')) {
@@ -45,6 +59,18 @@ return static function (ContainerBuilder $builder): void {
                 'paths' => [
                     $bundlePath . '/assets/styles' => 'yiggle/hive-bundle',
                     $bundlePath . '/assets/controllers' => 'yiggle/hive-bundle/controllers',
+                ],
+            ],
+        ]);
+    }
+
+    if ($builder->hasExtension('sulu_admin')) {
+        $builder->prependExtensionConfig('sulu_admin', [
+            'resources' => [
+                BrandAdminKeys::RESOURCE_KEY => [
+                    'routes' => [
+                        'detail' => 'hive_house_style_detail',
+                    ],
                 ],
             ],
         ]);

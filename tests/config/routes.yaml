@@ -13,6 +13,10 @@ admin_settings_schema_controller:
     resource: ../../src/Shared/UserInterface/Controller/Admin/SettingsSchemaAdminController.php
     type: attribute
 
+admin_house_style_controller:
+    resource: ../../src/Shared/UserInterface/Controller/Admin/HouseStyleAdminController.php
+    type: attribute
+
 admin_submission_export_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute

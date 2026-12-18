@@ -23,6 +23,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *   The daily summaries get their log.
  * - Every order records whether it is paid online or offline; a form may let businesses pay by transfer.
  * - An invoice records when it was first overdue and how many reminders it sent; a form sets the reminder days.
+ * - The house style an editor sets for the whole site gets its row in `hive_brand`.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -47,6 +48,8 @@ final class Version20270301120000 extends AbstractMigration
     private const string INVOICES = 'hive_invoices';
 
     private const string SHOP_SETTINGS = 'hive_shop_settings';
+
+    private const string BRAND = 'hive_brand';
 
     private const string ORDERS = 'hive_orders';
 
@@ -174,6 +177,30 @@ final class Version20270301120000 extends AbstractMigration
     /**
      * @var TableSpec
      */
+    private const array BRAND_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::STRING, [
+                    'length' => 20,
+                ]],
+            'colors' => [Types::JSON, []],
+            'body_font' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 40,
+                ]],
+            'heading_font' => [
+                Types::STRING, self::OPTIONAL + [
+                    'length' => 40,
+                ]],
+            'radii' => [Types::JSON, []],
+            'logo_media_id' => [Types::INTEGER, self::OPTIONAL],
+        ],
+        'primary' => ['id'],
+    ];
+
+    /**
+     * @var TableSpec
+     */
     private const array SENT_DIGESTS_TABLE = [
         'columns' => [
             'id' => [
@@ -241,7 +268,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style.';
     }
 
     #[\Override]
@@ -254,6 +281,7 @@ final class Version20270301120000 extends AbstractMigration
         $linksInvoicesToLayouts = ! $schema->getTable(self::INVOICES)->hasColumn('layout_version_id');
         $choosesAdminMailMode = $schema->getTable(self::FORMS)->hasColumn('disable_admin_mails');
         $addsDigestLog = ! $schema->hasTable(self::SENT_DIGESTS);
+        $addsBrand = ! $schema->hasTable(self::BRAND);
         $addsBankAccount = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('domestic_account_number');
         $addsPaymentReference = ! $schema->getTable(self::SHOP_SETTINGS)->hasColumn('payment_reference_scheme');
         $addsAmountDue = ! $schema->getTable(self::INVOICES)->hasColumn('amount_due_cents');
@@ -261,7 +289,7 @@ final class Version20270301120000 extends AbstractMigration
         $addsPaymentMethod = ! $schema->getTable(self::ORDERS)->hasColumn('payment_method');
         $addsOverdueNotice = ! $schema->getTable(self::INVOICES)->hasColumn('overdue_noticed_at');
         $this->skipIf(
-            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog
+            ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -407,8 +435,13 @@ final class Version20270301120000 extends AbstractMigration
             $to = $this->migrateTo($to, MigrationSchema::withoutColumns($to, self::FORMS, ['disable_admin_mails']));
         }
         if ($addsDigestLog) {
-            $this->migrateTo($to, MigrationSchema::withTables($to, [
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
                 self::SENT_DIGESTS => self::SENT_DIGESTS_TABLE,
+            ], $this->tableOptions($to->getTable(self::FORMS))));
+        }
+        if ($addsBrand) {
+            $this->migrateTo($to, MigrationSchema::withTables($to, [
+                self::BRAND => self::BRAND_TABLE,
             ], $this->tableOptions($to->getTable(self::FORMS))));
         }
     }

@@ -540,6 +540,62 @@ yiggle_hive:
     closed_message_info: 'Leeg laten voor de standaardtekst.'
     places: 'Plekken bezet'
     places_taken: '{taken} van {max}'
+  brand:
+    navigation:
+      house_style: Huisstijl
+    fonts:
+      system: 'Het systeemlettertype van de lezer'
+      modern: 'Modern (DejaVu Sans)'
+      classic: 'Klassiek (DejaVu Serif)'
+    house_style:
+      title: Huisstijl
+      preview:
+        title: Voorbeeld
+        info: 'Zo zien de formulieren, de e-mails en de facturen eruit met deze keuzes. Een leeg veld houdt de stijl die je website instelt.'
+        form: Formulier
+        form_heading: Aanmelden
+        form_help: 'We sturen de bevestiging naar dit adres.'
+        form_input: 'naam@voorbeeld.nl'
+        form_error: 'Vul je e-mailadres in.'
+        form_button: 'Volgende stap'
+        mail: E-mail
+        mail_heading: 'Bedankt voor je aanmelding'
+        mail_body: 'We hebben je aanmelding ontvangen. Hieronder vind je de gegevens.'
+        mail_link: 'Bekijk je aanmelding'
+        invoice: Factuur
+        invoice_heading: Factuur
+        invoice_body: 'Factuurnummer, datum en het te betalen bedrag'
+      colors:
+        title: Kleuren
+        info: 'De kleuren van de formulieren, de e-mails en de facturen. Kies tekstkleuren die goed leesbaar blijven op de kleur erachter.'
+        primary: 'Hoofdkleur (knoppen)'
+        on_primary: 'Tekst op knoppen'
+        primary_text: 'Links en uitgelichte tekst'
+        text: Tekst
+        muted: Hulptekst
+        border: 'Lijnen en randen'
+        surface: 'Vakken en kaarten'
+        background: Achtergrond
+        danger: Foutmeldingen
+      typography:
+        title: Lettertypen
+        info: 'Eigen lettertypen voegt je webontwikkelaar toe.'
+        body: 'Lettertype voor tekst'
+        heading: 'Lettertype voor koppen'
+      corners:
+        title: Hoeken
+        info: 'Hoe rond de hoeken zijn, in pixels: 0 is recht, 40 het rondst.'
+        small: 'Velden en kleine onderdelen'
+        medium: Knoppen
+        large: 'Vakken en kaarten'
+      logo:
+        title: Logo
+        info: 'Staat in de e-mails en op de facturen. Een formulier kan een eigen logo gebruiken.'
+        image: Logo
+      errors:
+        color: 'Kies een kleur met de kleurkiezer.'
+        radius: 'Kies een getal van 0 tot en met 40.'
+        font: 'Dit lettertype is niet meer beschikbaar. Kies een ander.'
   settings:
     index_label: 'Onderdelen van deze instellingen'
     technical: 'Voor beheerders'

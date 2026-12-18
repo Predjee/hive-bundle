@@ -93,7 +93,7 @@ flowchart LR
   webspace here.
 - **The *House style* screen** in the admin settings: what an editor sets for the whole site. It is part of `Shared`,
   stored in one row of `hive_brand`, and exists without commerce. A host that wants to keep the brand in code takes
-  away the security context `yiggle_hive.brand`; the screen is then read-only.
+  away the security context `yiggle.hive.brand`; the screen is then read-only.
 - **Per form**, on the form's settings: only `colors.primary` and `logo`. The colour and logo a form's mail can set
   today move here and reach the form as well. Fonts, the other colours and radii are never set per form, so a site
   keeps one typography.

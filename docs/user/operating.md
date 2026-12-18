@@ -146,6 +146,7 @@ your hosting setup. Go through this list before you go live.
 
    | Permission | Covers |
    |------------|--------|
+   | `yiggle.hive.brand` | The *House style*: colours, fonts, corners and logo of every form, email and invoice. |
    | `yiggle.hive.forms` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
    | `yiggle.hive.integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
    | `yiggle.hive.payment` | The *Payment* tab, discount codes and series of codes, refunds (only with payments enabled). |

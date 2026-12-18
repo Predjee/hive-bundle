@@ -540,6 +540,62 @@ yiggle_hive:
     closed_message_info: 'Leave empty for the standard text.'
     places: 'Places taken'
     places_taken: '{taken} of {max}'
+  brand:
+    navigation:
+      house_style: 'House style'
+    fonts:
+      system: 'The reader''s system font'
+      modern: 'Modern (DejaVu Sans)'
+      classic: 'Classic (DejaVu Serif)'
+    house_style:
+      title: 'House style'
+      preview:
+        title: Preview
+        info: 'How the forms, the emails and the invoices look with these choices. An empty field keeps the look your website sets.'
+        form: Form
+        form_heading: 'Sign up'
+        form_help: 'We send the confirmation to this address.'
+        form_input: 'name@example.com'
+        form_error: 'Fill in your email address.'
+        form_button: 'Next step'
+        mail: Email
+        mail_heading: 'Thank you for signing up'
+        mail_body: 'We have received your registration. You find the details below.'
+        mail_link: 'View your registration'
+        invoice: Invoice
+        invoice_heading: Invoice
+        invoice_body: 'Invoice number, date and the amount to pay'
+      colors:
+        title: Colours
+        info: 'The colours of the forms, the emails and the invoices. Choose text colours that stay easy to read on the colour behind them.'
+        primary: 'Main colour (buttons)'
+        on_primary: 'Text on buttons'
+        primary_text: 'Links and highlighted text'
+        text: Text
+        muted: 'Help text'
+        border: 'Lines and borders'
+        surface: 'Boxes and cards'
+        background: Background
+        danger: 'Error messages'
+      typography:
+        title: Fonts
+        info: 'Your own fonts are added by your web developer.'
+        body: 'Font for text'
+        heading: 'Font for headings'
+      corners:
+        title: Corners
+        info: 'How round the corners are, in pixels: 0 is square, 40 the roundest.'
+        small: 'Fields and small parts'
+        medium: Buttons
+        large: 'Boxes and cards'
+      logo:
+        title: Logo
+        info: 'Shown in the emails and on the invoices. A form can use its own logo.'
+        image: Logo
+      errors:
+        color: 'Choose a colour from the colour picker.'
+        radius: 'Choose a number from 0 to 40.'
+        font: 'This font is no longer available. Choose another one.'
   settings:
     index_label: 'Parts of these settings'
     technical: 'For administrators'

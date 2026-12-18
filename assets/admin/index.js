@@ -7,6 +7,7 @@ import { registerWebhook } from './notification/webhook';
 import { registerOrdering } from './ordering';
 import { registerPayment } from './payment';
 import { registerProcessing } from './processing';
+import BrandPreviewField from './shared/brand/BrandPreviewField';
 import EmptyStateTableAdapter from './shared/EmptyStateTableAdapter';
 import SettingsDocument from './shared/settings/SettingsDocument';
 import ViewLinkField from './shared/ViewLinkField';
@@ -14,6 +15,7 @@ import { registerSubmission } from './submission';
 import { registerTax } from './tax';
 
 fieldRegistry.add('hive_view_link', ViewLinkField);
+fieldRegistry.add('hive_brand_preview', BrandPreviewField);
 viewRegistry.add('yiggle_hive.settings_document', SettingsDocument);
 listAdapterRegistry.add('hive_table', EmptyStateTableAdapter);
 

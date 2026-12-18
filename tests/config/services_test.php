@@ -67,9 +67,13 @@ use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
+use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HouseStyleAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
@@ -185,6 +189,19 @@ return static function (ContainerConfigurator $container): void {
         ->tag(SettingsScreenInterface::TAG);
     $services->set(SettingsSchema::class)
         ->autowire();
+    $services->set(HouseStyleAdminController::class)
+        ->autowire()
+        ->tag('controller.service_arguments');
+    $services->load(
+        'Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\',
+        '../../src/Shared/Application/Admin/MessageHandler/'
+    )->autowire()->autoconfigure();
+    $services->set(HouseStyleForm::class)
+        ->autowire()
+        ->tag(AdminFormInterface::TAG);
+    $services->set(BrandFontValuesProvider::class)
+        ->autowire()
+        ->public();
     $services->set(SettingsSchemaAdminController::class)
         ->autowire()
         ->tag('controller.service_arguments');

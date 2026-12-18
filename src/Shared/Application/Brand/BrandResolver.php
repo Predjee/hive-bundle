@@ -8,10 +8,11 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Shared\Domain\Brand\Brand;
 use Yiggle\Hive\Shared\Domain\Brand\BrandContext;
 use Yiggle\Hive\Shared\Domain\Brand\BrandDefaults;
+use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
 
 /**
  * Lays the sources over the defaults, a later one winning: the configuration, the providers from the lowest priority
- * to the highest, and, except on an invoice, what the form's editor set.
+ * to the highest, the house style an editor set, and, except on an invoice, what the form's editor set.
  *
  * @internal
  */
@@ -22,6 +23,7 @@ final readonly class BrandResolver
      */
     public function __construct(
         private ConfiguredBrand $configured,
+        private HouseStyleRepositoryInterface $houseStyle,
         #[AutowireIterator(BrandProviderInterface::TAG)]
         private iterable $providers = [],
     ) {
@@ -29,11 +31,25 @@ final readonly class BrandResolver
 
     public function resolve(BrandContext $context): Brand
     {
+        $brand = $this->beneathTheHouseStyle($context);
+        $houseStyle = $this->houseStyle->find();
+        if ($houseStyle !== null) {
+            $brand = $brand->withOverrides($houseStyle->overrides($this->configured->fonts()));
+        }
+
+        return $context->channel->readsTheForm() ? $brand->withOverrides($context->formBrand->forOneForm()) : $brand;
+    }
+
+    /**
+     * What an empty field of the house style falls back to.
+     */
+    public function beneathTheHouseStyle(BrandContext $context): Brand
+    {
         $brand = BrandDefaults::brand()->withOverrides($this->configured->overrides());
         foreach (array_reverse([...$this->providers]) as $provider) {
             $brand = $brand->withOverrides($provider->overrides($context));
         }
 
-        return $context->channel->readsTheForm() ? $brand->withOverrides($context->formBrand->forOneForm()) : $brand;
+        return $brand;
     }
 }
