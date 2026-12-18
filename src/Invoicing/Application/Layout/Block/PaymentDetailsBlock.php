@@ -62,4 +62,10 @@ final readonly class PaymentDetailsBlock implements InvoiceBlockInterface
             'text' => $invoice->text($settings[self::TEXT] ?? null),
         ];
     }
+
+    #[\Override]
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int
+    {
+        return 15;
+    }
 }

@@ -47,6 +47,16 @@
     text-transform: uppercase;
 }
 
+.zoneWarning {
+    margin: 0 0 $space-xs;
+    padding: $space-xs $space-s;
+    border: 1px solid $color-wait-line;
+    border-radius: 6px;
+    background: $color-wait-wash;
+    color: $color-wait;
+    font-size: $font-size-small;
+}
+
 .zoneList {
     display: flex;
     flex-direction: column;

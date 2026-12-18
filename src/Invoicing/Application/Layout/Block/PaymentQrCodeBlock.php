@@ -65,4 +65,10 @@ final readonly class PaymentQrCodeBlock implements InvoiceBlockInterface
             'qrCode' => $transferCode === null ? null : $this->qrCodes->svgDataUri($transferCode),
         ];
     }
+
+    #[\Override]
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int
+    {
+        return 32;
+    }
 }

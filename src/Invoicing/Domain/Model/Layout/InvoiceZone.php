@@ -21,6 +21,19 @@ enum InvoiceZone: string
     case Footer = 'footer';
 
     /**
+     * The millimetres the zone has on the page; null for a zone that flows with the content.
+     */
+    public function heightInMillimetres(): ?int
+    {
+        return match ($this) {
+            self::HeaderLeft, self::HeaderRight => 25,
+            self::AddressWindow, self::Details => 45,
+            self::Footer => 30,
+            self::Body, self::Totals, self::Notes => null,
+        };
+    }
+
+    /**
      * Translation key, domain `admin`.
      */
     public function label(): string

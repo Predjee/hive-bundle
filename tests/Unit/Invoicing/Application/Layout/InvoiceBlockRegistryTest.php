@@ -120,6 +120,12 @@ final class InvoiceBlockRegistryTest extends TestCase
             }
 
             #[\Override]
+            public function estimatedHeight(InvoiceZone $zone, array $settings): int
+            {
+                return 10;
+            }
+
+            #[\Override]
             public function context(InvoiceView $invoice, array $settings): array
             {
                 return [];

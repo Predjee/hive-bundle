@@ -53,4 +53,10 @@ final readonly class LinesBlock implements InvoiceBlockInterface
     {
         return [];
     }
+
+    #[\Override]
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int
+    {
+        return 40;
+    }
 }

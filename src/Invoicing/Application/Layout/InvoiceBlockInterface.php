@@ -33,7 +33,8 @@ interface InvoiceBlockInterface
 
     /**
      * The Twig template that renders the block. It receives `invoice` (the InvoiceView), `layout` (`footerText` and
-     * `logo` as a data URI or null), `zone` (the zone's key) and the values context() returns. A host overrides it like any bundle template.
+     * `logo` as a data URI or null), `zone` (the zone's key) and the values context() returns. A host overrides it
+     * like any bundle template.
      */
     public function template(): string;
 
@@ -43,4 +44,12 @@ interface InvoiceBlockInterface
      * @return array<string, mixed>
      */
     public function context(InvoiceView $invoice, array $settings): array;
+
+    /**
+     * About how many millimetres the block takes in the zone, for an invoice with typical content. The editor warns when
+     * a zone's blocks together pass the zone's height; it never refuses, as the content decides in the end.
+     *
+     * @param array<string, mixed> $settings the block's settings as saved in the layout version
+     */
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int;
 }

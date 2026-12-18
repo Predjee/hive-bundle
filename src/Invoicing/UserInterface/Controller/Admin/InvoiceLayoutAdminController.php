@@ -83,7 +83,7 @@ final class InvoiceLayoutAdminController extends AbstractController
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the version.', SaveInvoiceLayoutMessage::class));
         }
 
-        return new JsonResponse(InvoiceLayoutEditorData::layout($version));
+        return new JsonResponse($this->editorData->layout($version));
     }
 
     #[Route('/admin/api/hive/invoice-layout/preview', name: 'hive_invoice_layout_preview', methods: ['POST'])]

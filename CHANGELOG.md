@@ -96,6 +96,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_invoice_head`.
 - **The seller's details fit.** A new invoice layout puts the seller's details in a 30 mm footer, in three columns,
   and the logo, or the seller's name without one, with the title on top. Invoices issued with 0.7 keep their look.
+  The layout editor warns when the blocks of a fixed area (header, address window, details, footer) probably need
+  more room than it has; invoice blocks state their estimated height with `estimatedHeight()`.
 - **Mails wear the house style, and a host changes one part.** The mails take their colours, fonts, corners and logo
   from the brand; `mail.brand_color`, `mail.logo_url` and `mail.theme` are gone (see
   [UPGRADE.md](UPGRADE.md#07-to-08)). The form mail and the daily summary have `@api` Twig blocks

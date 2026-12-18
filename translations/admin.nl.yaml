@@ -1150,6 +1150,7 @@ yiggle_hive:
         house_style_help: 'De kleur, lettertypen en het logo van de facturen komen uit de huisstijl. Opslaan bewaart ze in de nieuwe versie, zodat verstuurde facturen nooit veranderen.'
         house_style_changed: 'De huisstijl is veranderd sinds deze versie. Sla de opmaak op om nieuwe facturen de nieuwe stijl te geven.'
         house_style_open: 'Huisstijl openen'
+        zone_too_full: 'De blokken hier hebben waarschijnlijk zo''n {estimated} mm nodig, maar dit deel van de pagina heeft {available} mm. Bekijk het voorbeeld, of verplaats een blok.'
         font_body: 'Lettertype voor tekst'
         font_heading: 'Lettertype voor koppen'
         logo_none: 'Geen logo'

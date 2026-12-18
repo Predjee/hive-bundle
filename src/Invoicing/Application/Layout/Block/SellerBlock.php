@@ -66,4 +66,13 @@ final readonly class SellerBlock implements InvoiceBlockInterface
             'showEmail' => ($settings[self::SHOW_EMAIL] ?? true) === true,
         ];
     }
+
+    /**
+     * Seven lines in a header column, five in the footer's three columns.
+     */
+    #[\Override]
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int
+    {
+        return $zone === InvoiceZone::Footer ? 22 : 32;
+    }
 }

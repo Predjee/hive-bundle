@@ -32,6 +32,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
     public function __construct(
         private readonly InvoiceLayoutVersions $versions,
         private readonly InvoiceLayoutPreview $preview,
+        private readonly InvoiceLayoutEditorData $editorData,
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly TranslatorInterface $translator,
     ) {
@@ -50,7 +51,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
     #[Route('/admin/api/hive/invoice-layout/versions/{id}', name: 'hive_invoice_layout_version', methods: ['GET'])]
     public function detail(string $id): JsonResponse
     {
-        return new JsonResponse(InvoiceLayoutEditorData::layout($this->version($id)));
+        return new JsonResponse($this->editorData->layout($this->version($id)));
     }
 
     #[Route('/admin/api/hive/invoice-layout/versions/{id}/preview', name: 'hive_invoice_layout_version_preview', methods: ['GET'])]

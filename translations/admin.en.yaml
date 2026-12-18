@@ -1150,6 +1150,7 @@ yiggle_hive:
         house_style_help: 'The colour, fonts and logo of the invoices come from the house style. Saving the layout keeps them in the new version, so issued invoices never change.'
         house_style_changed: 'The house style has changed since this version. Save the layout to give new invoices the new look.'
         house_style_open: 'Open house style'
+        zone_too_full: 'The blocks here probably need about {estimated} mm, but this part of the page has {available} mm. Check the preview, or move a block.'
         font_body: 'Font for text'
         font_heading: 'Font for headings'
         logo_none: 'No logo'

@@ -43,6 +43,7 @@ class InvoiceLayoutEditor extends React.Component {
         selected: store.selected,
         violations: shown.violations,
         readOnly: store.readOnly,
+        warnings: store.changed ? [] : shown.layout.warnings,
         accentColor: (store.viewing ? shown.layout.brand : store.data.houseStyle)?.accent ?? null,
         onSelect: store.select,
         onMove: store.move,

@@ -43,6 +43,9 @@ lines, the totals, the tax note, the payment instructions, the payment QR code, 
 - **Remove a block**: select it and choose **Remove**, or press **Delete**. Blocks marked **Required** cannot be
   removed: every invoice needs your business details, the customer's address, the invoice details, the lines, the
   totals, the tax note and the payment instructions. They can be moved.
+- **An area too full**: the header, the address window, the details and the footer have a fixed height. When the
+  blocks in one probably need more room, the area says so in orange. Saving still works; check the preview, and move
+  a block or choose a smaller logo.
 
 ## Change what a block shows
 

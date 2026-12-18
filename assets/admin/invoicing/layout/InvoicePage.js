@@ -78,7 +78,7 @@ function PlacedBlock({ catalog, definition, at, selected, invalid, readOnly, onS
   block?.required ? h(Badge, { tone: 'neutral' }, t('required')) : null);
 }
 
-function Zone({ catalog, zone, drag, readOnly, onDrop, children }) {
+function Zone({ catalog, zone, drag, readOnly, warning, onDrop, children }) {
   const [over, setOver] = React.useState(false);
   const block = drag ? blockOf(catalog, drag.key) : null;
   const open = Boolean(drag) && canGoIn(block, zone.key);
@@ -101,12 +101,13 @@ function Zone({ catalog, zone, drag, readOnly, onDrop, children }) {
     },
   },
   h('h3', { id: titleId, className: styles.zoneTitle }, serverLabel(zone.label)),
+  warning ? h('p', { className: styles.zoneWarning }, t('zone_too_full', { estimated: warning.estimated, available: warning.available })) : null,
   children);
 }
 
 /** The A4 page with its zones in the places the renderer puts them. */
 export default function InvoicePage({
-  catalog, definition, selected, violations, readOnly, accentColor, drag,
+  catalog, definition, selected, violations, readOnly, accentColor, warnings, drag,
   onSelect, onMove, onAdd, onStep, onRemove, onDragStart, onDragEnd,
 }) {
   const drop = (zone, index) => {
@@ -121,7 +122,9 @@ export default function InvoicePage({
   return h('div', { className: styles.page, role: 'group', 'aria-label': t('page') },
     h('span', { className: styles.rule, style: { '--hive-accent': accentColor }, 'aria-hidden': 'true' }),
     readOnly ? null : h(VisuallyHidden, { as: 'p', id: KEYBOARD_HINT_ID }, t('keyboard_hint')),
-    catalog.zones.map((zone) => h(Zone, { key: zone.key, catalog, zone, drag, readOnly, onDrop: drop },
+    catalog.zones.map((zone) => h(Zone, {
+      key: zone.key, catalog, zone, drag, readOnly, warning: (warnings ?? []).find((item) => item.zone === zone.key), onDrop: drop,
+    },
       h('ol', { className: styles.zoneList }, placementsIn(definition, zone.key).map((placement, index) => {
         const at = { zone: zone.key, index };
         const error = placementViolation(violations, at);

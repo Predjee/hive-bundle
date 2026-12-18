@@ -71,4 +71,14 @@ final readonly class LogoBlock implements InvoiceBlockInterface
             },
         ];
     }
+
+    #[\Override]
+    public function estimatedHeight(InvoiceZone $zone, array $settings): int
+    {
+        return match ($settings[self::SIZE] ?? 'medium') {
+            'small' => 12,
+            'large' => 25,
+            default => 18,
+        };
+    }
 }

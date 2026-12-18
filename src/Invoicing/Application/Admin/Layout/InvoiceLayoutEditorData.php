@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Invoicing\Application\Admin\Layout;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceHouseStyle;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceZoneHeights;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
@@ -42,6 +43,7 @@ final readonly class InvoiceLayoutEditorData
         private InvoiceTextLocalesInterface $locales,
         private InvoiceRepositoryInterface $invoices,
         private InvoiceHouseStyle $houseStyle,
+        private InvoiceZoneHeights $heights,
     ) {
     }
 
@@ -58,7 +60,7 @@ final readonly class InvoiceLayoutEditorData
         return [
             'canEdit' => $canEdit,
             'hasInvoice' => $this->invoices->latest() instanceof InvoiceInterface,
-            'layout' => self::layout($version),
+            'layout' => $this->layout($version),
             'houseStyle' => $this->houseStyle($version),
             'locales' => $this->locales->locales(),
             'zones' => self::zones(),
@@ -68,12 +70,17 @@ final readonly class InvoiceLayoutEditorData
     }
 
     /**
+     * `warnings` names the zones whose blocks likely take more room than the page gives them.
+     *
      * @return array<string, mixed>
      */
-    public static function layout(?InvoiceLayoutVersion $version): array
+    public function layout(?InvoiceLayoutVersion $version): array
     {
+        $definition = $version?->definition() ?? StandardInvoiceLayout::definition();
+
         return [
-            'definition' => ($version?->definition() ?? StandardInvoiceLayout::definition())->toArray(),
+            'definition' => $definition->toArray(),
+            'warnings' => $this->heights->overflowing($definition),
             'hasLogo' => $version?->logo() !== null,
             'brand' => $version?->brand()->toArray(),
             'version' => $version instanceof InvoiceLayoutVersion ? [

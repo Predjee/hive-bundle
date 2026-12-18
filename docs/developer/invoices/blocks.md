@@ -17,6 +17,7 @@ with `#[AsInvoiceBlock]`.
 | `settings()` | `InvoiceBlockSettings` | The block's settings, built like a settings section's fields: text (one value or one per locale), a switch or a single choice. |
 | `template()` | `string` | The Twig template that renders it. It receives `invoice`, `layout` (`footerText`, `logo` as a data URI or null), `zone` (the zone's key) and the values of `context()`. |
 | `context(InvoiceView $invoice, array $settings)` | `array<string, mixed>` | The values its template receives besides those. |
+| `estimatedHeight(InvoiceZone $zone, array $settings)` | `int` | About how many millimetres it takes in that zone for typical content. The editor warns when a zone's blocks pass `InvoiceZone::heightInMillimetres()` (header 25, address window and details 45, footer 30); it never refuses. |
 
 Register a block with `#[AsInvoiceBlock(key: 'app.loyalty_points')]`; autoconfiguration tags it. The key is a unique
 id prefixed by its owner (`hive.lines`, `app.loyalty_points`) and is stored in layout versions, so it never changes.
