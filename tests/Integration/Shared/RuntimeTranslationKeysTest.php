@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
+use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
@@ -132,6 +133,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.submission.inbox.resend.' => ['admin', self::values(ConfirmationResult::cases())],
             'yiggle_hive.submission.inbox.detail.document.' => ['admin', self::values(InvoiceType::cases())],
             'yiggle_hive.commerce.extra_payment.notice.' => ['admin', self::values(ExtraPaymentKind::cases())],
+            'yiggle_hive.brand.fonts.' => ['admin', array_keys(BrandFont::builtIn())],
             'yiggle_hive.tax.name.' => ['yiggle_hive', $taxNames],
             'yiggle_hive.tax.in_sentence.' => ['yiggle_hive', $taxNames],
             'yiggle_hive.tax.number.' => ['yiggle_hive', $taxNames],
