@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailAnswers;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailContributions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
@@ -64,7 +65,7 @@ trait BuildsSubmissionMailer
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
                 new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()),
-                contextProviders: $contextProviders,
+                contributions: new MailContributions($contextProviders),
             ),
             new CustomerRecipientResolver($conditions),
             $conditions,

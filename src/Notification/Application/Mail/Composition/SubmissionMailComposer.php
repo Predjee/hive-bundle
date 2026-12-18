@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
-use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailTemplateRenderer;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
@@ -21,9 +19,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class SubmissionMailComposer
 {
-    /**
-     * @param iterable<MailContextProviderInterface> $contextProviders
-     */
+    private MailTemplateRenderer $templateRenderer;
+
     public function __construct(
         private MailConditions $conditions,
         private MailVariableBuilder $variables,
@@ -32,10 +29,9 @@ final readonly class SubmissionMailComposer
         private MailSender $sender,
         private MailAnswers $answers,
         private MailBrandingResolver $branding,
-        private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
-        #[AutowireIterator(MailContextProviderInterface::TAG)]
-        private iterable $contextProviders = [],
+        private MailContributions $contributions = new MailContributions(),
     ) {
+        $this->templateRenderer = new MailTemplateRenderer();
     }
 
     /**
@@ -82,7 +78,7 @@ final readonly class SubmissionMailComposer
                 'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getReference(),
-                ...$this->providedContext($form, $submission, $statusMail !== null),
+                ...$this->contributions->context($form, $submission, $statusMail !== null),
             ],
             attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($form, $submissionData) : [],
         );
@@ -105,19 +101,6 @@ final readonly class SubmissionMailComposer
         }
 
         return implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== ''));
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function providedContext(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
-    {
-        $context = [];
-        foreach ($this->contextProviders as $provider) {
-            $context = [...$context, ...$provider->context($form, $submission, $statusMail)];
-        }
-
-        return $context;
     }
 
     private function subjectFor(FormInterface $form, bool $isAdmin): string
