@@ -68,6 +68,23 @@ final readonly class EInvoiceParty
         );
     }
 
+    public function withElectronicAddress(EInvoiceIdentifier $address): self
+    {
+        return new self($this->name, $this->address, $this->registration, $address, $this->email);
+    }
+
+    /**
+     * The addresses a network may know the buyer by, most likely first.
+     *
+     * @return list<EInvoiceIdentifier>
+     */
+    public function addressCandidates(): array
+    {
+        $legalEntity = $this->registration?->legalEntity;
+
+        return BuyerElectronicAddresses::candidates($this->address->countryCode, $this->vatNumber(), $legalEntity?->scheme === self::DUTCH_CHAMBER_OF_COMMERCE ? $legalEntity->id : null);
+    }
+
     public function isBusiness(): bool
     {
         return $this->registration !== null;

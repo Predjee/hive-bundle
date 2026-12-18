@@ -7,6 +7,7 @@ import {
   invoicesSummary,
   missingDetails,
   taxSummary,
+  peppolNote,
 } from '../../assets/admin/ordering/shopSettingsExtensions.js';
 
 const complete = {
@@ -85,4 +86,14 @@ test('the EU threshold needs an answer only while VAT is charged and the shop or
   assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', salesRegion: 'home_country', formsSellAbroad: true, euThreshold: null }), true);
   assert.equal(attention({ taxStatus: 'charged', taxRegime: 'own_rates', salesRegion: 'abroad', euThreshold: null }), false);
   assert.equal(attention({ taxStatus: 'not_charged', taxRegime: 'eu_vat', salesRegion: 'abroad', euThreshold: null }), false);
+});
+
+test('the Peppol ID says whether invoices go out over Peppol, and what is missing for it', () => {
+  assert.deepEqual(peppolNote({ peppol: { enabled: false, missing: [] } }), {});
+  assert.equal(peppolNote({ peppol: { enabled: true, missing: [] } }).electronicAddress.tone, 'info');
+  assert.deepEqual(peppolNote({ peppol: { enabled: true, missing: ['taxNumber'] } }).electronicAddress, {
+    tone: 'attention',
+    key: 'yiggle_hive.commerce.shop_settings.business.peppol_missing',
+    parameters: { address: 'no', vat: 'yes' },
+  });
 });

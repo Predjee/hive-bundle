@@ -11,6 +11,8 @@ use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListQueryInterfac
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
+use Yiggle\Hive\Invoicing\Application\EInvoice\Channel\AsEInvoiceChannel;
+use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
@@ -50,7 +52,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     /**
      * @var array{
      *     enable_sulu: bool,
-     *     commerce: array{enabled: bool, invoices: array{enabled: bool, keep_years: int}},
+     *     commerce: array{enabled: bool, invoices: array{enabled: bool, keep_years: int, peppol: array{enabled: bool, access_point: string, recommand: array<string, string>}}},
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
@@ -60,6 +62,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $invoices = $config['commerce']['invoices']['enabled'];
     $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $config['commerce']['invoices']['keep_years']);
+    $peppol = $config['commerce']['invoices']['peppol'];
+    $builder->setParameter('yiggle_hive.commerce.invoices.peppol.enabled', $invoices && $peppol['enabled']);
+    $builder->setParameter('yiggle_hive.commerce.invoices.peppol.access_point', $peppol['access_point']);
+    foreach ($peppol['recommand'] as $name => $value) {
+        $builder->setParameter('yiggle_hive.commerce.invoices.peppol.recommand.' . $name, $value);
+    }
     if ($invoices) {
         SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class);
     }
@@ -68,6 +76,23 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         static function (ChildDefinition $definition, AsInvoiceBlock $attribute): void {
             $definition->addTag(AsInvoiceBlock::TAG, [
                 'key' => $attribute->key,
+            ]);
+        }
+    );
+    $builder->registerAttributeForAutoconfiguration(
+        AsEInvoiceChannel::class,
+        static function (ChildDefinition $definition, AsEInvoiceChannel $attribute): void {
+            $definition->addTag(AsEInvoiceChannel::TAG, [
+                'alias' => $attribute->alias,
+                'priority' => $attribute->priority,
+            ]);
+        }
+    );
+    $builder->registerAttributeForAutoconfiguration(
+        AsPeppolAccessPoint::class,
+        static function (ChildDefinition $definition, AsPeppolAccessPoint $attribute): void {
+            $definition->addTag(AsPeppolAccessPoint::TAG, [
+                'alias' => $attribute->alias,
             ]);
         }
     );

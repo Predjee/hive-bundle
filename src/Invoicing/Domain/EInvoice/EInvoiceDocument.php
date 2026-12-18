@@ -25,6 +25,14 @@ final readonly class EInvoiceDocument
         }
     }
 
+    /**
+     * The same document addressed to the buyer where a channel found it.
+     */
+    public function to(EInvoiceIdentifier $recipient): self
+    {
+        return new self($this->header, $this->seller, $this->buyer->withElectronicAddress($recipient), $this->lines, $this->payment, $this->copy);
+    }
+
     public function amountDueMinor(): int
     {
         return $this->payment === null ? 0 : $this->payment->amountDueMinor;

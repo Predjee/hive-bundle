@@ -886,6 +886,8 @@ yiggle_hive:
         payment_term: 'Payment term in days'
         electronic_address: 'Peppol ID for e-invoices'
         electronic_address_info: 'Only if your accountant gave you one, for example 0106:12345678. Leave it empty to use your chamber of commerce number.'
+        peppol_ready: 'Invoices to businesses on Peppol go out over Peppol from this Peppol ID.'
+        peppol_missing: 'Peppol is on, but invoices cannot go out over it yet: {address, select, yes {fill in your chamber of commerce number or a Peppol ID} other {}}{address, select, yes {{vat, select, yes { and } other {}}} other {}}{vat, select, yes {fill in your VAT number} other {}}.'
         change_alert: '{count, plural, =0 {Nobody is told about this change: fill in the e-mail address for invoices.} other {Saving tells {recipients} about this change, so a change nobody made is noticed.}}'
       tax:
         title: 'Tax'

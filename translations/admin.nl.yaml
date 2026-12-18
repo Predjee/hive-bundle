@@ -886,6 +886,8 @@ yiggle_hive:
         payment_term: 'Betaaltermijn in dagen'
         electronic_address: 'Peppol-ID voor e-facturen'
         electronic_address_info: 'Alleen als je boekhouder je er een gaf, bijvoorbeeld 0106:12345678. Laat het leeg om je KvK-nummer te gebruiken.'
+        peppol_ready: 'Facturen aan bedrijven op Peppol gaan via Peppol vanaf deze Peppol-ID.'
+        peppol_missing: 'Peppol staat aan, maar facturen kunnen er nog niet over: {address, select, yes {vul je KvK-nummer of een Peppol-ID in} other {}}{address, select, yes {{vat, select, yes { en } other {}}} other {}}{vat, select, yes {vul je btw-nummer in} other {}}.'
         change_alert: '{count, plural, =0 {Niemand krijgt bericht van deze wijziging: vul het e-mailadres voor facturen in.} other {Bij opslaan krijgt {recipients} bericht van deze wijziging, zodat een wijziging die niemand deed opvalt.}}'
       tax:
         title: 'Belasting'

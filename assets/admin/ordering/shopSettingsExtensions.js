@@ -79,10 +79,24 @@ export function changeNotes(data, saved) {
   return Object.fromEntries(changed.map((name) => [name, note]));
 }
 
+/** Under the Peppol ID while e-invoices go out over Peppol: ready, or what the shop still lacks for it. */
+export function peppolNote(data) {
+  if (data.peppol?.enabled !== true) {
+    return {};
+  }
+  const missing = data.peppol.missing ?? [];
+
+  return {
+    electronicAddress: missing.length === 0
+      ? { tone: 'info', key: `${KEY}business.peppol_ready`, parameters: {} }
+      : { tone: 'attention', key: `${KEY}business.peppol_missing`, parameters: { address: missing.includes('electronicAddress') ? 'yes' : 'no', vat: missing.includes('taxNumber') ? 'yes' : 'no' } },
+  };
+}
+
 const notes = (data, now, section, saved) => {
   const names = (section?.fields ?? []).map((field) => field.name);
 
-  return Object.fromEntries(Object.entries(changeNotes(data, saved)).filter(([name]) => names.includes(name)));
+  return Object.fromEntries(Object.entries({ ...peppolNote(data), ...changeNotes(data, saved) }).filter(([name]) => names.includes(name)));
 };
 
 export const SHOP_SETTINGS_EXTENSIONS = {
