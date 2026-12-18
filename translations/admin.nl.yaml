@@ -855,6 +855,7 @@ yiggle_hive:
       sales: Verkoop
       discount_codes: 'Kortingscodes'
       shop_settings: 'Winkelinstellingen'
+      invoice_layout: Factuuropmaak
     shop_settings:
       title: 'Winkelinstellingen'
       business:

@@ -4,9 +4,9 @@
 > **What you will know:** how to give invoices your logo, colour and texts, where each part of the invoice goes, and
 > what happens to invoices you already sent.
 
-The invoice layout is a shop setting: one look for every invoice and credit note. Open *Settings > Shop settings* and
-the **Invoice layout** tab. Viewing the shop settings lets you look at it; editing them lets you change it. The tab
-shows when invoices are on (`commerce.invoices.enabled`, see [Configuration](configuration.md#payments)).
+The invoice layout is a shop setting: one look for every invoice and credit note. Open *Sales > Invoice layout*.
+Viewing the shop settings lets you look at it; editing them lets you change it. The menu item shows when invoices are
+on (`commerce.invoices.enabled`, see [Configuration](configuration.md#payments)).
 
 <!-- Screenshot: the Invoice layout tab, the A4 page on the left and the Look panel on the right. -->
 

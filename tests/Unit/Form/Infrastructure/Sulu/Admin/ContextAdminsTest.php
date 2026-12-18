@@ -48,11 +48,11 @@ final class ContextAdminsTest extends TestCase
         self::assertSame(FormAdminKeys::LIST_VIEW, $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getView());
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
         self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
-        self::assertSame([DiscountAdminKeys::DISCOUNT_LIST_VIEW], $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES));
         self::assertSame(
-            [OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
-            $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM),
+            [DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
+        self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testFormTabsOfOtherContextsKeepFormsActive(): void
@@ -82,24 +82,25 @@ final class ContextAdminsTest extends TestCase
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
     }
 
-    public function testSalesIsLeftOutWithoutThePaymentPermission(): void
+    public function testWithoutThePaymentPermissionSalesHoldsOnlyTheShopSettings(): void
     {
-        self::assertFalse($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES));
+        self::assertSame(
+            [OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+        );
+        self::assertFalse($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES), 'Without an item Sales is left out.');
     }
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
     {
-        self::assertSame(
-            [OrderingAdminKeys::SHOP_SETTINGS_VIEW],
-            $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
-        );
+        self::assertSame([], $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
     {
         self::assertNotContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            $this->childViews($this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
+            $this->childViews($this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
     }
 
@@ -112,16 +113,13 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $this->toolbarActions($this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
     }
 
-    public function testTheInvoiceLayoutIsAShopSettingsTabAfterTheirDetails(): void
+    public function testTheInvoiceLayoutOpensOnItsOwnAndNeedsTheShopSettingsPermission(): void
     {
         $views = $this->views();
 
-        self::assertSame(
-            [OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details', InvoicingAdminKeys::LAYOUT_VIEW],
-            $this->tabsInSuluOrder($views, OrderingAdminKeys::SHOP_SETTINGS_VIEW),
-        );
         self::assertSame(InvoicingAdminKeys::LAYOUT_VIEW_TYPE, $views[InvoicingAdminKeys::LAYOUT_VIEW]->getType());
-        self::assertLessThan(OrderingAdminKeys::SHOP_SETTINGS_ACTIVITY_TAB_ORDER, $views[InvoicingAdminKeys::LAYOUT_VIEW]->getOption('tabOrder'));
+        self::assertNull($views[InvoicingAdminKeys::LAYOUT_VIEW]->getParent());
+        self::assertSame([OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details'], $this->tabsInSuluOrder($views, OrderingAdminKeys::SHOP_SETTINGS_VIEW));
         self::assertArrayNotHasKey(InvoicingAdminKeys::LAYOUT_VIEW, $this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)));
     }
 
@@ -148,7 +146,7 @@ final class ContextAdminsTest extends TestCase
     {
         self::assertContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM),
+            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
     }
 
@@ -317,7 +315,11 @@ final class ContextAdminsTest extends TestCase
      */
     private function childViews(NavigationItemCollection $menu, string $item): array
     {
-        return array_map(static fn (NavigationItem $child): ?string => $child->getView(), $menu->get($item)->getChildren());
+        $children = $menu->get($item)->getChildren();
+        // Sulu shows them by position.
+        usort($children, static fn (NavigationItem $a, NavigationItem $b): int => $a->getPosition() <=> $b->getPosition());
+
+        return array_map(static fn (NavigationItem $child): ?string => $child->getView(), $children);
     }
 
     /**

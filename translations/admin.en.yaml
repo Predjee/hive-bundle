@@ -855,6 +855,7 @@ yiggle_hive:
       sales: Sales
       discount_codes: 'Discount codes'
       shop_settings: 'Shop settings'
+      invoice_layout: 'Invoice layout'
     shop_settings:
       title: 'Shop settings'
       business:

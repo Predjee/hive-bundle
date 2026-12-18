@@ -4,7 +4,7 @@
 > **What you will know:** how to add a payment reference scheme and how the shop settings use it.
 
 A customer who pays by bank transfer writes a reference in the payment, so the seller can match the money to the
-invoice. Countries do this differently. The bundle ships three schemes, chosen in *Shop settings > Invoices >
+invoice. Countries do this differently. The bundle ships three schemes, chosen in *Sales > Shop settings > Invoices >
 Payment reference*:
 
 | Alias | Reference | Example |

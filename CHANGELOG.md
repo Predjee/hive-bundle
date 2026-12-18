@@ -20,10 +20,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A form's own colour and logo.** *Appearance* on a form's *Settings* tab sets its main colour and logo; empty
   follows the house style. The colour and logo a form set under *Branding* on its *Emails* tab move there, and that
   section, now *Mail design*, keeps the footer text and the template.
-- **Invoices in your own look.** *Settings > Shop settings* has an **Invoice layout** tab: place, move and remove
-  the blocks of the invoice on an A4 page, with the mouse or the keyboard, and set the logo from the media library,
-  an accent colour that stays readable, the font, how lines are shown and the footer text per language. Required
-  blocks cannot be removed. **Preview** shows the unsaved layout with a sample or the latest invoice; **Save** makes
+- **Invoices in your own look.** *Sales > Invoice layout* opens the invoice layout editor: place, move and remove
+  the blocks of the invoice on an A4 page, with the mouse or the keyboard, and set how lines are shown and the footer
+  text per language; colours, fonts and logo come from the house style. Required blocks cannot be removed. **Preview** shows the unsaved layout with a sample or the latest invoice; **Save** makes
   a new version. **Versions** lists every saved version with its date, who saved it and how many invoices use it;
   a version opens read-only, with its own preview. See [Invoice layout](docs/user/invoice-layout.md).
 - **Invoice blocks for hosts.** A class implementing `InvoiceBlockInterface` with `#[AsInvoiceBlock(key: '…')]` adds
@@ -104,8 +103,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   (`hive_mail_header`, `hive_mail_intro`, `hive_mail_actions`, `hive_mail_answers`, `hive_mail_receipt`,
   `hive_mail_footer`, `hive_mail_head`), so a registered template can extend the bundle's and replace one of them.
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
-  payments switched on, *Sales* holds *Discount codes*. *Shop settings* and *Processing* moved to Sulu's *Settings*.
-  The permissions are unchanged.
+  payments switched on, *Sales* holds the money screens: *Discount codes*, *Shop settings* and, with invoices,
+  *Invoice layout*; *Processing* moved to Sulu's *Settings*. The permissions are unchanged.
 - **Repeated answers read as rows.** In the inbox, each entry of a repeated question (for example one per
   participant) is a row of its own across the full width, its fields side by side with the label above the value.
 - **Invoices have their own context, `Invoicing`.** The invoice `@api` types keep their names and move from
