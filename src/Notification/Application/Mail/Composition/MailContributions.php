@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -17,11 +18,14 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class MailContributions
 {
     /**
-     * @param iterable<MailContextProviderInterface> $contextProviders
+     * @param iterable<MailContextProviderInterface>    $contextProviders
+     * @param iterable<MailAttachmentProviderInterface> $attachmentProviders
      */
     public function __construct(
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
+        #[AutowireIterator(MailAttachmentProviderInterface::TAG)]
+        private iterable $attachmentProviders = [],
     ) {
     }
 
@@ -36,5 +40,18 @@ final readonly class MailContributions
         }
 
         return $context;
+    }
+
+    /**
+     * @return list<MailFile>
+     */
+    public function files(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    {
+        $files = [];
+        foreach ($this->attachmentProviders as $provider) {
+            $files = [...$files, ...$provider->attachments($form, $submission, $statusMail)];
+        }
+
+        return $files;
     }
 }

@@ -85,6 +85,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   [Integrations](docs/user/integrations.md).
 - **Cancelling an unpaid order.** Cancelling a registration whose order received no money cancels the order
   (`OrderCancelledEvent`); when it was invoiced on placement, a credit note for the whole invoice follows.
+- **E-invoices for business customers.** An invoice to a business customer can be downloaded as a Peppol BIS
+  e-invoice (UBL) from *Sales > Invoices*, and goes along with the customer's mail that links the invoice, as does a
+  credit note's with the status mail that links it. When an invoice cannot be one, its view says what is missing.
 
 ### Changed
 

@@ -1085,6 +1085,18 @@ yiggle_hive:
         cancel: Cancel
     invoices:
       view:
+        download_e_invoice: 'Download e-invoice'
+        e_invoice_missing: 'This invoice has no e-invoice (UBL) because:'
+        e_invoice_gap:
+          seller_address_incomplete: 'Your company name, street, postal code and city are not all filled in under Sales > Shop settings.'
+          seller_electronic_address_missing: 'Your shop has no e-invoicing address. Fill in your chamber of commerce or enterprise number under Sales > Shop settings.'
+          seller_tax_number_missing: 'Your VAT number is missing under Sales > Shop settings.'
+          buyer_address_incomplete: 'The customer''s street, postal code and city were not all asked on the form.'
+          buyer_electronic_address_missing: 'The customer gave no VAT number, so they cannot be reached.'
+          buyer_tax_number_missing: 'The customer''s VAT number is missing, which a reverse-charged invoice needs.'
+          buyer_reference_missing: 'The invoice has no reference the customer can match it by.'
+          tax_category_unknown: 'The invoice was issued before e-invoices existed and does not say which tax applies.'
+          payment_account_missing: 'The invoice asks for payment, but your shop has no bank account.'
         download: Download
         open_submission: 'Open submission'
         load_failed: 'This invoice could not be loaded. You may lack the permission to view the submissions of its form.'

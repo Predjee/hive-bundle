@@ -158,7 +158,7 @@ return [
     ],
     'Notification/Application/Mail/Composition/SubmissionMailComposer.php::SubmissionMailComposer' => [
         'methods' => [
-            'compose' => 45,
+            'compose' => 43,
         ],
         'constructor' => 8,
     ],

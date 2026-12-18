@@ -5,7 +5,7 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Note } from '../../shared/ui';
-import { documentUrl, downloadUrl, loadInvoiceSummary, submissionTarget } from './invoiceViewRequests';
+import { documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, loadInvoiceSummary, submissionTarget } from './invoiceViewRequests';
 import styles from './InvoiceView.scss';
 
 const h = React.createElement;
@@ -17,6 +17,7 @@ class InvoiceView extends React.Component {
     super(props);
     extendObservable(this, { summary: null, failed: false });
     this.downloadLink = React.createRef();
+    this.eInvoiceLink = React.createRef();
   }
 
   componentDidMount() {
@@ -37,8 +38,14 @@ class InvoiceView extends React.Component {
       return h(Loader);
     }
 
+    const gaps = eInvoiceGaps(this.summary);
+
     return h('div', { className: styles.view },
       h('a', { ref: this.downloadLink, href: downloadUrl(this.summary.id), download: '', hidden: true, tabIndex: -1 }),
+      h('a', { ref: this.eInvoiceLink, href: eInvoiceUrl(this.summary.id), download: '', hidden: true, tabIndex: -1 }),
+      gaps.length > 0 && h('div', { className: styles.gaps }, h(Note, { tone: 'info' }, h('div', null,
+        h('p', null, t('e_invoice_missing')),
+        h('ul', null, gaps.map((gap) => h('li', { key: gap }, t(`e_invoice_gap.${gap}`))))))),
       h('iframe', { className: styles.document, src: documentUrl(this.summary.id), title: this.summary.number }));
   }
 }
@@ -55,6 +62,13 @@ export default withToolbar(observer(InvoiceView), function () {
         icon: 'su-download',
         disabled: this.summary === null,
         onClick: () => this.downloadLink.current?.click(),
+      },
+      {
+        type: 'button',
+        label: t('download_e_invoice'),
+        icon: 'su-download',
+        disabled: !hasEInvoice(this.summary),
+        onClick: () => this.eInvoiceLink.current?.click(),
       },
       {
         type: 'button',

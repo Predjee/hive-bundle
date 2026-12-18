@@ -209,12 +209,15 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
             ->textTemplate($mail->textTemplate)
             ->context($mail->context);
         $this->renderer?->render($email);
+        foreach ($mail->attachments->files as $file) {
+            $email->attach($file->content, $file->filename, $file->mimeType);
+        }
 
         if ($this->files === null) {
             return $email;
         }
 
-        foreach ($mail->attachments as $file) {
+        foreach ($mail->attachments->uploads as $file) {
             $stream = $this->files->readStream($submission->getUuid(), $file->id);
             if (\is_resource($stream)) {
                 $email->attach($stream, $file->name, $file->mimeType);

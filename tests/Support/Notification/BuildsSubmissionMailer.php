@@ -20,6 +20,7 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailContributions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
@@ -36,6 +37,7 @@ trait BuildsSubmissionMailer
 {
     /**
      * @param iterable<MailContextProviderInterface> $contextProviders
+     * @param iterable<MailAttachmentProviderInterface> $attachmentProviders
      */
     private static function submissionMailer(
         MailerInterface $mailer,
@@ -48,6 +50,7 @@ trait BuildsSubmissionMailer
         ?FileStorageInterface $files = null,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
         iterable $contextProviders = [new TotalMailContextProvider()],
+        iterable $attachmentProviders = [],
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
@@ -65,7 +68,7 @@ trait BuildsSubmissionMailer
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
                 new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()),
-                contributions: new MailContributions($contextProviders),
+                contributions: new MailContributions($contextProviders, $attachmentProviders),
             ),
             new CustomerRecipientResolver($conditions),
             $conditions,

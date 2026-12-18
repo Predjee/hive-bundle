@@ -25,16 +25,18 @@ final readonly class UblPartyWriter
         }
         $ubl->value($ubl->group($element, 'PartyName'), 'Name', $party->name);
         $this->address($ubl, $element, $party);
-        if ($withVatNumber && $party->vatNumber !== null) {
+        $vatNumber = $party->vatNumber();
+        if ($withVatNumber && $vatNumber !== null) {
             $taxScheme = $ubl->group($element, 'PartyTaxScheme');
-            $ubl->value($taxScheme, 'CompanyID', $party->vatNumber);
+            $ubl->value($taxScheme, 'CompanyID', $vatNumber);
             $ubl->value($ubl->group($taxScheme, 'TaxScheme'), 'ID', self::VAT);
         }
         $legalEntity = $ubl->group($element, 'PartyLegalEntity');
         $ubl->value($legalEntity, 'RegistrationName', $party->name);
-        if ($party->legalRegistration !== null) {
-            $ubl->value($legalEntity, 'CompanyID', $party->legalRegistration->id, [
-                'schemeID' => $party->legalRegistration->scheme,
+        $registration = $party->registration?->legalEntity;
+        if ($registration !== null) {
+            $ubl->value($legalEntity, 'CompanyID', $registration->id, [
+                'schemeID' => $registration->scheme,
             ]);
         }
         if ($party->email !== null) {

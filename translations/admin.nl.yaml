@@ -1085,6 +1085,18 @@ yiggle_hive:
         cancel: Annuleren
     invoices:
       view:
+        download_e_invoice: 'E-factuur downloaden'
+        e_invoice_missing: 'Deze factuur heeft geen e-factuur (UBL), want:'
+        e_invoice_gap:
+          seller_address_incomplete: 'Je bedrijfsnaam, straat, postcode en plaats zijn niet allemaal ingevuld onder Verkoop > Winkelinstellingen.'
+          seller_electronic_address_missing: 'Je winkel heeft geen adres voor e-facturen. Vul je KvK- of ondernemingsnummer in onder Verkoop > Winkelinstellingen.'
+          seller_tax_number_missing: 'Je btw-nummer ontbreekt onder Verkoop > Winkelinstellingen.'
+          buyer_address_incomplete: 'Het formulier vroeg niet om de straat, postcode en plaats van de klant.'
+          buyer_electronic_address_missing: 'De klant gaf geen btw-nummer op, dus de klant is niet te bereiken.'
+          buyer_tax_number_missing: 'Het btw-nummer van de klant ontbreekt, en dat is nodig bij verlegde btw.'
+          buyer_reference_missing: 'De factuur heeft geen kenmerk waaraan de klant hem herkent.'
+          tax_category_unknown: 'De factuur is gemaakt voordat er e-facturen waren en zegt niet welke belasting geldt.'
+          payment_account_missing: 'De factuur vraagt om betaling, maar je winkel heeft geen bankrekening.'
         download: Downloaden
         open_submission: 'Aanmelding openen'
         load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de aanmeldingen van het formulier niet bekijken.'

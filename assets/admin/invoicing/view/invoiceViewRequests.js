@@ -21,3 +21,18 @@ export function loadInvoiceSummary(id) {
 export function submissionTarget(summary) {
   return summary?.formId && summary?.submissionId ? { id: summary.formId, submission: summary.submissionId } : null;
 }
+
+export const eInvoiceUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}/e-invoice`;
+
+const CONSUMER = 'buyer_is_consumer';
+
+/** What keeps the invoice from going out as an e-invoice; a consumer simply gets none, which needs no note. */
+export function eInvoiceGaps(summary) {
+  const gaps = summary?.eInvoiceGaps ?? [];
+
+  return gaps.includes(CONSUMER) ? [] : gaps;
+}
+
+export function hasEInvoice(summary) {
+  return Array.isArray(summary?.eInvoiceGaps) && summary.eInvoiceGaps.length === 0;
+}

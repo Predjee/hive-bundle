@@ -23,8 +23,7 @@ final readonly class EInvoiceParty
     private function __construct(
         public string $name,
         public EInvoiceAddress $address,
-        public ?string $vatNumber,
-        public ?EInvoiceIdentifier $legalRegistration,
+        public ?EInvoiceRegistration $registration,
         public ?EInvoiceIdentifier $electronicAddress,
         public ?string $email,
     ) {
@@ -43,8 +42,7 @@ final readonly class EInvoiceParty
         return new self(
             name: trim($seller['companyName'] ?? ''),
             address: new EInvoiceAddress($seller['address'], $seller['postalCode'], $seller['city'], $seller['country']),
-            vatNumber: self::normalized($seller['taxNumber']),
-            legalRegistration: $legalRegistration,
+            registration: new EInvoiceRegistration(self::normalized($seller['taxNumber']), $legalRegistration),
             electronicAddress: $electronicAddress,
             email: $seller['email'],
         );
@@ -64,11 +62,20 @@ final readonly class EInvoiceParty
         return new self(
             name: trim($customer['companyName'] ?? $customer['name'] ?? ''),
             address: new EInvoiceAddress($customer['street'] ?? null, $customer['postalCode'] ?? null, $customer['city'] ?? null, $country),
-            vatNumber: $vatNumber,
-            legalRegistration: self::dutchRegistration($country, $chamberOfCommerceNumber),
+            registration: $customer['business'] ? new EInvoiceRegistration($vatNumber, self::dutchRegistration($country, $chamberOfCommerceNumber)) : null,
             electronicAddress: BuyerElectronicAddresses::candidates($country, $vatNumber, $chamberOfCommerceNumber)[0] ?? null,
             email: null,
         );
+    }
+
+    public function isBusiness(): bool
+    {
+        return $this->registration !== null;
+    }
+
+    public function vatNumber(): ?string
+    {
+        return $this->registration?->vatNumber;
     }
 
     public function hasNameAndAddress(): bool

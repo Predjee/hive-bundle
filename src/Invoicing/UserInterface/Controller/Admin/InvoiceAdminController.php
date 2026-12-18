@@ -16,7 +16,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
+use Yiggle\Hive\Invoicing\Application\EInvoice\EInvoiceFiles;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceGap;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
@@ -36,6 +38,7 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
         private InvoiceRendererInterface $renderer,
         private FormAccessInterface $formAccess,
         private SecurityCheckerInterface $securityChecker,
+        private EInvoiceFiles $eInvoices,
     ) {
     }
 
@@ -53,11 +56,20 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
         return InvoiceResponse::inline($this->renderer->render($this->invoice($id), $request->getLocale()));
     }
 
+    #[Route('/admin/api/hive/invoices/{id}/e-invoice', name: 'hive_invoice_e_invoice', methods: ['GET'])]
+    public function eInvoice(string $id, Request $request): Response
+    {
+        $this->requireList();
+
+        return InvoiceResponse::attachment($this->eInvoices->ubl($this->invoice($id), $request->getLocale()) ?? throw new NotFoundHttpException());
+    }
+
     /**
-     * What the view's toolbar needs: the number for its title and where the submission is.
+     * What the view's toolbar needs: the number for its title, where the submission is, and why there is no
+     * e-invoice when there is none.
      */
     #[Route('/admin/api/hive/invoices/{id}/summary', name: 'hive_invoice_summary', methods: ['GET'])]
-    public function summary(string $id): JsonResponse
+    public function summary(string $id, Request $request): JsonResponse
     {
         $this->requireList();
         $invoice = $this->invoice($id);
@@ -69,6 +81,7 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
             'kind' => $invoice->getType()->value,
             'formId' => $submission?->getForm()->getUuid(),
             'submissionId' => $submission?->getUuid(),
+            'eInvoiceGaps' => array_map(static fn (EInvoiceGap $gap): string => $gap->value, $this->eInvoices->gaps($invoice, $request->getLocale())),
         ]);
     }
 

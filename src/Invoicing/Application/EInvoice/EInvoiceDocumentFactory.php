@@ -41,6 +41,19 @@ final readonly class EInvoiceDocumentFactory
 
     public function create(InvoiceInterface $invoice, string $locale): EInvoiceDocument
     {
+        return $this->build($invoice, $locale, $this->copy($invoice, $locale));
+    }
+
+    /**
+     * Enough to tell what is missing, without rendering the PDF.
+     */
+    public function withoutCopy(InvoiceInterface $invoice, string $locale): EInvoiceDocument
+    {
+        return $this->build($invoice, $locale, null);
+    }
+
+    private function build(InvoiceInterface $invoice, string $locale, ?EInvoiceAttachment $copy): EInvoiceDocument
+    {
         $creditNote = $invoice->getType() === InvoiceType::CreditNote;
         $sign = $creditNote ? -1 : 1;
         $lines = new EInvoiceLines(
@@ -54,7 +67,7 @@ final readonly class EInvoiceDocumentFactory
             buyer: EInvoiceParty::buyer($invoice->getCustomer()),
             lines: $lines,
             payment: $creditNote ? null : self::payment($invoice),
-            copy: $this->copy($invoice, $locale),
+            copy: $copy,
         );
     }
 

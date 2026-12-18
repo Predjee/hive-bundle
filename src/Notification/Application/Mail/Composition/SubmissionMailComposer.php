@@ -48,8 +48,6 @@ final readonly class SubmissionMailComposer
         }
 
         $settings = $form->getMailSettings();
-        $fromEmail = $sender['email'];
-        $fromName = $sender['name'];
         $submissionData = $this->conditions->visibleData($form, $submission);
         $displayFields = $this->answers->fields($form, $submission, $submissionData, $isAdmin);
         $receipt = $this->receipts->of($submission, $submissionData);
@@ -61,8 +59,8 @@ final readonly class SubmissionMailComposer
         $intro = $this->introText($form, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
 
         return new ComposedMail(
-            fromEmail: $fromEmail,
-            fromName: $fromName,
+            fromEmail: $sender['email'],
+            fromName: $sender['name'],
             subject: $this->templateRenderer->render($subject, $variables, false, $lists),
             htmlTemplate: $branding->htmlTemplate,
             textTemplate: $branding->textTemplate,
@@ -70,7 +68,7 @@ final readonly class SubmissionMailComposer
                 'hiveForm' => $form,
                 'forOrganisation' => $isAdmin,
                 'branding' => $branding,
-                'senderName' => $fromName,
+                'senderName' => $sender['name'],
                 'fields' => $displayFields,
                 'introText' => $intro,
                 'introPlain' => self::plain($intro),
@@ -80,7 +78,7 @@ final readonly class SubmissionMailComposer
                 'reference' => $submission->getReference(),
                 ...$this->contributions->context($form, $submission, $statusMail !== null),
             ],
-            attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($form, $submissionData) : [],
+            attachments: $this->attachments($form, $submission, $submissionData, $isAdmin, $statusMail !== null),
         );
     }
 
@@ -101,6 +99,20 @@ final readonly class SubmissionMailComposer
         }
 
         return implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== ''));
+    }
+
+    /**
+     * The organisation gets the uploaded files with the submission; the customer gets what other contexts made for it.
+     *
+     * @param array<string, array<string, mixed>> $submissionData
+     */
+    private function attachments(FormInterface $form, SubmissionInterface $submission, array $submissionData, bool $isAdmin, bool $statusMail): MailAttachments
+    {
+        if ($isAdmin) {
+            return new MailAttachments($statusMail ? [] : $this->answers->attachments($form, $submissionData));
+        }
+
+        return new MailAttachments(files: $this->contributions->files($form, $submission, $statusMail));
     }
 
     private function subjectFor(FormInterface $form, bool $isAdmin): string

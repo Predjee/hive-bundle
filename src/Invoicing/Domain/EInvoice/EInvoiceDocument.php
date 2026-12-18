@@ -39,7 +39,7 @@ final readonly class EInvoiceDocument
     }
 
     /**
-     * Empty when the document is complete enough to send.
+     * Empty when the document is complete enough to send. An e-invoice goes to a business only.
      *
      * @return list<EInvoiceGap>
      */
@@ -48,10 +48,11 @@ final readonly class EInvoiceDocument
         $gaps = [
             EInvoiceGap::SellerAddressIncomplete->value => ! $this->seller->hasNameAndAddress(),
             EInvoiceGap::SellerElectronicAddressMissing->value => $this->seller->electronicAddress === null,
-            EInvoiceGap::SellerTaxNumberMissing->value => $this->lines->namesVatNumbers() && $this->seller->vatNumber === null,
+            EInvoiceGap::SellerTaxNumberMissing->value => $this->lines->namesVatNumbers() && $this->seller->vatNumber() === null,
+            EInvoiceGap::BuyerIsConsumer->value => ! $this->buyer->isBusiness(),
             EInvoiceGap::BuyerAddressIncomplete->value => ! $this->buyer->hasNameAndAddress(),
             EInvoiceGap::BuyerElectronicAddressMissing->value => $this->buyer->electronicAddress === null,
-            EInvoiceGap::BuyerTaxNumberMissing->value => $this->lines->areReverseCharged() && $this->buyer->vatNumber === null,
+            EInvoiceGap::BuyerTaxNumberMissing->value => $this->lines->areReverseCharged() && $this->buyer->vatNumber() === null,
             EInvoiceGap::BuyerReferenceMissing->value => $this->header->buyerReference === null,
             EInvoiceGap::TaxCategoryUnknown->value => $this->lines->hasLineWithoutCategory(),
             EInvoiceGap::PaymentAccountMissing->value => $this->payment !== null && $this->payment->account === null,

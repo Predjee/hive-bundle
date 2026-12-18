@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
-use Yiggle\Hive\Upload\Domain\Model\FileReference;
-
 /**
  * @internal
  */
@@ -13,7 +11,6 @@ final readonly class ComposedMail
 {
     /**
      * @param array<string, mixed> $context template context
-     * @param list<FileReference> $attachments uploaded files to attach
      */
     public function __construct(
         public string $fromEmail,
@@ -22,7 +19,7 @@ final readonly class ComposedMail
         public string $htmlTemplate,
         public string $textTemplate,
         public array $context,
-        public array $attachments = [],
+        public MailAttachments $attachments = new MailAttachments(),
     ) {
     }
 }
