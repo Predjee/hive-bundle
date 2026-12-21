@@ -112,15 +112,21 @@ You need an account with a Peppol access point; the bundle works with [Recommand
 
 Try it first with a Recommand playground team: its keys work the same and never send a real invoice.
 
-Each invoice then shows its e-invoice status in *Sales > Invoices*:
+When the invoice is issued, Hive looks up whether the customer is on Peppol before the mail that links the invoice
+goes out. A customer on Peppol gets the e-invoice there and not also in that mail, so it is not booked twice. When the
+lookup fails, the mail goes without it and the lookup is tried again. When the e-invoice then cannot go over Peppol
+after all, or Peppol refuses it, the customer gets one more mail, *Your e-invoice*, with the e-invoice attached. It
+goes out on its own, in the form's house style; a text set for it on the form wins over the standard one.
+
+Each invoice shows its e-invoice status in *Sales > Invoices*:
 
 | Status | Means |
 |--------|-------|
 | Waiting | Going out shortly; a passing failure is tried again. |
 | Sent | Handed to the Peppol network; delivery not confirmed yet. |
 | Delivered | The customer's provider took it. |
-| By mail | The customer is not on Peppol, or the invoice lacks something; the mail carries the e-invoice. |
-| Failed | Peppol refused it. The view shows the reason; the mail carried the e-invoice. |
+| By mail | The customer is not on Peppol, or the invoice lacks something; a mail carries the e-invoice. |
+| Failed | Peppol refused it. The view shows the reason; a mail carries the e-invoice. |
 
 Hive only sends. Invoices you receive keep going to your accounting package. Each sent document counts towards your
 access point's plan.

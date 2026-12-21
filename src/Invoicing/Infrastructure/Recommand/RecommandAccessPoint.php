@@ -37,7 +37,7 @@ final readonly class RecommandAccessPoint implements PeppolAccessPointInterface
     {
         $result = $this->client->post('/api/v1/verify', [
             'peppolAddress' => $participant->toString(),
-        ]);
+        ], timeout: RecommandClient::LOOKUP_TIMEOUT_SECONDS);
         if (($result['isValid'] ?? false) !== true) {
             return false;
         }

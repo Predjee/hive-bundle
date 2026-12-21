@@ -26,7 +26,8 @@
    - creates `hive_form_brand` and moves each form's `brandColor` and `logoMediaId` out of `hive_forms.mail_branding`
      into it.
    - adds `billing_chamber_of_commerce_number` to `hive_orders`;
-   - creates `hive_einvoice_delivery`, one row per invoice sent as an e-invoice.
+   - creates `hive_einvoice_delivery`, one row per business customer's invoice, with whether the mail carries its
+     e-invoice.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:
@@ -106,6 +107,8 @@
    (`on_brand` → `on_primary`, `body` → `text`, `font_family` → `font_body`) and no longer gets `branding.brandColor`
    (use `branding.theme.primary`). Better: extend the bundle's template and override only the block you change (see
    [Mails](docs/developer/extending/mails.md#one-part-of-a-mail)).
+13. **Your own lifecycle mail types.** `LifecycleMailTypeInterface` gains `isAlwaysOn()`: return `false` for a mail
+    the form switches on, as every mail type before. See [Mails](docs/developer/extending/mails.md).
 
 ## 0.6 to 0.7
 

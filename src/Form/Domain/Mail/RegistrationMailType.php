@@ -22,4 +22,10 @@ enum RegistrationMailType: string implements LifecycleMailTypeInterface
     {
         return false;
     }
+
+    #[\Override]
+    public function isAlwaysOn(): bool
+    {
+        return false;
+    }
 }

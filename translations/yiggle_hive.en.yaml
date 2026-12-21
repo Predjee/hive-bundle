@@ -223,6 +223,9 @@ yiggle_hive:
       invoice_reminder:
         subject: 'Reminder: your invoice is past its due date'
         text: 'We have not yet received the full payment of our invoice for %form%, and its due date has passed. Please pay the amount still open soon. If you have paid in the meantime, you can ignore this mail.'
+      einvoice_by_mail:
+        subject: 'Your e-invoice'
+        text: 'No network could deliver our %form% e-invoice to your accounting package, so it is attached to this mail.'
       payment_reminder:
         subject: 'Your payment is still open'
         text: 'We have not received your payment for %form% yet. Use the button below to pay.'

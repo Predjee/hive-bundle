@@ -45,7 +45,7 @@ final readonly class MailContributions
     /**
      * @return list<MailFile>
      */
-    public function files(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function files(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         $files = [];
         foreach ($this->attachmentProviders as $provider) {

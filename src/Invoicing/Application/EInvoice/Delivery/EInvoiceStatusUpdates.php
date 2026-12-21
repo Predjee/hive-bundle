@@ -29,6 +29,7 @@ final readonly class EInvoiceStatusUpdates
         private EInvoiceDeliveryRepositoryInterface $deliveries,
         private EInvoiceChannels $channels,
         private MessageBusInterface $bus,
+        private EInvoiceMailFallback $fallback,
         private ClockInterface $clock,
         private LoggerInterface $logger,
     ) {
@@ -44,7 +45,7 @@ final readonly class EInvoiceStatusUpdates
             return false;
         }
         $delivery->update($update, $this->clock->now());
-        $this->deliveries->save($delivery);
+        $this->fallback->save($delivery);
 
         return true;
     }

@@ -23,6 +23,12 @@ final class EInvoiceDeliveryRepository extends ServiceEntityRepository implement
     }
 
     #[\Override]
+    public function byId(int $id): ?EInvoiceDelivery
+    {
+        return $this->find($id);
+    }
+
+    #[\Override]
     public function forInvoice(string $invoiceId): ?EInvoiceDelivery
     {
         return $this->findOneBy([

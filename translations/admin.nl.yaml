@@ -821,6 +821,7 @@ yiggle_hive:
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
         invoice_reminder: 'Factuurherinnering verstuurd'
+        einvoice_by_mail: 'E-factuur per mail verstuurd'
         payment_refunded: 'Mail terugbetaling verstuurd'
         registration_cancelled: 'Annuleringsmail verstuurd'
         extra_payment: 'Mail over extra geld verstuurd'
@@ -1547,6 +1548,7 @@ yiggle_hive:
         payment_failed: 'Mails bij mislukte betaling'
         payment_reminder: Betaalherinneringen
         invoice_reminder: Factuurherinneringen
+        einvoice_by_mail: 'E-facturen per mail'
         payment_refunded: 'Mails bij terugbetaling'
         registration_cancelled: 'Mails bij annulering'
     columns:
@@ -1563,6 +1565,7 @@ yiggle_hive:
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
       invoice_reminder: Factuurherinnering
+      einvoice_by_mail: 'E-factuur per mail'
       payment_refunded: 'Mail bij terugbetaling'
       registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail

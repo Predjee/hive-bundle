@@ -57,7 +57,7 @@ final class EInvoiceDeliveryFunctionalTest extends FunctionalTestCase
         self::assertNotNull($creditNote);
         $delivery = $this->delivery($creditNote);
         self::assertSame(EInvoiceDeliveryStatus::Queued, $delivery->status());
-        self::assertSame(1, $delivery->attempts());
+        self::assertSame(2, $delivery->attempts());
         self::assertSame('SMP not reachable', $delivery->lastError());
     }
 

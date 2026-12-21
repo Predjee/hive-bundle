@@ -40,6 +40,11 @@ final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
             {
                 return false;
             }
+
+            public function isAlwaysOn(): bool
+            {
+                return false;
+            }
         };
     }
 
@@ -51,7 +56,8 @@ final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
 ```
 
 The key is stored in the form's mail settings and in the sent-mail log, so never change it. A delayed mail waits for
-the number of hours set on the form.
+the number of hours set on the form. A mail type that is always on goes out without being switched on in the form,
+with its standard subject and text unless the form gives its own.
 
 ## Mail templates
 

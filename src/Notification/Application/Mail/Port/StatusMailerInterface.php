@@ -12,5 +12,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 interface StatusMailerInterface
 {
-    public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool;
+    /**
+     * @param string|null $occurrence the one mail of a type that may go out more than once
+     */
+    public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type, ?string $occurrence = null): bool;
 }

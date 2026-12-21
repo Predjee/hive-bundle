@@ -6,13 +6,15 @@ namespace Yiggle\Hive\Invoicing\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDeliveryStatus;
+use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceIdentifier;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceReceipt;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceRoute;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceStatusUpdate;
 
 /**
  * How an invoice went out as an e-invoice: one per invoice, so it is sent once. A temporary failure is tried again
- * until the attempts run out; the last technical error is kept for the Processing dashboard.
+ * until the attempts run out; the last technical error is kept for the Processing dashboard. The route is found when
+ * the invoice is issued, so the mail that links it knows whether to carry the e-invoice.
  *
  * @internal
  */
@@ -52,6 +54,11 @@ class EInvoiceDelivery
     #[ORM\Column(name: 'last_error', type: 'string', length: self::MAX_ERROR_LENGTH, nullable: true)]
     private ?string $lastError = null;
 
+    #[ORM\Column(name: 'by_mail', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $byMail = false;
+
     #[ORM\Column(name: 'updated_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $updatedAt;
 
@@ -69,10 +76,23 @@ class EInvoiceDelivery
         return new self($invoiceId, $now);
     }
 
-    public function sent(EInvoiceRoute $route, EInvoiceReceipt $receipt, \DateTimeImmutable $now): void
+    public function routed(EInvoiceRoute $route, \DateTimeImmutable $now): void
     {
         $this->channel = $route->channel;
         $this->recipient = $route->recipient->toString();
+        $this->updatedAt = $now;
+    }
+
+    public function route(): ?EInvoiceRoute
+    {
+        $recipient = EInvoiceIdentifier::tryFrom($this->recipient);
+
+        return $this->channel === null || $recipient === null ? null : new EInvoiceRoute($this->channel, $recipient);
+    }
+
+    public function sent(EInvoiceRoute $route, EInvoiceReceipt $receipt, \DateTimeImmutable $now): void
+    {
+        $this->routed($route, $now);
         $this->messageId = $receipt->messageId;
         $this->settle($receipt->status, null, $now);
     }
@@ -116,6 +136,32 @@ class EInvoiceDelivery
             return;
         }
         $this->settle($update->status, $update->detail, $now);
+    }
+
+    /**
+     * Once no network takes it, the buyer gets it by mail.
+     *
+     * @return bool whether that is so from now on, so a mail that went without it must follow
+     */
+    public function fallBackToMail(): bool
+    {
+        if ($this->byMail || ! \in_array($this->status, [EInvoiceDeliveryStatus::NotReached, EInvoiceDeliveryStatus::Failed], true)) {
+            return false;
+        }
+
+        $this->byMail = true;
+
+        return true;
+    }
+
+    public function isByMail(): bool
+    {
+        return $this->byMail;
+    }
+
+    public function id(): ?int
+    {
+        return $this->id;
     }
 
     public function isPending(): bool

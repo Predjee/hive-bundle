@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\ComposedMail;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
@@ -72,9 +73,9 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
     }
 
     #[\Override]
-    public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type, ?string $occurrence = null): bool
     {
-        return $this->locale->run($submission->getForm(), fn (): bool => $this->statusMail($submission, $type));
+        return $this->locale->run($submission->getForm(), fn (): bool => $this->statusMail($submission, new StatusMailOccasion($type, $occurrence)));
     }
 
     #[\Override]
@@ -89,7 +90,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         return $this->locale->run($submission->getForm(), fn (): bool => $this->mailCustomer($submission->getForm(), $submission));
     }
 
-    private function statusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    private function statusMail(SubmissionInterface $submission, StatusMailOccasion $occasion): bool
     {
         $form = $submission->getForm();
         $customerEmail = $this->customers->address($form, $submission);
@@ -97,13 +98,14 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
             return false;
         }
 
-        $settings = $form->getMailSettings()->getStatusMail($type);
-        $defaults = 'yiggle_hive.mail.status_mail.' . $type->key();
+        $settings = $form->getMailSettings()->getStatusMail($occasion->type);
+        $defaults = 'yiggle_hive.mail.status_mail.' . $occasion->type->key();
         $mail = $this->composer->compose($form, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
                 '%form%' => $form->getTitle(),
             ], 'yiggle_hive')) . '</p>',
+            'occasion' => $occasion,
         ]);
         if ($mail === null) {
             return false;

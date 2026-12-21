@@ -36,4 +36,9 @@ enum StatusMailType: string implements LifecycleMailTypeInterface
             self::PaymentRefunded => \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded], true),
         };
     }
+
+    public function isAlwaysOn(): bool
+    {
+        return false;
+    }
 }

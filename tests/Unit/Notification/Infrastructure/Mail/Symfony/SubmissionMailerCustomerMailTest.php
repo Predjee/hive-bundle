@@ -79,7 +79,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
         });
         $provider = new class() implements MailAttachmentProviderInterface {
             #[\Override]
-            public function attachments(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+            public function attachments(FormInterface $form, SubmissionInterface $submission, ?\Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion $statusMail): array
             {
                 return [new MailFile('<Invoice/>', 'invoice-1.xml', 'application/xml')];
             }

@@ -40,4 +40,37 @@ final class EInvoiceDeliveryTest extends TestCase
         self::assertSame(['peppol', '0106:30123456', 'doc_1'], [$delivery->channel(), $delivery->recipient(), $delivery->messageId()]);
         self::assertFalse($delivery->isPending());
     }
+
+    public function testARouteFoundAtIssueKeepsTheEInvoiceOutOfTheMail(): void
+    {
+        $delivery = EInvoiceDelivery::queue('invoice-1', new \DateTimeImmutable());
+        $delivery->routed(new EInvoiceRoute('peppol', EInvoiceIdentifier::of('0106', '30123456')), new \DateTimeImmutable());
+
+        self::assertFalse($delivery->fallBackToMail());
+        self::assertFalse($delivery->isByMail());
+        self::assertTrue($delivery->isPending());
+        self::assertSame('0106:30123456', $delivery->route()?->recipient->toString());
+    }
+
+    public function testABuyerNoNetworkReachesGetsTheEInvoiceByMailOnce(): void
+    {
+        $delivery = EInvoiceDelivery::queue('invoice-1', new \DateTimeImmutable());
+        self::assertNull($delivery->route());
+        $delivery->notReached(null, new \DateTimeImmutable());
+
+        self::assertTrue($delivery->fallBackToMail());
+        self::assertFalse($delivery->fallBackToMail());
+        self::assertTrue($delivery->isByMail());
+    }
+
+    public function testARefusalAfterSendingFallsBackToMail(): void
+    {
+        $delivery = EInvoiceDelivery::queue('invoice-1', new \DateTimeImmutable());
+        $delivery->sent(new EInvoiceRoute('peppol', EInvoiceIdentifier::of('0106', '30123456')), new EInvoiceReceipt('doc_1'), new \DateTimeImmutable());
+        self::assertFalse($delivery->fallBackToMail());
+
+        $delivery->update(new EInvoiceStatusUpdate('doc_1', EInvoiceDeliveryStatus::Failed, 'rejected'), new \DateTimeImmutable());
+
+        self::assertTrue($delivery->fallBackToMail());
+    }
 }

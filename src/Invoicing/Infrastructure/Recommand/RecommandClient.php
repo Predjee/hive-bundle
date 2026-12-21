@@ -18,6 +18,8 @@ final readonly class RecommandClient
 {
     private const int TIMEOUT_SECONDS = 30;
 
+    public const int LOOKUP_TIMEOUT_SECONDS = 5;
+
     public function __construct(
         private HttpClientInterface $httpClient,
         private RecommandSettings $settings,
@@ -37,9 +39,10 @@ final readonly class RecommandClient
      *
      * @return array<mixed>
      */
-    public function post(string $path, array $body, ?string $idempotencyKey = null): array
+    public function post(string $path, array $body, ?string $idempotencyKey = null, int $timeout = self::TIMEOUT_SECONDS): array
     {
         return $this->request('POST', $path, [
+            'timeout' => $timeout,
             'json' => $body,
             'headers' => $idempotencyKey === null ? [] : [
                 'Idempotency-Key' => $idempotencyKey,
@@ -56,9 +59,9 @@ final readonly class RecommandClient
     {
         try {
             $response = $this->httpClient->request($method, rtrim($this->settings->baseUrl, '/') . $path, [
+                'timeout' => self::TIMEOUT_SECONDS,
                 ...$options,
                 'auth_basic' => [$this->settings->apiKey, $this->settings->apiSecret],
-                'timeout' => self::TIMEOUT_SECONDS,
             ]);
             $status = $response->getStatusCode();
             $result = $response->toArray(false);

@@ -821,6 +821,7 @@ yiggle_hive:
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'
         invoice_reminder: 'Invoice reminder sent'
+        einvoice_by_mail: 'E-invoice sent by mail'
         payment_refunded: 'Refund mail sent'
         registration_cancelled: 'Cancellation mail sent'
         extra_payment: 'Mail about extra money sent'
@@ -1547,6 +1548,7 @@ yiggle_hive:
         payment_failed: 'Payment failed mails'
         payment_reminder: 'Payment reminders'
         invoice_reminder: 'Invoice reminders'
+        einvoice_by_mail: 'E-invoices by mail'
         payment_refunded: 'Refund mails'
         registration_cancelled: 'Cancellation mails'
     columns:
@@ -1563,6 +1565,7 @@ yiggle_hive:
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
       invoice_reminder: 'Invoice reminder'
+      einvoice_by_mail: 'E-invoice by mail'
       payment_refunded: 'Refund mail'
       registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'

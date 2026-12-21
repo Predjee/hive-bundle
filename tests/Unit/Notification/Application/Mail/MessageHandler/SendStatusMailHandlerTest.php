@@ -43,7 +43,7 @@ final class SendStatusMailHandlerTest extends TestCase
     {
         $submission = $this->submission($type, $enabled, $status, $age);
         $mailer = $this->createMock(StatusMailerInterface::class);
-        $mailer->expects($expectSent ? self::once() : self::never())->method('sendStatusMail')->with($submission, $type)->willReturn(true);
+        $mailer->expects($expectSent ? self::once() : self::never())->method('sendStatusMail')->with($submission, $type, null)->willReturn(true);
 
         $this->handler($submission, $this->log(true), $mailer)(new SendStatusMail('sub', $type->value));
     }

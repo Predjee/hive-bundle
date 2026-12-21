@@ -21,4 +21,9 @@ interface LifecycleMailTypeInterface
      * The mail waits for the configured number of hours after the submission was created.
      */
     public function isDelayed(): bool;
+
+    /**
+     * Sent without being switched on in the form, with the standard text unless the form gives one.
+     */
+    public function isAlwaysOn(): bool;
 }

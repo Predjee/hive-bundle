@@ -20,6 +20,8 @@ use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceStatusUpdate;
 interface PeppolAccessPointInterface
 {
     /**
+     * Asked while the invoice is issued, before the mail that links it goes out: answer within a few seconds.
+     *
      * @throws EInvoiceDeliveryFailed temporarily when the lookup itself failed
      */
     public function receives(EInvoiceIdentifier $participant, PeppolDocumentType $type): bool;

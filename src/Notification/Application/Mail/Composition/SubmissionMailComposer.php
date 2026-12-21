@@ -35,7 +35,7 @@ final readonly class SubmissionMailComposer
     }
 
     /**
-     * @param array{subject: string, text: string}|null $statusMail replaces subject and intro of a status mail
+     * @param array{subject: string, text: string, occasion: StatusMailOccasion}|null $statusMail replaces subject and intro of a status mail
      * @return ComposedMail|null null when there is no valid sender address
      */
     public function compose(FormInterface $form, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
@@ -78,7 +78,7 @@ final readonly class SubmissionMailComposer
                 'reference' => $submission->getReference(),
                 ...$this->contributions->context($form, $submission, $statusMail !== null),
             ],
-            attachments: $this->attachments($form, $submission, $submissionData, $isAdmin, $statusMail !== null),
+            attachments: $this->attachments($form, $submission, $submissionData, $isAdmin, $statusMail['occasion'] ?? null),
         );
     }
 
@@ -106,10 +106,10 @@ final readonly class SubmissionMailComposer
      *
      * @param array<string, array<string, mixed>> $submissionData
      */
-    private function attachments(FormInterface $form, SubmissionInterface $submission, array $submissionData, bool $isAdmin, bool $statusMail): MailAttachments
+    private function attachments(FormInterface $form, SubmissionInterface $submission, array $submissionData, bool $isAdmin, ?StatusMailOccasion $statusMail): MailAttachments
     {
         if ($isAdmin) {
-            return new MailAttachments($statusMail ? [] : $this->answers->attachments($form, $submissionData));
+            return new MailAttachments($statusMail !== null ? [] : $this->answers->attachments($form, $submissionData));
         }
 
         return new MailAttachments(files: $this->contributions->files($form, $submission, $statusMail));

@@ -37,6 +37,9 @@ final readonly class InvoiceMailTypes implements LifecycleMailTypeProviderInterf
     #[\Override]
     public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {
+        if ($type === InvoiceMailType::EInvoiceByMail) {
+            return true;
+        }
         if ($type !== InvoiceMailType::InvoiceReminder) {
             return false;
         }

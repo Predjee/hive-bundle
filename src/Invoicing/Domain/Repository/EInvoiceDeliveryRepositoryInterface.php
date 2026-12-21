@@ -12,6 +12,8 @@ use Yiggle\Hive\Invoicing\Domain\Model\EInvoiceDelivery;
  */
 interface EInvoiceDeliveryRepositoryInterface
 {
+    public function byId(int $id): ?EInvoiceDelivery;
+
     public function forInvoice(string $invoiceId): ?EInvoiceDelivery;
 
     public function byMessage(string $channel, string $messageId): ?EInvoiceDelivery;

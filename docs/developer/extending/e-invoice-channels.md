@@ -27,10 +27,10 @@ sequenceDiagram
     participant Q as SendEInvoice (async)
     participant C as EInvoiceChannelInterface
     participant A as PeppolAccessPointInterface
-    I->>Q: business customer
-    Q->>C: reach(document), by priority
+    I->>C: reach(document), by priority, while issuing
     C->>A: receives(participant, type)
     A-->>C: true
+    I->>Q: route found
     Q->>C: send(document, route, key)
     C->>A: send(ubl, recipient, key)
     A-->>Q: EInvoiceReceipt
@@ -39,6 +39,9 @@ sequenceDiagram
 
 - Only a business customer's invoice is sent. A document that lacks what an e-invoice needs, or a buyer no channel
   reaches, is *not reached*: the customer's mail carries the PDF and the UBL.
+- `reach()` runs while the invoice is issued, before the mail that links it goes out, so the mail leaves the UBL out
+  for a buyer a channel reaches. Answer within a few seconds. A lookup that fails leaves the UBL out and is tried
+  again from the queue; a delivery that then ends *not reached* or *failed* sends the customer a mail with the UBL.
 - One delivery per invoice. The idempotency key is the same on every attempt, so a retry never sends twice.
 - `EInvoiceDeliveryFailed::temporarily()` is tried again by Messenger, five attempts in all; `permanently()` fails the
   delivery at once. Its message is shown to technical roles only.

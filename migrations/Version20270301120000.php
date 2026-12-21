@@ -322,6 +322,9 @@ final class Version20270301120000 extends AbstractMigration
             'attempts' => [Types::SMALLINT, [
                 'default' => 0,
             ]],
+            'by_mail' => [Types::BOOLEAN, [
+                'default' => false,
+            ]],
             'last_error' => [
                 Types::STRING, self::OPTIONAL + [
                     'length' => 1000,

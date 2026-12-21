@@ -14,8 +14,9 @@ use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 
 /**
- * A business buyer's invoice and credit note go out as e-invoices through the queue. Without an async transport the
- * send runs here, where a bus may hand its failure on unwrapped; it must not undo the issue, and the scheduled
+ * A business buyer's invoice and credit note go out as e-invoices. The route is looked up here, so the mail that
+ * links the document knows whether to carry it; the send goes through the queue. Without an async transport the send
+ * runs here, where a bus may hand its failure on unwrapped; it must not undo the issue, and the scheduled
  * reconciliation tries it again.
  *
  * @internal
@@ -23,6 +24,7 @@ use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 final readonly class SendEInvoiceOnIssue
 {
     public function __construct(
+        private EInvoiceDeliverer $deliverer,
         private MessageBusInterface $bus,
         private LoggerInterface $logger,
     ) {
@@ -32,7 +34,7 @@ final readonly class SendEInvoiceOnIssue
     #[AsEventListener(event: CreditNoteIssuedEvent::class)]
     public function __invoke(InvoiceIssuedEvent|CreditNoteIssuedEvent $event): void
     {
-        if (! $event->invoice->getCustomer()['business']) {
+        if (! $event->invoice->getCustomer()['business'] || ! $this->deliverer->route($event->invoice)) {
             return;
         }
 

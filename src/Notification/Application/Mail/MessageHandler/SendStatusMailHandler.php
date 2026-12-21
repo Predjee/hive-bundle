@@ -46,7 +46,7 @@ final readonly class SendStatusMailHandler
         }
 
         try {
-            $sent = $this->mailer->sendStatusMail($submission, $type);
+            $sent = $this->mailer->sendStatusMail($submission, $type, $message->occurrence);
         } catch (\Throwable $exception) {
             $this->log->release($submission, $key);
             throw $exception;
@@ -63,7 +63,7 @@ final readonly class SendStatusMailHandler
     private function isDue(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
-        if (! $settings->enabled || ! $this->mailTypes->appliesToSubmission($type, $submission)) {
+        if (! ($settings->enabled || $type->isAlwaysOn()) || ! $this->mailTypes->appliesToSubmission($type, $submission)) {
             return false;
         }
 

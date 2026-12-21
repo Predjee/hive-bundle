@@ -90,7 +90,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   credit note's with the status mail that links it. When an invoice cannot be one, its view says what is missing.
 - **Invoices over Peppol.** With `commerce.invoices.peppol.enabled`, an invoice or credit note to a business on the
   Peppol network goes straight to its accounting package, through Recommand out of the box; a customer not on Peppol
-  keeps getting the e-invoice by mail. *Sales > Invoices* shows each e-invoice's status, the Processing dashboard the
+  keeps getting the e-invoice by mail. Whether the customer is on Peppol is looked up when the invoice is issued, so
+  the mail that links it carries the e-invoice only when Peppol does not; when Peppol fails to deliver one after all,
+  a mail with the e-invoice follows. *Sales > Invoices* shows each e-invoice's status, the Processing dashboard the
   failed ones, the shop settings what Peppol still needs, and `yiggle:hive:check` whether the access point can send.
   Route the new `SendEInvoice` and `ReconcileEInvoiceDeliveries` messages to your async transport. See
   [Invoices](docs/user/invoices.md#over-peppol).
@@ -101,6 +103,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   an `EInvoiceDocument`. See [E-invoice channels](docs/developer/extending/e-invoice-channels.md).
 
 ### Changed
+
+- **Lifecycle mail types can be always on.** `LifecycleMailTypeInterface::isAlwaysOn()`: such a mail goes out without
+  being switched on in the form, with its standard text unless the form gives one.
 
 - **An invoice keeps the seller's tax number also when the seller charges no tax.** `InvoiceInterface::getSeller()`
   returns `taxNumber` for a seller under a small-business scheme too, because an e-invoice with an exempt line has to

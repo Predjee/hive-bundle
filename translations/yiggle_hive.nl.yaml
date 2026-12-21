@@ -223,6 +223,9 @@ yiggle_hive:
       invoice_reminder:
         subject: 'Herinnering: de vervaldatum van je factuur is verstreken'
         text: 'We hebben de betaling van onze factuur voor %form% nog niet volledig ontvangen, en de vervaldatum is verstreken. Wil je het openstaande bedrag zo snel mogelijk betalen? Heb je inmiddels betaald, dan kun je deze mail negeren.'
+      einvoice_by_mail:
+        subject: 'Je e-factuur'
+        text: 'Onze e-factuur voor %form% kon niet via het netwerk in je boekhoudpakket worden afgeleverd. Je vindt hem daarom als bijlage bij deze mail.'
       payment_reminder:
         subject: 'Je betaling staat nog open'
         text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'

@@ -19,7 +19,8 @@ use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceRoute;
 interface EInvoiceChannelInterface
 {
     /**
-     * Null when this channel does not reach the buyer.
+     * Null when this channel does not reach the buyer. Asked while the invoice is issued, before the mail that links it
+     * goes out: answer within a few seconds.
      *
      * @throws EInvoiceDeliveryFailed when the buyer could not be looked up
      */
