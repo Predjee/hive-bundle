@@ -39,6 +39,14 @@ final readonly class RecommandSettings
     }
 
     /**
+     * The keys go with every request, so never over plain HTTP.
+     */
+    public function isEncrypted(): bool
+    {
+        return str_starts_with(strtolower(trim($this->baseUrl)), 'https://');
+    }
+
+    /**
      * @return list<string> the names of the settings that are empty
      */
     public function missing(): array

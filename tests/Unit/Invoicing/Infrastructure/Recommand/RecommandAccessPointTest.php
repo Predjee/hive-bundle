@@ -135,6 +135,26 @@ final class RecommandAccessPointTest extends TestCase
         ]))->setupProblems());
     }
 
+    public function testTheKeysNeverGoOverPlainHttp(): void
+    {
+        $http = new MockHttpClient(new JsonMockResponse([
+            'document' => [
+                'deliveryStatus' => 'delivered',
+            ],
+        ]));
+        $settings = new RecommandSettings('http://recommand.test/', 'key', 'secret', 'c_1', 'whsec');
+        $accessPoint = new RecommandAccessPoint(new RecommandClient($http, $settings), $settings);
+
+        try {
+            $accessPoint->status('doc_1');
+            self::fail('A request over plain HTTP was sent.');
+        } catch (EInvoiceDeliveryFailed $failure) {
+            self::assertFalse($failure->isTemporary());
+        }
+        self::assertSame(0, $http->getRequestsCount());
+        self::assertStringContainsString('https://', $accessPoint->setupProblems()[0] ?? '');
+    }
+
     /**
      * @param MockResponse|callable(string, string, array<string, mixed>): MockResponse $response
      */

@@ -213,7 +213,7 @@ before anything is stored.
 | `commerce.invoices.peppol.enabled` | `false` | Invoices to businesses on Peppol should go straight to their accounting package. Needs `invoices.enabled` and an access point account; see [Invoices](invoices.md#over-peppol). |
 | `commerce.invoices.peppol.access_point` | `recommand` | You send through an access point of your own (`#[AsPeppolAccessPoint]`). |
 | `commerce.invoices.peppol.recommand.api_key`, `.api_secret`, `.company_id`, `.webhook_secret` | `YIGGLE_HIVE_RECOMMAND_API_KEY`, `_API_SECRET`, `_COMPANY_ID`, `_WEBHOOK_SECRET`, else none | You send through Recommand. Without a webhook secret the status is checked every 15 minutes instead. |
-| `commerce.invoices.peppol.recommand.base_url` | `https://app.recommand.eu` | Recommand gives you another address. |
+| `commerce.invoices.peppol.recommand.base_url` | `https://app.recommand.eu` | Recommand gives you another address. It must start with `https://`. |
 | `commerce.payment.mollie.api_key` | `YIGGLE_HIVE_MOLLIE_API_KEY`, else none | You take payments with Mollie. A `test_` key locally, a `live_` key in production. |
 | `commerce.payment.mollie.enabled` | `null` (on when a key is set) | You want Mollie off while a key is configured. `true` without a key is rejected. |
 | `commerce.payment.mollie.webhook_url_base` | `YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE`, else the current URL | You test locally; Mollie cannot call `localhost`. Set the public URL of a tunnel, for example `https://abc123.ngrok.app`. |

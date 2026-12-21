@@ -57,6 +57,7 @@ final readonly class RecommandClient
      */
     private function request(string $method, string $path, array $options): array
     {
+        $this->settings->isEncrypted() || throw EInvoiceDeliveryFailed::permanently('The base_url of Recommand must start with https://.');
         try {
             $response = $this->httpClient->request($method, rtrim($this->settings->baseUrl, '/') . $path, [
                 'timeout' => self::TIMEOUT_SECONDS,
