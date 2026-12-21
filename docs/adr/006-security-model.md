@@ -7,6 +7,8 @@ Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissio
 Amended (2026-12-07): money, documents and customer data, see [Amendment](#amendment-money-documents-and-customer-data).
 Amended (2026-12-14): offline payments, extra payments and missed invoices, see
 [Amendment](#amendment-offline-payments-extra-payments-and-missed-invoices).
+Amended (2026-12-21): invoice layout, e-invoices and pay on invoice, see
+[Amendment](#amendment-invoice-layout-e-invoices-and-pay-on-invoice).
 The own fixed-window counters (`AttemptLimiter`) are superseded by [ADR 044](044-rate-limits-use-symfony-rate-limiter.md)
 (2026-12-14).
 
@@ -216,6 +218,36 @@ Accepted risks:
   the activity log.
 - **The new admin writes rely on Sulu's session cookie**, as the earlier ones do (see the amendment above).
 
+### Amendment: invoice layout, e-invoices and pay on invoice
+
+0.8 added surfaces that shape, send and collect on invoices, reviewed the same way:
+
+- **A real invoice is shown only to who may read it.** Downloads, the *Invoices* list and the layout preview with the
+  latest invoice all need submissions view on the invoice's form; the shop settings permission alone shows only the
+  sample invoice.
+- **The invoice document takes no markup.** Every value in the invoice HTML is escaped, block texts are plain text,
+  the house style reaches its stylesheet only through validated values (a `#rrggbb` colour, font families of letters,
+  digits, spaces and dashes, fonts read from inside `public/`), and the logo is a PNG or JPEG by its own bytes.
+  dompdf runs without remote fetches, PHP or JavaScript, chrooted to the temporary directory.
+- **The UBL is written through DOM**, so markup is escaped, and characters XML 1.0 does not allow are left out.
+- **Peppol talks only to the configured access point, over HTTPS.** Its address is configuration, never input; the
+  buyer's Peppol ID only goes in a JSON body. A delivery-status webhook counts only when signed (HMAC-SHA256 with the
+  registered secret, compared in constant time); a settled status never changes, so a replay does nothing, and the
+  scheduled check asks the access point for anything a lost webhook left open.
+- **Credit is only for an identified business on a form that offers it.** The payment-method answer is dropped
+  server-side unless the form allows transfer and the buyer gives a company name and a tax number that the register
+  did not reject.
+
+Accepted risks:
+
+- **Credit rests on a claimed business identity.** A tax number that exists says nothing about who typed it, and a
+  register that is down does not count against the buyer. The seller decides whether to offer transfer per form,
+  and an unpaid invoice gets reminders and an overdue webhook.
+- **A shop settings editor can change the bank account** that new invoices and their QR codes name. Issued invoices
+  keep the seller's details they were issued with, and every change is in the activity log.
+- **Without dompdf the preview opens as HTML** from a `blob:` URL in the admin's origin, where the response's
+  Content-Security-Policy does not apply. It holds only escaped values and the host's own block templates.
+
 ## Consequences
 
 *Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or
@@ -265,6 +297,13 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
   `tests/Unit/Commerce/UserInterface/Http/InvoiceResponseTest.php`: signed, expiring, order-bound invoice links,
   escaped invoice HTML and the invoice response headers.
 - `tests/Functional/Commerce/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
+- `tests/Functional/Invoicing/InvoiceLayoutAdminFunctionalTest.php`: the layout preview shows only an invoice the
+  editor may read.
+- `tests/Unit/Invoicing/Application/EInvoice/Ubl/UblDocumentTest.php`: any customer text keeps the UBL well-formed.
+- `tests/Unit/Invoicing/Infrastructure/Recommand/RecommandAccessPointTest.php`: signed webhooks only, and the keys
+  never over plain HTTP.
+- `tests/Unit/Payment/Application/PaymentMethodProcessorTest.php`: transfer only for an identified business on a
+  form that offers it.
 - `tests/Functional/Commerce/ShopSettingsAdminFunctionalTest.php` and
   `tests/Functional/Shared/AdminPermissionFunctionalTest.php`: the shop settings permission.
 - Guardrails a build fails on:
