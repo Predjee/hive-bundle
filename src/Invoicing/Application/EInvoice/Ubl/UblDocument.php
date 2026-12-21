@@ -21,6 +21,8 @@ final readonly class UblDocument
 
     private const int PRICE_EXTRA_DECIMALS = 4;
 
+    private const string NOT_XML_CHARACTERS = '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u';
+
     public \DOMDocument $dom;
 
     public \DOMElement $root;
@@ -44,7 +46,7 @@ final readonly class UblDocument
     public function value(\DOMElement $parent, string $name, string $value, array $attributes = []): \DOMElement
     {
         $element = $this->dom->createElementNS(self::CBC, 'cbc:' . $name);
-        $element->appendChild($this->dom->createTextNode($value));
+        $element->appendChild($this->dom->createTextNode(self::xmlText($value)));
         foreach ($attributes as $attribute => $attributeValue) {
             $element->setAttribute($attribute, $attributeValue);
         }
@@ -95,6 +97,15 @@ final readonly class UblDocument
     public function date(\DOMElement $parent, string $name, \DateTimeImmutable $date): void
     {
         $this->value($parent, $name, $date->format('Y-m-d'));
+    }
+
+    /**
+     * A buyer's details come from a form: DOM escapes markup but writes control characters as they are, and one of
+     * those makes the whole document unreadable.
+     */
+    private static function xmlText(string $value): string
+    {
+        return (string) preg_replace(self::NOT_XML_CHARACTERS, '', mb_scrub($value, 'UTF-8'));
     }
 
     public function xml(): string
