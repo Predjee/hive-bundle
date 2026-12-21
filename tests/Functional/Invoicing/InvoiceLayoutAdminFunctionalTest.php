@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
 use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
 use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
@@ -169,21 +170,12 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame('No invoice is issued yet, so there is no latest invoice to show.', $this->json()['message']);
+        self::assertSame('There is no issued invoice you may see yet, so there is no latest invoice to show.', $this->json()['message']);
     }
 
     public function testOnceAnInvoiceIsIssuedThePreviewShowsIt(): void
     {
-        $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
-        $version = $layout->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-01 09:00'));
-        $form = new Form('latest-preview-form');
-        $submission = new Submission($form, 'latest-preview-submission');
-        $order = InvoiceFixtures::order($submission);
-        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $version, 'F-2027-0042', new \DateTimeImmutable('2027-03-03'));
-        foreach ([$layout, $form, $submission, $order, $invoice] as $entity) {
-            $this->em->persist($entity);
-        }
-        $this->em->flush();
+        $this->issueInvoice('latest-preview-form');
 
         $this->send('GET', self::URI);
         self::assertTrue($this->json()['hasInvoice']);
@@ -196,6 +188,34 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function unreadableInvoices(): iterable
+    {
+        yield 'no permission on submissions' => [false];
+        yield 'no permission on the form' => [true];
+    }
+
+    #[DataProvider('unreadableInvoices')]
+    public function testThePreviewNeverShowsAnInvoiceTheEditorMayNotRead(bool $onlyTheForm): void
+    {
+        $form = $this->issueInvoice('restricted-preview-form');
+        $onlyTheForm
+            ? $this->securityChecker()->denyObject($form->getUuid())
+            : $this->securityChecker()->deny(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        $this->send('GET', self::URI);
+        self::assertFalse($this->json()['hasInvoice']);
+
+        $this->send('POST', self::URI . '/preview', [
+            'definition' => $this->definition(),
+            'source' => 'latest',
+            'locale' => 'nl',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     /**
@@ -284,5 +304,21 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
         self::assertIsArray($data);
 
         return $data;
+    }
+
+    private function issueInvoice(string $formName): Form
+    {
+        $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
+        $version = $layout->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-01 09:00'));
+        $form = new Form($formName);
+        $submission = new Submission($form, $formName . '-submission');
+        $order = InvoiceFixtures::order($submission);
+        $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $version, 'F-2027-0042', new \DateTimeImmutable('2027-03-03'));
+        foreach ([$layout, $form, $submission, $order, $invoice] as $entity) {
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+
+        return $form;
     }
 }

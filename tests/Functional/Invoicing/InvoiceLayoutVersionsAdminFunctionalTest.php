@@ -95,7 +95,7 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
         $this->send(self::URI . '/' . $first->getId() . '/preview?source=latest&locale=nl');
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame('No invoice is issued yet, so there is no latest invoice to show.', $this->json()['message']);
+        self::assertSame('There is no issued invoice you may see yet, so there is no latest invoice to show.', $this->json()['message']);
     }
 
     public function testAnUnknownVersionIsNotFound(): void

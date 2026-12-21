@@ -30,11 +30,23 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function latest(): ?InvoiceInterface
+    public function latest(array $deniedForms): ?InvoiceInterface
     {
-        return $this->em->getRepository(Invoice::class)->findOneBy([], [
-            'issuedAt' => 'DESC',
-        ]);
+        $query = $this->em->createQueryBuilder()
+            ->select('invoice')
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->join('o.submission', 'submission')
+            ->join('submission.form', 'form')
+            ->orderBy('invoice.issuedAt', 'DESC')
+            ->addOrderBy('invoice.number', 'DESC')
+            ->setMaxResults(1);
+        if ($deniedForms !== []) {
+            $query->andWhere('form.uuid NOT IN (:denied)')->setParameter('denied', $deniedForms);
+        }
+        $invoice = $query->getQuery()->getOneOrNullResult();
+
+        return $invoice instanceof InvoiceInterface ? $invoice : null;
     }
 
     #[\Override]

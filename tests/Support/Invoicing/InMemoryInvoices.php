@@ -34,9 +34,11 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function latest(): ?InvoiceInterface
+    public function latest(array $deniedForms): ?InvoiceInterface
     {
-        return $this->issued === [] ? null : $this->issued[array_key_last($this->issued)];
+        $visible = array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => ! \in_array($invoice->getOrder()?->getSubmission()->getForm()->getUuid(), $deniedForms, true));
+
+        return $visible === [] ? null : $visible[array_key_last($visible)];
     }
 
     #[\Override]

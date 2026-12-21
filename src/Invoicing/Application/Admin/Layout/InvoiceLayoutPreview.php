@@ -14,7 +14,6 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
-use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 
 /**
  * Renders a layout the editor has not saved yet, in the house style as it is now, with the same renderer the
@@ -25,7 +24,7 @@ use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 final readonly class InvoiceLayoutPreview
 {
     public function __construct(
-        private InvoiceRepositoryInterface $invoices,
+        private PreviewableInvoice $invoices,
         private InvoiceLayoutRendererInterface $renderer,
         private InvoiceHouseStyle $houseStyle,
         private TranslatorInterface $translator,

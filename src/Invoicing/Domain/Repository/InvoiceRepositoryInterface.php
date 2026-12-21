@@ -15,9 +15,11 @@ interface InvoiceRepositoryInterface
     public function find(string $id): ?InvoiceInterface;
 
     /**
-     * The invoice or credit note issued last.
+     * The invoice or credit note issued last for a form not among the denied ones.
+     *
+     * @param list<string> $deniedForms form uuids
      */
-    public function latest(): ?InvoiceInterface;
+    public function latest(array $deniedForms): ?InvoiceInterface;
 
     /**
      * @return list<InvoiceInterface> oldest first

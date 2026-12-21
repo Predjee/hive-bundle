@@ -15,7 +15,6 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption;
@@ -41,7 +40,7 @@ final readonly class InvoiceLayoutEditorData
         private InvoiceLayoutRepositoryInterface $layouts,
         private InvoiceBlockRegistry $blocks,
         private InvoiceTextLocalesInterface $locales,
-        private InvoiceRepositoryInterface $invoices,
+        private PreviewableInvoice $invoices,
         private InvoiceHouseStyle $houseStyle,
         private InvoiceZoneHeights $heights,
     ) {
