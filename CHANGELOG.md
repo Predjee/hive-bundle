@@ -178,6 +178,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **An invoice's labels are in the invoice's language.** An invoice made by the worker or opened by an admin in
+  another language mixed that language's labels ("Description", "Amount due") with its own dates and amounts; the
+  page, every block and a host's own blocks now translate in the invoice's language.
 - **The invoice says why an exempt price carries no tax**: "This supply is exempt from VAT.", as the e-invoice
   already did. Blocks read it as `InvoiceView::$tax->exempt`.
 - **The e-invoice check names a line without a tax rate** and where to set it, instead of blaming the invoice's age.

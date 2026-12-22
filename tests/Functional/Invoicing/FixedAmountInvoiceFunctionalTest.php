@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Invoicing;
 
+use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
@@ -47,6 +48,28 @@ final class FixedAmountInvoiceFunctionalTest extends FunctionalTestCase
         self::assertSame(1, substr_count($html, 'Deze levering is vrijgesteld van belasting.'));
     }
 
+    public function testTheInvoiceSpeaksItsOwnLanguageWhateverTheRequestSpeaks(): void
+    {
+        $invoice = $this->invoiceFor(TaxCategory::Standard);
+        $locales = self::getContainer()->get(LocaleSwitcher::class);
+        self::assertInstanceOf(LocaleSwitcher::class, $locales);
+        $locales->setLocale('en');
+
+        $dutch = $this->html($invoice);
+        foreach (['Omschrijving', 'Totaal', 'Te betalen'] as $label) {
+            self::assertStringContainsString($label, $dutch);
+        }
+        self::assertStringNotContainsString('Amount due', $dutch);
+        self::assertSame('en', $locales->getLocale(), 'Rendering gives the locale back.');
+
+        $locales->setLocale('nl');
+        $english = $this->html($invoice, 'en');
+        foreach (['Description', 'Total', 'Amount due'] as $label) {
+            self::assertStringContainsString($label, $english);
+        }
+        self::assertSame('nl', $locales->getLocale());
+    }
+
     private function invoiceFor(TaxCategory $category): Invoice
     {
         $this->hiveForm($category);
@@ -71,12 +94,12 @@ final class FixedAmountInvoiceFunctionalTest extends FunctionalTestCase
         return $invoices[0];
     }
 
-    private function html(Invoice $invoice): string
+    private function html(Invoice $invoice, string $locale = 'nl'): string
     {
         $htmlRenderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
         self::assertInstanceOf(HtmlInvoiceRenderer::class, $htmlRenderer);
 
-        return str_replace("\u{a0}", ' ', html_entity_decode(strip_tags(new InvoiceRenderer($htmlRenderer)->render($invoice, 'nl')->content)));
+        return str_replace("\u{a0}", ' ', html_entity_decode(strip_tags(new InvoiceRenderer($htmlRenderer)->render($invoice, $locale)->content)));
     }
 
     private function hiveForm(TaxCategory $category): void

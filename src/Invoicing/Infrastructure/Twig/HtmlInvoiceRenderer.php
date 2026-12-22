@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Infrastructure\Twig;
 
+use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
@@ -33,6 +34,7 @@ final readonly class HtmlInvoiceRenderer implements InvoiceLayoutRendererInterfa
         private InvoiceDocument $document,
         private InvoiceBlockRegistry $blocks,
         private InvoiceFontFaces $fonts,
+        private LocaleSwitcher $locales,
     ) {
     }
 
@@ -40,7 +42,8 @@ final readonly class HtmlInvoiceRenderer implements InvoiceLayoutRendererInterfa
     public function renderWithLayout(InvoiceInterface $invoice, string $locale, InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): RenderedInvoice
     {
         return new RenderedInvoice(
-            $this->html($this->document->view($invoice, $locale, $definition->bodyMode), $definition, $logo, $brand),
+            // A worker or an admin in another language renders it too; its labels follow the invoice.
+            $this->locales->runWithLocale($locale, fn (): string => $this->html($this->document->view($invoice, $locale, $definition->bodyMode), $definition, $logo, $brand)),
             'text/html',
             $this->document->filename($invoice, 'html'),
         );
