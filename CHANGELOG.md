@@ -128,8 +128,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   (`hive_mail_header`, `hive_mail_intro`, `hive_mail_actions`, `hive_mail_answers`, `hive_mail_receipt`,
   `hive_mail_footer`, `hive_mail_head`), so a registered template can extend the bundle's and replace one of them.
 - **The admin menu follows the work.** *Forms* is a menu item of its own and opens the form list directly. With
-  payments switched on, *Sales* holds the money screens: *Discount codes*, *Shop settings* and, with invoices,
-  *Invoice layout*; *Processing* moved to Sulu's *Settings*.
+  payments switched on, *Sales* holds the money screens, daily work first: *Invoices*, *Discount codes*, then
+  *Invoice layout* and *Shop settings*. Under Sulu's *Settings*, *House style* comes first and *Processing* last,
+  before *Activities*.
 - **Invoices have a list.** *Sales > Invoices* shows every invoice and credit note with its customer, form, amount,
   what is still open, due date and status, filtered by kind, status and date and searchable by number or customer. It
   needs the new *Invoices* permission (`yiggle.hive.invoices`) and leaves out forms whose submissions the editor may

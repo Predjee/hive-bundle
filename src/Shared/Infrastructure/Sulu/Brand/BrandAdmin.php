@@ -15,6 +15,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
 
 /**
@@ -37,7 +38,7 @@ final class BrandAdmin extends Admin
         }
 
         $houseStyle = new NavigationItem(BrandAdminKeys::NAVIGATION);
-        $houseStyle->setPosition(45);
+        $houseStyle->setPosition(NavigationPositions::HOUSE_STYLE);
         $houseStyle->setView(BrandAdminKeys::VIEW);
         $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($houseStyle);
     }

@@ -18,6 +18,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -40,7 +41,7 @@ final class InvoicingAdmin extends Admin
     {
         if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
             $invoices = new NavigationItem(InvoicingAdminKeys::NAVIGATION_INVOICES);
-            $invoices->setPosition(5);
+            $invoices->setPosition(NavigationPositions::INVOICES);
             $invoices->setView(InvoicingAdminKeys::LIST_VIEW);
             SalesNavigation::in($navigationItemCollection)->addChild($invoices);
         }
@@ -49,7 +50,7 @@ final class InvoicingAdmin extends Admin
         }
 
         $layout = new NavigationItem(InvoicingAdminKeys::NAVIGATION_INVOICE_LAYOUT);
-        $layout->setPosition(40);
+        $layout->setPosition(NavigationPositions::INVOICE_LAYOUT);
         $layout->setView(InvoicingAdminKeys::LAYOUT_VIEW);
         SalesNavigation::in($navigationItemCollection)->addChild($layout);
     }

@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -45,7 +46,7 @@ final class ProcessingAdmin extends Admin
         }
 
         $item = new NavigationItem('yiggle_hive.processing.navigation');
-        $item->setPosition(60);
+        $item->setPosition(NavigationPositions::PROCESSING);
         $item->setView(ProcessingAdminKeys::VIEW);
         $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($item);
     }

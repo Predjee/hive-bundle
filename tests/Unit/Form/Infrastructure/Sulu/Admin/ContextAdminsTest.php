@@ -30,8 +30,10 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
+use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandAdmin;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -49,10 +51,31 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
         self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
             $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
-        self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
+        self::assertSame([BrandAdminKeys::VIEW, ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
+    }
+
+    public function testTheHouseStyleLeadsSettingsAndProcessingFollowsSulusOwnItems(): void
+    {
+        $menu = $this->navigation(new TestSecurityChecker());
+        $settings = $menu->get(Admin::SETTINGS_NAVIGATION_ITEM);
+        foreach ([
+            'sulu_security.roles_list' => 10,
+            'sulu_tag.list' => 30,
+            'sulu_activity.activities.list' => 100,
+        ] as $view => $position) {
+            $item = new NavigationItem($view);
+            $item->setView($view);
+            $item->setPosition($position);
+            $settings->addChild($item);
+        }
+
+        self::assertSame(
+            [BrandAdminKeys::VIEW, 'sulu_security.roles_list', 'sulu_tag.list', ProcessingAdminKeys::VIEW, 'sulu_activity.activities.list'],
+            $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM),
+        );
     }
 
     public function testFormTabsOfOtherContextsKeepFormsActive(): void
@@ -85,7 +108,7 @@ final class ContextAdminsTest extends TestCase
     public function testWithoutThePaymentPermissionSalesHasNoDiscountCodes(): void
     {
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
             $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertFalse($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES), 'Without an item Sales is left out.');
@@ -93,7 +116,7 @@ final class ContextAdminsTest extends TestCase
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
     {
-        self::assertSame([], $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM));
+        self::assertSame([BrandAdminKeys::VIEW], $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
@@ -167,7 +190,7 @@ final class ContextAdminsTest extends TestCase
         $menu = $this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT));
 
         self::assertFalse($menu->has(FormAdminKeys::NAVIGATION_FORMS));
-        self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
+        self::assertSame([BrandAdminKeys::VIEW, ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testAnExistingFormOpensOnTheOverviewAndTabsFollowTheWork(): void
@@ -307,6 +330,7 @@ final class ContextAdminsTest extends TestCase
             PaymentAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
+            BrandAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             InvoicingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW],
         ], $contexts['Sulu']['Yiggle Hive']);
     }
@@ -343,6 +367,7 @@ final class ContextAdminsTest extends TestCase
         $views ??= $this->createStub(ViewBuilderFactoryInterface::class);
         $admins = [
             new ProcessingAdmin($views, $security),
+            new BrandAdmin($views, $security),
             new PaymentAdmin($views, $security),
             new DiscountAdmin($views, $security),
             new OrderingAdmin($views, $security),
