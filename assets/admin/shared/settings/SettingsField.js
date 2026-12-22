@@ -42,6 +42,42 @@ function FieldCell({ field, dependent, children }) {
   return h('div', { className: classNames(styles.field, dependent && styles.dependent), style: { '--hive-field-span': span }, 'data-field': field.name }, children);
 }
 
+/** A field type from Sulu's registry, in a cell with its label, help and what follows; nothing for an unknown type. */
+function SuluControl({ field, suluEntry, formStore, formInspector, router, disabled, error, id, describedBy, cell, help, after, finish }) {
+  let FieldType;
+  try {
+    FieldType = fieldRegistry.get(field.type);
+  } catch {
+    return null;
+  }
+
+  return cell(
+    field.label ? h(FieldLabel, { htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
+    h('div', { id: `${id}-control`, 'aria-describedby': describedBy },
+      h(FieldType, {
+        data: formStore.data,
+        dataPath: `/${field.name}`,
+        defaultType: suluEntry?.defaultType ?? field.defaultType ?? undefined,
+        disabled,
+        error,
+        fieldTypeOptions: fieldRegistry.getOptions(field.type),
+        formInspector,
+        label: field.label || field.name,
+        onChange: (next, context) => !disabled && formStore.change(field.name, next, context),
+        onFinish: finish,
+        onFocus: () => {},
+        onSuccess: undefined,
+        router,
+        schemaOptions: suluEntry?.options ?? toSchemaOptions(field.options),
+        schemaPath: `/${field.name}`,
+        showAllErrors: true,
+        types: suluEntry?.types,
+        value: formStore.data[field.name],
+      })),
+    help,
+    ...after);
+}
+
 /** Read-only fields stay visible and say nothing they cannot do. */
 export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon, onFinish }) {
   const id = fieldId(field.name);
@@ -90,37 +126,6 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
       ...after);
   }
 
-  let FieldType;
-  try {
-    FieldType = fieldRegistry.get(field.type);
-  } catch {
-    return null;
-  }
-
-  return cell(
-    field.label ? h(FieldLabel, { htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
-    h('div', { id: `${id}-control`, 'aria-describedby': describedBy },
-      h(FieldType, {
-        data: formStore.data,
-        dataPath: `/${field.name}`,
-        defaultType: suluEntry?.defaultType ?? field.defaultType ?? undefined,
-        disabled,
-        error,
-        fieldTypeOptions: fieldRegistry.getOptions(field.type),
-        formInspector,
-        label: field.label || field.name,
-        onChange: (next, context) => !disabled && formStore.change(field.name, next, context),
-        onFinish: finish,
-        onFocus: () => {},
-        onSuccess: undefined,
-        router,
-        schemaOptions: suluEntry?.options ?? toSchemaOptions(field.options),
-        schemaPath: `/${field.name}`,
-        showAllErrors: true,
-        types: suluEntry?.types,
-        value,
-      })),
-    help,
-    ...after);
+  return h(SuluControl, { field, suluEntry, formStore, formInspector, router, disabled, error, id, describedBy, cell, help, after, finish });
 }
 

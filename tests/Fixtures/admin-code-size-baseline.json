@@ -9,11 +9,6 @@
       "RefundDialog": 108
     }
   },
-  "shared/settings/SettingsField.js": {
-    "functions": {
-      "SettingsField": 80
-    }
-  },
   "shared/ui/ConsequenceDialog.js": {
     "functions": {
       "ConsequenceDialog": 85
