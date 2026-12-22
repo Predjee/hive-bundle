@@ -10,10 +10,17 @@
             <p class="{{ hive_class('status_text') }}">{{ pending ? (hiveForm.completionMessages.paymentPendingText ?: 'yiggle_hive.commerce.payment.pending_text'|trans) : (hiveForm.completionMessages.paymentFailedText ?: 'yiggle_hive.commerce.payment.failed_text'|trans) }}</p>
         {% endif %}
         {% if retryToken %}
-            <form method="post" class="{{ hive_class('status_actions') }}">
+            <form method="post"{% if formAction %} action="{{ formAction }}"{% endif %} class="{{ hive_class('status_actions') }}">
                 <input type="hidden" name="_token" value="{{ retryToken }}">
-                <button class="{{ hive_class('button_primary') }}" type="submit" name="hive_retry" value="1">{{ 'yiggle_hive.commerce.payment.retry'|trans }}</button>
+                {% if completionStatus in ['cancelled', 'failed', 'expired'] %}
+                    <button class="{{ hive_class('button_primary') }}" type="submit" name="hive_retry" value="1">{{ 'yiggle_hive.commerce.payment.retry'|trans }}</button>
+                {% endif %}
+                <button class="{{ hive_class('button_secondary') }}" type="submit" name="hive_again" value="1">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</button>
             </form>
+        {% elseif formAction %}
+            <div class="{{ hive_class('status_actions') }}">
+                <a class="{{ hive_class('button_secondary') }}" href="{{ formAction }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>
+            </div>
         {% endif %}
     </div>
 </div>

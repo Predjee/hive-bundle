@@ -572,12 +572,6 @@ parameters:
 			path: src/Submission/Application/Capacity/CapacityService.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Completion\\CompletionService\:\:heldResult\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Completion/CompletionService.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFieldCells\:\:groupRows\(\)" is 11, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

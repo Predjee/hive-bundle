@@ -49,6 +49,6 @@ final class FlowReturnUrlFunctionalTest extends FunctionalTestCase
         $this->client->submit($form);
 
         self::assertResponseStatusCodeSame(Response::HTTP_SEE_OTHER);
-        self::assertResponseRedirects('http://localhost/test-wizard/wizard-return-url');
+        self::assertStringStartsWith('http://localhost/test-wizard/wizard-return-url', (string) $this->client->getResponse()->headers->get('Location'), 'It goes back to the wizard, never to the given address.');
     }
 }

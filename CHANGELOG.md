@@ -178,6 +178,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **A visitor can fill in a form again after finishing it.** A paid or refunded submission is shown once; the next
+  visit starts an empty form, so a second registration in the same browser works. A payment that is still open or
+  failed stays until it is paid, and its page offers **Fill in again**, as does every result page.
+  `CompletionStatus::isSettled()` says when nothing is left for the visitor to do.
 - **An invoice's labels are in the invoice's language.** An invoice made by the worker or opened by an admin in
   another language mixed that language's labels ("Description", "Amount due") with its own dates and amounts; the
   page, every block and a host's own blocks now translate in the invoice's language.

@@ -391,7 +391,6 @@ return [
     'Submission/Application/Completion/CompletionService.php::CompletionService' => [
         'methods' => [
             'complete' => 40,
-            'heldResult' => 34,
         ],
         'constructor' => 8,
     ],

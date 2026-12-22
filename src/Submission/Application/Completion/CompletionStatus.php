@@ -18,6 +18,14 @@ enum CompletionStatus: string
     case Expired = 'expired';
     case Refunded = 'refunded';
 
+    /**
+     * Nothing is left for the visitor to do.
+     */
+    public function isSettled(): bool
+    {
+        return $this === self::Completed || $this === self::Refunded;
+    }
+
     public function isRetryable(): bool
     {
         return match ($this) {

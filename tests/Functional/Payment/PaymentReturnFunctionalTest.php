@@ -219,6 +219,56 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertSelectorNotExists('.hive-success');
     }
 
+    public function testAPaidSubmissionIsShownOnceAndThenTheFormIsEmpty(): void
+    {
+        $submission = $this->createSubmission();
+        $this->provider()->status = PaymentStatus::Completed;
+        $this->client->request('GET', $this->returnUrl($submission));
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('h2', 'Thank you');
+        self::assertCount(1, $crawler->selectLink('Fill in again'));
+
+        $this->client->request('GET', '/test-wizard/payment-wizard');
+
+        self::assertSelectorExists('button[name$="[finish]"]');
+        self::assertSelectorNotExists('.hive-status');
+    }
+
+    public function testAnOpenPaymentStaysUntilTheVisitorFillsInAgain(): void
+    {
+        $submission = $this->createSubmission();
+        $this->provider()->status = PaymentStatus::Open;
+        $this->client->request('GET', $this->returnUrl($submission));
+        $this->client->followRedirect();
+
+        $crawler = $this->client->request('GET', '/test-wizard/payment-wizard');
+        self::assertSelectorTextContains('h2', 'Your payment is being processed');
+        self::assertSelectorNotExists('button[name="hive_retry"]');
+
+        $this->client->submit($crawler->selectButton('Fill in again')->form());
+        self::assertResponseRedirects('http://localhost/test-wizard/payment-wizard', 303);
+        $this->client->followRedirect();
+
+        self::assertSelectorExists('button[name$="[finish]"]');
+        self::assertSame(1, $this->em->getRepository(Submission::class)->count([]), 'The held submission stays; only the visitor starts again.');
+    }
+
+    public function testFillingInAgainNeedsTheToken(): void
+    {
+        $submission = $this->createSubmission();
+        $this->provider()->status = PaymentStatus::Cancelled;
+        $this->client->request('GET', $this->returnUrl($submission));
+        $this->client->followRedirect();
+        $this->client->request('POST', '/test-wizard/payment-wizard', [
+            'hive_again' => '1',
+            '_token' => 'invalid',
+        ]);
+
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('GET', '/test-wizard/payment-wizard');
+        self::assertSelectorExists('button[name="hive_retry"]');
+    }
+
     private function provider(): TestPaymentProvider
     {
         $provider = self::getContainer()->get(TestPaymentProvider::class);

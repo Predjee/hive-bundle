@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -17,6 +18,8 @@ use Yiggle\Hive\Submission\Application\Completion\HeldResultType;
 final readonly class FlowEndStates
 {
     private const string SOLD_OUT = 'sold_out';
+
+    private const string FILL_IN_AGAIN = 'hive_again';
 
     public function __construct(
         private CompletionService $completion,
@@ -52,6 +55,11 @@ final readonly class FlowEndStates
     public function held(Request $request, FormInterface $hiveForm): ?SubmissionFlowResult
     {
         $isPost = $request->isMethod('POST');
+        if ($isPost && $request->request->has(self::FILL_IN_AGAIN)) {
+            return $this->completion->release($hiveForm, $request->request->getString('_token'))
+                ? SubmissionFlowResult::response(new RedirectResponse($request->getUri(), Response::HTTP_SEE_OTHER))
+                : SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN));
+        }
         $held = $this->completion->heldResult(
             $hiveForm,
             refresh: $isPost,

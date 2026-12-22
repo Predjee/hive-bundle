@@ -227,6 +227,10 @@ stateDiagram-v2
 | `refunded` | Refund message | Only full refunds; a partial refund keeps `completed`. |
 | `charged_back` | Success screen | The customer's bank took the money back (a chargeback). The order becomes *Charged back*, the person shows under *To do* again; the customer gets no mail. |
 
+Every screen offers **Fill in again**. A paid or refunded result is shown once; the next visit to the form starts
+empty, so one visitor can register twice in a row. An open or failed payment stays on the form until it is paid or
+the visitor fills in again.
+
 The bundle never trusts the browser: it asks the provider for the status. Every attempt stays visible in the
 submission's history.
 

@@ -18,9 +18,11 @@
             </div>
         {% endif %}
 
-        {% if hiveForm.completionMessages.successLink.href|default(null) %}
+        {% set successLink = hiveForm.completionMessages.successLink.href|default(null) %}
+        {% if successLink or formAction|default(null) %}
             <div class="{{ hive_class('status_actions') }}">
-                <sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ hiveForm.completionMessages.successLink.href }}" type="button" />
+                {% if successLink %}<sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ successLink }}" type="button" />{% endif %}
+                {% if formAction|default(null) %}<a class="{{ hive_class('button_secondary') }}" href="{{ formAction }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>{% endif %}
             </div>
         {% endif %}
     </div>

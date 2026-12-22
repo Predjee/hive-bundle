@@ -31,7 +31,12 @@ final class TestFlowController extends AbstractController
 
         return $this->render(
             '@YiggleHive/submission/flow/_widget_inner.html.twig',
-            $result->viewData,
+            [
+                ...$result->viewData,
+                'formAction' => $this->generateUrl('test_wizard', [
+                    'id' => $id,
+                ]),
+            ],
             new Response(null, $result->status)
         );
     }

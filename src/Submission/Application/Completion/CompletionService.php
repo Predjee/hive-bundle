@@ -149,23 +149,51 @@ final readonly class CompletionService
         $status = $this->heldStatus($id, $submission, $refresh);
         $expectedToken = $this->completionState->getRetryToken($id);
         if ($retryToken !== null) {
-            if (! hash_equals($expectedToken, $retryToken)) {
-                return HeldResult::forbidden();
-            }
-            if ($status->isRetryable()) {
-                $retried = $this->retry($form, $submission);
-                if ($retried instanceof HeldResult) {
-                    return $retried;
-                }
-                $status = $retried;
+            $status = $this->retried($form, $submission, $status, hash_equals($expectedToken, $retryToken));
+            if ($status instanceof HeldResult) {
+                return $status;
             }
         }
 
-        return HeldResult::show(
-            $status,
-            $this->completionState->getSummary($id),
-            $status->isRetryable() ? $expectedToken : null,
-        );
+        return $this->shown($id, $status, $expectedToken);
+    }
+
+    /**
+     * Lets the visitor start a new submission while one is held. False for a wrong token or when nothing is held.
+     */
+    public function release(FormInterface $form, string $token): bool
+    {
+        $id = $form->getUuid();
+        if ($this->completionState->getSubmissionUuid($id) === null || ! hash_equals($this->completionState->getRetryToken($id), $token)) {
+            return false;
+        }
+        $this->completionState->clear($id);
+
+        return true;
+    }
+
+    private function retried(FormInterface $form, SubmissionInterface $submission, CompletionStatus $status, bool $validToken): HeldResult|CompletionStatus
+    {
+        if (! $validToken) {
+            return HeldResult::forbidden();
+        }
+
+        return $status->isRetryable() ? $this->retry($form, $submission) : $status;
+    }
+
+    /**
+     * A settled submission is shown once, so the next visit starts an empty form; one the visitor may still pay stays.
+     */
+    private function shown(string $formId, CompletionStatus $status, string $token): HeldResult
+    {
+        $summary = $this->completionState->getSummary($formId);
+        if ($status->isSettled()) {
+            $this->completionState->clear($formId);
+
+            return HeldResult::show($status, $summary, null);
+        }
+
+        return HeldResult::show($status, $summary, $token);
     }
 
     /**

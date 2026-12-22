@@ -68,6 +68,7 @@ yiggle_hive:
       option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
       required: 'Dit veld is verplicht.'
     flow:
+      fill_in_again: 'Nog een keer invullen'
       prev: Vorige
       next: Volgende
       finish: Verzenden
