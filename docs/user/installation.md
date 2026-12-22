@@ -246,7 +246,9 @@ bin/console yiggle:hive:check
 ```
 
 The command checks the migrations, the Messenger routing, the admin build, the upload directory, the mailer and the
-payment configuration, and gives the fix for every problem it finds. It exits non-zero on errors, so you can run it
+payment configuration, and gives the fix for every problem it finds. With invoices it also fails when a form invoices
+when the order is placed but `symfony/scheduler` is missing, and warns when the invoice layout has the *Payment QR
+code* block but `bacon/bacon-qr-code` is missing. It exits non-zero on errors, so you can run it
 after every deploy.
 
 ## 8. Give editors access and build a first form

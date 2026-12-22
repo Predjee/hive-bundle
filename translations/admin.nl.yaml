@@ -1297,6 +1297,7 @@ yiggle_hive:
           label: Betaalinstructies
         payment_qr_code:
           label: Betaal-QR-code
+          unavailable: 'Hiervoor moet het pakket bacon/bacon-qr-code op de site staan; vraag je ontwikkelaar het te installeren.'
         page_number:
           label: Paginanummer
       sample:

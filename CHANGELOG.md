@@ -178,6 +178,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **The setup check names what invoices need but the site lacks.** `yiggle:hive:check` fails when a form invoices
+  when the order is placed but `symfony/scheduler` is not installed, as overdue invoices and reminders then never go
+  out, and warns when the invoice layout has the *Payment QR code* block without `bacon/bacon-qr-code`. The layout
+  editor no longer offers that block without the package and says why on a placed one; an invoice block names what it
+  lacks through `InvoiceBlockInterface::unavailableReason()`.
 - **A visitor can fill in a form again after finishing it.** A paid or refunded submission is shown once; the next
   visit starts an empty form, so a second registration in the same browser works. A payment that is still open or
   failed stays until it is paid, and its page offers **Fill in again**, as does every result page.

@@ -30,6 +30,12 @@ test('the palette offers only blocks that are not on the page, required ones fir
   assert.deepEqual(missingRequiredBlocks(catalog, withoutLines).map((block) => block.key), ['hive.lines']);
 });
 
+test('a block the site cannot render is not offered', () => {
+  const withQr = { ...catalog, blocks: [...catalog.blocks, { key: 'hive.payment_qr_code', zones: ['notes'], required: false, settings: [], unavailable: 'needs.package' }] };
+
+  assert.deepEqual(paletteBlocks(withQr, definition).map((block) => block.key), ['hive.logo', 'hive.free_text']);
+});
+
 test('a block is added to an allowed zone with its default settings, never twice and never elsewhere', () => {
   const added = addBlock(catalog, definition, 'hive.logo', 'header_left');
   assert.deepEqual(added.at, { zone: 'header_left', index: 0 });

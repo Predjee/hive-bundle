@@ -169,6 +169,7 @@ final readonly class InvoiceLayoutEditorData
             'label' => $block->label(),
             'zones' => array_map(static fn (InvoiceZone $zone): string => $zone->value, $block->allowedZones()),
             'required' => $block->isRequired(),
+            'unavailable' => $block->unavailableReason(),
             'settings' => array_map(self::setting(...), $block->settings()->fields()),
         ];
     }

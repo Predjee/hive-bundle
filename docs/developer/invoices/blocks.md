@@ -14,6 +14,7 @@ with `#[AsInvoiceBlock]`.
 | `label()` | `string` | Translation key (domain `admin`) the editor picks the block by. |
 | `allowedZones()` | `list<InvoiceZone>` | Where the editor may place it. |
 | `isRequired()` | `bool` | Required blocks cannot be removed from a layout. |
+| `unavailableReason()` | `?string` | Null while the block works; otherwise a translation key (domain `admin`) naming what the site lacks, such as a package. The editor no longer offers it, and `yiggle:hive:check` warns while a layout uses it. |
 | `settings()` | `InvoiceBlockSettings` | The block's settings, built like a settings section's fields: text (one value or one per locale), a switch or a single choice. |
 | `template()` | `string` | The Twig template that renders it. It receives `invoice`, `layout` (`footerText`, `logo` as a data URI or null), `zone` (the zone's key) and the values of `context()`. |
 | `context(InvoiceView $invoice, array $settings)` | `array<string, mixed>` | The values its template receives besides those. |

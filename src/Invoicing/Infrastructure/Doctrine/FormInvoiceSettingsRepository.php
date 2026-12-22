@@ -84,6 +84,18 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
             ->getOneOrNullResult() !== null;
     }
 
+    #[\Override]
+    public function anyInvoicesOnPlacement(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.mode = :placement')
+            ->setParameter('placement', InvoiceMode::OnPlacement)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
     private function entry(FormInterface $form): ?FormInvoiceSettings
     {
         foreach ($this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {

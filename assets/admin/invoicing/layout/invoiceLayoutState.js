@@ -35,12 +35,12 @@ export function placedKeys(definition) {
   return Object.values(definition.zones).flat().map((placement) => placement.block);
 }
 
-/** The blocks that are not on the page yet, required ones first. */
+/** The blocks that are not on the page yet and work on this site, required ones first. */
 export function paletteBlocks(catalog, definition) {
   const placed = new Set(placedKeys(definition));
 
   return catalog.blocks
-    .filter((block) => !placed.has(block.key))
+    .filter((block) => !placed.has(block.key) && !block.unavailable)
     .sort((a, b) => Number(b.required) - Number(a.required));
 }
 

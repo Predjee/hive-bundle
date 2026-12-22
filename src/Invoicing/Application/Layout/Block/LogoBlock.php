@@ -41,6 +41,12 @@ final readonly class LogoBlock implements InvoiceBlockInterface
     }
 
     #[\Override]
+    public function unavailableReason(): ?string
+    {
+        return null;
+    }
+
+    #[\Override]
     public function settings(): InvoiceBlockSettings
     {
         $settings = new InvoiceBlockSettings();

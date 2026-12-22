@@ -39,6 +39,12 @@ final readonly class FreeTextBlock implements InvoiceBlockInterface
     }
 
     #[\Override]
+    public function unavailableReason(): ?string
+    {
+        return null;
+    }
+
+    #[\Override]
     public function settings(): InvoiceBlockSettings
     {
         $settings = new InvoiceBlockSettings();

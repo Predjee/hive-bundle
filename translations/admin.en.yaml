@@ -1297,6 +1297,7 @@ yiggle_hive:
           label: 'Payment instructions'
         payment_qr_code:
           label: 'Payment QR code'
+          unavailable: 'Needs the package bacon/bacon-qr-code on the site; ask your developer to install it.'
         page_number:
           label: 'Page number'
       sample:

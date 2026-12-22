@@ -21,9 +21,15 @@ final readonly class BaconQrCodeRenderer implements QrCodeRendererInterface
     private const int SIZE = 300;
 
     #[\Override]
+    public function isAvailable(): bool
+    {
+        return class_exists(Writer::class);
+    }
+
+    #[\Override]
     public function svgDataUri(string $text): ?string
     {
-        if (! class_exists(Writer::class)) {
+        if (! $this->isAvailable()) {
             return null;
         }
 

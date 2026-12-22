@@ -76,4 +76,16 @@ final class InMemoryFormInvoiceSettings implements FormInvoiceSettingsRepository
 
         return false;
     }
+
+    #[\Override]
+    public function anyInvoicesOnPlacement(): bool
+    {
+        foreach ($this->settings as [$mode]) {
+            if ($mode === InvoiceMode::OnPlacement) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

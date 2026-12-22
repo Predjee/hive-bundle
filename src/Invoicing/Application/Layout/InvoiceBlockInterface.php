@@ -29,6 +29,12 @@ interface InvoiceBlockInterface
      */
     public function isRequired(): bool;
 
+    /**
+     * Null while the block works; otherwise a translation key, domain `admin`, naming what the site lacks. The editor
+     * then no longer offers it, and the setup check names it where a layout uses it.
+     */
+    public function unavailableReason(): ?string;
+
     public function settings(): InvoiceBlockSettings;
 
     /**

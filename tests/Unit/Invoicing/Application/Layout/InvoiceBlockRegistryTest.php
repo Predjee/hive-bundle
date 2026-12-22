@@ -105,6 +105,12 @@ final class InvoiceBlockRegistryTest extends TestCase
             }
 
             #[\Override]
+            public function unavailableReason(): ?string
+            {
+                return null;
+            }
+
+            #[\Override]
             public function settings(): InvoiceBlockSettings
             {
                 $settings = new InvoiceBlockSettings();

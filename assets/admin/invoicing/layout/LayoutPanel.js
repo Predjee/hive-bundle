@@ -123,6 +123,7 @@ function SelectedTab({ data, definition, selected, violations, readOnly, onSetti
   return h('div', { className: styles.fields },
     h('h3', { className: styles.title }, serverLabel(block.label)),
     block.required ? h(Note, null, t('required_help')) : null,
+    block.unavailable ? h(Note, { tone: 'attention' }, serverLabel(block.unavailable)) : null,
     block.settings.length === 0
       ? h('p', { className: fieldStyles.help }, t('selected_no_settings'))
       : block.settings.map((setting) => h(BlockSettingField, {

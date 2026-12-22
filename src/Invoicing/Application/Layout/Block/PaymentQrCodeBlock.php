@@ -21,6 +21,8 @@ final readonly class PaymentQrCodeBlock implements InvoiceBlockInterface
 {
     public const string KEY = 'hive.payment_qr_code';
 
+    public const string UNAVAILABLE = 'yiggle_hive.commerce.invoice_layout.block.payment_qr_code.unavailable';
+
     public function __construct(
         private QrCodeRendererInterface $qrCodes,
     ) {
@@ -42,6 +44,12 @@ final readonly class PaymentQrCodeBlock implements InvoiceBlockInterface
     public function isRequired(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function unavailableReason(): ?string
+    {
+        return $this->qrCodes->isAvailable() ? null : self::UNAVAILABLE;
     }
 
     #[\Override]

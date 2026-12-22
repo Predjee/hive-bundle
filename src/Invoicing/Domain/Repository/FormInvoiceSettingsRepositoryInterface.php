@@ -29,4 +29,9 @@ interface FormInvoiceSettingsRepositoryInterface
     public function saveReminders(FormInterface $form, ReminderSchedule $reminders): void;
 
     public function anySendsInvoices(): bool;
+
+    /**
+     * Whether any form asks to be paid by its invoice, which only the scheduler follows up.
+     */
+    public function anyInvoicesOnPlacement(): bool;
 }
