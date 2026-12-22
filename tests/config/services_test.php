@@ -74,6 +74,7 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
+use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HelpAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HouseStyleAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
@@ -191,6 +192,9 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SettingsSchema::class)
         ->autowire();
     $services->set(HouseStyleAdminController::class)
+        ->autowire()
+        ->tag('controller.service_arguments');
+    $services->set(HelpAdminController::class)
         ->autowire()
         ->tag('controller.service_arguments');
     $services->load(

@@ -1618,6 +1618,40 @@ yiggle_hive:
   no_form_selected: 'No form chosen'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
+  help:
+    button: Help
+    title: 'Help with this screen'
+    close: Close
+    on_this_screen: 'On this screen'
+    connected: 'Connected to'
+    open:
+      forms: 'Show the forms'
+      shop_settings: 'Open shop settings'
+      invoice_layout: 'Open invoice layout'
+    load_failed: 'The help could not be loaded. Try again in a moment.'
+    topics:
+      style:
+        title: 'How style works together'
+        steps:
+          configuration: 'Your website sets a starting style: colours, fonts and corners. An empty field in the house style follows it.'
+          house_style: 'The house style sets the colours, fonts, corners and logo for the whole site. Saving it changes forms and mails at once.'
+          form: 'A form can set its own main colour and logo under Appearance. Everything else follows the house style.'
+          mail_invoice: 'Mails take the look of their form. Each new invoice takes the house style when it is issued; an invoice already sent never changes.'
+    facts:
+      form:
+        forms_follow: '{forms, plural, =0 {There are no forms yet.} one {# form uses the house style} other {# forms use the house style}}{own, plural, =0 {.} one {; # of them has a main colour of its own.} other {; # of them have a main colour of their own.}}'
+        follows_house_style: 'This form follows the house style: main colour {color}.'
+        own_color: 'This form has its own main colour, {color}. Its fonts, corners and other colours come from the house style.'
+      mail:
+        look: 'The mails of this form use main colour {color}{logo, select, yes { and a logo} other { without a logo}}, from the house style and the form''s appearance.'
+        footer: '{source, select, form {The text at the bottom of the mails is this form''s own.} website {The text at the bottom of the mails is the one the website sets for all mails.} other {The mails have no text at the bottom.}}'
+      shop:
+        seller_details: '{missing, plural, =0 {Every business detail invoices and receipts show is filled in.} one {Invoices and receipts still lack # business detail.} other {Invoices and receipts still lack # business details.}}'
+      invoicing:
+        next_look: 'The next invoice takes accent colour {color} and font {font} from the house style.'
+        house_style_unusable: 'The house style cannot go on an invoice, so new invoices keep their previous look until it is changed.'
+        version: 'New invoices use version {number} of the layout, from {date, date, long}.'
+        no_version: 'No invoice has been issued yet; the first one gets the layout with the house style.'
 sulu_activity:
   resource:
     hive_forms: Form

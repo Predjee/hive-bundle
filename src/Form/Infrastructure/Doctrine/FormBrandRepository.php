@@ -46,6 +46,16 @@ final class FormBrandRepository extends ServiceEntityRepository implements FormB
         $entry->rebrand($primaryColor, $logo);
     }
 
+    #[\Override]
+    public function countWithOwnColor(): int
+    {
+        return (int) $this->createQueryBuilder('brand')
+            ->select('COUNT(brand.form)')
+            ->where('brand.primaryColor IS NOT NULL')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     private function entry(FormInterface $form): ?FormBrand
     {
         foreach ($this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {

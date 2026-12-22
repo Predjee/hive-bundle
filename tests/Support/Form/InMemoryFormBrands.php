@@ -30,4 +30,10 @@ final class InMemoryFormBrands implements FormBrandRepositoryInterface
             'primary' => $primaryColor,
         ], logo: $logo);
     }
+
+    #[\Override]
+    public function countWithOwnColor(): int
+    {
+        return \count(array_filter($this->brands, static fn (BrandOverrides $brand): bool => isset($brand->colors['primary'])));
+    }
 }

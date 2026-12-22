@@ -65,6 +65,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Application/Admin/Settings/',
             __DIR__ . '/../../src/Shared/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Brand/',
+            __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Help/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Shared/UserInterface/Controller/',
         ]);
@@ -78,6 +79,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
         $services->load('Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\', '../../src/Shared/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Brand\\', '../../src/Shared/Infrastructure/Sulu/Brand/');
+        $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Help\\', '../../src/Shared/Infrastructure/Sulu/Help/');
         // Read by the font choices of the house style through `service()`.
         $services->get(BrandFontValuesProvider::class)->public();
         $services->alias(HouseStyleAccessInterface::class, SuluHouseStyleAccess::class);

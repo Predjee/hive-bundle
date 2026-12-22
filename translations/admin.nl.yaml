@@ -1618,6 +1618,40 @@ yiggle_hive:
   no_form_selected: 'Geen formulier gekozen'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
+  help:
+    button: Hulp
+    title: 'Hulp bij dit scherm'
+    close: Sluiten
+    on_this_screen: 'Op dit scherm'
+    connected: 'Hangt samen met'
+    open:
+      forms: 'Formulieren bekijken'
+      shop_settings: 'Winkelinstellingen openen'
+      invoice_layout: 'Factuuropmaak openen'
+    load_failed: 'De hulp kon niet worden geladen. Probeer het zo nog eens.'
+    topics:
+      style:
+        title: 'Hoe opmaak samenwerkt'
+        steps:
+          configuration: 'Je website stelt een beginstijl in: kleuren, lettertypen en hoeken. Een leeg veld in de huisstijl volgt die.'
+          house_style: 'De huisstijl bepaalt de kleuren, lettertypen, hoeken en het logo voor de hele site. Opslaan verandert formulieren en mails meteen.'
+          form: 'Een formulier kan onder Uitstraling een eigen hoofdkleur en logo hebben. De rest volgt de huisstijl.'
+          mail_invoice: 'Mails krijgen de uitstraling van hun formulier. Elke nieuwe factuur neemt de huisstijl mee als hij wordt uitgegeven; een verstuurde factuur verandert nooit.'
+    facts:
+      form:
+        forms_follow: '{forms, plural, =0 {Er zijn nog geen formulieren.} one {# formulier gebruikt de huisstijl} other {# formulieren gebruiken de huisstijl}}{own, plural, =0 {.} one {; # daarvan heeft een eigen hoofdkleur.} other {; # daarvan hebben een eigen hoofdkleur.}}'
+        follows_house_style: 'Dit formulier volgt de huisstijl: hoofdkleur {color}.'
+        own_color: 'Dit formulier heeft een eigen hoofdkleur, {color}. Lettertypen, hoeken en de andere kleuren komen uit de huisstijl.'
+      mail:
+        look: 'De mails van dit formulier gebruiken hoofdkleur {color}{logo, select, yes { en een logo} other { zonder logo}}, uit de huisstijl en de uitstraling van het formulier.'
+        footer: '{source, select, form {De tekst onderaan de mails is de eigen tekst van dit formulier.} website {De tekst onderaan de mails is die de website voor alle mails instelt.} other {De mails hebben geen tekst onderaan.}}'
+      shop:
+        seller_details: '{missing, plural, =0 {Alle bedrijfsgegevens die facturen en bonnen tonen zijn ingevuld.} one {Facturen en bonnen missen nog # bedrijfsgegeven.} other {Facturen en bonnen missen nog # bedrijfsgegevens.}}'
+      invoicing:
+        next_look: 'De volgende factuur krijgt accentkleur {color} en lettertype {font} uit de huisstijl.'
+        house_style_unusable: 'De huisstijl kan niet op een factuur, dus nieuwe facturen houden hun vorige uiterlijk tot hij is aangepast.'
+        version: 'Nieuwe facturen gebruiken versie {number} van de opmaak, van {date, date, long}.'
+        no_version: 'Er is nog geen factuur uitgegeven; de eerste krijgt de opmaak met de huisstijl.'
 sulu_activity:
   resource:
     hive_forms: Formulier

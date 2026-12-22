@@ -131,6 +131,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   payments switched on, *Sales* holds the money screens, daily work first: *Invoices*, *Discount codes*, then
   *Invoice layout* and *Shop settings*. Under Sulu's *Settings*, *House style* comes first and *Processing* last,
   before *Activities*.
+- **Help on the screen.** *Help* in the toolbar of *House style*, a form's *Settings* and *Emails*, *Shop settings*,
+  *Invoice layout* and *Invoices* opens a panel beside the screen: its sections, how it is connected to the other
+  screens with this site's own values (which colour a form follows, what the next invoice takes, which business
+  details are missing) and a way to each of them, and how style works together.
 - **Invoices have a list.** *Sales > Invoices* shows every invoice and credit note with its customer, form, amount,
   what is still open, due date and status, filtered by kind, status and date and searchable by number or customer. It
   needs the new *Invoices* permission (`yiggle.hive.invoices`) and leaves out forms whose submissions the editor may

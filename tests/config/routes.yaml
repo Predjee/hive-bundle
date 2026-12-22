@@ -17,6 +17,10 @@ admin_house_style_controller:
     resource: ../../src/Shared/UserInterface/Controller/Admin/HouseStyleAdminController.php
     type: attribute
 
+admin_help_controller:
+    resource: ../../src/Shared/UserInterface/Controller/Admin/HelpAdminController.php
+    type: attribute
+
 admin_submission_export_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute

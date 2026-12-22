@@ -16,6 +16,7 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
+| [052](052-help-lives-in-the-admin.md) | Build each screen's help from its own metadata and from facts the contexts report | Accepted | `Shared`, admin screens |
 | [051](051-invoices-take-the-house-style-when-issued.md) | Take the house style into a new layout version when an invoice is issued | Accepted | `Invoicing`, `Shared` |
 | [050](050-e-invoices-go-out-through-channels.md) | Send e-invoices through channels, written from one EN 16931 document | Accepted | `Invoicing`, `Ordering`, `Notification`, `Processing` |
 | [049](049-one-brand-for-form-mails-and-invoices.md) | Read one Brand in the form, the mails and the invoices | Accepted, amended by 051 | `Shared`, `Form`, `Notification`, `Invoicing` |

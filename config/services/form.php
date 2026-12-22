@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\Help\FormHelpFacts;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
@@ -147,6 +148,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Form/UserInterface/Admin/Resource/',
             __DIR__ . '/../../src/Form/UserInterface/Controller/Admin/',
         ]);
+    // What the help of the form screens and the house style says; it needs no Sulu.
+    $services->set(FormHelpFacts::class);
 
     // The money contexts replace these aliases.
     $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);

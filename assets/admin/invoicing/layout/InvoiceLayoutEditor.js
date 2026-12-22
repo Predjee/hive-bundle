@@ -2,6 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
+import { HelpPanel, helpToolbarItem, helpViewOfRoute } from '../../shared/help';
 import { Note, VisuallyHidden } from '../../shared/ui';
 import { t } from './editorText';
 import InvoicePage from './InvoicePage';
@@ -91,7 +92,10 @@ class InvoiceLayoutEditor extends React.Component {
 
     const { announcement } = store;
 
+    const helpView = helpViewOfRoute(this.props.router);
+
     return h('div', null,
+      helpView ? h(HelpPanel, { view: helpView, router: this.props.router }) : null,
       h(VersionLine, { store }),
       !store.data.canEdit && !store.viewing ? h(Note, null, t('read_only')) : null,
       this.renderEditor(),
@@ -100,5 +104,7 @@ class InvoiceLayoutEditor extends React.Component {
 }
 
 export default withToolbar(observer(InvoiceLayoutEditor), function () {
-  return { items: toolbarItems(this.store) };
+  const helpView = helpViewOfRoute(this.props.router);
+
+  return { items: [...toolbarItems(this.store), ...(helpView ? [helpToolbarItem(helpView)] : [])] };
 });
