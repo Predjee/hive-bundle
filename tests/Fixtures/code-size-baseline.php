@@ -117,11 +117,6 @@ return [
     'Form/UserInterface/Admin/Resource/StepFieldResource.php::StepFieldResource' => [
         'constructor' => 10,
     ],
-    'Invoicing/Application/Invoice/InvoiceDocument.php::InvoiceDocument' => [
-        'methods' => [
-            'view' => 62,
-        ],
-    ],
     'Invoicing/Application/Invoice/InvoiceIssuer.php::InvoiceIssuer' => [
         'constructor' => 8,
     ],

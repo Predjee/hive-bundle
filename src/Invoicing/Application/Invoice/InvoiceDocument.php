@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBuyerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceLineView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
-use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\EpcCreditTransfer;
@@ -38,6 +35,8 @@ final readonly class InvoiceDocument
 
     private TaxRowLabels $labels;
 
+    private InvoicePartyViews $parties;
+
     public function __construct(
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
@@ -45,14 +44,13 @@ final readonly class InvoiceDocument
         private string $defaultLocale,
     ) {
         $this->labels = new TaxRowLabels($translator, $money);
+        $this->parties = new InvoicePartyViews();
     }
 
     public function view(InvoiceInterface $invoice, string $locale, InvoiceBodyMode $bodyMode): InvoiceView
     {
         $format = fn (int $cents): string => $this->money->format($cents, $invoice->getCurrency(), $locale);
         $seller = $invoice->getSeller();
-        $customer = $invoice->getCustomer();
-        $lines = $bodyMode === InvoiceBodyMode::Grouped ? self::grouped($invoice->getLines()) : $invoice->getLines();
         $taxName = self::taxNameOf($invoice->getLines());
 
         return new InvoiceView(
@@ -62,44 +60,11 @@ final readonly class InvoiceDocument
             number: $invoice->getNumber(),
             date: $this->date($invoice->getIssueDate(), $locale),
             creditedNumber: $invoice->getCreditedInvoiceNumber(),
-            seller: new InvoiceSellerView(
-                companyName: $seller['companyName'],
-                address: $seller['address'],
-                postalCode: $seller['postalCode'],
-                city: $seller['city'],
-                countryName: $this->country($seller['country'], $locale),
-                taxNumber: $seller['chargesTax'] ? $seller['taxNumber'] : null,
-                chamberOfCommerceNumber: $seller['chamberOfCommerceNumber'],
-                iban: $seller['iban'],
-                email: $seller['email'],
-                bic: $seller['bic'] ?? null,
-                accountNumber: $seller['accountNumber'] ?? null,
-                bankCode: $seller['bankCode'] ?? null,
-                bankName: $seller['bankName'] ?? null,
-            ),
-            buyer: new InvoiceBuyerView(
-                name: $customer['name'] ?? null,
-                companyName: $customer['companyName'],
-                street: $customer['street'] ?? null,
-                postalCode: $customer['postalCode'] ?? null,
-                city: $customer['city'] ?? null,
-                countryName: $customer['country'] === null ? null : $this->country($customer['country'], $locale),
-                taxId: $customer['taxId'],
-                reference: $customer['reference'] ?? null,
-            ),
-            lines: array_map(static fn (array $line): InvoiceLineView => new InvoiceLineView(
-                label: $line['label'],
-                quantity: $line['quantity'],
-                unitPrice: $format($line['unitPriceMinor']),
-                vatRate: $line['tax'] === null ? '' : TaxDecision::percentageOf($line['tax']['ratePpm']) . '%',
-                amount: $format($line['grossMinor']),
-            ), $lines),
+            seller: $this->parties->seller($seller, $locale),
+            buyer: $this->parties->buyer($invoice->getCustomer(), $locale),
+            lines: self::lineViews($bodyMode === InvoiceBodyMode::Grouped ? self::grouped($invoice->getLines()) : $invoice->getLines(), $format),
             subtotal: $format($invoice->getNetMinor()),
-            vatRows: array_map(fn (array $row): InvoiceVatRowView => new InvoiceVatRowView(
-                label: $this->vatLabel($row, $locale),
-                base: $format($row['netMinor']),
-                amount: $format($row['taxMinor']),
-            ), $invoice->getTaxBreakdown()),
+            vatRows: $this->vatRowViews($invoice->getTaxBreakdown(), $format, $locale),
             total: $format($invoice->getTotalMinor()),
             payment: $this->payment($invoice, $locale),
             chargesTax: $seller['chargesTax'],
@@ -108,6 +73,36 @@ final readonly class InvoiceDocument
             taxNameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
             taxNumberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
         );
+    }
+
+    /**
+     * @param list<Line> $lines
+     * @param \Closure(int): string $format
+     * @return list<InvoiceLineView>
+     */
+    private static function lineViews(array $lines, \Closure $format): array
+    {
+        return array_map(static fn (array $line): InvoiceLineView => new InvoiceLineView(
+            label: $line['label'],
+            quantity: $line['quantity'],
+            unitPrice: $format($line['unitPriceMinor']),
+            vatRate: $line['tax'] === null ? '' : TaxDecision::percentageOf($line['tax']['ratePpm']) . '%',
+            amount: $format($line['grossMinor']),
+        ), $lines);
+    }
+
+    /**
+     * @param list<TaxRow> $rows
+     * @param \Closure(int): string $format
+     * @return list<InvoiceVatRowView>
+     */
+    private function vatRowViews(array $rows, \Closure $format, string $locale): array
+    {
+        return array_map(fn (array $row): InvoiceVatRowView => new InvoiceVatRowView(
+            label: $this->vatLabel($row, $locale),
+            base: $format($row['netMinor']),
+            amount: $format($row['taxMinor']),
+        ), $rows);
     }
 
     /**
@@ -234,11 +229,6 @@ final readonly class InvoiceDocument
         }
 
         return implode(' · ', $parts);
-    }
-
-    private function country(string $code, string $locale): string
-    {
-        return Countries::exists($code) ? Countries::getName($code, $locale) : $code;
     }
 
     /**
