@@ -330,6 +330,42 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(['undo_payment'], $this->moneyActions());
     }
 
+    public function testAnOrderInvoicedWhenPlacedIsNotYetPaidWithWhatIsOpenAndByWhen(): void
+    {
+        $this->placedOrder(invoiceMode: InvoiceMode::OnPlacement);
+        $events = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $events);
+        $events->dispatch(new OrderPlacedEvent($this->order()));
+        $this->em->clear();
+        $dueDate = $this->em->getRepository(Invoice::class)->findAll()[0]->getDueDate();
+        self::assertNotNull($dueDate);
+
+        self::assertSame(['open'], $this->paymentStatuses());
+        $money = $this->moneySection();
+        self::assertSame('open', $money['status']);
+        self::assertSame('Still €15.00 to pay, by ' . \IntlDateFormatter::formatObject($dueDate, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], 'en') . '.', $money['method']);
+
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+            'amount' => 500,
+        ]);
+        self::assertStringStartsWith('Still €10.00 to pay', (string) $this->moneySection()['method']);
+
+        $this->request('POST', self::ENDPOINT, [
+            'receivedOn' => new \DateTimeImmutable()->format('Y-m-d'),
+        ]);
+        self::assertSame([null], $this->paymentStatuses());
+        self::assertNull($this->moneySection()['status']);
+    }
+
+    public function testAnOrderWithoutAnInvoiceIsNotYetPaidWithWhatIsOpen(): void
+    {
+        $this->placedOrder();
+
+        self::assertSame(['open'], $this->paymentStatuses());
+        self::assertSame('Still €15.00 to pay.', $this->moneySection()['method']);
+    }
+
     public function testAnUnpaidOrderStaysToDoEvenWhenMarkedHandled(): void
     {
         $this->placedOrder(handled: true);
@@ -421,12 +457,31 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
      */
     private function moneyActions(): array
     {
-        $detail = $this->request('GET', '/admin/api/hive/submissions/cash-submission');
+        return array_column($this->moneySection()['actions'], 'key');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function moneySection(): array
+    {
+        $detail = $this->request('GET', '/admin/api/hive/submissions/cash-submission?locale=en');
         self::assertResponseIsSuccessful();
         $money = array_column($detail['sections'], null, 'type')['money'] ?? null;
         self::assertIsArray($money);
 
-        return array_column($money['actions'], 'key');
+        return $money;
+    }
+
+    /**
+     * @return list<string|null>
+     */
+    private function paymentStatuses(): array
+    {
+        $list = $this->request('GET', '/admin/api/hive/forms/cash-walk/submissions');
+        self::assertResponseIsSuccessful();
+
+        return array_column($list['_embedded']['hive_submissions'], 'paymentStatus');
     }
 
     /**

@@ -33,4 +33,9 @@ interface OrderDocumentsInterface
     public function invoicesOnPayment(FormInterface $form): bool;
 
     public function anyFormSendsInvoices(): bool;
+
+    /**
+     * The day the order's invoice asks the money by; null without an invoice that asks for it.
+     */
+    public function dueDate(OrderInterface $order): ?\DateTimeImmutable;
 }

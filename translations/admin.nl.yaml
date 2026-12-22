@@ -780,6 +780,8 @@ yiggle_hive:
         total: Totaal
         paid_via: 'Betaling via %provider%'
         paid_offline: 'Contant of per overboeking betaald, ontvangen op %date%'
+        awaited: 'Nog %amount% te betalen.'
+        awaited_by: 'Nog %amount% te betalen, uiterlijk op %date%.'
         documents: Documenten
         documents_empty: 'Nog geen documenten.'
         document:

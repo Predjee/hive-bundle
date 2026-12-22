@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
@@ -102,20 +103,40 @@ final class OrderRepository extends ServiceEntityRepository implements OrderStor
     #[\Override]
     public function unpaidSubmissionsOf(string $formUuid): array
     {
-        $rows = $this->createQueryBuilder('o')
-            ->select('IDENTITY(o.submission) AS submission')
-            ->join('o.submission', 's')
+        $rows = $this->unpaidOffline()
             ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->andWhere('o.lifecycle.state = :placed')
-            ->andWhere('o.paymentMethod = :offline')
-            ->andWhere('s.status = :completed')
             ->setParameter('formUuid', $formUuid)
-            ->setParameter('placed', OrderState::Placed->value)
-            ->setParameter('offline', OrderPaymentMethod::Offline->value)
-            ->setParameter('completed', SubmissionStatus::Completed->value)
             ->getQuery()
             ->getArrayResult();
 
         return array_column($rows, 'submission');
+    }
+
+    #[\Override]
+    public function unpaidAmong(array $submissionUuids): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+        $rows = $this->unpaidOffline()
+            ->andWhere('o.submission IN (:submissions)')
+            ->setParameter('submissions', $submissionUuids)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'submission');
+    }
+
+    private function unpaidOffline(): QueryBuilder
+    {
+        return $this->createQueryBuilder('o')
+            ->select('IDENTITY(o.submission) AS submission')
+            ->join('o.submission', 's')
+            ->andWhere('o.lifecycle.state = :placed')
+            ->andWhere('o.paymentMethod = :offline')
+            ->andWhere('s.status = :completed')
+            ->setParameter('placed', OrderState::Placed->value)
+            ->setParameter('offline', OrderPaymentMethod::Offline->value)
+            ->setParameter('completed', SubmissionStatus::Completed->value);
     }
 }

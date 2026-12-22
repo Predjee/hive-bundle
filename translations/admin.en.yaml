@@ -780,6 +780,8 @@ yiggle_hive:
         total: Total
         paid_via: 'Payment via %provider%'
         paid_offline: 'Paid in cash or by transfer, received on %date%'
+        awaited: 'Still %amount% to pay.'
+        awaited_by: 'Still %amount% to pay, by %date%.'
         documents: Documents
         documents_empty: 'No documents yet.'
         document:

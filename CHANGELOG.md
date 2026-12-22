@@ -180,6 +180,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   "…in Netherlands".
 - **A credit note says the money went back**: "This amount has been refunded." instead of "This amount has been
   paid.".
+- **An order paid in cash or by transfer shows "Not yet paid" until its money is in**, in the submissions list and on
+  the *Payment* panel, which also says how much is still open and, with an invoice, by when.
 - **The plain-text mail puts every answer on its own line**, and the payment terms below the bank account instead of
   after it.
 

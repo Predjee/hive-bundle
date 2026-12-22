@@ -54,6 +54,14 @@ final readonly class OfflinePayments
     }
 
     /**
+     * @return AwaitedPayment|null null unless an editor can still record money for the order
+     */
+    public function awaited(OrderInterface $order): ?AwaitedPayment
+    {
+        return $this->canReceive($order) ? new AwaitedPayment($order->getOpenAmount(), $this->documents?->dueDate($order)) : null;
+    }
+
+    /**
      * Only once something came in and the rest is accepted as paid.
      */
     public function canSettleDifference(OrderInterface $order): bool

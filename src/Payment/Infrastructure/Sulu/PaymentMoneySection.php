@@ -8,12 +8,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\AwaitedPayment;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
@@ -71,7 +73,7 @@ final readonly class PaymentMoneySection
         $reverseCharged = $receipt->notesReverseCharge();
 
         $section = SubmissionDetailSection::money([
-            'status' => $payment?->getStatus()->value,
+            'status' => $this->status($order, $payment),
             'lines' => $lines,
             'discounts' => $discounts,
             'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalMinor()),
@@ -89,12 +91,25 @@ final readonly class PaymentMoneySection
         return $section->withActions(...$this->actions->of($order, $locale));
     }
 
+    private function status(OrderInterface $order, ?SubmissionPaymentInterface $payment): ?string
+    {
+        if ($payment !== null) {
+            return $payment->getStatus()->value;
+        }
+
+        return $this->offlinePayments?->canReceive($order) === true ? PaymentStatus::Open->value : null;
+    }
+
     private function method(OrderInterface $order, ?SubmissionPaymentInterface $payment, string $locale): ?string
     {
         if ($payment !== null) {
             return $this->trans('paid_via', [
                 '%provider%' => $this->providerName($payment->getProvider(), $locale),
             ], $locale);
+        }
+        $awaited = $this->offlinePayments?->awaited($order);
+        if ($awaited !== null) {
+            return $this->awaitedText($awaited, $locale);
         }
         $paidAt = $order->getPaidAt();
         if ($paidAt === null || $this->offlinePayments?->isOffline($order) !== true) {
@@ -103,6 +118,21 @@ final readonly class PaymentMoneySection
 
         return $this->trans('paid_offline', [
             '%date%' => \IntlDateFormatter::formatObject($paidAt, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+        ], $locale);
+    }
+
+    private function awaitedText(AwaitedPayment $awaited, string $locale): string
+    {
+        $amount = $this->money->format($awaited->open->minor, $awaited->open->currency, $locale);
+        if ($awaited->dueDate === null) {
+            return $this->trans('awaited', [
+                '%amount%' => $amount,
+            ], $locale);
+        }
+
+        return $this->trans('awaited_by', [
+            '%amount%' => $amount,
+            '%date%' => \IntlDateFormatter::formatObject($awaited->dueDate, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
         ], $locale);
     }
 

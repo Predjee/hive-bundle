@@ -53,4 +53,10 @@ final readonly class InvoiceOrderDocuments implements OrderDocumentsInterface
     {
         return $this->settings->anySendsInvoices();
     }
+
+    #[\Override]
+    public function dueDate(OrderInterface $order): ?\DateTimeImmutable
+    {
+        return $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY)?->getDueDate();
+    }
 }
