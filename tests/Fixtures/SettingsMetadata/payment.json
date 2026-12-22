@@ -95,10 +95,17 @@
                 "colspan": 4,
                 "visibleCondition": null,
                 "disabledCondition": null,
-                "type": "number",
+                "type": "hive_money",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "currency_field",
+                        "type": "string",
+                        "value": "currency",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {

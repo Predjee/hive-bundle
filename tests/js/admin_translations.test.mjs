@@ -10,6 +10,7 @@ import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout
 import { SETTINGS_GROUPS } from '../../assets/admin/form/builder/settingsGroups.js';
 import { RECEIVER_TYPES } from '../../assets/admin/notification/mail/recipientRows.js';
 import { WHEN_CHOICES } from '../../assets/admin/notification/webhook/webhookRows.js';
+import { confirmation, DIFFERENCE, PAY_BACK, RECEIVE } from '../../assets/admin/ordering/offlinePayment/paymentEntry.js';
 import { ROOT, translateCalls } from './support/translateCalls.mjs';
 import { LOCALES, translationKeys } from './support/translationKeys.mjs';
 
@@ -25,6 +26,10 @@ const signalStatuses = enumValues('src/Processing/Application/Monitoring/SignalS
 const IMPACT_DIALOGS = ['delete_field_dialog', 'field_name_dialog'];
 const problemKinds = matches('assets/admin/form/builder/definitionProblems.js', /add\('([a-z_]+)'/g)
   .concat(matches('assets/admin/form/builder/definitionProblems.js', /\[\s*'([a-z_]+)'\s*[,\]]/g));
+
+const paymentOutcomes = [RECEIVE, DIFFERENCE, PAY_BACK].flatMap((mode) => [null, 0, 500, 1000].flatMap((amount) => [true, false].flatMap((invoice) => [true, false]
+  .map((sendInvoice) => confirmation(amount === null ? null : { open: 1000 }, mode, amount, { invoice, sendInvoice })))));
+const offlinePaymentKey = (key) => `yiggle_hive.commerce.offline_payment.dialog.${key}`;
 
 /**
  * `file|argument as written` => the keys it can produce.
@@ -69,6 +74,8 @@ const BUILT = {
   'assets/admin/notification/webhook/WebhookCard.js|`when_${when}`': each(WHEN_CHOICES, (when) => `yiggle_hive.webhook.card.when_${when}`),
   'assets/admin/notification/webhook/WebhookCard.js|label': each(matches('assets/admin/notification/webhook/WebhookCard.js', /event\(\w+, '([a-z_]+)'\)/g), (label) => `yiggle_hive.webhook.card.${label}`),
   'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|`kind_${payment.kind}`': each(enumValues('src/Ordering/Domain/Model/ReceivedPaymentKind.php'), (kind) => `yiggle_hive.commerce.offline_payment.dialog.kind_${kind}`),
+  'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|key': [...new Set(paymentOutcomes.flatMap((outcome) => outcome.consequences))].map(offlinePaymentKey),
+  'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|outcome.action': [...new Set(paymentOutcomes.map((outcome) => outcome.action))].map(offlinePaymentKey),
   'assets/admin/processing/ProcessingOverview.js|`signal.${signal.key}.label`': each(constants('src/Processing/Application/Monitoring/ProcessingHealth.php'), (key) => `yiggle_hive.processing.signal.${key}.label`),
   'assets/admin/processing/ProcessingOverview.js|`signal.${signal.key}.hint`': each(constants('src/Processing/Application/Monitoring/ProcessingHealth.php'), (key) => `yiggle_hive.processing.signal.${key}.hint`),
   'assets/admin/processing/ProcessingOverview.js|`status.${signal.status}`': each(signalStatuses, (status) => `yiggle_hive.processing.status.${status}`),
