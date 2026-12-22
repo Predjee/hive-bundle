@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Payment\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
+use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -19,7 +19,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
     public const string VALIDITY = 'P14D';
 
     public function __construct(
-        private UrlGeneratorInterface $urlGenerator,
+        private WebsitePathsInterface $paths,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
@@ -32,7 +32,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
             return null;
         }
 
-        $path = $this->urlGenerator->generate('hive_pay', [
+        $path = $this->paths->path('hive_pay', [
             'submission' => $submission->getUuid(),
         ]);
 

@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 
 /**
@@ -22,7 +22,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
     public const string VALIDITY = 'P30D';
 
     public function __construct(
-        private UrlGeneratorInterface $urlGenerator,
+        private WebsitePathsInterface $paths,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
@@ -37,7 +37,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
             return null;
         }
 
-        $path = $this->urlGenerator->generate('hive_invoice', [
+        $path = $this->paths->path('hive_invoice', [
             'invoice' => $invoice->getId(),
             'order' => $order->getId(),
         ]);

@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Brand\HouseStyleRepository;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
@@ -28,6 +29,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\SuluHouseStyleAccess;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\WebsitePaths;
 
 /*
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
@@ -95,6 +97,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
+    $services->alias(WebsitePathsInterface::class, WebsitePaths::class);
     $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);
     $services->alias(PublicFilesInterface::class, PublicFiles::class);
 

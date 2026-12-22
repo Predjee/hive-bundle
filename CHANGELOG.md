@@ -167,6 +167,14 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_orders` gets `payment_method` (`offline` for an order of a form paid outside the site that never started an
   online payment) and `hive_form_payment_settings` gets `business_transfer_allowed` (off).
 
+### Fixed
+
+- **The invoice and payment links in mails also work with the worker on `bin/console`.** In a Sulu host that command
+  boots the admin kernel, which has no website routes, so since 0.7 the confirmation mail of a paid order with its
+  invoice link failed and ended in *Processing > Failed*, and so did the mail with a link to pay again. The bundle now
+  builds these links from its own website routes, whichever kernel the worker runs on. Failed messages can be retried
+  under *Processing*.
+
 ## [0.7.2] - 2026-12-17
 
 ### Fixed
