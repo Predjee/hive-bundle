@@ -38,7 +38,7 @@ final class BrandDefaults
         $system = BrandFont::builtIn()[BrandFont::SYSTEM];
 
         return new Brand(
-            BrandColors::of(array_map(BrandColor::fromHex(...), self::COLORS)),
+            BrandColors::defaults(array_map(BrandColor::fromHex(...), self::COLORS)),
             new BrandTypography($system, $system),
             BrandRadii::of(self::RADII),
         );

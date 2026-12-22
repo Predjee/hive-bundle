@@ -103,6 +103,9 @@
    | `mail.theme.radius_sm`, `_md`, `_lg` | `brand.radii.small`, `medium`, `large` |
    | `mail.theme.subtle`, `.border_strong` | derived, no setting |
 
+   `brand.colors.primary_text` is new: the colour of links, the invoice accent and other text in your primary. Left
+   out, it follows your primary, darkened until it reads on white; set it when you want another shade.
+
    An overridden `form_mail.html.twig` or `admin_digest.html.twig` reads `branding.theme` under the new names
    (`on_brand` → `on_primary`, `body` → `text`, `font_family` → `font_body`) and no longer gets `branding.brandColor`
    (use `branding.theme.primary`). Better: extend the bundle's template and override only the block you change (see

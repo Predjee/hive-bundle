@@ -73,7 +73,7 @@ yiggle_hive:
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `brand.colors.<role>` | the stylesheet's colours | Your house colours differ. Roles: `primary`, `on_primary`, `primary_text`, `text`, `muted`, `border`, `surface`, `background`, `danger`; hex `#rrggbb`. |
+| `brand.colors.<role>` | the stylesheet's colours | Your house colours differ. Roles: `primary`, `on_primary`, `primary_text`, `text`, `muted`, `border`, `surface`, `background`, `danger`; hex `#rrggbb`. Left out, `primary_text` (links and accents) is your primary darkened until it reads on white, and `on_primary` is white or your text colour, whichever reads better on the primary. |
 | `brand.fonts.<name>` | none | You host a font of your own. Files are paths under `public/`, `.woff2` or `.ttf`; `yiggle:hive:check` reports a missing one. Never from another host. |
 | `brand.typography.body`, `.heading` | `system` | Another font for text or headings: `system`, `modern` (DejaVu Sans), `classic` (DejaVu Serif) or one of your own. |
 | `brand.radii.<size>` | `small` 6, `medium` 12, `large` 16 | Rounder or squarer corners, 0–40 whole pixels. On the form, `medium` rounds fields and buttons, `large` the cards. |
