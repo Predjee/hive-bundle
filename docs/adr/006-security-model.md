@@ -174,7 +174,8 @@ them against the threat table of the commerce plan and OWASP ASVS level 2. The r
   `yiggle_hive.uri_signer`; an invoice link also names its order. Every failure is a 404. Opening a retry link only
   shows a button, and the payment starts on a same-host POST.
 - **Documents served locked down.** Invoices go out with `default-src 'none'`, `frame-ancestors 'none'`,
-  `nosniff`, `no-referrer`, `noindex` and `no-store`. Dompdf runs without remote resources, PHP or JavaScript.
+  `nosniff`, `no-referrer`, `noindex` and `no-store`. An HTML invoice may only add its inline stylesheet and `data:`
+  images and fonts (the embedded logo, QR code and brand fonts), never a network source or a script. Dompdf runs without remote resources, PHP or JavaScript.
 - **Outbound calls to fixed hosts.** VIES is called on a fixed URL with the number in the body, a 5 second timeout,
   no redirects and a per-IP limit; no answer leaves the number *pending* and VAT is charged. Webhooks keep
   `NoPrivateNetworkHttpClient`.

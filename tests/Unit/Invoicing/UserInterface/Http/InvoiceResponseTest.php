@@ -19,7 +19,7 @@ final class InvoiceResponseTest extends TestCase
     public function testAnInvoiceIsServedLockedDown(Response $response): void
     {
         self::assertSame(
-            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
             $response->headers->get('Content-Security-Policy'),
         );
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));

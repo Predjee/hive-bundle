@@ -9,8 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Invoicing\Application\Invoice\RenderedInvoice;
 
 /**
- * Never cached or indexed. An HTML invoice runs no script and loads nothing: its only allowance is the template's
- * inline stylesheet.
+ * Never cached or indexed. An HTML invoice runs no script and loads nothing from outside the document: it may only use
+ * the template's inline stylesheet and the logo, QR code and fonts embedded as data: URIs.
  *
  * @internal
  */
@@ -31,7 +31,7 @@ final class InvoiceResponse
         $response = new Response($invoice->content, Response::HTTP_OK, [
             'Content-Type' => $invoice->mimeType . ($invoice->mimeType === 'text/html' ? '; charset=UTF-8' : ''),
             'Content-Disposition' => HeaderUtils::makeDisposition($disposition, $invoice->filename),
-            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
             'X-Content-Type-Options' => 'nosniff',
             'X-Robots-Tag' => 'noindex, nofollow',
             'Referrer-Policy' => 'no-referrer',
