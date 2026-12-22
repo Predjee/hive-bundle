@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Layout\View;
 
 /**
- * How the invoice names its tax and which notes about it apply.
+ * How the invoice names its tax and which notes about it apply. A price is exempt only from a seller that charges tax.
  *
  * @api
  */
@@ -19,6 +19,7 @@ final readonly class InvoiceTaxView
     public function __construct(
         public bool $charged,
         public bool $reverseCharged,
+        public bool $exempt,
         public string $name,
         public string $nameInSentence,
         public string $numberLabel,

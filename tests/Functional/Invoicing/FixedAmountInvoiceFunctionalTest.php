@@ -34,14 +34,17 @@ final class FixedAmountInvoiceFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('10,33', $html);
         self::assertStringContainsString('2,17', $html);
         self::assertStringContainsString('21', $html);
+        self::assertStringNotContainsString('vrijgesteld', $html);
     }
 
-    public function testAnExemptFixedAmountIsInvoicedAsExempt(): void
+    public function testAnExemptFixedAmountSaysWhyNoVatIsCharged(): void
     {
         $invoice = $this->invoiceFor(TaxCategory::Exempt);
 
         self::assertSame([1250, 0, 1250], [$invoice->getNetMinor(), $invoice->getTaxMinor(), $invoice->getTotalMinor()]);
-        self::assertStringContainsString('vrijgesteld (over € 12,50)', $this->html($invoice));
+        $html = $this->html($invoice);
+        self::assertStringContainsString('vrijgesteld (over € 12,50)', $html);
+        self::assertSame(1, substr_count($html, 'Deze levering is vrijgesteld van belasting.'));
     }
 
     private function invoiceFor(TaxCategory $category): Invoice

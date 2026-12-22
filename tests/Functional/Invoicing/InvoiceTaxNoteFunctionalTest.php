@@ -26,7 +26,20 @@ final class InvoiceTaxNoteFunctionalTest extends FunctionalTestCase
         self::assertStringNotContainsString('betaald', $note);
     }
 
-    private function render(?string $creditedNumber): string
+    public function testAnExemptPriceSaysWhyNoTaxIsCharged(): void
+    {
+        self::assertStringContainsString('Deze levering is vrijgesteld van btw.', $this->render(creditedNumber: null, exempt: true));
+    }
+
+    public function testASellerWithoutTaxSaysSoAndNothingAboutAnExemption(): void
+    {
+        $note = $this->render(creditedNumber: null, charged: false);
+
+        self::assertStringContainsString('Er wordt geen belasting berekend.', $note);
+        self::assertStringNotContainsString('vrijgesteld', $note);
+    }
+
+    private function render(?string $creditedNumber, bool $exempt = false, bool $charged = true): string
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
@@ -36,9 +49,12 @@ final class InvoiceTaxNoteFunctionalTest extends FunctionalTestCase
 
         return $twig->render('@YiggleHive/invoicing/blocks/tax_note.html.twig', [
             'invoice' => [
+                'locale' => 'nl',
                 'tax' => [
                     'reverseCharged' => false,
-                    'charged' => true,
+                    'charged' => $charged,
+                    'exempt' => $exempt,
+                    'nameInSentence' => 'btw',
                 ],
                 'payment' => null,
                 'creditedNumber' => $creditedNumber,

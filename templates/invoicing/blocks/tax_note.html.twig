@@ -1,4 +1,5 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% if invoice.tax.reverseCharged %}<p>{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>{% endif %}
 {% if not invoice.tax.charged %}<p>{{ 'yiggle_hive.commerce.invoice.no_vat'|trans }}</p>{% endif %}
+{% if invoice.tax.exempt %}<p>{{ 'yiggle_hive.commerce.invoice.exempt'|trans({'%tax%': invoice.tax.nameInSentence}, 'yiggle_hive', invoice.locale) }}</p>{% endif %}
 {% if invoice.payment is null %}<p class="hive-muted">{{ (invoice.creditedNumber is null ? 'yiggle_hive.commerce.invoice.paid' : 'yiggle_hive.commerce.invoice.refunded')|trans }}</p>{% endif %}

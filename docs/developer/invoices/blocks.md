@@ -29,7 +29,8 @@ shows is already formatted for the invoice's currency and language. Every value 
 or settings, so its template escapes everything and never renders HTML from a value.
 
 `InvoiceView::$tax` (`InvoiceTaxView`) names the tax as the invoice's seller and buyer use it (`name`, `nameInSentence`,
-`numberLabel`) and says whether the seller charges tax (`charged`) and whether it is reverse-charged.
+`numberLabel`) and says whether the seller charges tax (`charged`), whether it is reverse-charged and whether a price is exempt
+(`exempt`).
 
 `InvoiceView::$payment` (`InvoicePaymentView`) holds what an invoice issued before payment asks for: amount due, due
 date, payment terms, reference and the seller's account. It is `null` on an invoice issued on payment and on a credit
@@ -46,7 +47,7 @@ note, so a block that shows payment details checks it first.
 | `hive.invoice_details` | Invoice details | — |
 | `hive.lines` | Lines | — |
 | `hive.totals` | Totals | — |
-| `hive.tax_note` | Tax note | — |
+| `hive.tax_note` | Tax note | —; the reverse-charge note, that no tax is charged, or that a price is exempt (`InvoiceTaxView::$exempt`) |
 | `hive.payment_instructions` | Payment instructions | —; required, in the notes. Amount due, due date, payment reference, the bank account and the payment terms of an invoice issued before payment; empty on any other document |
 | `hive.payment_qr_code` | Payment QR code | —; in the notes. An EPC QR code a banking app scans, only on an invoice that asks for euro to an IBAN in a SEPA country and only with `bacon/bacon-qr-code` installed; empty otherwise |
 | `hive.free_text` | Free text | the text, per language |

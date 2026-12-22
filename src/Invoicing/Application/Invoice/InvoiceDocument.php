@@ -78,10 +78,19 @@ final readonly class InvoiceDocument
         return new InvoiceTaxView(
             charged: $invoice->getSeller()['chargesTax'],
             reverseCharged: $invoice->isReverseCharged(),
+            exempt: $invoice->getSeller()['chargesTax'] && self::hasExemptRow($invoice->getTaxBreakdown()),
             name: $this->translator->trans('yiggle_hive.tax.name.' . $name, [], self::DOMAIN, $locale),
             nameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $name, [], self::DOMAIN, $locale),
             numberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $name, [], self::DOMAIN, $locale),
         );
+    }
+
+    /**
+     * @param list<TaxRow> $rows
+     */
+    private static function hasExemptRow(array $rows): bool
+    {
+        return array_any($rows, fn (array $row): bool => $row['scheme'] === TaxScheme::Exempt->value);
     }
 
     /**
