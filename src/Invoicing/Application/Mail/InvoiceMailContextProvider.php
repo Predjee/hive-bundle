@@ -10,12 +10,14 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
+use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
@@ -43,6 +45,8 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
 
     private const string REMINDER_NUMBER = 'reminder_number';
 
+    private const string INVOICE_NUMBER = 'invoice_number';
+
     private const array DUTCH_ALIASES = [
         'te_betalen' => self::AMOUNT_DUE,
         'vervaldatum' => self::DUE_DATE,
@@ -50,6 +54,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         'rekeningnummer' => self::BANK_ACCOUNT,
         'openstaand_bedrag' => self::AMOUNT_OPEN,
         'herinnering' => self::REMINDER_NUMBER,
+        'factuurnummer' => self::INVOICE_NUMBER,
     ];
 
     public function __construct(
@@ -64,7 +69,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         $order = $this->orders->findBySubmission($submission);
         if ($order === null) {
@@ -74,16 +79,16 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
                 'paymentInstructions' => null,
             ];
         }
-        $invoice = $statusMail ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
-        $creditNotes = $statusMail
-            ? array_filter($this->invoices->forOrder($order), static fn (InvoiceInterface $document): bool => $document->getType() === InvoiceType::CreditNote)
-            : [];
-        $creditNote = $creditNotes === [] ? null : end($creditNotes);
+        // A reminder asks for the same money as the confirmation; other status mails only follow a credit note.
+        $reminder = $statusMail?->type === InvoiceMailType::InvoiceReminder;
+        $asksForMoney = $statusMail === null || $reminder;
+        $invoice = $asksForMoney ? $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY) : null;
+        $creditNote = $asksForMoney ? null : $this->latestCreditNote($order);
 
         return [
             'invoiceUrl' => $invoice?->getType() === InvoiceType::Invoice ? $this->links->generate($invoice) : null,
             'creditNoteUrl' => $creditNote === null ? null : $this->links->generate($creditNote),
-            'paymentInstructions' => $invoice === null ? null : $this->instructions($form, $order, $invoice),
+            'paymentInstructions' => $invoice === null ? null : $this->instructions($form, $order, $invoice, $reminder),
         ];
     }
 
@@ -91,7 +96,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     public function variableNames(FormInterface $form): array
     {
         return $this->invoiceSettings->modeOf($form) === InvoiceMode::OnPlacement
-            ? [self::AMOUNT_DUE, self::AMOUNT_OPEN, self::DUE_DATE, self::PAYMENT_REFERENCE, self::BANK_ACCOUNT, self::REMINDER_NUMBER]
+            ? [self::INVOICE_NUMBER, self::AMOUNT_DUE, self::AMOUNT_OPEN, self::DUE_DATE, self::PAYMENT_REFERENCE, self::BANK_ACCOUNT, self::REMINDER_NUMBER]
             : [];
     }
 
@@ -100,20 +105,35 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     {
         $order = $this->orders->findBySubmission($submission);
         $invoice = $order === null ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
-        $instructions = $order === null || $invoice === null ? null : $this->instructions($form, $order, $invoice);
+        $instructions = $order === null || $invoice === null ? null : $this->instructions($form, $order, $invoice, false);
         $variables = [
             self::AMOUNT_DUE => $instructions->amountDue ?? '',
             self::DUE_DATE => $instructions->dueDate ?? '',
             self::PAYMENT_REFERENCE => $instructions->reference ?? '',
             self::BANK_ACCOUNT => $instructions->bankAccount ?? '',
             self::AMOUNT_OPEN => $order === null || $instructions === null ? '' : $this->openAmount($form, $order),
-            self::REMINDER_NUMBER => $invoice === null || Invoice::of($invoice)->getRemindersSent() === 0 ? '' : (string) Invoice::of($invoice)->getRemindersSent(),
+            self::INVOICE_NUMBER => $instructions === null ? '' : (string) $invoice?->getNumber(),
+            self::REMINDER_NUMBER => self::reminderNumber($invoice),
         ];
         foreach (self::DUTCH_ALIASES as $alias => $name) {
             $variables[$alias] = $variables[$name];
         }
 
         return $variables;
+    }
+
+    private static function reminderNumber(?InvoiceInterface $invoice): string
+    {
+        $sent = $invoice === null ? 0 : Invoice::of($invoice)->getRemindersSent();
+
+        return $sent === 0 ? '' : (string) $sent;
+    }
+
+    private function latestCreditNote(OrderInterface $order): ?InvoiceInterface
+    {
+        $creditNotes = array_filter($this->invoices->forOrder($order), static fn (InvoiceInterface $document): bool => $document->getType() === InvoiceType::CreditNote);
+
+        return $creditNotes === [] ? null : end($creditNotes);
     }
 
     private function openAmount(FormInterface $form, OrderInterface $order): string
@@ -123,12 +143,13 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         return $this->money->format(max(0, $open->minor), $open->currency, $this->locale->of($form));
     }
 
-    private function instructions(FormInterface $form, OrderInterface $order, InvoiceInterface $invoice): ?InvoicePaymentView
+    private function instructions(FormInterface $form, OrderInterface $order, InvoiceInterface $invoice, bool $stillOpen): ?InvoicePaymentView
     {
         if ($order->getState() !== OrderState::Placed || $invoice->getType() !== InvoiceType::Invoice) {
             return null;
         }
+        $payment = $this->document->payment($invoice, $this->locale->of($form));
 
-        return $this->document->payment($invoice, $this->locale->of($form));
+        return $stillOpen ? $payment?->withAmountDue($this->openAmount($form, $order)) : $payment;
     }
 }

@@ -76,7 +76,7 @@ final readonly class SubmissionMailComposer
                 'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getReference(),
-                ...$this->contributions->context($form, $submission, $statusMail !== null),
+                ...$this->contributions->context($form, $submission, $statusMail['occasion'] ?? null),
             ],
             attachments: $this->attachments($form, $submission, $submissionData, $isAdmin, $statusMail['occasion'] ?? null),
         );

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\ExtraPayment;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Application\Admin\ExtraPayment\ExtraPaymentKind;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -23,9 +24,9 @@ final readonly class ExtraPaymentMailContextProvider implements MailContextProvi
     }
 
     #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
-        $extra = ! $statusMail && $this->extraPayments->ofSubmissions([$submission->getUuid()]) !== [];
+        $extra = $statusMail === null && $this->extraPayments->ofSubmissions([$submission->getUuid()]) !== [];
 
         return [
             'extraPayment' => $extra ? ExtraPaymentKind::of($submission)->value : null,

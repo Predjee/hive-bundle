@@ -23,10 +23,10 @@ final readonly class PlacesMailContextProvider implements MailContextProviderInt
     }
 
     #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         return [
-            'overLimitPlaces' => $statusMail ? 0 : $this->reservations->placesOverLimit($submission),
+            'overLimitPlaces' => $statusMail !== null ? 0 : $this->reservations->placesOverLimit($submission),
         ];
     }
 

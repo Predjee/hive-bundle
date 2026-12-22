@@ -32,7 +32,7 @@ final readonly class MailContributions
     /**
      * @return array<string, mixed>
      */
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         $context = [];
         foreach ($this->contextProviders as $provider) {

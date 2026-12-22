@@ -236,7 +236,7 @@ step; the arrow keys move through it and the data lands where the cursor was:
 | `{{nickname\|friend}}` | The answer, or `friend` when it is empty. |
 | `{{reference}}`, `{{date}}`, `{{form}}` | The submission reference people can read out (such as `K7M4-Q2XP`), its date and the form title. |
 | `{{total}}`, `{{payment_status}}` | The amount and payment status, on forms with a price. |
-| `{{amount_due}}`, `{{due_date}}`, `{{payment_reference}}`, `{{bank_account}}` | What to pay, by when, with which reference and to which account, on forms that invoice when the order is placed. Empty once the order is paid. |
+| `{{invoice_number}}`, `{{amount_due}}`, `{{due_date}}`, `{{payment_reference}}`, `{{bank_account}}` | Which invoice, what to pay, by when, with which reference and to which account, on forms that invoice when the order is placed. Empty once the order is paid. A payment reminder shows the same instructions and the invoice link by itself, with what is still open as the amount due. |
 | `{{amount_open}}`, `{{reminder_number}}` | What is still open of an invoice and which reminder this is (1, 2 or 3), for [payment reminders](invoices.md#payment-reminders). The number is empty in other mails. |
 
 For a repeatable group `participants`:

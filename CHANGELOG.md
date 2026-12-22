@@ -178,6 +178,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **An invoice reminder says how to pay.** It shows the amount still open after part payments, the due date, the
+  payment reference, the bank account and the link to the invoice, like the confirmation of a pay-on-invoice order.
+  The mail text can use `{{invoice_number}}`.
 - **The setup check names what invoices need but the site lacks.** `yiggle:hive:check` fails when a form invoices
   when the order is placed but `symfony/scheduler` is not installed, as overdue invoices and reminders then never go
   out, and warns when the invoice layout has the *Payment QR code* block without `bacon/bacon-qr-code`. The layout

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Pricing\Application\Mail;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -20,7 +21,7 @@ final readonly class TotalMailContextProvider implements MailContextProviderInte
     private const string TOTAL = 'total';
 
     #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         return [];
     }

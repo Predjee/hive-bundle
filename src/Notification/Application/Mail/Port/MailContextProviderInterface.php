@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Port;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -18,9 +19,11 @@ interface MailContextProviderInterface
     public const string TAG = 'yiggle_hive.mail_context_provider';
 
     /**
+     * @param StatusMailOccasion|null $statusMail the status mail being written, null for the confirmation
+     *
      * @return array<string, mixed> Twig context of the mail template
      */
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array;
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array;
 
     /**
      * @return list<string> the variables the editor's picker offers for the form; variables() may add aliases of them

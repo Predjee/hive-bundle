@@ -26,4 +26,12 @@ final readonly class InvoicePaymentView
         public ?string $transferCode,
     ) {
     }
+
+    /**
+     * The same request for what is still open; its QR code asked for the whole amount, so it goes.
+     */
+    public function withAmountDue(string $amountDue): self
+    {
+        return new self($amountDue, $this->dueDate, $this->terms, $this->reference, $this->bankAccount, $this->accountHolder, null);
+    }
 }

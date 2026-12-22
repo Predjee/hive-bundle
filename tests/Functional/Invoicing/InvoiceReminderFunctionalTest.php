@@ -60,6 +60,31 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
         self::assertSame(1, (int) $this->em->getConnection()->fetchOne('SELECT reminders_sent FROM hive_invoices'));
     }
 
+    public function testAReminderSaysWhatIsStillOpenAndHowToPayIt(): void
+    {
+        $order = $this->invoicedOrder();
+        $order->receivePayment(500, new \DateTimeImmutable(), new \DateTimeImmutable());
+        $this->em->flush();
+        $this->dueDaysAgo(1);
+        $before = \count(self::getMailerMessages());
+
+        self::assertSame(1, $this->reminders()->send());
+
+        $mail = \array_slice(self::getMailerMessages(), $before)[0];
+        self::assertInstanceOf(Email::class, $mail);
+        $reference = (string) $this->em->getConnection()->fetchOne('SELECT payment_reference FROM hive_invoices');
+        foreach ([
+            'html' => html_entity_decode(strip_tags((string) $mail->getHtmlBody())),
+            'text' => (string) $mail->getTextBody(),
+        ] as $part => $body) {
+            $body = str_replace("\u{a0}", ' ', $body);
+            self::assertMatchesRegularExpression('/Amount due:?\s*€\s?10\.00/', $body, $part . ': what is still open, not the € 15.00 invoiced.');
+            self::assertStringContainsString($reference, $body, $part);
+            self::assertStringContainsString('NL91 ABNA 0417 1643 00', $body, $part);
+            self::assertStringContainsString('/_hive/invoice/', (string) ($part === 'html' ? $mail->getHtmlBody() : $body), $part . ': the link to the invoice.');
+        }
+    }
+
     public function testAPaidOrderIsNotReminded(): void
     {
         $order = $this->invoicedOrder();
@@ -96,6 +121,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
                 'email' => 'ann@example.test',
             ],
         ], SearchText::none(), AnswerKeys::none());
+        $submission->returnTo('https://shop.example.test/walk');
         $submission->complete();
         $order = new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Walk', 1, 1500, true, 1500, 0, 1500),

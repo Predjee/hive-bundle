@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Payment\Application\Mail;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
@@ -34,11 +35,11 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
     {
         return [
             // The refund mail goes out after payment, so only a mail while the payment is open gets the button.
-            'paymentUrl' => $statusMail && $submission->getStatus() === SubmissionStatus::AwaitingPayment ? $this->retryUrls?->generate($submission) : null,
+            'paymentUrl' => $statusMail !== null && $submission->getStatus() === SubmissionStatus::AwaitingPayment ? $this->retryUrls?->generate($submission) : null,
             'paymentStatus' => $this->charges->collectsOnline($form) ? $this->payments->latestOf($submission)?->getStatus()->value : null,
         ];
     }

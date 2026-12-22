@@ -119,6 +119,7 @@ yiggle_hive:
       bank_account: 'Bank account'
       amount_open: 'Amount still open'
       reminder_number: 'Reminder number'
+      invoice_number: 'Invoice number'
       form: 'Form name'
       group_repeat: 'repeat per row (block)…'
       group_list: 'list (one line per row)'
