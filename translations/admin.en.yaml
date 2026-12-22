@@ -1081,6 +1081,7 @@ yiggle_hive:
         paid_back: 'The amount is recorded as paid back to the customer.'
         confirm_pay_back: 'Record as paid back'
         confirm_difference: 'Accept the difference'
+        confirm_part: 'Record {amount}'
         loading: 'Loading…'
         load_error: 'The order could not be loaded. Please try again.'
         error: 'The payment could not be marked as received. Please try again.'

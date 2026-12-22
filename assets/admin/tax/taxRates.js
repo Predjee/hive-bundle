@@ -93,3 +93,12 @@ export function rateFromFinding(finding) {
 export function suggestedRate(types, category) {
   return types.find((type) => type.category === category)?.suggestion ?? '';
 }
+
+/** "Nederland" for ('NL', 'nl'); the code itself where the browser cannot name it. */
+export function regionName(code, locale) {
+  try {
+    return new Intl.DisplayNames([locale || 'en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

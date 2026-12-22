@@ -174,6 +174,14 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   invoice link failed and ended in *Processing > Failed*, and so did the mail with a link to pay again. The bundle now
   builds these links from its own website routes, whichever kernel the worker runs on. Failed messages can be retried
   under *Processing*.
+- **The fixed amount is typed as money.** *Payment > Fixed amount* shows the currency sign, takes a decimal comma and
+  responds to the first click, like the other amount fields; emptying it clears the amount.
+- **The tax rates heading names the country in the admin's language**, "Belastingtarieven in Nederland" instead of
+  "…in Netherlands".
+- **A credit note says the money went back**: "This amount has been refunded." instead of "This amount has been
+  paid.".
+- **The plain-text mail puts every answer on its own line**, and the payment terms below the bank account instead of
+  after it.
 
 ## [0.7.2] - 2026-12-17
 

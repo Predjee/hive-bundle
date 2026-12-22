@@ -151,6 +151,7 @@ yiggle_hive:
       exempt: 'Deze levering is vrijgesteld van %tax%.'
       pdf_copy: 'Pdf-kopie van %number%'
       paid: 'Dit bedrag is betaald.'
+      refunded: 'Dit bedrag is teruggestort.'
       number: Nummer
       reference: 'Uw referentie'
       page: Pagina

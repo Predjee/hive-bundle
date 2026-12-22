@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { minorUnits } from '../../assets/admin/shared/ui/money.js';
 import {
-  amountLimit, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull, RECEIVE,
+  amountLimit, confirmation, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull, RECEIVE,
 } from '../../assets/admin/ordering/offlinePayment/paymentEntry.js';
 
 const open = (amount, actions = {}) => ({ open: amount, actions: { settleDifference: false, payBack: false, ...actions } });
@@ -47,4 +47,19 @@ test('only an amount that covers what is open, or an accepted difference, pays t
   assert.equal(paysInFull(open(1500), RECEIVE, 600), false);
   assert.equal(paysInFull(open(15), DIFFERENCE, undefined), true);
   assert.equal(paysInFull(open(-500), PAY_BACK, 500), false);
+});
+
+test('booking part of the open amount names that amount on the button; the full amount marks the order paid', () => {
+  const choice = { invoice: false, sendInvoice: false };
+
+  assert.deepEqual(confirmation(open(1250), RECEIVE, 500, choice), { consequences: ['part_paid', 'undo_possible'], action: 'confirm_part', namesAmount: true });
+  assert.deepEqual(confirmation(open(1250), RECEIVE, 1250, choice), { consequences: ['paid', 'undo_possible'], action: 'confirm', namesAmount: false });
+  assert.equal(confirmation(open(1250), RECEIVE, null, choice).namesAmount, false, 'An amount still being typed is not named.');
+});
+
+test('a full payment that makes an invoice says so, and cannot be undone', () => {
+  assert.deepEqual(confirmation(open(1250), RECEIVE, 1250, { invoice: true, sendInvoice: true }).consequences, ['paid', 'invoice', 'invoice_mail']);
+  assert.deepEqual(confirmation(open(1250), RECEIVE, 1250, { invoice: true, sendInvoice: false }).consequences, ['paid', 'invoice']);
+  assert.equal(confirmation(open(-500, { payBack: true }), PAY_BACK, 500, { invoice: false }).action, 'confirm_pay_back');
+  assert.equal(confirmation(open(15, { settleDifference: true }), DIFFERENCE, null, { invoice: false }).action, 'confirm_difference');
 });

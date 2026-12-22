@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValidStartDate, isoDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from '../../assets/admin/tax/taxRates.js';
+import { isValidStartDate, isoDate, rateFromFinding, ratesOf, regionName, suggestedRate, toPpm } from '../../assets/admin/tax/taxRates.js';
 
 // Same cases as TaxRatePercentageTest, so the admin refuses what the server refuses.
 test('a percentage becomes parts per million without floats', () => {
@@ -78,4 +78,10 @@ test('a finding is read defensively and only a single standard rate can be taken
   assert.equal(findings[0].canBeAdded, true);
   assert.equal(findings[1].canBeAdded, false);
   assert.deepEqual(rateFromFinding(findings[0]), { country: 'BE', category: 'standard', rate: '22', validFrom: '2028-01-01' });
+});
+
+test('a country is named in the language of the admin', () => {
+  assert.equal(regionName('NL', 'nl'), 'Nederland');
+  assert.equal(regionName('NL', 'en'), 'Netherlands');
+  assert.equal(regionName('XX1', 'nl'), 'XX1');
 });

@@ -45,3 +45,24 @@ export function entryRequest(mode, { day, amount, reason, sendInvoice }) {
 export function paysInFull(options, mode, amount) {
   return mode === DIFFERENCE || (mode === RECEIVE && Number.isSafeInteger(amount) && amount >= (options?.open ?? 0));
 }
+
+/**
+ * Translation keys of what happens and of the button. Part of the open amount is booked, so its button names that
+ * amount (`namesAmount`); the full amount marks the order paid.
+ */
+export function confirmation(options, mode, amount, { invoice, sendInvoice }) {
+  if (mode === PAY_BACK) {
+    return { consequences: ['paid_back', 'undo_possible'], action: 'confirm_pay_back', namesAmount: false };
+  }
+  if (mode === DIFFERENCE) {
+    return { consequences: ['difference', 'paid', 'undo_possible'], action: 'confirm_difference', namesAmount: false };
+  }
+  if (options !== null && !paysInFull(options, mode, amount)) {
+    const named = Number.isSafeInteger(amount) && amount > 0;
+
+    return { consequences: ['part_paid', 'undo_possible'], action: named ? 'confirm_part' : 'confirm', namesAmount: named };
+  }
+  const consequences = invoice ? ['paid', 'invoice', ...(sendInvoice ? ['invoice_mail'] : [])] : ['paid', 'undo_possible'];
+
+  return { consequences, action: 'confirm', namesAmount: false };
+}

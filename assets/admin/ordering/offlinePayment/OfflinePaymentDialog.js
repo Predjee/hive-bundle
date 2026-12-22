@@ -6,9 +6,9 @@ import { TextArea } from '../../shared/ui/Field';
 import MoneyInput from '../../shared/ui/MoneyInput';
 import MoneyText from '../../shared/ui/MoneyText';
 import SwitchRow from '../../shared/ui/SwitchRow';
-import { currencyAffix, minorUnits } from '../../shared/ui/money';
+import { currencyAffix, formatMoney, minorUnits } from '../../shared/ui/money';
 import { loadOfflinePaymentOptions, postOfflinePaymentEntry } from './offlinePaymentRequests';
-import { amountLimit, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull } from './paymentEntry';
+import { amountLimit, confirmation, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull } from './paymentEntry';
 import { dateOfDay, isoDay, isReceivableDay } from './receivedDay';
 import classes from './OfflinePaymentDialog.scss';
 
@@ -129,31 +129,17 @@ export default function OfflinePaymentDialog({ endpoint, onClose, onDone }) {
     );
   }
 
-  let consequences;
-  if (mode === PAY_BACK) {
-    consequences = [t('paid_back'), t('undo_possible')];
-  } else if (mode === DIFFERENCE) {
-    consequences = [t('difference'), t('paid'), t('undo_possible')];
-  } else if (options !== null && !paysInFull(options, mode, minor)) {
-    consequences = [t('part_paid'), t('undo_possible')];
-  } else {
-    consequences = [
-      t('paid'),
-      ...(invoice ? [t('invoice')] : []),
-      ...(invoice && sendInvoice ? [t('invoice_mail')] : []),
-      ...(invoice ? [] : [t('undo_possible')]),
-    ];
-  }
-
   const shownAmount = mode === DIFFERENCE ? Math.max(options?.open ?? 0, 0) : minor;
+  const outcome = confirmation(options, mode, minor, { invoice, sendInvoice });
+  const shown = options && shownAmount !== null ? { amount: shownAmount, currency: options.currency, locale: options.locale } : null;
 
   return h(ConsequenceDialog, {
     open: true,
     title: t(mode === PAY_BACK ? 'title_pay_back' : 'title'),
-    consequences,
+    consequences: outcome.consequences.map((key) => t(key)),
     irreversibleText: invoice ? t('irreversible') : null,
-    action: t(mode === PAY_BACK ? 'confirm_pay_back' : mode === DIFFERENCE ? 'confirm_difference' : 'confirm'),
-    amount: options && shownAmount !== null ? { amount: shownAmount, currency: options.currency, locale: options.locale } : null,
+    action: outcome.namesAmount ? t(outcome.action, { amount: formatMoney(shown.amount, shown.currency, shown.locale) ?? '' }) : t(outcome.action),
+    amount: outcome.namesAmount ? null : shown,
     cancelText: t('cancel'),
     errorText,
     confirmDisabled: !valid,

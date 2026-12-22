@@ -1,4 +1,6 @@
+import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
+import { regionName } from './taxRates';
 
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 
@@ -16,10 +18,5 @@ export function formatDate(iso) {
   return dateOf(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
 
-export function countryName(code) {
-  try {
-    return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
+/** In the language of the admin, as the heading around it. */
+export const countryName = (code) => regionName(code, userStore.systemLocale);

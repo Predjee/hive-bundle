@@ -1080,6 +1080,7 @@ yiggle_hive:
         paid_back: 'Het bedrag wordt geboekt als terugbetaald aan de klant.'
         confirm_pay_back: 'Boeken als terugbetaald'
         confirm_difference: 'Verschil accepteren'
+        confirm_part: '{amount} boeken'
         received_on: 'Ontvangen op'
         loading: 'Laden…'
         load_error: 'De bestelling kon niet worden geladen. Probeer het opnieuw.'

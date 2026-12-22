@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
@@ -79,14 +80,9 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->field('costsNothing', 'hive_view_link')
             ->visibleIf(PaymentConditions::FREE)
             ->help('yiggle_hive.commerce.payment.costs_nothing');
-        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
-            ->visibleIf(PaymentConditions::COSTS_MONEY)
-            ->defaultValue(PaymentSettings::defaultFor(array_keys($this->providers->enabled()))->getPaymentMode()->value)
-            ->cards([
-                PaymentMode::Offline->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.offline', 'yiggle_hive.commerce.payment.offline_info', 'banknote'),
-                PaymentMode::Online->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.online', 'yiggle_hive.commerce.payment.online_info', 'card'),
-            ]);
-        $section->number('fixedAmount', 'yiggle_hive.commerce.payment.amount')->colspan(4)
+        $this->paymentMode($section);
+        $section->field('fixedAmount', AdminFieldTypeInterface::MONEY_TYPE, 'yiggle_hive.commerce.payment.amount')->colspan(4)
+            ->param('currency_field', 'currency')
             ->help('yiggle_hive.commerce.payment.amount_info');
         $section->singleSelect('paymentProvider', 'yiggle_hive.commerce.payment.provider')->colspan(4)
             ->visibleIf(PaymentConditions::ONLINE)
@@ -100,6 +96,17 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
         $section->switch('showReceipt', 'yiggle_hive.commerce.show_receipt')->colspan(8)
             ->visibleIf(PaymentConditions::COSTS_MONEY);
+    }
+
+    private function paymentMode(SettingsSectionBuilder $section): void
+    {
+        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
+            ->defaultValue(PaymentSettings::defaultFor(array_keys($this->providers->enabled()))->getPaymentMode()->value)
+            ->cards([
+                PaymentMode::Offline->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.offline', 'yiggle_hive.commerce.payment.offline_info', 'banknote'),
+                PaymentMode::Online->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.online', 'yiggle_hive.commerce.payment.online_info', 'card'),
+            ]);
     }
 
     #[\Override]

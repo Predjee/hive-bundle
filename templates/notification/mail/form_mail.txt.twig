@@ -21,8 +21,9 @@
 {{ 'yiggle_hive.commerce.invoice.amount_due'|trans }}: {{ payment.amountDue }}
 {{ 'yiggle_hive.commerce.invoice.due_date'|trans }}: {{ payment.dueDate }}
 {{ 'yiggle_hive.commerce.invoice.payment_reference'|trans }}: {{ payment.reference }}
-{% if payment.bankAccount %}{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}: {{ payment.bankAccount }}{% if payment.accountHolder %} · {{ payment.accountHolder }}{% endif %}
-{% endif %}{{ payment.terms }}
+{% if payment.bankAccount %}{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}: {{ payment.bankAccount }}{{ payment.accountHolder ? ' · ' ~ payment.accountHolder }}
+{% endif %}
+{{ payment.terms }}
 
 {% endif %}
 {%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}
@@ -30,16 +31,18 @@
 {% endif %}
 {%- if showData and fields|length > 0 %}{{ 'yiggle_hive.mail.summary_title'|trans }}
 {% for field in fields %}
-{%- if field.value is iterable and field.value is not empty and field.value|first is iterable %}
+{% if field.value is iterable and field.value is not empty and field.value|first is iterable %}
 {{ field.label }}:
 {% for row in field.value %}
 {% for subField in row %}  - {{ subField.label }}: {{ subField.value|default('-') }}
 {% endfor %}
 {% endfor %}
-{%- else %}
-{% if field.files|default(null) is not null %}{{ field.label }}: {% for file in field.files %}{{ file.name }}{% if file.url %} ({{ file.url }}){% endif %}{% if not loop.last %}, {% endif %}{% else %}-{% endfor %}{% else %}{{ field.label }}: {{ field.value is empty ? '-' : field.value }}{% endif %}
+{% elseif field.files|default(null) is not null %}
+{{ field.label }}: {{ field.files is empty ? '-' : field.files|map(file => file.name ~ (file.url ? ' (' ~ file.url ~ ')'))|join(', ') }}
+{% else %}
+{{ field.label }}: {{ field.value is empty ? '-' : field.value }}
 {% endif %}
-{%- endfor %}
+{% endfor %}
 
 {% endif %}
 {%- if receipt or paymentStatus|default(null) %}{{ 'yiggle_hive.mail.receipt_title'|trans }}
