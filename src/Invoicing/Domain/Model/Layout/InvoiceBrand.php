@@ -17,8 +17,6 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
  */
 final readonly class InvoiceBrand
 {
-    public const float MINIMUM_CONTRAST = 4.5;
-
     private function __construct(
         public string $accent,
         public InvoiceTypeface $body,
@@ -32,7 +30,7 @@ final readonly class InvoiceBrand
     public static function of(Brand $brand): self
     {
         $accent = $brand->colors->get(BrandColorRole::PrimaryText);
-        if ($accent->contrastAgainst(BrandColor::fromHex('#ffffff')) < self::MINIMUM_CONTRAST) {
+        if (! $accent->readsOnWhite()) {
             throw InvalidInvoiceLayout::at('brand.accent', InvoiceLayoutViolation::ACCENT_COLOR);
         }
 

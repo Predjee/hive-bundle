@@ -20,9 +20,9 @@ In **Look**:
 
 1. **House style**: the colour, the fonts and the logo come from *Settings > House style*; **Open house style** takes
    you there. The colour is the house style's *Links and highlighted text*, as it colours headings and totals: one too
-   light to read on paper cannot be saved. The logo shows where the *Logo* block is placed. Saving the layout keeps the
-   house style as it is in the new version, so invoices already sent never change; when the house style changes
-   later, the panel says so and saving again gives new invoices the new look.
+   light to read on paper cannot be saved. The logo shows where the *Logo* block is placed. A change of the house style
+   reaches the next invoice by itself, without saving the layout; invoices already sent never change. *Versions*
+   lists such a change as *House style changed*.
 2. **Lines shown as**: *Every line* shows each ticket or product on its own line; *Grouped* shows the same item once,
    with the number bought. The totals are the same either way.
 3. **Footer text**: one text per language of your website, for example your terms of payment. An invoice shows the

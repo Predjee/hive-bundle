@@ -24,7 +24,10 @@ final readonly class InvoiceLayoutVersions
     }
 
     /**
-     * @return list<array{id: string, number: int, savedAt: string, savedBy: ?string, invoices: int, current: bool}> newest first
+     * `houseStyleOnly` marks a version an invoice added because the house style changed, with the layout of the one
+     * before.
+     *
+     * @return list<array{id: string, number: int, savedAt: string, savedBy: ?string, houseStyleOnly: bool, invoices: int, current: bool}> newest first
      */
     public function list(): array
     {
@@ -42,16 +45,29 @@ final readonly class InvoiceLayoutVersions
         $currentId = $layout->getCurrentVersion()?->getId();
 
         return array_map(
-            static fn (InvoiceLayoutVersion $version): array => [
-                'id' => $version->getId(),
-                'number' => $version->getNumber(),
-                'savedAt' => $version->getCreatedAt()->format(\DATE_ATOM),
-                'savedBy' => $version->getCreatedBy() === null ? null : $names[$version->getCreatedBy()] ?? null,
-                'invoices' => $counts[$version->getId()] ?? 0,
-                'current' => $version->getId() === $currentId,
-            ],
+            static fn (InvoiceLayoutVersion $version, int $index): array => self::row($version, $versions[$index + 1] ?? null, $names, $counts, $currentId),
             $versions,
+            array_keys($versions),
         );
+    }
+
+    /**
+     * @param array<int, string> $names
+     * @param array<string, int> $counts
+     *
+     * @return array{id: string, number: int, savedAt: string, savedBy: ?string, houseStyleOnly: bool, invoices: int, current: bool}
+     */
+    private static function row(InvoiceLayoutVersion $version, ?InvoiceLayoutVersion $previous, array $names, array $counts, ?string $currentId): array
+    {
+        return [
+            'id' => $version->getId(),
+            'number' => $version->getNumber(),
+            'savedAt' => $version->getCreatedAt()->format(\DATE_ATOM),
+            'savedBy' => $version->getCreatedBy() === null ? null : $names[$version->getCreatedBy()] ?? null,
+            'houseStyleOnly' => $version->tookOnlyAHouseStyle($previous),
+            'invoices' => $counts[$version->getId()] ?? 0,
+            'current' => $version->getId() === $currentId,
+        ];
     }
 
     public function find(string $id): ?InvoiceLayoutVersion

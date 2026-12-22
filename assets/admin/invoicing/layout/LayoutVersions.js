@@ -6,6 +6,14 @@ import styles from './LayoutVersions.scss';
 
 const h = React.createElement;
 
+function savedBy(version) {
+  if (version.houseStyleOnly) {
+    return t('versions_house_style_changed');
+  }
+
+  return version.savedBy ?? h('span', { className: styles.unknown }, t('versions_saved_by_unknown'));
+}
+
 /** Every saved version, newest first; a version opens to look at, never to change. */
 export default function LayoutVersions({ versions, failed, titleId, formatDate, onOpen, onBack }) {
   let content;
@@ -29,7 +37,7 @@ export default function LayoutVersions({ versions, failed, titleId, formatDate, 
           t('versions_name', { number: version.number }),
           version.current ? h('span', { className: styles.badge }, h(Badge, { tone: 'success' }, t('versions_current'))) : null),
         h('td', null, formatDate(version.savedAt)),
-        h('td', null, version.savedBy ?? h('span', { className: styles.unknown }, t('versions_saved_by_unknown'))),
+        h('td', null, savedBy(version)),
         h('td', { className: styles.count }, version.invoices),
         h('td', { className: styles.action },
           h(Button, { small: true, icon: 'eye', onClick: () => onOpen(version) }, t('versions_open_number', { number: version.number })))))));

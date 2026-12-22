@@ -178,7 +178,8 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * So no two documents ever carry the same number. Each is issued with the layout version current at that moment.
+     * So no two documents ever carry the same number. The layout version is taken under the same lock, so two documents
+     * issued at once never both add one.
      *
      * @param \Closure(InvoiceLayoutVersion, string, \DateTimeImmutable): InvoiceInterface $create
      */
@@ -187,8 +188,7 @@ final readonly class InvoiceIssuer
         $at = $this->clock->now();
         $format = $shop->invoicing()->numberFormat();
         $year = $format->withYear ? (int) $at->format('Y') : 0;
-        $layout = $this->layout->version();
 
-        return $this->invoices->issueNumbered(Invoice::SERIES, $year, static fn (int $sequence): InvoiceInterface => $create($layout, $format->format($sequence, $at), $at));
+        return $this->invoices->issueNumbered(Invoice::SERIES, $year, fn (int $sequence): InvoiceInterface => $create($this->layout->version(), $format->format($sequence, $at), $at));
     }
 }

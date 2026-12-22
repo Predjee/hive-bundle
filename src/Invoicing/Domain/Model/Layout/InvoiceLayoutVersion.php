@@ -120,6 +120,14 @@ final class InvoiceLayoutVersion
         return InvoiceBrand::fromArray($this->brand);
     }
 
+    /**
+     * Added by an invoice when the house style changed: nobody saved it and its layout is the previous one's.
+     */
+    public function tookOnlyAHouseStyle(?self $previous): bool
+    {
+        return $previous instanceof self && $this->createdBy === null && $this->definition === $previous->definition;
+    }
+
     public function getHash(): string
     {
         return $this->hash;

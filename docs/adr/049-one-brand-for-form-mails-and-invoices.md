@@ -4,6 +4,8 @@
 
 Accepted (2026-12-18). Amends [ADR 046](046-invoices-get-their-own-context.md): a layout version takes its
 colour, fonts and logo from the brand, and the seller's details sit in the footer.
+Amended by [ADR 051](051-invoices-take-the-house-style-when-issued.md): a layout version takes the brand when an
+invoice is issued, not only when the layout is saved.
 
 ## Context
 

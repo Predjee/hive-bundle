@@ -602,6 +602,7 @@ yiggle_hive:
         color: 'Choose a colour from the colour picker.'
         radius: 'Choose a number from 0 to 40.'
         font: 'This font is no longer available. Choose another one.'
+        unreadable: 'This colour is too light to read as text on white. Choose a darker one, or leave it empty to follow the main colour.'
   settings:
     index_label: 'Parts of these settings'
     technical: 'For administrators'
@@ -1202,8 +1203,7 @@ yiggle_hive:
         logo: Logo
         accent_color: 'Accent colour'
         house_style: 'House style'
-        house_style_help: 'The colour, fonts and logo of the invoices come from the house style. Saving the layout keeps them in the new version, so issued invoices never change.'
-        house_style_changed: 'The house style has changed since this version. Save the layout to give new invoices the new look.'
+        house_style_help: 'The colour, fonts and logo of the invoices come from the house style. A change there reaches the next invoice by itself; issued invoices never change.'
         house_style_open: 'Open house style'
         zone_too_full: 'The blocks here probably need about {estimated} mm, but this part of the page has {available} mm. Check the preview, or move a block.'
         font_body: 'Font for text'
@@ -1237,6 +1237,7 @@ yiggle_hive:
         versions_saved_at: Saved
         versions_saved_by: 'Saved by'
         versions_saved_by_unknown: Unknown
+        versions_house_style_changed: 'House style changed'
         versions_invoices: Invoices
         versions_current: 'In use'
         versions_open: Open

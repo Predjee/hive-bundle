@@ -6,14 +6,17 @@ namespace Yiggle\Hive\Invoicing\Application\Layout;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 
 /**
- * The layout version a new invoice is issued with. A database that did not come through the 0.8 migration gets the
- * standard layout on its first invoice.
+ * The layout version a new invoice is issued with. It carries the house style as it is when the invoice is issued, so
+ * a change of the house style, the configuration or a host's provider reaches the next invoice without the editor
+ * saving the layout again. A house style that cannot go on an invoice keeps the version it had.
  *
  * @internal
  */
@@ -24,19 +27,25 @@ final readonly class CurrentInvoiceLayout
     public function __construct(
         private InvoiceLayoutRepositoryInterface $layouts,
         private InvoiceBlockCatalogInterface $blocks,
+        private InvoiceHouseStyle $houseStyle,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
+    /**
+     * Call it inside the transaction that numbers the invoice, so two invoices never both add the next version.
+     */
     public function version(): InvoiceLayoutVersion
     {
-        $layout = $this->layouts->findDefault();
-        $version = $layout?->getCurrentVersion();
-        if ($version instanceof InvoiceLayoutVersion) {
-            return $version;
-        }
+        $layout = $this->layout();
+        $current = $layout->getCurrentVersion();
+        $definition = $current?->definition() ?? StandardInvoiceLayout::definition();
 
-        return $this->layout()->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), $this->blocks, null, $this->clock->now());
+        try {
+            return $layout->saveVersion($definition, $this->houseStyle->logo(), $this->houseStyle->brand(), $this->blocks, null, $this->clock->now());
+        } catch (InvalidInvoiceLayout) {
+            return $current ?? $this->standard($layout, $definition);
+        }
     }
 
     /**
@@ -51,5 +60,10 @@ final readonly class CurrentInvoiceLayout
         }
 
         return $layout;
+    }
+
+    private function standard(InvoiceLayout $layout, InvoiceLayoutDefinition $definition): InvoiceLayoutVersion
+    {
+        return $layout->saveVersion($definition, null, StandardInvoiceLayout::brand(), $this->blocks, null, $this->clock->now());
     }
 }

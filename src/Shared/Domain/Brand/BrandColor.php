@@ -11,6 +11,8 @@ namespace Yiggle\Hive\Shared\Domain\Brand;
  */
 final readonly class BrandColor
 {
+    public const float READABLE = 4.5;
+
     private const string PATTERN = '/^#[0-9a-f]{6}$/D';
 
     private function __construct(
@@ -46,6 +48,14 @@ final readonly class BrandColor
             $this->channels(),
             $theirs,
         )));
+    }
+
+    /**
+     * Readable as text on white paper and cards: the WCAG 2.2 minimum for body text.
+     */
+    public function readsOnWhite(): bool
+    {
+        return $this->contrastAgainst(new self('#ffffff')) >= self::READABLE;
     }
 
     /**

@@ -107,7 +107,7 @@ final class MissedInvoicesTest extends TestCase
             $invoiceSettings,
             $this->shop,
             $this->owed,
-            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
+            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()),
             new EventDispatcher(),
             InvoiceFixtures::payOnInvoice($invoiceSettings),
             new MockClock('2027-04-02 09:00'),

@@ -7,8 +7,7 @@ import styles from './HouseStyleField.scss';
 const h = React.createElement;
 
 /**
- * The colour, fonts and logo come from the house style and are changed there; a version keeps them as they were when
- * it was saved, so the note says when saving again would change new invoices.
+ * The colour, fonts and logo come from the house style and are changed there; a version shows them as it keeps them.
  */
 export default function HouseStyleField({ houseStyle, kept, hasLogo, readOnly, router }) {
   const shown = kept ?? houseStyle;
@@ -27,7 +26,6 @@ export default function HouseStyleField({ houseStyle, kept, hasLogo, readOnly, r
           h('dd', null, t(hasLogo ? 'logo_kept' : 'logo_none')))
         : null,
       !kept && houseStyle?.problem ? h(Note, { tone: 'attention' }, serverLabel(houseStyle.problem)) : null,
-      !kept && houseStyle?.changed ? h(Note, null, t('house_style_changed')) : null,
       router && !readOnly
         ? h(Button, { skin: 'secondary', onClick: () => router.navigate(houseStyle.view) }, t('house_style_open'))
         : null));

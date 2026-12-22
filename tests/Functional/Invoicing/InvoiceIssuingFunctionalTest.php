@@ -11,14 +11,10 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
-use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
-use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
@@ -27,6 +23,9 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
+use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
+use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
@@ -73,21 +72,19 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
     public function testAnInvoiceKeepsTheLayoutItWasIssuedWith(): void
     {
         $this->createOpenPayment(InvoiceMode::OnPayment);
-        $layout = new InvoiceLayout('Ours', new \DateTimeImmutable());
-        $this->saveLayout($layout, '#1D4ED8');
+        $this->houseStyle('#1D4ED8');
         $provider = $this->provider();
         $provider->status = PaymentStatus::Completed;
         $this->webhook();
 
-        $layout = $this->em->find(InvoiceLayout::class, $layout->getId());
-        self::assertInstanceOf(InvoiceLayout::class, $layout);
-        $this->saveLayout($layout, '#B45309');
+        $this->houseStyle('#B45309');
         $provider->status = PaymentStatus::Refunded;
         $this->webhook();
 
         [$invoice, $creditNote] = $this->invoices();
         self::assertSame(1, $invoice->getLayoutVersion()->getNumber());
-        self::assertSame(2, $creditNote->getLayoutVersion()->getNumber(), 'A credit note is issued with the layout of its day.');
+        self::assertSame(2, $creditNote->getLayoutVersion()->getNumber(), 'A changed house style reaches the next document without saving the layout.');
+        self::assertSame('#b45309', $creditNote->getLayoutVersion()->brand()->accent);
         $htmlRenderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
         self::assertInstanceOf(HtmlInvoiceRenderer::class, $htmlRenderer);
         $renderer = new InvoiceRenderer($htmlRenderer);
@@ -241,14 +238,16 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function saveLayout(InvoiceLayout $layout, string $accentColor): void
+    private function houseStyle(string $linkColor): void
     {
-        $blocks = self::getContainer()->get(InvoiceBlockRegistry::class);
-        self::assertInstanceOf(InvoiceBlockRegistry::class, $blocks);
-        $brand = StandardInvoiceLayout::brand()->toArray();
-        $brand['accent'] = $accentColor;
-        $layout->saveVersion(StandardInvoiceLayout::definition(), null, InvoiceBrand::fromArray($brand), $blocks, null, new \DateTimeImmutable());
-        $this->em->persist($layout);
+        $houseStyle = $this->em->find(HouseStyle::class, HouseStyle::ID);
+        if (! $houseStyle instanceof HouseStyle) {
+            $houseStyle = new HouseStyle();
+            $this->em->persist($houseStyle);
+        }
+        $houseStyle->restyle(new BrandOverrides(colors: [
+            'primary_text' => BrandColor::fromHex($linkColor),
+        ]));
         $this->em->flush();
     }
 

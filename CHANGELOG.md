@@ -110,9 +110,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **An invoice keeps the seller's tax number also when the seller charges no tax.** `InvoiceInterface::getSeller()`
   returns `taxNumber` for a seller under a small-business scheme too, because an e-invoice with an exempt line has to
   name it. The PDF still hides it for such a seller.
-- **Invoices wear the house style.** Saving the invoice layout keeps the house style's colour, fonts and logo in the
-  new version, so an issued invoice never changes; the layout editor shows them read-only, links to *House style* and
-  says when the house style changed since. The layout's own accent colour, font and logo upload are gone. A brand font
+- **Invoices wear the house style.** A new invoice takes the house style's colour, fonts and logo as they are when it
+  is issued, and keeps them, so an issued invoice never changes; *Versions* marks a version that only took a new house
+  style. The layout editor shows the colours, fonts and logo read-only and links to *House style*. A colour for links
+  and highlighted text too light to read on white cannot be saved. The layout's own accent colour, font and logo upload are gone. A brand font
   with a `.ttf` file is embedded in the PDF. `page.html.twig` has the `@api` blocks `hive_invoice_styles` and
   `hive_invoice_head`.
 - **The seller's details fit.** A new invoice layout puts the seller's details in a 30 mm footer, in three columns,

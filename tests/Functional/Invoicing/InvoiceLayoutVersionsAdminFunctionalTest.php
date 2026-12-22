@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
@@ -50,6 +51,7 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
                 'number' => 2,
                 'savedAt' => '2027-03-02T09:00:00+00:00',
                 'savedBy' => null,
+                'houseStyleOnly' => false,
                 'invoices' => 0,
                 'current' => true,
             ],
@@ -58,10 +60,25 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
                 'number' => 1,
                 'savedAt' => '2027-03-01T09:00:00+00:00',
                 'savedBy' => FixedInvoiceLayoutAuthors::EDITOR_NAME,
+                'houseStyleOnly' => false,
                 'invoices' => 2,
                 'current' => false,
             ],
         ], $this->json()['versions']);
+    }
+
+    public function testAVersionAnInvoiceAddedForANewHouseStyleSaysSo(): void
+    {
+        [, $second] = $this->twoVersions();
+        $layout = $second->getLayout();
+        $brand = StandardInvoiceLayout::brand()->toArray();
+        $brand['accent'] = '#0f766e';
+        $layout->saveVersion($second->definition(), null, InvoiceBrand::fromArray($brand), InvoiceFixtures::anyBlock(), null, new \DateTimeImmutable('2027-03-04 09:00'));
+        $this->em->flush();
+
+        $this->send(self::URI);
+
+        self::assertSame([true, false, false], array_column($this->json()['versions'], 'houseStyleOnly'));
     }
 
     public function testAVersionOpensAsSavedWithABlockThatIsNoLongerInstalled(): void

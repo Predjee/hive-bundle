@@ -97,11 +97,11 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
             'primary_text' => BrandColor::fromHex('#B45309'),
         ]));
         $this->send('GET', self::URI);
-        self::assertTrue($this->json()['houseStyle']['changed'], 'The editor says the house style differs from the published version.');
+        self::assertArrayNotHasKey('changed', $this->json()['houseStyle'], 'A changed house style needs no step in the editor.');
         $this->send('PUT', self::URI, [
             'definition' => $this->definition(),
         ]);
-        self::assertSame(2, $this->json()['version']['number'], 'A changed house style reaches invoices once published.');
+        self::assertSame(2, $this->json()['version']['number'], 'Saving takes the current house style.');
         self::assertFalse($this->json()['hasLogo']);
     }
 

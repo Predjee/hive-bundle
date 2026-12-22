@@ -239,7 +239,7 @@ final class InvoiceIssuerTest extends TestCase
             $invoiceSettings,
             new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()),
             $this->owed,
-            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock()),
+            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()),
             $events,
             InvoiceFixtures::payOnInvoice($invoiceSettings),
             new MockClock($now),

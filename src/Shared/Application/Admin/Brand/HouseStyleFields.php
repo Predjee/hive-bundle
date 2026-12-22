@@ -74,13 +74,6 @@ final readonly class HouseStyleFields
      */
     public function overrides(array $payload): BrandOverrides
     {
-        $colors = [];
-        foreach (BrandColorRole::cases() as $role) {
-            $color = self::color($payload, self::colorField($role));
-            if ($color !== null) {
-                $colors[$role->value] = $color;
-            }
-        }
         $radii = [];
         foreach (BrandRadius::cases() as $radius) {
             $pixels = self::pixels($payload, self::radiusField($radius));
@@ -91,12 +84,36 @@ final readonly class HouseStyleFields
         $logo = $payload[self::LOGO]['id'] ?? null;
 
         return new BrandOverrides(
-            $colors,
+            self::colors($payload),
             $this->font($payload, self::BODY_FONT),
             $this->font($payload, self::HEADING_FONT),
             $radii,
             \is_int($logo) && $logo > 0 ? BrandLogo::fromMedia($logo) : null,
         );
+    }
+
+    /**
+     * Text in the primary colour is links in the form and the mails and the invoice accent, so it must read on white.
+     *
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, BrandColor>
+     */
+    private static function colors(array $payload): array
+    {
+        $colors = [];
+        foreach (BrandColorRole::cases() as $role) {
+            $color = self::color($payload, self::colorField($role));
+            if ($color === null) {
+                continue;
+            }
+            if ($role === BrandColorRole::PrimaryText && ! $color->readsOnWhite()) {
+                throw InvalidHouseStyle::at(self::colorField($role), 'unreadable');
+            }
+            $colors[$role->value] = $color;
+        }
+
+        return $colors;
     }
 
     /**

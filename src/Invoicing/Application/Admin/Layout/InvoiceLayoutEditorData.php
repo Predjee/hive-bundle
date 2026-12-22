@@ -60,7 +60,7 @@ final readonly class InvoiceLayoutEditorData
             'canEdit' => $canEdit,
             'hasInvoice' => $this->invoices->latest() instanceof InvoiceInterface,
             'layout' => $this->layout($version),
-            'houseStyle' => $this->houseStyle($version),
+            'houseStyle' => $this->houseStyle(),
             'locales' => $this->locales->locales(),
             'zones' => self::zones(),
             'blocks' => array_values(array_map(self::block(...), array_keys($this->blocks->all()), $this->blocks->all())),
@@ -90,12 +90,12 @@ final readonly class InvoiceLayoutEditorData
     }
 
     /**
-     * The house style the next version takes, read-only here: it is changed on its own screen. `problem` names why it
-     * cannot be published; `changed` says it differs from the published version.
+     * The house style the next invoice takes, read-only here: it is changed on its own screen. `problem` names why
+     * invoices keep their previous look.
      *
-     * @return array{view: string, accent: string|null, body: string|null, heading: string|null, hasLogo: bool, problem: string|null, changed: bool}
+     * @return array{view: string, accent: string|null, body: string|null, heading: string|null, hasLogo: bool, problem: string|null}
      */
-    private function houseStyle(?InvoiceLayoutVersion $version): array
+    private function houseStyle(): array
     {
         try {
             $brand = $this->houseStyle->brand();
@@ -107,7 +107,6 @@ final readonly class InvoiceLayoutEditorData
                 'heading' => null,
                 'hasLogo' => false,
                 'problem' => $invalid->violations[0]->message ?? null,
-                'changed' => false,
             ];
         }
 
@@ -118,7 +117,6 @@ final readonly class InvoiceLayoutEditorData
             'heading' => $brand->heading->family,
             'hasLogo' => $this->hasLogo(),
             'problem' => null,
-            'changed' => $version instanceof InvoiceLayoutVersion && ! $version->brand()->equals($brand),
         ];
     }
 

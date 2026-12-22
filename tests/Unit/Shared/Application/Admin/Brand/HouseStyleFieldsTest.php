@@ -73,6 +73,9 @@ final class HouseStyleFieldsTest extends TestCase
         yield 'a font not on offer' => [[
             'bodyFont' => 'comic',
         ], 'bodyFont'];
+        yield 'link text too light to read' => [[
+            'primaryTextColor' => '#fde68a',
+        ], 'primaryTextColor'];
     }
 
     /**

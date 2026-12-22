@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Invoicing;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Invoicing\Application\Invoice\PayOnInvoice;
+use Yiggle\Hive\Invoicing\Application\Layout\InvoiceHouseStyle;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockRule;
@@ -24,6 +25,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
+use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -31,6 +33,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tests\Support\Shared\TestBrands;
 
 final class InvoiceFixtures
 {
@@ -82,6 +85,20 @@ final class InvoiceFixtures
         $now = new \DateTimeImmutable('2027-03-01');
 
         return new InvoiceLayout('Standard', $now)->saveVersion($definition ?? StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), self::anyBlock(), null, $now);
+    }
+
+    /**
+     * @param array<string, string> $colors
+     */
+    public static function houseStyle(array $colors = []): InvoiceHouseStyle
+    {
+        return new InvoiceHouseStyle(TestBrands::resolver($colors), new FakeInvoiceLogoSource(), new class() implements PublicFilesInterface {
+            #[\Override]
+            public function read(string $publicPath, int $maxBytes): ?string
+            {
+                return null;
+            }
+        });
     }
 
     public static function anyBlock(): InvoiceBlockCatalogInterface

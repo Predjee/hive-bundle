@@ -12,8 +12,6 @@ namespace Yiggle\Hive\Shared\Domain\Brand;
  */
 final readonly class BrandColors
 {
-    private const float READABLE = 4.5;
-
     private const float DARKEN_STEP = 0.05;
 
     /**
@@ -88,7 +86,7 @@ final readonly class BrandColors
         $black = BrandColor::fromHex('#000000');
         for ($share = 0.0; $share < 1.0; $share += self::DARKEN_STEP) {
             $color = $primary->mixedWith($black, $share);
-            if (min(array_map($color->contrastAgainst(...), $grounds)) >= self::READABLE) {
+            if (min(array_map($color->contrastAgainst(...), $grounds)) >= BrandColor::READABLE) {
                 return $color;
             }
         }
