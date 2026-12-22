@@ -44,6 +44,7 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsMetadataFactory;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
@@ -232,7 +233,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new PaymentMailsSection(),
             new DiscountCodesSection($payment),
             new PaymentTextsSection(),
-            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class)),
+            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class), new TaxQuoter()),
         ];
     }
 }

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -23,8 +24,8 @@ final class PaymentSettings
     ])]
     private string $currency;
 
-    #[ORM\Column(name: 'fixed_amount', type: 'decimal', precision: 10, scale: 2, nullable: true)]
-    private ?string $fixedAmount;
+    #[ORM\Embedded(class: FixedAmount::class, columnPrefix: false)]
+    private FixedAmount $fixedAmount;
 
     public function __construct(
         #[ORM\Column(name: 'payment_mode', length: 50, enumType: PaymentMode::class)]
@@ -49,7 +50,7 @@ final class PaymentSettings
         private bool $businessTransferAllowed = false,
     ) {
         $this->currency = self::currency($currency);
-        $this->fixedAmount = self::amount($fixedAmount);
+        $this->fixedAmount = new FixedAmount($fixedAmount);
     }
 
     /**
@@ -89,6 +90,11 @@ final class PaymentSettings
      * Two decimals ("10.50").
      */
     public function getFixedAmount(): ?string
+    {
+        return $this->fixedAmount->amount();
+    }
+
+    public function getFixedAmountWithTax(): FixedAmount
     {
         return $this->fixedAmount;
     }
@@ -183,7 +189,15 @@ final class PaymentSettings
     public function withFixedAmount(?string $fixedAmount): self
     {
         $clone = clone $this;
-        $clone->fixedAmount = self::amount($fixedAmount);
+        $clone->fixedAmount = $this->fixedAmount->withAmount($fixedAmount);
+
+        return $clone;
+    }
+
+    public function withFixedAmountTax(?TaxCategory $taxCategory, bool $pricesExcludeTax): self
+    {
+        $clone = clone $this;
+        $clone->fixedAmount = $this->fixedAmount->withTax($taxCategory, $pricesExcludeTax);
 
         return $clone;
     }
@@ -232,19 +246,5 @@ final class PaymentSettings
         }
 
         return $currency;
-    }
-
-    private static function amount(?string $amount): ?string
-    {
-        if ($amount === null || $amount === '') {
-            return null;
-        }
-
-        $normalised = str_replace(',', '.', trim($amount));
-        if (! is_numeric($normalised)) {
-            throw new \InvalidArgumentException('fixedAmount must be numeric');
-        }
-
-        return number_format((float) $normalised, 2, '.', '');
     }
 }

@@ -27,7 +27,11 @@
      into it.
    - adds `billing_chamber_of_commerce_number` to `hive_orders`;
    - creates `hive_einvoice_delivery`, one row per business customer's invoice, with whether the mail carries its
-     e-invoice.
+     e-invoice;
+   - adds `fixed_tax_category` and `fixed_prices_exclude_tax` to `hive_form_payment_settings`. A form with a fixed
+     amount gets the standard rate, included in the amount, so every total stays the same; while you charge tax, its
+     next invoices show that VAT within the amount. Pick another rate under *Payment > Fixed amount*. Orders and
+     invoices already made do not change.
 3. **Invoice types moved to the `Invoicing` context.** Each keeps its name; only `Ordering` in the namespace becomes
    `Invoicing`. Rename the imports with the Rector set
    `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/upgrade-0.8.php'])`, or by hand:

@@ -464,12 +464,6 @@ parameters:
 			path: src/Pricing/Application/PendingReceipt.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\PriceCalculator\:\:getReceipt\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Pricing/Application/PriceCalculator.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\UserInterface\\Form\\ReceiptTriggerTypeExtension\:\:fieldConfigs\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -858,12 +852,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Tax/Application/FormSales.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\FormTaxCategories\:\:of\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Application/FormTaxCategories.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\Regime\\EuVat\\EuVatRules\:\:decide\(\)" is 10, keep it under 8$#'

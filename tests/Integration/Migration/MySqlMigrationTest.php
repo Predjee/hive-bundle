@@ -90,9 +90,11 @@ final class MySqlMigrationTest extends TestCase
             'payment_provider' => 'mollie',
             'currency' => 'EUR',
             'fixed_amount' => '12.50',
+            'fixed_tax_category' => 'standard',
+            'fixed_prices_exclude_tax' => 0,
             'discount_codes_enabled' => 0,
             'show_receipt' => 1,
-        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, discount_codes_enabled, show_receipt FROM hive_form_payment_settings'));
+        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, fixed_tax_category, fixed_prices_exclude_tax, discount_codes_enabled, show_receipt FROM hive_form_payment_settings'), 'A fixed amount keeps its total, as the standard rate within it.');
         self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM hive_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
     }
 
@@ -147,6 +149,10 @@ final class MySqlMigrationTest extends TestCase
             self::assertSame(\in_array($form['uuid'], $handledForms, true), (bool) $form['follow_up'], 'Only a form with a handled submission follows up.');
             unset($after['hive_forms'][$index]['follow_up']);
         }
+        foreach ($after['hive_form_payment_settings'] as $index => $settings) {
+            self::assertSame($settings['fixed_amount'] === null ? null : 'standard', $settings['fixed_tax_category'], 'Only a fixed amount gets the standard rate within it.');
+            unset($after['hive_form_payment_settings'][$index]['fixed_tax_category']);
+        }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);
@@ -162,6 +168,7 @@ final class MySqlMigrationTest extends TestCase
                 'buyers' => null,
                 'sales_region' => null,
                 'business_transfer_allowed' => 0,
+                'fixed_prices_exclude_tax' => 0,
             ],
             'hive_submission_payment' => [
                 'charged_back_cents' => 0,

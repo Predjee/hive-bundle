@@ -1122,7 +1122,7 @@ yiggle_hive:
           buyer_electronic_address_missing: 'The customer gave no VAT number, so they cannot be reached.'
           buyer_tax_number_missing: 'The customer''s VAT number is missing, which a reverse-charged invoice needs.'
           buyer_reference_missing: 'The invoice has no reference the customer can match it by.'
-          tax_category_unknown: 'The invoice was issued before e-invoices existed and does not say which tax applies.'
+          tax_category_unknown: 'A line has no tax rate. Set it on its price field, or for the fixed amount on the form''s Payment tab.'
           payment_account_missing: 'The invoice asks for payment, but your shop has no bank account.'
         download: Download
         open_submission: 'Open submission'

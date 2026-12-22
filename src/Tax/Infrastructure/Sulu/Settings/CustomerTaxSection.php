@@ -37,9 +37,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 
     private const string OWN = 'own';
 
-    private const string CHARGES_TAX = 'sellerChargesTax';
-
-    private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::CHARGES_TAX . ' == true';
+    private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . PaymentConditions::SELLER_CHARGES_TAX . ' == true';
 
     public function __construct(
         private FormPaymentSettingsStoreInterface $settings,
@@ -126,7 +124,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             self::CUSTOMERS => $this->settings->settingsFor($form)->hasOwnCustomers() ? self::OWN : self::SHOP,
             'buyers' => $sales->buyers->value,
             'salesRegion' => $sales->region->value,
-            self::CHARGES_TAX => $this->shop()->tax()->chargesTax(),
+            PaymentConditions::SELLER_CHARGES_TAX => $this->shop()->tax()->chargesTax(),
             // The notes beside these questions follow these facts.
             'taxRegime' => $this->taxes->regimeAlias(),
             'taxIdChangesTax' => $this->taxes->taxIdChangesTax($sales->kinds),

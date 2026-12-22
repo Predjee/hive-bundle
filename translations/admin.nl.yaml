@@ -1122,7 +1122,7 @@ yiggle_hive:
           buyer_electronic_address_missing: 'De klant gaf geen btw-nummer op, dus de klant is niet te bereiken.'
           buyer_tax_number_missing: 'Het btw-nummer van de klant ontbreekt, en dat is nodig bij verlegde btw.'
           buyer_reference_missing: 'De factuur heeft geen kenmerk waaraan de klant hem herkent.'
-          tax_category_unknown: 'De factuur is gemaakt voordat er e-facturen waren en zegt niet welke belasting geldt.'
+          tax_category_unknown: 'Een regel heeft geen btw-tarief. Stel het in bij het prijsveld, of voor het vaste bedrag op het tabblad Betaling van het formulier.'
           payment_account_missing: 'De factuur vraagt om betaling, maar je winkel heeft geen bankrekening.'
         download: Downloaden
         open_submission: 'Aanmelding openen'

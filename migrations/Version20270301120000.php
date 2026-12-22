@@ -349,7 +349,7 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style and a brand per form, e-invoice deliveries and the chamber of commerce number of a Dutch business buyer.';
+        return 'Yiggle Hive 0.8: invoice settings per form, invoice layouts kept per invoice, no return URL on payments, daily admin summaries, bank accounts without an IBAN, payment references, a time zone per shop and invoices that ask to be paid, amounts received by hand, overdue invoices told once, a house style and a brand per form, e-invoice deliveries, the chamber of commerce number of a Dutch business buyer and a tax rate for the fixed amount.';
     }
 
     #[\Override]
@@ -372,8 +372,9 @@ final class Version20270301120000 extends AbstractMigration
         $addsOverdueNotice = ! $schema->getTable(self::INVOICES)->hasColumn('overdue_noticed_at');
         $addsEInvoiceDeliveries = ! $schema->hasTable(self::EINVOICE_DELIVERY);
         $addsBuyerRegistration = ! $schema->getTable(self::ORDERS)->hasColumn('billing_chamber_of_commerce_number');
+        $addsFixedAmountTax = ! $schema->getTable(self::FORM_PAYMENT_SETTINGS)->hasColumn('fixed_tax_category');
         $this->skipIf(
-            ! $addsEInvoiceDeliveries && ! $addsBuyerRegistration && ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand && ! $addsFormBrand
+            ! $addsEInvoiceDeliveries && ! $addsBuyerRegistration && ! $addsFixedAmountTax && ! $addsOverdueNotice && ! $addsPaymentMethod && ! $addsBankAccount && ! $addsPaymentReference && ! $addsAmountDue && ! $addsReceivedPayments && ! $movesInvoiceModes && ! $dropsReturnUrl && ! $addsLayouts && ! $linksInvoicesToLayouts && ! $choosesAdminMailMode && ! $addsDigestLog && ! $addsBrand && ! $addsFormBrand
             && $schema->hasTable(self::FORM_INVOICE_SETTINGS),
             'The database is already on 0.8.',
         );
@@ -541,6 +542,19 @@ final class Version20270301120000 extends AbstractMigration
                         'length' => 20,
                     ]],
             ]));
+        }
+        if ($addsFixedAmountTax) {
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, self::FORM_PAYMENT_SETTINGS, [
+                'fixed_tax_category' => [
+                    Types::STRING, self::OPTIONAL + [
+                        'length' => 20,
+                    ]],
+                'fixed_prices_exclude_tax' => [Types::BOOLEAN, [
+                    'default' => false,
+                ]],
+            ]));
+            // The standard rate within the amount keeps every total as it was.
+            $this->addSql("UPDATE hive_form_payment_settings SET fixed_tax_category = 'standard' WHERE fixed_amount > 0");
         }
         if ($addsEInvoiceDeliveries) {
             $this->migrateTo($to, MigrationSchema::withTables($to, [

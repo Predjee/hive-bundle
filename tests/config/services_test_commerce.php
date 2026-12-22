@@ -37,6 +37,7 @@ use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminContr
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettingsAdminController;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
@@ -156,6 +157,9 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->public();
     $services->set(PaymentProviderValuesProvider::class)
+        ->autowire()
+        ->public();
+    $services->set(FixedAmountTaxValuesProvider::class)
         ->autowire()
         ->public();
     $services->set(PaymentReferenceSchemeValuesProvider::class)

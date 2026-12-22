@@ -14,10 +14,12 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Payment\Domain\Model\FixedAmount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
@@ -67,10 +69,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $pending = new PendingReceipt();
 
         $currency = Currency::of($settings->getCurrency());
-        $fixedMinor = $currency->toMinor($settings->getFixedAmount());
-        if ($fixedMinor > 0) {
-            $pending->add(new ReceiptLine($form->getTitle(), $fixedMinor));
-        }
+        self::addFixedAmount($form->getTitle(), $settings->getFixedAmountWithTax(), $currency, $pending);
 
         foreach ($form->getSteps() as $step) {
             $stepData = $submittedData[$step->getUuid()] ?? null;
@@ -90,6 +89,24 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $this->addDiscount($form, $submittedData, $receipt);
 
         return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
+    }
+
+    private static function addFixedAmount(string $label, FixedAmount $fixed, Currency $currency, PendingReceipt $receipt): void
+    {
+        $minor = $currency->toMinor($fixed->amount());
+        if ($minor <= 0) {
+            return;
+        }
+
+        $receipt->addTaxed($minor, [
+            TaxCategory::PRICES_EXCLUDE_TAX_KEY => $fixed->pricesExcludeTax(),
+        ], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
+            label: $label,
+            amountMinor: $amount->grossMinor,
+            vatParts: $amount->vatParts,
+            unitMinor: $minor,
+            unitIncludesVat: $amount->includesVat,
+        ), $fixed->taxCategory());
     }
 
     private function addSourceLines(FormInterface $form, string $currency, PendingReceipt $receipt): void

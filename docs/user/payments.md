@@ -52,7 +52,8 @@ While you charge tax (see [Shop settings](shop-settings.md)), every price field 
 and *Prices are entered excluding tax*. *Second reduced rate* is offered once your country or your shop settings give it a
 rate (see [Shop settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
-date without editing them; orders placed earlier keep the VAT they were placed with.
+date without editing them; orders placed earlier keep the VAT they were placed with. The fixed amount on the
+**Payment** tab has the same two settings, below the amount; without a rate it carries no tax.
 
 The bundle ships the EU rates and keeps them current in its releases; your country and whether you charge VAT are set
 in the [Shop settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the

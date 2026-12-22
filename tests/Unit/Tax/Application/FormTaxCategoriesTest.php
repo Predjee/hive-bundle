@@ -16,8 +16,10 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\FormTaxCategories;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class FormTaxCategoriesTest extends TestCase
 {
@@ -85,7 +87,7 @@ final class FormTaxCategoriesTest extends TestCase
             'cart' => 'form',
         ]);
 
-        self::assertSame(TaxCategory::cases(), new FormTaxCategories(new OptionSourceRegistry(), $lines)->of(self::form([])));
+        self::assertSame(TaxCategory::cases(), new FormTaxCategories(new OptionSourceRegistry(), $lines, new InMemoryFormPaymentSettings())->of(self::form([])));
     }
 
     /**
@@ -106,8 +108,24 @@ final class FormTaxCategoriesTest extends TestCase
         return $form;
     }
 
+    public function testTheRateOfTheFixedAmountCounts(): void
+    {
+        $form = self::form([]);
+        $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(fixedAmount: '12.50')->withFixedAmountTax(TaxCategory::Reduced, false));
+
+        self::assertSame([TaxCategory::Reduced], new FormTaxCategories(new OptionSourceRegistry(), new OrderLineSourceRegistry(), $settings)->of($form));
+    }
+
+    public function testARateWithoutAFixedAmountDoesNotCount(): void
+    {
+        $form = self::form([]);
+        $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings()->withFixedAmountTax(TaxCategory::Reduced, false));
+
+        self::assertSame([], new FormTaxCategories(new OptionSourceRegistry(), new OrderLineSourceRegistry(), $settings)->of($form));
+    }
+
     private static function categories(OptionSourceRegistry $sources = new OptionSourceRegistry()): FormTaxCategories
     {
-        return new FormTaxCategories($sources, new OrderLineSourceRegistry());
+        return new FormTaxCategories($sources, new OrderLineSourceRegistry(), new InMemoryFormPaymentSettings());
     }
 }

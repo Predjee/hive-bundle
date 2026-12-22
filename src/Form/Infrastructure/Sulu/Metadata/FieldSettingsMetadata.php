@@ -8,6 +8,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Application\Pricing\TaxRateLabels;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -68,20 +69,7 @@ final readonly class FieldSettingsMetadata
 
     public function addVat(FormMetadata $typeForm, string $locale): void
     {
-        $percentages = $this->taxRates->current();
-        $labels = [];
-        foreach (['', ...array_map(static fn (TaxCategory $category): string => $category->value, TaxCategory::cases())] as $value) {
-            if ($value === TaxCategory::SecondReduced->value && ! isset($percentages[$value])) {
-                continue;
-            }
-            $label = $this->trans('yiggle_hive.form.field.tax.' . ($value === '' ? 'none' : $value), $locale);
-            $labels[$value] = isset($percentages[$value])
-                ? $this->translator->trans('yiggle_hive.form.field.tax.with_rate', [
-                    '%label%' => $label,
-                    '%rate%' => $percentages[$value],
-                ], 'admin', $locale)
-                : $label;
-        }
+        $labels = new TaxRateLabels($this->translator, $this->taxRates)->of($locale);
         $typeForm->addItem($this->select(TaxCategory::CONFIG_KEY, 'yiggle_hive.form.field.tax.rate', $labels, $locale, 6, translateTitles: false));
 
         $exclusive = $this->checkbox(TaxCategory::PRICES_EXCLUDE_TAX_KEY, 'yiggle_hive.form.field.tax.excludes', $locale, 6);

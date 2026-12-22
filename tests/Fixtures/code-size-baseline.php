@@ -333,9 +333,6 @@ return [
         ],
     ],
     'Pricing/Application/PriceCalculator.php::PriceCalculator' => [
-        'methods' => [
-            'getReceipt' => 32,
-        ],
         'constructor' => 9,
     ],
     'Pricing/UserInterface/Controller/Website/ReceiptPreviewController.php::ReceiptPreviewController' => [

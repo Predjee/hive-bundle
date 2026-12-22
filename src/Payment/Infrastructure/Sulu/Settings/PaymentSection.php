@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
 /**
  * @internal
@@ -32,6 +33,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         private FormPaymentSettingsStoreInterface $settings,
         private FormCharges $charges,
         private PaymentProviderRegistryInterface $providers,
+        private TaxQuoter $taxes,
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['paymentMode', 'fixedAmount', 'paymentProvider', 'currency', 'showReceipt', 'businessTransfer'];
+        return ['paymentMode', 'fixedAmount', ...FixedAmountTaxFields::PAYLOAD_KEYS, 'paymentProvider', 'currency', 'showReceipt', 'businessTransfer'];
     }
 
     #[\Override]
@@ -84,6 +86,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->field('fixedAmount', AdminFieldTypeInterface::MONEY_TYPE, 'yiggle_hive.commerce.payment.amount')->colspan(4)
             ->param('currency_field', 'currency')
             ->help('yiggle_hive.commerce.payment.amount_info');
+        FixedAmountTaxFields::build($section);
         $section->singleSelect('paymentProvider', 'yiggle_hive.commerce.payment.provider')->colspan(4)
             ->visibleIf(PaymentConditions::ONLINE)
             ->choicesFrom(PaymentProviderValuesProvider::class);
@@ -120,6 +123,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             'paymentProvider' => $settings->getPaymentProvider(),
             'currency' => $settings->getCurrency(),
             'fixedAmount' => $settings->getFixedAmount(),
+            PaymentConditions::SELLER_CHARGES_TAX => $this->taxes->chargesTax(),
+            ...FixedAmountTaxFields::read($settings),
             'showReceipt' => $settings->getShowReceipt(),
             'businessTransfer' => $settings->isBusinessTransferAllowed(),
         ];
@@ -141,7 +146,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $businessTransfer = $payload['businessTransfer'] ?? null;
 
         try {
-            $settings = $current
+            $settings = FixedAmountTaxFields::write($current, $payload)
                 ->withPaymentMode($mode ?? $current->getPaymentMode())
                 ->withPaymentProvider(\is_string($provider) ? $provider : null)
                 ->withCurrency(\is_string($currency) && preg_match(self::CURRENCY, $currency) === 1 ? $currency : $current->getCurrency())

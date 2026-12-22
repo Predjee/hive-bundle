@@ -109,6 +109,48 @@
                 "types": []
             },
             {
+                "name": "fixedTaxCategory",
+                "kind": "field",
+                "label": "yiggle_hive.form.field.tax.rate",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": "fixedAmount > 0 && sellerChargesTax == true",
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\Hive\\\\Payment\\\\Infrastructure\\\\Sulu\\\\FixedAmountTaxValuesProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "fixedPricesExcludeTax",
+                "kind": "field",
+                "label": "yiggle_hive.form.field.tax.excludes",
+                "description": null,
+                "colspan": 8,
+                "visibleCondition": "fixedAmount > 0 && sellerChargesTax == true",
+                "disabledCondition": "!fixedTaxCategory || fixedTaxCategory == \"exempt\" || fixedTaxCategory == \"zero\"",
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "paymentProvider",
                 "kind": "field",
                 "label": "yiggle_hive.commerce.payment.provider",
