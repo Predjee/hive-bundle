@@ -12,6 +12,7 @@ use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\Kernel;
@@ -86,6 +87,9 @@ class MinimalTestKernel extends Kernel
                 ],
                 UnprocessableEntityHttpException::class => [
                     'log_level' => 'error',
+                ],
+                MethodNotAllowedHttpException::class => [
+                    'log_level' => 'warning',
                 ],
             ],
         ]);

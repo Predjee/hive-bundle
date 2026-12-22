@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Invoicing;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
@@ -82,10 +83,12 @@ final class EInvoiceMailFunctionalTest extends FunctionalTestCase
         $this->accessPoint()->registered = [self::BUYER];
         $invoice = $this->issue();
         $this->mailCustomer();
+        self::assertSame([], $this->ublFiles(0));
         $refusal = (string) json_encode([
             'id' => $this->delivery($invoice)->messageId(),
             'status' => 'failed',
         ]);
+        $sent = $this->recordSentMails();
 
         foreach ([1, 2] as $report) {
             $this->client->request('POST', '/_hive/e-invoice/webhook', server: [
@@ -95,10 +98,33 @@ final class EInvoiceMailFunctionalTest extends FunctionalTestCase
         }
 
         self::assertSame(EInvoiceDeliveryStatus::Failed, $this->delivery($invoice)->status());
-        self::assertEmailCount(2);
-        self::assertSame([], $this->ublFiles(0));
-        self::assertSame(self::FOLLOW_UP, $this->mail(1)->getSubject());
-        self::assertSame(['invoice-2027-00001.xml'], $this->ublFiles(1));
+        $mails = $sent->getArrayCopy();
+        self::assertCount(1, $mails);
+        self::assertSame(self::FOLLOW_UP, $mails[0]->getSubject());
+        self::assertSame(['invoice-2027-00001.xml'], $this->xmlAttachments($mails[0]));
+    }
+
+    /**
+     * Symfony 7.4 empties the mailer's message log before every request after the first, so mails sent across
+     * requests are recorded here.
+     *
+     * @return \ArrayObject<int, Email>
+     */
+    private function recordSentMails(): \ArrayObject
+    {
+        /** @var \ArrayObject<int, Email> $sent */
+        $sent = new \ArrayObject();
+        $this->service(EventDispatcherInterface::class)->addListener(
+            MessageEvent::class,
+            static function (MessageEvent $event) use ($sent): void {
+                $message = $event->getMessage();
+                if (! $event->isQueued() && $message instanceof Email) {
+                    $sent[] = $message;
+                }
+            },
+        );
+
+        return $sent;
     }
 
     private function issue(): Invoice
@@ -176,8 +202,16 @@ final class EInvoiceMailFunctionalTest extends FunctionalTestCase
      */
     private function ublFiles(int $index): array
     {
+        return $this->xmlAttachments($this->mail($index));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function xmlAttachments(Email $mail): array
+    {
         $files = [];
-        foreach ($this->mail($index)->getAttachments() as $attachment) {
+        foreach ($mail->getAttachments() as $attachment) {
             if ($attachment->getMediaSubtype() === 'xml') {
                 $files[] = (string) $attachment->getFilename();
             }
