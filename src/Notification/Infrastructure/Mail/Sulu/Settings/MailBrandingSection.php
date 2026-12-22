@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
@@ -21,8 +22,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class MailBrandingSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    private const string HOUSE_STYLE_OPEN = 'mailHouseStyleOpen';
+
     public function __construct(
         private MailTemplateRegistry $templates,
+        private HouseStyleLink $link,
     ) {
     }
 
@@ -63,7 +67,8 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
             ->title('yiggle_hive.form.email.section_branding')
             ->help('yiggle_hive.form.email.section_branding_info')
             ->technical();
-        $section->textArea('mailFooterText', 'yiggle_hive.form.email.footer_text');
+        $section->textArea('mailFooterText', 'yiggle_hive.form.email.footer_text')
+            ->help('yiggle_hive.form.email.footer_text_help');
 
         $choices = $this->templates->choices();
         if ($choices !== []) {
@@ -72,6 +77,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
                     '' => 'yiggle_hive.form.email.template_default',
                 ] + $choices);
         }
+        $this->link->add($section, self::HOUSE_STYLE_OPEN);
     }
 
     #[\Override]
@@ -80,6 +86,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
         $branding = $form->getMailSettings()->getMailBranding();
 
         return [
+            self::HOUSE_STYLE_OPEN => $this->link->canOpen(),
             'mailFooterText' => $branding->footerText,
             'mailTemplate' => $branding->template,
         ];

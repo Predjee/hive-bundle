@@ -1,9 +1,11 @@
 import React from 'react';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
+import { inheritedValue } from '../brand/inheritedValue';
 import ChoiceCards from '../ui/ChoiceCards';
 import { classNames } from '../ui/components';
 import { FieldLabel, Hint } from '../ui/Field';
+import InheritedValue from '../ui/InheritedValue';
 import Note from '../ui/Note';
 import PillChoices from '../ui/PillChoices';
 import Switch from '../ui/Switch';
@@ -85,8 +87,10 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   const errorText = serverError ?? clientErrorText(error);
   const errorId = errorText ? `${id}-error` : undefined;
   const noteId = note ? `${id}-note` : undefined;
-  const describedBy = [helpId, errorId, noteId].filter(Boolean).join(' ') || undefined;
   const value = formStore.data[field.name];
+  const inherited = inheritedValue(field, formStore.data, choicesOf(field, suluEntry));
+  const inheritedId = inherited ? `${id}-inherited` : undefined;
+  const describedBy = [helpId, inheritedId, errorId, noteId].filter(Boolean).join(' ') || undefined;
   const finish = () => {
     formStore.finishField(`/${field.name}`);
     // As Sulu's own Form does: without it the errors of the first load stay, also on fields filled in since.
@@ -101,6 +105,9 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   const help = field.help ? h(Hint, { id: helpId }, field.help) : null;
   const errorLine = errorText ? h('p', { id: errorId, className: styles.error }, errorText) : null;
   const after = [
+    inherited
+      ? h(InheritedValue, { key: 'inherited', id: inheritedId, label: translate(inherited.source ?? 'yiggle_hive.brand.house_style.inherited.website'), value: inherited.text, swatch: inherited.swatch })
+      : null,
     errorLine,
     note ? h(Note, { key: 'note', id: noteId, tone: note.tone }, translate(note.key, note.parameters)) : null,
     Addon ? h(Addon, { key: 'addon', formStore, router, value }) : null,

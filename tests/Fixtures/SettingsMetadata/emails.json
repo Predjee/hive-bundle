@@ -444,7 +444,7 @@
                 "name": "mailFooterText",
                 "kind": "field",
                 "label": "yiggle_hive.form.email.footer_text",
-                "description": null,
+                "description": "yiggle_hive.form.email.footer_text_help",
                 "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
@@ -483,6 +483,33 @@
                                 "title": "Brand"
                             }
                         ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "mailHouseStyleOpenLink",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "mailHouseStyleOpen == true",
+                "disabledCondition": null,
+                "type": "hive_view_link",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "view",
+                        "type": "string",
+                        "value": "yiggle_hive.house_style",
+                        "title": null
+                    },
+                    {
+                        "name": "label",
+                        "type": "string",
+                        "value": "yiggle_hive.brand.house_style.open",
                         "title": null
                     }
                 ],

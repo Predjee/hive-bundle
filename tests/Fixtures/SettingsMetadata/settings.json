@@ -438,7 +438,20 @@
                 "type": "color",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "inherited_from",
+                        "type": "string",
+                        "value": "brandPrimaryColorInherited",
+                        "title": null
+                    },
+                    {
+                        "name": "inherited_source",
+                        "type": "string",
+                        "value": "yiggle_hive.brand.house_style.inherited.house_style",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -457,6 +470,33 @@
                         "name": "types",
                         "type": "string",
                         "value": "image",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "appearanceHouseStyleOpenLink",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "appearanceHouseStyleOpen == true",
+                "disabledCondition": null,
+                "type": "hive_view_link",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "view",
+                        "type": "string",
+                        "value": "yiggle_hive.house_style",
+                        "title": null
+                    },
+                    {
+                        "name": "label",
+                        "type": "string",
+                        "value": "yiggle_hive.brand.house_style.open",
                         "title": null
                     }
                 ],

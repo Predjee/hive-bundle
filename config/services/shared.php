@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
@@ -23,6 +24,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\File\PublicFiles;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\SuluHouseStyleAccess;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -78,6 +80,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Brand\\', '../../src/Shared/Infrastructure/Sulu/Brand/');
         // Read by the font choices of the house style through `service()`.
         $services->get(BrandFontValuesProvider::class)->public();
+        $services->alias(HouseStyleAccessInterface::class, SuluHouseStyleAccess::class);
         // The lists controllers read their field descriptors here instead of from Sulu's XML lists.
         $services->alias('yiggle_hive.admin.lists', AdminLists::class);
     }

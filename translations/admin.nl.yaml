@@ -338,7 +338,8 @@ yiggle_hive:
       from_name: 'Afzender naam'
       customer_email_field: 'Veld met het e-mailadres van de klant'
       include_copy: 'Ingevulde gegevens tonen'
-      footer_text: 'Tekst onderaan'
+      footer_text: 'Tekst onderaan elke mail'
+      footer_text_help: 'Leeg laten toont onder de mails van dit formulier de tekst die de website voor alle mails instelt, als die er is.'
       template: Mailtemplate
       template_default: Standaard
       section_payment: 'Betaalmails'
@@ -555,6 +556,10 @@ yiggle_hive:
       classic: 'Klassiek (DejaVu Serif)'
     house_style:
       title: Huisstijl
+      open: 'Huisstijl openen'
+      inherited:
+        website: 'Leeg, dus de stijl van de website geldt:'
+        house_style: 'Leeg, dus de huisstijl geldt:'
       preview:
         title: Voorbeeld
         info: 'Zo zien de formulieren, de e-mails en de facturen eruit met deze keuzes. Een leeg veld houdt de stijl die je website instelt.'
@@ -1212,7 +1217,7 @@ yiggle_hive:
         logo_kept: 'Logo uit de huisstijl'
         body_mode: 'Regels tonen als'
         body_mode_help: 'Gegroepeerd toont hetzelfde artikel één keer, met het aantal. De totalen blijven gelijk.'
-        footer_text: Voettekst
+        footer_text: 'Tekst onderaan elke factuur'
         footer_text_help: 'Staat onderaan elke pagina, bijvoorbeeld je betalingsvoorwaarden.'
         in_language: 'In het {language}'
         missing_required: 'Elke factuur heeft deze blokken nodig. Plaats ze op de pagina: {blocks}'

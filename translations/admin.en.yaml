@@ -338,7 +338,8 @@ yiggle_hive:
       from_name: 'Sender name'
       customer_email_field: "Field with the customer's email address"
       include_copy: 'Show submitted data'
-      footer_text: 'Footer text'
+      footer_text: 'Text at the bottom of every mail'
+      footer_text_help: 'Left empty, the mails of this form show the text the website set for all mails, if any.'
       template: 'Mail template'
       template_default: Standard
       section_payment: 'Payment mails'
@@ -555,6 +556,10 @@ yiggle_hive:
       classic: 'Classic (DejaVu Serif)'
     house_style:
       title: 'House style'
+      open: 'Open house style'
+      inherited:
+        website: 'Left empty, so the website''s style applies:'
+        house_style: 'Left empty, so the house style applies:'
       preview:
         title: Preview
         info: 'How the forms, the emails and the invoices look with these choices. An empty field keeps the look your website sets.'
@@ -1212,7 +1217,7 @@ yiggle_hive:
         logo_kept: 'Logo of the house style'
         body_mode: 'Lines shown as'
         body_mode_help: 'Grouped shows the same item once, with the number bought. The totals stay the same.'
-        footer_text: 'Footer text'
+        footer_text: 'Text at the bottom of every invoice'
         footer_text_help: 'Shows at the bottom of every page, for example your terms of payment.'
         in_language: 'In {language}'
         missing_required: 'Every invoice needs these blocks. Place them on the page: {blocks}'

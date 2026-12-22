@@ -39,6 +39,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsMetadataFactory;
@@ -49,6 +50,7 @@ use Yiggle\Hive\Tests\Support\Form\InMemoryFormBrands;
 use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Shared\TestBrands;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
@@ -212,10 +214,10 @@ final class SettingsFormMetadataParityTest extends TestCase
             new FormAdvancedSection(),
             new FormAfterSendingSection(),
             new FormPrivacySection(),
-            new FormAppearanceSection(new InMemoryFormBrands()),
+            new FormAppearanceSection(new InMemoryFormBrands(), TestBrands::resolver(), new HouseStyleLink()),
             new MailSenderSection(),
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
-            new MailBrandingSection($templates),
+            new MailBrandingSection($templates, new HouseStyleLink()),
             new CancellationMailSection(),
             new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator(), new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator())),
         ];

@@ -25,6 +25,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailFormFacts;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -187,16 +188,13 @@ final class MailSectionsTest extends TestCase
     public function testATemplateThatIsNotRegisteredFallsBackToTheDefault(): void
     {
         $form = new Form('wizard');
-        $section = new MailBrandingSection(new MailTemplateRegistry());
+        $section = new MailBrandingSection(new MailTemplateRegistry(), new HouseStyleLink());
 
         $section->write($form, [
             'mailTemplate' => 'gone',
         ]);
 
-        self::assertSame([
-            'mailFooterText' => null,
-            'mailTemplate' => null,
-        ], $section->read($form));
+        self::assertNull($section->read($form)['mailTemplate']);
     }
 
     public function testTheReceiptSwitchesShowOnlyForAFormThatCostsMoney(): void

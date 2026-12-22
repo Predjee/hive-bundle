@@ -8,6 +8,7 @@ use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleFields;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
 use Yiggle\Hive\Shared\Domain\Brand\BrandRadius;
@@ -45,7 +46,7 @@ final readonly class HouseStyleForm implements AdminFormInterface
     {
         $colors->title(self::LABEL . 'colors.title')->help(self::LABEL . 'colors.info');
         foreach (BrandColorRole::cases() as $role) {
-            $colors->color(HouseStyleFields::colorField($role), self::LABEL . 'colors.' . $role->value)->colspan(4);
+            self::inherited($colors->color(HouseStyleFields::colorField($role), self::LABEL . 'colors.' . $role->value)->colspan(4));
         }
     }
 
@@ -56,18 +57,28 @@ final readonly class HouseStyleForm implements AdminFormInterface
             HouseStyleFields::BODY_FONT => 'body',
             HouseStyleFields::HEADING_FONT => 'heading',
         ] as $field => $label) {
-            $typography->singleSelect($field, self::LABEL . 'typography.' . $label)->colspan(6)
-                ->choicesFrom(BrandFontValuesProvider::class);
+            self::inherited($typography->singleSelect($field, self::LABEL . 'typography.' . $label)->colspan(6)
+                ->choicesFrom(BrandFontValuesProvider::class));
         }
+    }
+
+    /**
+     * An empty field shows what the website sets beneath the house style, from the preview data the screen loads.
+     */
+    private static function inherited(SettingsField $field): void
+    {
+        $field->param('inherited_from', '_preview.beneath.' . $field->name())
+            ->param('inherited_source', self::LABEL . 'inherited.website');
     }
 
     private function corners(SettingsSectionBuilder $corners): void
     {
         $corners->title(self::LABEL . 'corners.title')->help(self::LABEL . 'corners.info');
         foreach (BrandRadius::cases() as $radius) {
-            $corners->number(HouseStyleFields::radiusField($radius), self::LABEL . 'corners.' . $radius->value)->colspan(4)
+            self::inherited($corners->number(HouseStyleFields::radiusField($radius), self::LABEL . 'corners.' . $radius->value)->colspan(4)
                 ->param('min', 0)
-                ->param('max', BrandRadius::MAX_PIXELS);
+                ->param('max', BrandRadius::MAX_PIXELS)
+                ->param('inherited_unit', 'px'));
         }
     }
 }

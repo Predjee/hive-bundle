@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Tests\Support\Form\SummarySentences;
 
 final class MailSectionSummariesTest extends TestCase
@@ -52,7 +53,7 @@ final class MailSectionSummariesTest extends TestCase
         $form = new Form('form');
         $form->changeMailSettings($form->getMailSettings()->withMailBranding($branding));
 
-        $this->assertSentences(new MailBrandingSection(new MailTemplateRegistry())->summary($form), $en, $nl);
+        $this->assertSentences(new MailBrandingSection(new MailTemplateRegistry(), new HouseStyleLink())->summary($form), $en, $nl);
     }
 
     private function assertSentences(?SettingsSummary $summary, string $en, string $nl): void

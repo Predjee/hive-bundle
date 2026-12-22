@@ -12,9 +12,13 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Application\Brand\BrandResolver;
+use Yiggle\Hive\Shared\Domain\Brand\BrandChannel;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColor;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
+use Yiggle\Hive\Shared\Domain\Brand\BrandContext;
 use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
 use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
 
@@ -30,10 +34,16 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
 
     private const string LOGO = 'brandLogo';
 
+    private const string INHERITED_COLOR = 'brandPrimaryColorInherited';
+
+    private const string HOUSE_STYLE_OPEN = 'appearanceHouseStyleOpen';
+
     private const string LABEL = 'yiggle_hive.form.settings.appearance.';
 
     public function __construct(
         private FormBrandRepositoryInterface $brands,
+        private BrandResolver $houseStyle,
+        private HouseStyleLink $link,
     ) {
     }
 
@@ -72,8 +82,11 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
     {
         $section->colspan(6)->title(self::LABEL . 'title')
             ->help(self::LABEL . 'info');
-        $section->color(self::COLOR, self::LABEL . 'primary_color');
+        $section->color(self::COLOR, self::LABEL . 'primary_color')
+            ->param('inherited_from', self::INHERITED_COLOR)
+            ->param('inherited_source', 'yiggle_hive.brand.house_style.inherited.house_style');
         $section->image(self::LOGO, self::LABEL . 'logo');
+        $this->link->add($section, self::HOUSE_STYLE_OPEN);
     }
 
     #[\Override]
@@ -82,7 +95,11 @@ final readonly class FormAppearanceSection implements FormSettingsSectionInterfa
         $own = $this->brands->overridesOf($form);
         $logo = $own->logo?->mediaId;
 
+        $houseStyle = $this->houseStyle->resolve(new BrandContext(BrandChannel::Form, formUuid: $form->getUuid()));
+
         return [
+            self::INHERITED_COLOR => $houseStyle->colors->get(BrandColorRole::Primary)->hex,
+            self::HOUSE_STYLE_OPEN => $this->link->canOpen(),
             self::COLOR => ($own->colors[BrandColorRole::Primary->value] ?? null)?->hex,
             self::LOGO => $logo === null ? null : [
                 'id' => $logo,
