@@ -32,11 +32,7 @@ final readonly class InvoiceView
         public array $vatRows,
         public string $total,
         public ?InvoicePaymentView $payment,
-        public bool $chargesTax,
-        public bool $reverseCharged,
-        public string $taxName,
-        public string $taxNameInSentence,
-        public string $taxNumberLabel,
+        public InvoiceTaxView $tax,
     ) {
     }
 

@@ -133,7 +133,7 @@ return [
         'constructor' => 13,
     ],
     'Invoicing/Application/Layout/View/InvoiceView.php::InvoiceView' => [
-        'constructor' => 18,
+        'constructor' => 14,
     ],
     'Invoicing/Application/Mail/InvoiceMailContextProvider.php::InvoiceMailContextProvider' => [
         'constructor' => 7,

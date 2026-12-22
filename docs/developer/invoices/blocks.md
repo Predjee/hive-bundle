@@ -28,6 +28,9 @@ A block receives the formatted `InvoiceView`, never the entities: it cannot run 
 shows is already formatted for the invoice's currency and language. Every value it shows comes from customer input
 or settings, so its template escapes everything and never renders HTML from a value.
 
+`InvoiceView::$tax` (`InvoiceTaxView`) names the tax as the invoice's seller and buyer use it (`name`, `nameInSentence`,
+`numberLabel`) and says whether the seller charges tax (`charged`) and whether it is reverse-charged.
+
 `InvoiceView::$payment` (`InvoicePaymentView`) holds what an invoice issued before payment asks for: amount due, due
 date, payment terms, reference and the seller's account. It is `null` on an invoice issued on payment and on a credit
 note, so a block that shows payment details checks it first.

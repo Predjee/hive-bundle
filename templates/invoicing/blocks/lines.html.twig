@@ -5,7 +5,7 @@
             <th>{{ 'yiggle_hive.commerce.invoice.description'|trans }}</th>
             <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.quantity'|trans }}</th>
             <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.unit_price'|trans }}</th>
-            {% if invoice.chargesTax %}<th class="hive-num">{{ invoice.taxName }}</th>{% endif %}
+            {% if invoice.tax.charged %}<th class="hive-num">{{ invoice.tax.name }}</th>{% endif %}
             <th class="hive-num">{{ 'yiggle_hive.commerce.invoice.amount'|trans }}</th>
         </tr>
     </thead>
@@ -15,7 +15,7 @@
             <td>{{ line.label }}</td>
             <td class="hive-num">{{ line.quantity }}</td>
             <td class="hive-num">{{ line.unitPrice }}</td>
-            {% if invoice.chargesTax %}<td class="hive-num">{{ line.vatRate }}</td>{% endif %}
+            {% if invoice.tax.charged %}<td class="hive-num">{{ line.vatRate }}</td>{% endif %}
             <td class="hive-num">{{ line.amount }}</td>
         </tr>
     {% endfor %}

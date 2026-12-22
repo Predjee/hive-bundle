@@ -7,5 +7,5 @@
     {% if buyer.street %}{{ buyer.street }}<br>{% endif %}
     {% if buyer.postalCode or buyer.city %}{{ buyer.postalCode }} {{ buyer.city }}<br>{% endif %}
     {% if buyer.countryName %}{{ buyer.countryName }}<br>{% endif %}
-    {% if buyer.taxId %}{{ invoice.taxNumberLabel }}: {{ buyer.taxId }}{% endif %}
+    {% if buyer.taxId %}{{ invoice.tax.numberLabel }}: {{ buyer.taxId }}{% endif %}
 </p>

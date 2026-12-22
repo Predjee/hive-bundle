@@ -36,8 +36,10 @@ final class InvoiceTaxNoteFunctionalTest extends FunctionalTestCase
 
         return $twig->render('@YiggleHive/invoicing/blocks/tax_note.html.twig', [
             'invoice' => [
-                'reverseCharged' => false,
-                'chargesTax' => true,
+                'tax' => [
+                    'reverseCharged' => false,
+                    'charged' => true,
+                ],
                 'payment' => null,
                 'creditedNumber' => $creditedNumber,
             ],

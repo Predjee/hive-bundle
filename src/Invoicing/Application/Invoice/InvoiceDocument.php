@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceLineView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceTaxView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\EpcCreditTransfer;
@@ -51,7 +52,6 @@ final readonly class InvoiceDocument
     {
         $format = fn (int $cents): string => $this->money->format($cents, $invoice->getCurrency(), $locale);
         $seller = $invoice->getSeller();
-        $taxName = self::taxNameOf($invoice->getLines());
 
         return new InvoiceView(
             locale: $locale,
@@ -67,11 +67,20 @@ final readonly class InvoiceDocument
             vatRows: $this->vatRowViews($invoice->getTaxBreakdown(), $format, $locale),
             total: $format($invoice->getTotalMinor()),
             payment: $this->payment($invoice, $locale),
-            chargesTax: $seller['chargesTax'],
+            tax: $this->tax($invoice, $locale),
+        );
+    }
+
+    private function tax(InvoiceInterface $invoice, string $locale): InvoiceTaxView
+    {
+        $name = self::taxNameOf($invoice->getLines());
+
+        return new InvoiceTaxView(
+            charged: $invoice->getSeller()['chargesTax'],
             reverseCharged: $invoice->isReverseCharged(),
-            taxName: $this->taxName($taxName, $locale),
-            taxNameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
-            taxNumberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
+            name: $this->translator->trans('yiggle_hive.tax.name.' . $name, [], self::DOMAIN, $locale),
+            nameInSentence: $this->translator->trans('yiggle_hive.tax.in_sentence.' . $name, [], self::DOMAIN, $locale),
+            numberLabel: $this->translator->trans('yiggle_hive.tax.number.' . $name, [], self::DOMAIN, $locale),
         );
     }
 
@@ -148,11 +157,6 @@ final readonly class InvoiceDocument
         $scheme = TaxScheme::tryFrom($row['scheme']) ?? TaxScheme::Origin;
 
         return $this->labels->label(new TaxBreakdownRow($scheme, $row['ratePpm'], TaxJurisdiction::fromCode($row['jurisdiction']), $row['name']), $locale);
-    }
-
-    private function taxName(string $name, string $locale): string
-    {
-        return $this->translator->trans('yiggle_hive.tax.name.' . $name, [], self::DOMAIN, $locale);
     }
 
     /**
