@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Admin;
 
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
@@ -16,9 +17,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class SentMailDetailContributor implements SubmissionDetailContributorInterface
 {
+    private const array NAMED_UNSENT = [ConfirmationDelivery::CUSTOMER_TYPE, ConfirmationDelivery::ADMIN_TYPE];
+
     public function __construct(
         private SentMailQueryInterface $sentMails,
         private CustomerMailerInterface $customers,
+        private MailSender $sender,
     ) {
     }
 
@@ -38,13 +42,26 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     public function timeline(SubmissionInterface $submission): array
     {
         $events = [];
+        $canSend = $this->sender->canSend($submission->getForm());
         foreach ($this->sentMails->sentFor($submission->getUuid()) as $type => $sentAt) {
             if ($this->wentOut($submission, $type)) {
-                $events[] = ['mail.' . explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $sentAt];
+                $events[] = [self::eventKey(explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $canSend), $sentAt];
             }
         }
 
         return $events;
+    }
+
+    /**
+     * Without a sender the mail was handled but never left, which the editor has to see.
+     */
+    private static function eventKey(string $type, bool $canSend): string
+    {
+        if ($canSend) {
+            return 'mail.' . $type;
+        }
+
+        return 'mail_unsent.' . (\in_array($type, self::NAMED_UNSENT, true) ? $type : 'other');
     }
 
     /**

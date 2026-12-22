@@ -107,6 +107,17 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         self::assertFalse($data['row']['handled']);
     }
 
+    public function testAConfirmationWithoutAValidSenderShowsAsNotSent(): void
+    {
+        $this->createSubmissions('office@localhost');
+
+        $data = $this->request('GET', '/admin/api/hive/submissions/paid-new');
+        $events = array_column(array_column($data['sections'], null, 'type')['history']['events'], 'label');
+
+        self::assertContains('Confirmation not sent: no valid sender address', $events);
+        self::assertNotContains('Confirmation sent', $events);
+    }
+
     public function testDetailShowsThePaymentFromTheStoredOrderLinesAfterThePriceChanged(): void
     {
         $this->createSubmissions();
@@ -189,12 +200,12 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    private function createSubmissions(): void
+    private function createSubmissions(?string $sender = null): void
     {
         $this->client->disableReboot();
         $form = new Form('handling');
         $form->rename('Walk')->followUpSubmissions(true);
-        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
+        $form->changeMailSettings($form->getMailSettings()->withFromEmail($sender)->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
         $step = new Step('contact');
         $step->retitle('Contact');
         $form->addStep($step);

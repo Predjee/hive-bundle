@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
@@ -17,6 +18,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class MailSenderSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    public function __construct(
+        private MailSender $sender,
+    ) {
+    }
+
     #[\Override]
     public static function key(): string
     {
@@ -75,7 +81,11 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
         $name = trim($mail->getFromName() ?? '');
 
         return new SettingsSummary('yiggle_hive.form.email.section_sender_summary', [
-            'sender' => $email === '' ? 'standard' : 'own',
+            'sender' => match (true) {
+                $email !== '' => 'own',
+                $this->sender->canSend($form) => 'standard',
+                default => 'unusable',
+            },
             'address' => $name === '' ? $email : \sprintf('%s (%s)', $name, $email),
         ]);
     }

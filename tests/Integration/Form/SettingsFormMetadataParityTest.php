@@ -28,6 +28,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAppearanceSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
@@ -216,7 +217,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new FormAfterSendingSection(),
             new FormPrivacySection(),
             new FormAppearanceSection(new InMemoryFormBrands(), TestBrands::resolver(), new HouseStyleLink()),
-            new MailSenderSection(),
+            new MailSenderSection(new MailSender('shop@example.test', 'Shop')),
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates, new HouseStyleLink()),
             new CancellationMailSection(),

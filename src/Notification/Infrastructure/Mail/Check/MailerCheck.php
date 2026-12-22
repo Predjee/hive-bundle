@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Infrastructure\Mail\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Notification\Domain\Model\SenderAddress;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
@@ -65,6 +66,9 @@ final readonly class MailerCheck implements SetupCheckInterface
         $from = $this->config['notifiers']['email']['default_from_email'];
         if (trim((string) $from) === '') {
             return CheckResult::warning($label, 'No default sender is set, so mails of forms without their own sender fail; set YIGGLE_HIVE_DEFAULT_FROM_EMAIL or yiggle_hive.notifiers.email.default_from_email.');
+        }
+        if (! SenderAddress::tryFrom((string) $from) instanceof SenderAddress) {
+            return CheckResult::error($label, \sprintf('The default sender "%s" is no address mails can be sent from, so forms without their own sender send no mail at all; set YIGGLE_HIVE_DEFAULT_FROM_EMAIL (or yiggle_hive.notifiers.email.default_from_email) to an address your mailer may send from.', $from));
         }
         if ($from === self::PLACEHOLDER_SENDER) {
             return CheckResult::warning($label, \sprintf('The default sender is the placeholder "%s"; set YIGGLE_HIVE_DEFAULT_FROM_EMAIL (or yiggle_hive.notifiers.email.default_from_email) to an address your mailer may send from.', $from));

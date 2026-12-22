@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Application\Mail\Admin;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Admin\SentMailDetailContributor;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -37,10 +38,21 @@ final class SentMailDetailContributorTest extends TestCase
         self::assertSame(['mail.payment_failed'], $this->keys($form, 'person@example.test'));
     }
 
+    public function testAMailWithoutASenderShowsAsNotSent(): void
+    {
+        $form = new Form('form');
+        $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
+            'type' => 'receiver',
+            'email' => 'office@example.test',
+        ]])));
+
+        self::assertSame(['mail_unsent.admin_notification', 'mail_unsent.confirmation', 'mail_unsent.other'], $this->keys($form, 'person@example.test', 'example@localhost'));
+    }
+
     /**
      * @return list<string>
      */
-    private function keys(Form $form, ?string $customerAddress): array
+    private function keys(Form $form, ?string $customerAddress, string $defaultSender = 'shop@example.test'): array
     {
         $submission = new Submission($form, 'submission');
         $at = new \DateTimeImmutable('2026-12-08 12:00');
@@ -54,6 +66,6 @@ final class SentMailDetailContributorTest extends TestCase
         $customers = $this->createStub(CustomerMailerInterface::class);
         $customers->method('customerAddress')->willReturn($customerAddress);
 
-        return array_column(new SentMailDetailContributor($sentMails, $customers)->timeline($submission), 0);
+        return array_column(new SentMailDetailContributor($sentMails, $customers, new MailSender($defaultSender, 'Shop'))->timeline($submission), 0);
     }
 }

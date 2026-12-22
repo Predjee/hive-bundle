@@ -178,6 +178,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **The setup check and sending agree on the sender.** `yiggle:hive:check` fails when the default sender is an
+  address mails cannot be sent from, such as `example@localhost`, as it reported *OK* while forms without their own
+  sender sent nothing. A mail not sent for lack of a sender shows as *not sent* in the submission's history instead of
+  *sent*, and the form's *Sender* says that no mail goes out.
 - **An invoice reminder says how to pay.** It shows the amount still open after part payments, the due date, the
   payment reference, the bank account and the link to the invoice, like the confirmation of a pay-on-invoice order.
   The mail text can use `{{invoice_number}}`.

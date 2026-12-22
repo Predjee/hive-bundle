@@ -330,7 +330,7 @@ yiggle_hive:
       section_customer_summary: '{state, select, off {No confirmation} missing {Confirmation, but no address field chosen} other {Confirmation to the address in “{field}”}}'
       section_sender: Sender
       section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
-      section_sender_summary: '{sender, select, own {Sent from {address}} other {Sent from the website’s standard address}}'
+      section_sender_summary: '{sender, select, own {Sent from {address}} unusable {No mail goes out: the website’s standard address cannot send} other {Sent from the website’s standard address}}'
       section_branding: 'Mail design'
       section_branding_info: 'The footer and the template of the mails. Colours and logo come from the house style and the form''s appearance.'
       section_branding_summary: '{changed, plural, =0 {Standard look} other {{footer, select, yes {Own footer text{design, select, yes { · own template} other {}}} other {Own template}}}}'
@@ -835,6 +835,10 @@ yiggle_hive:
         registration_cancelled: 'Cancellation mail sent'
         extra_payment: 'Mail about extra money sent'
         other: 'Mail sent'
+      mail_unsent:
+        confirmation: 'Confirmation not sent: no valid sender address'
+        admin_notification: 'Mail to your organisation not sent: no valid sender address'
+        other: 'Mail not sent: no valid sender address'
       handled: 'Marked as handled'
     filter:
       status:

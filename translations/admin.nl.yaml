@@ -330,7 +330,7 @@ yiggle_hive:
       section_customer_summary: '{state, select, off {Geen bevestiging} missing {Bevestiging, maar geen adresveld gekozen} other {Bevestiging naar het adres in “{field}”}}'
       section_sender: Afzender
       section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'
-      section_sender_summary: '{sender, select, own {Verstuurd vanaf {address}} other {Verstuurd vanaf het standaardadres van de website}}'
+      section_sender_summary: '{sender, select, own {Verstuurd vanaf {address}} unusable {Er gaat geen mail uit: het standaardadres van de website kan niet versturen} other {Verstuurd vanaf het standaardadres van de website}}'
       section_branding: 'Opmaak van de mails'
       section_branding_info: 'De tekst onderaan en het template van de mails. Kleuren en logo komen uit de huisstijl en de uitstraling van het formulier.'
       section_branding_summary: '{changed, plural, =0 {Standaardopmaak} other {{footer, select, yes {Eigen tekst onderaan{design, select, yes { · eigen template} other {}}} other {Eigen template}}}}'
@@ -835,6 +835,10 @@ yiggle_hive:
         registration_cancelled: 'Annuleringsmail verstuurd'
         extra_payment: 'Mail over extra geld verstuurd'
         other: 'Mail verstuurd'
+      mail_unsent:
+        confirmation: 'Bevestiging niet verstuurd: geen geldig afzenderadres'
+        admin_notification: 'Mail naar je organisatie niet verstuurd: geen geldig afzenderadres'
+        other: 'Mail niet verstuurd: geen geldig afzenderadres'
       handled: 'Gemarkeerd als afgehandeld'
     filter:
       status:

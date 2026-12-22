@@ -83,6 +83,9 @@ YIGGLE_HIVE_MOLLIE_API_KEY=test_…
 YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE=
 ```
 
+The sender must be a full address mails can be sent from: an address such as `example@localhost` is refused, and a
+form without its own sender then sends no mail at all; `yiggle:hive:check` fails on it.
+
 Everything else has a working default; [Configuration](configuration.md) lists the options, which take precedence
 over these variables when you set them in `config/packages/yiggle_hive.yaml`.
 

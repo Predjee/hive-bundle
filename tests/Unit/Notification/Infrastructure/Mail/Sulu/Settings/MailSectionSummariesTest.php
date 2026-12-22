@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
@@ -33,7 +34,16 @@ final class MailSectionSummariesTest extends TestCase
         $form = new Form('form');
         $form->changeMailSettings($form->getMailSettings()->withFromEmail($email)->withFromName($name));
 
-        $this->assertSentences(new MailSenderSection()->summary($form), $en, $nl);
+        $this->assertSentences(new MailSenderSection(new MailSender('shop@example.test', 'Shop'))->summary($form), $en, $nl);
+    }
+
+    public function testAFormOnAStandardAddressThatCannotSendSaysNoMailGoesOut(): void
+    {
+        $this->assertSentences(
+            new MailSenderSection(new MailSender('example@localhost', 'Shop'))->summary(new Form('form')),
+            'No mail goes out: the website’s standard address cannot send',
+            'Er gaat geen mail uit: het standaardadres van de website kan niet versturen',
+        );
     }
 
     /**
