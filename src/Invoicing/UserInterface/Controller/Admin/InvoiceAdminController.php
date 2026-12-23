@@ -47,6 +47,8 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
     #[Route('/admin/api/hive/invoices/{id}', name: 'hive_invoice_download', methods: ['GET'])]
     public function download(string $id, Request $request): Response
     {
+        $this->requireList();
+
         return InvoiceResponse::attachment($this->renderer->render($this->invoice($id), $request->getLocale()));
     }
 

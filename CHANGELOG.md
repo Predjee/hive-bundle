@@ -106,6 +106,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **Downloading an invoice needs the *Invoices* permission**, also from a submission's panel, where 0.7 only asked
+  for the submissions permission. A role without it no longer sees the invoices of a submission. See UPGRADE.md.
 - **Lifecycle mail types can be always on.** `LifecycleMailTypeInterface::isAlwaysOn()`: such a mail goes out without
   being switched on in the form, with its standard text unless the form gives one.
 

@@ -171,6 +171,22 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
+    public function testEveryInvoiceDocumentNeedsTheInvoicesPermissionAsWell(): void
+    {
+        $this->createOpenPayment(InvoiceMode::OnPayment);
+        $this->provider()->status = PaymentStatus::Completed;
+        $this->webhook();
+        $invoice = $this->invoices()[0];
+        $checker = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $checker);
+        $checker->deny(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        foreach (['', '/document', '/e-invoice', '/summary'] as $route) {
+            $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId() . $route);
+            self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, 'invoices/{id}' . $route);
+        }
+    }
+
     /**
      * @param array<string, mixed> $query
      *

@@ -92,7 +92,9 @@
 11. **Roles for the house style.** In *Settings > User roles*, give the roles that may change the site's look the new
    *House style* permission (`yiggle.hive.brand`): *View* to see it, *Edit* to change it. Leave it out where the
    brand stays in the configuration. Give the roles that look up invoices the new *Invoices* permission
-   (`yiggle.hive.invoices`) for the list under *Sales > Invoices*.
+   (`yiggle.hive.invoices`) for the list under *Sales > Invoices*. It now also guards every invoice download, also the
+   one in a submission's panel, which in 0.7 only needed the submissions permission: give it to every role that
+   handles paid submissions, or their editors lose the invoice link there.
 12. **Mail look from the brand.** `yiggle_hive.mail.brand_color`, `mail.logo_url` and `mail.theme` are gone; set them
    under `yiggle_hive.brand` (see the house style in [Configuration](docs/user/configuration.md#house-style)):
 

@@ -147,7 +147,7 @@ your hosting setup. Go through this list before you go live.
 
    | Permission | Covers |
    |------------|--------|
-   | `yiggle.hive.invoices` | The list of invoices and credit notes under *Sales* (view only). |
+   | `yiggle.hive.invoices` | Invoices and credit notes: the list under *Sales*, and every download, also from a submission (view only). Only of forms whose submissions the role may view. |
    | `yiggle.hive.brand` | The *House style*: colours, fonts, corners and logo of every form, email and invoice. |
    | `yiggle.hive.forms` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
    | `yiggle.hive.integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
