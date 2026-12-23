@@ -1,0 +1,154 @@
+# Catalog model
+
+> **Who is this for:** developers implementing or reviewing the `Catalog` context.
+> **What you will know:** its tables, keys and indexes, how values are stored and resolved, and what may be deleted.
+
+Terms are those of the [glossary](glossary.md). Decisions behind them: [ADR 023](../../adr/023-one-package-with-catalog-and-shop.md)
+§3 and [ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md).
+
+## Tables
+
+Every table is `hive_catalog_*`, created by the release's migration whether the Catalog is switched on or not.
+Identifiers are UUID v7 strings (`CHAR(36)`), except the value table's own key. `external_id` is a nullable
+`VARCHAR(255)`, unique per table. Labels per locale live in a `*_translations` table per entity, unique on
+(owner, locale), so admin lists sort and search on them in SQL.
+
+```mermaid
+erDiagram
+    hive_catalog_attribute_groups ||--o{ hive_catalog_attributes : "groups"
+    hive_catalog_attributes ||--o{ hive_catalog_attribute_options : "offers"
+    hive_catalog_product_types ||--o{ hive_catalog_product_type_attributes : "has"
+    hive_catalog_attributes ||--o{ hive_catalog_product_type_attributes : "used in"
+    hive_catalog_product_types ||--o{ hive_catalog_products : "types"
+    hive_catalog_products ||--o{ hive_catalog_variants : "has"
+    hive_catalog_products ||--o{ hive_catalog_values : "owns"
+    hive_catalog_variants ||--o{ hive_catalog_values : "owns"
+    hive_catalog_attribute_options ||--o{ hive_catalog_values : "chosen in"
+    hive_catalog_categories ||--o{ hive_catalog_product_categories : "holds"
+    hive_catalog_products ||--o{ hive_catalog_product_categories : "in"
+```
+
+| Table | Columns | Keys and indexes |
+|-------|---------|------------------|
+| `hive_catalog_attribute_groups` | `id`, `code` `VARCHAR(60)`, `position`, `external_id` | unique `code` |
+| `hive_catalog_attribute_group_translations` | `group_id`, `locale`, `label` | PK (`group_id`, `locale`), FK cascade |
+| `hive_catalog_attributes` | `id`, `code` `VARCHAR(60)`, `type` `VARCHAR(40)`, `group_id`, `position`, `translatable`, `unique_values`, `filterable`, `settings` `JSON`, `external_id` | unique `code`; FK `group_id` restrict |
+| `hive_catalog_attribute_translations` | `attribute_id`, `locale`, `label`, `help` | PK (`attribute_id`, `locale`), FK cascade |
+| `hive_catalog_attribute_options` | `id`, `attribute_id`, `code` `VARCHAR(60)`, `position`, `external_id` | unique (`attribute_id`, `code`); FK cascade |
+| `hive_catalog_attribute_option_translations` | `option_id`, `locale`, `label` | PK (`option_id`, `locale`), FK cascade |
+| `hive_catalog_product_types` | `id`, `code` `VARCHAR(60)`, `external_id` | unique `code` |
+| `hive_catalog_product_type_translations` | `product_type_id`, `locale`, `label` | PK, FK cascade |
+| `hive_catalog_product_type_attributes` | `product_type_id`, `attribute_id`, `position`, `required`, `mode` `VARCHAR(20)`, `axis_position` nullable `SMALLINT` | PK (`product_type_id`, `attribute_id`); unique (`product_type_id`, `axis_position`); FK type cascade, attribute restrict |
+| `hive_catalog_products` | `id`, `product_type_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `external_id`, `created_at`, `changed_at` | FK `product_type_id` restrict; index (`product_type_id`, `enabled`) |
+| `hive_catalog_variants` | `id`, `product_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `position`, `axis_key` `VARCHAR(255)`, `external_id`, `created_at`, `changed_at` | FK `product_id` cascade; unique (`product_id`, `axis_key`) |
+| `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `variant_id` nullable | PK `sku`; FKs cascade |
+| `hive_catalog_values` | see [Values](#values) | |
+| `hive_catalog_categories` | `id`, `parent_id` nullable, `path` `VARCHAR(255)`, `depth`, `position`, `external_id` | FK `parent_id` restrict; index `path` |
+| `hive_catalog_category_translations` | `category_id`, `locale`, `name`, `slug` | PK (`category_id`, `locale`); FK cascade |
+| `hive_catalog_product_categories` | `product_id`, `category_id`, `position` | PK (`product_id`, `category_id`); index (`category_id`, `position`); FKs cascade |
+
+- **Codes** are lowercase letters, digits and `_`, start with a letter, at most 60 characters, and never change.
+- **`type`** is the key of a registered property type; the registry resolves it, the entity never branches on it.
+- **`settings`** is validated by the property type on every write; it is configuration, never a value.
+- **`mode`** is `AttributeMode` (`shared`, `per_variant`, `overridable`).
+- **`axis_key`** is the variant's axis values in axis order, `colour=red;size=l`, so the database refuses two variants
+  of one product with the same combination.
+- **SKUs** are unique over products and variants through `hive_catalog_skus`, written in the same transaction as the
+  item, so the database refuses a duplicate. A variant and a product without variants must have one; a product with
+  variants may have one as its model number. The column is nullable because that rule depends on the product type.
+- **The name** is the property `name` (type `text`, translatable), created by the migration in the tab `general`.
+  Every product type has it, required and `shared`; it cannot be removed from a product type or deleted, and its kind
+  and translatable setting cannot change.
+- **At most three variant axes** per product type.
+- **Category paths** are the ancestors' ids, `/<id>/<id>/`, so a subtree is one `LIKE 'path%'` with a parameter.
+
+Products and variants have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)
+§5): a saved change is what the website shows. Their URL is a Sulu route per locale.
+
+## Values
+
+One row per value, per locale, per part and per position. A row fills exactly one typed column, the one of its part's
+storage kind; the others stay `NULL`.
+
+| Column | Type | Note |
+|--------|------|------|
+| `id` | `BIGINT` auto increment | |
+| `product_id` | `CHAR(36)` | always the product, also for a variant's value; FK cascade; one query loads a product with its variants |
+| `variant_id` | nullable `CHAR(36)` | the variant, or `NULL` for the product's own value; FK cascade |
+| `owner_id` | `CHAR(36)` | `variant_id` or else `product_id`, so the unique key has no `NULL` |
+| `attribute_id` | `CHAR(36)` | FK restrict |
+| `locale` | `VARCHAR(15)` | `''` for a value that is the same in every locale |
+| `part` | `VARCHAR(30)` | `''` for a value of one part |
+| `position` | `SMALLINT` | order of a multi-value, `0` otherwise |
+| `string_value` | `VARCHAR(255)` | storage kind `string` |
+| `text_value` | `TEXT` | `text`, rich text sanitized on save |
+| `integer_value` | `BIGINT` | `integer`; decimals at the attribute's scale, measurements in the base unit |
+| `boolean_value` | `BOOLEAN` | `boolean` |
+| `date_value` | `DATE` | `date` |
+| `datetime_value` | `DATETIME` | `datetime`, in UTC |
+| `option_id` | nullable `CHAR(36)` | `option`; FK restrict, so a choice in use cannot be deleted |
+| `reference_kind`, `reference_id` | `VARCHAR(30)`, `VARCHAR(36)` | `reference`: `product`, `variant`, `category`, `media`, `page` |
+| `json_value` | `JSON` | `structured`; never filterable or sortable |
+
+Keys: unique (`owner_id`, `attribute_id`, `locale`, `part`, `position`); indexes (`product_id`), (`attribute_id`,
+`string_value`), (`attribute_id`, `integer_value`), (`attribute_id`, `option_id`), (`attribute_id`, `date_value`),
+(`reference_kind`, `reference_id`).
+
+- **No floats.** A decimal is an integer at the attribute's scale; a measurement an integer in its family's base unit.
+- **Unique values** (`unique_values`) are checked per locale by the write service while it holds a lock on the
+  property's row, as no database key spans the typed columns.
+- **Queries** have literal text with values as parameters ([ADR 006](../../adr/006-security-model.md)); a list of
+  products loads their values in one query, never one per product.
+
+## Where a value lives
+
+The mode of the property in the product's type decides it. A product type with variant axes has products with
+variants; one without axes has products without variants.
+
+| Mode | Product without variants | Product with variants | Variant |
+|------|--------------------------|-----------------------|---------|
+| `shared` | holds it | holds it | reads the product's |
+| `per_variant` | holds it | never | holds it |
+| `overridable` | holds it | holds the default | holds its own or reads the product's |
+
+A write that puts a value where its mode does not allow it is refused. Changing a property's mode in a product type is
+refused while a value exists that the new mode would not allow. Only `overridable` inherits; `ProductResolver` does it
+when it builds a `ProductView`.
+
+A **variant axis** is a `per_variant` property of a choice or yes/no type. Every variant has a value for every axis of
+its product type, and its `axis_key` is rebuilt from them on each save.
+
+## Completeness
+
+Per locale, without fallback. A translatable required property counts in that locale; a non-translatable one in
+`''`.
+
+- A **variant** is complete in a locale when every required `per_variant` property has its own value and every
+  required `overridable` property has its own or its product's.
+- A **product without variants** is complete when every required property has a value.
+- A **product with variants** is complete when every required `shared` and `overridable` property it holds has a
+  value, and at least one enabled variant is complete.
+
+The website lists enabled, complete products and, for a product with variants, its enabled, complete variants. The
+admin shows "Complete in Dutch: 8 of 10" per product and locale.
+
+## Locale fallback
+
+The website resolves a translatable value in the visitor's locale, and when missing, along the webspace's locale
+chain. A non-translatable value is the same everywhere. The admin edits one locale and never shows a fallback value
+as filled in.
+
+## Deletion
+
+| What | Allowed when | Otherwise |
+|------|--------------|-----------|
+| Property | It is not `name`, no product type uses it and no value exists | Refused, naming the product types and the number of products |
+| Choice | No value chooses it | Refused, with the number of products (`option_id` restrict) |
+| Tab | It holds no properties | Refused |
+| Product type | It has no products | Refused, with the number of products |
+| Product | Always | Goes to Sulu's trash with its variants, values, categories and route; restorable |
+| Variant | Always | Removed after confirmation, with its values and SKU; the activity log records it |
+| Category | It has no child categories | Refused; its product placements go with it, products stay |
+
+Deleting a property, choice, tab or product type that is allowed goes to the trash too. Every deletion and restore
+is an activity.
