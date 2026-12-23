@@ -18,12 +18,8 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
-use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
-use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
-use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
-use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 
 /**
  * @internal
@@ -34,15 +30,11 @@ final class ProductAdminController extends AbstractController
 
     private const string CONTEXT = CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT;
 
-    private const int MAX_LIMIT = 100;
-
     public function __construct(
         private readonly ProductRepositoryInterface $products,
-        private readonly ProductTypeRepositoryInterface $productTypes,
-        private readonly ProductListSearch $list,
+        private readonly ProductListRows $rows,
         private readonly ProductFormData $data,
         private readonly CatalogAdminWriter $writer,
-        private readonly CatalogImagesInterface $images,
     ) {
     }
 
@@ -50,32 +42,16 @@ final class ProductAdminController extends AbstractController
     public function list(Request $request): JsonResponse
     {
         $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 20)));
-        $search = trim($request->query->getString('search'));
-        $locale = ContentLocale::of($request);
-        $ids = AdminListResponse::ids($request);
-        $result = $ids === null
-            ? $this->list->page($locale, $page, $limit, $search === '' ? null : $search, ProductListFilter::fromList($request->query->all('filter')))
-            : $this->list->chosen($locale, $ids);
-        $types = [];
-        foreach ($this->productTypes->all() as $type) {
-            $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
-        }
+        $list = $this->rows->of($request);
 
         return new JsonResponse([
             '_embedded' => [
-                CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => array_map(fn (array $row): array => [
-                    'productType' => $types[$row['productType']] ?? '',
-                    'completeness' => $row['filled'] . '/' . $row['required'],
-                    'image' => $row['imageId'] === null ? null : $this->images->thumbnail($row['imageId'], $locale),
-                    'incompleteIn' => strtoupper(implode(', ', $row['incompleteIn'])),
-                ] + $row, $result['items']),
+                CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => $list['rows'],
             ],
-            'total' => $result['total'],
-            'page' => $page,
-            'pages' => max(1, (int) ceil($result['total'] / $limit)),
-            'limit' => $limit,
+            'total' => $list['total'],
+            'page' => $list['page'],
+            'pages' => max(1, (int) ceil($list['total'] / $list['limit'])),
+            'limit' => $list['limit'],
         ]);
     }
 
