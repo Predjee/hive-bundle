@@ -343,14 +343,15 @@ Money screens use three more parts of that kit ([ADR 020](../adr/020-frontend-co
 
 ## Sulu internals we rely on
 
-Sulu gives no BC promise for types it marks `@internal`. The bundle uses each one in a single class, so a Sulu change
-breaks one place. `SuluInternalsTest` fails when another class starts using one, and the scheduled
+Sulu gives no BC promise for types it marks `@internal`. The bundle uses each one in as few classes as it can, at most
+one per context, so a Sulu change breaks known places. `SuluInternalsTest` fails when a class not listed here starts
+using one, and the scheduled
 [Sulu 3.x-dev workflow](../../.github/workflows/sulu-dev.yml) runs the checks against Sulu's next release every week.
 
-| Sulu type or contract | Only used in | Why there is no public alternative |
+| Sulu type or contract | Used in | Why there is no public alternative |
 |---|---|---|
-| `SchemaMetadataProvider` | `FormSchema` | Code-defined admin forms ([ADR 016](../adr/016-settings-sections-in-php.md)) need the same JSON schema Sulu builds for XML forms. |
-| `ContentView` | `FormSelectionPropertyResolver` | Sulu's public `PropertyResolverInterface` declares it as the return type, and Sulu's docs tell custom resolvers to return it. |
+| `SchemaMetadataProvider` | `FormSchema`, `ProductFormMetadataLoader` | Code-defined admin forms ([ADR 016](../adr/016-settings-sections-in-php.md)) need the same JSON schema Sulu builds for XML forms. |
+| `ContentView` | `FormSelectionPropertyResolver`, `ProductSelectionPropertyResolver` | Sulu's public `PropertyResolverInterface` declares it as the return type, and Sulu's docs tell custom resolvers to return it. |
 | The `_sulu` request attribute (`RequestAttributes`) | `SuluPreviewPageResolver` | The form preview route lies outside any webspace, so the page template gets its webspace, portal and locale from a request context the bundle builds itself. |
 
 `ReferenceRepositoryInterface` is public; only its `flush()` is internal, and the bundle does not call it.

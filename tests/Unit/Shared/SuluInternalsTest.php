@@ -8,19 +8,28 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Sulu gives no BC promise for its @internal types, so each stays behind one bundle class listed under "Sulu internals
- * we rely on" in docs/developer/architecture.md.
+ * Sulu gives no BC promise for its @internal types, so every class that uses one is listed here and under "Sulu
+ * internals we rely on" in docs/developer/architecture.md: a Sulu change shows at once which classes it breaks.
  */
 final class SuluInternalsTest extends TestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
 
+    /**
+     * One class per context at most: a context cannot reach another one's infrastructure to share it.
+     */
     private const array EXPECTED = [
-        \Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider::class => 'src/Shared/Infrastructure/Sulu/Metadata/FormSchema.php',
-        \Sulu\Content\Application\ContentResolver\Value\ContentView::class => 'src/Form/Infrastructure/Sulu/Content/FormSelectionPropertyResolver.php',
+        \Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider::class => [
+            'src/Catalog/Infrastructure/Sulu/Product/ProductFormMetadataLoader.php',
+            'src/Shared/Infrastructure/Sulu/Metadata/FormSchema.php',
+        ],
+        \Sulu\Content\Application\ContentResolver\Value\ContentView::class => [
+            'src/Catalog/Infrastructure/Sulu/Content/ProductSelectionPropertyResolver.php',
+            'src/Form/Infrastructure/Sulu/Content/FormSelectionPropertyResolver.php',
+        ],
     ];
 
-    public function testEachInternalSuluTypeIsUsedByOneListedClass(): void
+    public function testEveryClassUsingAnInternalSuluTypeIsListed(): void
     {
         self::assertSame(self::EXPECTED, self::internalSuluTypesInUse());
     }
@@ -31,14 +40,16 @@ final class SuluInternalsTest extends TestCase
         $section = strstr($docs, '## Sulu internals we rely on');
         self::assertIsString($section, 'docs/developer/architecture.md has no "Sulu internals we rely on" section.');
 
-        foreach (self::EXPECTED as $type => $file) {
+        foreach (self::EXPECTED as $type => $files) {
             self::assertStringContainsString('`' . self::shortName($type) . '`', $section);
-            self::assertStringContainsString('`' . self::shortName(basename($file, '.php')) . '`', $section);
+            foreach ($files as $file) {
+                self::assertStringContainsString('`' . self::shortName(basename($file, '.php')) . '`', $section);
+            }
         }
     }
 
     /**
-     * @return array<string, string> internal Sulu type => the one file that uses it
+     * @return array<string, list<string>> internal Sulu type => the files that use it
      */
     private static function internalSuluTypesInUse(): array
     {
@@ -53,11 +64,8 @@ final class SuluInternalsTest extends TestCase
         }
 
         ksort($users);
-        foreach ($users as $type => $files) {
-            self::assertCount(1, $files, \sprintf('%s is used in more than one class: %s', $type, implode(', ', $files)));
-        }
 
-        return array_map(static fn (array $files): string => $files[0], $users);
+        return $users;
     }
 
     private static function isInternal(string $type): bool
