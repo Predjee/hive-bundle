@@ -56,12 +56,15 @@ use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogIndex;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Activity\SuluCatalogActivityLog;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductLinkProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductTeaserProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Trash\SuluCatalogTrash;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\CatalogSitemapProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluWebsitePublication;
@@ -171,6 +174,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogTrashInterface::class, SuluCatalogTrash::class);
     ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
+    $services->get(CatalogSitemapProvider::class)->tag('sulu.sitemap.provider');
+    $services->get(ProductTeaserProvider::class)->tag('sulu.teaser.provider', [
+        'alias' => CatalogAdminKeys::RESOURCE_KEY_PRODUCTS,
+    ]);
+    $services->get(ProductLinkProvider::class)->tag('sulu.link.provider', [
+        'alias' => CatalogAdminKeys::RESOURCE_KEY_PRODUCTS,
+    ]);
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\', '../../src/Catalog/UserInterface/Controller/Website/');
     $services->get(CatalogRouteDefaults::class)

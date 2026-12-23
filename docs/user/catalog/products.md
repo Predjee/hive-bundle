@@ -58,6 +58,15 @@ Each product and category has an **Activity** tab: who created, changed, deleted
 to product types, properties and tabs are in Sulu's activity log too. A change to many products at once, or an
 import, is not listed per product.
 
+## On your pages
+
+- In the text editor, **Link** offers *Products*: link a word to a product's page.
+- A **Teaser** can show a product: its name, its description for search engines, its picture and a link.
+- The **sitemap** for search engines lists every product and category page the website shows.
+- A media item's or page's **References** lists the products that use it, and Sulu warns before you delete it.
+
+Only products the website shows (active and complete in the language) are linked or teased.
+
 ## Spreadsheets
 
 Export the list to a spreadsheet, change it and import it again: see [Import and export](import-export.md).

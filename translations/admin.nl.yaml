@@ -962,6 +962,8 @@ yiggle_hive:
       seo_title: 'Titel voor zoekmachines'
       seo_description: 'Omschrijving voor zoekmachines'
     product:
+      choose: 'Kies een product'
+      none_chosen: 'Geen product gekozen'
       category: 'Categorie'
       categories: 'Categorieën'
       score: '{filled} van {required}'

@@ -962,6 +962,8 @@ yiggle_hive:
       seo_title: 'Title for search engines'
       seo_description: 'Description for search engines'
     product:
+      choose: 'Choose a product'
+      none_chosen: 'No product chosen'
       category: 'Category'
       categories: 'Categories'
       score: '{filled} of {required}'

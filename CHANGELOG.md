@@ -57,6 +57,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Trash and activity log for the catalogue.** A deleted product or category goes to Sulu's trash and is restored
   with the same ids, variants, values and categories; editors' changes to products, categories and the setup are in
   Sulu's activity log, with an *Activity* tab on products and categories.
+- **Products on pages and in the sitemap.** Products appear in the text editor's links, as teasers and in the
+  sitemap, and Sulu's *References* list the products that use a media item, page or other product.
 
 ## [0.8.0] - 2026-12-23
 
