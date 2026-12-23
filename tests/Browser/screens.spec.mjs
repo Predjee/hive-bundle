@@ -14,7 +14,7 @@ const formScreens = [
 
 // A choice question without choices cannot be answered, and axe does not notice an empty fieldset.
 async function expectFilledChoices(page) {
-  for (const group of await page.locator('.yh-choices, .yh-pills').all()) {
+  for (const group of await page.locator('[data-hive-screen] fieldset').all()) {
     await expect(group.locator('input[type="radio"]').first()).toBeVisible();
   }
 }
@@ -46,12 +46,12 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   // A form without prices asks no payment questions; the discount screens open on the kind of discount.
   for (const [path, name, choices] of [[`/forms/${id}/payment`, 'payment tab', false], ['/discount-codes/add', 'new discount code', true], ['/discount-code-series/add', 'new code series', true]]) {
     await page.goto(`/admin/#${path}`);
-    await expect(page.locator('[data-hive-screen="settings"] .yh-section').first()).toBeVisible();
+    await expect(page.locator('[data-hive-screen="settings"] [data-settings-section]').first()).toBeVisible();
     if (choices) {
-      await expect(page.locator('.yh-choices, .yh-pills').first()).toBeVisible();
+      await expect(page.locator('[data-hive-screen="settings"] fieldset').first()).toBeVisible();
     }
     await expectFilledChoices(page);
-    await expect(page.locator('.yh-error')).toHaveCount(0);
+    await expect(page.locator('[data-field-error]')).toHaveCount(0);
     await expectAccessible(page, '[data-hive-screen="settings"]', name);
   }
 
@@ -91,9 +91,9 @@ test('an empty list says what is missing and passes axe', async ({ page }) => {
   await logInToAdmin(page);
 
   await page.goto('/admin/#/form-processing/failed');
-  const empty = page.locator('.yh-empty');
+  const empty = page.locator('[data-hive-empty]');
   await expect(empty.getByText('Nothing failed')).toBeVisible();
-  await expectAccessible(page, '.yh-empty', 'empty list');
+  await expectAccessible(page, '[data-hive-empty]', 'empty list');
 });
 
 test('discount codes have their own menu item and a filled-in code saves without stale errors', async ({ page }) => {

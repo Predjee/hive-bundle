@@ -103,7 +103,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   };
   const cell = (...children) => h(FieldCell, { field, dependent }, ...children);
   const help = field.help ? h(Hint, { id: helpId }, field.help) : null;
-  const errorLine = errorText ? h('p', { id: errorId, className: styles.error }, errorText) : null;
+  const errorLine = errorText ? h('p', { id: errorId, className: styles.error, 'data-field-error': '' }, errorText) : null;
   const after = [
     inherited
       ? h(InheritedValue, { key: 'inherited', id: inheritedId, label: translate(inherited.source ?? 'yiggle_hive.brand.house_style.inherited.website'), value: inherited.text, swatch: inherited.swatch })

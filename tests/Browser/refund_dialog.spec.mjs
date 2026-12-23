@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
-import { expectAccessible } from './support.mjs';
+import { adminModule, expectAccessible } from './support.mjs';
 
 // The inbox's refund dialog on a fixture page, keyboard only: React from its UMD build, the dialog and the
 // UI kit straight from assets/, Sulu's translate as a shim and the refund endpoints answered by the test. No Sulu
@@ -142,7 +142,7 @@ async function serveFixture(page, posts, releases) {
     }
     // The admin modules import siblings without an extension, as Sulu's webpack resolves them.
     if (folder === 'admin' && /^[\w/.-]+$/.test(file) && !file.includes('..')) {
-      return js(await readFile(new URL(file.endsWith('.js') ? file : `${file}.js`, ADMIN), 'utf8'));
+      return js(await adminModule(file, ADMIN));
     }
 
     return route.fulfill({ status: 404, body: '' });

@@ -1,4 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
+import postcssImport from 'postcss-import';
+import postcssModules from 'postcss-modules';
+import postcssNested from 'postcss-nested';
+import postcssSimpleVars from 'postcss-simple-vars';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
@@ -108,4 +115,37 @@ export async function expectAccessible(page, selector, state) {
     blocking.map(({ id, help, nodes }) => `${id}: ${help} (${nodes.map(({ target }) => target.join(' ')).join(', ')})`),
     `axe on ${state}`,
   ).toEqual([]);
+}
+
+/**
+ * A stylesheet module compiled the way Sulu's webpack compiles it (postcss-import, -nested, -simple-vars) and turned
+ * into a CSS module: the page gets the real styles, so axe judges contrast and target sizes as editors see them.
+ */
+async function scssModule(file, base) {
+  const from = fileURLToPath(new URL(file, base));
+  let classes = {};
+  const { css } = await postcss([
+    postcssImport(),
+    postcssSimpleVars(),
+    postcssNested(),
+    postcssModules({ getJSON: (name, json) => { classes = json; }, generateScopedName: '[name]_[local]' }),
+  ]).process(await readFile(from, 'utf8'), { from });
+
+  return `const style = document.createElement('style');
+style.textContent = ${JSON.stringify(css)};
+document.head.append(style);
+export default ${JSON.stringify(classes)};
+`;
+}
+
+/**
+ * An admin module served to a fixture page: a stylesheet as a compiled CSS module, a script as written, with the
+ * extension Sulu's webpack adds when a module imports a sibling without one.
+ */
+export async function adminModule(file, base) {
+  if (file.endsWith('.scss')) {
+    return scssModule(file, base);
+  }
+
+  return readFile(new URL(file.endsWith('.js') ? file : `${file}.js`, base), 'utf8');
 }

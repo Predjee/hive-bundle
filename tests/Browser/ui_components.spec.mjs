@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
-import { expectAccessible } from './support.mjs';
+import { adminModule, expectAccessible } from './support.mjs';
 
 // The base components of the admin on a fixture page: React from its UMD build, the UI kit straight from
 // assets/, and Sulu's translate replaced by a stand-in, so no Sulu project is needed.
@@ -119,7 +119,7 @@ async function serveFixture(page) {
     }
     // The UI kit imports its siblings without an extension, as Sulu's webpack resolves them.
     if (folder === 'ui' && /^[\w.]+$/.test(file)) {
-      return js(await readFile(new URL(file.endsWith('.js') ? file : `${file}.js`, UI), 'utf8'));
+      return js(await adminModule(file, UI));
     }
 
     return route.fulfill({ status: 404, body: '' });

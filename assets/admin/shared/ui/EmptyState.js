@@ -18,7 +18,7 @@ const allClearIllustration = illustration(color.okWash, color.ok, 'm66 52 4 4 8-
 
 /** With `allClear`, a list of problems that has none. */
 export default function EmptyState({ title, text = null, action = null, allClear = false, ...attributes }) {
-  return h('div', { ...attributes, className: styles.empty },
+  return h('div', { 'data-hive-empty': '', ...attributes, className: styles.empty },
     allClear ? allClearIllustration : addIllustration,
     h('p', { className: styles.title }, title),
     text ? h('p', { className: styles.text }, text) : null,

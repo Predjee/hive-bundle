@@ -25,7 +25,7 @@ test('an editor walks the settings by keyboard, gets a refused save marked and t
   await expect(index).toBeVisible();
   await expect(index.getByText('For administrators')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Everything is saved' })).toBeVisible();
-  await expectAccessible(page, '.yh-doc', 'the settings document');
+  await expectAccessible(page, '[data-hive-screen="settings"]', 'the settings document');
 
   // The index jumps: Enter on *Privacy & security* moves focus to its heading.
   await tabTo(page, () => document.activeElement?.closest('nav') !== null
@@ -45,7 +45,7 @@ test('an editor walks the settings by keyboard, gets a refused save marked and t
   await page.getByRole('button', { name: 'Save' }).click();
   expect((await refused).status()).toBe(422);
   await expect(index.getByText('Error')).toBeVisible();
-  await expect(page.locator('[data-field="webhooks"] .yh-error')).toBeVisible();
+  await expect(page.locator('[data-field="webhooks"] [data-field-error]')).toBeVisible();
 
   // Undo, then a successful save of a switch, by keyboard.
   await page.getByRole('button', { name: 'Undo changes' }).click();
@@ -74,7 +74,7 @@ test('an editor sees the mail without receivers and inserts data into a subject 
   await page.goto(`/admin/#/forms/${id}/email`);
   const index = page.getByRole('navigation', { name: 'Parts of these settings' });
   await expect(index.getByRole('link', { name: /Mail to your organisation.*Needs attention/ })).toBeVisible();
-  await expectAccessible(page, '.yh-doc', 'the emails document');
+  await expectAccessible(page, '[data-hive-screen="settings"]', 'the emails document');
 
   const subject = page.locator('[data-field="subject"]');
   await subject.locator('input').focus();

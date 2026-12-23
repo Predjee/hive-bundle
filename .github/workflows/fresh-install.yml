@@ -18,6 +18,19 @@ on:
       - 'assets/**'
       - 'composer.json'
       - '.gitattributes'
+  push:
+    branches: [pre-1.0]
+    paths:
+      - '.github/workflows/fresh-install.yml'
+      - 'tests/FreshInstall/**'
+      - 'tests/Browser/**'
+      - 'templates/**'
+      - 'docs/user/installation.md'
+      - 'config/**'
+      - 'migrations/**'
+      - 'assets/**'
+      - 'composer.json'
+      - '.gitattributes'
 
 permissions:
   contents: read
