@@ -26,7 +26,7 @@ final readonly class ProductListSearch
     }
 
     /**
-     * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>}>, total: int}
+     * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>, imageId: ?int}>, total: int}
      */
     public function page(string $locale, int $page, int $limit, ?string $search, ProductListFilter $filter): array
     {

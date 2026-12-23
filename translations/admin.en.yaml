@@ -977,6 +977,10 @@ yiggle_hive:
       seo_title: 'Title for search engines'
       seo_description: 'Description for search engines'
     product:
+      picture: 'Picture'
+      empty: 'No products yet'
+      empty_next: 'Add a product, or import a spreadsheet of them.'
+      add_first: 'Add the first product'
       choose: 'Choose a product'
       none_chosen: 'No product chosen'
       category: 'Category'

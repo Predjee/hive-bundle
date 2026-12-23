@@ -18,4 +18,10 @@ final readonly class NoCatalogImages implements CatalogImagesInterface
     {
         return [];
     }
+
+    #[\Override]
+    public function thumbnail(int $mediaId, string $locale): ?string
+    {
+        return null;
+    }
 }

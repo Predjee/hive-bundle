@@ -1,0 +1,18 @@
+@import '../../shared/ui/tokens.scss';
+
+.thumbnail,
+.empty {
+    border-radius: $radius-field;
+    display: block;
+    height: 40px;
+    width: 40px;
+}
+
+.thumbnail {
+    border: 1px solid $color-line;
+    object-fit: cover;
+}
+
+.empty {
+    background: $color-sunk;
+}

@@ -17,4 +17,9 @@ interface CatalogImagesInterface
      * @return list<object>
      */
     public function resolve(array $mediaIds, string $locale): array;
+
+    /**
+     * A small square version of the media item for lists, or null when there is none.
+     */
+    public function thumbnail(int $mediaId, string $locale): ?string;
 }

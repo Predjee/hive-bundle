@@ -1553,6 +1553,204 @@
        ########################################################################## */
 
     /* ==========================================================================
+       Catalogue pages (product, category, search)
+       ========================================================================== */
+
+    .hive-catalog-product,
+    .hive-catalog-category,
+    .hive-catalog-search {
+        display: grid;
+        gap: 24px;
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .hive-catalog-product {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+    }
+
+    @media (min-width: 768px) {
+        .hive-catalog-product {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+            gap: 40px;
+        }
+    }
+
+    .hive-catalog-product__media {
+        display: grid;
+        gap: 12px;
+    }
+
+    .hive-catalog-product__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+    }
+
+    .hive-catalog-product__info {
+        display: grid;
+        gap: 16px;
+        padding: 24px;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+    }
+
+    .hive-catalog-product__name,
+    .hive-catalog-category > h1,
+    .hive-catalog-search > h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        line-height: 1.2;
+        color: var(--hive-text);
+    }
+
+    .hive-catalog-product__sku {
+        margin: 0;
+        color: var(--hive-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hive-catalog-product__variants,
+    .hive-catalog-category__children {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .hive-catalog-product__variants a,
+    .hive-catalog-category__children a {
+        display: inline-block;
+        padding: 6px 14px;
+        border: 1px solid var(--hive-border);
+        border-radius: 999px;
+        color: var(--hive-text);
+        text-decoration: none;
+        background: var(--hive-card);
+    }
+
+    .hive-catalog-product__variants a[aria-current="true"],
+    .hive-catalog-product__variants a:hover,
+    .hive-catalog-category__children a:hover {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+    }
+
+    .hive-catalog-product__values {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 8px 24px;
+        margin: 0;
+    }
+
+    .hive-catalog-product__values dt {
+        color: var(--hive-muted);
+    }
+
+    .hive-catalog-product__values dd {
+        margin: 0;
+        color: var(--hive-text);
+    }
+
+    .hive-catalog-category__products,
+    .hive-catalog-search__products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .hive-catalog-category__products > li,
+    .hive-catalog-search__products > li {
+        padding: 16px;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+    }
+
+    .hive-catalog-category__products a,
+    .hive-catalog-search__products a {
+        color: var(--hive-text);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .hive-catalog-category__products a:hover,
+    .hive-catalog-search__products a:hover {
+        color: var(--hive-primary-text);
+    }
+
+    .hive-catalog-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+        padding: 16px;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+    }
+
+    .hive-catalog-filters__filter {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .hive-catalog-filters__filter legend {
+        margin-bottom: 4px;
+        color: var(--hive-muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .hive-catalog-filters input[type="number"],
+    .hive-catalog-search input[type="search"] {
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+        font: inherit;
+    }
+
+    .hive-catalog-filters button,
+    .hive-catalog-search button {
+        min-height: 40px;
+        padding: 8px 20px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--hive-primary);
+        color: var(--hive-on-primary);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .hive-catalog-filters button:focus-visible,
+    .hive-catalog-search button:focus-visible,
+    .hive-catalog-product__variants a:focus-visible,
+    .hive-catalog-category__children a:focus-visible,
+    .hive-catalog-category__products a:focus-visible,
+    .hive-catalog-search__products a:focus-visible {
+        outline: 2px solid var(--hive-primary-dark);
+        outline-offset: 2px;
+    }
+
+    /* ==========================================================================
        Standalone pages (payment result / retry)
        ========================================================================== */
 

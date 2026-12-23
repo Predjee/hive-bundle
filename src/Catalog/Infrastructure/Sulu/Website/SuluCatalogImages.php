@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Website;
 
+use Sulu\Bundle\MediaBundle\Api\Media;
 use Sulu\Bundle\MediaBundle\Media\Manager\MediaManagerInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 
@@ -12,6 +13,8 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
  */
 final readonly class SuluCatalogImages implements CatalogImagesInterface
 {
+    private const string THUMBNAIL = 'sulu-50x50';
+
     public function __construct(
         private MediaManagerInterface $media,
     ) {
@@ -31,5 +34,14 @@ final readonly class SuluCatalogImages implements CatalogImagesInterface
         }
 
         return $resolved;
+    }
+
+    #[\Override]
+    public function thumbnail(int $mediaId, string $locale): ?string
+    {
+        $media = $this->resolve([$mediaId], $locale)[0] ?? null;
+        $url = $media instanceof Media ? ($media->getThumbnails()[self::THUMBNAIL] ?? null) : null;
+
+        return \is_string($url) ? $url : null;
     }
 }

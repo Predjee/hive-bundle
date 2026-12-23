@@ -263,3 +263,7 @@ stay auto-escaped.
 | `preview_banner` | `hive-preview-banner` |
 
 Before you upgrade, compare your overrides with the bundle's templates: overrides are copies and drift over releases.
+
+The catalogue pages use the classes `hive-catalog-product`, `hive-catalog-category`, `hive-catalog-search` and
+`hive-catalog-filters` with their `__` parts; `hive.css` styles them with the house style's colours in the
+`yiggle.components` layer, so a host's own styles outside that layer win.

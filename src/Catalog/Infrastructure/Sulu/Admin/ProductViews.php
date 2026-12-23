@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
  * *Catalogue > Products*: the list, the add form and a product with its details and variants, per locale.
@@ -59,7 +60,8 @@ final readonly class ProductViews
             ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
             ->setListKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
             ->setTitle('yiggle_hive.catalog.product.products')
-            ->addListAdapters(['table'])
+            ->addListAdapters([EmptyListState::ADAPTER])
+            ->addAdapterOptions(new EmptyListState('yiggle_hive.catalog.product.empty', 'yiggle_hive.catalog.product.empty_next', $canAdd ? 'yiggle_hive.catalog.product.add_first' : null)->adapterOptions())
             ->addLocales($locales)
             ->setDefaultLocale($locales[0])
             ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...$this->listActions($canEdit), ...$delete])
@@ -69,16 +71,24 @@ final readonly class ProductViews
             ->setOption('importView', self::IMPORT));
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {
-            $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/products/:locale/bulk-edit', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
-                ->setOption('formKey', CatalogAdminKeys::FORM_BULK_EDIT)
-                ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
-            $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/products/:locale/import', CatalogAdminKeys::IMPORT_VIEW_TYPE)
-                ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
+            $this->manyAtOnce($views);
         }
         $this->editTabs($views, [...$save, ...($canAdd ? [new ToolbarAction(CatalogAdminKeys::COPY_TOOLBAR_ACTION)] : []), ...($canEdit ? [new ToolbarAction(CatalogAdminKeys::COPY_LANGUAGE_TOOLBAR_ACTION)] : []), ...$delete]);
         if ($this->activity !== null) {
             $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)->setParent(self::EDIT));
         }
+    }
+
+    /**
+     * Changing many products at once and importing them, opened from the list.
+     */
+    private function manyAtOnce(ViewCollection $views): void
+    {
+        $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/products/:locale/bulk-edit', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
+            ->setOption('formKey', CatalogAdminKeys::FORM_BULK_EDIT)
+            ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
+        $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/products/:locale/import', CatalogAdminKeys::IMPORT_VIEW_TYPE)
+            ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
     }
 
     /**

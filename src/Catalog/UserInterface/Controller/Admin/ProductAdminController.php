@@ -11,7 +11,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductLanguageMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductMessage;
@@ -21,6 +20,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
+use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -42,7 +42,7 @@ final class ProductAdminController extends AbstractController
         private readonly ProductListSearch $list,
         private readonly ProductFormData $data,
         private readonly CatalogAdminWriter $writer,
-        private readonly TranslatorInterface $translator,
+        private readonly CatalogImagesInterface $images,
     ) {
     }
 
@@ -64,10 +64,8 @@ final class ProductAdminController extends AbstractController
             '_embedded' => [
                 CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => array_map(fn (array $row): array => [
                     'productType' => $types[$row['productType']] ?? '',
-                    'completeness' => $this->translator->trans('yiggle_hive.catalog.product.score', [
-                        '{filled}' => $row['filled'],
-                        '{required}' => $row['required'],
-                    ], 'admin', $request->getLocale()),
+                    'completeness' => $row['filled'] . '/' . $row['required'],
+                    'image' => $row['imageId'] === null ? null : $this->images->thumbnail($row['imageId'], $locale),
                     'incompleteIn' => strtoupper(implode(', ', $row['incompleteIn'])),
                 ] + $row, $result['items']),
             ],

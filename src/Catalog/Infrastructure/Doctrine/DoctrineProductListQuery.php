@@ -9,8 +9,10 @@ use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
 use Yiggle\Hive\Catalog\Domain\Model\ValueRow;
 
 /**
@@ -32,6 +34,9 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             ->select('product.id AS id', 'name.stringValue AS productName', 'IDENTITY(product.productType) AS productType', 'product.sku AS sku', 'product.enabled AS enabled')
             ->addSelect('(SELECT COUNT(variant.id) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Variant variant WHERE variant.product = product) AS variants')
             ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete')
+            ->addSelect('(SELECT MIN(image.referenceId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ValueRow image, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductTypeAttribute imageRole WHERE image.product = product AND image.variant IS NULL AND image.position = 0 AND image.locale IN (:locale, :allLocales) AND imageRole.productType = product.productType AND imageRole.attribute = image.attribute AND imageRole.role = :imageRole) AS imageId')
+            ->setParameter('allLocales', ValueKey::ALL_LOCALES)
+            ->setParameter('imageRole', AttributeRole::Image->value)
             ->orderBy('product.createdAt', 'DESC')
             ->addOrderBy('product.id', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
@@ -59,7 +64,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     /**
      * @param array<array-key, mixed> $rows
      *
-     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>}>
+     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>, imageId: ?int}>
      */
     private function rows(array $rows): array
     {
@@ -76,6 +81,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             'required' => (int) $row['required'],
             'complete' => (bool) $row['complete'],
             'incompleteIn' => $incomplete[(string) $row['id']] ?? [],
+            'imageId' => is_numeric($row['imageId'] ?? null) ? (int) $row['imageId'] : null,
         ], $rows));
     }
 

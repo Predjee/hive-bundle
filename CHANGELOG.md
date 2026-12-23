@@ -61,6 +61,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   sitemap, and Sulu's *References* list the products that use a media item, page or other product.
 - **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
   if wanted, variants of another under a new article number; *Copy language* fills one language from another.
+- **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and a completeness badge and
+  says what to do when it is empty; the screens for variants, changing many products and importing use the Hive
+  components; product, category and search pages are styled by the bundle's stylesheet with its colours.
 
 ### Fixed
 

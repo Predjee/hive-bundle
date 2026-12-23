@@ -48,13 +48,14 @@ final readonly class ProductsList implements AdminListInterface
     public function build(AdminListBuilder $list): void
     {
         $locale = $list->locale();
+        $list->column('image', self::LABEL . 'picture')->visible()->notSortable()->type('hive_thumbnail')->shrink();
         $list->column('name', self::LABEL . 'name')->alwaysVisible()->searchable()->notSortable();
         $list->column('sku', self::LABEL . 'sku')->alwaysVisible()->searchable()->notSortable()->shrink();
         $list->column(Filter::PRODUCT_TYPE, self::LABEL . 'product_type')->alwaysVisible()->notSortable()->shrink()
             ->filterOptions(self::options($this->productTypes->all(), static fn (ProductType $type): array => [$type->getId(), $type->getLabels()->in($locale) ?? $type->getLabels()->first()]));
         $list->column('variants', self::LABEL . 'variants')->alwaysVisible()->notSortable()->shrink();
         $list->column(Filter::ENABLED, self::LABEL . 'enabled')->alwaysVisible()->notSortable()->type('bool')->shrink()->filterOptions(self::YES_NO);
-        $list->column('completeness', self::LABEL . 'completeness')->alwaysVisible()->notSortable()->shrink();
+        $list->column('completeness', self::LABEL . 'completeness')->alwaysVisible()->notSortable()->type('hive_completeness')->shrink();
         $list->column('incompleteIn', self::LABEL . 'incomplete_in')->visible()->notSortable()->shrink();
         $list->column(Filter::COMPLETE, self::LABEL . 'complete')->notSortable()->type('bool')->filterOptions(self::YES_NO);
         $list->column(Filter::CATEGORY, self::LABEL . 'category')->neverVisible()->notSortable()
