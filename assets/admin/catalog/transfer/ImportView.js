@@ -21,7 +21,7 @@ class ImportView extends React.Component {
   constructor(props) {
     super(props);
     this.file = React.createRef();
-    extendObservable(this, { preview: null, mapping: [], job: null, error: null, busy: false }, { preview: observable.ref, job: observable.ref });
+    extendObservable(this, { preview: null, mapping: [], job: null, error: null, busy: false }, { preview: observable.ref, mapping: observable.ref, job: observable.ref });
   }
 
   componentWillUnmount() {

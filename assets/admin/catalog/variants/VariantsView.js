@@ -15,7 +15,7 @@ const t = (key, parameters) => translate(`yiggle_hive.catalog.variants.${key}`, 
 class VariantsView extends React.Component {
   constructor(props) {
     super(props);
-    extendObservable(this, { data: null, chosen: {}, pattern: '', selected: [], busy: false, error: null }, { data: observable.ref });
+    extendObservable(this, { data: null, chosen: {}, pattern: '', selected: [], busy: false, error: null }, { data: observable.ref, chosen: observable.ref, selected: observable.ref });
   }
 
   componentDidMount() {
