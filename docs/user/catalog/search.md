@@ -35,7 +35,7 @@ bin/console cmsig:seal:reindex --index=hive_catalog --drop
 ```
 
 Every save of a product, its variants, its categories or its completeness queues
-`Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts`. Route it to your worker, as in
+`Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged`. Route it to your worker, as in
 [Installation](../installation.md); without routing it runs during the save.
 
 ## What visitors and editors get

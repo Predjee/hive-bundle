@@ -8,7 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts;
+use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductPlacement;
@@ -23,7 +23,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Variant;
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]
-final class ProductIndexListener
+final class ProductChangeListener
 {
     /**
      * @var array<string, true>
@@ -57,6 +57,6 @@ final class ProductIndexListener
         }
         $ids = array_keys($this->changed);
         $this->changed = [];
-        $this->bus->dispatch(new IndexProducts(array_map(strval(...), $ids)));
+        $this->bus->dispatch(new ProductsChanged(array_map(strval(...), $ids)));
     }
 }

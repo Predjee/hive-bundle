@@ -195,7 +195,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
             'Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness': async  # with the catalogue
-            'Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts': async  # with the catalogue
+            'Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged': async  # with the catalogue
             'Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob': async  # with the catalogue
 ```
 
