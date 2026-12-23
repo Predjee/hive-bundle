@@ -19,6 +19,8 @@ use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts;
+use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
+use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
@@ -63,6 +65,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
+use Yiggle\Hive\Catalog\Infrastructure\Transfer\LocalImportFiles;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CacheReferences;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogRouteDefaults;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
@@ -111,6 +114,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
+            __DIR__ . '/../../src/Catalog/Application/Transfer/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Transfer/MessageHandler/',
+            __DIR__ . '/../../src/Catalog/Application/Transfer/TransferColumn.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/MessageHandler/StartBulkEditMessageHandler.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/ProductEditor.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Sulu/',
@@ -137,6 +143,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogIndexInterface::class, SealCatalogIndex::class);
     SetupCheckParameters::addQueuedMessages($builder, IndexProducts::class);
     $services->alias(CatalogJobRepositoryInterface::class, DoctrineCatalogJobRepository::class);
+    $services->alias(ImportFilesInterface::class, LocalImportFiles::class);
     SetupCheckParameters::addQueuedMessages($builder, RunCatalogJob::class);
 
     if (! $config['enable_sulu']) {
@@ -173,4 +180,5 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
     $services->load('Yiggle\\Hive\\Catalog\\Application\\Admin\\MessageHandler\\', '../../src/Catalog/Application/Admin/MessageHandler/');
     $services->set(StartBulkEditMessageHandler::class);
+    $services->set(StartImportMessageHandler::class);
 };

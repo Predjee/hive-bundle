@@ -99,4 +99,25 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
     {
         return $this->getEntityManager()->find(SkuClaim::class, $sku)?->getOwnerId();
     }
+
+    #[\Override]
+    public function byExternalId(string $externalId): ?Product
+    {
+        return $this->findOneBy([
+            'externalId' => $externalId,
+        ]);
+    }
+
+    #[\Override]
+    public function ofVariant(string $variantIdOrExternalId): ?Product
+    {
+        /** @var Product|null */
+        return $this->createQueryBuilder('product')
+            ->join('product.variants', 'variant')
+            ->where('variant.id = :key OR variant.externalId = :key')
+            ->setParameter('key', $variantIdOrExternalId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

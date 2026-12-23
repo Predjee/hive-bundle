@@ -37,6 +37,12 @@ final class CatalogAdminKeys
 
     public const string BULK_EDIT_TOOLBAR_ACTION = 'yiggle_hive.catalog_bulk_edit';
 
+    public const string IMPORT_VIEW_TYPE = 'yiggle_hive.catalog_import';
+
+    public const string IMPORT_TOOLBAR_ACTION = 'yiggle_hive.catalog_import';
+
+    public const string EXPORT_TOOLBAR_ACTION = 'yiggle_hive.catalog_export';
+
     public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
 
     public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';

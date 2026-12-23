@@ -27,6 +27,8 @@ final readonly class ProductViews
 
     private const string BULK_EDIT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.bulk_edit';
 
+    private const string IMPORT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.import';
+
     /**
      * @param iterable<ProductTabInterface> $tabs
      */
@@ -43,7 +45,7 @@ final readonly class ProductViews
      */
     public static function names(): array
     {
-        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT];
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT, self::IMPORT];
     }
 
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
@@ -58,17 +60,30 @@ final readonly class ProductViews
             ->addListAdapters(['table'])
             ->addLocales($locales)
             ->setDefaultLocale($locales[0])
-            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...($canEdit ? [new ToolbarAction(CatalogAdminKeys::BULK_EDIT_TOOLBAR_ACTION)] : []), ...$delete])
+            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...$this->listActions($canEdit), ...$delete])
             ->setAddView(self::ADD)
             ->setEditView(self::EDIT)
-            ->setOption('bulkEditView', self::BULK_EDIT));
+            ->setOption('bulkEditView', self::BULK_EDIT)
+            ->setOption('importView', self::IMPORT));
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {
             $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/products/:locale/bulk-edit', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
                 ->setOption('formKey', CatalogAdminKeys::FORM_BULK_EDIT)
                 ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
+            $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/products/:locale/import', CatalogAdminKeys::IMPORT_VIEW_TYPE)
+                ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
         }
         $this->editTabs($views, [...$save, ...$delete]);
+    }
+
+    /**
+     * @return list<ToolbarAction>
+     */
+    private function listActions(bool $canEdit): array
+    {
+        $export = [new ToolbarAction(CatalogAdminKeys::EXPORT_TOOLBAR_ACTION)];
+
+        return $canEdit ? [new ToolbarAction(CatalogAdminKeys::BULK_EDIT_TOOLBAR_ACTION), new ToolbarAction(CatalogAdminKeys::IMPORT_TOOLBAR_ACTION), ...$export] : $export;
     }
 
     /**

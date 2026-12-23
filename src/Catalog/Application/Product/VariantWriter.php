@@ -59,6 +59,27 @@ final readonly class VariantWriter
         }
     }
 
+    /**
+     * Adds one variant, or changes it, and leaves the product's other variants as they are. Without a value for every
+     * axis an existing variant keeps its axis values.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function put(Product $product, ?Variant $variant, AdminInput $input): Variant
+    {
+        $values = $input->array('values');
+        $complete = array_all($product->getProductType()->getAxes(), static fn ($axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
+        if ($variant === null) {
+            $variant = $product->addVariant($this->axisValues($product, $values), $this->clock->now());
+        } elseif ($complete) {
+            $product->reaxis($variant, $this->axisValues($product, $values));
+        }
+        $this->apply($product, $variant, $input, $variant->getPosition());
+        $product->settleSkus();
+
+        return $variant;
+    }
+
     private function apply(Product $product, Variant $variant, AdminInput $input, int $position): void
     {
         $sku = Sku::optional($input->string('sku')) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.sku_required');

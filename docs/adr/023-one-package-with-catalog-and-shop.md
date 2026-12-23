@@ -7,6 +7,8 @@ and the bridge are replaced, its order, tax, invoice, refund and availability de
 Point 7 superseded by [ADR 038](038-release-based-contracts.md) (2026-12-11).
 §3 and §5 amended by [ADR 053](053-catalog-model-after-sulu-product-bundle.md) (2026-12-23): attribute modes per
 product type, values in parts, measurements, external identifiers, and products without draft and live.
+§9 amended by [ADR 054](054-bulk-edit-and-import-export-in-the-catalogue.md) (2026-12-23): bulk editing and
+import and export are in v1.
 
 ## Context
 

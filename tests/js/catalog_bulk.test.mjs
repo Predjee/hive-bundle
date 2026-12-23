@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countQuery, decodeScope, encodeScope, isFinished, progressOf, scopeFromList } from '../../assets/admin/catalog/bulk/bulkScope.js';
+import { countQuery, decodeScope, encodeScope, scopeFromList } from '../../assets/admin/catalog/bulk/bulkScope.js';
+import { isFinished, progressOf } from '../../assets/admin/catalog/jobs/jobState.js';
 
 test('ticked products win over the list filters', () => {
   assert.deepEqual(scopeFromList([3, 'a'], { productType: ['t'] }, 'red'), { ids: ['3', 'a'], filter: {}, search: null });

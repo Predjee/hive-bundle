@@ -50,6 +50,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   background with a report of what was refused. Hosts add their own changes with `BulkOperationInterface`
   ([Bulk operations](docs/developer/extending/bulk-operations.md)). Its background work needs one more routing line
   (see the installation's Messenger step).
+- **Import and export products.** *Products › Export* downloads what the list shows as CSV, with a column per
+  property, part and language derived from the catalogue's setup; *Import* reads such a file, matches its columns,
+  checks every row first and then makes or changes products and variants, reporting each row it cannot import. Hosts
+  add file formats with `CatalogFormatInterface` ([Catalogue file formats](docs/developer/extending/catalog-formats.md)).
 
 ## [0.8.0] - 2026-12-23
 

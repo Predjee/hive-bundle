@@ -2,10 +2,16 @@ import { viewRegistry } from 'sulu-admin-bundle/containers';
 import { listToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import BulkEditToolbarAction from './bulk/BulkEditToolbarAction';
 import BulkEditView from './bulk/BulkEditView';
+import ExportToolbarAction from './transfer/ExportToolbarAction';
+import ImportToolbarAction from './transfer/ImportToolbarAction';
+import ImportView from './transfer/ImportView';
 import VariantsView from './variants/VariantsView';
 
 export function registerCatalog() {
   viewRegistry.add('yiggle_hive.catalog_variants', VariantsView);
   viewRegistry.add('yiggle_hive.catalog_bulk_edit', BulkEditView);
   listToolbarActionRegistry.add('yiggle_hive.catalog_bulk_edit', BulkEditToolbarAction);
+  viewRegistry.add('yiggle_hive.catalog_import', ImportView);
+  listToolbarActionRegistry.add('yiggle_hive.catalog_export', ExportToolbarAction);
+  listToolbarActionRegistry.add('yiggle_hive.catalog_import', ImportToolbarAction);
 }

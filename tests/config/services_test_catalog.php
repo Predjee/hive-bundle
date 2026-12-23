@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
+use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
@@ -32,6 +33,7 @@ return static function (ContainerConfigurator $container): void {
         '../../src/Catalog/Application/Admin/MessageHandler/'
     )->autowire()->autoconfigure();
     $services->set(StartBulkEditMessageHandler::class)->autowire()->autoconfigure();
+    $services->set(StartImportMessageHandler::class)->autowire()->autoconfigure();
     // Read by the tests before anything in the bundle uses it.
     $services->set(ProductValues::class)->autowire()->public();
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class)->public();

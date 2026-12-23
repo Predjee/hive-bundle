@@ -1,0 +1,50 @@
+@import '../../shared/ui/tokens.scss';
+
+.view {
+    display: grid;
+    gap: $space-l;
+    max-width: 1080px;
+    padding: $space-l;
+}
+
+.file {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+}
+
+.mapping {
+    border-collapse: collapse;
+    margin: $space-m 0;
+    width: 100%;
+
+    th,
+    td {
+        border-top: 1px solid $color-line;
+        padding: $space-s $space-m $space-s 0;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    thead th {
+        border-top: 0;
+        color: $color-muted;
+        font-size: $font-size-small;
+        font-weight: 600;
+    }
+}
+
+.sample {
+    color: $color-muted;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    gap: $space-s;
+    margin-bottom: $space-m;
+}

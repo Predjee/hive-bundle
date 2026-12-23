@@ -25,10 +25,18 @@ final class DoctrineCompletenessRepository extends ServiceEntityRepository imple
     #[\Override]
     public function of(Product $product): array
     {
-        /** @var list<Completeness> */
-        return $this->findBy([
+        /** @var list<Completeness> $stored */
+        $stored = $this->findBy([
             'product' => $product->getId(),
         ]);
+        // Rows recorded earlier in this unit of work are not in the database yet; a product saved twice before a flush,
+        // once per locale, must find them.
+        $pending = array_filter(
+            $this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions(),
+            static fn (object $entity): bool => $entity instanceof Completeness && $entity->getProduct() === $product,
+        );
+
+        return array_values([...$stored, ...$pending]);
     }
 
     #[\Override]

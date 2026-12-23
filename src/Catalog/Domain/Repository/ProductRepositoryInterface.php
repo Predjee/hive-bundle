@@ -44,4 +44,11 @@ interface ProductRepositoryInterface
      * The id of the product or variant that holds the article number, if another one does.
      */
     public function skuOwner(string $sku): ?string;
+
+    public function byExternalId(string $externalId): ?Product;
+
+    /**
+     * The product a variant with this id or external id belongs to.
+     */
+    public function ofVariant(string $variantIdOrExternalId): ?Product;
 }

@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\Transfer;
+
+use Yiggle\Hive\Catalog\Application\Job\CatalogJobWorkerInterface;
+use Yiggle\Hive\Catalog\Application\Job\ItemRefused;
+use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogJobItem;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
+
+/**
+ * Imports one row: a product without a parent, a variant with one. It makes what is not there yet and changes what is;
+ * it never removes a product or a variant.
+ *
+ * @internal
+ */
+final readonly class ImportWorker implements CatalogJobWorkerInterface
+{
+    public const string KIND = 'import';
+
+    public const string COLUMNS = 'columns';
+
+    public const string PRODUCTS = 'products';
+
+    public const string CELLS = 'cells';
+
+    public const string LABEL = 'label';
+
+    public function __construct(
+        private ImportTargets $targets,
+        private ImportWriter $writer,
+    ) {
+    }
+
+    #[\Override]
+    public static function kind(): string
+    {
+        return self::KIND;
+    }
+
+    #[\Override]
+    public function work(CatalogJob $job, CatalogJobItem $item): void
+    {
+        $cells = array_map(strval(...), \is_array($item->getData()[self::CELLS] ?? null) ? array_filter($item->getData()[self::CELLS], is_scalar(...)) : []);
+        $columns = array_map(TransferColumn::fromArray(...), array_filter(\is_array($job->getInput()[self::COLUMNS] ?? null) ? $job->getInput()[self::COLUMNS] : [], is_array(...)));
+        try {
+            $parent = $cells[TransferColumn::PARENT] ?? '';
+            $parent === '' ? $this->product($job, $cells, $columns) : $this->variant($job, $cells, $columns, $parent);
+        } catch (CatalogRuleViolation|InvalidAttributeInput $refused) {
+            throw ItemRefused::from($refused);
+        }
+    }
+
+    /**
+     * @param array<string, string>         $cells
+     * @param array<string, TransferColumn> $columns
+     */
+    private function product(CatalogJob $job, array $cells, array $columns): void
+    {
+        $product = $this->targets->product($cells[TransferColumn::EXTERNAL_ID] ?? '', $cells[TransferColumn::SKU] ?? '');
+        $type = $this->targets->type($cells[TransferColumn::PRODUCT_TYPE] ?? '', $product);
+        $identity = array_filter([
+            'sku' => $cells[TransferColumn::SKU] ?? '',
+            'externalId' => $cells[TransferColumn::EXTERNAL_ID] ?? '',
+        ], static fn (string $value): bool => $value !== '');
+        if (($cells[TransferColumn::ENABLED] ?? '') !== '') {
+            $identity['enabled'] = CellCodec::bool($cells[TransferColumn::ENABLED], true);
+        }
+        $categories = ($cells[TransferColumn::CATEGORIES] ?? '') === '' ? null : $this->targets->categoryIds($cells[TransferColumn::CATEGORIES]);
+        $this->writer->product($product, $type, ImportPayloads::of($cells, $columns, $type, $type->productLevel(), $job->getLocale(), $identity), $categories);
+    }
+
+    /**
+     * @param array<string, string>         $cells
+     * @param array<string, TransferColumn> $columns
+     */
+    private function variant(CatalogJob $job, array $cells, array $columns, string $parent): void
+    {
+        $product = $this->targets->parent($parent);
+        if ($product === null) {
+            // A trial keeps nothing, so a product made by an earlier row of the file does not exist yet.
+            if ($job->isTrial() && \in_array($parent, (array) ($job->getInput()[self::PRODUCTS] ?? []), true)) {
+                return;
+            }
+
+            throw new ItemRefused('yiggle_hive.catalog.transfer.error.no_parent', [
+                '{parent}' => $parent,
+            ]);
+        }
+        $variant = $this->targets->variant($product, $cells[TransferColumn::EXTERNAL_ID] ?? '', $cells[TransferColumn::SKU] ?? '');
+        $identity = [
+            'sku' => ($cells[TransferColumn::SKU] ?? '') ?: $variant?->getSku(),
+            'externalId' => ($cells[TransferColumn::EXTERNAL_ID] ?? '') ?: $variant?->getExternalId(),
+            'enabled' => CellCodec::bool($cells[TransferColumn::ENABLED] ?? '', $variant?->isEnabled() ?? true),
+        ];
+        $this->writer->variant($product, $variant, ImportPayloads::of($cells, $columns, $product->getProductType(), ProductLevel::Variant, $job->getLocale(), $identity));
+    }
+}

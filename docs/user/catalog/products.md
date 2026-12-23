@@ -48,6 +48,10 @@ products**. Pick what to change:
 The screen says how many products the change reaches. It runs in the background; when it is done you see how many
 changed and which did not, with the reason, for example a product whose type does not have the property.
 
+## Spreadsheets
+
+Export the list to a spreadsheet, change it and import it again: see [Import and export](import-export.md).
+
 ## Variants
 
 To make many at once, open *Make variants*: tick the values per property (for example four colours and five sizes)

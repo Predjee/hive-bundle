@@ -1,0 +1,37 @@
+# Import and export
+
+> **Who is this for:** editors who keep products in a spreadsheet or hand them to another system.
+> **What you will know:** how to export products, change them in a spreadsheet and import them again.
+
+## Export
+
+*Products › Export* downloads every product the list shows with its search and filters, as a CSV file your
+spreadsheet opens. Each product has a row, followed by a row per variant. The first row names the columns:
+
+| Column | Holds |
+|--------|-------|
+| `external_id` | The ID another system knows the product or variant by. |
+| `sku` | The article number (the model number of a product with variants). |
+| `product_type` | The product type's code, such as `t_shirt`. |
+| `parent` | On a variant's row: its product's external ID or article number. Empty on a product's row. |
+| `enabled` | `1` active, `0` not. |
+| `categories` | The categories' external IDs, or else their ids, separated by ` \| `. |
+| a property's code | Its value: `colour`, `size.min` for a part, `name@nl` for the Dutch text of a translated property. |
+
+A choice is written as its code, several values as `red | blue`, yes and no as `1` and `0`. A new property in the
+catalogue is a new column; nothing needs to be set up.
+
+## Import
+
+1. *Products › Import*, choose the CSV file and **Read file**. A file saved by a Dutch spreadsheet with semicolons
+   is read as well.
+2. Check what each column fills in. Columns named as in an export are matched already; choose *Leave out* for a
+   column the import must not touch.
+3. **Check** reads every row and says which rows cannot be imported and why, without changing anything.
+4. **Import** makes the products and variants that are not there yet and changes those that are. It never deletes.
+
+A row is matched by its external ID, else its article number. A filled-in cell sets the value; an empty cell in a
+column you import empties it. A row that cannot be imported, such as one with an unknown product type, is listed
+with the reason; the other rows are imported.
+
+The import runs in the background, like the catalogue's other work; the screen follows it until it is done.

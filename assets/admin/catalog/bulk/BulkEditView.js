@@ -5,8 +5,9 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { Form, memoryFormStoreFactory, withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Card, Note, SectionHeader } from '../../shared/ui';
-import BulkJobProgress from './BulkJobProgress';
-import { decodeScope, isFinished } from './bulkScope';
+import JobProgress from '../jobs/JobProgress';
+import { isFinished } from '../jobs/jobState';
+import { decodeScope } from './bulkScope';
 import { countProducts, loadJob, startBulkEdit } from './bulkRequests';
 import styles from './BulkEditView.scss';
 
@@ -74,7 +75,7 @@ class BulkEditView extends React.Component {
         this.error && h(Note, { tone: 'attention' }, this.error),
         this.job === null
           ? h(Form, { store: this.store, onSubmit: this.start })
-          : h(BulkJobProgress, { job: this.job })));
+          : h(JobProgress, { job: this.job, finished: t('finished', { changed: this.job.changed, refused: this.job.refused }) })));
   }
 }
 
