@@ -178,6 +178,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   like a price field, while the seller charges tax. The amount is taxed by the same rules, so an invoice of only a
   fixed amount shows its VAT, or that it is exempt. Forms with a fixed amount get the standard rate within the amount,
   which keeps their totals. `PaymentSettings` gains `getFixedAmountWithTax()` and `withFixedAmountTax()`.
+- **Peppol works without a webhook secret.** Leaving `YIGGLE_HIVE_RECOMMAND_WEBHOOK_SECRET` unset, as the docs allow,
+  stopped the container from building; delivery status then comes from the scheduled check.
 - **An invoice opens in *Sales > Invoices*.** The view showed an empty frame, because every invoice forbade being
   framed; the admin's own view may now frame it, while the customer link and downloads stay unframeable.
 - **The setup check and sending agree on the sender.** `yiggle:hive:check` fails when the default sender is an

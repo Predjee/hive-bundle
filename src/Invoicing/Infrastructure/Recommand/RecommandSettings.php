@@ -13,20 +13,35 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class RecommandSettings
 {
+    public string $apiKey;
+
+    public string $apiSecret;
+
+    public string $companyId;
+
+    private string $webhookSecret;
+
+    /**
+     * A setting read from an environment variable that is not set arrives as null, and counts as empty.
+     */
     public function __construct(
         #[Autowire(param: 'yiggle_hive.commerce.invoices.peppol.recommand.base_url')]
         public string $baseUrl,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.peppol.recommand.api_key')]
-        public string $apiKey,
+        ?string $apiKey,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.peppol.recommand.api_secret')]
         #[\SensitiveParameter]
-        public string $apiSecret,
+        ?string $apiSecret,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.peppol.recommand.company_id')]
-        public string $companyId,
+        ?string $companyId,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.peppol.recommand.webhook_secret')]
         #[\SensitiveParameter]
-        private string $webhookSecret,
+        ?string $webhookSecret,
     ) {
+        $this->apiKey = $apiKey ?? '';
+        $this->apiSecret = $apiSecret ?? '';
+        $this->companyId = $companyId ?? '';
+        $this->webhookSecret = $webhookSecret ?? '';
     }
 
     /**
