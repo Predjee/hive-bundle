@@ -44,8 +44,8 @@
         <!-- UPGRADE.md "0.7 to 0.8", step 4: the admin list, admin form and settings field types moved from Form to Shared. -->
         <ignored-regex>#^\[BC\] REMOVED: Class Yiggle\\Hive\\Form\\Application\\Admin\\(Metadata\\(AdminFormInterface|AdminFormBuilder|AdminListColumn|AdminListBuilder|AdminListInterface)|Settings\\(SettingsBlockType|SettingsChoiceCard|SettingsFieldOption|SettingsSectionBuilder|SettingsField|SettingsFields)) has been deleted$#</ignored-regex>
         <ignored-regex>#^\[BC\] CHANGED: The parameter \$section of Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSectionInterface\#build\(\) changed from Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\SettingsSectionBuilder to .*$#</ignored-regex>
-        <!-- UPGRADE.md "0.7 to 0.8", step 13. -->
-        <ignored-regex>#^\[BC\] ADDED: Method isAlwaysOn\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Mail\\LifecycleMailTypeInterface$#</ignored-regex>
+        <!-- UPGRADE.md "0.7 to 0.8", step 13: a break for hosts that implement it, so not a @use-only addition. -->
+        <ignored-regex>#^\[BC\] ADDED: Method isAlwaysOn\(\) was added to (interface )Yiggle\\Hive\\Form\\Domain\\Mail\\LifecycleMailTypeInterface$#</ignored-regex>
         <!-- UPGRADE.md "0.7 to 0.8", step 14. -->
         <ignored-regex>#^\[BC\] ADDED: Case Yiggle\\Hive\\Form\\Domain\\(Webhook\\WebhookEvent::(PaymentReceived|InvoiceOverdue)|FieldType\\FieldRole::ChamberOfCommerceNumber) was added$#</ignored-regex>
     </baseline>

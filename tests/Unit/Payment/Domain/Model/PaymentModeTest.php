@@ -9,11 +9,9 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 
 final class PaymentModeTest extends TestCase
 {
-    public function testItHasExpectedBackedValues(): void
+    public function testTheStoredValuesStayTheSame(): void
     {
-        self::assertSame('offline', PaymentMode::Offline->value);
-        self::assertSame('online', PaymentMode::Online->value);
-        self::assertCount(2, PaymentMode::cases());
+        self::assertSame(['offline', 'online'], array_map(static fn (PaymentMode $mode): string => $mode->value, PaymentMode::cases()));
     }
 
     public function testTryFrom(): void
