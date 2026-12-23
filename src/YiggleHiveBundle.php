@@ -11,6 +11,8 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
+use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
@@ -65,6 +67,8 @@ final class YiggleHiveBundle extends AbstractBundle
             AsTaxRegime::TAG => 'alias',
             AsInvoiceBlock::TAG => 'key',
             AsPaymentReferenceScheme::TAG => 'alias',
+            AsAttributeType::TAG => 'key',
+            AsMeasurementFamily::TAG => 'key',
         ]));
     }
 

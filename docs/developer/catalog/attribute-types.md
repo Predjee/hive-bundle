@@ -18,12 +18,16 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 | `AttributeTypeDefinitionInterface` | The rules: value parts, multiple values, settings, constraints, axis and uniqueness support, filter and sort. |
 | `AdminAttributeTypeInterface` | The settings properties of the property form, the value field of the product form, its icon and its editor word. |
 | `WebsiteAttributeTypeInterface` | The text and raw value a `ProductView` shows. |
-| `AbstractAttributeType` | Base class with the defaults: one part, one value, not an axis, not unique, not filterable. |
+| `AbstractAttributeType` | Base class with the defaults: one value, no settings or choices, not an axis, not unique, not filterable or sortable. |
 | `ValuePart` | A part's name and its `StorageKind`. |
 | `StorageKind` | Enum: `String`, `Text`, `Integer`, `Boolean`, `Date`, `DateTime`, `Option`, `Reference`, `Structured`; each maps to one column of the value table. |
 | `AttributeValue` | A value as parts of `StoredValue`, the only thing a type reads or writes; it never sees a column. |
-| `AttributeSettings` | The property's validated settings, read through typed getters of the type. |
+| `StoredValue` | What one row holds, made by `string()`, `text()`, `integer()`, `boolean()`, `date()`, `dateTime()`, `option()`, `reference()` or `structured()`. |
+| `AttributeSettings` | The property's validated settings, read through typed getters. |
 | `FilterKind` | Enum: `None`, `Choice` (facet), `Range`; decides how search indexes the value. |
+| `InvalidAttributeInput` | Thrown for settings or a value the type refuses; its message is an `admin` translation key. |
+| `PresentationContext` | The settings, the locale and the labels of the options and references a value points to. |
+| `PresentedValue` | The text a visitor reads and the raw value a template may use. |
 
 ### Definition
 
@@ -31,10 +35,11 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 |--------|---------|----------|
 | `valueParts(AttributeSettings $settings)` | `non-empty-list<ValuePart>` | Which rows a value takes. A range returns `from` and `to`, both `Integer`. |
 | `multiple(AttributeSettings $settings)` | `bool` | Several values in order (`position`), as for several choices or images. |
-| `normaliseSettings(array $input)` | `AttributeSettings` | Validates the settings an administrator entered; throws `InvalidAttributeSettings` with translated messages. |
-| `denormalise(mixed $input, AttributeSettings $settings)` | `AttributeValue` | Turns the admin's input into stored parts; throws `InvalidAttributeValue`. |
+| `usesChoices()` | `bool` | Whether its values are choices an administrator defines on the property. |
+| `normaliseSettings(array $input)` | `AttributeSettings` | Validates the settings an administrator entered; throws `InvalidAttributeInput`. |
+| `denormalise(mixed $input, AttributeSettings $settings)` | `AttributeValue` | Turns the admin's input into stored parts; an empty input gives an empty value; throws `InvalidAttributeInput`. |
 | `normalise(AttributeValue $value, AttributeSettings $settings)` | `mixed` | The value as the admin and the API read it. |
-| `constraints(AttributeSettings $settings)` | `list<Constraint>` | Symfony constraints on the normalised value, run on every write. |
+| `fixedSettings()` | `list<string>` | Settings keys that change what stored values mean (a scale, a measurement family); they cannot change once values exist. |
 | `canBeAxis()` | `bool` | Whether a product type may make it a variant axis; only single choice and yes/no ship with `true`. |
 | `canBeUnique()` | `bool` | Whether *No two products the same* is offered. |
 | `filterKind(AttributeSettings $settings)` | `FilterKind` | Whether and how it can be filtered on. |
@@ -44,8 +49,8 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 
 | Method | Returns | Used for |
 |--------|---------|----------|
-| `settingsProperties()` | `list<array<string, mixed>>` | Sulu form properties of the type's settings on the property form, as field types return them. |
-| `valueProperty(AttributeSettings $settings, string $locale)` | `array<string, mixed>` | The Sulu form property of the value on the product form, built per property. |
+| `settingsProperties()` | `list<array<string, mixed>>` | Sulu form properties of the type's settings on the property form, named after their settings key. |
+| `valueProperty(AttributeSettings $settings)` | `array<string, mixed>` | The Sulu form property of the value on the product form; the catalogue sets name, title and required. A value of several parts returns `parts`, one property per part, shown side by side. Choices are filled in by the catalogue. |
 | `labelKey()` | `string` | Translation key of the editor word in the *Kind of property* select (EN + NL, domain `admin`). |
 | `icon()` | `string` | Sulu icon of the type in lists. |
 
@@ -53,7 +58,7 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 
 | Method | Returns | Used for |
 |--------|---------|----------|
-| `present(AttributeValue $value, AttributeSettings $settings, string $locale)` | `PresentedValue` | The display text (`12.5 kg`, `10–20 cm`, `Red`) and the raw value for Twig and the frontend contract. |
+| `present(AttributeValue $value, PresentationContext $context)` | `PresentedValue` | The display text (`12.5 kg`, `10–20 cm`, `Red`) and the raw value for Twig and the frontend contract. |
 
 ### Search
 

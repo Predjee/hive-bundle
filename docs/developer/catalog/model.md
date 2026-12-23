@@ -9,7 +9,7 @@ Terms are those of the [glossary](glossary.md). Decisions behind them: [ADR 023]
 ## Tables
 
 Every table is `hive_catalog_*`, created by the release's migration whether the Catalog is switched on or not.
-Identifiers are UUID v7 strings (`CHAR(36)`), except the value table's own key. `external_id` is a nullable
+Identifiers are UUID v7 strings (`VARCHAR(36)`, like the rest of the bundle), except the value table's own key. `external_id` is a nullable
 `VARCHAR(255)`, unique per table. Labels per locale live in a `*_translations` table per entity, unique on
 (owner, locale), so admin lists sort and search on them in SQL.
 
@@ -38,7 +38,7 @@ erDiagram
 | `hive_catalog_attribute_option_translations` | `option_id`, `locale`, `label` | PK (`option_id`, `locale`), FK cascade |
 | `hive_catalog_product_types` | `id`, `code` `VARCHAR(60)`, `external_id` | unique `code` |
 | `hive_catalog_product_type_translations` | `product_type_id`, `locale`, `label` | PK, FK cascade |
-| `hive_catalog_product_type_attributes` | `product_type_id`, `attribute_id`, `position`, `required`, `mode` `VARCHAR(20)`, `axis_position` nullable `SMALLINT` | PK (`product_type_id`, `attribute_id`); unique (`product_type_id`, `axis_position`); FK type cascade, attribute restrict |
+| `hive_catalog_product_type_attributes` | `product_type_id`, `attribute_id`, `position`, `required`, `mode` `VARCHAR(20)`, `axis_position` nullable `SMALLINT` | PK (`product_type_id`, `attribute_id`); FK type cascade, attribute restrict. Axis positions are kept unique by `ProductType`, as a key would refuse two axes swapping places in one flush. |
 | `hive_catalog_products` | `id`, `product_type_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `external_id`, `created_at`, `changed_at` | FK `product_type_id` restrict; index (`product_type_id`, `enabled`) |
 | `hive_catalog_variants` | `id`, `product_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `position`, `axis_key` `VARCHAR(255)`, `external_id`, `created_at`, `changed_at` | FK `product_id` cascade; unique (`product_id`, `axis_key`) |
 | `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `variant_id` nullable | PK `sku`; FKs cascade |
@@ -150,5 +150,5 @@ as filled in.
 | Variant | Always | Removed after confirmation, with its values and SKU; the activity log records it |
 | Category | It has no child categories | Refused; its product placements go with it, products stay |
 
-Deleting a property, choice, tab or product type that is allowed goes to the trash too. Every deletion and restore
-is an activity.
+A property, choice, tab or product type is removed for good: it can only go while nothing uses it, so there is nothing
+to restore. Products go to the trash. Every deletion and restore is an activity.

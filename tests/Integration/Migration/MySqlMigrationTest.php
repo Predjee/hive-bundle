@@ -26,6 +26,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
  */
 final class MySqlMigrationTest extends TestCase
 {
+    private const array CATALOG_TABLES = ['hive_catalog_attribute_group_translations', 'hive_catalog_attribute_groups', 'hive_catalog_attribute_option_translations', 'hive_catalog_attribute_options', 'hive_catalog_attribute_translations', 'hive_catalog_attributes', 'hive_catalog_product_type_attributes', 'hive_catalog_product_type_translations', 'hive_catalog_product_types'];
+
     private const string PAID_FORM = '01a237a9-5b36-72e6-a28d-a953996d033c';
 
     private const string TAXED_FORM = '01a237a9-4a46-7523-b6bd-6e540426452e';
@@ -117,7 +119,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_brand', 'hive_discount_code_series', 'hive_einvoice_delivery', 'hive_form_brand', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_mail_volume', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_sent_digests', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $added = ['hive_brand', ...self::CATALOG_TABLES, 'hive_discount_code_series', 'hive_einvoice_delivery', 'hive_form_brand', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_mail_volume', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_sent_digests', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));

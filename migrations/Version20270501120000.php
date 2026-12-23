@@ -14,6 +14,8 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * 0.8 to 0.9 in one migration, as every release ships at most one. In order:
  *
  * - The mails of the last day get their count in `hive_mail_volume`, so a hosting limit is seen coming.
+ * - The catalogue gets its tabs, properties, choices and product types, with the tab *General* and the property `name`
+ *   that every product type starts with.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -43,10 +45,208 @@ final class Version20270501120000 extends AbstractMigration
         ],
     ];
 
+    private const string ATTRIBUTES = 'hive_catalog_attributes';
+
+    private const string GENERAL_GROUP_ID = '01990000-0000-7000-8000-000000000001';
+
+    private const string NAME_ATTRIBUTE_ID = '01990000-0000-7000-8000-000000000002';
+
+    private const array UUID = [
+        Types::STRING, [
+            'length' => 36,
+        ]];
+
+    private const array CODE = [
+        Types::STRING, [
+            'length' => 60,
+        ]];
+
+    private const array LOCALE = [
+        Types::STRING, [
+            'length' => 15,
+        ]];
+
+    private const array LABEL = [
+        Types::STRING, [
+            'length' => 255,
+        ]];
+
+    private const array EXTERNAL_ID = [
+        Types::STRING, [
+            'length' => 255,
+            'notnull' => false,
+        ]];
+
+    /**
+     * Each catalogue table in the order they are created, so every foreign key finds its table.
+     *
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array CATALOG_TABLES = [
+        'hive_catalog_attribute_groups' => [
+            'columns' => [
+                'id' => self::UUID,
+                'code' => self::CODE,
+                'position' => [Types::INTEGER, []],
+                'external_id' => self::EXTERNAL_ID,
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_attribute_group_code' => ['code'],
+                'hive_catalog_attribute_group_external' => ['external_id'],
+            ],
+        ],
+        'hive_catalog_attribute_group_translations' => [
+            'columns' => [
+                'group_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'label' => self::LABEL,
+            ],
+            'primary' => ['group_id', 'locale'],
+            'indexes' => [
+                'IDX_8F35D837FE54D947' => ['group_id'],
+            ],
+            'foreignKeys' => [
+                'FK_8F35D837FE54D947' => ['group_id', 'hive_catalog_attribute_groups', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_attributes' => [
+            'columns' => [
+                'id' => self::UUID,
+                'code' => self::CODE,
+                'type' => [
+                    Types::STRING, [
+                        'length' => 40,
+                    ]],
+                'group_id' => self::UUID,
+                'position' => [Types::INTEGER, []],
+                'translatable' => [Types::BOOLEAN, []],
+                'unique_values' => [Types::BOOLEAN, []],
+                'filterable' => [Types::BOOLEAN, []],
+                'settings' => [Types::JSON, []],
+                'external_id' => self::EXTERNAL_ID,
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_attribute_code' => ['code'],
+                'hive_catalog_attribute_external' => ['external_id'],
+            ],
+            'indexes' => [
+                'IDX_BD8D3C05FE54D947' => ['group_id'],
+            ],
+            'foreignKeys' => [
+                'FK_BD8D3C05FE54D947' => ['group_id', 'hive_catalog_attribute_groups', 'id', 'RESTRICT'],
+            ],
+        ],
+        'hive_catalog_attribute_translations' => [
+            'columns' => [
+                'attribute_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'label' => self::LABEL,
+                'help' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['attribute_id', 'locale'],
+            'indexes' => [
+                'IDX_FF702339B6E62EFA' => ['attribute_id'],
+            ],
+            'foreignKeys' => [
+                'FK_FF702339B6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_attribute_options' => [
+            'columns' => [
+                'id' => self::UUID,
+                'attribute_id' => self::UUID,
+                'code' => self::CODE,
+                'position' => [Types::INTEGER, []],
+                'external_id' => self::EXTERNAL_ID,
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_attribute_option_code' => ['attribute_id', 'code'],
+                'hive_catalog_attribute_option_external' => ['external_id'],
+            ],
+            'indexes' => [
+                'IDX_F902878BB6E62EFA' => ['attribute_id'],
+            ],
+            'foreignKeys' => [
+                'FK_F902878BB6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_attribute_option_translations' => [
+            'columns' => [
+                'option_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'label' => self::LABEL,
+            ],
+            'primary' => ['option_id', 'locale'],
+            'indexes' => [
+                'IDX_9E5C6687A7C41D6F' => ['option_id'],
+            ],
+            'foreignKeys' => [
+                'FK_9E5C6687A7C41D6F' => ['option_id', 'hive_catalog_attribute_options', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_product_types' => [
+            'columns' => [
+                'id' => self::UUID,
+                'code' => self::CODE,
+                'external_id' => self::EXTERNAL_ID,
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_product_type_code' => ['code'],
+                'hive_catalog_product_type_external' => ['external_id'],
+            ],
+        ],
+        'hive_catalog_product_type_translations' => [
+            'columns' => [
+                'product_type_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'label' => self::LABEL,
+            ],
+            'primary' => ['product_type_id', 'locale'],
+            'indexes' => [
+                'IDX_1EFC3E0714959723' => ['product_type_id'],
+            ],
+            'foreignKeys' => [
+                'FK_1EFC3E0714959723' => ['product_type_id', 'hive_catalog_product_types', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_product_type_attributes' => [
+            'columns' => [
+                'product_type_id' => self::UUID,
+                'attribute_id' => self::UUID,
+                'position' => [Types::INTEGER, []],
+                'required' => [Types::BOOLEAN, []],
+                'mode' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'axis_position' => [
+                    Types::SMALLINT, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['product_type_id', 'attribute_id'],
+            'indexes' => [
+                'IDX_977F4FDF14959723' => ['product_type_id'],
+                'IDX_977F4FDFB6E62EFA' => ['attribute_id'],
+            ],
+            'foreignKeys' => [
+                'FK_977F4FDF14959723' => ['product_type_id', 'hive_catalog_product_types', 'id', 'CASCADE'],
+                'FK_977F4FDFB6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'RESTRICT'],
+            ],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.9: a count of the mails of the last day.';
+        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices and product types of the catalogue.';
     }
 
     #[\Override]
@@ -54,10 +254,15 @@ final class Version20270501120000 extends AbstractMigration
     {
         $this->abortIf(! $schema->hasTable(self::FORMS), self::FORMS . ' does not exist: earlier migrations have not run.');
 
+        $to = $schema;
         if (! $schema->hasTable(self::MAIL_VOLUME)) {
-            $this->migrateTo($schema, MigrationSchema::withTables($schema, [
+            $to = $this->migrateTo($to, MigrationSchema::withTables($to, [
                 self::MAIL_VOLUME => self::MAIL_VOLUME_TABLE,
             ], $this->tableOptions($schema->getTable(self::FORMS))));
+        }
+        if (! $schema->hasTable(self::ATTRIBUTES)) {
+            $this->migrateTo($to, MigrationSchema::withTables($to, self::CATALOG_TABLES, $this->tableOptions($schema->getTable(self::FORMS))));
+            $this->addCatalogBasics();
         }
     }
 
@@ -65,6 +270,25 @@ final class Version20270501120000 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('0.9 cannot be folded back into 0.8; restore a database backup instead.');
+    }
+
+    /**
+     * The tab *General* and the property `name` every product type starts with.
+     */
+    private function addCatalogBasics(): void
+    {
+        $this->addSql('INSERT INTO hive_catalog_attribute_groups (id, code, position, external_id) VALUES (?, ?, 0, NULL)', [self::GENERAL_GROUP_ID, 'general']);
+        $this->addSql(
+            "INSERT INTO hive_catalog_attributes (id, code, type, group_id, position, translatable, unique_values, filterable, settings, external_id) VALUES (?, 'name', 'text', ?, 0, 1, 0, 0, '[]', NULL)",
+            [self::NAME_ATTRIBUTE_ID, self::GENERAL_GROUP_ID],
+        );
+        foreach ([
+            'en' => ['General', 'Name'],
+            'nl' => ['Algemeen', 'Naam'],
+        ] as $locale => [$group, $name]) {
+            $this->addSql('INSERT INTO hive_catalog_attribute_group_translations (group_id, locale, label) VALUES (?, ?, ?)', [self::GENERAL_GROUP_ID, $locale, $group]);
+            $this->addSql('INSERT INTO hive_catalog_attribute_translations (attribute_id, locale, label, help) VALUES (?, ?, ?, NULL)', [self::NAME_ATTRIBUTE_ID, $locale, $name]);
+        }
     }
 
     private function migrateTo(Schema $from, Schema $to): Schema
