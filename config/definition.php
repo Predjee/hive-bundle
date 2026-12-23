@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\MailConfiguration;
 
 /*
  * Configuration tree of `yiggle_hive`, imported by the bundle class. Every node has an info() so
@@ -43,51 +44,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->append(BrandConfiguration::node())
-        ->arrayNode('mail')
-        ->info('Footer and templates of the mails; colours, fonts and logo come from yiggle_hive.brand.')
-        ->addDefaultsIfNotSet()
-        ->children()
-        ->scalarNode('footer_text')
-        ->info('Text at the bottom of every mail, e.g. the address of your organisation. Null shows none.')
-        ->defaultNull()
-        ->end()
-        ->arrayNode('templates')
-        ->info('Extra mail templates editors can choose per form, keyed by name. A string value is the HTML template.')
-        ->example([
-            'newsletter' => [
-                'label' => 'Newsletter',
-                'html' => 'mail/hive/newsletter.html.twig',
-                'text' => 'mail/hive/newsletter.txt.twig',
-            ],
-        ])
-        ->useAttributeAsKey('name')
-        ->normalizeKeys(false)
-        ->arrayPrototype()
-        ->beforeNormalization()
-        ->ifString()
-        ->then(static fn (string $html): array => [
-            'html' => $html,
-        ])
-        ->end()
-        ->children()
-        ->scalarNode('label')
-        ->info('Name editors see; defaults to the key.')
-        ->defaultNull()
-        ->end()
-        ->scalarNode('html')
-        ->info('Twig template of the HTML part.')
-        ->isRequired()
-        ->cannotBeEmpty()
-        ->end()
-        ->scalarNode('text')
-        ->info('Twig template of the plain text part; null uses the default text template of the bundle.')
-        ->defaultNull()
-        ->end()
-        ->end()
-        ->end()
-        ->end()
-        ->end()
-        ->end()
+        ->append(MailConfiguration::node())
         ->arrayNode('uploads')
         ->info('Storage and limits of file upload fields.')
         ->addDefaultsIfNotSet()
