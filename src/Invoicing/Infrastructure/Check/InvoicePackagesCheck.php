@@ -11,14 +11,14 @@ use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
-use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\DashboardSetupCheckInterface;
 
 /**
  * What invoices need from optional packages, named before a customer misses it.
  *
  * @internal
  */
-final readonly class InvoicePackagesCheck implements SetupCheckInterface
+final readonly class InvoicePackagesCheck implements DashboardSetupCheckInterface
 {
     private const string SCHEDULER = 'Invoice reminders';
 

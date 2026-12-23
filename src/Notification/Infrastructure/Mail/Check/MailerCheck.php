@@ -7,13 +7,13 @@ namespace Yiggle\Hive\Notification\Infrastructure\Mail\Check;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Notification\Domain\Model\SenderAddress;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
-use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\DashboardSetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
  * @internal
  */
-final readonly class MailerCheck implements SetupCheckInterface
+final readonly class MailerCheck implements DashboardSetupCheckInterface
 {
     public const string PLACEHOLDER_SENDER = 'noreply@domain.tld';
 

@@ -65,16 +65,25 @@ final readonly class ProcessingOverviewBuilder
                 'failure' => $this->failureTransport,
             ],
             'thresholds' => $thresholds,
-            'signals' => array_map(static fn (Signal $signal): array => [
-                'key' => $signal->key,
-                'status' => $signal->status->value,
-                'count' => $signal->count,
-                'at' => $signal->at?->format(\DATE_ATOM),
-            ], $signals),
+            'signals' => array_map(self::signalOf(...), $signals),
             'throughput' => [
                 $this->throughput('day', $now->modify('-1 day')),
                 $this->throughput('week', $now->modify('-7 days')),
             ],
+        ];
+    }
+
+    /**
+     * @return array{key: string, status: string, count: int|null, at: string|null, details: list<string>}
+     */
+    private static function signalOf(Signal $signal): array
+    {
+        return [
+            'key' => $signal->key,
+            'status' => $signal->status->value,
+            'count' => $signal->count,
+            'at' => $signal->at?->format(\DATE_ATOM),
+            'details' => $signal->details,
         ];
     }
 

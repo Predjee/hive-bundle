@@ -335,11 +335,6 @@ return [
             '__invoke' => 31,
         ],
     ],
-    'Processing/Application/Monitoring/ProcessingOverviewBuilder.php::ProcessingOverviewBuilder' => [
-        'methods' => [
-            'build' => 32,
-        ],
-    ],
     'Processing/Application/Queue/FailedMessage.php::FailedMessage' => [
         'constructor' => 8,
     ],

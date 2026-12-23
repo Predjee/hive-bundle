@@ -62,13 +62,18 @@ function SignalCard({ signal, data }) {
   const signalTone = tone(signal.status);
   const labelId = `hive-signal-${signal.key}`;
 
-  return h(Card, { as: 'section', 'aria-labelledby': labelId },
+  const findings = signal.details?.length > 0;
+
+  return h(Card, { as: 'section', 'aria-labelledby': labelId, className: findings ? classes.wide : undefined },
     h('div', { className: classes.card },
       h('div', { className: classes.cardHeader },
         h('h3', { id: labelId, className: classes.cardLabel }, t(`signal.${signal.key}.label`)),
         h(Badge, { tone: signalTone.badge, icon: signalTone.icon }, t(`status.${signal.status}`))),
       h(SignalValue, { signal }),
-      h('p', { className: classes.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))));
+      h('p', { className: classes.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data))),
+      findings
+        ? h('ul', { className: classes.details }, signal.details.map((line) => h('li', { key: line }, line)))
+        : null));
 }
 
 function ThroughputTable({ throughput }) {

@@ -124,6 +124,18 @@
     line-height: 1.5;
 }
 
+.wide {
+    grid-column: 1 / -1;
+}
+
+.details {
+    margin: $space-s 0 0;
+    padding-left: $space-l;
+    font-size: $font-size-small;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
 .tableCard {
     max-width: 640px;
     overflow: hidden;

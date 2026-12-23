@@ -6,14 +6,14 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Check;
 
 use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\PeppolAccessPoints;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
-use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\DashboardSetupCheckInterface;
 
 /**
  * Asks the access point whether it can send, so a missing key or company shows before the first invoice.
  *
  * @internal
  */
-final readonly class PeppolCheck implements SetupCheckInterface
+final readonly class PeppolCheck implements DashboardSetupCheckInterface
 {
     private const string LABEL = 'Peppol e-invoices';
 

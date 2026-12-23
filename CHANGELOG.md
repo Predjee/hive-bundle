@@ -186,6 +186,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   payment reference, the bank account and the link to the invoice, like the confirmation of a pay-on-invoice order.
   The mail text can use `{{invoice_number}}`. Its terms say the due date has passed instead of asking to pay
   before it.
+- ***Processing* shows what the setup check finds** about the mail sender, invoice reminders, the invoice layout and
+  Peppol, so an editor sees it without the console. The finding is checked at most every five minutes.
 - **The setup check names what invoices need but the site lacks.** `yiggle:hive:check` fails when a form invoices
   when the order is placed but `symfony/scheduler` is not installed, as overdue invoices and reminders then never go
   out, and warns when the invoice layout has the *Payment QR code* block without `bacon/bacon-qr-code`. The layout
