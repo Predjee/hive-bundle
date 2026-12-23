@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Product;
+
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataLoaderInterface;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+
+/**
+ * The product form and its variants form, built from the product's type: one section per tab, one field per property
+ * that the product or its variants hold. Sulu passes the product's id from the route.
+ *
+ * @internal
+ */
+#[AutoconfigureTag('sulu_admin.form_metadata_loader')]
+final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInterface
+{
+    private const string LABEL = 'yiggle_hive.catalog.product.';
+
+    public function __construct(
+        private ProductRepositoryInterface $products,
+        private PropertyFieldMetadata $properties,
+        private TranslatorInterface $translator,
+        #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
+        private SchemaMetadataProvider $schema,
+    ) {
+    }
+
+    #[\Override]
+    public function getMetadata(string $key, string $locale, array $metadataOptions = []): ?FormMetadata
+    {
+        if ($key !== CatalogAdminKeys::FORM_PRODUCT && $key !== CatalogAdminKeys::FORM_PRODUCT_VARIANTS) {
+            return null;
+        }
+        $id = $metadataOptions['id'] ?? null;
+        $product = \is_string($id) ? $this->products->get($id) : null;
+        if ($product === null) {
+            return null;
+        }
+        $form = new FormMetadata();
+        $form->setKey($key);
+        $items = $key === CatalogAdminKeys::FORM_PRODUCT
+            ? $this->productItems($product->getProductType(), $locale)
+            : [$this->variants($product->getProductType(), $locale)];
+        foreach ($items as $item) {
+            $form->addItem($item);
+        }
+        $form->setSchema($this->schema->getMetadata(array_values($form->getItems())));
+
+        return $form;
+    }
+
+    /**
+     * @return list<FieldMetadata|SectionMetadata>
+     */
+    private function productItems(ProductType $type, string $locale): array
+    {
+        $items = [
+            $this->field('sku', 'text_line', $type->hasVariants() ? 'model_number' : 'sku', $locale, 6),
+            $this->field('enabled', 'checkbox', 'enabled', $locale, 6),
+        ];
+        $sections = [];
+        foreach ($this->links($type, $type->productLevel()) as $link) {
+            $group = $link->getAttribute()->getGroup();
+            if (! isset($sections[$group->getId()])) {
+                $sections[$group->getId()] = new SectionMetadata($group->getCode()->value);
+                $sections[$group->getId()]->setLabel($group->getLabels()->in($locale) ?? $group->getLabels()->first(), $locale);
+            }
+            foreach ($this->properties->fields($link->getAttribute(), $locale) as $field) {
+                $sections[$group->getId()]->addItem($field);
+            }
+        }
+        $advanced = new SectionMetadata('advanced');
+        $advanced->setLabel($this->trans('advanced', $locale), $locale);
+        $advanced->addItem($this->field('externalId', 'text_line', 'external_id', $locale, 12));
+
+        return [...$items, ...array_values($sections), $advanced];
+    }
+
+    private function variants(ProductType $type, string $locale): FieldMetadata
+    {
+        $block = new FormMetadata();
+        $block->setKey(CatalogAdminKeys::VARIANT_BLOCK);
+        $block->setTitle($this->trans('variant', $locale), $locale);
+        $block->addItem($this->field('sku', 'text_line', 'sku', $locale, 6));
+        $block->addItem($this->field('enabled', 'checkbox', 'enabled', $locale, 6));
+        foreach ($this->links($type, ProductLevel::Variant) as $link) {
+            $help = $link->getMode()->inherits() ? $this->trans('from_product_when_empty', $locale) : null;
+            foreach ($this->properties->fields($link->getAttribute(), $locale, $help) as $field) {
+                $block->addItem($field);
+            }
+        }
+        $variants = new FieldMetadata('variants');
+        $variants->setType('block');
+        $variants->setLabel($this->trans('variants', $locale), $locale);
+        $variants->setDefaultType(CatalogAdminKeys::VARIANT_BLOCK);
+        $variants->addType($block);
+
+        return $variants;
+    }
+
+    /**
+     * @return list<ProductTypeAttribute> the properties held at this level, tabs in their order
+     */
+    private function links(ProductType $type, ProductLevel $level): array
+    {
+        $links = array_values(array_filter($type->getAttributes(), static fn (ProductTypeAttribute $link): bool => $link->getMode()->isSetOn($level)));
+        usort($links, static fn (ProductTypeAttribute $a, ProductTypeAttribute $b): int => [$a->getAttribute()->getGroup()->getPosition(), $a->getPosition()] <=> [$b->getAttribute()->getGroup()->getPosition(), $b->getPosition()]);
+
+        return $links;
+    }
+
+    private function field(string $name, string $type, string $label, string $locale, int $colSpan): FieldMetadata
+    {
+        $field = new FieldMetadata($name);
+        $field->setType($type);
+        $field->setLabel($this->trans($label, $locale), $locale);
+        $field->setColSpan($colSpan);
+
+        return $field;
+    }
+
+    private function trans(string $key, string $locale): string
+    {
+        return $this->translator->trans(self::LABEL . $key, [], 'admin', $locale);
+    }
+}

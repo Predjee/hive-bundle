@@ -33,7 +33,7 @@ final class AttributeAdminController extends AbstractController
     public function __construct(
         private readonly AttributeRepositoryInterface $attributes,
         private readonly AttributeTypeRegistry $types,
-        private readonly CatalogSetupWriter $writer,
+        private readonly CatalogAdminWriter $writer,
         private readonly TranslatorInterface $translator,
     ) {
     }

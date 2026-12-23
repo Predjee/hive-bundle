@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\AttributeType;
 
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AbstractAttributeType;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
@@ -63,7 +64,8 @@ final class ProductReferenceType extends AbstractAttributeType
     {
         $targets = $settings->string('targets', 'products');
         $references = [];
-        foreach (OptionInput::references($input, $settings->int('max')) as [$kind, $id]) {
+        $items = \is_array($input) ? array_map(static fn (mixed $item): mixed => \is_string($item) && ! str_contains($item, ':') ? self::PRODUCT . ':' . $item : $item, $input) : $input;
+        foreach (OptionInput::references($items, $settings->int('max')) as [$kind, $id]) {
             if (! \in_array($targets, ['both', $kind . 's'], true)) {
                 throw InvalidAttributeInput::because('yiggle_hive.catalog.error.invalid_reference');
             }
@@ -74,12 +76,14 @@ final class ProductReferenceType extends AbstractAttributeType
     }
 
     /**
-     * @return list<string>
+     * @return list<string> product ids while only products can be linked, as the admin's selection reads them
      */
     #[\Override]
     public function normalise(AttributeValue $value, AttributeSettings $settings): array
     {
-        return array_map(static fn (StoredValue $item): string => $item->referenceKind . ':' . $item->asString(), $value->all());
+        $productsOnly = $settings->string('targets', 'products') === 'products';
+
+        return array_map(static fn (StoredValue $item): string => $productsOnly ? $item->asString() : $item->referenceKind . ':' . $item->asString(), $value->all());
     }
 
     #[\Override]
@@ -99,8 +103,7 @@ final class ProductReferenceType extends AbstractAttributeType
     public function valueProperty(AttributeSettings $settings): array
     {
         return [
-            'type' => 'hive_catalog_items',
-            'targets' => $settings->string('targets', 'products'),
+            'type' => CatalogAdminKeys::PRODUCT_SELECTION,
         ];
     }
 

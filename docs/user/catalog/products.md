@@ -1,0 +1,35 @@
+# Products and variants
+
+> **Who is this for:** editors adding and filling in products.
+> **What you will know:** how to add a product, fill in each language, and make and change its variants.
+
+*Catalogue > Products* needs the permission *Catalogue products* (`yiggle.hive.catalog.products`). Products follow
+their product type; set those up first, see [Setting up the catalogue](setting-up.md).
+
+## Add a product
+
+1. *Products > Add*: choose the product type, fill in the name and, for a product without variants, the article
+   number. Save.
+2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save.
+   - A product without variants needs an article number; a product with variants may have a model number.
+   - *Active* decides whether the product may be shown on the website.
+
+## Fill in another language
+
+Switch the language at the top of the form. Properties that are *Different per language* take a value per language;
+the others show the same value in every language. A language you have not filled in yet stays empty.
+
+## Variants
+
+A product of a type that varies (for example in size) has a *Variants* tab.
+
+1. Add a variant per combination: choose its values for the properties the variants vary in, its article number,
+   and whether it is active.
+2. Fill in what is set per variant, such as an EAN.
+3. A property that is *Per variant, product gives the default* shows empty on a variant until you give that variant
+   its own value. Empty means the product's value; clear the field to go back to it.
+4. Removing a variant from the list and saving deletes it.
+
+Two variants of one product cannot have the same combination of values, and no two products or variants share an
+article number. Values of a property that is *No two products the same* are refused when another product already
+has them.

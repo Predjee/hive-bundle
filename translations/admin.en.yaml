@@ -868,6 +868,22 @@ yiggle_hive:
   catalog:
     navigation:
       catalog: Catalogue
+      products: 'Products'
+    product:
+      products: 'Products'
+      product_type: 'Product type'
+      name: 'Name'
+      sku: 'Article number'
+      sku_info: 'Required when the product has no variants.'
+      model_number: 'Model number'
+      enabled: 'Active'
+      variants: 'Variants'
+      variant: 'Variant'
+      advanced: 'Advanced'
+      external_id: 'External ID'
+      from_product_when_empty: 'Leave empty to use the product''s value.'
+      linked_products: 'Linked products'
+      choose_products: 'Choose products'
       setup: 'Catalogue'
     setup:
       product_types: 'Product types'

@@ -19,7 +19,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   sets up tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more)
   and product types with their required properties and the properties variants vary in, labelled per language. A
   developer adds a kind of property or measurement in PHP with `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See
-  [Setting up the catalogue](docs/user/catalog/setting-up.md). Products follow in a later part of this release.
+  [Setting up the catalogue](docs/user/catalog/setting-up.md).
+- **Products and variants.** *Catalogue > Products* adds products of a product type with a form built from that type,
+  per language, and their variants with their own article numbers and values; a value set per variant may fall back
+  to the product's. A slice or host adds a tab to every product with `ProductTabInterface`. See
+  [Products and variants](docs/user/catalog/products.md).
 
 ## [0.8.0] - 2026-12-23
 

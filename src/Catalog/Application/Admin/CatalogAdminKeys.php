@@ -27,6 +27,25 @@ final class CatalogAdminKeys
 
     public const string ATTRIBUTE_BLOCK = 'attribute';
 
+    public const string VARIANT_BLOCK = 'variant';
+
+    public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
+
+    public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';
+
+    public const string FORM_PRODUCT = 'hive_catalog_product';
+
+    public const string FORM_PRODUCT_VARIANTS = 'hive_catalog_product_variants';
+
+    /**
+     * The admin's product selection field; variants are linked through the API.
+     */
+    public const string PRODUCT_SELECTION = 'hive_catalog_product_selection';
+
+    public const string PRODUCTS_LIST_VIEW = 'yiggle_hive.catalog.products';
+
+    public const string NAVIGATION_PRODUCTS = 'yiggle_hive.catalog.navigation.products';
+
     public const string SETUP_VIEW = 'yiggle_hive.catalog.setup';
 
     public const string TABS_LIST_VIEW = self::SETUP_VIEW . '.tabs';

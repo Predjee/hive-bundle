@@ -25,12 +25,17 @@ final readonly class ProductValues
     }
 
     /**
+     * A product with variants has no value of a property set per variant, so that one is left out.
+     *
      * @return array<string, ResolvedValue> by property code, in the type's order
      */
     public function of(Product $product, ?Variant $variant, string $locale): array
     {
         $values = [];
         foreach ($product->getProductType()->getAttributes() as $link) {
+            if ($variant === null && ! $link->getMode()->isSetOn($product->getProductType()->productLevel())) {
+                continue;
+            }
             $values[$link->getAttribute()->getCode()->value] = $this->resolve($product, $variant, $link, $locale);
         }
 

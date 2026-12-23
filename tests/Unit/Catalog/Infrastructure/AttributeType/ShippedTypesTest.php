@@ -138,8 +138,9 @@ final class ShippedTypesTest extends TestCase
         $settings = $type->normaliseSettings([
             'targets' => 'products',
         ]);
-        $product = 'product:01990000-0000-7000-8000-00000000000a';
+        $product = '01990000-0000-7000-8000-00000000000a';
 
+        self::assertSame([$product], $type->normalise($type->denormalise(['product:' . $product], $settings), $settings), 'The admin selection reads bare ids.');
         self::assertSame([$product], $type->normalise($type->denormalise([$product], $settings), $settings));
         $this->assertRefused(static fn () => $type->denormalise(['variant:01990000-0000-7000-8000-00000000000b'], $settings), 'invalid_reference');
     }

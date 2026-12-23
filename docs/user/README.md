@@ -37,3 +37,4 @@ Products with properties and variants, switched on with `catalog.enabled` ([Conf
 | Page | Covers |
 |------|--------|
 | [Setting up the catalogue](catalog/setting-up.md) | Tabs, properties and product types, and what each choice means |
+| [Products and variants](catalog/products.md) | Adding products, filling in languages, making variants |

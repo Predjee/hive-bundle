@@ -30,7 +30,7 @@ final class ProductTypeAdminController extends AbstractController
 
     public function __construct(
         private readonly ProductTypeRepositoryInterface $productTypes,
-        private readonly CatalogSetupWriter $writer,
+        private readonly CatalogAdminWriter $writer,
     ) {
     }
 

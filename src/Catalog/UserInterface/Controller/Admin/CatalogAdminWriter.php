@@ -20,12 +20,12 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * Checks the setup permission and sends a change over sulu_message_bus; a refused change becomes a 400 in the
+ * Checks a catalogue permission and sends a change over sulu_message_bus; a refused change becomes a 400 in the
  * editor's language.
  *
  * @internal
  */
-final class CatalogSetupWriter
+final class CatalogAdminWriter
 {
     use HandlesSynchronously;
 
@@ -38,10 +38,10 @@ final class CatalogSetupWriter
         $this->messageBus = $messageBus;
     }
 
-    public function require(string $permission): void
+    public function require(string $permission, string $context = CatalogAdminKeys::SETUP_SECURITY_CONTEXT): void
     {
-        $this->securityChecker->checkPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, $permission);
+        $this->securityChecker->checkPermission($context, PermissionTypes::VIEW);
+        $this->securityChecker->checkPermission($context, $permission);
     }
 
     /**

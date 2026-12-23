@@ -32,6 +32,7 @@ final class CatalogAdmin extends Admin
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly CatalogSetupViews $setupViews,
+        private readonly ProductViews $productViews,
     ) {
     }
 
@@ -46,21 +47,25 @@ final class CatalogAdmin extends Admin
             $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($setup);
         }
 
-        foreach (self::CONTEXTS as $context) {
-            if ($this->can($context, PermissionTypes::VIEW)) {
-                CatalogNavigation::in($navigationItemCollection);
-
-                return;
-            }
+        if ($this->can(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $products = new NavigationItem(CatalogAdminKeys::NAVIGATION_PRODUCTS);
+            $products->setPosition(10);
+            $products->setView(CatalogAdminKeys::PRODUCTS_LIST_VIEW);
+            $products->setChildViews(ProductViews::names());
+            CatalogNavigation::in($navigationItemCollection)->addChild($products);
         }
     }
 
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        $context = CatalogAdminKeys::SETUP_SECURITY_CONTEXT;
-        if ($this->can($context, PermissionTypes::VIEW)) {
-            $this->setupViews->add($viewCollection, $this->can($context, PermissionTypes::ADD), $this->can($context, PermissionTypes::EDIT), $this->can($context, PermissionTypes::DELETE));
+        foreach ([
+            CatalogAdminKeys::SETUP_SECURITY_CONTEXT => $this->setupViews,
+            CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT => $this->productViews,
+        ] as $context => $views) {
+            if ($this->can($context, PermissionTypes::VIEW)) {
+                $views->add($viewCollection, $this->can($context, PermissionTypes::ADD), $this->can($context, PermissionTypes::EDIT), $this->can($context, PermissionTypes::DELETE));
+            }
         }
     }
 

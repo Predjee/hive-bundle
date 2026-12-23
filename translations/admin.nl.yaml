@@ -868,6 +868,22 @@ yiggle_hive:
   catalog:
     navigation:
       catalog: Catalogus
+      products: 'Producten'
+    product:
+      products: 'Producten'
+      product_type: 'Producttype'
+      name: 'Naam'
+      sku: 'Artikelnummer'
+      sku_info: 'Verplicht als het product geen varianten heeft.'
+      model_number: 'Modelnummer'
+      enabled: 'Actief'
+      variants: 'Varianten'
+      variant: 'Variant'
+      advanced: 'Geavanceerd'
+      external_id: 'Extern ID'
+      from_product_when_empty: 'Laat leeg om de waarde van het product te gebruiken.'
+      linked_products: 'Gekoppelde producten'
+      choose_products: 'Kies producten'
       setup: 'Catalogus'
     setup:
       product_types: 'Producttypes'

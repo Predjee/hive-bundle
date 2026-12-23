@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
@@ -18,13 +19,15 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeGroupRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeRepository;
-use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogReferences;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductListQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineUniqueValues;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -80,6 +83,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class);
     $services->alias(CatalogReferencesInterface::class, DoctrineCatalogReferences::class);
     $services->alias(UniqueValuesInterface::class, DoctrineUniqueValues::class);
+    $services->alias(ProductListQueryInterface::class, DoctrineProductListQuery::class);
 
     if (! $config['enable_sulu']) {
         return;
@@ -90,7 +94,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');
     // Sulu reads the choices through an expression in the form metadata, so the providers are public.
-    foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class] as $provider) {
+    foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class, ProductTypeValuesProvider::class] as $provider) {
         $services->get($provider)->public();
     }
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.

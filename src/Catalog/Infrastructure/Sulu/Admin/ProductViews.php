@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
+
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
+use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+
+/**
+ * *Catalogue > Products*: the list, the add form and a product with its details and variants, per locale.
+ *
+ * @internal
+ */
+final readonly class ProductViews
+{
+    private const string ADD = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add';
+
+    private const string EDIT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit';
+
+    /**
+     * @param iterable<ProductTabInterface> $tabs
+     */
+    public function __construct(
+        private ViewBuilderFactoryInterface $views,
+        private ContentLocalesInterface $locales,
+        #[AutowireIterator(ProductTabInterface::TAG)]
+        private iterable $tabs = [],
+    ) {
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants'];
+    }
+
+    public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
+    {
+        $locales = $this->locales->all();
+        $delete = $canDelete ? [new ToolbarAction('sulu_admin.delete')] : [];
+        $save = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
+        $views->add($this->views->createListViewBuilder(CatalogAdminKeys::PRODUCTS_LIST_VIEW, '/catalog/products/:locale')
+            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+            ->setListKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+            ->setTitle('yiggle_hive.catalog.product.products')
+            ->addListAdapters(['table'])
+            ->addLocales($locales)
+            ->setDefaultLocale($locales[0])
+            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...$delete])
+            ->setAddView(self::ADD)
+            ->setEditView(self::EDIT));
+        $this->forms($views, $locales, $canAdd);
+        $this->editTabs($views, [...$save, ...$delete]);
+    }
+
+    /**
+     * @param list<string> $locales
+     */
+    private function forms(ViewCollection $views, array $locales, bool $canAdd): void
+    {
+        foreach ([
+            self::ADD => '/catalog/products/:locale/add',
+            self::EDIT => '/catalog/products/:locale/:id',
+        ] as $view => $path) {
+            $views->add($this->views->createResourceTabViewBuilder($view, $path)
+                ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+                ->addLocales($locales)
+                ->setBackView(CatalogAdminKeys::PRODUCTS_LIST_VIEW)
+                ->setTitleProperty(ProductFormData::field(Attribute::NAME)));
+        }
+        $views->add($this->views->createFormViewBuilder(self::ADD . '.details', '/details')
+            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+            ->setFormKey(CatalogAdminKeys::FORM_PRODUCT_ADD)
+            ->setTabTitle('sulu_admin.details')
+            ->addToolbarActions($canAdd ? [new ToolbarAction('sulu_admin.save')] : [])
+            ->setEditView(self::EDIT)
+            ->setParent(self::ADD));
+    }
+
+    /**
+     * Details, variants for a type that has them, and every tab another slice adds.
+     *
+     * @param list<ToolbarAction> $actions
+     */
+    private function editTabs(ViewCollection $views, array $actions): void
+    {
+        $tabs = [['details', CatalogAdminKeys::FORM_PRODUCT, 'sulu_admin.details', null], ['variants', CatalogAdminKeys::FORM_PRODUCT_VARIANTS, 'yiggle_hive.catalog.product.variants', 'hasVariants == true']];
+        foreach ($this->tabs as $tab) {
+            $tabs[] = [$tab::key(), $tab::key(), $tab->title(), null];
+        }
+        foreach ($tabs as [$tab, $formKey, $title, $condition]) {
+            $form = $this->views->createFormViewBuilder(self::EDIT . '.' . $tab, '/' . $tab)
+                ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+                ->setFormKey($formKey)
+                ->setTabTitle($title)
+                ->addRouterAttributesToFormMetadata(['id'])
+                ->addToolbarActions($actions);
+            if ($condition !== null) {
+                $form->setTabCondition($condition);
+            }
+            $views->add($form->setParent(self::EDIT));
+        }
+    }
+}

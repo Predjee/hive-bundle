@@ -1,0 +1,207 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Catalog;
+
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Symfony\Component\HttpFoundation\Response;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
+use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
+
+/**
+ * An editor adds a T-shirt with three sizes through the admin API, fills in Dutch, and reads it back.
+ */
+final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
+{
+    private ProductType $type;
+
+    /**
+     * @var array<string, string>
+     */
+    private array $sizes = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $size = $this->property([
+            'label' => 'Size',
+            'type' => 'choice',
+            'choices' => [[
+                'label' => 'S',
+            ], [
+                'label' => 'M',
+            ], [
+                'label' => 'L',
+            ]],
+        ]);
+        foreach ($size->getChoices() as $choice) {
+            $this->sizes[$choice->getCode()] = $choice->getId();
+        }
+        $description = $this->property([
+            'label' => 'Description',
+            'type' => 'long_text',
+            'translatable' => true,
+        ]);
+        $age = $this->property([
+            'label' => 'Age',
+            'type' => 'range',
+        ]);
+        $type = $this->dispatch(new CreateProductTypeMessage([
+            'label' => 'T-shirt',
+            'attributes' => [
+                [
+                    'attribute' => $description->getId(),
+                    'mode' => 'shared',
+                ],
+                [
+                    'attribute' => $size->getId(),
+                    'mode' => 'per_variant',
+                    'required' => true,
+                ],
+                [
+                    'attribute' => $age->getId(),
+                    'mode' => 'overridable',
+                ],
+            ],
+            'axes' => [$size->getId()],
+        ], 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $this->type = $type;
+        TestProductTab::$prices = [];
+    }
+
+    public function testAProductWithThreeVariantsAndTranslatedValues(): void
+    {
+        $created = $this->send('POST', '', [
+            'productType' => $this->type->getId(),
+            'value_name' => 'Classic T-shirt',
+            'value_description' => 'Soft cotton',
+            'value_age__from' => '4',
+        ], 'en', Response::HTTP_CREATED);
+        $id = (string) $created['id'];
+
+        $this->send('PUT', '/' . $id, [
+            'testPrice' => '12.50',
+            'variants' => [
+                [
+                    'type' => 'variant',
+                    'sku' => 'TS-S',
+                    'enabled' => true,
+                    'value_size' => $this->sizes['s'],
+                ],
+                [
+                    'type' => 'variant',
+                    'sku' => 'TS-M',
+                    'enabled' => true,
+                    'value_size' => $this->sizes['m'],
+                    'value_age__from' => '6',
+                ],
+                [
+                    'type' => 'variant',
+                    'sku' => 'TS-L',
+                    'enabled' => false,
+                    'value_size' => $this->sizes['l'],
+                ],
+            ],
+        ] + $created, 'en');
+        $this->send('PUT', '/' . $id, [
+            'value_name' => 'Klassiek T-shirt',
+            'value_description' => 'Zacht katoen',
+        ], 'nl');
+
+        $english = $this->send('GET', '/' . $id, null, 'en');
+        $dutch = $this->send('GET', '/' . $id, null, 'nl');
+        self::assertSame('Classic T-shirt', $english['value_name']);
+        self::assertSame('Klassiek T-shirt', $dutch['value_name']);
+        self::assertSame('Zacht katoen', $dutch['value_description']);
+        self::assertSame(['TS-S', 'TS-M', 'TS-L'], array_column($english['variants'], 'sku'));
+        self::assertSame([$this->sizes['s'], $this->sizes['m'], $this->sizes['l']], array_column($english['variants'], 'value_size'));
+        self::assertArrayNotHasKey('value_age__from', $english['variants'][0], 'A variant without its own age shows none.');
+        self::assertSame('6', $english['variants'][1]['value_age__from']);
+        self::assertSame('12.50', $english['testPrice'], 'The extra tab reads what it wrote.');
+
+        $list = $this->send('GET', '?search=classic', null, 'en');
+        self::assertSame([[
+            'productType' => 'T-shirt',
+            'id' => $id,
+            'name' => 'Classic T-shirt',
+            'sku' => null,
+            'enabled' => true,
+            'variants' => 3,
+        ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS]);
+    }
+
+    public function testTheFormFollowsTheProductType(): void
+    {
+        $created = $this->send('POST', '', [
+            'productType' => $this->type->getId(),
+            'value_name' => 'Classic T-shirt',
+        ], 'en', Response::HTTP_CREATED);
+        $loader = self::getContainer()->get(ProductFormMetadataLoader::class);
+        self::assertInstanceOf(ProductFormMetadataLoader::class, $loader);
+
+        $product = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT, 'en', [
+            'id' => $created['id'],
+        ]);
+        $variants = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT_VARIANTS, 'en', [
+            'id' => $created['id'],
+        ]);
+
+        self::assertSame(['value_name', 'value_description', 'value_age__from', 'value_age__to'], $this->propertyFields($product));
+        self::assertInstanceOf(FormMetadata::class, $variants);
+        $block = $variants->getItems()['variants'];
+        self::assertInstanceOf(FieldMetadata::class, $block);
+        self::assertSame(['sku', 'enabled', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function propertyFields(?FormMetadata $form): array
+    {
+        self::assertInstanceOf(FormMetadata::class, $form);
+        $names = [];
+        foreach ($form->getItems() as $item) {
+            if ($item instanceof SectionMetadata && $item->getName() !== 'advanced') {
+                array_push($names, ...array_map(strval(...), array_keys($item->getItems())));
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param array<string, mixed>|null $data
+     *
+     * @return array<string, mixed>
+     */
+    private function send(string $method, string $path, ?array $data, string $locale, int $status = Response::HTTP_OK): array
+    {
+        $separator = str_contains($path, '?') ? '&' : '?';
+        $this->client->catchExceptions(false);
+        $this->client->jsonRequest($method, '/admin/api/hive/catalog/products' . $path . $separator . 'locale=' . $locale, $data ?? []);
+        self::assertResponseStatusCodeSame($status, (string) $this->client->getResponse()->getContent());
+
+        /** @var array<string, mixed> */
+        return json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function property(array $data): Attribute
+    {
+        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        self::assertInstanceOf(Attribute::class, $attribute);
+
+        return $attribute;
+    }
+}

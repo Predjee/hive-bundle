@@ -15,15 +15,16 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogAdmin;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogSetupViews;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ProductViews;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 final class CatalogAdminTest extends TestCase
 {
-    public function testAnyCatalogueRightAddsTheCatalogueMenu(): void
+    public function testTheProductsRightAddsProductsToTheCatalogueMenu(): void
     {
-        $navigation = $this->navigation([CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT]);
+        $navigation = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT]);
 
-        self::assertTrue($navigation->has(CatalogAdminKeys::NAVIGATION_CATALOG));
+        self::assertSame([CatalogAdminKeys::NAVIGATION_PRODUCTS], array_map(static fn (NavigationItem $item): string => $item->getName(), $navigation->get(CatalogAdminKeys::NAVIGATION_CATALOG)->getChildren()));
     }
 
     public function testWithoutACatalogueRightThereIsNoCatalogueMenu(): void
@@ -82,6 +83,9 @@ final class CatalogAdminTest extends TestCase
      */
     private function admin(array $granted): CatalogAdmin
     {
-        return new CatalogAdmin($this->security($granted), new CatalogSetupViews($this->createStub(ViewBuilderFactoryInterface::class), $this->createStub(ContentLocalesInterface::class)));
+        $views = $this->createStub(ViewBuilderFactoryInterface::class);
+        $locales = $this->createStub(ContentLocalesInterface::class);
+
+        return new CatalogAdmin($this->security($granted), new CatalogSetupViews($views, $locales), new ProductViews($views, $locales));
     }
 }

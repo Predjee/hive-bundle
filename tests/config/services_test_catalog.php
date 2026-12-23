@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
+use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
 /*
  * The catalogue's admin handlers and API, which the bundle only loads in a Sulu host.
@@ -17,6 +23,12 @@ return static function (ContainerConfigurator $container): void {
     )->autowire()->autoconfigure();
     // Read by the tests before anything in the bundle uses it.
     $services->set(ProductValues::class)->autowire()->public();
+    $services->set(TestProductTab::class)->autowire()->autoconfigure();
+    // Sulu's admin is not booted in the test kernel; the schema of a form is built without its field types.
+    $services->set('sulu_admin.schema_metadata_provider', SchemaMetadataProvider::class)
+        ->args([inline_service(PropertyMetadataMapperRegistry::class)->args([inline_service(ServiceLocator::class)->args([[]])])]);
+    $services->set(PropertyFieldMetadata::class)->autowire();
+    $services->set(ProductFormMetadataLoader::class)->autowire()->public();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\',
         '../../src/Catalog/UserInterface/Controller/Admin/'

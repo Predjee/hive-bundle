@@ -215,11 +215,14 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
         $this->em->clear();
 
         QueryCounter::reset();
-        $loaded = $this->load($product->getId());
-        $this->service(ProductValues::class)->normalised($loaded, $loaded->getVariants()[49], 'en');
+        $this->client->request('GET', '/admin/api/hive/catalog/products/' . $product->getId() . '?locale=en');
 
-        self::assertCount(50, $loaded->getVariants());
-        self::assertLessThanOrEqual(12, QueryCounter::count());
+        self::assertResponseIsSuccessful();
+        $form = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($form);
+        self::assertIsArray($form['variants']);
+        self::assertCount(50, $form['variants']);
+        self::assertLessThanOrEqual(12, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
     }
 
     private function create(): Product

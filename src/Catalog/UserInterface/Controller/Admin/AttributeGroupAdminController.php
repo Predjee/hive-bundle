@@ -31,7 +31,7 @@ final class AttributeGroupAdminController extends AbstractController
     public function __construct(
         private readonly AttributeGroupRepositoryInterface $groups,
         private readonly CatalogUsageInterface $usage,
-        private readonly CatalogSetupWriter $writer,
+        private readonly CatalogAdminWriter $writer,
     ) {
     }
 
