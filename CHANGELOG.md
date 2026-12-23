@@ -45,6 +45,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   codes and sets the page title and meta description.
 - **Product list filters.** *Products* filters on product type, active, complete, category (with its subcategories)
   and every filterable property with choices, and shows the languages a product is not complete in.
+- **Change many products at once.** *Products › Change products* sets or empties any property, activates or
+  deactivates, and adds to or takes out of categories, for the ticked products or everything the list finds, in the
+  background with a report of what was refused. Hosts add their own changes with `BulkOperationInterface`
+  ([Bulk operations](docs/developer/extending/bulk-operations.md)). Its background work needs one more routing line
+  (see the installation's Messenger step).
 
 ## [0.8.0] - 2026-12-23
 

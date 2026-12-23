@@ -45,6 +45,17 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
         ];
     }
 
+    #[\Override]
+    public function ids(string $locale, ?string $search, ProductListFilter $filter, ?array $ids = null): array
+    {
+        return array_values(array_map(strval(...), array_column($this->query($locale, $search, $filter, $ids)
+            ->select('product.id AS id')
+            ->orderBy('product.createdAt', 'DESC')
+            ->addOrderBy('product.id', 'DESC')
+            ->getQuery()
+            ->getArrayResult(), 'id')));
+    }
+
     /**
      * @param array<array-key, mixed> $rows
      *

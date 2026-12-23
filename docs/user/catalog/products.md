@@ -34,6 +34,20 @@ also finds the products in its subcategories) and every property marked *Use as 
 products that match all of them. The column **Not complete in** lists the languages a product still misses
 something in.
 
+## Change many products at once
+
+Tick products in the list, or leave them all unticked to use the list's search and filters, and choose **Change
+products**. Pick what to change:
+
+- **Set a value**: choose a property, then fill in its value as in the product form. A translated property is set
+  in the list's language.
+- **Empty a value**: the name cannot be emptied.
+- **Activate or deactivate**.
+- **Categories**: add the products to categories or take them out; their other categories stay.
+
+The screen says how many products the change reaches. It runs in the background; when it is done you see how many
+changed and which did not, with the reason, for example a product whose type does not have the property.
+
 ## Variants
 
 To make many at once, open *Make variants*: tick the values per property (for example four colours and five sizes)

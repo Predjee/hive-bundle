@@ -25,6 +25,8 @@ final readonly class ProductViews
 
     private const string EDIT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit';
 
+    private const string BULK_EDIT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.bulk_edit';
+
     /**
      * @param iterable<ProductTabInterface> $tabs
      */
@@ -41,7 +43,7 @@ final readonly class ProductViews
      */
     public static function names(): array
     {
-        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate'];
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT];
     }
 
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
@@ -56,10 +58,16 @@ final readonly class ProductViews
             ->addListAdapters(['table'])
             ->addLocales($locales)
             ->setDefaultLocale($locales[0])
-            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...$delete])
+            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...($canEdit ? [new ToolbarAction(CatalogAdminKeys::BULK_EDIT_TOOLBAR_ACTION)] : []), ...$delete])
             ->setAddView(self::ADD)
-            ->setEditView(self::EDIT));
+            ->setEditView(self::EDIT)
+            ->setOption('bulkEditView', self::BULK_EDIT));
         $this->forms($views, $locales, $canAdd);
+        if ($canEdit) {
+            $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/products/:locale/bulk-edit', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
+                ->setOption('formKey', CatalogAdminKeys::FORM_BULK_EDIT)
+                ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
+        }
         $this->editTabs($views, [...$save, ...$delete]);
     }
 

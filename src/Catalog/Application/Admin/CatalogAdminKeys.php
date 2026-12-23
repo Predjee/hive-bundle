@@ -31,6 +31,12 @@ final class CatalogAdminKeys
 
     public const string VARIANTS_VIEW_TYPE = 'yiggle_hive.catalog_variants';
 
+    public const string FORM_BULK_EDIT = 'hive_catalog_bulk_edit';
+
+    public const string BULK_EDIT_VIEW_TYPE = 'yiggle_hive.catalog_bulk_edit';
+
+    public const string BULK_EDIT_TOOLBAR_ACTION = 'yiggle_hive.catalog_bulk_edit';
+
     public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
 
     public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';

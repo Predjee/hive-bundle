@@ -37,4 +37,17 @@ final readonly class ProductListSearch
 
         return $this->list->page($locale, $page, $limit, $search, $filter, $found->productIds);
     }
+
+    /**
+     * @return list<string>
+     */
+    public function ids(string $locale, ?string $search, ProductListFilter $filter): array
+    {
+        if ($search === null || ! $this->search->available()) {
+            return $this->list->ids($locale, $search, $filter);
+        }
+        $found = $this->search->search(new CatalogQuery($locale, $search, filters: new CatalogFilterSelection(shownOnly: false), paging: new CatalogPaging(self::MAX_FOUND)));
+
+        return $this->list->ids($locale, $search, $filter, $found->productIds);
+    }
 }

@@ -1,0 +1,43 @@
+@import '../../shared/ui/tokens.scss';
+
+.progress {
+    display: grid;
+    gap: $space-m;
+}
+
+.bar {
+    background: $color-sunk;
+    border-radius: $radius-pill;
+    height: 8px;
+    overflow: hidden;
+}
+
+.fill {
+    background: $color-accent;
+    display: block;
+    height: 100%;
+    transition: width $motion-duration $motion-ease;
+    width: var(--hive-progress, 0%);
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.counts {
+    color: $color-ink;
+    margin: 0;
+}
+
+.refusals {
+    display: grid;
+    gap: $space-s;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.more {
+    color: $color-muted;
+    margin: 0;
+}

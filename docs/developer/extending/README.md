@@ -18,6 +18,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 |-------------|------|---------------|
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsFieldType('key')]` |
 | Add a tab to every product, such as selling details | [Property types](property-types.md#a-tab-on-every-product) | `ProductTabInterface` |
+| Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |

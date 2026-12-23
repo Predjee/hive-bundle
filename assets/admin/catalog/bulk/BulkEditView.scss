@@ -1,0 +1,8 @@
+@import '../../shared/ui/tokens.scss';
+
+.view {
+    display: grid;
+    gap: $space-l;
+    max-width: 960px;
+    padding: $space-l;
+}

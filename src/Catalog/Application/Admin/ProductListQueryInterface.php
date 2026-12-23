@@ -19,4 +19,13 @@ interface ProductListQueryInterface
      * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>}>, total: int}
      */
     public function page(string $locale, int $page, int $limit, ?string $search, ProductListFilter $filter, ?array $ids = null): array;
+
+    /**
+     * Every product the page would list over all its pages, newest first.
+     *
+     * @param list<string>|null $ids
+     *
+     * @return list<string>
+     */
+    public function ids(string $locale, ?string $search, ProductListFilter $filter, ?array $ids = null): array;
 }

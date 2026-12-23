@@ -10,6 +10,9 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
+use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
+use Yiggle\Hive\Catalog\Application\Bulk\Message\RunCatalogJob;
+use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
 use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
@@ -26,6 +29,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CompletenessRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\PlacementRepositoryInterface;
@@ -33,6 +37,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeGroupRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogJobRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogReferences;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
@@ -48,6 +53,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogImages;
@@ -102,6 +108,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Domain/',
             __DIR__ . '/../../src/Catalog/Application/Admin/Message/',
             __DIR__ . '/../../src/Catalog/Application/Admin/MessageHandler/',
+            __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Bulk/MessageHandler/StartBulkEditMessageHandler.php',
+            __DIR__ . '/../../src/Catalog/Application/Bulk/ProductEditor.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Catalog/UserInterface/Controller/',
         ]);
@@ -125,6 +134,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogSearchInterface::class, SealCatalogSearch::class);
     $services->alias(CatalogIndexInterface::class, SealCatalogIndex::class);
     SetupCheckParameters::addQueuedMessages($builder, IndexProducts::class);
+    $services->alias(CatalogJobRepositoryInterface::class, DoctrineCatalogJobRepository::class);
+    SetupCheckParameters::addQueuedMessages($builder, RunCatalogJob::class);
 
     if (! $config['enable_sulu']) {
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);
@@ -156,6 +167,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class, ProductTypeValuesProvider::class] as $provider) {
         $services->get($provider)->public();
     }
+    $services->alias(BulkFields::PROPERTY_CHOICES, PropertyCodeValuesProvider::class)->public();
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
     $services->load('Yiggle\\Hive\\Catalog\\Application\\Admin\\MessageHandler\\', '../../src/Catalog/Application/Admin/MessageHandler/');
+    $services->set(StartBulkEditMessageHandler::class);
 };

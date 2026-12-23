@@ -32,6 +32,16 @@ final readonly class PropertyValuesProvider
     }
 
     /**
+     * Valued by code instead of id.
+     *
+     * @return list<array{name: string, title: string}>
+     */
+    public function codeValues(): array
+    {
+        return $this->values(static fn (): bool => true, static fn (Attribute $attribute): string => $attribute->getCode()->value);
+    }
+
+    /**
      * Only properties whose kind variants can vary in.
      *
      * @return list<array{name: string, title: string}>
@@ -42,11 +52,12 @@ final readonly class PropertyValuesProvider
     }
 
     /**
-     * @param \Closure(Attribute): bool $offered
+     * @param \Closure(Attribute): bool        $offered
+     * @param (\Closure(Attribute): string)|null $name    the value, the id by default
      *
      * @return list<array{name: string, title: string}>
      */
-    private function values(\Closure $offered): array
+    private function values(\Closure $offered, ?\Closure $name = null): array
     {
         $locale = $this->requestStack->getMainRequest()?->getLocale() ?? 'en';
         $attributes = array_values(array_filter($this->attributes->all(), $offered));
@@ -54,8 +65,10 @@ final readonly class PropertyValuesProvider
             . ' › ' . ($attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first());
         usort($attributes, static fn (Attribute $a, Attribute $b): int => [$a->getGroup()->getPosition(), $label($a)] <=> [$b->getGroup()->getPosition(), $label($b)]);
 
+        $name ??= static fn (Attribute $attribute): string => $attribute->getId();
+
         return array_map(static fn (Attribute $attribute): array => [
-            'name' => $attribute->getId(),
+            'name' => $name($attribute),
             'title' => $label($attribute),
         ], $attributes);
     }

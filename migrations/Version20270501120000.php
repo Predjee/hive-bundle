@@ -472,6 +472,32 @@ final class Version20270501120000 extends AbstractMigration
                 'FK_3C89F8E512469DE2' => ['category_id', 'hive_catalog_categories', 'id', 'CASCADE'],
             ],
         ],
+        'hive_catalog_jobs' => [
+            'columns' => [
+                'id' => self::UUID,
+                'kind' => [
+                    Types::STRING, [
+                        'length' => 60,
+                    ]],
+                'locale' => self::LOCALE,
+                'input' => [Types::JSON, []],
+                'targets' => [Types::JSON, []],
+                'position' => [Types::INTEGER, []],
+                'changed' => [Types::INTEGER, []],
+                'refused_count' => [Types::INTEGER, []],
+                'refusals' => [Types::JSON, []],
+                'status' => [
+                    Types::STRING, [
+                        'length' => 10,
+                    ]],
+                'created_at' => [Types::DATETIME_IMMUTABLE, []],
+                'finished_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+        ],
     ];
 
     #[\Override]
