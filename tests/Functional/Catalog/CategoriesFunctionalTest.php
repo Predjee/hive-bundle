@@ -83,6 +83,27 @@ final class CategoriesFunctionalTest extends CatalogFunctionalTestCase
         $this->assertRefused('POST', '/' . $clothing['id'] . '?action=move&destination=' . $shirts['id'], 'A category cannot move under itself.');
     }
 
+    public function testASelectionFieldGetsOnlyItsChosenCategoriesWithTheirPath(): void
+    {
+        $clothing = $this->post([
+            'name' => 'Clothing',
+        ]);
+        $shirts = $this->post([
+            'name' => 'Shirts',
+        ], $clothing['id']);
+        $this->post([
+            'name' => 'Books',
+        ]);
+
+        $chosen = $this->send('GET', '?ids=' . $shirts['id'] . ',gone')['_embedded']['hive_catalog_categories'];
+
+        self::assertSame([[
+            'id' => $shirts['id'],
+            'name' => 'Clothing › Shirts',
+            'hasChildren' => false,
+        ]], $chosen);
+    }
+
     public function testAProductChoosesItsCategories(): void
     {
         $shirts = $this->post([

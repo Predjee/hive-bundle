@@ -42,7 +42,8 @@ final class CategoryAdminController extends AbstractController
     public function list(Request $request): JsonResponse
     {
         $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
-        $rows = $this->tree->rows(
+        $ids = AdminListResponse::ids($request);
+        $rows = $ids !== null ? $this->tree->chosen($this->categories->all(), ContentLocale::of($request), $ids) : $this->tree->rows(
             $this->categories->all(),
             ContentLocale::of($request),
             $request->query->getString('parentId') ?: null,

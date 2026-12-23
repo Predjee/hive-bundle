@@ -33,6 +33,7 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\HiveSettingsAdmin;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandAdmin;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
@@ -43,7 +44,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
  */
 final class ContextAdminsTest extends TestCase
 {
-    public function testFormsOpenTheListSalesHoldsTheMoneyScreensAndSettingsTheConfiguration(): void
+    public function testFormsOpenTheListSalesHoldsTheMoneyScreensAndHiveSettingsTheConfiguration(): void
     {
         $menu = $this->navigation(new TestSecurityChecker());
 
@@ -51,31 +52,14 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
         self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW],
             $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
-        self::assertSame([BrandAdminKeys::VIEW, ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
-    }
-
-    public function testTheHouseStyleLeadsSettingsAndProcessingFollowsSulusOwnItems(): void
-    {
-        $menu = $this->navigation(new TestSecurityChecker());
-        $settings = $menu->get(Admin::SETTINGS_NAVIGATION_ITEM);
-        foreach ([
-            'sulu_security.roles_list' => 10,
-            'sulu_tag.list' => 30,
-            'sulu_activity.activities.list' => 100,
-        ] as $view => $position) {
-            $item = new NavigationItem($view);
-            $item->setView($view);
-            $item->setPosition($position);
-            $settings->addChild($item);
-        }
-
         self::assertSame(
-            [BrandAdminKeys::VIEW, 'sulu_security.roles_list', 'sulu_tag.list', ProcessingAdminKeys::VIEW, 'sulu_activity.activities.list'],
-            $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM),
+            [BrandAdminKeys::VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
+            $this->childViews($menu, HiveAdminKeys::NAVIGATION_SETTINGS),
         );
+        self::assertSame([], $menu->get(Admin::SETTINGS_NAVIGATION_ITEM)->getChildren(), 'Sulu\'s own Settings stay Sulu\'s.');
     }
 
     public function testFormTabsOfOtherContextsKeepFormsActive(): void
@@ -108,7 +92,7 @@ final class ContextAdminsTest extends TestCase
     public function testWithoutThePaymentPermissionSalesHasNoDiscountCodes(): void
     {
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW],
             $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertFalse($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES), 'Without an item Sales is left out.');
@@ -116,14 +100,14 @@ final class ContextAdminsTest extends TestCase
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
     {
-        self::assertSame([BrandAdminKeys::VIEW], $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM));
+        self::assertNotContains(ProcessingAdminKeys::VIEW, $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SETTINGS));
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
     {
         self::assertNotContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            $this->childViews($this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+            $this->childViews($this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SETTINGS),
         );
     }
 
@@ -181,7 +165,7 @@ final class ContextAdminsTest extends TestCase
     {
         self::assertContains(
             OrderingAdminKeys::SHOP_SETTINGS_VIEW,
-            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+            $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SETTINGS),
         );
     }
 
@@ -190,7 +174,7 @@ final class ContextAdminsTest extends TestCase
         $menu = $this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT));
 
         self::assertFalse($menu->has(FormAdminKeys::NAVIGATION_FORMS));
-        self::assertSame([BrandAdminKeys::VIEW, ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
+        self::assertContains(ProcessingAdminKeys::VIEW, $this->childViews($menu, HiveAdminKeys::NAVIGATION_SETTINGS));
     }
 
     public function testAnExistingFormOpensOnTheOverviewAndTabsFollowTheWork(): void
@@ -335,11 +319,12 @@ final class ContextAdminsTest extends TestCase
         ], $contexts['Sulu']['Yiggle Hive']);
     }
 
-    // Sulu's navigation registry adds the settings item before any admin runs.
+    // Sulu's own admin and the Hive settings admin run before the slices' admins.
     private function navigation(SecurityCheckerInterface $security): NavigationItemCollection
     {
         $collection = new NavigationItemCollection();
         $collection->add(new NavigationItem(Admin::SETTINGS_NAVIGATION_ITEM));
+        new HiveSettingsAdmin()->configureNavigationItems($collection);
         foreach ($this->admins($security) as $admin) {
             $admin->configureNavigationItems($collection);
         }

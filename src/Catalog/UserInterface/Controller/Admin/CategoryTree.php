@@ -38,6 +38,45 @@ final readonly class CategoryTree
     }
 
     /**
+     * The categories a selection field holds, in its order, each named with its path ("Clothing › T-shirts") so two
+     * with the same name are told apart; one that no longer exists is left out.
+     *
+     * @param list<Category> $categories
+     * @param list<string>   $ids
+     *
+     * @return list<array{id: string, name: string, hasChildren: false}>
+     */
+    public function chosen(array $categories, string $locale, array $ids): array
+    {
+        $byId = [];
+        foreach ($categories as $category) {
+            $byId[$category->getId()] = $category;
+        }
+        $rows = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) {
+                $rows[] = [
+                    'id' => $id,
+                    'name' => self::path($byId[$id], $locale),
+                    'hasChildren' => false,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    private static function path(Category $category, string $locale): string
+    {
+        $names = [];
+        for ($one = $category; $one !== null; $one = $one->getParent()) {
+            array_unshift($names, $one->getNames()->in($locale) ?? $one->getNames()->first());
+        }
+
+        return implode(' › ', $names);
+    }
+
+    /**
      * @param array<string, list<Category>> $children by parent id, `''` for the top
      * @param list<string>                  $open
      *

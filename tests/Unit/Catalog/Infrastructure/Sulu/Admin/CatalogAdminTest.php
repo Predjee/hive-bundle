@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Sulu\Admin;
 
 use PHPUnit\Framework\TestCase;
-use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
@@ -40,10 +39,10 @@ final class CatalogAdminTest extends TestCase
         self::assertFalse($this->navigation([])->has(CatalogAdminKeys::NAVIGATION_CATALOG));
     }
 
-    public function testTheSetupRightAddsTheCatalogueToTheSettings(): void
+    public function testTheSetupRightAddsTheCatalogueToTheHiveSettings(): void
     {
-        $settings = $this->navigation([CatalogAdminKeys::SETUP_SECURITY_CONTEXT])->get(Admin::SETTINGS_NAVIGATION_ITEM);
-        $without = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT])->get(Admin::SETTINGS_NAVIGATION_ITEM);
+        $settings = $this->navigation([CatalogAdminKeys::SETUP_SECURITY_CONTEXT])->get(HiveAdminKeys::NAVIGATION_SETTINGS);
+        $without = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT])->get(HiveAdminKeys::NAVIGATION_SETTINGS);
 
         self::assertSame([CatalogAdminKeys::NAVIGATION_SETUP], array_map(static fn (NavigationItem $item): string => $item->getName(), $settings->getChildren()));
         self::assertSame([], $without->getChildren());
@@ -67,7 +66,7 @@ final class CatalogAdminTest extends TestCase
     private function navigation(array $granted): NavigationItemCollection
     {
         $navigation = new NavigationItemCollection();
-        $navigation->add(new NavigationItem(Admin::SETTINGS_NAVIGATION_ITEM));
+        $navigation->add(new NavigationItem(HiveAdminKeys::NAVIGATION_SETTINGS));
         $this->admin($granted)->configureNavigationItems($navigation);
 
         return $navigation;

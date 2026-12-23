@@ -50,4 +50,22 @@ final readonly class ProductListSearch
 
         return $this->list->ids($locale, $search, $filter, $found->productIds);
     }
+
+    /**
+     * The products a selection field holds, in its order; one that no longer exists is left out.
+     *
+     * @param list<string> $ids
+     *
+     * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>, imageId: ?int}>, total: int}
+     */
+    public function chosen(string $locale, array $ids): array
+    {
+        $rows = array_column($this->list->page($locale, 1, max(1, \count($ids)), null, new ProductListFilter(), $ids)['items'], null, 'id');
+        $items = array_values(array_filter(array_map(static fn (string $id): ?array => $rows[$id] ?? null, $ids)));
+
+        return [
+            'items' => $items,
+            'total' => \count($items),
+        ];
+    }
 }

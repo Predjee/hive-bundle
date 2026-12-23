@@ -54,7 +54,10 @@ final class ProductAdminController extends AbstractController
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 20)));
         $search = trim($request->query->getString('search'));
         $locale = ContentLocale::of($request);
-        $result = $this->list->page($locale, $page, $limit, $search === '' ? null : $search, ProductListFilter::fromList($request->query->all('filter')));
+        $ids = AdminListResponse::ids($request);
+        $result = $ids === null
+            ? $this->list->page($locale, $page, $limit, $search === '' ? null : $search, ProductListFilter::fromList($request->query->all('filter')))
+            : $this->list->chosen($locale, $ids);
         $types = [];
         foreach ($this->productTypes->all() as $type) {
             $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
