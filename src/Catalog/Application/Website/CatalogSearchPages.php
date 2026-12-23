@@ -11,6 +11,8 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
  */
 final readonly class CatalogSearchPages
 {
+    private const int MAX_TEXT = 200;
+
     public function __construct(
         private CatalogSearchInterface $search,
         private CatalogFilters $filters,
@@ -27,7 +29,7 @@ final readonly class CatalogSearchPages
         if (! $this->search->available()) {
             return new CatalogSearchPage($text, [], 0, [], false);
         }
-        $query = $this->filters->query($locale, $text, null, $choices, $ranges, CategoryPages::PAGE_SIZE, (max(1, $page) - 1) * CategoryPages::PAGE_SIZE);
+        $query = $this->filters->query($locale, mb_substr($text, 0, self::MAX_TEXT), null, $choices, $ranges, CategoryPages::PAGE_SIZE, (CategoryPages::reachable($page) - 1) * CategoryPages::PAGE_SIZE);
         $result = $this->search->search($query);
 
         return new CatalogSearchPage($text, $this->categories->shown($result->productIds, $locale), $result->total, $this->filters->block($query, $result), true);

@@ -900,6 +900,7 @@ yiggle_hive:
       categories_add: 'Add to'
       categories_remove: 'Take out of'
       error:
+        too_many_products: 'At most {max} products can be changed at once; narrow the list with its filters.'
         property_not_in_type: 'Its product type does not have this property.'
         axis: 'Variants differ in this property; change it per variant.'
         name_required: 'A product always has a name.'
@@ -931,6 +932,7 @@ yiggle_hive:
         enabled: 'Active'
         categories: 'Categories'
       error:
+        too_many_rows: 'A file holds at most {max} rows; split it.'
         format: 'This file type cannot be read; use {formats}.'
         file_gone: 'The uploaded file is no longer there; upload it again.'
         file_invalid: 'Upload one file of at most 20 MB.'

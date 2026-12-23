@@ -19,6 +19,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\Website\CatalogFilters;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
@@ -52,6 +53,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProductSnapshots::class)->autowire()->public();
     $services->set(ProductRestore::class)->autowire()->public();
     $services->set(CatalogActivities::class)->autowire()->public();
+    $services->set(CatalogFilters::class)->autowire()->public();
     $services->set(DoctrineProductReferenceRows::class)->autowire()->public();
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class)->public();
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class)->public();

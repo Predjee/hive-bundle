@@ -70,6 +70,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's
   migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
   one that ran as done.
+- **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the
+  website's search keeps page numbers, search text and filter values within what visitors can choose.
 
 ## [0.8.0] - 2026-12-23
 

@@ -900,6 +900,7 @@ yiggle_hive:
       categories_add: 'Toevoegen aan'
       categories_remove: 'Halen uit'
       error:
+        too_many_products: 'Er kunnen hoogstens {max} producten tegelijk worden gewijzigd; maak de lijst kleiner met de filters.'
         property_not_in_type: 'Het producttype heeft deze eigenschap niet.'
         axis: 'Varianten verschillen in deze eigenschap; wijzig die per variant.'
         name_required: 'Een product heeft altijd een naam.'
@@ -931,6 +932,7 @@ yiggle_hive:
         enabled: 'Actief'
         categories: 'Categorieën'
       error:
+        too_many_rows: 'Een bestand heeft hoogstens {max} rijen; splits het.'
         format: 'Dit soort bestand kan niet worden gelezen; gebruik {formats}.'
         file_gone: 'Het geüploade bestand is er niet meer; upload het opnieuw.'
         file_invalid: 'Upload één bestand van hoogstens 20 MB.'

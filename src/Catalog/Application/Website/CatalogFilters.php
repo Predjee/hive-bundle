@@ -37,7 +37,7 @@ final readonly class CatalogFilters
         $chosen = [];
         $bounds = [];
         foreach (array_keys(array_filter($kinds, static fn (FilterKind $kind): bool => $kind === FilterKind::Choice)) as $code) {
-            $chosen[$code] = \is_array($choices[$code] ?? null) ? array_values(array_filter($choices[$code], is_string(...))) : [];
+            $chosen[$code] = \is_array($choices[$code] ?? null) ? array_values(array_intersect($this->choiceCodes((string) $code), array_filter($choices[$code], is_string(...)))) : [];
         }
         foreach (array_keys(array_filter($kinds, static fn (FilterKind $kind): bool => $kind === FilterKind::Range)) as $code) {
             $bounds[$code] = self::bounds($ranges[$code] ?? null);
@@ -117,6 +117,18 @@ final readonly class CatalogFilters
         }
 
         return $kinds;
+    }
+
+    /**
+     * Only codes of the property's own choices reach the search engine.
+     *
+     * @return list<string>
+     */
+    private function choiceCodes(string $code): array
+    {
+        $attribute = array_find($this->attributes->all(), static fn (Attribute $one): bool => $one->getCode()->value === $code);
+
+        return $attribute === null ? [] : array_map(static fn ($choice): string => $choice->getCode(), $attribute->getChoices());
     }
 
     private function kind(Attribute $attribute): FilterKind

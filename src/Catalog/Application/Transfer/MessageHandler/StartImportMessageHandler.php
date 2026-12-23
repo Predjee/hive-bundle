@@ -27,6 +27,8 @@ use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 #[AsMessageHandler(bus: 'sulu_message_bus')]
 final readonly class StartImportMessageHandler
 {
+    public const int MAX_ROWS = 10000;
+
     public function __construct(
         private ImportFilesInterface $files,
         private CatalogFormats $formats,
@@ -46,7 +48,12 @@ final readonly class StartImportMessageHandler
         $rows = [];
         $line = 0;
         foreach ($format->read($path) as $row) {
-            if (++$line > 1) {
+            if (++$line > self::MAX_ROWS + 1) {
+                throw CatalogRuleViolation::because('yiggle_hive.catalog.transfer.error.too_many_rows', [
+                    '{max}' => self::MAX_ROWS,
+                ]);
+            }
+            if ($line > 1) {
                 $rows[$line] = self::cells($row, $mapping);
             }
         }

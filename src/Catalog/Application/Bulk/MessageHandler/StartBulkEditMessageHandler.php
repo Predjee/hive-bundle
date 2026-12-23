@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\BulkOperations;
 use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 
 /**
@@ -22,6 +23,8 @@ use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 #[AsMessageHandler(bus: 'sulu_message_bus')]
 final readonly class StartBulkEditMessageHandler
 {
+    public const int MAX_PRODUCTS = 20000;
+
     public function __construct(
         private BulkOperations $operations,
         private ProductListSearch $list,
@@ -35,6 +38,11 @@ final readonly class StartBulkEditMessageHandler
     {
         $operation = $this->operations->get(\is_string($message->form[StartBulkEditMessage::OPERATION] ?? null) ? $message->form[StartBulkEditMessage::OPERATION] : '');
         $targets = array_values(array_unique($message->productIds !== [] ? $message->productIds : $this->list->ids($message->locale, $message->search, $message->filter)));
+        if (\count($targets) > self::MAX_PRODUCTS) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.bulk.error.too_many_products', [
+                '{max}' => self::MAX_PRODUCTS,
+            ]);
+        }
         $input = [
             BulkEditWorker::OPERATION => $operation::key(),
         ] + ProductFormData::input($message->form);

@@ -9,6 +9,7 @@ Amended (2026-12-14): offline payments, extra payments and missed invoices, see
 [Amendment](#amendment-offline-payments-extra-payments-and-missed-invoices).
 Amended (2026-12-21): invoice layout, e-invoices and pay on invoice, see
 [Amendment](#amendment-invoice-layout-e-invoices-and-pay-on-invoice).
+Amended (2026-12-23): the catalogue, see [Amendment](#amendment-the-catalogue).
 The own fixed-window counters (`AttemptLimiter`) are superseded by [ADR 044](044-rate-limits-use-symfony-rate-limiter.md)
 (2026-12-14).
 
@@ -248,6 +249,38 @@ Accepted risks:
   keep the seller's details they were issued with, and every change is in the activity log.
 - **Without dompdf the preview opens as HTML** from a `blob:` URL in the admin's origin, where the response's
   Content-Security-Policy does not apply. It holds only escaped values and the host's own block templates.
+
+### Amendment: the catalogue
+
+The catalogue (0.9) adds products and their values, a public product search, bulk changes, file import and export,
+and Sulu links, teasers, sitemaps and references. Its surfaces:
+
+- **Three security contexts.** Products, categories and the setup (types, properties, tabs) each have their own
+  context; every admin endpoint checks view, add, edit or delete on its own context before it reads input. Export
+  needs view, bulk changes and import need edit, duplicating needs add.
+- **Values only through their property type.** The product form, bulk changes and import all write through the same
+  value writer, which takes only the product type's own properties (any other key is ignored, never stored) and lets
+  the property type validate and normalise each value: lengths, numbers, choices of that property, references that
+  exist and are of the kinds the property allows. Rich text is sanitised on save to an allowlist of elements, with
+  `href` only on links and only `http`, `https`, `mailto` or relative.
+- **The website prints text, not markup.** Product pages print every value's plain text through Twig's escaping;
+  rich text reaches a template as sanitised HTML in the value's raw part only. Pages, links, teasers and the sitemap
+  only offer products that are active and complete in the language.
+- **Visitor search and filters are data, never query text.** Filter choices are kept only when they are codes of the
+  property's own choices, bounds are whole numbers, the text is cut at 200 characters, and the page number stays
+  within the pages a visitor can reach; everything goes to the search engine or the database as parameters.
+- **Bulk changes and imports are bounded jobs.** A change reaches at most 20,000 products and a file at most 10,000
+  rows of 20 MB; both run in the background, each item saved on its own so a refused one leaves no half change. An
+  uploaded file is kept outside the web root under a random name, read by the format its extension names, and
+  forgotten after a day; its columns only fill columns the catalogue derives from its setup.
+- **An export does not run in a spreadsheet.** A cell that a spreadsheet would read as a formula is written as
+  text.
+
+Accepted risks:
+
+- **The admin list shows a product's picture as Sulu serves it** without checking the editor's rights on the media
+  collection; the picture was chosen by an editor of that product.
+- **An import or bulk change acts with the starting editor's rights**, checked once when it starts.
 
 ## Consequences
 

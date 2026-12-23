@@ -16,6 +16,8 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
  */
 final readonly class CategoryPages
 {
+    public const int MAX_PAGE = 500;
+
     public const int PAGE_SIZE = 24;
 
     public function __construct(
@@ -46,7 +48,7 @@ final readonly class CategoryPages
 
             return new CategoryPage($category->getId(), $name, $products, $this->children($category, $locale), total: \count($products));
         }
-        $query = $this->filters->query($locale, null, $category->getId(), $choices, $ranges, self::PAGE_SIZE, (max(1, $page) - 1) * self::PAGE_SIZE);
+        $query = $this->filters->query($locale, null, $category->getId(), $choices, $ranges, self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
         $result = $this->search->search($query);
 
         return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->children($category, $locale), $this->filters->block($query, $result), $result->total);
@@ -84,5 +86,13 @@ final readonly class CategoryPages
         }
 
         return $children;
+    }
+
+    /**
+     * Within the pages a visitor can reach, so a made-up page number never asks the database for a huge offset.
+     */
+    public static function reachable(int $page): int
+    {
+        return min(max(1, $page), self::MAX_PAGE);
     }
 }
