@@ -248,3 +248,6 @@ yiggle_hive:
     receipt_title: 'Overzicht van kosten'
     total: Totaal
     reference: Referentie
+  catalog:
+    filter: 'Filteren'
+    search: 'Producten zoeken'

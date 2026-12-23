@@ -13,7 +13,7 @@ use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPageController;
 /**
  * The catalogue switched on.
  */
-final class CatalogTestKernel extends MinimalTestKernel
+class CatalogTestKernel extends MinimalTestKernel
 {
     #[\Override]
     public function getCacheDir(): string
@@ -45,5 +45,6 @@ final class CatalogTestKernel extends MinimalTestKernel
         // As Sulu's routes send them: the pages of a product and of a category.
         $routes->add('test_catalog_product', '/test-catalog/products/{productId}')->controller(ProductPageController::class);
         $routes->add('test_catalog_category', '/test-catalog/categories/{categoryId}')->controller(CategoryPageController::class);
+        $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/SearchPageController.php', 'attribute');
     }
 }

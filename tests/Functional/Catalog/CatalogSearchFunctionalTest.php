@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Catalog;
+
+use CmsIg\Seal\EngineInterface;
+use Symfony\Component\Filesystem\Filesystem;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
+use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
+use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
+use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
+use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
+use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\Category;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Tests\Kernel\CatalogSearchTestKernel;
+
+/**
+ * Three posters in colours and paper weights, indexed on save through SEAL on Loupe.
+ */
+final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
+{
+    /**
+     * @var array<string, string> name => product id
+     */
+    private array $products = [];
+
+    protected function setUp(): void
+    {
+        new Filesystem()->remove(sys_get_temp_dir() . CatalogSearchTestKernel::INDEX_DIR);
+        parent::setUp();
+        $colour = $this->property([
+            'label' => 'Colour',
+            'type' => 'choice',
+            'filterable' => true,
+            'choices' => [[
+                'label' => 'Red',
+            ], [
+                'label' => 'Blue',
+            ]],
+        ]);
+        $paper = $this->property([
+            'label' => 'Paper',
+            'type' => 'whole_number',
+            'filterable' => true,
+        ]);
+        $description = $this->property([
+            'label' => 'Description',
+            'type' => 'long_text',
+            'translatable' => true,
+        ]);
+        // As after making a number filterable: the engine reads the schema with its field, and the index is created.
+        $engine = self::getContainer()->get(EngineInterface::class);
+        self::assertInstanceOf(EngineInterface::class, $engine);
+        $engine->createIndex(CatalogIndexFields::INDEX);
+        $type = $this->dispatch(new CreateProductTypeMessage([
+            'label' => 'Poster',
+            'attributes' => [[
+                'attribute' => $colour->getId(),
+            ], [
+                'attribute' => $paper->getId(),
+            ], [
+                'attribute' => $description->getId(),
+            ]],
+        ], 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $red = $colour->getChoices()[0]->getId();
+        $blue = $colour->getChoices()[1]->getId();
+        $this->products['Sunset'] = $this->product($type, 'Sunset', [
+            'colour' => $red,
+            'paper' => 200,
+            'description' => 'A sunset over the sea',
+        ]);
+        $this->products['Harbour'] = $this->product($type, 'Harbour', [
+            'colour' => $blue,
+            'paper' => 300,
+            'description' => 'Boats in a harbour',
+        ]);
+        $this->products['Rose'] = $this->product($type, 'Rose', [
+            'colour' => $red,
+            'paper' => 300,
+            'description' => 'A single rose',
+        ]);
+        $this->dispatch(new ModifyProductMessage($this->products['Harbour'], [
+            'values' => [
+                'name' => 'Haven',
+                'description' => 'Boten in een haven',
+            ],
+        ], 'nl'));
+    }
+
+    public function testFilterByAChoiceAndANumberRangeAndSort(): void
+    {
+        $result = $this->search(new CatalogQuery('en', filters: new CatalogFilterSelection([
+            'colour' => ['red'],
+        ], [
+            'paper' => [
+                'min' => 250,
+                'max' => null,
+            ],
+        ], ['colour'])));
+
+        self::assertSame([$this->products['Rose']], $result->productIds);
+        self::assertSame(['Rose', 'Sunset'], $this->names($this->search(new CatalogQuery('en', filters: new CatalogFilterSelection([
+            'colour' => ['red'],
+        ]), sort: new CatalogSort(CatalogSort::NAME)))->productIds));
+        self::assertSame('Sunset', $this->names($this->search(new CatalogQuery('en', sort: new CatalogSort('paper', true)))->productIds)[2], 'The lightest paper comes last.');
+        self::assertEquals([
+            'red' => 2,
+            'blue' => 1,
+        ], $this->search(new CatalogQuery('en', filters: new CatalogFilterSelection(facets: ['colour'])))->facets['colour'] ?? [], 'Counts per choice, in any order.');
+    }
+
+    public function testATranslatedTextIsFoundInItsLanguageOnly(): void
+    {
+        self::assertSame([$this->products['Harbour']], $this->search(new CatalogQuery('nl', text: 'boten'))->productIds);
+        self::assertSame([], $this->search(new CatalogQuery('en', text: 'boten'))->productIds);
+    }
+
+    public function testACategoryPageFiltersAndASearchPageFinds(): void
+    {
+        $category = $this->dispatch(new CreateCategoryMessage([
+            'name' => 'Prints',
+            'products' => array_values($this->products),
+        ], 'en'));
+        self::assertInstanceOf(Category::class, $category);
+
+        $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?filter[colour][]=blue');
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Harbour'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSelectorExists('input[name="filter[colour][]"][value="blue"][checked]');
+        self::assertSelectorExists('input[name="range[paper][min]"]');
+
+        $this->client->request('GET', '/_hive/catalog/search?q=rose');
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Rose'], $this->client->getCrawler()->filter('.hive-catalog-search__products li')->each(static fn ($item): string => trim($item->text())));
+    }
+
+    private function search(CatalogQuery $query): CatalogResult
+    {
+        $search = self::getContainer()->get(CatalogSearchInterface::class);
+        self::assertInstanceOf(CatalogSearchInterface::class, $search);
+        self::assertTrue($search->available());
+
+        return $search->search($query);
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return list<string>
+     */
+    private function names(array $ids): array
+    {
+        $names = array_flip($this->products);
+
+        return array_map(static fn (string $id): string => $names[$id] ?? $id, $ids);
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    private function product(ProductType $type, string $name, array $values): string
+    {
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+            'sku' => strtoupper($name),
+            'values' => [
+                'name' => $name,
+            ] + $values,
+        ], 'en'));
+        self::assertInstanceOf(Product::class, $product);
+
+        return $product->getId();
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function property(array $data): Attribute
+    {
+        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        self::assertInstanceOf(Attribute::class, $attribute);
+
+        return $attribute;
+    }
+
+    #[\Override]
+    protected static function getKernelClass(): string
+    {
+        return CatalogSearchTestKernel::class;
+    }
+}

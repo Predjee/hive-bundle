@@ -17,7 +17,7 @@ final class Slug
 
     public static function of(string $text): string
     {
-        $ascii = strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text));
+        $ascii = (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text);
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $ascii), '-');
 
         return substr($slug === '' ? 'category' : $slug, 0, Labels::MAX_LENGTH);

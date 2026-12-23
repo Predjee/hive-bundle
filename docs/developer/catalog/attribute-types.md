@@ -67,12 +67,13 @@ filterable without search code of its own:
 
 - `Choice`: each value becomes a token `<code>:<value>` in the multi-valued, faceted field `attribute_values` (choices
   by option code, yes/no as `1` or `0`, strings as they are). A new property never changes the index schema.
-- `Range`: an `Integer` part becomes a multi-valued integer field `attribute_<code>`, added to the schema when the
-  property is made filterable, after which the products are reindexed through Messenger.
+- `Range`: an `Integer` part becomes a multi-valued integer field `number_<code>` to filter on, and its lowest value
+  `sort_<code>` to sort on; both are added to the schema when the property is made filterable, after which the index
+  is built again (`cmsig:seal:reindex --index=hive_catalog --drop`).
 - `Text` parts of translatable properties are searchable text in the locale's document.
 
-Search documents are filled by tagged `ProductDocumentContributorInterface` (`@api`) services, so the Shop adds price
-and stock without the catalogue knowing.
+`CatalogSearchInterface` (`@api`) searches the index with a `CatalogQuery`; the Shop will add price and stock to the
+documents when it needs them.
 
 ## Shipped types
 

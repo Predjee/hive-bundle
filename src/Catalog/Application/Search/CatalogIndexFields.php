@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\Search;
+
+/**
+ * The search index of the catalogue: one document per product and locale, marked when the website shows it there. Choices and yes-or-no values
+ * are tokens `<property>:<value>` in one field, so a new property never changes the schema; each filterable number
+ * has a field of its own.
+ *
+ * @internal
+ */
+final class CatalogIndexFields
+{
+    public const string INDEX = 'hive_catalog';
+
+    public const string ID = 'id';
+
+    public const string PRODUCT = 'productId';
+
+    public const string LOCALE = 'locale';
+
+    public const string PRODUCT_TYPE = 'productType';
+
+    public const string CATEGORIES = 'categories';
+
+    public const string NAME = 'name';
+
+    public const string TEXT = 'text';
+
+    public const string VALUES = 'attributeValues';
+
+    public const string SHOWN = 'shown';
+
+    private function __construct()
+    {
+    }
+
+    public static function id(string $productId, string $locale): string
+    {
+        return $productId . ':' . $locale;
+    }
+
+    public static function number(string $code): string
+    {
+        return 'number_' . $code;
+    }
+
+    /**
+     * The lowest of a filterable number's values, as engines sort on one value only.
+     */
+    public static function sortNumber(string $code): string
+    {
+        return 'sort_' . $code;
+    }
+
+    public static function token(string $code, string $value): string
+    {
+        return $code . ':' . $value;
+    }
+}

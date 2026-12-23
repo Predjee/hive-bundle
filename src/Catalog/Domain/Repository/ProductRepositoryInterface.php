@@ -28,6 +28,16 @@ interface ProductRepositoryInterface
      */
     public function saveAndForget(): void;
 
+    /**
+     * @return list<string>
+     */
+    public function ids(): array;
+
+    /**
+     * Lets go of the loaded products without writing, for reading in batches outside a request.
+     */
+    public function forget(): void;
+
     public function remove(Product $product): void;
 
     /**

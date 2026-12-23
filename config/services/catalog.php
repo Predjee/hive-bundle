@@ -13,6 +13,9 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
 use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
+use Yiggle\Hive\Catalog\Application\Search\CatalogIndexInterface;
+use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
+use Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
@@ -39,6 +42,8 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineUniqueValues;
+use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogIndex;
+use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
@@ -114,6 +119,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);
 
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class);
+    $services->alias(CatalogSearchInterface::class, SealCatalogSearch::class);
+    $services->alias(CatalogIndexInterface::class, SealCatalogIndex::class);
+    SetupCheckParameters::addQueuedMessages($builder, IndexProducts::class);
 
     if (! $config['enable_sulu']) {
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);
@@ -126,7 +134,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ContentLocalesInterface::class, ContentLocales::class);
     $services->alias(WebsitePublicationInterface::class, SuluWebsitePublication::class);
     $services->alias(CatalogUrlsInterface::class, SuluCatalogUrls::class);
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\', '../../src/Catalog/UserInterface/Controller/Website/');

@@ -17,7 +17,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
-use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
+use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -36,7 +36,7 @@ final class ProductAdminController extends AbstractController
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly ProductTypeRepositoryInterface $productTypes,
-        private readonly ProductListQueryInterface $list,
+        private readonly ProductListSearch $list,
         private readonly ProductFormData $data,
         private readonly CatalogAdminWriter $writer,
         private readonly TranslatorInterface $translator,

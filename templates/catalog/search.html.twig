@@ -1,0 +1,21 @@
+{#- The product search page. Override it as templates/bundles/YiggleHiveBundle/catalog/search.html.twig; read
+    `search` (a CatalogSearchPage). -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }} hive-catalog-search">
+    <form method="get" role="search">
+        <input type="search" name="q" value="{{ search.text }}" aria-label="{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}">
+        <button type="submit">{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}</button>
+    </form>
+    {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: search.filters, q: search.text } %}
+    <ul class="hive-catalog-search__products">
+        {% for product in search.products %}
+            {% set url = hive_product_url(product.id) %}
+            <li>{% if url %}<a href="{{ url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</main>
+{% endblock %}

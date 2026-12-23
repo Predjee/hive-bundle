@@ -248,3 +248,6 @@ yiggle_hive:
     receipt_title: 'Cost overview'
     total: Total
     reference: Reference
+  catalog:
+    filter: 'Filter'
+    search: 'Search products'

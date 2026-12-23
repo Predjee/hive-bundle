@@ -39,7 +39,7 @@ final readonly class Code implements \Stringable
      */
     public static function fromLabel(string $label): self
     {
-        $ascii = strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label));
+        $ascii = (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $label);
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '_', $ascii), '_');
         $slug = ltrim($slug, '0123456789_');
 

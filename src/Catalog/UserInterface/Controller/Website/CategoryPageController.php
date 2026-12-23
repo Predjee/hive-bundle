@@ -28,7 +28,7 @@ final class CategoryPageController extends AbstractController
 
     public function __invoke(string $categoryId, Request $request): Response
     {
-        $page = $this->pages->page($categoryId, $request->getLocale()) ?? throw new NotFoundHttpException();
+        $page = $this->pages->page($categoryId, $request->getLocale(), $request->query->all('filter'), $request->query->all('range'), $request->query->getInt('page', 1)) ?? throw new NotFoundHttpException();
         $this->references->add(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $categoryId);
         foreach ($page->products as $product) {
             $this->references->add(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $product->id());

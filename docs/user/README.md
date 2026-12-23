@@ -39,3 +39,4 @@ Products with properties and variants, switched on with `catalog.enabled` ([Conf
 | [Setting up the catalogue](catalog/setting-up.md) | Tabs, properties and product types, and what each choice means |
 | [Products and variants](catalog/products.md) | Adding products, filling in languages, making variants |
 | [Categories](catalog/categories.md) | The category tree, ordering products, putting a product in categories |
+| [Search and filters](catalog/search.md) | The search index, Loupe on shared hosting, reindexing, filters and search |

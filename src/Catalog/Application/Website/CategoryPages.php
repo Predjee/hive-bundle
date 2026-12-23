@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -15,29 +16,58 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
  */
 final readonly class CategoryPages
 {
+    public const int PAGE_SIZE = 24;
+
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
         private ProductViewProviderInterface $views,
+        private CatalogSearchInterface $search,
+        private CatalogFilters $filters,
     ) {
     }
 
-    public function page(string $categoryId, string $locale): ?CategoryPage
+    /**
+     * With a search index the products are filtered as the visitor chose and the page has its filter block; without
+     * one they are all listed in the category's order.
+     *
+     * @param array<array-key, mixed> $choices
+     * @param array<array-key, mixed> $ranges
+     */
+    public function page(string $categoryId, string $locale, array $choices = [], array $ranges = [], int $page = 1): ?CategoryPage
     {
         $category = $this->categories->get($categoryId);
         $name = $category?->getNames()->in($locale);
         if ($category === null || $name === null) {
             return null;
         }
+        if (! $this->search->available()) {
+            $products = $this->shown($this->placements->productsIn($category), $locale);
+
+            return new CategoryPage($category->getId(), $name, $products, $this->children($category, $locale), total: \count($products));
+        }
+        $query = $this->filters->query($locale, null, $category->getId(), $choices, $ranges, self::PAGE_SIZE, (max(1, $page) - 1) * self::PAGE_SIZE);
+        $result = $this->search->search($query);
+
+        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->children($category, $locale), $this->filters->block($query, $result), $result->total);
+    }
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return list<ProductView>
+     */
+    public function shown(array $productIds, string $locale): array
+    {
         $products = [];
-        foreach ($this->placements->productsIn($category) as $productId) {
+        foreach ($productIds as $productId) {
             $view = $this->views->product($productId, $locale);
             if ($view instanceof ProductView && $view->isShown()) {
                 $products[] = $view;
             }
         }
 
-        return new CategoryPage($category->getId(), $name, $products, $this->children($category, $locale));
+        return $products;
     }
 
     /**

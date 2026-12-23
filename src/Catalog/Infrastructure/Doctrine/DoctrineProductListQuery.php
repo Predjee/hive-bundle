@@ -25,9 +25,9 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     }
 
     #[\Override]
-    public function page(string $locale, int $page, int $limit, ?string $search, ?bool $complete = null): array
+    public function page(string $locale, int $page, int $limit, ?string $search, ?bool $complete = null, ?array $ids = null): array
     {
-        $rows = $this->query($locale, $search, $complete)
+        $rows = $this->query($locale, $search, $complete, $ids)
             ->select('product.id AS id', 'name.stringValue AS productName', 'IDENTITY(product.productType) AS productType', 'product.sku AS sku', 'product.enabled AS enabled')
             ->addSelect('(SELECT COUNT(variant.id) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Variant variant WHERE variant.product = product) AS variants')
             ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete')
@@ -50,11 +50,14 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
                 'required' => (int) $row['required'],
                 'complete' => (bool) $row['complete'],
             ], $rows)),
-            'total' => (int) $this->query($locale, $search, $complete)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult(),
+            'total' => (int) $this->query($locale, $search, $complete, $ids)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult(),
         ];
     }
 
-    private function query(string $locale, ?string $search, ?bool $complete): QueryBuilder
+    /**
+     * @param list<string>|null $ids
+     */
+    private function query(string $locale, ?string $search, ?bool $complete, ?array $ids): QueryBuilder
     {
         $query = $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
@@ -65,7 +68,9 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
         if ($complete !== null) {
             $query->andWhere('COALESCE(completeness.complete, false) = :complete')->setParameter('complete', $complete);
         }
-        if ($search !== null) {
+        if ($ids !== null) {
+            $query->andWhere('product.id IN (:ids)')->setParameter('ids', $ids === [] ? [''] : $ids);
+        } elseif ($search !== null) {
             $query->andWhere('LOWER(name.stringValue) LIKE :search OR LOWER(product.sku) LIKE :search')
                 ->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
         }

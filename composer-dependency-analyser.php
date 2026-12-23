@@ -45,8 +45,6 @@ return $config
         'symfony/stimulus-bundle',
         // CSRF protection of the wizard forms.
         'symfony/security-csrf',
-        // Sanitizer configured in config/prepend/shared.php.
-        'symfony/html-sanitizer',
         // Property-info type extraction for the serializer (typed arrays in field definitions).
         'phpdocumentor/type-resolver',
         'phpstan/phpdoc-parser',

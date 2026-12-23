@@ -1,0 +1,48 @@
+# Search and filters
+
+> **Who is this for:** site builders setting up product search and filters.
+> **What you will know:** how to give the catalogue a search index, keep it up to date, and what visitors get.
+
+The catalogue searches through [SEAL](https://github.com/PHP-CMSIG/search). Without an engine, category pages list
+their products in order without filters, the product search finds nothing, and the admin list searches names and
+article numbers only.
+
+## Loupe on shared hosting
+
+[Loupe](https://github.com/loupe-php/loupe) keeps the index in SQLite files and needs no search server:
+
+```bash
+composer require cmsig/seal-loupe-adapter
+```
+
+```yaml
+# config/packages/cmsig_seal.yaml
+cmsig_seal:
+    engines:
+        default:
+            adapter: 'loupe://%kernel.project_dir%/var/indexes/'
+```
+
+A larger site switches to another SEAL adapter (Meilisearch, Typesense, Elasticsearch) by changing `adapter`; the
+catalogue needs no change. The catalogue adds its index, `hive_catalog`, to the `default` engine.
+
+## Build and keep the index
+
+Create the index once, and again after making a number property filterable, as that adds a field:
+
+```bash
+bin/console cmsig:seal:reindex --index=hive_catalog --drop
+```
+
+Every save of a product, its variants, its categories or its completeness queues
+`Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts`. Route it to your worker, as in
+[Installation](../installation.md); without routing it runs during the save.
+
+## What visitors and editors get
+
+- **Category pages** filter on every property marked *Visitors can filter on it*: choices and yes-or-no with their
+  counts, numbers and measurements from – to.
+- **Product search** at `/_hive/catalog/search?q=…` finds texts in the visitor's language, with the same filters.
+- **The admin product list** searches the texts of every property in the list's language.
+
+Only active products complete in a language are found on the website; the admin finds all products.

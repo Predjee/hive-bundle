@@ -34,6 +34,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Products on the website.** In a Sulu site, active and complete products and their categories get pages per
   language (`/products/…`, `/categories/…`) with templates a host overrides, a product selection property type for
   page templates and smart content *Products* by category and product type; saving clears their cached pages.
+- **Catalogue search and filters.** With a SEAL engine (Loupe on shared hosting), category pages filter on the
+  properties visitors may filter on, `/_hive/catalog/search` finds products in the visitor's language, and the admin
+  product list searches every text. Products are indexed through Messenger on save; see
+  [Search and filters](docs/user/catalog/search.md).
 
 ## [0.8.0] - 2026-12-23
 
