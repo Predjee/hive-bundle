@@ -8,15 +8,21 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
+use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeGroupRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogReferences;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineUniqueValues;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
@@ -71,6 +77,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(AttributeRepositoryInterface::class, DoctrineAttributeRepository::class);
     $services->alias(ProductTypeRepositoryInterface::class, DoctrineProductTypeRepository::class);
     $services->alias(CatalogUsageInterface::class, DoctrineCatalogUsage::class);
+    $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class);
+    $services->alias(CatalogReferencesInterface::class, DoctrineCatalogReferences::class);
+    $services->alias(UniqueValuesInterface::class, DoctrineUniqueValues::class);
 
     if (! $config['enable_sulu']) {
         return;

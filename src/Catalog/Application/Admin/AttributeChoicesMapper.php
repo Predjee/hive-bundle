@@ -19,6 +19,11 @@ final readonly class AttributeChoicesMapper
 {
     public const int MAX_CHOICES = 500;
 
+    public function __construct(
+        private CatalogUsageInterface $usage,
+    ) {
+    }
+
     /**
      * @throws CatalogRuleViolation
      */
@@ -38,7 +43,7 @@ final readonly class AttributeChoicesMapper
         $kept = $this->offer($attribute, $rows, $existing, $input->locale());
         foreach ($existing as $code => $choice) {
             if (! \in_array($code, $kept, true)) {
-                $attribute->withdrawChoice($choice);
+                $this->withdraw($attribute, $choice);
             }
         }
         $attribute->orderChoices($kept);
@@ -65,5 +70,20 @@ final readonly class AttributeChoicesMapper
         }
 
         return $kept;
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    private function withdraw(Attribute $attribute, AttributeOption $choice): void
+    {
+        $count = $this->usage->productsChoosing($choice);
+        if ($count > 0) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.choice_in_use', [
+                '{choice}' => $choice->getLabels()->first(),
+                '{count}' => $count,
+            ]);
+        }
+        $attribute->withdrawChoice($choice);
     }
 }

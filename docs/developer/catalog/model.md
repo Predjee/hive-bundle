@@ -41,7 +41,7 @@ erDiagram
 | `hive_catalog_product_type_attributes` | `product_type_id`, `attribute_id`, `position`, `required`, `mode` `VARCHAR(20)`, `axis_position` nullable `SMALLINT` | PK (`product_type_id`, `attribute_id`); FK type cascade, attribute restrict. Axis positions are kept unique by `ProductType`, as a key would refuse two axes swapping places in one flush. |
 | `hive_catalog_products` | `id`, `product_type_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `external_id`, `created_at`, `changed_at` | FK `product_type_id` restrict; index (`product_type_id`, `enabled`) |
 | `hive_catalog_variants` | `id`, `product_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `position`, `axis_key` `VARCHAR(255)`, `external_id`, `created_at`, `changed_at` | FK `product_id` cascade; unique (`product_id`, `axis_key`) |
-| `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `variant_id` nullable | PK `sku`; FKs cascade |
+| `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `owner_id` (the product or variant holding it) | PK `sku`; FK `product_id` cascade |
 | `hive_catalog_values` | see [Values](#values) | |
 | `hive_catalog_categories` | `id`, `parent_id` nullable, `path` `VARCHAR(255)`, `depth`, `position`, `external_id` | FK `parent_id` restrict; index `path` |
 | `hive_catalog_category_translations` | `category_id`, `locale`, `name`, `slug` | PK (`category_id`, `locale`); FK cascade |
@@ -53,8 +53,8 @@ erDiagram
 - **`mode`** is `AttributeMode` (`shared`, `per_variant`, `overridable`).
 - **`axis_key`** is the variant's axis values in axis order, `colour=red;size=l`, so the database refuses two variants
   of one product with the same combination.
-- **SKUs** are unique over products and variants through `hive_catalog_skus`, written in the same transaction as the
-  item, so the database refuses a duplicate. A variant and a product without variants must have one; a product with
+- **SKUs** are unique over products and variants through `hive_catalog_skus`, claimed by `Product` once a save has
+  set every number, so the database refuses a duplicate; a number that moves to another variant keeps its row. A variant and a product without variants must have one; a product with
   variants may have one as its model number. The column is nullable because that rule depends on the product type.
 - **The name** is the property `name` (type `text`, translatable), created by the migration in the tab `general`.
   Every product type has it, required and `shared`; it cannot be removed from a product type or deleted, and its kind
@@ -95,8 +95,8 @@ Keys: unique (`owner_id`, `attribute_id`, `locale`, `part`, `position`); indexes
 (`reference_kind`, `reference_id`).
 
 - **No floats.** A decimal is an integer at the attribute's scale; a measurement an integer in its family's base unit.
-- **Unique values** (`unique_values`) are checked per locale by the write service while it holds a lock on the
-  property's row, as no database key spans the typed columns.
+- **Unique values** (`unique_values`) are checked per locale by the write service against saved values, and among
+  the variants of the product being saved, as no database key spans the typed columns.
 - **Queries** have literal text with values as parameters ([ADR 006](../../adr/006-security-model.md)); a list of
   products loads their values in one query, never one per product.
 
@@ -111,11 +111,13 @@ variants; one without axes has products without variants.
 | `per_variant` | holds it | never | holds it |
 | `overridable` | holds it | holds the default | holds its own or reads the product's |
 
-A write that puts a value where its mode does not allow it is refused. Changing a property's mode in a product type is
-refused while a value exists that the new mode would not allow. Only `overridable` inherits; `ProductResolver` does it
+A write that puts a value where its mode does not allow it is refused. While products have values for a property, its
+mode in their type, its kind, its translatable setting and the settings that give values their meaning (a scale, a
+measurement family) cannot change, it cannot leave their type, and a choice that a product has cannot be removed.
+What a product type's variants vary in cannot change while it has products. Only `overridable` inherits; `ProductResolver` does it
 when it builds a `ProductView`.
 
-A **variant axis** is a `per_variant` property of a choice or yes/no type. Every variant has a value for every axis of
+A **variant axis** is a `per_variant`, not translatable property of a choice or yes/no type. Every variant has a value for every axis of
 its product type, and its `axis_key` is rebuilt from them on each save.
 
 ## Completeness

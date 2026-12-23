@@ -15,7 +15,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *
  * - The mails of the last day get their count in `hive_mail_volume`, so a hosting limit is seen coming.
  * - The catalogue gets its tabs, properties, choices and product types, with the tab *General* and the property `name`
- *   that every product type starts with.
+ *   that every product type starts with, and its products, variants, article numbers and values.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -69,6 +69,18 @@ final class Version20270501120000 extends AbstractMigration
     private const array LABEL = [
         Types::STRING, [
             'length' => 255,
+        ]];
+
+    private const array OPTIONAL_UUID = [
+        Types::STRING, [
+            'length' => 36,
+            'notnull' => false,
+        ]];
+
+    private const array SKU = [
+        Types::STRING, [
+            'length' => 64,
+            'notnull' => false,
         ]];
 
     private const array EXTERNAL_ID = [
@@ -241,12 +253,150 @@ final class Version20270501120000 extends AbstractMigration
                 'FK_977F4FDFB6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'RESTRICT'],
             ],
         ],
+        'hive_catalog_products' => [
+            'columns' => [
+                'id' => self::UUID,
+                'product_type_id' => self::UUID,
+                'sku' => self::SKU,
+                'enabled' => [Types::BOOLEAN, []],
+                'external_id' => self::EXTERNAL_ID,
+                'created_at' => [Types::DATETIME_IMMUTABLE, []],
+                'changed_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_product_external' => ['external_id'],
+            ],
+            'indexes' => [
+                'hive_catalog_product_type_enabled' => ['product_type_id', 'enabled'],
+                'IDX_D707BAE214959723' => ['product_type_id'],
+            ],
+            'foreignKeys' => [
+                'FK_D707BAE214959723' => ['product_type_id', 'hive_catalog_product_types', 'id', 'RESTRICT'],
+            ],
+        ],
+        'hive_catalog_variants' => [
+            'columns' => [
+                'id' => self::UUID,
+                'product_id' => self::UUID,
+                'sku' => self::SKU,
+                'enabled' => [Types::BOOLEAN, []],
+                'position' => [Types::INTEGER, []],
+                'axis_key' => self::LABEL,
+                'external_id' => self::EXTERNAL_ID,
+                'created_at' => [Types::DATETIME_IMMUTABLE, []],
+                'changed_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_variant_axes' => ['product_id', 'axis_key'],
+                'hive_catalog_variant_external' => ['external_id'],
+            ],
+            'indexes' => [
+                'IDX_D725B3594584665A' => ['product_id'],
+            ],
+            'foreignKeys' => [
+                'FK_D725B3594584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_skus' => [
+            'columns' => [
+                'sku' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'product_id' => self::UUID,
+                'owner_id' => self::UUID,
+            ],
+            'primary' => ['sku'],
+            'indexes' => [
+                'IDX_336A48A94584665A' => ['product_id'],
+            ],
+            'foreignKeys' => [
+                'FK_336A48A94584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_values' => [
+            'columns' => [
+                'id' => [
+                    Types::BIGINT, [
+                        'autoincrement' => true,
+                    ]],
+                'product_id' => self::UUID,
+                'variant_id' => self::OPTIONAL_UUID,
+                'owner_id' => self::UUID,
+                'attribute_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'part' => [
+                    Types::STRING, [
+                        'length' => 30,
+                    ]],
+                'position' => [Types::SMALLINT, []],
+                'string_value' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'text_value' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+                'integer_value' => [
+                    Types::BIGINT, [
+                        'notnull' => false,
+                    ]],
+                'boolean_value' => [
+                    Types::BOOLEAN, [
+                        'notnull' => false,
+                    ]],
+                'date_value' => [
+                    Types::DATE_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'datetime_value' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'option_id' => self::OPTIONAL_UUID,
+                'reference_kind' => [
+                    Types::STRING, [
+                        'length' => 30,
+                        'notnull' => false,
+                    ]],
+                'reference_id' => self::OPTIONAL_UUID,
+                'json_value' => [
+                    Types::JSON, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_value_key' => ['owner_id', 'attribute_id', 'locale', 'part', 'position'],
+            ],
+            'indexes' => [
+                'hive_catalog_value_string' => ['attribute_id', 'string_value'],
+                'hive_catalog_value_integer' => ['attribute_id', 'integer_value'],
+                'hive_catalog_value_date' => ['attribute_id', 'date_value'],
+                'hive_catalog_value_option' => ['attribute_id', 'option_id'],
+                'hive_catalog_value_reference' => ['reference_kind', 'reference_id'],
+                'IDX_A47CBD46A7C41D6F' => ['option_id'],
+                'IDX_A47CBD464584665A' => ['product_id'],
+                'IDX_A47CBD463B69A9AF' => ['variant_id'],
+                'IDX_A47CBD46B6E62EFA' => ['attribute_id'],
+            ],
+            'foreignKeys' => [
+                'FK_A47CBD46A7C41D6F' => ['option_id', 'hive_catalog_attribute_options', 'id', 'RESTRICT'],
+                'FK_A47CBD464584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+                'FK_A47CBD463B69A9AF' => ['variant_id', 'hive_catalog_variants', 'id', 'CASCADE'],
+                'FK_A47CBD46B6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'RESTRICT'],
+            ],
+        ],
     ];
 
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices and product types of the catalogue.';
+        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices, product types, products, variants and values of the catalogue.';
     }
 
     #[\Override]

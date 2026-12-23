@@ -28,6 +28,7 @@ final readonly class AttributeDataMapper
         private AttributeGroupRepositoryInterface $groups,
         private AttributeTypeRegistry $types,
         private AttributeChoicesMapper $choices,
+        private CatalogUsageInterface $usage,
     ) {
     }
 
@@ -56,7 +57,8 @@ final readonly class AttributeDataMapper
             $attribute->placeIn($this->group($input, $attribute->getGroup()), (int) ($input->string('position') ?? $attribute->getPosition()));
         }
         $type = $this->changeType($attribute, $input);
-        if ($input->has('translatable')) {
+        if ($input->has('translatable') && $input->bool('translatable') !== $attribute->isTranslatable()) {
+            $this->guardNoValues($attribute);
             $attribute->makeTranslatable($input->bool('translatable'));
         }
         $this->applyRules($attribute, $type, $input);
@@ -72,11 +74,33 @@ final readonly class AttributeDataMapper
     {
         $typeKey = $input->string('type') ?? $attribute->getType();
         $type = $this->types->get($typeKey);
-        if ($typeKey !== $attribute->getType() || $input->has('settings')) {
-            $attribute->changeType($typeKey, $type->normaliseSettings($input->array('settings')));
+        if ($typeKey === $attribute->getType() && ! $input->has('settings')) {
+            return $type;
         }
+        $settings = $type->normaliseSettings($input->array('settings'));
+        $changesMeaning = $typeKey !== $attribute->getType()
+            || array_any($type->fixedSettings(), static fn (string $key): bool => ($settings->toArray()[$key] ?? null) !== ($attribute->getSettings()->toArray()[$key] ?? null));
+        if ($changesMeaning) {
+            $this->guardNoValues($attribute);
+        }
+        $attribute->changeType($typeKey, $settings);
 
         return $type;
+    }
+
+    /**
+     * What stored values mean cannot change under them.
+     *
+     * @throws CatalogRuleViolation
+     */
+    private function guardNoValues(Attribute $attribute): void
+    {
+        $count = $this->usage->productsWithValuesFor($attribute);
+        if ($count > 0) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_has_values', [
+                '{count}' => $count,
+            ]);
+        }
     }
 
     private function applyRules(Attribute $attribute, AttributeTypeInterface $type, AdminInput $input): void

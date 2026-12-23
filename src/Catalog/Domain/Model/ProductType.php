@@ -189,6 +189,27 @@ final class ProductType
         return $this->getAxes() !== [];
     }
 
+    public function productLevel(): ProductLevel
+    {
+        return $this->hasVariants() ? ProductLevel::ProductWithVariants : ProductLevel::Product;
+    }
+
+    /**
+     * Whether a value of the property may be set at this level, in this locale.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function guardValue(Attribute $attribute, ProductLevel $level, string $locale): void
+    {
+        $link = $this->find($attribute) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_not_in_type');
+        if (! $link->getMode()->isSetOn($level)) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.value_not_here');
+        }
+        if ($attribute->isTranslatable() === ($locale === ValueKey::ALL_LOCALES)) {
+            throw new \InvalidArgumentException(\sprintf('Property "%s" takes its value %s.', $attribute->getCode(), $attribute->isTranslatable() ? 'per locale' : 'for all locales'));
+        }
+    }
+
     public function find(Attribute $attribute): ?ProductTypeAttribute
     {
         foreach ($this->attributes as $link) {

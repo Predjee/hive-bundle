@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
+
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\SkuClaim;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+
+/**
+ * @extends ServiceEntityRepository<Product>
+ *
+ * @internal
+ */
+final class DoctrineProductRepository extends ServiceEntityRepository implements ProductRepositoryInterface
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Product::class);
+    }
+
+    /**
+     * Variants and values in one query each, so a product with many variants loads in a fixed number of queries.
+     */
+    #[\Override]
+    public function get(string $id): ?Product
+    {
+        $product = $this->createQueryBuilder('product')
+            ->leftJoin('product.variants', 'variant')
+            ->addSelect('variant')
+            ->where('product.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+        if (! $product instanceof Product) {
+            return null;
+        }
+        $this->getEntityManager()->createQueryBuilder()
+            ->select('product', 'row')
+            ->from(Product::class, 'product')
+            ->leftJoin('product.values', 'row')
+            ->where('product.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getResult();
+
+        return $product;
+    }
+
+    #[\Override]
+    public function add(Product $product): void
+    {
+        $this->getEntityManager()->persist($product);
+    }
+
+    #[\Override]
+    public function remove(Product $product): void
+    {
+        $this->getEntityManager()->remove($product);
+    }
+
+    #[\Override]
+    public function skuOwner(string $sku): ?string
+    {
+        return $this->getEntityManager()->find(SkuClaim::class, $sku)?->getOwnerId();
+    }
+}

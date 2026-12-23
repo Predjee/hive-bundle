@@ -24,6 +24,7 @@ final readonly class ProductTypeDataMapper
         private ProductTypeRepositoryInterface $productTypes,
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
+        private CatalogUsageInterface $usage,
     ) {
     }
 
@@ -51,7 +52,7 @@ final readonly class ProductTypeDataMapper
             $this->applyAttributes($productType, $input->array('attributes'));
         }
         if ($input->has('axes')) {
-            $productType->varyIn(array_map($this->axis(...), array_values($input->array('axes'))));
+            $this->varyIn($productType, array_map($this->axis(...), array_values($input->array('axes'))));
         }
         if ($input->has('externalId')) {
             $productType->identifyExternally($input->string('externalId'));
@@ -68,21 +69,55 @@ final readonly class ProductTypeDataMapper
             $row = AdminInput::of(\is_array($row) ? $row : [], '');
             $attribute = $this->attribute($row->string('attribute'));
             $mode = AttributeMode::tryFrom((string) $row->string('mode')) ?? AttributeMode::Shared;
+            $this->guardMode($productType, $attribute, $mode);
             $productType->include($attribute, $mode, $attribute->isName() || $row->bool('required'));
             $kept[] = $attribute->getId();
         }
         foreach ($productType->getAttributes() as $link) {
             if (! $link->getAttribute()->isName() && ! \in_array($link->getAttribute()->getId(), $kept, true)) {
+                $this->guardNoValues($productType, $link->getAttribute());
                 $productType->exclude($link->getAttribute());
             }
         }
         $productType->order($kept);
     }
 
+    /**
+     * Variants are made from the axes, so they stay while the type has products.
+     *
+     * @param list<Attribute> $axes
+     */
+    private function varyIn(ProductType $productType, array $axes): void
+    {
+        $current = array_map(static fn ($link): Attribute => $link->getAttribute(), $productType->getAxes());
+        if ($current !== $axes && $this->usage->productsOf($productType) > 0) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.axes_fixed');
+        }
+        $productType->varyIn($axes);
+    }
+
+    private function guardMode(ProductType $productType, Attribute $attribute, AttributeMode $mode): void
+    {
+        $link = $productType->find($attribute);
+        if ($link !== null && $link->getMode() !== $mode) {
+            $this->guardNoValues($productType, $attribute);
+        }
+    }
+
+    private function guardNoValues(ProductType $productType, Attribute $attribute): void
+    {
+        $count = $this->usage->productsWithValuesFor($attribute, $productType);
+        if ($count > 0) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_has_values', [
+                '{count}' => $count,
+            ]);
+        }
+    }
+
     private function axis(mixed $id): Attribute
     {
         $attribute = $this->attribute(\is_string($id) ? $id : null);
-        if (! $this->types->get($attribute->getType())->canBeAxis()) {
+        if (! $this->types->get($attribute->getType())->canBeAxis() || $attribute->isTranslatable()) {
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.cannot_be_axis', [
                 '{property}' => $attribute->getLabels()->first(),
             ]);
