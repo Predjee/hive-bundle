@@ -71,7 +71,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
   one that ran as done.
 - **The catalogue works after Sulu's own build.** The tab *General* and the property *Name* are made on first use
-  when the schema was created without the release migration.
+  when the schema was created without the release migration. `sulu:build` no longer fails on the catalogue's search
+  schema before its tables exist.
 - **One menu for the Hive settings.** House style, processing, catalogue setup, shop settings and invoice layout
   are under *Hive settings* instead of Sulu's *Settings* and *Sales*.
 - **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the

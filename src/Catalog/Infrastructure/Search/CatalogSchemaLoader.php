@@ -8,6 +8,7 @@ use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Loader\LoaderInterface;
 use CmsIg\Seal\Schema\Schema;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -60,8 +61,14 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
      */
     private function numberFields(): array
     {
+        try {
+            $attributes = $this->attributes->all();
+        } catch (TableNotFoundException) {
+            // Sulu's own build loads the search schema before the bundle's tables exist; there are no properties yet.
+            return [];
+        }
         $fields = [];
-        foreach ($this->attributes->all() as $attribute) {
+        foreach ($attributes as $attribute) {
             if ($attribute->isFilterable() && $this->types->has($attribute->getType()) && $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) === FilterKind::Range) {
                 $name = CatalogIndexFields::number($attribute->getCode()->value);
                 $fields[$name] = new Field\IntegerField($name, multiple: true, filterable: true);
