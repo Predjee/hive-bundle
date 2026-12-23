@@ -26,7 +26,7 @@
         {% if product.shownVariants is not empty %}
             <ul class="hive-catalog-product__variants">
                 {% for option in product.shownVariants %}
-                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.sku }}</a></li>
+                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.variantLabel ?: option.sku }}</a></li>
                 {% endfor %}
             </ul>
         {% endif %}

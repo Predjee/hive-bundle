@@ -11,12 +11,16 @@ namespace Yiggle\Hive\Catalog\Application\View;
  */
 final readonly class ProductIdentity
 {
+    /**
+     * @param list<string> $axes the codes of the properties variants differ in, in axis order
+     */
     public function __construct(
         public string $productId,
         public ?string $variantId,
         public string $productType,
         public ?string $sku,
         public bool $enabled,
+        public array $axes = [],
     ) {
     }
 }

@@ -129,6 +129,14 @@ final readonly class ProductView
         return array_values(array_filter($this->variants, static fn (self $variant): bool => $variant->isShown()));
     }
 
+    /**
+     * What tells a variant apart for a visitor: its axis values, "Red · XS"; empty for a product.
+     */
+    public function variantLabel(): string
+    {
+        return implode(' · ', array_filter(array_map(fn (string $code): string => $this->value($code)->text, $this->identity->axes)));
+    }
+
     public function isVariant(): bool
     {
         return $this->identity->variantId !== null;

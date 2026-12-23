@@ -48,6 +48,7 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         $view = $views->product($product->getId(), 'nl');
         self::assertSame(['Klassiek', 'Zacht katoen'], [$view?->name(), $view?->value('description')->text]);
         self::assertSame($variantIds, array_map(static fn ($variant): ?string => $variant->identity->variantId, $view->variants ?? []));
+        self::assertSame(['S', 'M'], array_map(static fn ($variant): string => $variant->variantLabel(), $view->variants ?? []), 'A variant is told apart by its axis values.');
         $this->client->request('GET', '/admin/api/hive/catalog/products/' . $product->getId() . '?locale=en');
         self::assertSame([$category], json_decode((string) $this->client->getResponse()->getContent(), true)['categories'] ?? null);
     }

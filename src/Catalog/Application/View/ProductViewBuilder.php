@@ -40,7 +40,7 @@ final readonly class ProductViewBuilder
         }
 
         return new ProductView(
-            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled()),
+            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled(), array_map(static fn ($axis): string => $axis->getAttribute()->getCode()->value, $product->getProductType()->getAxes())),
             $locale,
             $this->completeness->score($product, $variant, $locale),
             $presented,
