@@ -13,6 +13,8 @@ namespace Yiggle\Hive\Shared\Application\Admin;
  */
 final class NavigationPositions
 {
+    public const int CATALOG = 36;
+
     public const int INVOICES = 10;
 
     public const int DISCOUNT_CODES = 20;

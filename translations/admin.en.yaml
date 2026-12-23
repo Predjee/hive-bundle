@@ -865,6 +865,9 @@ yiggle_hive:
       no_receivers: 'There are no receivers yet.'
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
+  catalog:
+    navigation:
+      catalog: Catalogue
   commerce:
     navigation:
       invoices: Invoices

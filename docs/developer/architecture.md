@@ -18,11 +18,11 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 ## Context map
 
-`src/` holds twelve bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`src/` holds thirteen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
 [ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable; the money contexts
-(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Invoicing`) are off by default. A new context may start `@experimental`,
+(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Invoicing`) and `Catalog` are off by default. A new context may start `@experimental`,
 and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
 
 ```mermaid
@@ -42,6 +42,9 @@ flowchart LR
         Ordering
         Invoicing
     end
+    subgraph CatalogSlice["Catalogue (yiggle_hive.catalog)"]
+        Catalog
+    end
     Upload --> Form
     Submission --> Form
     Submission --> Upload
@@ -51,6 +54,9 @@ flowchart LR
     Invoicing --> Ordering
     Money --> Core
 ```
+
+`Catalog` uses `Shared` only, and no context uses it: the catalogue never knows it is sold or offered in a form
+([ADR 023](../adr/023-one-package-with-catalog-and-shop.md) §2). Its terms and model are in [Catalog](catalog/glossary.md).
 
 Every context also uses `Shared`, and the arrows into `Form` from `Notification` and `Processing` are left out. No
 core context depends on a money context, and none reads the commerce switch: where core code needs a price or a
@@ -74,9 +80,10 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Payment` | Payment attempts, payment providers and the payment tab of a form. |
 | `Ordering` | Orders and their lines, refunds and the shop settings. |
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
+| `Catalog` | Products, variants, properties, product types and categories; registers nothing while `yiggle_hive.catalog.enabled` is false. |
 
 `YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
-`config/services/<context>.php` per context with the money contexts last, so they can replace core aliases. Each
+`config/services/<context>.php` per context with the money contexts and the catalogue last, so they can replace core aliases. Each
 money context registers nothing while `yiggle_hive.commerce.enabled` is false.
 
 The names from before the rename to Yiggle Hive are gone without aliases; only the released migrations keep their

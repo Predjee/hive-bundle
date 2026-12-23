@@ -865,6 +865,9 @@ yiggle_hive:
       no_receivers: 'Er zijn nog geen ontvangers.'
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
+  catalog:
+    navigation:
+      catalog: Catalogus
   commerce:
     navigation:
       invoices: Facturen

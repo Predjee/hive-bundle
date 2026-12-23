@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\CatalogConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\MailConfiguration;
 
 /*
@@ -227,6 +228,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->end()
+        ->append(CatalogConfiguration::node())
         ->arrayNode('commerce')
         ->info('Prices, payments, discount codes and VAT for forms.')
         ->addDefaultsIfNotSet()

@@ -54,6 +54,8 @@ return static function (DeptracConfig $config): void {
         'Ordering' => [...$core, 'Tax', 'Payment'],
         // Ordering knows invoices only through OrderDocumentsInterface, which Invoicing implements.
         'Invoicing' => [...$core, 'Tax', 'Payment', 'Ordering'],
+        // The catalogue never knows it is sold or asked for in a form; only the Shop will use it.
+        'Catalog' => ['Shared'],
     ];
 
     /**
@@ -86,7 +88,7 @@ return static function (DeptracConfig $config): void {
     ];
 
     $layers = [];
-    foreach ([...$core, ...$money] as $context) {
+    foreach ([...$core, ...$money, 'Catalog'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));
@@ -161,8 +163,13 @@ return static function (DeptracConfig $config): void {
     $contextLayers = array_merge(...array_map(array_values(...), array_values($layers)));
     $rulesets[] = Ruleset::forLayer($bundle)->accesses(...[...$contextLayers, $euVat, $euVatInfrastructure, ...$vendorLayers]);
 
+    $config->paths('./src');
+    // DeptracRulesTest adds classes that break the rules, to prove they are caught.
+    if (getenv('HIVE_DEPTRAC_FIXTURES') === '1') {
+        $config->paths('./tests/Fixtures/Deptrac');
+    }
+
     $config
-        ->paths('./src')
         ->cacheFile('./var/.deptrac.cache')
         ->baseline('./deptrac.baseline.yaml')
         ->layers(...$contextLayers, ...[$euVat, $euVatInfrastructure, $bundle, ...$vendorLayers])

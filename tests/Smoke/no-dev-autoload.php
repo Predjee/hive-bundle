@@ -54,6 +54,12 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
 
     public const string TYPE_RESOLVER = 'no_dev_smoke.type_resolver';
 
+    public function __construct(
+        private readonly bool $catalog,
+    ) {
+        parent::__construct('prod', false);
+    }
+
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
@@ -71,7 +77,7 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/cache';
+        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/cache' . ($this->catalog ? '_catalog' : '');
     }
 
     #[\Override]
@@ -112,6 +118,9 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
         ]);
 
         $container->loadFromExtension('yiggle_hive', [
+            'catalog' => [
+                'enabled' => $this->catalog,
+            ],
             'uploads' => [
                 'directory' => sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/uploads',
             ],
@@ -257,20 +266,22 @@ function resolveTypes(TypeResolverInterface $resolver, string $class, array &$se
     }
 }
 
-$kernel = new NoDevSmokeKernel('prod', false);
-$application = new Application($kernel);
-$application->setAutoExit(false);
-$application->setCatchExceptions(false);
-
 $output = new ConsoleOutput();
-$application->run(new ArrayInput([
-    'command' => 'cache:clear',
-    '--no-warmup' => true,
-]), $output);
-$application->run(new ArrayInput([
-    'command' => 'cache:warmup',
-]), $output);
-$kernel->boot();
+// The catalogue off and on; the type checks below run on the last kernel, with the catalogue on.
+foreach ([false, true] as $catalog) {
+    $kernel = new NoDevSmokeKernel($catalog);
+    $application = new Application($kernel);
+    $application->setAutoExit(false);
+    $application->setCatchExceptions(false);
+    $application->run(new ArrayInput([
+        'command' => 'cache:clear',
+        '--no-warmup' => true,
+    ]), $output);
+    $application->run(new ArrayInput([
+        'command' => 'cache:warmup',
+    ]), $output);
+    $kernel->boot();
+}
 
 $srcDir = $root . '/src';
 $roots = [];
