@@ -163,6 +163,7 @@ yiggle_hive:
       qr_code_alt: 'QR code with the payment details'
       qr_code_caption: 'Scan with your banking app to pay'
       payment_terms: '{0} Please pay on receipt, at the latest on %date%, stating the payment reference.|{1} Please pay within %count% day, at the latest on %date%, stating the payment reference.|]1,Inf] Please pay within %count% days, at the latest on %date%, stating the payment reference.'
+      payment_terms_overdue: 'The due date of %date% has passed. Please pay as soon as possible, stating the payment reference.'
     payment_status:
       open: 'Not paid yet'
       pending: Pending

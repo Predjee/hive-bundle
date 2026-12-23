@@ -23,7 +23,7 @@
 {{ 'yiggle_hive.commerce.invoice.payment_reference'|trans }}: {{ payment.reference }}
 {% if payment.bankAccount %}{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}: {{ payment.bankAccount }}{{ payment.accountHolder ? ' · ' ~ payment.accountHolder }}
 {% endif %}
-{{ payment.terms }}
+{{ paymentOverdue|default(false) ? 'yiggle_hive.commerce.invoice.payment_terms_overdue'|trans({'%date%': payment.dueDate}) : payment.terms }}
 
 {% endif %}
 {%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}

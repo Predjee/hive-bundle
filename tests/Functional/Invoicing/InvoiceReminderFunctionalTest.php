@@ -82,6 +82,8 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
             self::assertStringContainsString($reference, $body, $part);
             self::assertStringContainsString('NL91 ABNA 0417 1643 00', $body, $part);
             self::assertStringContainsString('/_hive/invoice/', (string) ($part === 'html' ? $mail->getHtmlBody() : $body), $part . ': the link to the invoice.');
+            self::assertStringContainsString('has passed. Please pay as soon as possible', $body, $part . ': it does not ask to pay before a day that is gone.');
+            self::assertStringNotContainsString('Please pay within', $body, $part);
         }
     }
 

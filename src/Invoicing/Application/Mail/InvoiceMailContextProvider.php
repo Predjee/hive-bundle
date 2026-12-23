@@ -77,6 +77,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
                 'invoiceUrl' => null,
                 'creditNoteUrl' => null,
                 'paymentInstructions' => null,
+                'paymentOverdue' => false,
             ];
         }
         // A reminder asks for the same money as the confirmation; other status mails only follow a credit note.
@@ -89,6 +90,8 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
             'invoiceUrl' => $invoice?->getType() === InvoiceType::Invoice ? $this->links->generate($invoice) : null,
             'creditNoteUrl' => $creditNote === null ? null : $this->links->generate($creditNote),
             'paymentInstructions' => $invoice === null ? null : $this->instructions($form, $order, $invoice, $reminder),
+            // Its terms name a due date that has passed by the time a reminder goes out.
+            'paymentOverdue' => $reminder,
         ];
     }
 

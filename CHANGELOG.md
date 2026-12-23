@@ -184,7 +184,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   *sent*, and the form's *Sender* says that no mail goes out.
 - **An invoice reminder says how to pay.** It shows the amount still open after part payments, the due date, the
   payment reference, the bank account and the link to the invoice, like the confirmation of a pay-on-invoice order.
-  The mail text can use `{{invoice_number}}`.
+  The mail text can use `{{invoice_number}}`. Its terms say the due date has passed instead of asking to pay
+  before it.
 - **The setup check names what invoices need but the site lacks.** `yiggle:hive:check` fails when a form invoices
   when the order is placed but `symfony/scheduler` is not installed, as overdue invoices and reminders then never go
   out, and warns when the invoice layout has the *Payment QR code* block without `bacon/bacon-qr-code`. The layout

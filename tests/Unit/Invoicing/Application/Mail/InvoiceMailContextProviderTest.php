@@ -118,6 +118,8 @@ final class InvoiceMailContextProviderTest extends TestCase
         self::assertSame(self::REFERENCE, $instructions->reference);
         self::assertSame('March 15, 2027', $instructions->dueDate);
         self::assertNull($instructions->transferCode, 'Its QR code would ask for the whole amount.');
+        self::assertTrue($context['paymentOverdue']);
+        self::assertFalse($this->provider(InvoiceMode::OnPlacement)->context($this->form, $this->submission, null)['paymentOverdue'], 'The confirmation keeps its terms.');
     }
 
     public function testThePickerOffersThePaymentVariablesOnlyOnFormsThatInvoiceOnPlacement(): void
