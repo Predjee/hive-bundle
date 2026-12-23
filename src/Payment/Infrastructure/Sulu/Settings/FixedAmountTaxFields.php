@@ -29,7 +29,7 @@ final class FixedAmountTaxFields
         $section->singleSelect(self::CATEGORY, 'yiggle_hive.form.field.tax.rate')->colspan(4)
             ->visibleIf(self::SHOWN)
             ->choicesFrom(FixedAmountTaxValuesProvider::class);
-        $section->switch(self::EXCLUDES_TAX, 'yiggle_hive.form.field.tax.excludes')->colspan(8)
+        $section->switch(self::EXCLUDES_TAX, 'yiggle_hive.form.field.tax.excludes')->colspan(4)
             ->visibleIf(self::SHOWN)
             ->disabledIf(\sprintf('!%1$s || %1$s == "%2$s" || %1$s == "%3$s"', self::CATEGORY, TaxCategory::Exempt->value, TaxCategory::Zero->value));
     }

@@ -134,7 +134,7 @@
                 "kind": "field",
                 "label": "yiggle_hive.form.field.tax.excludes",
                 "description": null,
-                "colspan": 8,
+                "colspan": 4,
                 "visibleCondition": "fixedAmount > 0 && sellerChargesTax == true",
                 "disabledCondition": "!fixedTaxCategory || fixedTaxCategory == \"exempt\" || fixedTaxCategory == \"zero\"",
                 "type": "checkbox",
