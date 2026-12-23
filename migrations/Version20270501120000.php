@@ -15,7 +15,8 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *
  * - The mails of the last day get their count in `hive_mail_volume`, so a hosting limit is seen coming.
  * - The catalogue gets its tabs, properties, choices and product types, with the tab *General* and the property `name`
- *   that every product type starts with, and its products, variants, article numbers, values and completeness.
+ *   that every product type starts with, and its products, variants, article numbers, values, completeness
+ *   and its category tree.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -412,12 +413,66 @@ final class Version20270501120000 extends AbstractMigration
                 'FK_9E4F77093B69A9AF' => ['variant_id', 'hive_catalog_variants', 'id', 'CASCADE'],
             ],
         ],
+        'hive_catalog_categories' => [
+            'columns' => [
+                'id' => self::UUID,
+                'parent_id' => self::OPTIONAL_UUID,
+                'path' => self::LABEL,
+                'depth' => [Types::SMALLINT, []],
+                'position' => [Types::INTEGER, []],
+                'external_id' => self::EXTERNAL_ID,
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_catalog_category_external' => ['external_id'],
+            ],
+            'indexes' => [
+                'hive_catalog_category_path' => ['path'],
+                'IDX_B6E5E41D727ACA70' => ['parent_id'],
+            ],
+            'foreignKeys' => [
+                'FK_B6E5E41D727ACA70' => ['parent_id', 'hive_catalog_categories', 'id', 'RESTRICT'],
+            ],
+        ],
+        'hive_catalog_category_translations' => [
+            'columns' => [
+                'category_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'name' => self::LABEL,
+                'slug' => self::LABEL,
+            ],
+            'primary' => ['category_id', 'locale'],
+            'indexes' => [
+                'hive_catalog_category_slug' => ['locale', 'slug'],
+                'IDX_E5F6762612469DE2' => ['category_id'],
+            ],
+            'foreignKeys' => [
+                'FK_E5F6762612469DE2' => ['category_id', 'hive_catalog_categories', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_product_categories' => [
+            'columns' => [
+                'product_id' => self::UUID,
+                'category_id' => self::UUID,
+                'position' => [Types::INTEGER, []],
+            ],
+            'primary' => ['product_id', 'category_id'],
+            'indexes' => [
+                'hive_catalog_product_category_order' => ['category_id', 'position'],
+                'IDX_3C89F8E54584665A' => ['product_id'],
+                'IDX_3C89F8E512469DE2' => ['category_id'],
+            ],
+            'foreignKeys' => [
+                'FK_3C89F8E54584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+                'FK_3C89F8E512469DE2' => ['category_id', 'hive_catalog_categories', 'id', 'CASCADE'],
+            ],
+        ],
     ];
 
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices, product types, products, variants, values and completeness of the catalogue.';
+        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices, product types, products, variants, values, completeness and categories of the catalogue.';
     }
 
     #[\Override]

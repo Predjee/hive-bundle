@@ -46,6 +46,14 @@ final class CatalogAdminKeys
 
     public const string NAVIGATION_PRODUCTS = 'yiggle_hive.catalog.navigation.products';
 
+    public const string NAVIGATION_CATEGORIES = 'yiggle_hive.catalog.navigation.categories';
+
+    public const string RESOURCE_KEY_CATEGORIES = 'hive_catalog_categories';
+
+    public const string CATEGORY_SELECTION = 'hive_catalog_category_selection';
+
+    public const string CATEGORIES_LIST_VIEW = 'yiggle_hive.catalog.categories';
+
     public const string SETUP_VIEW = 'yiggle_hive.catalog.setup';
 
     public const string TABS_LIST_VIEW = self::SETUP_VIEW . '.tabs';

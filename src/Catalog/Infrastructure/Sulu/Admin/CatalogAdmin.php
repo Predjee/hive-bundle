@@ -33,6 +33,7 @@ final class CatalogAdmin extends Admin
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly CatalogSetupViews $setupViews,
         private readonly ProductViews $productViews,
+        private readonly CategoryViews $categoryViews,
     ) {
     }
 
@@ -54,6 +55,12 @@ final class CatalogAdmin extends Admin
             $products->setChildViews(ProductViews::names());
             CatalogNavigation::in($navigationItemCollection)->addChild($products);
         }
+        if ($this->can(CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $categories = new NavigationItem(CatalogAdminKeys::NAVIGATION_CATEGORIES);
+            $categories->setPosition(20);
+            $categories->setView(CatalogAdminKeys::CATEGORIES_LIST_VIEW);
+            CatalogNavigation::in($navigationItemCollection)->addChild($categories);
+        }
     }
 
     #[\Override]
@@ -62,6 +69,7 @@ final class CatalogAdmin extends Admin
         foreach ([
             CatalogAdminKeys::SETUP_SECURITY_CONTEXT => $this->setupViews,
             CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT => $this->productViews,
+            CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT => $this->categoryViews,
         ] as $context => $views) {
             if ($this->can($context, PermissionTypes::VIEW)) {
                 $views->add($viewCollection, $this->can($context, PermissionTypes::ADD), $this->can($context, PermissionTypes::EDIT), $this->can($context, PermissionTypes::DELETE));

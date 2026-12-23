@@ -1,0 +1,23 @@
+# Categories
+
+> **Who is this for:** editors organising the catalogue for the website.
+> **What you will know:** how to build the category tree, order its products and put a product in categories.
+
+*Catalogue > Categories* needs the permission *Catalogue categories* (`yiggle.hive.catalog.categories`).
+
+## The tree
+
+- **Add** a category at the top, or select one and add under it. Give it a name per language; its URL part is made
+  from the name, and you can change it.
+- **Move** a selected category, with everything below it, under another one or to the top. A category cannot move
+  under itself, and the tree goes at most six levels deep.
+- **Position** orders categories among their siblings; equal positions follow the name.
+- **Delete** a category once it has no subcategories and no products: move or remove those first.
+
+## Products in a category
+
+- On a category, *Products* lists its products in the order the website shows them; drag to change it, add or remove
+  products there.
+- On a product, *Categories* chooses the categories it is in. A product new to a category comes last.
+
+Change a URL part only before pages or other sites link to the category: the old address does not redirect.

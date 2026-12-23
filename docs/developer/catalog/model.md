@@ -61,7 +61,9 @@ erDiagram
   Every product type has it, required and `shared`; it cannot be removed from a product type or deleted, and its kind
   and translatable setting cannot change.
 - **At most three variant axes** per product type.
-- **Category paths** are the ancestors' ids, `/<id>/<id>/`, so a subtree is one `LIKE 'path%'` with a parameter.
+- **Category paths** are the ancestors' ids and the category's own, `/<id>/<id>/`, so a subtree is one
+  `LIKE 'path%'` with a parameter, a move rewrites the subtree's paths in one update, and a category never moves under
+  itself. Six levels fit the column; deeper is refused.
 
 Products and variants have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)
 §5): a saved change is what the website shows. Their URL is a Sulu route per locale.
@@ -154,7 +156,7 @@ as filled in.
 | Product type | It has no products | Refused, with the number of products |
 | Product | Always | Goes to Sulu's trash with its variants, values, categories and route; restorable |
 | Variant | Always | Removed after confirmation, with its values and SKU; the activity log records it |
-| Category | It has no child categories | Refused; its product placements go with it, products stay |
+| Category | It has no child categories and no products | Refused, saying which |
 
 A property, choice, tab or product type is removed for good: it can only go while nothing uses it, so there is nothing
 to restore. Products go to the trash. Every deletion and restore is an activity.

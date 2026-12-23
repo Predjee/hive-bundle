@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
+
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyCategoryMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
+use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Domain\Model\Category;
+use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
+
+/**
+ * The category tree as Sulu's tree list reads it, and one category with its products in order.
+ *
+ * @internal
+ */
+final class CategoryAdminController extends AbstractController
+{
+    private const string PATH = '/admin/api/hive/catalog/categories';
+
+    private const string CONTEXT = CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT;
+
+    public function __construct(
+        private readonly CategoryRepositoryInterface $categories,
+        private readonly Placements $placements,
+        private readonly CategoryTree $tree,
+        private readonly CatalogAdminWriter $writer,
+    ) {
+    }
+
+    #[Route(self::PATH, name: 'hive_catalog_categories_list', methods: ['GET'])]
+    public function list(Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
+        $rows = $this->tree->rows(
+            $this->categories->all(),
+            ContentLocale::of($request),
+            $request->query->getString('parentId') ?: null,
+            array_filter(explode(',', $request->query->getString('expandedIds'))),
+        );
+
+        return new JsonResponse([
+            '_embedded' => [
+                CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $rows,
+            ],
+            'total' => \count($rows),
+        ]);
+    }
+
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_detail', methods: ['GET'])]
+    public function detail(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
+
+        return new JsonResponse($this->data($this->categories->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
+    }
+
+    #[Route(self::PATH, name: 'hive_catalog_categories_create', methods: ['POST'])]
+    public function create(Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::ADD, self::CONTEXT);
+        $locale = ContentLocale::of($request);
+        $data = $request->toArray() + array_filter([
+            'parent' => $request->query->getString('parentId') ?: null,
+        ]);
+        $category = $this->writer->write(new CreateCategoryMessage($data, $locale), Category::class, $request->getLocale());
+
+        return new JsonResponse($this->data($category, $locale), Response::HTTP_CREATED);
+    }
+
+    /**
+     * Also Sulu's move action, `?action=move&destination=<parent id or root>`.
+     */
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_update', methods: ['PUT', 'POST'])]
+    public function update(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
+        $locale = ContentLocale::of($request);
+        $data = $request->query->getString('action') === 'move' ? [
+            'parent' => $request->query->getString('destination') === 'root' ? null : $request->query->getString('destination'),
+        ] : $request->toArray();
+        $category = $this->writer->write(new ModifyCategoryMessage($id, $data, $locale), Category::class, $request->getLocale());
+
+        return new JsonResponse($this->data($category, $locale));
+    }
+
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_delete', methods: ['DELETE'])]
+    public function delete(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::DELETE, self::CONTEXT);
+        $this->writer->remove(new RemoveCategoryMessage($id), $request->getLocale());
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function data(Category $category, string $locale): array
+    {
+        return [
+            'id' => $category->getId(),
+            'name' => $category->getNames()->in($locale),
+            'slug' => $category->getSlugs()[$locale] ?? null,
+            'parent' => $category->getParent()?->getId(),
+            'position' => $category->getPosition(),
+            'externalId' => $category->getExternalId(),
+            'products' => $this->placements->productsIn($category),
+        ];
+    }
+}

@@ -28,6 +28,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   it, and the form marks missing required fields. Developers read a product or variant for the website as a
   `ProductView` from `ProductViewProviderInterface`, with missing translations taken from the language and then the
   site's default.
+- **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language; a category moves with its
+  subtree, lists its products in a drag order, and goes only once emptied. Products choose their categories. See
+  [Categories](docs/user/catalog/categories.md).
 
 ## [0.8.0] - 2026-12-23
 

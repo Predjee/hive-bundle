@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Product;
 
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
+use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -26,6 +27,7 @@ final readonly class ProductWriter
         private VariantWriter $variants,
         private SkuGuard $skus,
         private CompletenessRecorder $completeness,
+        private Placements $placements,
         private ClockInterface $clock,
     ) {
     }
@@ -59,6 +61,9 @@ final readonly class ProductWriter
         $product->settleSkus();
         foreach ($product->getProductType()->getAttributes() as $link) {
             $product->guardUniqueAmongVariants($link->getAttribute());
+        }
+        if ($input->has('categories')) {
+            $this->placements->placeProduct($product, array_values(array_filter($input->array('categories'), is_string(...))));
         }
         $product->touch($this->clock->now());
         $this->completeness->refresh($product);

@@ -868,8 +868,19 @@ yiggle_hive:
   catalog:
     navigation:
       catalog: Catalogus
+      categories: 'Categorieën'
       products: 'Producten'
+    category:
+      categories: 'Categorieën'
+      name: 'Naam'
+      slug: 'URL-deel'
+      slug_info: 'Gemaakt van de naam; wijzig het alleen voordat naar de categorie wordt gelinkt.'
+      position: 'Positie'
+      products: 'Producten'
+      products_info: 'Sleep om de volgorde te wijzigen waarin deze categorie haar producten toont.'
+      choose: 'Kies categorieën'
     product:
+      categories: 'Categorieën'
       score: '{filled} van {required}'
       completeness: 'Compleet'
       complete: 'Compleet in deze taal'
@@ -982,6 +993,11 @@ yiggle_hive:
       targets_both: 'Producten en varianten'
       max_products: 'Hoogstens zoveel koppelingen'
     error:
+      unknown_category: 'Deze categorie bestaat niet meer.'
+      category_under_itself: 'Een categorie kan niet onder zichzelf staan.'
+      category_too_deep: 'Categorieën gaan hoogstens {max} niveaus diep.'
+      category_has_children: 'Deze categorie heeft subcategorieën; verplaats of verwijder die eerst.'
+      category_has_products: 'Deze categorie heeft producten; haal die er eerst uit.'
       invalid_sku: 'Vul een artikelnummer in van hoogstens {max} tekens.'
       sku_required: 'Vul een artikelnummer in.'
       sku_taken: 'Het artikelnummer "{sku}" is al in gebruik.'

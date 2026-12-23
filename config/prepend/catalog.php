@@ -31,6 +31,7 @@ return static function (ContainerBuilder $builder): void {
         CatalogAdminKeys::RESOURCE_KEY_PROPERTIES => 'hive_catalog_properties',
         CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES => 'hive_catalog_product_types',
         CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => 'hive_catalog_products',
+        CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => 'hive_catalog_categories',
     ] as $resourceKey => $route) {
         $resources[$resourceKey] = [
             'routes' => [
@@ -54,6 +55,20 @@ return static function (ContainerBuilder $builder): void {
                             'icon' => 'su-tag',
                             'label' => 'yiggle_hive.catalog.product.linked_products',
                             'overlay_title' => 'yiggle_hive.catalog.product.choose_products',
+                        ],
+                    ],
+                ],
+                CatalogAdminKeys::CATEGORY_SELECTION => [
+                    'default_type' => 'list_overlay',
+                    'resource_key' => CatalogAdminKeys::RESOURCE_KEY_CATEGORIES,
+                    'types' => [
+                        'list_overlay' => [
+                            'adapter' => 'tree_table',
+                            'list_key' => CatalogAdminKeys::RESOURCE_KEY_CATEGORIES,
+                            'display_properties' => ['name'],
+                            'icon' => 'su-folder',
+                            'label' => 'yiggle_hive.catalog.category.categories',
+                            'overlay_title' => 'yiggle_hive.catalog.category.choose',
                         ],
                     ],
                 ],

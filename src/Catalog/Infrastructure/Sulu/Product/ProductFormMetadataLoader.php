@@ -74,6 +74,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $items = [
             $this->field('sku', 'text_line', $type->hasVariants() ? 'model_number' : 'sku', $locale, 6),
             $this->field('enabled', 'checkbox', 'enabled', $locale, 6),
+            $this->field('categories', CatalogAdminKeys::CATEGORY_SELECTION, 'categories', $locale, 12),
         ];
         $sections = [];
         foreach ($this->links($type, $type->productLevel()) as $link) {

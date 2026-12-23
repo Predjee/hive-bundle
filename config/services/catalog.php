@@ -18,14 +18,18 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CompletenessRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\PlacementRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeGroupRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogReferences;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductListQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
@@ -93,6 +97,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ProductListQueryInterface::class, DoctrineProductListQuery::class);
 
     $services->alias(CompletenessRepositoryInterface::class, DoctrineCompletenessRepository::class);
+    $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class);
+    $services->alias(PlacementRepositoryInterface::class, DoctrinePlacementRepository::class);
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);
 

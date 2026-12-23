@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
+
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Domain\Model\Category;
+
+/**
+ * Rows for Sulu's tree list: the children of one parent, or the top level opened down to the expanded categories,
+ * siblings by position and then name.
+ *
+ * @internal
+ */
+final readonly class CategoryTree
+{
+    /**
+     * @param list<Category> $categories
+     * @param array<string>  $expandedIds
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function rows(array $categories, string $locale, ?string $parentId, array $expandedIds): array
+    {
+        $children = [];
+        foreach ($categories as $category) {
+            $children[$category->getParent()?->getId() ?? ''][] = $category;
+        }
+        $open = [];
+        foreach ($categories as $category) {
+            if (\in_array($category->getId(), $expandedIds, true)) {
+                array_push($open, ...array_filter(explode('/', $category->getParent()?->getPath() ?? '')));
+            }
+        }
+
+        return $this->level($children, $parentId ?? '', $locale, $open);
+    }
+
+    /**
+     * @param array<string, list<Category>> $children by parent id, `''` for the top
+     * @param list<string>                  $open
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function level(array $children, string $parentId, string $locale, array $open): array
+    {
+        $rows = [];
+        $level = $children[$parentId] ?? [];
+        usort($level, static fn (Category $a, Category $b): int => [$a->getPosition(), $a->getNames()->in($locale) ?? $a->getNames()->first()] <=> [$b->getPosition(), $b->getNames()->in($locale) ?? $b->getNames()->first()]);
+        foreach ($level as $category) {
+            $row = [
+                'id' => $category->getId(),
+                'name' => $category->getNames()->in($locale) ?? $category->getNames()->first(),
+                'hasChildren' => isset($children[$category->getId()]),
+            ];
+            if (\in_array($category->getId(), $open, true) && $row['hasChildren']) {
+                $row['_embedded'] = [
+                    CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $this->level($children, $category->getId(), $locale, $open),
+                ];
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+}

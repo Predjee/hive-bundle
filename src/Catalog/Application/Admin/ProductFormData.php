@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -27,6 +28,7 @@ final readonly class ProductFormData
      */
     public function __construct(
         private ProductValues $values,
+        private Placements $placements,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -54,6 +56,7 @@ final readonly class ProductFormData
             'sku' => $product->getSku(),
             'enabled' => $product->isEnabled(),
             'externalId' => $product->getExternalId(),
+            'categories' => $this->placements->categoriesOf($product),
             'variants' => array_map(fn (Variant $variant): array => [
                 'type' => CatalogAdminKeys::VARIANT_BLOCK,
                 'id' => $variant->getId(),

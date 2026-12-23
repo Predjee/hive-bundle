@@ -868,8 +868,19 @@ yiggle_hive:
   catalog:
     navigation:
       catalog: Catalogue
+      categories: 'Categories'
       products: 'Products'
+    category:
+      categories: 'Categories'
+      name: 'Name'
+      slug: 'URL part'
+      slug_info: 'Made from the name; change it only before the category is linked to.'
+      position: 'Position'
+      products: 'Products'
+      products_info: 'Drag to change the order this category lists its products in.'
+      choose: 'Choose categories'
     product:
+      categories: 'Categories'
       score: '{filled} of {required}'
       completeness: 'Complete'
       complete: 'Complete in this language'
@@ -982,6 +993,11 @@ yiggle_hive:
       targets_both: 'Products and variants'
       max_products: 'At most this many links'
     error:
+      unknown_category: 'This category no longer exists.'
+      category_under_itself: 'A category cannot move under itself.'
+      category_too_deep: 'Categories go at most {max} levels deep.'
+      category_has_children: 'This category has subcategories; move or remove them first.'
+      category_has_products: 'This category has products; take them out first.'
       invalid_sku: 'Fill in an article number of at most {max} characters.'
       sku_required: 'Fill in an article number.'
       sku_taken: 'The article number "{sku}" is already in use.'
