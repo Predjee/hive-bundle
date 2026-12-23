@@ -39,6 +39,12 @@ return static function (ContainerBuilder $builder): void {
                     'dir' => $bundlePath . '/src/Shared/Domain/Brand',
                     'prefix' => 'Yiggle\Hive\Shared\Domain\Brand',
                 ],
+                'YiggleHiveBundleSharedMail' => [
+                    'is_bundle' => false,
+                    'type' => 'attribute',
+                    'dir' => $bundlePath . '/src/Shared/Domain/Mail',
+                    'prefix' => 'Yiggle\Hive\Shared\Domain\Mail',
+                ],
             ],
         ],
     ]);

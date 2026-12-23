@@ -16,7 +16,7 @@ refreshes every 30 seconds and shows one status per signal:
 | Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
 | Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the shop settings, or issuing failed; see the log. |
-| Setup | What `yiggle:hive:check` finds about the mail sender, invoice reminders, the invoice layout and Peppol, at most 5 minutes old; one line per finding | Follow the line; `bin/console yiggle:hive:check` shows every check. |
+| Setup | What `yiggle:hive:check` finds about the mail sender, the mails of the last 24 hours, invoice reminders, the invoice layout and Peppol, at most 5 minutes old; one line per finding | Follow the line; `bin/console yiggle:hive:check` shows every check. |
 
 Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, cancelled
 registrations, and mails sent per type; with payments also paid or free and still awaiting payment.
@@ -34,6 +34,27 @@ bin/console messenger:stats               # messages waiting per transport
 ```
 
 The bundle commands exit with 1 when they find a problem or, for the invoices, when a paid order is still without one.
+
+## Mail limits of your host
+
+Many shared hosts accept about 500 mails per 24 hours. A paid registration sends two, one to the customer and one to
+your organisation, and reminders and credit notes add more; a busy opening day of a form reaches the limit at about
+250 registrations. Over the limit the host refuses the mails. Nothing is lost, but they wait under
+[Failed messages](#failed-messages) until someone retries them, and customers wait for their confirmation or invoice.
+
+*Mails in the last 24 hours* in the setup check, and so on *Processing*, counts every recipient of every mail Yiggle
+Hive sent in the last 24 hours. Set [`mail.daily_limit`](configuration.md#sending-and-daily-limit) to your host's
+limit to get a warning from 80 % and an error at 100 %.
+
+Before an opening day that will be busy:
+
+- **Send through a transactional mail service** (Postmark, Mailgun, Amazon SES, Brevo and the like). Point
+  `MAILER_DSN` at it to move every mail of the site, or set `mail.transport` to a transport of its own to move only
+  the mails of Yiggle Hive.
+- **Let the organisation get one summary a day.** Under *Emails* on a form, *One summary a day* replaces the mail per
+  submission to your organisation, which roughly halves the mails sent.
+
+Mails are not spread over days: a late confirmation is worse than another mail server.
 
 ## Failed messages
 
@@ -61,6 +82,7 @@ bin/console messenger:failed:retry
 |---------|-------|-----|
 | No mails arrive, *Consumer last active* is red | The worker does not run. | Start `messenger:consume async`, or check its cron line, see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands). |
 | No mails arrive, the worker runs | Mailer DSN wrong, or mails rejected. | Look at **Failed messages** for the error; check `MAILER_DSN`. |
+| Mails fail on a busy day, the error names a limit or quota | The mail host's daily limit is reached. | See [Mail limits of your host](#mail-limits-of-your-host); retry the failed messages once the limit allows. |
 | Mails end up as spam | The sender address is not allowed by SPF/DKIM of its domain. | Set `notifiers.email.default_from_email` to an address of your own domain. |
 | Payments stay *open*, *Open payments* is orange | Mollie cannot reach the webhook. | Make sure `/_hive/…` is publicly reachable and not behind a login or firewall; locally, use a tunnel and `webhook_url_base`. |
 | *Paid orders without invoice* is above 0 | A payment came in while a business detail was missing, or issuing the invoice failed. | Fill in the business details in the shop settings; the invoices follow by themselves. Otherwise read the log and run `bin/console yiggle:hive:invoices:issue-missed`. |

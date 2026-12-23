@@ -5,6 +5,17 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Hive mails on their own transport.** `yiggle_hive.mail.transport` names a transport under
+  `framework.mailer.transports` that sends every mail of Yiggle Hive, while the site's own mails keep the default
+  transport. An unknown name stops the container from building.
+- **A daily mail count.** *Mails in the last 24 hours* in `yiggle:hive:check` and on *Processing* counts the
+  recipients of the mails Yiggle Hive sent. With `yiggle_hive.mail.daily_limit` set to your mail host's limit, it
+  warns from 80 % and reports an error at the limit. See [Mail limits of your host](docs/user/operating.md#mail-limits-of-your-host).
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

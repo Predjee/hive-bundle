@@ -42,6 +42,30 @@ yiggle_hive:
 
 A form can set its own sender on its *Emails* tab, under *Sender*.
 
+## Sending and daily limit
+
+Many shared hosts accept only about 500 mails a day. A paid registration sends two (one to the customer, one to
+your organisation), so a busy opening day can reach the limit. The mail host then refuses the rest: they wait under
+*Failed messages* until someone retries them. See [Mail limits of your host](operating.md#mail-limits-of-your-host).
+
+```yaml
+framework:
+    mailer:
+        transports:
+            main: '%env(MAILER_DSN)%'
+            hive: '%env(HIVE_MAILER_DSN)%'
+
+yiggle_hive:
+    mail:
+        transport: hive
+        daily_limit: 500
+```
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `mail.transport` | `null` (the mailer's default transport) | Only the mails of Yiggle Hive should go through another transport, for example a transactional mail service, while the site's own mails stay on the hosting. Name a transport under `framework.mailer.transports`; another name stops the container from building. |
+| `mail.daily_limit` | `null` (the count is only shown) | Your mail host has a daily limit. Set the number of recipients it accepts per 24 hours; the setup check and *Processing* warn from 80 % and report an error at the limit. |
+
 ## House style
 
 The colours, fonts, corners and logo of the forms, the mails and the invoices. Editors change them under

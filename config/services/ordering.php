@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\Mailer\MailerInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
@@ -27,6 +28,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
@@ -74,9 +76,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services = $container->services();
 
+    // Every mail of the bundle takes its own transport and is counted.
     $services->defaults()
         ->autowire()
-        ->autoconfigure();
+        ->autoconfigure()
+        ->bind(MailerInterface::class, service(HiveMailer::class));
 
     // The maker and the Sulu admin parts have their own conditional registration.
     $services->load('Yiggle\\Hive\\Ordering\\', '../../src/Ordering/')

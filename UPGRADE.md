@@ -1,5 +1,12 @@
 # Upgrading
 
+## 0.8 to 0.9
+
+### Steps
+
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
+   creates `hive_mail_volume`, the count of the mails of the last 24 hours.
+
 ## 0.7 to 0.8
 
 ### Steps

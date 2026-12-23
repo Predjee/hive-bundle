@@ -16,13 +16,17 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
 use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
+use Yiggle\Hive\Shared\Application\Mail\MailVolumeInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
+use Yiggle\Hive\Shared\Infrastructure\Check\MailVolumeCheck;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Brand\HouseStyleRepository;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\Mail\DoctrineMailVolume;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\File\PublicFiles;
+use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\SuluHouseStyleAccess;
@@ -35,13 +39,15 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\WebsitePaths;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, commerce: array{enabled: bool}, brand: array<string, mixed>} $config */
+    /** @var array{enable_sulu: bool, commerce: array{enabled: bool}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     // Each money context registers nothing while it is off.
     $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
     $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
+    $builder->setParameter(HiveMailer::TRANSPORT_PARAMETER, $config['mail']['transport']);
+    $builder->setParameter(MailVolumeCheck::DAILY_LIMIT_PARAMETER, $config['mail']['daily_limit']);
 
     // Explicit, as the interfaces live in an excluded directory where their attributes are never read; this also
     // tags a host's own lists and forms.
@@ -100,6 +106,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(WebsitePathsInterface::class, WebsitePaths::class);
     $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);
     $services->alias(PublicFilesInterface::class, PublicFiles::class);
+    $services->alias(MailVolumeInterface::class, DoctrineMailVolume::class);
 
     // DoctrineMigrationsBundle is optional; the check reports it when missing.
     $services->get(MigrationsCheck::class)

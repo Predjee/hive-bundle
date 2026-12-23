@@ -8,7 +8,7 @@ use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 
 /**
- * `yiggle_hive.mail`: footer and templates of the mails.
+ * `yiggle_hive.mail`: footer and templates of the mails, the transport they take and the daily limit of the mail host.
  *
  * @internal
  */
@@ -21,11 +21,22 @@ final class MailConfiguration
     public static function node(): ArrayNodeDefinition
     {
         $node = self::root('mail')
-            ->info('Footer and templates of the mails; colours, fonts and logo come from yiggle_hive.brand.')
+            ->info('Footer, templates and sending of the mails; colours, fonts and logo come from yiggle_hive.brand.')
             ->addDefaultsIfNotSet();
         $node->children()
             ->scalarNode('footer_text')
             ->info('Text at the bottom of every mail, e.g. the address of your organisation. Null shows none.')
+            ->defaultNull()
+            ->end()
+            ->scalarNode('transport')
+            ->info('Name of a transport under framework.mailer.transports that sends the mails of Yiggle Hive; null uses the default transport of the mailer.')
+            ->example('hive')
+            ->defaultNull()
+            ->end()
+            ->integerNode('daily_limit')
+            ->info('Recipients your mail host accepts per 24 hours; the setup check and Processing warn from 80 %. Null only shows the count.')
+            ->example('500')
+            ->min(1)
             ->defaultNull()
             ->end()
             ->append(self::templates());

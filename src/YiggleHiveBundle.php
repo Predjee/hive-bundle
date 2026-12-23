@@ -22,6 +22,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\MailTransportPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
@@ -48,6 +49,7 @@ final class YiggleHiveBundle extends AbstractBundle
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new SetupCheckFactsPass());
+        $container->addCompilerPass(new MailTransportPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         $container->addCompilerPass(new WebsitePartPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
