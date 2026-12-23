@@ -941,6 +941,21 @@ yiggle_hive:
         unknown_type: 'Er is geen producttype {type}.'
         unknown_category: 'Er is geen categorie {category}.'
         no_parent: 'Er is geen product {parent} voor deze variant.'
+    copy:
+      button: 'Dupliceren'
+      title: 'Product dupliceren'
+      sku: 'Artikelnummer van de kopie'
+      sku_help: 'De kopie krijgt alle waarden en categorieën; externe IDs en waarden die uniek moeten zijn blijven leeg. Varianten worden genummerd vanaf dit artikelnummer.'
+      with_variants: 'Met de varianten'
+      confirm: 'Dupliceren'
+    copy_language:
+      button: 'Taal kopiëren'
+      title: '{locale} vullen vanuit een andere taal'
+      from: 'Kopiëren uit'
+      overwrite: 'Ook ingevulde teksten vervangen'
+      help: 'Alleen vertaalde waarden worden gekopieerd; de rest is in elke taal gelijk.'
+      confirm: 'Kopiëren'
+      done: 'De teksten zijn gekopieerd.'
     variants:
       tab: 'Varianten maken'
       generate: 'Varianten maken'
@@ -1080,6 +1095,8 @@ yiggle_hive:
       targets_both: 'Producten en varianten'
       max_products: 'Hoogstens zoveel koppelingen'
     error:
+      unknown_language: 'Kies een andere taal van de site.'
+      restore_type_gone: 'Het producttype van dit product bestaat niet meer.'
       role_not_for_kind: 'Deze soort eigenschap kan die rol niet hebben.'
       too_many_variants: 'Er kunnen hoogstens {max} varianten tegelijk worden gemaakt.'
       unknown_action: 'Deze actie is niet beschikbaar.'

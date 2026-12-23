@@ -43,6 +43,10 @@ final class CatalogAdminKeys
 
     public const string EXPORT_TOOLBAR_ACTION = 'yiggle_hive.catalog_export';
 
+    public const string COPY_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy';
+
+    public const string COPY_LANGUAGE_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy_language';
+
     public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
 
     public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';

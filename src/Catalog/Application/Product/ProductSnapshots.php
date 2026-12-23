@@ -57,7 +57,8 @@ final readonly class ProductSnapshots
     public function restore(array $snapshot, \DateTimeImmutable $now): Product
     {
         $type = $this->types->getByCode((string) ($snapshot['productType'] ?? '')) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.restore_type_gone');
-        $product = Product::create($type, $now, (string) ($snapshot['id'] ?? ''));
+        $id = \is_string($snapshot['id'] ?? null) && $snapshot['id'] !== '' ? $snapshot['id'] : null;
+        $product = Product::create($type, $now, $id);
         $this->products->add($product);
         foreach (\is_array($snapshot['locales'] ?? null) ? $snapshot['locales'] : [] as $locale => $form) {
             $this->locale($product, \is_array($form) ? $form : [], (string) $locale);

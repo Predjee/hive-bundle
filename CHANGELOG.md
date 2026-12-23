@@ -59,6 +59,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   Sulu's activity log, with an *Activity* tab on products and categories.
 - **Products on pages and in the sitemap.** Products appear in the text editor's links, as teasers and in the
   sitemap, and Sulu's *References* list the products that use a media item, page or other product.
+- **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
+  if wanted, variants of another under a new article number; *Copy language* fills one language from another.
 
 ## [0.8.0] - 2026-12-23
 

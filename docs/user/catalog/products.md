@@ -48,6 +48,15 @@ products**. Pick what to change:
 The screen says how many products the change reaches. It runs in the background; when it is done you see how many
 changed and which did not, with the reason, for example a product whose type does not have the property.
 
+## Duplicate a product or copy a language
+
+**Duplicate** above the product makes a new product with every value and category of this one. Give it its own
+article number; its variants, if you keep them, are numbered from it (`TS2-RED-L`). External IDs and values that
+must be unique stay empty in the copy.
+
+**Copy language** fills the language you are in from another one: the translated texts are copied into what is
+still empty, or over everything when you tick *Also replace texts that are filled in*. Variants are included.
+
 ## Deleted by mistake
 
 A deleted product goes to Sulu's **Trash** with its variants, values in every language and categories. Restore it

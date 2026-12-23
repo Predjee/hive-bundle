@@ -75,7 +75,7 @@ final readonly class ProductViews
             $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/products/:locale/import', CatalogAdminKeys::IMPORT_VIEW_TYPE)
                 ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
         }
-        $this->editTabs($views, [...$save, ...$delete]);
+        $this->editTabs($views, [...$save, ...($canAdd ? [new ToolbarAction(CatalogAdminKeys::COPY_TOOLBAR_ACTION)] : []), ...($canEdit ? [new ToolbarAction(CatalogAdminKeys::COPY_LANGUAGE_TOOLBAR_ACTION)] : []), ...$delete]);
         if ($this->activity !== null) {
             $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)->setParent(self::EDIT));
         }

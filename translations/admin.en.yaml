@@ -941,6 +941,21 @@ yiggle_hive:
         unknown_type: 'There is no product type {type}.'
         unknown_category: 'There is no category {category}.'
         no_parent: 'There is no product {parent} for this variant.'
+    copy:
+      button: 'Duplicate'
+      title: 'Duplicate product'
+      sku: 'Article number of the copy'
+      sku_help: 'The copy gets every value and category; external IDs and values that must be unique stay empty. Variants are numbered from this article number.'
+      with_variants: 'With its variants'
+      confirm: 'Duplicate'
+    copy_language:
+      button: 'Copy language'
+      title: 'Fill {locale} from another language'
+      from: 'Copy from'
+      overwrite: 'Also replace texts that are filled in'
+      help: 'Only translated values are copied; the others are the same in every language.'
+      confirm: 'Copy'
+      done: 'The texts are copied.'
     variants:
       tab: 'Make variants'
       generate: 'Make variants'
@@ -1080,6 +1095,8 @@ yiggle_hive:
       targets_both: 'Products and variants'
       max_products: 'At most this many links'
     error:
+      unknown_language: 'Choose another language of the site.'
+      restore_type_gone: 'The product type of this product no longer exists.'
       role_not_for_kind: 'This kind of property cannot have that role.'
       too_many_variants: 'At most {max} variants can be made at once.'
       unknown_action: 'This action is not available.'

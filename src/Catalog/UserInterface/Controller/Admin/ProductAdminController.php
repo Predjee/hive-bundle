@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductLanguageMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
@@ -104,6 +106,28 @@ final class ProductAdminController extends AbstractController
         $payload = $request->toArray();
         unset($payload['id'], $payload['productType']);
         $product = $this->writer->write(new ModifyProductMessage($id, ProductFormData::input($payload), $locale), Product::class, $request->getLocale());
+
+        return new JsonResponse($this->data->of($product, $locale));
+    }
+
+    #[Route(self::PATH . '/{id}/copy', name: 'hive_catalog_products_copy', methods: ['POST'])]
+    public function copy(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::ADD, self::CONTEXT);
+        $payload = $request->toArray();
+        $locale = ContentLocale::of($request);
+        $copy = $this->writer->write(new CopyProductMessage($id, \is_string($payload['sku'] ?? null) ? $payload['sku'] : '', (bool) ($payload['withVariants'] ?? true), $locale), Product::class, $request->getLocale());
+
+        return new JsonResponse($this->data->of($copy, $locale), Response::HTTP_CREATED);
+    }
+
+    #[Route(self::PATH . '/{id}/copy-language', name: 'hive_catalog_products_copy_language', methods: ['POST'])]
+    public function copyLanguage(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
+        $payload = $request->toArray();
+        $locale = ContentLocale::of($request);
+        $product = $this->writer->write(new CopyProductLanguageMessage($id, \is_string($payload['from'] ?? null) ? $payload['from'] : '', $locale, (bool) ($payload['overwrite'] ?? false)), Product::class, $request->getLocale());
 
         return new JsonResponse($this->data->of($product, $locale));
     }
