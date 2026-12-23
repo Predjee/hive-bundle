@@ -3,10 +3,12 @@ import { observer } from 'mobx-react';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { MoneyInput } from '../../shared/ui';
 import { parseAmount } from '../../shared/ui/money';
-import { moneyFormat, storedAmount } from './moneyFormat';
+import { currencyPath, moneyFormat, storedAmount } from './moneyFormat';
 
 function MoneySetting({ dataPath, disabled, error, formInspector, onChange, onFinish, schemaOptions, value }) {
-  const { currency, locale } = moneyFormat(schemaOptions, (path) => formInspector?.getValueByPath(path), userStore.systemLocale);
+  const path = currencyPath(schemaOptions);
+  const formCurrency = path === null || !formInspector ? undefined : formInspector.getValueByPath(path);
+  const { currency, locale } = moneyFormat(schemaOptions, formCurrency, userStore.systemLocale);
 
   return React.createElement(MoneyInput, {
     id: dataPath,

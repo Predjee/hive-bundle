@@ -1,12 +1,18 @@
 // What a money setting shows and stores. Free of React and Sulu, so node tests cover it.
 
-/**
- * The builder passes the currency itself; a settings screen names the field that holds it (`currency_field`).
- * `valueAt` reads another value of the same form by its path.
- */
-export function moneyFormat(schemaOptions, valueAt, systemLocale) {
+/** The path of the form value that holds the currency on a settings screen (`currency_field`), or null. */
+export function currencyPath(schemaOptions) {
   const currencyField = schemaOptions?.currency_field?.value;
-  const currency = schemaOptions?.currency?.value ?? (typeof currencyField === 'string' ? valueAt(`/${currencyField}`) : undefined);
+
+  return typeof currencyField === 'string' ? `/${currencyField}` : null;
+}
+
+/**
+ * The builder passes the currency itself; on a settings screen it is the value at currencyPath(), read by the caller.
+ * A value, not a reader: a production build inlined a reader into this function and mangled it.
+ */
+export function moneyFormat(schemaOptions, formCurrency, systemLocale) {
+  const currency = schemaOptions?.currency?.value ?? formCurrency;
   const locale = schemaOptions?.locale?.value ?? systemLocale;
 
   return {
