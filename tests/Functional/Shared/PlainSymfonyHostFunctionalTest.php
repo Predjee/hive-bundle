@@ -60,6 +60,23 @@ final class PlainSymfonyHostFunctionalTest extends TestCase
         self::assertSame('/host/app-migrations', $directories['App\\Migrations']);
     }
 
+    public function testMigrationsOlderThanOneThatRanCountAsSkipped(): void
+    {
+        [$result] = IsolatedKernel::run(new PlainSymfonyTestKernel(), static function (KernelInterface $kernel): array {
+            $factory = $kernel->getContainer()->get(PlainSymfonyTestKernel::MIGRATIONS);
+            self::assertInstanceOf(DependencyFactory::class, $factory);
+            $storage = $factory->getMetadataStorage();
+            $storage->ensureInitialized();
+            $newest = $factory->getMigrationRepository()->getMigrations()->getItems();
+            self::assertNotSame([], $newest);
+            $storage->complete(new ExecutionResult($newest[array_key_last($newest)]->getVersion(), Direction::UP, new \DateTimeImmutable()));
+
+            return new MigrationsCheck($factory)->check();
+        });
+
+        self::assertSame(CheckStatus::Ok, $result->status, $result->message);
+    }
+
     public function testTheSetupCheckReportsMigrationsUnderTheOldAndTheNewNamespace(): void
     {
         [$result] = IsolatedKernel::run(new PlainSymfonyTestKernel(), static function (KernelInterface $kernel): array {

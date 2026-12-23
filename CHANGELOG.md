@@ -62,6 +62,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
   if wanted, variants of another under a new article number; *Copy language* fills one language from another.
 
+### Fixed
+
+- **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's
+  migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
+  one that ran as done.
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

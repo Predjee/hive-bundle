@@ -89,8 +89,9 @@ form without its own sender then sends no mail at all; `yiggle:hive:check` fails
 Everything else has a working default; [Configuration](configuration.md) lists the options, which take precedence
 over these variables when you set them in `config/packages/yiggle_hive.yaml`.
 
-Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that `assets/app.js` imports
-`./stimulus_bootstrap.js`; the Stimulus recipe adds it only when `assets/app.js` already exists.
+Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that your website's script imports
+`./stimulus_bootstrap.js`; the Stimulus recipe adds it to `assets/app.js` only when that file already exists, and
+the Sulu skeleton has none.
 
 ## 2. Create the tables
 
@@ -101,7 +102,9 @@ itself, so there is no migrations path to configure.
 bin/console doctrine:migrations:migrate
 ```
 
-On a fresh database the baseline migration creates the tables. On an existing install it sees `fw_forms`, skips itself,
+On a fresh database the baseline migration creates the tables. When Sulu's own `bin/console sulu:build` created
+the schema first, the bundle's migrations find their tables there and skip themselves; that is fine, and
+`yiggle:hive:check` counts them as done. On an existing install it sees `fw_forms`, skips itself,
 and only the missing upgrade migrations run.
 
 Never generate migrations for the bundle tables in your project. Once the bundle migrations ran,
