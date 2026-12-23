@@ -54,6 +54,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   property, part and language derived from the catalogue's setup; *Import* reads such a file, matches its columns,
   checks every row first and then makes or changes products and variants, reporting each row it cannot import. Hosts
   add file formats with `CatalogFormatInterface` ([Catalogue file formats](docs/developer/extending/catalog-formats.md)).
+- **Trash and activity log for the catalogue.** A deleted product or category goes to Sulu's trash and is restored
+  with the same ids, variants, values and categories; editors' changes to products, categories and the setup are in
+  Sulu's activity log, with an *Activity* tab on products and categories.
 
 ## [0.8.0] - 2026-12-23
 

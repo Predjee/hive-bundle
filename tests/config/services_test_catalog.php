@@ -7,7 +7,10 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivityLogInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
+use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
+use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
@@ -21,6 +24,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductsList;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
+use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
 /*
@@ -34,6 +38,10 @@ return static function (ContainerConfigurator $container): void {
     )->autowire()->autoconfigure();
     $services->set(StartBulkEditMessageHandler::class)->autowire()->autoconfigure();
     $services->set(StartImportMessageHandler::class)->autowire()->autoconfigure();
+    $services->set(RecordingCatalogActivityLog::class)->public();
+    $services->alias(CatalogActivityLogInterface::class, RecordingCatalogActivityLog::class);
+    $services->set(ProductSnapshots::class)->autowire()->public();
+    $services->set(ProductRestore::class)->autowire()->public();
     // Read by the tests before anything in the bundle uses it.
     $services->set(ProductValues::class)->autowire()->public();
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class)->public();

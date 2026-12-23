@@ -48,6 +48,16 @@ products**. Pick what to change:
 The screen says how many products the change reaches. It runs in the background; when it is done you see how many
 changed and which did not, with the reason, for example a product whose type does not have the property.
 
+## Deleted by mistake
+
+A deleted product goes to Sulu's **Trash** with its variants, values in every language and categories. Restore it
+there and it comes back as it was, with the same address, so pages that show it find it again; categories that were
+deleted meanwhile are left out. A deleted category goes to the trash as well.
+
+Each product and category has an **Activity** tab: who created, changed, deleted or restored it, and when. Changes
+to product types, properties and tabs are in Sulu's activity log too. A change to many products at once, or an
+import, is not listed per product.
+
 ## Spreadsheets
 
 Export the list to a spreadsheet, change it and import it again: see [Import and export](import-export.md).

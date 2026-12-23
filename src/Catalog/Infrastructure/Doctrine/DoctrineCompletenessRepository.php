@@ -44,4 +44,12 @@ final class DoctrineCompletenessRepository extends ServiceEntityRepository imple
     {
         $this->getEntityManager()->persist($completeness);
     }
+
+    #[\Override]
+    public function removeOf(Product $product): void
+    {
+        foreach ($this->of($product) as $row) {
+            $this->getEntityManager()->remove($row);
+        }
+    }
 }

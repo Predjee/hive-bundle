@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
 
+use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
@@ -35,6 +36,7 @@ final readonly class ProductViews
     public function __construct(
         private ViewBuilderFactoryInterface $views,
         private ContentLocalesInterface $locales,
+        private ?ActivityViewBuilderFactoryInterface $activity = null,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -45,7 +47,7 @@ final readonly class ProductViews
      */
     public static function names(): array
     {
-        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT, self::IMPORT];
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT, self::IMPORT, self::EDIT . '.activity'];
     }
 
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
@@ -74,6 +76,9 @@ final readonly class ProductViews
                 ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
         }
         $this->editTabs($views, [...$save, ...$delete]);
+        if ($this->activity !== null) {
+            $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)->setParent(self::EDIT));
+        }
     }
 
     /**

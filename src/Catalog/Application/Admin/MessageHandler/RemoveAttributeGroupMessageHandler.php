@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeGroupMessage;
@@ -22,6 +24,7 @@ final readonly class RemoveAttributeGroupMessageHandler
     public function __construct(
         private AttributeGroupRepositoryInterface $groups,
         private CatalogUsageInterface $usage,
+        private CatalogActivities $activities,
     ) {
     }
 
@@ -38,5 +41,6 @@ final readonly class RemoveAttributeGroupMessageHandler
             ]);
         }
         $this->groups->remove($group);
+        $this->activities->removed(CatalogAdminKeys::RESOURCE_KEY_TABS, $group->getId(), $group->getLabels()->first(), CatalogAdminKeys::SETUP_SECURITY_CONTEXT);
     }
 }

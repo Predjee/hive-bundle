@@ -69,17 +69,21 @@ final class Product
         #[ORM\JoinColumn(name: 'product_type_id', nullable: false, onDelete: 'RESTRICT')]
         private ProductType $productType,
         \DateTimeImmutable $now,
+        ?string $id,
     ) {
-        $this->id = Uuid::v7()->toRfc4122();
+        $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->createdAt = $this->changedAt = $now;
         $this->variants = new ArrayCollection();
         $this->values = new ArrayCollection();
         $this->skuClaims = new ArrayCollection();
     }
 
-    public static function create(ProductType $productType, \DateTimeImmutable $now): self
+    /**
+     * @param string|null $id kept when a removed product is restored, so what pointed to it finds it again
+     */
+    public static function create(ProductType $productType, \DateTimeImmutable $now, ?string $id = null): self
     {
-        return new self($productType, $now);
+        return new self($productType, $now, $id);
     }
 
     /**

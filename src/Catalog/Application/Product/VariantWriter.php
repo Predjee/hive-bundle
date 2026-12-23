@@ -65,12 +65,12 @@ final readonly class VariantWriter
      *
      * @throws CatalogRuleViolation
      */
-    public function put(Product $product, ?Variant $variant, AdminInput $input): Variant
+    public function put(Product $product, ?Variant $variant, AdminInput $input, ?string $newId = null): Variant
     {
         $values = $input->array('values');
         $complete = array_all($product->getProductType()->getAxes(), static fn ($axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
         if ($variant === null) {
-            $variant = $product->addVariant($this->axisValues($product, $values), $this->clock->now());
+            $variant = $product->addVariant($this->axisValues($product, $values), $this->clock->now(), $newId);
         } elseif ($complete) {
             $product->reaxis($variant, $this->axisValues($product, $values));
         }

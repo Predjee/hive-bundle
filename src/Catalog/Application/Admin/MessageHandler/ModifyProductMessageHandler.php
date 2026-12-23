@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
 use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
@@ -28,6 +30,7 @@ final readonly class ModifyProductMessageHandler
         private ProductRepositoryInterface $products,
         private ProductWriter $writer,
         private WebsitePublicationInterface $website,
+        private CatalogActivities $activities,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -42,6 +45,7 @@ final readonly class ModifyProductMessageHandler
         }
         $this->website->productChanged($product);
 
+        $this->activities->product(CatalogActivity::MODIFIED, $product, $message->locale);
         return $product;
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogTrashInterface;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
@@ -24,6 +27,8 @@ final readonly class RemoveCategoryMessageHandler
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
         private WebsitePublicationInterface $website,
+        private CatalogActivities $activities,
+        private CatalogTrashInterface $trash,
     ) {
     }
 
@@ -36,7 +41,9 @@ final readonly class RemoveCategoryMessageHandler
         if ($this->placements->productsIn($category) !== []) {
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.category_has_products');
         }
+        $this->trash->category($category);
         $this->categories->remove($category);
+        $this->activities->removed(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $category->getId(), $category->getNames()->first(), CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT);
         $this->website->categoryRemoved($message->id);
     }
 }

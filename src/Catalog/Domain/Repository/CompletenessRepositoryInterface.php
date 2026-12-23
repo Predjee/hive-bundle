@@ -18,4 +18,9 @@ interface CompletenessRepositoryInterface
     public function of(Product $product): array;
 
     public function add(Completeness $completeness): void;
+
+    /**
+     * Forgets the product's rows with the product, also where the database does not cascade.
+     */
+    public function removeOf(Product $product): void;
 }

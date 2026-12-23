@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
 
+use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
@@ -24,6 +25,7 @@ final readonly class CategoryViews
     public function __construct(
         private ViewBuilderFactoryInterface $views,
         private ContentLocalesInterface $locales,
+        private ?ActivityViewBuilderFactoryInterface $activity = null,
     ) {
     }
 
@@ -45,6 +47,9 @@ final readonly class CategoryViews
             ->setAddView(self::ADD)
             ->setEditView(self::EDIT));
         $this->forms($views, $locales, self::action($canAdd, 'sulu_admin.save'), [...self::action($canEdit, 'sulu_admin.save'), ...self::action($canDelete, 'sulu_admin.delete')]);
+        if ($this->activity !== null) {
+            $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)->setParent(self::EDIT));
+        }
     }
 
     /**

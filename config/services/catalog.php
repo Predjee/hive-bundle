@@ -6,6 +6,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogActivityLogInterface;
+use Yiggle\Hive\Catalog\Application\Activity\CatalogTrashInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
@@ -52,16 +54,19 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineUniqueValues;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogIndex;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Activity\SuluCatalogActivityLog;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Trash\SuluCatalogTrash;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluWebsitePublication;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
+use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogActivityLog;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
@@ -117,6 +122,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Transfer/Message/',
             __DIR__ . '/../../src/Catalog/Application/Transfer/MessageHandler/',
             __DIR__ . '/../../src/Catalog/Application/Transfer/TransferColumn.php',
+            __DIR__ . '/../../src/Catalog/Application/Activity/CatalogActivity.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/MessageHandler/StartBulkEditMessageHandler.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/ProductEditor.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Sulu/',
@@ -151,6 +157,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(WebsitePublicationInterface::class, NoWebsite::class);
         $services->alias(CatalogUrlsInterface::class, NoCatalogUrls::class);
         $services->alias(CatalogImagesInterface::class, NoCatalogImages::class);
+        $services->alias(CatalogActivityLogInterface::class, NoCatalogActivityLog::class);
+        $services->alias(CatalogTrashInterface::class, NoCatalogActivityLog::class);
 
         return;
     }
@@ -159,6 +167,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(WebsitePublicationInterface::class, SuluWebsitePublication::class);
     $services->alias(CatalogUrlsInterface::class, SuluCatalogUrls::class);
     $services->alias(CatalogImagesInterface::class, SuluCatalogImages::class);
+    $services->alias(CatalogActivityLogInterface::class, SuluCatalogActivityLog::class);
+    $services->alias(CatalogTrashInterface::class, SuluCatalogTrash::class);
     ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');

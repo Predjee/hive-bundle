@@ -53,8 +53,9 @@ final class Category
         #[ORM\ManyToOne(targetEntity: self::class)]
         #[ORM\JoinColumn(name: 'parent_id', nullable: true, onDelete: 'RESTRICT')]
         private ?self $parent,
+        ?string $id,
     ) {
-        $this->id = Uuid::v7()->toRfc4122();
+        $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->labels = new ArrayCollection();
         $this->path = ($parent === null ? '/' : $parent->path) . $this->id . '/';
         $this->depth = $parent === null ? 0 : $parent->depth + 1;
@@ -78,9 +79,9 @@ final class Category
      *
      * @throws CatalogRuleViolation
      */
-    public static function create(?self $parent, Labels $names, array $slugs = []): self
+    public static function create(?self $parent, Labels $names, array $slugs = [], ?string $id = null): self
     {
-        $category = new self($parent);
+        $category = new self($parent, $id);
         $category->rename($names, $slugs);
 
         return $category;
