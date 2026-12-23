@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductsList;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
@@ -45,6 +46,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([inline_service(PropertyMetadataMapperRegistry::class)->args([inline_service(ServiceLocator::class)->args([[]])])]);
     $services->set(PropertyFieldMetadata::class)->autowire();
     $services->set(ProductFormMetadataLoader::class)->autowire()->public();
+    $services->set(ProductsList::class)->autowire()->public();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\',
         '../../src/Catalog/UserInterface/Controller/Admin/'

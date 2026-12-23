@@ -67,9 +67,11 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 *Before a launch, the editor checks what is missing.*
 
-1. *Products* has filters *Product type*, *Active*, *Category*, *Not complete in …* and each filterable property.
-2. The *Complete* column shows the lowest score over the site's locales; hovering lists them.
-3. Opening a product jumps to the first tab with a missing required field.
+1. *Products* has filters *Product type*, *Active*, *Complete*, *Category* (with its subcategories) and each
+   filterable property with choices.
+2. The *Complete* column shows the score in the list's locale; *Not complete in* lists the other locales that miss
+   something.
+3. The product form marks each missing required field.
 
 ## 6. Organise categories
 

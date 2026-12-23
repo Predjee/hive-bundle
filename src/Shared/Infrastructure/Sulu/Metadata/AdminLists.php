@@ -40,7 +40,7 @@ final readonly class AdminLists implements ListMetadataLoaderInterface, FieldDes
     #[\Override]
     public function getMetadata(string $key, string $locale, array $metadataOptions = []): ?ListMetadata
     {
-        $builder = $this->build($key);
+        $builder = $this->build($key, $locale);
 
         return $builder === null ? null : $this->factory->metadata($builder, $locale);
     }
@@ -65,13 +65,13 @@ final readonly class AdminLists implements ListMetadataLoaderInterface, FieldDes
         return $fieldDescriptor;
     }
 
-    private function build(string $key): ?AdminListBuilder
+    private function build(string $key, string $locale = 'en'): ?AdminListBuilder
     {
         if (! $this->lists->has($key)) {
             return null;
         }
 
-        $builder = new AdminListBuilder();
+        $builder = new AdminListBuilder($locale);
         $this->lists->get($key)->build($builder);
 
         return $builder;

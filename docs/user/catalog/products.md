@@ -26,6 +26,14 @@ variants also needs one active, complete variant. The list shows "8 of 10" per p
 filters on *Complete* or *Not complete*; the form marks each missing field. Only complete products will show on the
 website in that language. A value missing in a language is never taken from another language for completeness.
 
+## Find products
+
+The filter button above the list narrows it by **product type**, **active**, **complete**, **category** (a category
+also finds the products in its subcategories) and every property marked *Use as filter* that has choices, such as
+*Colour*. Pick several values of one filter to see products with any of them; several filters together show only
+products that match all of them. The column **Not complete in** lists the languages a product still misses
+something in.
+
 ## Variants
 
 To make many at once, open *Make variants*: tick the values per property (for example four colours and five sizes)

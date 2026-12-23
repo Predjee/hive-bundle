@@ -132,6 +132,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame([[
             'productType' => 'T-shirt',
             'completeness' => '1 of 1',
+            'incompleteIn' => '',
             'id' => $id,
             'name' => 'Classic T-shirt',
             'sku' => null,

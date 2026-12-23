@@ -43,6 +43,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Product pages with labels, a picture and search engine texts.** A product type names which property is the
   product's picture and which give its title and description for search engines; the page shows labels instead of
   codes and sets the page title and meta description.
+- **Product list filters.** *Products* filters on product type, active, complete, category (with its subcategories)
+  and every filterable property with choices, and shows the languages a product is not complete in.
 
 ## [0.8.0] - 2026-12-23
 

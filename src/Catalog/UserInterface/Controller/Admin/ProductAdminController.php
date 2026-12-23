@@ -17,6 +17,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
+use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
@@ -51,8 +52,7 @@ final class ProductAdminController extends AbstractController
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 20)));
         $search = trim($request->query->getString('search'));
         $locale = ContentLocale::of($request);
-        $complete = $request->query->all('filter')['complete'] ?? null;
-        $result = $this->list->page($locale, $page, $limit, $search === '' ? null : $search, \is_string($complete) && $complete !== '' ? $complete === 'yes' : null);
+        $result = $this->list->page($locale, $page, $limit, $search === '' ? null : $search, ProductListFilter::fromList($request->query->all('filter')));
         $types = [];
         foreach ($this->productTypes->all() as $type) {
             $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
@@ -66,6 +66,7 @@ final class ProductAdminController extends AbstractController
                         '{filled}' => $row['filled'],
                         '{required}' => $row['required'],
                     ], 'admin', $request->getLocale()),
+                    'incompleteIn' => strtoupper(implode(', ', $row['incompleteIn'])),
                 ] + $row, $result['items']),
             ],
             'total' => $result['total'],

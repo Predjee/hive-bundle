@@ -26,15 +26,15 @@ final readonly class ProductListSearch
     }
 
     /**
-     * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool}>, total: int}
+     * @return array{items: list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>}>, total: int}
      */
-    public function page(string $locale, int $page, int $limit, ?string $search, ?bool $complete): array
+    public function page(string $locale, int $page, int $limit, ?string $search, ProductListFilter $filter): array
     {
         if ($search === null || ! $this->search->available()) {
-            return $this->list->page($locale, $page, $limit, $search, $complete);
+            return $this->list->page($locale, $page, $limit, $search, $filter);
         }
         $found = $this->search->search(new CatalogQuery($locale, $search, filters: new CatalogFilterSelection(shownOnly: false), paging: new CatalogPaging(self::MAX_FOUND)));
 
-        return $this->list->page($locale, $page, $limit, $search, $complete, $found->productIds);
+        return $this->list->page($locale, $page, $limit, $search, $filter, $found->productIds);
     }
 }

@@ -22,6 +22,19 @@ final class AdminListBuilder
     private ?string $entityClass = null;
 
     /**
+     * @param string $locale the editor's language, for labels that come from data instead of translations
+     */
+    public function __construct(
+        private readonly string $locale = 'en',
+    ) {
+    }
+
+    public function locale(): string
+    {
+        return $this->locale;
+    }
+
+    /**
      * The Doctrine entity the list reads through Sulu's list builder; columns then name an entity field to show.
      *
      * @param class-string $entityClass
