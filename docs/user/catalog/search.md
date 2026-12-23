@@ -46,3 +46,6 @@ Every save of a product, its variants, its categories or its completeness queues
 - **The admin product list** searches the texts of every property in the list's language.
 
 Only active products complete in a language are found on the website; the admin finds all products.
+
+`bin/console yiggle:hive:check` tells whether the index exists and holds the products; a site that had products
+before its search engine, or lost the index, runs `bin/console cmsig:seal:reindex --index=hive_catalog` once.

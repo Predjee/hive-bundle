@@ -73,6 +73,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The catalogue works after Sulu's own build.** The tab *General* and the property *Name* are made on first use
   when the schema was created without the release migration. `sulu:build` no longer fails on the catalogue's search
   schema before its tables exist.
+- **The setup check covers the catalogue's search index**: missing, or empty while there are products.
 - **One menu for the Hive settings.** House style, processing, catalogue setup, shop settings and invoice layout
   are under *Hive settings* instead of Sulu's *Settings* and *Sales*.
 - **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the

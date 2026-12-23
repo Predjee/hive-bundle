@@ -21,6 +21,9 @@ use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\Infrastructure\Check\CatalogIndexCheck;
+use Yiggle\Hive\Shared\Application\Check\CheckStatus;
 use Yiggle\Hive\Tests\Kernel\CatalogSearchTestKernel;
 
 /**
@@ -95,6 +98,22 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
                 'description' => 'Boten in een haven',
             ],
         ], 'nl'));
+    }
+
+    public function testTheSetupCheckTellsWhetherTheIndexHoldsTheProducts(): void
+    {
+        $engine = self::getContainer()->get(EngineInterface::class);
+        $products = self::getContainer()->get(ProductRepositoryInterface::class);
+        self::assertInstanceOf(EngineInterface::class, $engine);
+        self::assertInstanceOf(ProductRepositoryInterface::class, $products);
+        $check = new CatalogIndexCheck($products, $engine);
+        self::assertSame(CheckStatus::Ok, $check->check()[0]->status);
+
+        $engine->dropIndex(CatalogIndexFields::INDEX);
+        self::assertSame(CheckStatus::Error, $check->check()[0]->status);
+        $engine->createIndex(CatalogIndexFields::INDEX);
+        self::assertSame(CheckStatus::Warning, $check->check()[0]->status, 'Products but no documents: reindex.');
+        self::assertSame(CheckStatus::Skipped, new CatalogIndexCheck($products)->check()[0]->status);
     }
 
     public function testFilterByAChoiceAndANumberRangeAndSort(): void
