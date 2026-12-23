@@ -155,6 +155,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId() . '/document');
         self::assertResponseIsSuccessful();
         self::assertStringStartsWith('inline', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
+        self::assertStringContainsString("frame-ancestors 'self'", (string) $this->client->getResponse()->headers->get('Content-Security-Policy'), 'The invoice view shows it in a frame.');
     }
 
     public function testTheInvoiceListNeedsItsPermission(): void

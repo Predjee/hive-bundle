@@ -42,6 +42,15 @@ final class InvoiceResponseTest extends TestCase
         yield 'pdf download for the editor' => [InvoiceResponse::attachment($pdf)];
     }
 
+    public function testOnlyTheAdminViewMayFrameItOnTheSameSite(): void
+    {
+        $response = InvoiceResponse::framedBySelf(new RenderedInvoice('%PDF', 'application/pdf', 'invoice.pdf'));
+
+        self::assertStringEndsWith("frame-ancestors 'self'", (string) $response->headers->get('Content-Security-Policy'));
+        self::assertStringStartsWith('inline;', (string) $response->headers->get('Content-Disposition'));
+        self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
+    }
+
     public function testTheHtmlInvoiceNamesItsCharset(): void
     {
         $response = InvoiceResponse::inline(new RenderedInvoice('<p>Invoice</p>', 'text/html', 'invoice.html'));

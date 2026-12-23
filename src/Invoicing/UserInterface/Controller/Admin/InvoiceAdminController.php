@@ -55,7 +55,7 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
     {
         $this->requireList();
 
-        return InvoiceResponse::inline($this->renderer->render($this->invoice($id), $request->getLocale()));
+        return InvoiceResponse::framedBySelf($this->renderer->render($this->invoice($id), $request->getLocale()));
     }
 
     #[Route('/admin/api/hive/invoices/{id}/e-invoice', name: 'hive_invoice_e_invoice', methods: ['GET'])]

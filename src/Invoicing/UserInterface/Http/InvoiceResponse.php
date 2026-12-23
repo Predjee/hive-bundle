@@ -26,12 +26,20 @@ final class InvoiceResponse
         return self::response($invoice, HeaderUtils::DISPOSITION_ATTACHMENT);
     }
 
-    private static function response(RenderedInvoice $invoice, string $disposition): Response
+    /**
+     * For the admin's invoice view, which shows it in a frame of its own page; nothing else may frame it.
+     */
+    public static function framedBySelf(RenderedInvoice $invoice): Response
+    {
+        return self::response($invoice, HeaderUtils::DISPOSITION_INLINE, "'self'");
+    }
+
+    private static function response(RenderedInvoice $invoice, string $disposition, string $frameAncestors = "'none'"): Response
     {
         $response = new Response($invoice->content, Response::HTTP_OK, [
             'Content-Type' => $invoice->mimeType . ($invoice->mimeType === 'text/html' ? '; charset=UTF-8' : ''),
             'Content-Disposition' => HeaderUtils::makeDisposition($disposition, $invoice->filename),
-            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors " . $frameAncestors,
             'X-Content-Type-Options' => 'nosniff',
             'X-Robots-Tag' => 'noindex, nofollow',
             'Referrer-Policy' => 'no-referrer',
