@@ -179,6 +179,9 @@
     ]
   },
   "config": {
+    "audit": {
+      "abandoned": "report"
+    },
     "allow-plugins": {
       "php-http/discovery": true,
       "phpstan/extension-installer": true

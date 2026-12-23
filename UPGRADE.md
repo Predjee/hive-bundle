@@ -118,6 +118,8 @@
    [Mails](docs/developer/extending/mails.md#one-part-of-a-mail)).
 13. **Your own lifecycle mail types.** `LifecycleMailTypeInterface` gains `isAlwaysOn()`: return `false` for a mail
     the form switches on, as every mail type before. See [Mails](docs/developer/extending/mails.md).
+14. **New enum cases.** `WebhookEvent` gains `PaymentReceived` and `InvoiceOverdue`, and `FieldRole` gains
+    `ChamberOfCommerceNumber`. A `match` over either enum without a `default` arm needs the new cases.
 
 ## 0.6 to 0.7
 
