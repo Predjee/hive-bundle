@@ -84,10 +84,10 @@ final readonly class ProductViews
      */
     private function manyAtOnce(ViewCollection $views): void
     {
-        $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/products/:locale/bulk-edit', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
+        $views->add($this->views->createViewBuilder(self::BULK_EDIT, '/catalog/change-products/:locale', CatalogAdminKeys::BULK_EDIT_VIEW_TYPE)
             ->setOption('formKey', CatalogAdminKeys::FORM_BULK_EDIT)
             ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
-        $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/products/:locale/import', CatalogAdminKeys::IMPORT_VIEW_TYPE)
+        $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/import-products/:locale', CatalogAdminKeys::IMPORT_VIEW_TYPE)
             ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
     }
 

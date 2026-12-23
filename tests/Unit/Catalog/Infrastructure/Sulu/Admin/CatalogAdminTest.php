@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Sulu\Admin;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
@@ -46,6 +48,39 @@ final class CatalogAdminTest extends TestCase
 
         self::assertSame([CatalogAdminKeys::NAVIGATION_SETUP], array_map(static fn (NavigationItem $item): string => $item->getName(), $settings->getChildren()));
         self::assertSame([], $without->getChildren());
+    }
+
+    /**
+     * Sulu's router takes the first registered route whose pattern fits, so `/products/:locale/import` registered
+     * after `/products/:locale/:id` opens a product with the id "import"; `/add` works because it comes first.
+     */
+    public function testNoScreenIsShadowedByAnotherRoute(): void
+    {
+        $locales = $this->createStub(ContentLocalesInterface::class);
+        $locales->method('all')->willReturn(['en']);
+        $factory = new ViewBuilderFactory();
+        $collection = new ViewCollection();
+        new CatalogAdmin($this->security([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, CatalogAdminKeys::SETUP_SECURITY_CONTEXT]), new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales))->configureViews($collection);
+        $paths = [];
+        foreach ($collection->all() as $builder) {
+            $view = $builder->getView();
+            if ($view->getParent() === null) {
+                $paths[$view->getName()] = $view->getPath();
+            }
+        }
+
+        $shadowed = [];
+        $order = array_flip(array_keys($paths));
+        foreach ($paths as $name => $path) {
+            foreach (\array_slice($paths, 0, $order[$name], true) as $other => $pattern) {
+                $regex = '#^' . preg_replace('#:\w+#', '[^/]+', $pattern) . '$#';
+                if ($other !== $name && ! str_contains($path, ':id') && str_contains($pattern, ':id') && preg_match($regex, (string) preg_replace('#:\w+#', 'x', $path)) === 1) {
+                    $shadowed[] = $path . ' fits ' . $pattern;
+                }
+            }
+        }
+
+        self::assertSame([], $shadowed);
     }
 
     public function testProductsCategoriesAndSetupHaveTheirOwnRights(): void
