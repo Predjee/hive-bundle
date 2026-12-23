@@ -10,6 +10,8 @@ use Yiggle\Hive\Catalog\Application\Bulk\BulkOperations;
 use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\RequiredIf;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 
 /**
  * *Change products*: the choice of operation, then the chosen operation's own fields. The value fields of
@@ -42,9 +44,20 @@ final readonly class BulkEditForm implements AdminFormInterface
             $section = $form->section($key);
             $operation->fields(new BulkFields($section));
             foreach ($section->fields() as $field) {
-                $own = $field->visibleCondition();
-                $field->visibleIf(self::chosen($key) . ($own === null ? '' : ' && (' . $own . ')'));
+                self::onlyFor($field, $key);
             }
+        }
+    }
+
+    /**
+     * Shown, and required when the operation asks it, only while its operation is chosen.
+     */
+    private static function onlyFor(SettingsField $field, string $key): void
+    {
+        $own = $field->visibleCondition();
+        $field->visibleIf(self::chosen($key) . ($own === null ? '' : ' && (' . $own . ')'));
+        if ($field->isRequired()) {
+            RequiredIf::on($field, StartBulkEditMessage::OPERATION, $key);
         }
     }
 
