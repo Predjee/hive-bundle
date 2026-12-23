@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
@@ -26,6 +27,7 @@ final readonly class ModifyProductMessageHandler
     public function __construct(
         private ProductRepositoryInterface $products,
         private ProductWriter $writer,
+        private WebsitePublicationInterface $website,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -38,6 +40,7 @@ final readonly class ModifyProductMessageHandler
         foreach ($this->tabs as $tab) {
             $tab->write($product->getId(), $message->data, $message->locale);
         }
+        $this->website->productChanged($product);
 
         return $product;
     }

@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -23,6 +24,7 @@ final readonly class CreateProductMessageHandler
         private ProductRepositoryInterface $products,
         private ProductTypeRepositoryInterface $productTypes,
         private ProductWriter $writer,
+        private WebsitePublicationInterface $website,
     ) {
     }
 
@@ -31,6 +33,7 @@ final readonly class CreateProductMessageHandler
         $productType = $this->productTypes->get($message->productTypeId) ?? throw CatalogItemNotFound::of('product type', $message->productTypeId);
         $product = $this->writer->create($productType, AdminInput::of($message->data, $message->locale));
         $this->products->add($product);
+        $this->website->productChanged($product);
 
         return $product;
     }

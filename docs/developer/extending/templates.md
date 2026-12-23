@@ -41,6 +41,8 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
+| `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView`, `variant` one of its shown variants or null (`?variant=<id>`); extends `theme.page_template` |
+| `catalog/category.html.twig` | A category's page: `category` is a `CategoryPage` with its name, its shown products in order and its subcategories; extends `theme.page_template` |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 
@@ -66,6 +68,8 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_order_notices(hiveForm, receipt)` – the messages the order summary shows (commerce only).
 - `hive_tax_label(row, locale = null)` – the name of a tax breakdown row: `VAT 21%`, `VAT 19% (Germany)`,
   `VAT reverse-charged`, `VAT exempt`, in the regime's name for the tax.
+- `hive_product_url(id)`, `hive_category_url(id)` – the page of a product or category in the current language, or
+  null when it has none (catalogue on).
 - `hive_tax_included(row, currency, locale = null)` – a consumer's line under the total: `Including €2.10 VAT (21%)`.
 
 ## Order summary

@@ -61,6 +61,22 @@ final readonly class ProductView
         return $this->values;
     }
 
+    /**
+     * Whether the website may show it in this locale: active and complete there.
+     */
+    public function isShown(): bool
+    {
+        return $this->identity->enabled && $this->completeness->complete;
+    }
+
+    /**
+     * @return list<ProductView> the variants the website may show
+     */
+    public function shownVariants(): array
+    {
+        return array_values(array_filter($this->variants, static fn (self $variant): bool => $variant->isShown()));
+    }
+
     public function isVariant(): bool
     {
         return $this->identity->variantId !== null;

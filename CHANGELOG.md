@@ -31,6 +31,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language; a category moves with its
   subtree, lists its products in a drag order, and goes only once emptied. Products choose their categories. See
   [Categories](docs/user/catalog/categories.md).
+- **Products on the website.** In a Sulu site, active and complete products and their categories get pages per
+  language (`/products/…`, `/categories/…`) with templates a host overrides, a product selection property type for
+  page templates and smart content *Products* by category and product type; saving clears their cached pages.
 
 ## [0.8.0] - 2026-12-23
 

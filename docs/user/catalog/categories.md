@@ -21,3 +21,11 @@
 - On a product, *Categories* chooses the categories it is in. A product new to a category comes last.
 
 Change a URL part only before pages or other sites link to the category: the old address does not redirect.
+
+## On the website
+
+In a Sulu site, each active product that is complete in a language has a page at `/products/<its name>`, and each
+category at `/categories/<its URL parts>`, in that language. A product that is inactive or incomplete there is not
+found. On pages, the property type *Products* (`hive_catalog_product_selection`) chooses products by hand, and smart
+content *Products* lists them from a category, with or without its subcategories, of chosen product types. Saving a
+product or category clears its cached pages.

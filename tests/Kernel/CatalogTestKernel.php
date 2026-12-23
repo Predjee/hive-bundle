@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Tests\Kernel;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CategoryPageController;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPageController;
 
 /**
  * The catalogue switched on.
@@ -40,5 +42,8 @@ final class CatalogTestKernel extends MinimalTestKernel
     {
         parent::configureRoutes($routes);
         $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Admin/', 'attribute');
+        // As Sulu's routes send them: the pages of a product and of a category.
+        $routes->add('test_catalog_product', '/test-catalog/products/{productId}')->controller(ProductPageController::class);
+        $routes->add('test_catalog_category', '/test-catalog/categories/{categoryId}')->controller(CategoryPageController::class);
     }
 }

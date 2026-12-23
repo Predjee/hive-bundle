@@ -1,0 +1,26 @@
+{#- A category's page. Override it as templates/bundles/YiggleHiveBundle/catalog/category.html.twig; read `category`
+    (a CategoryPage: its name, its shown products in order, and its subcategories). `hive_product_url(id)` and
+    `hive_category_url(id)` give their pages. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }} hive-catalog-category">
+    <h1>{{ category.name }}</h1>
+    {% if category.children is not empty %}
+        <ul class="hive-catalog-category__children">
+            {% for id, name in category.children %}
+                {% set url = hive_category_url(id) %}
+                <li>{% if url %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <ul class="hive-catalog-category__products">
+        {% for product in category.products %}
+            {% set url = hive_product_url(product.id) %}
+            <li>{% if url %}<a href="{{ url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</main>
+{% endblock %}

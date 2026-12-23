@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\CategoryDataMapper;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -21,6 +22,7 @@ final readonly class ModifyCategoryMessageHandler
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private CategoryDataMapper $mapper,
+        private WebsitePublicationInterface $website,
     ) {
     }
 
@@ -28,6 +30,7 @@ final readonly class ModifyCategoryMessageHandler
     {
         $category = $this->categories->get($message->id) ?? throw CatalogItemNotFound::of('category', $message->id);
         $this->mapper->apply($category, AdminInput::of($message->data, $message->locale));
+        $this->website->categoryChanged($category);
 
         return $category;
     }

@@ -1,0 +1,26 @@
+{#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig; read `product`
+    (a ProductView) and `variant` (one of its shown variants, or null). -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }} hive-catalog-product">
+    <h1>{{ product.name }}</h1>
+    {% set shown = variant ?? product %}
+    {% if shown.sku %}<p class="hive-catalog-product__sku">{{ shown.sku }}</p>{% endif %}
+    <dl class="hive-catalog-product__values">
+        {% for code, value in shown.values|filter((value, code) => code != 'name' and value.text != '') %}
+            <dt>{{ code }}</dt>
+            <dd>{{ value.text }}</dd>
+        {% endfor %}
+    </dl>
+    {% if product.shownVariants is not empty %}
+        <ul class="hive-catalog-product__variants">
+            {% for option in product.shownVariants %}
+                <li><a href="?variant={{ option.identity.variantId|url_encode }}">{{ option.sku }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</main>
+{% endblock %}

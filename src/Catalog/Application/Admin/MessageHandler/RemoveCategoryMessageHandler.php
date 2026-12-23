@@ -8,6 +8,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -22,6 +23,7 @@ final readonly class RemoveCategoryMessageHandler
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
+        private WebsitePublicationInterface $website,
     ) {
     }
 
@@ -35,5 +37,6 @@ final readonly class RemoveCategoryMessageHandler
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.category_has_products');
         }
         $this->categories->remove($category);
+        $this->website->categoryRemoved($message->id);
     }
 }
