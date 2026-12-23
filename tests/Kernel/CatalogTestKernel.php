@@ -24,6 +24,9 @@ final class CatalogTestKernel extends MinimalTestKernel
     {
         parent::configureContainer($container, $loader);
 
+        $container->loadFromExtension('framework', [
+            'enabled_locales' => ['en', 'nl'],
+        ]);
         $container->loadFromExtension($this->configurationKey(), [
             'catalog' => [
                 'enabled' => true,

@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ValueRow;
 
@@ -24,11 +25,12 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     }
 
     #[\Override]
-    public function page(string $locale, int $page, int $limit, ?string $search): array
+    public function page(string $locale, int $page, int $limit, ?string $search, ?bool $complete = null): array
     {
-        $rows = $this->query($locale, $search)
+        $rows = $this->query($locale, $search, $complete)
             ->select('product.id AS id', 'name.stringValue AS productName', 'IDENTITY(product.productType) AS productType', 'product.sku AS sku', 'product.enabled AS enabled')
             ->addSelect('(SELECT COUNT(variant.id) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Variant variant WHERE variant.product = product) AS variants')
+            ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete')
             ->orderBy('product.createdAt', 'DESC')
             ->addOrderBy('product.id', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
@@ -44,18 +46,25 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
                 'sku' => \is_string($row['sku']) ? $row['sku'] : null,
                 'enabled' => (bool) $row['enabled'],
                 'variants' => (int) $row['variants'],
+                'filled' => (int) $row['filled'],
+                'required' => (int) $row['required'],
+                'complete' => (bool) $row['complete'],
             ], $rows)),
-            'total' => (int) $this->query($locale, $search)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult(),
+            'total' => (int) $this->query($locale, $search, $complete)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult(),
         ];
     }
 
-    private function query(string $locale, ?string $search): QueryBuilder
+    private function query(string $locale, ?string $search, ?bool $complete): QueryBuilder
     {
         $query = $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
             ->leftJoin(ValueRow::class, 'name', 'WITH', 'name.product = product AND name.variant IS NULL AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
+            ->leftJoin(Completeness::class, 'completeness', 'WITH', 'completeness.ownerId = product.id AND completeness.locale = :locale')
             ->setParameter('locale', $locale)
             ->setParameter('name', Attribute::NAME);
+        if ($complete !== null) {
+            $query->andWhere('COALESCE(completeness.complete, false) = :complete')->setParameter('complete', $complete);
+        }
         if ($search !== null) {
             $query->andWhere('LOWER(name.stringValue) LIKE :search OR LOWER(product.sku) LIKE :search')
                 ->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');

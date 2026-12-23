@@ -10,11 +10,13 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -31,6 +33,7 @@ final class ProductTypeAdminController extends AbstractController
     public function __construct(
         private readonly ProductTypeRepositoryInterface $productTypes,
         private readonly CatalogAdminWriter $writer,
+        private readonly MessageBusInterface $bus,
     ) {
     }
 
@@ -74,8 +77,11 @@ final class ProductTypeAdminController extends AbstractController
         $this->writer->require(PermissionTypes::EDIT);
         $locale = ContentLocale::of($request);
         $type = $this->writer->write(new ModifyProductTypeMessage($id, $request->toArray(), $locale), ProductType::class, $request->getLocale());
+        $response = new JsonResponse($this->data($type, $locale));
+        // Once the change is saved, as a worker or this request counts the products against it.
+        $this->bus->dispatch(new RefreshCompleteness($id));
 
-        return new JsonResponse($this->data($type, $locale));
+        return $response;
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_delete', methods: ['DELETE'])]

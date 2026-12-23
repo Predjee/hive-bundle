@@ -15,7 +15,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *
  * - The mails of the last day get their count in `hive_mail_volume`, so a hosting limit is seen coming.
  * - The catalogue gets its tabs, properties, choices and product types, with the tab *General* and the property `name`
- *   that every product type starts with, and its products, variants, article numbers and values.
+ *   that every product type starts with, and its products, variants, article numbers, values and completeness.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -391,12 +391,33 @@ final class Version20270501120000 extends AbstractMigration
                 'FK_A47CBD46B6E62EFA' => ['attribute_id', 'hive_catalog_attributes', 'id', 'RESTRICT'],
             ],
         ],
+        'hive_catalog_completeness' => [
+            'columns' => [
+                'owner_id' => self::UUID,
+                'locale' => self::LOCALE,
+                'product_id' => self::UUID,
+                'variant_id' => self::OPTIONAL_UUID,
+                'filled' => [Types::SMALLINT, []],
+                'required' => [Types::SMALLINT, []],
+                'complete' => [Types::BOOLEAN, []],
+            ],
+            'primary' => ['owner_id', 'locale'],
+            'indexes' => [
+                'hive_catalog_completeness_locale' => ['locale', 'complete'],
+                'IDX_9E4F77094584665A' => ['product_id'],
+                'IDX_9E4F77093B69A9AF' => ['variant_id'],
+            ],
+            'foreignKeys' => [
+                'FK_9E4F77094584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+                'FK_9E4F77093B69A9AF' => ['variant_id', 'hive_catalog_variants', 'id', 'CASCADE'],
+            ],
+        ],
     ];
 
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices, product types, products, variants and values of the catalogue.';
+        return 'Yiggle Hive 0.9: a count of the mails of the last day; the tabs, properties, choices, product types, products, variants, values and completeness of the catalogue.';
     }
 
     #[\Override]

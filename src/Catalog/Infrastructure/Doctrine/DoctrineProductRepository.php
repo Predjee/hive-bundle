@@ -57,6 +57,25 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
     }
 
     #[\Override]
+    public function idsOfType(string $productTypeId): array
+    {
+        /** @var list<string> */
+        return $this->createQueryBuilder('product')
+            ->select('product.id')
+            ->where('product.productType = :type')
+            ->setParameter('type', $productTypeId)
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
+
+    #[\Override]
+    public function saveAndForget(): void
+    {
+        $this->getEntityManager()->flush();
+        $this->getEntityManager()->clear();
+    }
+
+    #[\Override]
     public function remove(Product $product): void
     {
         $this->getEntityManager()->remove($product);

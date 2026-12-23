@@ -25,6 +25,7 @@ final readonly class ProductWriter
         private ValueWriter $values,
         private VariantWriter $variants,
         private SkuGuard $skus,
+        private CompletenessRecorder $completeness,
         private ClockInterface $clock,
     ) {
     }
@@ -60,5 +61,6 @@ final readonly class ProductWriter
             $product->guardUniqueAmongVariants($link->getAttribute());
         }
         $product->touch($this->clock->now());
+        $this->completeness->refresh($product);
     }
 }

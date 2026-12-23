@@ -29,5 +29,10 @@ final readonly class ProductsList implements AdminListInterface
         $list->column('productType', self::LABEL . 'product_type')->alwaysVisible()->notSortable()->shrink();
         $list->column('variants', self::LABEL . 'variants')->alwaysVisible()->notSortable()->shrink();
         $list->column('enabled', self::LABEL . 'enabled')->alwaysVisible()->notSortable()->type('bool')->shrink();
+        $list->column('completeness', self::LABEL . 'completeness')->alwaysVisible()->notSortable()->shrink();
+        $list->column('complete', self::LABEL . 'complete')->notSortable()->type('bool')->filterOptions([
+            'yes' => self::LABEL . 'complete_yes',
+            'no' => self::LABEL . 'complete_no',
+        ]);
     }
 }

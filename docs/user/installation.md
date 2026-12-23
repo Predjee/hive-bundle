@@ -194,6 +194,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
+            'Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness': async  # with the catalogue
 ```
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down

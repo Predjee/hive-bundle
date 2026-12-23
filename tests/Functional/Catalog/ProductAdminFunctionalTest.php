@@ -131,12 +131,16 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         $list = $this->send('GET', '?search=classic', null, 'en');
         self::assertSame([[
             'productType' => 'T-shirt',
+            'completeness' => '1 of 1',
             'id' => $id,
             'name' => 'Classic T-shirt',
             'sku' => null,
             'enabled' => true,
             'variants' => 3,
-        ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS]);
+            'filled' => 1,
+            'required' => 1,
+            'complete' => true,
+        ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS], 'The product holds one required value, its name; its variants count their own.');
     }
 
     public function testTheFormFollowsTheProductType(): void

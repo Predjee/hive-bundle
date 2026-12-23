@@ -43,6 +43,7 @@ erDiagram
 | `hive_catalog_variants` | `id`, `product_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `position`, `axis_key` `VARCHAR(255)`, `external_id`, `created_at`, `changed_at` | FK `product_id` cascade; unique (`product_id`, `axis_key`) |
 | `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `owner_id` (the product or variant holding it) | PK `sku`; FK `product_id` cascade |
 | `hive_catalog_values` | see [Values](#values) | |
+| `hive_catalog_completeness` | `owner_id`, `locale`, `product_id`, `variant_id` nullable, `filled`, `required`, `complete` | PK (`owner_id`, `locale`); index (`locale`, `complete`); FKs cascade |
 | `hive_catalog_categories` | `id`, `parent_id` nullable, `path` `VARCHAR(255)`, `depth`, `position`, `external_id` | FK `parent_id` restrict; index `path` |
 | `hive_catalog_category_translations` | `category_id`, `locale`, `name`, `slug` | PK (`category_id`, `locale`); FK cascade |
 | `hive_catalog_product_categories` | `product_id`, `category_id`, `position` | PK (`product_id`, `category_id`); index (`category_id`, `position`); FKs cascade |
@@ -131,13 +132,16 @@ Per locale, without fallback. A translatable required property counts in that lo
 - A **product with variants** is complete when every required `shared` and `overridable` property it holds has a
   value, and at least one enabled variant is complete.
 
-The website lists enabled, complete products and, for a product with variants, its enabled, complete variants. The
-admin shows "Complete in Dutch: 8 of 10" per product and locale.
+Completeness is recorded per product and variant in every content locale on each save, and counted again through
+the message `RefreshCompleteness` when a product type changes; route it to a worker for large catalogues. The website
+lists enabled, complete products and, for a product with variants, its enabled, complete variants. The admin shows
+"8 of 10" per product in the list's locale, filters on it and marks the missing fields in the form.
 
 ## Locale fallback
 
-The website resolves a translatable value in the visitor's locale, and when missing, along the webspace's locale
-chain. A non-translatable value is the same everywhere. The admin edits one locale and never shows a fallback value
+The website resolves a translatable value in the visitor's locale, and when missing, in its language (`de` for
+`de_at`) and then the site's default locale. `ProductViewProviderInterface` (`@api`) gives a product or variant as a
+`ProductView`: its values presented by their types, with that fallback. A non-translatable value is the same everywhere. The admin edits one locale and never shows a fallback value
 as filled in.
 
 ## Deletion

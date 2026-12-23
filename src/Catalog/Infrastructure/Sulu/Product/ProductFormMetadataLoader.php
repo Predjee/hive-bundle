@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
@@ -35,6 +36,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         private TranslatorInterface $translator,
         #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
         private SchemaMetadataProvider $schema,
+        private CompletenessCalculator $completeness,
     ) {
     }
 
@@ -52,7 +54,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $form = new FormMetadata();
         $form->setKey($key);
         $items = $key === CatalogAdminKeys::FORM_PRODUCT
-            ? $this->productItems($product->getProductType(), $locale)
+            ? $this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale))
             : [$this->variants($product->getProductType(), $locale)];
         foreach ($items as $item) {
             $form->addItem($item);
@@ -63,9 +65,11 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
     }
 
     /**
+     * @param list<string> $missing codes of required properties without a value in the locale, marked as such
+     *
      * @return list<FieldMetadata|SectionMetadata>
      */
-    private function productItems(ProductType $type, string $locale): array
+    private function productItems(ProductType $type, string $locale, array $missing): array
     {
         $items = [
             $this->field('sku', 'text_line', $type->hasVariants() ? 'model_number' : 'sku', $locale, 6),
@@ -78,7 +82,8 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
                 $sections[$group->getId()] = new SectionMetadata($group->getCode()->value);
                 $sections[$group->getId()]->setLabel($group->getLabels()->in($locale) ?? $group->getLabels()->first(), $locale);
             }
-            foreach ($this->properties->fields($link->getAttribute(), $locale) as $field) {
+            $help = \in_array($link->getAttribute()->getCode()->value, $missing, true) ? $this->trans('missing', $locale) : null;
+            foreach ($this->properties->fields($link->getAttribute(), $locale, $help) as $field) {
                 $sections[$group->getId()]->addItem($field);
             }
         }

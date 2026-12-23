@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\View;
+
+use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
+use Yiggle\Hive\Catalog\Application\Product\ProductValues;
+use Yiggle\Hive\Catalog\Application\Product\ResolvedValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
+use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
+
+/**
+ * @internal
+ */
+final readonly class ProductViewBuilder
+{
+    public function __construct(
+        private ProductValues $values,
+        private AttributeTypeRegistry $types,
+        private CompletenessCalculator $completeness,
+        private LocaleChain $chain,
+    ) {
+    }
+
+    public function build(Product $product, ?Variant $variant, string $locale): ProductView
+    {
+        $presented = [];
+        foreach ($this->resolved($product, $variant, $locale) as $code => [$resolved, $foundIn]) {
+            $attribute = $resolved->attribute;
+            $presented[$code] = $resolved->value->isEmpty()
+                ? PresentedValue::none()
+                : $this->types->get($attribute->getType())->present($resolved->value, new PresentationContext($attribute->getSettings(), $foundIn, self::choiceLabels($attribute, $foundIn)));
+        }
+
+        return new ProductView(
+            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled()),
+            $locale,
+            $this->completeness->score($product, $variant, $locale),
+            $presented,
+            $variant === null ? array_map(fn (Variant $one): ProductView => $this->build($product, $one, $locale), $product->getVariants()) : [],
+        );
+    }
+
+    /**
+     * Each value from the first locale of the chain that has it.
+     *
+     * @return array<string, array{ResolvedValue, string}> by code, with the locale it was found in
+     */
+    private function resolved(Product $product, ?Variant $variant, string $locale): array
+    {
+        $resolved = [];
+        foreach ($this->chain->of($locale) as $candidate) {
+            foreach ($this->values->of($product, $variant, $candidate) as $code => $value) {
+                if (! isset($resolved[$code]) || ($resolved[$code][0]->value->isEmpty() && ! $value->value->isEmpty())) {
+                    $resolved[$code] = [$value, $candidate];
+                }
+            }
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * @return array<string, string> option id => label
+     */
+    private static function choiceLabels(Attribute $attribute, string $locale): array
+    {
+        $labels = [];
+        foreach ($attribute->getChoices() as $choice) {
+            $labels[$choice->getId()] = $choice->getLabels()->in($locale) ?? $choice->getLabels()->first();
+        }
+
+        return $labels;
+    }
+}

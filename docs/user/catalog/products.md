@@ -19,6 +19,13 @@ their product type; set those up first, see [Setting up the catalogue](setting-u
 Switch the language at the top of the form. Properties that are *Different per language* take a value per language;
 the others show the same value in every language. A language you have not filled in yet stays empty.
 
+## Complete or not
+
+A product is complete in a language when every required property has a value in that language; a product with
+variants also needs one active, complete variant. The list shows "8 of 10" per product in the list's language and
+filters on *Complete* or *Not complete*; the form marks each missing field. Only complete products will show on the
+website in that language. A value missing in a language is never taken from another language for completeness.
+
 ## Variants
 
 A product of a type that varies (for example in size) has a *Variants* tab.

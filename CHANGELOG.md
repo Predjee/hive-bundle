@@ -24,6 +24,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   per language, and their variants with their own article numbers and values; a value set per variant may fall back
   to the product's. A slice or host adds a tab to every product with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
+- **Completeness per language.** The product list shows how complete each product is in its language and filters on
+  it, and the form marks missing required fields. Developers read a product or variant for the website as a
+  `ProductView` from `ProductViewProviderInterface`, with missing translations taken from the language and then the
+  site's default.
 
 ## [0.8.0] - 2026-12-23
 

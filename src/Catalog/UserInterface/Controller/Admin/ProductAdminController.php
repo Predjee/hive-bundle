@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
@@ -38,6 +39,7 @@ final class ProductAdminController extends AbstractController
         private readonly ProductListQueryInterface $list,
         private readonly ProductFormData $data,
         private readonly CatalogAdminWriter $writer,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -49,7 +51,8 @@ final class ProductAdminController extends AbstractController
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', 20)));
         $search = trim($request->query->getString('search'));
         $locale = ContentLocale::of($request);
-        $result = $this->list->page($locale, $page, $limit, $search === '' ? null : $search);
+        $complete = $request->query->all('filter')['complete'] ?? null;
+        $result = $this->list->page($locale, $page, $limit, $search === '' ? null : $search, \is_string($complete) && $complete !== '' ? $complete === 'yes' : null);
         $types = [];
         foreach ($this->productTypes->all() as $type) {
             $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
@@ -57,8 +60,12 @@ final class ProductAdminController extends AbstractController
 
         return new JsonResponse([
             '_embedded' => [
-                CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => array_map(static fn (array $row): array => [
+                CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => array_map(fn (array $row): array => [
                     'productType' => $types[$row['productType']] ?? '',
+                    'completeness' => $this->translator->trans('yiggle_hive.catalog.product.score', [
+                        '{filled}' => $row['filled'],
+                        '{required}' => $row['required'],
+                    ], 'admin', $request->getLocale()),
                 ] + $row, $result['items']),
             ],
             'total' => $result['total'],

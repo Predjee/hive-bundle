@@ -18,6 +18,16 @@ interface ProductRepositoryInterface
 
     public function add(Product $product): void;
 
+    /**
+     * @return list<string>
+     */
+    public function idsOfType(string $productTypeId): array;
+
+    /**
+     * Writes what changed and lets go of the loaded products, for work in batches outside a request.
+     */
+    public function saveAndForget(): void;
+
     public function remove(Product $product): void;
 
     /**

@@ -870,6 +870,12 @@ yiggle_hive:
       catalog: Catalogue
       products: 'Products'
     product:
+      score: '{filled} of {required}'
+      completeness: 'Complete'
+      complete: 'Complete in this language'
+      complete_yes: 'Complete'
+      complete_no: 'Not complete'
+      missing: 'Required, and missing in this language.'
       products: 'Products'
       product_type: 'Product type'
       name: 'Name'
