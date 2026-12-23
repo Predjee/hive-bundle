@@ -16,6 +16,7 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
+| [053](053-catalog-model-after-sulu-product-bundle.md) | Give the catalogue attribute modes, values in parts, measurements and external identifiers, and show products without draft and live | Accepted | `Catalog`, `Shop`, `Shared` |
 | [052](052-help-lives-in-the-admin.md) | Build each screen's help from its own metadata and from facts the contexts report | Accepted | `Shared`, admin screens |
 | [051](051-invoices-take-the-house-style-when-issued.md) | Take the house style into a new layout version when an invoice is issued | Accepted | `Invoicing`, `Shared` |
 | [050](050-e-invoices-go-out-through-channels.md) | Send e-invoices through channels, written from one EN 16931 document | Accepted | `Invoicing`, `Ordering`, `Notification`, `Processing` |
@@ -42,7 +43,7 @@ reopen settled questions without new arguments.
 | [020](020-frontend-contract.md) | The server decides, the browser shows, and the frontend holds to a written contract | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Shared` |
 | [021](021-shop-settings-and-tax-rates.md) | Settle each commerce setting on one level, and let administrators keep tax rates current | Accepted | `Commerce`, `Form` |
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
-| [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
+| [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted, amended by 038 and 053 | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
 | [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted, no invoices offline superseded by [042](042-money-received-by-hand-pays-the-order.md) | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |

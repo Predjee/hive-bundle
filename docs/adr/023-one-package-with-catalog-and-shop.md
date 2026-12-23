@@ -5,6 +5,8 @@
 Accepted (2026-12-07). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md): its points on the PIM
 and the bridge are replaced, its order, tax, invoice, refund and availability decisions stay.
 Point 7 superseded by [ADR 038](038-release-based-contracts.md) (2026-12-11).
+§3 and §5 amended by [ADR 053](053-catalog-model-after-sulu-product-bundle.md) (2026-12-23): attribute modes per
+product type, values in parts, measurements, external identifiers, and products without draft and live.
 
 ## Context
 
@@ -234,8 +236,10 @@ Each of these gets its own ADR when real demand shows its shape; none is built i
 
 ## Alternatives considered
 
-- **`sulu/product-bundle` as the PIM (ADR 019):** unreleased, XML-only admin that projects cannot extend in PHP, and
-  its release pace is outside our control. A catalogue is central enough to a shop to own.
+- **`sulu/product-bundle` as the PIM (ADR 019):** unreleased when this was decided; 1.0.0-RC2 (2026-12-17) still
+  stores every value per locale and per draft/live stage, takes a value's shape from an XML form fragment, stores
+  numbers as floats and has open entities with setters. Its model ideas are taken in
+  [ADR 053](053-catalog-model-after-sulu-product-bundle.md); a catalogue is central enough to a shop to own.
 - **Separate packages in separate repositories (bundle, shop bridge, PIM):** the cleanest boundary on paper, but three
   CIs, three releases and version constraints between them for one maintainer. deptrac gives the same boundary inside
   one package.
