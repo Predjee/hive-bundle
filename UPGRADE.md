@@ -5,7 +5,8 @@
 ### Steps
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
-   creates `hive_mail_volume`, the count of the mails of the last 24 hours.
+   creates `hive_mail_volume`, the count of the mails of the last 24 hours, and the catalogue's `hive_catalog_*`
+   tables with the tab *General* and the property *Name*. They are created whether the catalogue is on or not.
 
 ## 0.7 to 0.8
 

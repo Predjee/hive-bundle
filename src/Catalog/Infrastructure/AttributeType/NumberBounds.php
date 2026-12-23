@@ -8,7 +8,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 
 /**
- * The lowest and highest number a property accepts, kept at the property's scale.
+ * The lowest and highest number a property accepts, kept as entered so the settings read back as they were typed.
  *
  * @internal
  */
@@ -21,7 +21,7 @@ final class NumberBounds
     /**
      * @param array<string, mixed> $input
      *
-     * @return array{min: ?int, max: ?int}
+     * @return array{min: ?string, max: ?string}
      *
      * @throws InvalidAttributeInput
      */
@@ -34,8 +34,8 @@ final class NumberBounds
         }
 
         return [
-            'min' => $min,
-            'max' => $max,
+            'min' => $min === null ? null : Decimal::text($min, $scale),
+            'max' => $max === null ? null : Decimal::text($max, $scale),
         ];
     }
 
@@ -44,12 +44,12 @@ final class NumberBounds
      */
     public static function check(int $value, AttributeSettings $settings, int $scale): int
     {
-        $min = $settings->int('min');
-        $max = $settings->int('max');
-        if (($min !== null && $value < $min) || ($max !== null && $value > $max)) {
+        $min = $settings->string('min');
+        $max = $settings->string('max');
+        if (($min !== '' && $value < Decimal::scaled($min, $scale)) || ($max !== '' && $value > Decimal::scaled($max, $scale))) {
             throw InvalidAttributeInput::because('yiggle_hive.catalog.error.out_of_bounds', [
-                '{min}' => $min === null ? '…' : Decimal::text($min, $scale),
-                '{max}' => $max === null ? '…' : Decimal::text($max, $scale),
+                '{min}' => $min ?: '…',
+                '{max}' => $max ?: '…',
             ]);
         }
 

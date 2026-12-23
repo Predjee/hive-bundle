@@ -15,6 +15,11 @@ interface AttributeGroupRepositoryInterface
 
     public function getByCode(string $code): ?AttributeGroup;
 
+    /**
+     * @return list<AttributeGroup> with their labels
+     */
+    public function all(): array;
+
     public function add(AttributeGroup $entity): void;
 
     public function remove(AttributeGroup $entity): void;

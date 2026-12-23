@@ -15,6 +15,11 @@ interface ProductTypeRepositoryInterface
 
     public function getByCode(string $code): ?ProductType;
 
+    /**
+     * @return list<ProductType> with their labels
+     */
+    public function all(): array;
+
     public function add(ProductType $entity): void;
 
     public function remove(ProductType $entity): void;

@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Sulu\Admin;
 
 use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Admin\Admin;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogAdmin;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogSetupViews;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 final class CatalogAdminTest extends TestCase
@@ -26,9 +31,18 @@ final class CatalogAdminTest extends TestCase
         self::assertFalse($this->navigation([])->has(CatalogAdminKeys::NAVIGATION_CATALOG));
     }
 
+    public function testTheSetupRightAddsTheCatalogueToTheSettings(): void
+    {
+        $settings = $this->navigation([CatalogAdminKeys::SETUP_SECURITY_CONTEXT])->get(Admin::SETTINGS_NAVIGATION_ITEM);
+        $without = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT])->get(Admin::SETTINGS_NAVIGATION_ITEM);
+
+        self::assertSame([CatalogAdminKeys::NAVIGATION_SETUP], array_map(static fn (NavigationItem $item): string => $item->getName(), $settings->getChildren()));
+        self::assertSame([], $without->getChildren());
+    }
+
     public function testProductsCategoriesAndSetupHaveTheirOwnRights(): void
     {
-        $contexts = new CatalogAdmin($this->security([]))->getSecurityContexts()['Sulu'][HiveAdminKeys::SECURITY_GROUP];
+        $contexts = $this->admin([])->getSecurityContexts()['Sulu'][HiveAdminKeys::SECURITY_GROUP];
 
         self::assertSame([
             CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT,
@@ -44,7 +58,8 @@ final class CatalogAdminTest extends TestCase
     private function navigation(array $granted): NavigationItemCollection
     {
         $navigation = new NavigationItemCollection();
-        new CatalogAdmin($this->security($granted))->configureNavigationItems($navigation);
+        $navigation->add(new NavigationItem(Admin::SETTINGS_NAVIGATION_ITEM));
+        $this->admin($granted)->configureNavigationItems($navigation);
 
         return $navigation;
     }
@@ -60,5 +75,13 @@ final class CatalogAdminTest extends TestCase
         );
 
         return $security;
+    }
+
+    /**
+     * @param list<string> $granted
+     */
+    private function admin(array $granted): CatalogAdmin
+    {
+        return new CatalogAdmin($this->security($granted), new CatalogSetupViews($this->createStub(ViewBuilderFactoryInterface::class), $this->createStub(ContentLocalesInterface::class)));
     }
 }

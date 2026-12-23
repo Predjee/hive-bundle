@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
+
+use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+
+/**
+ * Every property as "Tab › Property", grouped by tab in tab order.
+ *
+ * @internal
+ */
+final readonly class PropertyValuesProvider
+{
+    public function __construct(
+        private AttributeRepositoryInterface $attributes,
+        private AttributeTypeRegistry $types,
+        private RequestStack $requestStack,
+    ) {
+    }
+
+    /**
+     * @return list<array{name: string, title: string}>
+     */
+    public function getValues(): array
+    {
+        return $this->values(static fn (): bool => true);
+    }
+
+    /**
+     * Only properties whose kind variants can vary in.
+     *
+     * @return list<array{name: string, title: string}>
+     */
+    public function axisValues(): array
+    {
+        return $this->values(fn (Attribute $attribute): bool => $this->types->has($attribute->getType()) && $this->types->get($attribute->getType())->canBeAxis());
+    }
+
+    /**
+     * @param \Closure(Attribute): bool $offered
+     *
+     * @return list<array{name: string, title: string}>
+     */
+    private function values(\Closure $offered): array
+    {
+        $locale = $this->requestStack->getMainRequest()?->getLocale() ?? 'en';
+        $attributes = array_values(array_filter($this->attributes->all(), $offered));
+        $label = static fn (Attribute $attribute): string => ($attribute->getGroup()->getLabels()->in($locale) ?? $attribute->getGroup()->getLabels()->first())
+            . ' › ' . ($attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first());
+        usort($attributes, static fn (Attribute $a, Attribute $b): int => [$a->getGroup()->getPosition(), $label($a)] <=> [$b->getGroup()->getPosition(), $label($b)]);
+
+        return array_map(static fn (Attribute $attribute): array => [
+            'name' => $attribute->getId(),
+            'title' => $label($attribute),
+        ], $attributes);
+    }
+}

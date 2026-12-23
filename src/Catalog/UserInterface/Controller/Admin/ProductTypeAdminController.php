@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
+
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
+
+/**
+ * What products of a type have.
+ *
+ * @internal
+ */
+final class ProductTypeAdminController extends AbstractController
+{
+    private const string PATH = '/admin/api/hive/catalog/product-types';
+
+    public function __construct(
+        private readonly ProductTypeRepositoryInterface $productTypes,
+        private readonly CatalogSetupWriter $writer,
+    ) {
+    }
+
+    #[Route(self::PATH, name: 'hive_catalog_product_types_list', methods: ['GET'])]
+    public function list(Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::VIEW);
+        $locale = ContentLocale::of($request);
+        $rows = array_map(static fn (ProductType $type): array => [
+            'id' => $type->getId(),
+            'label' => AdminListResponse::label($type->getLabels(), $locale),
+            'properties' => \count($type->getAttributes()),
+            'variesIn' => implode(', ', array_map(static fn (ProductTypeAttribute $axis): string => AdminListResponse::label($axis->getAttribute()->getLabels(), $locale), $type->getAxes())),
+        ], $this->productTypes->all());
+        usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));
+
+        return AdminListResponse::of(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $rows, $request);
+    }
+
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_detail', methods: ['GET'])]
+    public function detail(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::VIEW);
+
+        return new JsonResponse($this->data($this->productTypes->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
+    }
+
+    #[Route(self::PATH, name: 'hive_catalog_product_types_create', methods: ['POST'])]
+    public function create(Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::ADD);
+        $locale = ContentLocale::of($request);
+        $type = $this->writer->write(new CreateProductTypeMessage($request->toArray(), $locale), ProductType::class, $request->getLocale());
+
+        return new JsonResponse($this->data($type, $locale), Response::HTTP_CREATED);
+    }
+
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_update', methods: ['PUT'])]
+    public function update(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::EDIT);
+        $locale = ContentLocale::of($request);
+        $type = $this->writer->write(new ModifyProductTypeMessage($id, $request->toArray(), $locale), ProductType::class, $request->getLocale());
+
+        return new JsonResponse($this->data($type, $locale));
+    }
+
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_delete', methods: ['DELETE'])]
+    public function delete(string $id, Request $request): JsonResponse
+    {
+        $this->writer->require(PermissionTypes::DELETE);
+        $this->writer->remove(new RemoveProductTypeMessage($id), $request->getLocale());
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function data(ProductType $type, string $locale): array
+    {
+        return [
+            'id' => $type->getId(),
+            'label' => $type->getLabels()->in($locale),
+            'code' => $type->getCode()->value,
+            'externalId' => $type->getExternalId(),
+            'attributes' => array_map(static fn (ProductTypeAttribute $link): array => [
+                'type' => CatalogAdminKeys::ATTRIBUTE_BLOCK,
+                'attribute' => $link->getAttribute()->getId(),
+                'mode' => $link->getMode()->value,
+                'required' => $link->isRequired(),
+            ], $type->getAttributes()),
+            'axes' => array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getId(), $type->getAxes()),
+        ];
+    }
+}

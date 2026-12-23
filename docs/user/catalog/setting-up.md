@@ -1,0 +1,46 @@
+# Setting up the catalogue
+
+> **Who is this for:** administrators preparing what products have, before editors add them.
+> **What you will know:** how to make tabs, properties and product types, and what each choice means.
+
+Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)). Everything
+below is under *Settings > Catalogue* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
+Labels are kept per language: switch the language at the top of a list or form to fill in another one.
+
+## 1. Tabs
+
+A tab is a tab of the product form. *General* always exists and cannot be removed. Add a tab such as
+*Specifications* and give it a position; lower numbers come first. A tab that still holds properties cannot be
+removed.
+
+## 2. Properties
+
+A property is one thing a product can have, such as *Colour* or *Weight*.
+
+1. Give it a name and choose its kind. The kinds are text, long text, formatted text, whole number, number with
+   decimals, from – to, measurement, yes or no, date, one choice, several choices, web address, images and files,
+   linked products and linked page.
+2. Choose its tab and fill in the settings the kind offers, such as the highest number or the unit of a measurement.
+3. For *One choice* and *Several choices*, add the choices and drag them in order.
+4. Switch on what applies:
+   - **Different per language**: a value per language, such as a description. Off for an EAN or a weight.
+   - **No two products the same**: refuses a value another product already has, such as an EAN.
+   - **Visitors can filter on it**: a filter on the website and in the product list.
+
+The code under *Advanced* is made from the name and never changes. *Name* is part of every product type and keeps
+its kind. A property that a product type uses cannot be removed; take it out of the product types first.
+
+## 3. Product types
+
+A product type says which properties its products have, such as *T-shirt*.
+
+1. Give it a name. *Name* is always the first property.
+2. Add properties in the order of the product form. Per property choose:
+   - **Required**: the product is not complete without it.
+   - **Variants**: *Same for all variants* (a description), *Per variant* (an EAN or the size), or *Per variant,
+     product gives the default* (a material most variants share).
+3. Under **Varies in**, choose up to three properties the variants differ in, such as colour and size. Only *One
+   choice* and *Yes or no* properties set per variant can be chosen. A product type without them has products
+   without variants.
+
+Saved changes apply at once. A refused change says what to do instead, in the admin's language.

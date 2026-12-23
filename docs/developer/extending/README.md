@@ -17,6 +17,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | You want to | Page | Registered by |
 |-------------|------|---------------|
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsFieldType('key')]` |
+| Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | Own entity, autoconfigured interfaces |

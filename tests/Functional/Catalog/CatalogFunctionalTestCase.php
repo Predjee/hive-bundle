@@ -22,6 +22,8 @@ abstract class CatalogFunctionalTestCase extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // One kernel for the whole test, so the in-memory database survives between requests.
+        $this->client->disableReboot();
         $general = AttributeGroup::create(Code::of(AttributeGroup::GENERAL), Labels::of([
             'en' => 'General',
         ]));

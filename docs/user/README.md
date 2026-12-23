@@ -29,3 +29,11 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 | [Invoices](invoices.md) | Turning invoices on, what an invoice holds, credit notes, numbering |
 | [Invoice layout](invoice-layout.md) | Your logo, colour and texts on invoices, where each part goes, versions |
 | [Refunds](refunds.md) | Sending money back from the inbox, partial refunds, what the customer gets |
+
+## Catalogue
+
+Products with properties and variants, switched on with `catalog.enabled` ([Configuration](configuration.md)).
+
+| Page | Covers |
+|------|--------|
+| [Setting up the catalogue](catalog/setting-up.md) | Tabs, properties and product types, and what each choice means |

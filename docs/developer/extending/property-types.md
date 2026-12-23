@@ -1,0 +1,141 @@
+# Property types
+
+> **Who is this for:** developers adding a kind of property to the catalogue, or a kind of measurement.
+> **What you will know:** how to write, register and translate a property type and a measurement family.
+
+A property type is a service with a key. It decides how a value is stored, what an editor may enter, how the admin
+shows it and how the website presents it. Everything is PHP; the catalogue derives search and filters from what the
+type declares. The full contract is in [Property types](../catalog/attribute-types.md).
+
+| `@api` type | Role |
+|-------------|------|
+| `Catalog\Domain\AttributeType\AsAttributeType` | Attribute that registers a type under its key; keys are unique. |
+| `Catalog\Domain\AttributeType\AbstractAttributeType` | Base class with the defaults. |
+| `Catalog\Domain\AttributeType\ValuePart` | A part of the value and its `StorageKind`. |
+| `Catalog\Domain\AttributeType\StoredValue` | What one part holds. |
+| `Catalog\Domain\AttributeType\AttributeValue` | A whole value: its stored parts. |
+| `Catalog\Domain\AttributeType\InvalidAttributeInput` | A refusal, with an `admin` translation key. |
+| `Catalog\Domain\Measurement\AsMeasurementFamily` | Attribute that registers a measurement family. |
+| `Catalog\Domain\Measurement\MeasurementFamilyInterface` | Units that convert exactly into a base unit. |
+
+## 1. Write the type
+
+A width and a height, in whole centimetres:
+
+```php
+// src/Catalog/DimensionsType.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Catalog;
+
+use Yiggle\Hive\Catalog\Domain\AttributeType\AbstractAttributeType;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
+use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
+use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
+use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
+
+#[AsAttributeType('dimensions')]
+final class DimensionsType extends AbstractAttributeType
+{
+    public function valueParts(AttributeSettings $settings): array
+    {
+        return [ValuePart::named('width', StorageKind::Integer), ValuePart::named('height', StorageKind::Integer)];
+    }
+
+    public function denormalise(mixed $input, AttributeSettings $settings): AttributeValue
+    {
+        $input = \is_array($input) ? $input : [];
+        foreach (['width', 'height'] as $part) {
+            if (isset($input[$part]) && ! \is_int($input[$part])) {
+                throw InvalidAttributeInput::because('app.catalog.whole_centimetres');
+            }
+        }
+
+        return AttributeValue::parts([
+            'width' => isset($input['width']) ? StoredValue::integer($input['width']) : null,
+            'height' => isset($input['height']) ? StoredValue::integer($input['height']) : null,
+        ]);
+    }
+
+    public function normalise(AttributeValue $value, AttributeSettings $settings): array
+    {
+        return [
+            'width' => $value->first('width')?->asInteger(),
+            'height' => $value->first('height')?->asInteger(),
+        ];
+    }
+
+    public function valueProperty(AttributeSettings $settings): array
+    {
+        return [
+            'parts' => [
+                'width' => ['type' => 'number', 'title' => 'app.catalog.width'],
+                'height' => ['type' => 'number', 'title' => 'app.catalog.height'],
+            ],
+        ];
+    }
+
+    public function labelKey(): string
+    {
+        return 'app.catalog.dimensions';
+    }
+
+    public function present(AttributeValue $value, PresentationContext $context): PresentedValue
+    {
+        $size = $this->normalise($value, $context->settings);
+
+        return new PresentedValue(\sprintf('%d × %d cm', $size['width'], $size['height']), $size);
+    }
+}
+```
+
+With autoconfiguration the attribute registers it. A key the bundle or another type already uses fails the container
+build.
+
+## 2. Translate it
+
+Add every key to `translations/admin.en.yaml` and `admin.nl.yaml` of your project: the editor word (`labelKey()`),
+the titles of its settings and parts, and the refusals it throws.
+
+## 3. A measurement family
+
+A family stores every value in its base unit; each unit is an exact whole number of base units.
+
+```php
+// src/Catalog/AreaFamily.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Catalog;
+
+use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
+use Yiggle\Hive\Catalog\Domain\Measurement\MeasurementFamilyInterface;
+use Yiggle\Hive\Catalog\Domain\Measurement\Unit;
+
+#[AsMeasurementFamily('area')]
+final readonly class AreaFamily implements MeasurementFamilyInterface
+{
+    public function labelKey(): string
+    {
+        return 'app.catalog.area';
+    }
+
+    public function units(): array
+    {
+        return [
+            new Unit('cm2', 'cm²', 1),
+            new Unit('m2', 'm²', 10_000),
+        ];
+    }
+}
+```
+
+*Measurement* properties then offer *Area* as a kind of measurement, filterable like weight or length.

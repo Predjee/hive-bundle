@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\AdminBundle\Admin\Admin;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * Only registered with the catalogue enabled.
@@ -28,18 +31,36 @@ final class CatalogAdmin extends Admin
 
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
+        private readonly CatalogSetupViews $setupViews,
     ) {
     }
 
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
+        if ($this->can(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $setup = new NavigationItem(CatalogAdminKeys::NAVIGATION_SETUP);
+            $setup->setPosition(NavigationPositions::CATALOG_SETUP);
+            $setup->setView(CatalogAdminKeys::SETUP_VIEW);
+            $setup->setChildViews(CatalogSetupViews::names());
+            $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($setup);
+        }
+
         foreach (self::CONTEXTS as $context) {
-            if ($this->securityChecker->hasPermission($context, PermissionTypes::VIEW)) {
+            if ($this->can($context, PermissionTypes::VIEW)) {
                 CatalogNavigation::in($navigationItemCollection);
 
                 return;
             }
+        }
+    }
+
+    #[\Override]
+    public function configureViews(ViewCollection $viewCollection): void
+    {
+        $context = CatalogAdminKeys::SETUP_SECURITY_CONTEXT;
+        if ($this->can($context, PermissionTypes::VIEW)) {
+            $this->setupViews->add($viewCollection, $this->can($context, PermissionTypes::ADD), $this->can($context, PermissionTypes::EDIT), $this->can($context, PermissionTypes::DELETE));
         }
     }
 
@@ -53,5 +74,10 @@ final class CatalogAdmin extends Admin
                 HiveAdminKeys::SECURITY_GROUP => array_fill_keys(self::CONTEXTS, $permissions),
             ],
         ];
+    }
+
+    private function can(string $context, string $permission): bool
+    {
+        return $this->securityChecker->hasPermission($context, $permission);
     }
 }

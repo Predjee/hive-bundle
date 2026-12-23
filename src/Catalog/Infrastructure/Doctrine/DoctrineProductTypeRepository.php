@@ -36,6 +36,17 @@ final class DoctrineProductTypeRepository extends ServiceEntityRepository implem
     }
 
     #[\Override]
+    public function all(): array
+    {
+        /** @var list<ProductType> */
+        return $this->createQueryBuilder('entity')
+            ->leftJoin('entity.labels', 'label')
+            ->addSelect('label')
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[\Override]
     public function add(ProductType $entity): void
     {
         $this->getEntityManager()->persist($entity);

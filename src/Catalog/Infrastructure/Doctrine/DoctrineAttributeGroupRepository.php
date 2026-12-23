@@ -36,6 +36,17 @@ final class DoctrineAttributeGroupRepository extends ServiceEntityRepository imp
     }
 
     #[\Override]
+    public function all(): array
+    {
+        /** @var list<AttributeGroup> */
+        return $this->createQueryBuilder('entity')
+            ->leftJoin('entity.labels', 'label')
+            ->addSelect('label')
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[\Override]
     public function add(AttributeGroup $entity): void
     {
         $this->getEntityManager()->persist($entity);

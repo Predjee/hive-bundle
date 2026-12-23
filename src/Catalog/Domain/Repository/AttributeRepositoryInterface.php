@@ -15,6 +15,11 @@ interface AttributeRepositoryInterface
 
     public function getByCode(string $code): ?Attribute;
 
+    /**
+     * @return list<Attribute> with their labels
+     */
+    public function all(): array;
+
     public function add(Attribute $entity): void;
 
     public function remove(Attribute $entity): void;

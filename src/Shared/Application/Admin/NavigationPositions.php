@@ -25,6 +25,8 @@ final class NavigationPositions
 
     public const int HOUSE_STYLE = 5;
 
+    public const int CATALOG_SETUP = 50;
+
     public const int PROCESSING = 95;
 
     private function __construct()
