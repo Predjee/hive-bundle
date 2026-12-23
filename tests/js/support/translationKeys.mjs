@@ -46,3 +46,27 @@ function closesQuote(text, quote) {
 
   return rest.includes(quote);
 }
+
+/**
+ * Key => message, for messages on one line; enough to read their placeholders.
+ */
+export function translationMessages(domain, locale) {
+  const url = new URL(`../../../translations/${domain}.${locale}.yaml`, import.meta.url);
+  const messages = {};
+  const path = [];
+  for (const line of readFileSync(url, 'utf8').split('\n')) {
+    const match = KEY_LINE.exec(line);
+    if (!match || line.trim().startsWith('#')) {
+      continue;
+    }
+    const depth = match[1].length / 2;
+    path.length = depth;
+    path[depth] = match[2].replace(/^'(.*)'$/, '$1').replace(/^"(.*)"$/, '$1');
+    const value = (match[3] ?? '').trim();
+    if (value !== '') {
+      messages[path.join('.')] = value.replace(/^'(.*)'$/, (all, inner) => inner.replace(/''/g, "'")).replace(/^"(.*)"$/, '$1');
+    }
+  }
+
+  return messages;
+}

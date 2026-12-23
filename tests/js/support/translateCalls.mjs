@@ -62,7 +62,7 @@ export function translateCalls() {
         if (argument === '' || (name === 'translate' && !/^['"`]yiggle_hive\./.test(argument))) {
           continue;
         }
-        calls.push({ file: relative(ROOT, file), argument, keys: writtenKeys(argument, prefix) });
+        calls.push({ file: relative(ROOT, file), argument, keys: writtenKeys(argument, prefix), parameters: parameterNames(source, start + source.slice(start).indexOf(argument) + argument.length) });
       }
     }
   }
@@ -82,6 +82,38 @@ function writtenKeys(argument, prefix) {
   const choice = /\?\s*(['"`])([\w.]+)\1\s*:\s*(['"`])([\w.]+)\3$/.exec(argument);
 
   return choice ? [prefix + choice[2], prefix + choice[4]] : null;
+}
+
+/**
+ * The names the second argument gives: none without one, null when it is not an object literal.
+ */
+function parameterNames(source, end) {
+  const rest = source.slice(end).trimStart();
+  if (!rest.startsWith(',')) {
+    return [];
+  }
+  const object = rest.slice(1).trimStart();
+  if (!object.startsWith('{')) {
+    return null;
+  }
+  const entries = [];
+  for (let start = 1; ;) {
+    const entry = firstArgument(object, start);
+    if (entry === '') {
+      break;
+    }
+    if (entry.startsWith('...')) {
+      return null;
+    }
+    entries.push(entry);
+    start = object.indexOf(entry, start) + entry.length;
+    if (object.slice(start).trimStart()[0] !== ',') {
+      break;
+    }
+    start = object.indexOf(',', start) + 1;
+  }
+
+  return entries.map((entry) => /^['"]?(\w+)['"]?/.exec(entry)?.[1]).filter(Boolean);
 }
 
 function firstArgument(source, start) {

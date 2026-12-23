@@ -35,7 +35,7 @@ class ImportView extends React.Component {
     this.busy = false;
   });
 
-  read = () => {
+  read = action(() => {
     const file = this.file.current?.files?.[0];
     if (!file) {
       return;
@@ -48,7 +48,7 @@ class ImportView extends React.Component {
       this.job = null;
       this.busy = false;
     })).catch(this.fail);
-  };
+  });
 
   follow = action((job) => {
     this.job = job;
@@ -58,11 +58,11 @@ class ImportView extends React.Component {
     }
   });
 
-  run = (trial) => () => {
+  run = (trial) => action(() => {
     this.busy = true;
     this.error = null;
     startImport(this.preview, this.mapping, trial, this.locale()).then(this.follow).catch(this.fail);
-  };
+  });
 
   render() {
     return h('div', { className: styles.view },

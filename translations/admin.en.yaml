@@ -968,7 +968,7 @@ yiggle_hive:
       tab: 'Make variants'
       generate: 'Make variants'
       sku_pattern: 'Article numbers'
-      sku_pattern_help: '{sku} is the model number, {axes} the chosen values, or name one: {colour}.'
+      sku_pattern_help: "'{sku}' is the model number, '{axes}' the chosen values, or name one: '{colour}'."
       count: '{made} new, {existing} exist already'
       make: 'Make {count} variants'
       variants: 'Variants ({count})'

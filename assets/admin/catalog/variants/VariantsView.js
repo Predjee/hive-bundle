@@ -26,7 +26,7 @@ class VariantsView extends React.Component {
 
   locale = () => this.props.router.attributes.locale;
 
-  run(request) {
+  run = action((request) => {
     this.busy = true;
     this.error = null;
     request
@@ -40,7 +40,7 @@ class VariantsView extends React.Component {
       .finally(action(() => {
         this.busy = false;
       }));
-  }
+  });
 
   generate = () => this.run(generateVariants(this.productId(), this.locale(), this.chosen, this.pattern));
 
@@ -79,10 +79,10 @@ class VariantsView extends React.Component {
         }) }),
         h(Hint, null, t('sku_pattern_help')),
         h('div', { className: styles.footer },
-          h('span', null, t('count', { '{made}': count.made, '{existing}': count.existing })),
-          h(Button, { variant: 'primary', disabled: this.busy || count.made === 0, onClick: this.generate }, t('make', { '{count}': count.made })))),
+          h('span', null, t('count', { made: count.made, existing: count.existing })),
+          h(Button, { variant: 'primary', disabled: this.busy || count.made === 0, onClick: this.generate }, t('make', { count: count.made })))),
       h(Card, null,
-        h(SectionHeader, { title: t('variants', { '{count}': this.data.variants.length }) }),
+        h(SectionHeader, { title: t('variants', { count: this.data.variants.length }) }),
         h('div', { className: styles.actions },
           [['activate', t('activate')], ['deactivate', t('deactivate')], ['remove', t('remove')]].map(([change, label]) => h(Button, { key: change, small: true, variant: change === 'remove' ? 'ghost' : 'secondary', disabled: this.busy || this.selected.length === 0, onClick: this.change(change) }, label))),
         this.data.variants.length === 0

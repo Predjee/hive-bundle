@@ -51,7 +51,7 @@ class BulkEditView extends React.Component {
     }
   });
 
-  start = () => {
+  start = action(() => {
     this.store.validate();
     if (this.store.hasErrors) {
       return;
@@ -59,7 +59,7 @@ class BulkEditView extends React.Component {
     this.starting = true;
     this.error = null;
     startBulkEdit(this.scope, this.locale.get(), this.store.data).then(this.follow).catch(this.fail);
-  };
+  });
 
   render() {
     if (this.count === null) {
