@@ -1,5 +1,5 @@
 import React from 'react';
-import { action, extendObservable } from 'mobx';
+import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
@@ -15,7 +15,8 @@ const t = (key, parameters) => translate(`yiggle_hive.commerce.invoices.view.${k
 class InvoiceView extends React.Component {
   constructor(props) {
     super(props);
-    extendObservable(this, { summary: null, failed: false });
+    // By reference: a deep MobX 4 observable turns the gaps into an array-like that fails Array.isArray.
+    extendObservable(this, { summary: null, failed: false }, { summary: observable.ref });
     this.downloadLink = React.createRef();
     this.eInvoiceLink = React.createRef();
   }
