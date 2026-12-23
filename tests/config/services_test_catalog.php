@@ -11,11 +11,13 @@ use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
+use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
 /*
@@ -37,6 +39,7 @@ return static function (ContainerConfigurator $container): void {
     )->autowire()->autoconfigure();
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class)->public();
     $services->alias(CatalogSearchInterface::class, SealCatalogSearch::class)->public();
+    $services->alias(CatalogImagesInterface::class, NoCatalogImages::class);
     // Sulu's admin is not booted in the test kernel; the schema of a form is built without its field types.
     $services->set('sulu_admin.schema_metadata_provider', SchemaMetadataProvider::class)
         ->args([inline_service(PropertyMetadataMapperRegistry::class)->args([inline_service(ServiceLocator::class)->args([[]])])]);

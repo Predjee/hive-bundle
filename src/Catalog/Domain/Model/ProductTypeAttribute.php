@@ -20,6 +20,9 @@ final class ProductTypeAttribute
     #[ORM\Column(name: 'axis_position', type: Types::SMALLINT, nullable: true)]
     private ?int $axisPosition = null;
 
+    #[ORM\Column(length: 20, nullable: true, enumType: AttributeRole::class)]
+    private ?AttributeRole $role = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: ProductType::class, inversedBy: 'attributes')]
@@ -58,6 +61,19 @@ final class ProductTypeAttribute
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.axis_must_be_per_variant');
         }
         $this->axisPosition = $axisPosition;
+    }
+
+    public function give(?AttributeRole $role): void
+    {
+        if ($role !== null && ! \in_array($this->attribute->getType(), $role->types(), true)) {
+            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.role_not_for_kind');
+        }
+        $this->role = $role;
+    }
+
+    public function getRole(): ?AttributeRole
+    {
+        return $this->role;
     }
 
     public function getProductType(): ProductType

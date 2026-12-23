@@ -21,7 +21,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(name: 'hive_catalog_product_type_external', columns: ['external_id'])]
 final class ProductType
 {
-    public const int MAX_AXES = 3;
+    public const int MAX_AXES = ProductTypeAxes::MAX;
 
     #[ORM\Id]
     #[ORM\Column(length: 36)]
@@ -96,7 +96,7 @@ final class ProductType
         $existing = $this->find($attribute);
         if ($existing instanceof ProductTypeAttribute) {
             $this->attributes->removeElement($existing);
-            $this->renumberAxes();
+            ProductTypeAxes::set(array_values($this->attributes->toArray()), $this->getAxes());
         }
     }
 
@@ -119,22 +119,34 @@ final class ProductType
      */
     public function varyIn(array $axes): void
     {
-        if (\count($axes) > self::MAX_AXES) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.too_many_axes', [
-                '{max}' => self::MAX_AXES,
-            ]);
-        }
-        $links = [];
-        foreach ($axes as $axis) {
-            $link = $this->find($axis) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.axis_not_in_type');
-            $links[$axis->getId()] = $link;
-        }
+        ProductTypeAxes::set(array_values($this->attributes->toArray()), array_map(fn (Attribute $axis): ProductTypeAttribute => $this->find($axis) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.axis_not_in_type'), $axes));
+    }
+
+    /**
+     * @param array<string, Attribute> $roles role value => property this type has; a role left out goes
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function assignRoles(array $roles): void
+    {
         foreach ($this->attributes as $link) {
-            $link->makeAxis(null);
+            $link->give(null);
         }
-        foreach (array_values($links) as $position => $link) {
-            $link->makeAxis($position);
+        foreach ($roles as $role => $attribute) {
+            $link = $this->find($attribute) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_not_in_type');
+            $link->give(AttributeRole::from($role));
         }
+    }
+
+    public function withRole(AttributeRole $role): ?Attribute
+    {
+        foreach ($this->attributes as $link) {
+            if ($link->getRole() === $role) {
+                return $link->getAttribute();
+            }
+        }
+
+        return null;
     }
 
     public function identifyExternally(?string $externalId): void
@@ -178,10 +190,7 @@ final class ProductType
      */
     public function getAxes(): array
     {
-        $axes = array_values(array_filter($this->attributes->toArray(), static fn (ProductTypeAttribute $link): bool => $link->isAxis()));
-        usort($axes, static fn (ProductTypeAttribute $a, ProductTypeAttribute $b): int => $a->getAxisPosition() <=> $b->getAxisPosition());
-
-        return $axes;
+        return ProductTypeAxes::of(array_values($this->attributes->toArray()));
     }
 
     public function hasVariants(): bool
@@ -219,12 +228,5 @@ final class ProductType
         }
 
         return null;
-    }
-
-    private function renumberAxes(): void
-    {
-        foreach ($this->getAxes() as $position => $link) {
-            $link->makeAxis($position);
-        }
     }
 }

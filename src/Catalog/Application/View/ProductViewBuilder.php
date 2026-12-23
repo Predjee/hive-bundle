@@ -32,9 +32,11 @@ final readonly class ProductViewBuilder
         $presented = [];
         foreach ($this->resolved($product, $variant, $locale) as $code => [$resolved, $foundIn]) {
             $attribute = $resolved->attribute;
-            $presented[$code] = $resolved->value->isEmpty()
+            $value = $resolved->value->isEmpty()
                 ? PresentedValue::none()
                 : $this->types->get($attribute->getType())->present($resolved->value, new PresentationContext($attribute->getSettings(), $foundIn, self::choiceLabels($attribute, $foundIn)));
+            $label = $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first();
+            $presented[$code] = new ViewedValue($code, $label, $value, $product->getProductType()->find($attribute)?->getRole());
         }
 
         return new ProductView(

@@ -43,4 +43,8 @@ A product type says which properties its products have, such as *T-shirt*.
    choice* and *Yes or no* properties set per variant can be chosen. A product type without them has products
    without variants.
 
+4. Under **On the product page**, choose which property is the product's **picture** (an *Images and files*
+   property), and which give the **title** and **description for search engines** (text). Without a title the page
+   uses the product's name. Properties with a role are not listed again among the product's details.
+
 Saved changes apply at once. A refused change says what to do instead, in the admin's language.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\View;
 
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
 
 /**
@@ -16,7 +17,7 @@ use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
 final readonly class ProductView
 {
     /**
-     * @param array<string, PresentedValue> $values   by property code, in the product type's order
+     * @param array<string, ViewedValue>    $values   by property code, in the product type's order
      * @param list<ProductView>             $variants a product's variants; a variant has none
      */
     public function __construct(
@@ -50,11 +51,62 @@ final readonly class ProductView
 
     public function value(string $code): PresentedValue
     {
-        return $this->values[$code] ?? PresentedValue::none();
+        return isset($this->values[$code]) ? $this->values[$code]->value : PresentedValue::none();
+    }
+
+    public function label(string $code): string
+    {
+        return isset($this->values[$code]) ? $this->values[$code]->label : $code;
     }
 
     /**
-     * @return array<string, PresentedValue> by property code
+     * The value of the property that has the role, such as the product's picture.
+     */
+    public function withRole(AttributeRole $role): PresentedValue
+    {
+        foreach ($this->values as $value) {
+            if ($value->role === $role) {
+                return $value->value;
+            }
+        }
+
+        return PresentedValue::none();
+    }
+
+    /**
+     * The media ids of the product's picture, the first being the main one.
+     *
+     * @return list<int>
+     */
+    public function imageIds(): array
+    {
+        $raw = $this->withRole(AttributeRole::Image)->raw;
+
+        return \is_array($raw) ? array_values(array_filter($raw, is_int(...))) : [];
+    }
+
+    public function seoTitle(): string
+    {
+        return $this->withRole(AttributeRole::SeoTitle)->text ?: $this->name();
+    }
+
+    public function seoDescription(): string
+    {
+        return $this->withRole(AttributeRole::SeoDescription)->text;
+    }
+
+    /**
+     * The values a page lists: filled, without the name and those with a role.
+     *
+     * @return list<ViewedValue>
+     */
+    public function details(): array
+    {
+        return array_values(array_filter($this->values, static fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->code !== 'name'));
+    }
+
+    /**
+     * @return array<string, ViewedValue> by property code
      */
     public function values(): array
     {

@@ -40,6 +40,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   [Search and filters](docs/user/catalog/search.md).
 - **Make variants at once.** *Make variants* on a product makes every missing combination of the chosen values with
   article numbers from a pattern, and activates, deactivates or deletes several variants together.
+- **Product pages with labels, a picture and search engine texts.** A product type names which property is the
+  product's picture and which give its title and description for search engines; the page shows labels instead of
+  codes and sets the page title and meta description.
 
 ## [0.8.0] - 2026-12-23
 

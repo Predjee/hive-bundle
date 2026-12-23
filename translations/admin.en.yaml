@@ -895,6 +895,10 @@ yiggle_hive:
       inactive: 'Inactive'
       complete: 'Complete'
       incomplete: 'Not complete'
+    role:
+      image: 'Picture'
+      seo_title: 'Title for search engines'
+      seo_description: 'Description for search engines'
     product:
       categories: 'Categories'
       score: '{filled} of {required}'
@@ -919,6 +923,7 @@ yiggle_hive:
       choose_products: 'Choose products'
       setup: 'Catalogue'
     setup:
+      page: 'On the product page'
       product_types: 'Product types'
       properties: 'Properties'
       tabs: 'Property tabs'
@@ -1009,6 +1014,7 @@ yiggle_hive:
       targets_both: 'Products and variants'
       max_products: 'At most this many links'
     error:
+      role_not_for_kind: 'This kind of property cannot have that role.'
       too_many_variants: 'At most {max} variants can be made at once.'
       unknown_action: 'This action is not available.'
       unknown_category: 'This category no longer exists.'

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
@@ -44,6 +45,10 @@ final readonly class ProductTypeForm implements AdminFormInterface
             });
         $form->select('axes', self::LABEL . 'varies_in')->choicesFrom(AxisValuesProvider::class)
             ->help(self::LABEL . 'varies_in_info')->param('max', ProductType::MAX_AXES);
+        $page = $form->section('page')->title(self::LABEL . 'page');
+        foreach (AttributeRole::cases() as $role) {
+            $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(PropertyValuesProvider::class);
+        }
         AdvancedFields::add($form);
     }
 }

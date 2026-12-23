@@ -18,6 +18,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\Message\IndexProducts;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
@@ -49,9 +50,11 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluWebsitePublication;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
+use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CacheReferences;
@@ -127,6 +130,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);
         $services->alias(WebsitePublicationInterface::class, NoWebsite::class);
         $services->alias(CatalogUrlsInterface::class, NoCatalogUrls::class);
+        $services->alias(CatalogImagesInterface::class, NoCatalogImages::class);
 
         return;
     }
@@ -134,6 +138,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ContentLocalesInterface::class, ContentLocales::class);
     $services->alias(WebsitePublicationInterface::class, SuluWebsitePublication::class);
     $services->alias(CatalogUrlsInterface::class, SuluCatalogUrls::class);
+    $services->alias(CatalogImagesInterface::class, SuluCatalogImages::class);
     ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');

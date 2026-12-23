@@ -11,6 +11,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 
 /**
  * A product's page, reached through its Sulu route; an inactive product, or one incomplete in the page's language, is
@@ -25,6 +26,7 @@ final class ProductPageController extends AbstractController
     public function __construct(
         private readonly ProductViewProviderInterface $views,
         private readonly CacheReferences $references,
+        private readonly CatalogImagesInterface $images,
     ) {
     }
 
@@ -38,9 +40,12 @@ final class ProductPageController extends AbstractController
         $variant = $variantId === '' ? null : array_find($product->shownVariants(), static fn (ProductView $one): bool => $one->identity->variantId === $variantId);
         $this->references->add(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $productId);
 
+        $shown = $variant ?? $product;
+
         return $this->render(self::TEMPLATE, [
             'product' => $product,
             'variant' => $variant,
+            'images' => $this->images->resolve($shown->imageIds() ?: $product->imageIds(), $request->getLocale()),
         ]);
     }
 }

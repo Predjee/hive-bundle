@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\Admin;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -53,6 +54,9 @@ final readonly class ProductTypeDataMapper
         }
         if ($input->has('axes')) {
             $this->varyIn($productType, array_map($this->axis(...), array_values($input->array('axes'))));
+        }
+        if (array_any(AttributeRole::cases(), static fn (AttributeRole $role): bool => $input->has($role->field()))) {
+            $productType->assignRoles($this->roles($input));
         }
         if ($input->has('externalId')) {
             $productType->identifyExternally($input->string('externalId'));
@@ -112,6 +116,22 @@ final readonly class ProductTypeDataMapper
                 '{count}' => $count,
             ]);
         }
+    }
+
+    /**
+     * @return array<string, Attribute> role value => property
+     */
+    private function roles(AdminInput $input): array
+    {
+        $roles = [];
+        foreach (AttributeRole::cases() as $role) {
+            $id = $input->string($role->field());
+            if ($id !== null) {
+                $roles[$role->value] = $this->attribute($id);
+            }
+        }
+
+        return $roles;
     }
 
     private function axis(mixed $id): Attribute

@@ -17,6 +17,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -110,6 +111,9 @@ final class ProductTypeAdminController extends AbstractController
                 'required' => $link->isRequired(),
             ], $type->getAttributes()),
             'axes' => array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getId(), $type->getAxes()),
-        ];
+        ] + array_combine(
+            array_map(static fn (AttributeRole $role): string => $role->field(), AttributeRole::cases()),
+            array_map(static fn (AttributeRole $role): ?string => $type->withRole($role)?->getId(), AttributeRole::cases()),
+        );
     }
 }

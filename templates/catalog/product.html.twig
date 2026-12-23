@@ -1,26 +1,41 @@
 {#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig; read `product`
-    (a ProductView) and `variant` (one of its shown variants, or null). -#}
+    (a ProductView) and `variant` (one of its shown variants, or null). `images` are the resolved Sulu media of the
+    product's picture, when Sulu's media is installed. -#}
 {% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 
-{% block title %}{{ product.name }}{% endblock %}
+{% set shown = variant ?? product %}
+
+{% block title %}{{ shown.seoTitle }}{% endblock %}
+
+{#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. -#}
+{% block meta %}
+    {% if shown.seoDescription %}<meta name="description" content="{{ shown.seoDescription }}">{% endif %}
+{% endblock %}
 
 {% block body %}
 <main class="{{ hive_class('page') }} hive-catalog-product">
-    <h1>{{ product.name }}</h1>
-    {% set shown = variant ?? product %}
-    {% if shown.sku %}<p class="hive-catalog-product__sku">{{ shown.sku }}</p>{% endif %}
-    <dl class="hive-catalog-product__values">
-        {% for code, value in shown.values|filter((value, code) => code != 'name' and value.text != '') %}
-            <dt>{{ code }}</dt>
-            <dd>{{ value.text }}</dd>
+    <div class="hive-catalog-product__media">
+        {% for image in images %}
+            <img class="hive-catalog-product__image" src="{{ image.thumbnails['sulu-400x400']|default(image.url) }}" alt="{{ image.title|default(product.name) }}" loading="{{ loop.first ? 'eager' : 'lazy' }}">
         {% endfor %}
-    </dl>
-    {% if product.shownVariants is not empty %}
-        <ul class="hive-catalog-product__variants">
-            {% for option in product.shownVariants %}
-                <li><a href="?variant={{ option.identity.variantId|url_encode }}">{{ option.sku }}</a></li>
+    </div>
+    <div class="hive-catalog-product__info">
+        <h1 class="hive-catalog-product__name">{{ product.name }}</h1>
+        {% if shown.sku %}<p class="hive-catalog-product__sku">{{ shown.sku }}</p>{% endif %}
+        {% block selling %}{% endblock %}
+        {% if product.shownVariants is not empty %}
+            <ul class="hive-catalog-product__variants">
+                {% for option in product.shownVariants %}
+                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.sku }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <dl class="hive-catalog-product__values">
+            {% for detail in shown.details %}
+                <dt>{{ detail.label }}</dt>
+                <dd>{{ detail.value.text }}</dd>
             {% endfor %}
-        </ul>
-    {% endif %}
+        </dl>
+    </div>
 </main>
 {% endblock %}

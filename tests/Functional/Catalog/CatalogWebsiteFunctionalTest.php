@@ -9,6 +9,8 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -59,11 +61,48 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
         $this->client->request('GET', '/test-catalog/products/' . $shown);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Sunset');
-        self::assertSelectorTextContains('.hive-catalog-product__values', 'A sunset over the sea');
+        self::assertSelectorTextContains('.hive-catalog-product__values dt', 'Description');
+        self::assertSelectorTextContains('.hive-catalog-product__values dd', 'A sunset over the sea');
 
         $this->client->request('GET', '/test-catalog/products/' . $incomplete);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->expectLoggedErrors('/NotFoundHttpException/');
+    }
+
+    public function testTheSearchEngineTitleAndDescriptionComeFromTheirRoles(): void
+    {
+        $seo = $this->dispatch(new CreateAttributeMessage([
+            'label' => 'Search title',
+            'type' => 'text',
+            'translatable' => true,
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $seo);
+        $description = $this->em->getRepository(Attribute::class)->findOneBy([
+            'code' => 'description',
+        ]);
+        self::assertInstanceOf(Attribute::class, $description);
+        $this->dispatch(new ModifyProductTypeMessage($this->type->getId(), [
+            'attributes' => [[
+                'attribute' => $description->getId(),
+                'required' => true,
+            ], [
+                'attribute' => $seo->getId(),
+            ]],
+            'role_seo_title' => $seo->getId(),
+            'role_seo_description' => $description->getId(),
+        ], 'en'));
+        $product = $this->product('Sunset', 'A sunset over the sea');
+        $this->dispatch(new ModifyProductMessage($product, [
+            'values' => [
+                'search_title' => 'Sunset poster – buy online',
+            ],
+        ], 'en'));
+
+        $this->client->request('GET', '/test-catalog/products/' . $product);
+
+        self::assertSelectorTextSame('title', 'Sunset poster – buy online');
+        self::assertSame('A sunset over the sea', $this->client->getCrawler()->filter('meta[name="description"]')->attr('content'));
+        self::assertSelectorNotExists('.hive-catalog-product__values dt', 'Values with a role are not listed again.');
     }
 
     public function testACategoryPageListsItsShownProductsInOrder(): void

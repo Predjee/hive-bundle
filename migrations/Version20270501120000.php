@@ -243,6 +243,11 @@ final class Version20270501120000 extends AbstractMigration
                     Types::SMALLINT, [
                         'notnull' => false,
                     ]],
+                'role' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'notnull' => false,
+                    ]],
             ],
             'primary' => ['product_type_id', 'attribute_id'],
             'indexes' => [
