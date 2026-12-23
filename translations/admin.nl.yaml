@@ -879,6 +879,9 @@ yiggle_hive:
       products: 'Producten'
       products_info: 'Sleep om de volgorde te wijzigen waarin deze categorie haar producten toont.'
       choose: 'Kies categorieën'
+    basics:
+      general: 'Algemeen'
+      name: 'Naam'
     bulk:
       button: 'Producten wijzigen'
       title: 'Producten wijzigen'

@@ -879,6 +879,9 @@ yiggle_hive:
       products: 'Products'
       products_info: 'Drag to change the order this category lists its products in.'
       choose: 'Choose categories'
+    basics:
+      general: 'General'
+      name: 'Name'
     bulk:
       button: 'Change products'
       title: 'Change products'

@@ -29,6 +29,7 @@ final readonly class AttributeDataMapper
         private AttributeTypeRegistry $types,
         private AttributeChoicesMapper $choices,
         private CatalogUsageInterface $usage,
+        private CatalogBasics $basics,
     ) {
     }
 
@@ -122,7 +123,7 @@ final readonly class AttributeDataMapper
     {
         $id = $input->string('group');
         if ($id === null) {
-            return $current ?? $this->groups->getByCode(AttributeGroup::GENERAL) ?? throw CatalogItemNotFound::of('tab', AttributeGroup::GENERAL);
+            return $current ?? $this->basics->general();
         }
 
         return $this->groups->get($id) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.unknown_tab');

@@ -26,6 +26,7 @@ final readonly class ProductTypeDataMapper
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
         private CatalogUsageInterface $usage,
+        private CatalogBasics $basics,
     ) {
     }
 
@@ -36,7 +37,7 @@ final readonly class ProductTypeDataMapper
     {
         $labels = Labels::required($input->labels('label', Labels::of([]))->all());
         $code = CodeInput::new($input, $labels, fn (string $code): bool => $this->productTypes->getByCode($code) instanceof ProductType);
-        $name = $this->attributes->getByCode(Attribute::NAME) ?? throw CatalogItemNotFound::of('property', Attribute::NAME);
+        $name = $this->basics->name();
         $productType = ProductType::define($code, $labels, $name);
         $this->apply($productType, $input);
 
