@@ -48,7 +48,7 @@ final class ProcessingAdmin extends Admin
         $item = new NavigationItem('yiggle_hive.processing.navigation');
         $item->setPosition(NavigationPositions::PROCESSING);
         $item->setView(ProcessingAdminKeys::VIEW);
-        $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($item);
+        $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($item);
     }
 
     // Outside the /hive path, so the forms item is not marked active on the dashboard.

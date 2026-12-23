@@ -40,7 +40,7 @@ final class BrandAdmin extends Admin
         $houseStyle = new NavigationItem(BrandAdminKeys::NAVIGATION);
         $houseStyle->setPosition(NavigationPositions::HOUSE_STYLE);
         $houseStyle->setView(BrandAdminKeys::VIEW);
-        $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($houseStyle);
+        $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($houseStyle);
     }
 
     /**

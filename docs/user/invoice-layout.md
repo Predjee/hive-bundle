@@ -4,7 +4,7 @@
 > **What you will know:** how to give invoices your logo, colour and texts, where each part of the invoice goes, and
 > what happens to invoices you already sent.
 
-The invoice layout is a shop setting: one look for every invoice and credit note. Open *Sales > Invoice layout*.
+The invoice layout is a shop setting: one look for every invoice and credit note. Open *Hive settings > Invoice layout*.
 Viewing the shop settings lets you look at it; editing them lets you change it. The menu item shows when invoices are
 on (`commerce.invoices.enabled`, see [Configuration](configuration.md#payments)).
 
@@ -18,7 +18,7 @@ lines, the totals, the notes and the footer. The right side is the panel with th
 
 In **Look**:
 
-1. **House style**: the colour, the fonts and the logo come from *Settings > House style*; **Open house style** takes
+1. **House style**: the colour, the fonts and the logo come from *Hive settings > House style*; **Open house style** takes
    you there. The colour is the house style's *Links and highlighted text*, as it colours headings and totals: one too
    light to read on paper cannot be saved. The logo shows where the *Logo* block is placed. A change of the house style
    reaches the next invoice by itself, without saving the layout; invoices already sent never change. *Versions*

@@ -15,6 +15,11 @@ final class NavigationPositions
 {
     public const int CATALOG = 36;
 
+    /**
+     * After the business menus, before Sulu's own Settings.
+     */
+    public const int HIVE_SETTINGS = 90;
+
     public const int INVOICES = 10;
 
     public const int DISCOUNT_CODES = 20;

@@ -52,7 +52,7 @@ final class InvoicingAdmin extends Admin
         $layout = new NavigationItem(InvoicingAdminKeys::NAVIGATION_INVOICE_LAYOUT);
         $layout->setPosition(NavigationPositions::INVOICE_LAYOUT);
         $layout->setView(InvoicingAdminKeys::LAYOUT_VIEW);
-        SalesNavigation::in($navigationItemCollection)->addChild($layout);
+        $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($layout);
     }
 
     #[\Override]

@@ -17,7 +17,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
@@ -53,7 +52,7 @@ final class OrderingAdmin extends Admin
         $shop = new NavigationItem(OrderingAdminKeys::NAVIGATION_SHOP_SETTINGS);
         $shop->setPosition(NavigationPositions::SHOP_SETTINGS);
         $shop->setView(OrderingAdminKeys::SHOP_SETTINGS_VIEW);
-        SalesNavigation::in($navigationItemCollection)->addChild($shop);
+        $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($shop);
     }
 
     #[\Override]

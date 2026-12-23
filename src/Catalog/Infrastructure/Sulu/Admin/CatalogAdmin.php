@@ -45,7 +45,7 @@ final class CatalogAdmin extends Admin
             $setup->setPosition(NavigationPositions::CATALOG_SETUP);
             $setup->setView(CatalogAdminKeys::SETUP_VIEW);
             $setup->setChildViews(CatalogSetupViews::names());
-            $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($setup);
+            $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($setup);
         }
 
         if ($this->can(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {

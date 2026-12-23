@@ -4,7 +4,7 @@
 > **What you will know:** how to make tabs, properties and product types, and what each choice means.
 
 Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)). Everything
-below is under *Settings > Catalogue* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
+below is under *Hive settings > Catalogue setup* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
 Labels are kept per language: switch the language at the top of a list or form to fill in another one.
 
 ## 1. Tabs

@@ -1,4 +1,6 @@
 yiggle_hive:
+  navigation:
+    settings: 'Hive settings'
   form:
     kind:
       form: 'Form'
@@ -867,6 +869,7 @@ yiggle_hive:
       reset: 'Clear answers'
   catalog:
     navigation:
+      setup: 'Catalogue setup'
       catalog: Catalogue
       categories: 'Categories'
       products: 'Products'

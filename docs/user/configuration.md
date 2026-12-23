@@ -69,7 +69,7 @@ yiggle_hive:
 ## House style
 
 The colours, fonts, corners and logo of the forms, the mails and the invoices. Editors change them under
-*Settings > House style*; what you set here is what an empty field there falls back to. Every key is optional.
+*Hive settings > House style*; what you set here is what an empty field there falls back to. Every key is optional.
 
 ```yaml
 yiggle_hive:
@@ -229,7 +229,7 @@ before anything is stored.
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Settings > Catalogue*; see [Setting up the catalogue](catalog/setting-up.md). |
+| `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Hive settings > Catalogue setup*; see [Setting up the catalogue](catalog/setting-up.md). |
 | `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the shop settings; it never changes a rate. |

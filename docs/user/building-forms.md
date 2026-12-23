@@ -257,7 +257,7 @@ out after the form is finished, so these rules may use any field of the form.
 ### Look and testing
 
 Under **Mail design** you override the site's footer for this form, or pick a registered template. The colour and
-logo of the mails come from the house style (*Settings > House style*), or from **Appearance** on the form's *Settings*
+logo of the mails come from the house style (*Hive settings > House style*), or from **Appearance** on the form's *Settings*
 tab when the form has its own. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
 saved settings.
 

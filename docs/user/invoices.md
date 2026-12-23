@@ -88,7 +88,7 @@ With Peppol on, an invoice to a business on the Peppol network goes straight int
 You need an account with a Peppol access point; the bundle works with [Recommand](https://recommand.eu) out of the box.
 
 1. In Recommand, create a team, then your company in it with the same VAT and chamber of commerce or enterprise number
-   as in *Sales > Shop settings*. Create an API key and secret.
+   as in *Hive settings > Shop settings*. Create an API key and secret.
 2. Add a webhook in Recommand to `https://your-site/_hive/e-invoice/webhook` with a signing secret.
 3. Set the keys and turn Peppol on:
 
@@ -133,8 +133,8 @@ access point's plan.
 
 ## How it looks
 
-Colours, fonts and logo come from the house style (*Settings > House style*); the footer text and where each part of
-the invoice goes are set in the [invoice layout](invoice-layout.md) under *Sales > Invoice layout*. An invoice keeps
+Colours, fonts and logo come from the house style (*Hive settings > House style*); the footer text and where each part of
+the invoice goes are set in the [invoice layout](invoice-layout.md) under *Hive settings > Invoice layout*. An invoice keeps
 the layout and house style it was issued with.
 
 ## In the inbox

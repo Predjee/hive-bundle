@@ -92,6 +92,66 @@ final class TranslationKeysTest extends TestCase
         self::assertSame([], $missing, 'Add the key to translations, in English and Dutch.');
     }
 
+    /**
+     * The admin's other labels: a navigation item's key, a view's title and tab title, and the label argument of the
+     * PHP form and list builders, also when written as a prefix constant plus its last part (`self::LABEL . 'name'`).
+     */
+    public function testEveryAdminLabelExists(): void
+    {
+        $labels = [];
+        foreach (self::adminFiles() as $code) {
+            $labels = [...$labels, ...self::labelsIn($code)];
+        }
+        $labels = array_diff(array_unique($labels), self::NOT_TRANSLATED);
+        $missing = array_values(array_filter($labels, static fn (string $key): bool => ! \array_key_exists($key, self::keys('admin', 'en')) || ! \array_key_exists($key, self::keys('admin', 'nl'))));
+        sort($missing);
+
+        self::assertSame([], $missing, 'Add the admin label to translations/admin.en.yaml and admin.nl.yaml.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function labelsIn(string $code): array
+    {
+        $key = '(yiggle_hive\.[a-z0-9_.]*[a-z0-9_])';
+        $prefixes = [];
+        preg_match_all('/const string (\w+) = \'(yiggle_hive\.[a-z0-9_.]*\.)\';/', $code, $constants, \PREG_SET_ORDER);
+        foreach ($constants as [, $name, $prefix]) {
+            $prefixes[$name] = $prefix;
+        }
+        $labels = [];
+        $patterns = [
+            '/const string NAVIGATION\w* = \'' . $key . '\'/',
+            '/(?:setTitle|setTabTitle|->title|->help)\(\s*\'' . $key . '\'/',
+            "/setOption\\('tabTitle', '" . $key . "'/",
+            '/->\w+\(\s*(?:self::\w+\s*\.\s*)?\'[^\']*\',\s*\'' . $key . '\'/',
+        ];
+        foreach ($patterns as $pattern) {
+            preg_match_all($pattern, $code, $found);
+            $labels = [...$labels, ...$found[1]];
+        }
+        preg_match_all('/self::(\w+)\s*\.\s*\'([a-z0-9_]+)\'/', $code, $joined, \PREG_SET_ORDER);
+        foreach ($joined as [, $constant, $last]) {
+            if (isset($prefixes[$constant])) {
+                $labels[] = $prefixes[$constant] . $last;
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * @return iterable<string> the code of the PHP files that build the admin
+     */
+    private static function adminFiles(): iterable
+    {
+        $finder = new Finder()->files()->in(self::ROOT . '/src')->name('*.php')->path(['/Sulu\/Admin/', '/Sulu\/Metadata/', '/Application\/Admin/', '/Bulk\/Operation/']);
+        foreach ($finder as $file) {
+            yield $file->getContents();
+        }
+    }
+
     private static function isUnused(string $key): bool
     {
         foreach (self::BUILT_AT_RUNTIME as $pattern) {

@@ -15,7 +15,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A daily mail count.** *Mails in the last 24 hours* in `yiggle:hive:check` and on *Processing* counts the
   recipients of the mails Yiggle Hive sent. With `yiggle_hive.mail.daily_limit` set to your mail host's limit, it
   warns from 80 % and reports an error at the limit. See [Mail limits of your host](docs/user/operating.md#mail-limits-of-your-host).
-- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Settings > Catalogue*
+- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Hive settings > Catalogue setup*
   sets up tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more)
   and product types with their required properties and the properties variants vary in, labelled per language. A
   developer adds a kind of property or measurement in PHP with `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See
@@ -72,6 +72,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   one that ran as done.
 - **The catalogue works after Sulu's own build.** The tab *General* and the property *Name* are made on first use
   when the schema was created without the release migration.
+- **One menu for the Hive settings.** House style, processing, catalogue setup, shop settings and invoice layout
+  are under *Hive settings* instead of Sulu's *Settings* and *Sales*.
 - **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the
   website's search keeps page numbers, search text and filter values within what visitors can choose.
 

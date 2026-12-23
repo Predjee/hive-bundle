@@ -71,7 +71,7 @@ To change its wording or layout, override one of its Twig blocks (`order_summary
 
 ## The house style
 
-Editors set colours, fonts, corners and logo under *Settings > House style*, and a form's own main colour and logo
+Editors set colours, fonts, corners and logo under *Hive settings > House style*, and a form's own main colour and logo
 under *Appearance* on its *Settings* tab (see [Brand](../developer/extending/brand.md) for the order of the
 sources). The form then links a small stylesheet that sets only the tokens that differ, on the form's own element, so
 they win over tokens you set on `:root`. A site that styles the form with its own CSS leaves the house style empty.

@@ -16,6 +16,11 @@ final class HiveAdminKeys
      */
     public const string SECURITY_GROUP = 'Yiggle Hive';
 
+    /**
+     * The *Hive settings* menu, where each slice adds what sets it up.
+     */
+    public const string NAVIGATION_SETTINGS = 'yiggle_hive.navigation.settings';
+
     public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
     private function __construct()

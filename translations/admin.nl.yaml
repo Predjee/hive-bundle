@@ -1,4 +1,6 @@
 yiggle_hive:
+  navigation:
+    settings: 'Hive-instellingen'
   form:
     kind:
       form: 'Formulier'
@@ -867,6 +869,7 @@ yiggle_hive:
       reset: 'Antwoorden wissen'
   catalog:
     navigation:
+      setup: 'Catalogusinrichting'
       catalog: Catalogus
       categories: 'Categorieën'
       products: 'Producten'
