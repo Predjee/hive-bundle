@@ -83,7 +83,8 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 *The editor puts products on a landing page.*
 
-1. On a Sulu page, the *Products* content type picks products or variants by hand; the smart content *Products*
+1. On a Sulu page, the *Products* content type picks products by hand (a variant is linked as its product page with
+   `?variant=<id>`); the smart content *Products*
    picks them by category, product type or property filters.
 2. A product's own page is its Sulu route, shown when it is active and complete in that locale. Content around a
    product, such as a campaign, is a Sulu page that shows it; the product itself has no draft or live stage.

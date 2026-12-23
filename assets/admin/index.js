@@ -1,4 +1,5 @@
 import { fieldRegistry, listAdapterRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
+import { registerCatalog } from './catalog';
 import { registerDiscount } from './discount';
 import { registerForm } from './form';
 import { registerHelp } from './shared/help';
@@ -30,4 +31,5 @@ registerDiscount();
 registerTax();
 registerOrdering();
 registerInvoicing();
+registerCatalog();
 registerHelp();

@@ -29,6 +29,8 @@ final class CatalogAdminKeys
 
     public const string VARIANT_BLOCK = 'variant';
 
+    public const string VARIANTS_VIEW_TYPE = 'yiggle_hive.catalog_variants';
+
     public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
 
     public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';

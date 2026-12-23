@@ -41,7 +41,7 @@ final readonly class ProductViews
      */
     public static function names(): array
     {
-        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants'];
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate'];
     }
 
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
@@ -94,6 +94,11 @@ final readonly class ProductViews
      */
     private function editTabs(ViewCollection $views, array $actions): void
     {
+        $views->add($this->views->createViewBuilder(self::EDIT . '.generate', '/variants-generate', CatalogAdminKeys::VARIANTS_VIEW_TYPE)
+            ->setOption('tabTitle', 'yiggle_hive.catalog.variants.tab')
+            ->setOption('tabCondition', 'hasVariants == true')
+            ->setOption('tabOrder', 15)
+            ->setParent(self::EDIT));
         $tabs = [['details', CatalogAdminKeys::FORM_PRODUCT, 'sulu_admin.details', null], ['variants', CatalogAdminKeys::FORM_PRODUCT_VARIANTS, 'yiggle_hive.catalog.product.variants', 'hasVariants == true']];
         foreach ($this->tabs as $tab) {
             $tabs[] = [$tab::key(), $tab::key(), $tab->title(), null];

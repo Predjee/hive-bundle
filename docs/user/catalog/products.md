@@ -28,6 +28,13 @@ website in that language. A value missing in a language is never taken from anot
 
 ## Variants
 
+To make many at once, open *Make variants*: tick the values per property (for example four colours and five sizes)
+and choose how the article numbers are built: `{sku}` is the product's model number, `{axes}` the chosen values, or
+name one such as `{colour}`. The screen says how many new variants this makes; combinations that exist are skipped,
+so making them again is safe. Below, select variants to activate, deactivate or delete them together.
+
+To add or change one variant by hand:
+
 A product of a type that varies (for example in size) has a *Variants* tab.
 
 1. Add a variant per combination: choose its values for the properties the variants vary in, its article number,

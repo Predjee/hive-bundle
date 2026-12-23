@@ -38,6 +38,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   properties visitors may filter on, `/_hive/catalog/search` finds products in the visitor's language, and the admin
   product list searches every text. Products are indexed through Messenger on save; see
   [Search and filters](docs/user/catalog/search.md).
+- **Make variants at once.** *Make variants* on a product makes every missing combination of the chosen values with
+  article numbers from a pattern, and activates, deactivates or deletes several variants together.
 
 ## [0.8.0] - 2026-12-23
 
