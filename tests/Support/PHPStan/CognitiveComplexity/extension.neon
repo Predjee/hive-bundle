@@ -1,0 +1,22 @@
+# Cognitive complexity rules, kept in the bundle since tomasvotruba/cognitive-complexity was abandoned (MIT, see LICENSE).
+parametersSchema:
+    cognitive_complexity: structure([
+        class: int()
+        function: int()
+    ])
+
+services:
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\DataCollector\CognitiveComplexityDataCollector
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\AstCognitiveComplexityAnalyzer
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\NodeTraverser\ComplexityNodeTraverserFactory
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\NodeVisitor\NestingNodeVisitor
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\NodeVisitor\ComplexityNodeVisitor
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\NodeAnalyzer\ComplexityAffectingNodeFinder
+    -
+        factory: Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\Configuration
+        arguments:
+            - %cognitive_complexity%
+
+rules:
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\Rules\ClassLikeCognitiveComplexityRule
+    - Yiggle\Hive\Tests\Support\PHPStan\CognitiveComplexity\Rules\FunctionLikeCognitiveComplexityRule

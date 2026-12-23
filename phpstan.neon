@@ -58,6 +58,7 @@ parameters:
     treatPhpDocTypesAsCertain: false
 
 includes:
+    - tests/Support/PHPStan/CognitiveComplexity/extension.neon
     - phpstan-complexity-baseline.neon
 
 rules:
