@@ -477,15 +477,15 @@ final class Version20270501120000 extends AbstractMigration
                 'id' => self::UUID,
                 'kind' => [
                     Types::STRING, [
-                        'length' => 60,
+                        'length' => 30,
                     ]],
                 'locale' => self::LOCALE,
                 'input' => [Types::JSON, []],
-                'targets' => [Types::JSON, []],
+                'total' => [Types::INTEGER, []],
+                'trial' => [Types::BOOLEAN, []],
                 'position' => [Types::INTEGER, []],
                 'changed' => [Types::INTEGER, []],
-                'refused_count' => [Types::INTEGER, []],
-                'refusals' => [Types::JSON, []],
+                'refused' => [Types::INTEGER, []],
                 'status' => [
                     Types::STRING, [
                         'length' => 10,
@@ -497,6 +497,33 @@ final class Version20270501120000 extends AbstractMigration
                     ]],
             ],
             'primary' => ['id'],
+        ],
+        'hive_catalog_job_items' => [
+            'columns' => [
+                'job_id' => self::UUID,
+                'position' => [Types::INTEGER, []],
+                'subject' => [
+                    Types::STRING, [
+                        'length' => 255,
+                    ]],
+                'data' => [
+                    Types::JSON, [
+                        'notnull' => false,
+                    ]],
+                'refusal' => [
+                    Types::STRING, [
+                        'length' => 120,
+                        'notnull' => false,
+                    ]],
+                'refusal_parameters' => [Types::JSON, []],
+            ],
+            'primary' => ['job_id', 'position'],
+            'indexes' => [
+                'IDX_259CD263BE04EA9' => ['job_id'],
+            ],
+            'foreignKeys' => [
+                'FK_259CD263BE04EA9' => ['job_id', 'hive_catalog_jobs', 'id', 'CASCADE'],
+            ],
         ],
     ];
 

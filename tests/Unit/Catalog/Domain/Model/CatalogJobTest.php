@@ -10,48 +10,39 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogJobStatus;
 
 final class CatalogJobTest extends TestCase
 {
-    public function testAJobWorksThroughItsTargetsBatchByBatch(): void
+    public function testAJobCountsItsItemsAndFinishesAfterTheLast(): void
     {
-        $job = CatalogJob::queue('activate', 'en', [], ['a', 'b', 'c', 'a'], new \DateTimeImmutable());
-        self::assertSame(3, $job->total(), 'A product is changed once.');
+        $job = CatalogJob::queue('bulk_edit', 'en', [], 2, false, new \DateTimeImmutable());
+        $first = $job->item(0, 'a');
+        $second = $job->item(1, 'b');
 
-        self::assertSame(['a', 'b'], $job->nextBatch(2));
-        $job->record('a', null);
-        $job->record('b', 'yiggle_hive.catalog.bulk.error.axis', [
-            '{code}' => 'size',
-        ]);
-        $job->advance(2, new \DateTimeImmutable());
+        $job->record($first, null, [], new \DateTimeImmutable());
         self::assertSame(CatalogJobStatus::Running, $job->getStatus());
+        $job->record($second, 'yiggle_hive.catalog.bulk.error.axis', [
+            '{code}' => 'size',
+        ], new \DateTimeImmutable());
 
-        self::assertSame(['c'], $job->nextBatch(2));
-        $job->record('c', null);
-        $job->advance(1, new \DateTimeImmutable());
-
-        self::assertSame(CatalogJobStatus::Done, $job->getStatus());
-        self::assertSame([2, 1], [$job->getChanged(), $job->getRefusedCount()]);
-        self::assertSame([[
-            'subject' => 'b',
-            'reason' => 'yiggle_hive.catalog.bulk.error.axis',
-            'parameters' => [
+        self::assertTrue($job->isDone());
+        self::assertSame([2, 1, 1], [$job->getPosition(), $job->getChanged(), $job->getRefused()]);
+        self::assertSame([
+            'yiggle_hive.catalog.bulk.error.axis', [
                 '{code}' => 'size',
-            ],
-        ]], $job->getRefusals());
+            ]], [$second->getRefusal(), $second->getRefusalParameters()]);
+        self::assertNull($first->getRefusal());
         self::assertNotNull($job->getFinishedAt());
     }
 
-    public function testAJobWithoutProductsIsDoneAtOnce(): void
+    public function testAJobWithoutItemsIsDoneAtOnce(): void
     {
-        self::assertSame(CatalogJobStatus::Done, CatalogJob::queue('activate', 'en', [], [], new \DateTimeImmutable())->getStatus());
+        self::assertTrue(CatalogJob::queue('bulk_edit', 'en', [], 0, false, new \DateTimeImmutable())->isDone());
     }
 
-    public function testOnlyTheFirstRefusalsAreKeptButAllAreCounted(): void
+    public function testARetriedItemIsNotCountedPastTheEnd(): void
     {
-        $job = CatalogJob::queue('activate', 'en', [], ['a'], new \DateTimeImmutable());
-        for ($i = 0; $i < CatalogJob::KEPT_REFUSALS + 5; ++$i) {
-            $job->record((string) $i, 'reason');
-        }
+        $job = CatalogJob::queue('bulk_edit', 'en', [], 1, true, new \DateTimeImmutable());
+        $job->record($job->item(0, 'a'), null, [], new \DateTimeImmutable());
 
-        self::assertCount(CatalogJob::KEPT_REFUSALS, $job->getRefusals());
-        self::assertSame(CatalogJob::KEPT_REFUSALS + 5, $job->getRefusedCount());
+        self::assertSame(1, $job->getPosition());
+        self::assertTrue($job->isTrial());
     }
 }

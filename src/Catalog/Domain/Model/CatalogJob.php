@@ -9,8 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Work on many products that runs in the background, batch after batch: which products, how far it got, how many
- * changed and which were refused, with the reason.
+ * Work on many products that runs in the background, item after item: what kind of work, how far it got and how
+ * many items changed or were refused. A trial run checks every item and keeps nothing.
  *
  * @internal
  */
@@ -18,11 +18,6 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'hive_catalog_jobs')]
 final class CatalogJob
 {
-    /**
-     * Enough to see what went wrong; the count says how many there were.
-     */
-    public const int KEPT_REFUSALS = 200;
-
     #[ORM\Id]
     #[ORM\Column(length: 36)]
     private string $id;
@@ -33,14 +28,8 @@ final class CatalogJob
     #[ORM\Column(type: Types::INTEGER)]
     private int $changed = 0;
 
-    #[ORM\Column(name: 'refused_count', type: Types::INTEGER)]
-    private int $refusedCount = 0;
-
-    /**
-     * @var list<array{subject: string, reason: string, parameters: array<string, string|int>}>
-     */
-    #[ORM\Column(type: Types::JSON)]
-    private array $refusals = [];
+    #[ORM\Column(type: Types::INTEGER)]
+    private int $refused = 0;
 
     #[ORM\Column(length: 10, enumType: CatalogJobStatus::class)]
     private CatalogJobStatus $status = CatalogJobStatus::Queued;
@@ -50,17 +39,18 @@ final class CatalogJob
 
     /**
      * @param array<string, mixed> $input
-     * @param list<string>         $targets
      */
     private function __construct(
-        #[ORM\Column(length: 60)]
+        #[ORM\Column(length: 30)]
         private string $kind,
         #[ORM\Column(length: 15)]
         private string $locale,
         #[ORM\Column(type: Types::JSON)]
         private array $input,
-        #[ORM\Column(type: Types::JSON)]
-        private array $targets,
+        #[ORM\Column(type: Types::INTEGER)]
+        private int $total,
+        #[ORM\Column(name: 'trial', type: Types::BOOLEAN)]
+        private bool $trial,
         #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
         private \DateTimeImmutable $createdAt,
     ) {
@@ -68,13 +58,15 @@ final class CatalogJob
     }
 
     /**
-     * @param array<string, mixed> $input   what the editor chose, as the job's kind reads it
-     * @param list<string>         $targets the ids of the products to work on, in order
+     * @param string               $kind  the worker that does it
+     * @param array<string, mixed> $input what the editor chose, as the worker reads it
+     * @param int                  $total how many items it is queued with
+     * @param bool                 $trial check every item, keep nothing
      */
-    public static function queue(string $kind, string $locale, array $input, array $targets, \DateTimeImmutable $now): self
+    public static function queue(string $kind, string $locale, array $input, int $total, bool $trial, \DateTimeImmutable $now): self
     {
-        $job = new self($kind, $locale, $input, array_values(array_unique($targets)), $now);
-        if ($job->targets === []) {
+        $job = new self($kind, $locale, $input, $total, $trial, $now);
+        if ($total === 0) {
             $job->finish($now);
         }
 
@@ -82,42 +74,29 @@ final class CatalogJob
     }
 
     /**
-     * @return list<string> the next products to work on
+     * @param array<string, mixed>|null $data
      */
-    public function nextBatch(int $size): array
+    public function item(int $position, string $subject, ?array $data = null): CatalogJobItem
     {
-        return \array_slice($this->targets, $this->position, $size);
+        return new CatalogJobItem($this, $position, $subject, $data);
     }
 
     /**
-     * @param string|null               $refusal    translation key of why the subject was not changed, null when it was
+     * After an item's turn: counts it, and finishes when it was the last.
+     *
      * @param array<string, string|int> $parameters
      */
-    public function record(string $subject, ?string $refusal, array $parameters = []): void
+    public function record(CatalogJobItem $item, ?string $refusal, array $parameters, \DateTimeImmutable $now): void
     {
         $this->status = CatalogJobStatus::Running;
         if ($refusal === null) {
             ++$this->changed;
-
-            return;
+        } else {
+            ++$this->refused;
+            $item->refuse($refusal, $parameters);
         }
-        ++$this->refusedCount;
-        if (\count($this->refusals) < self::KEPT_REFUSALS) {
-            $this->refusals[] = [
-                'subject' => $subject,
-                'reason' => $refusal,
-                'parameters' => $parameters,
-            ];
-        }
-    }
-
-    /**
-     * After a batch: moves past it, and finishes when nothing is left.
-     */
-    public function advance(int $done, \DateTimeImmutable $now): void
-    {
-        $this->position = min(\count($this->targets), $this->position + $done);
-        if ($this->position >= \count($this->targets)) {
+        $this->position = max($this->position, $item->getPosition() + 1);
+        if ($this->position >= $this->total) {
             $this->finish($now);
         }
     }
@@ -145,9 +124,14 @@ final class CatalogJob
         return $this->input;
     }
 
-    public function total(): int
+    public function isTrial(): bool
     {
-        return \count($this->targets);
+        return $this->trial;
+    }
+
+    public function getTotal(): int
+    {
+        return $this->total;
     }
 
     public function getPosition(): int
@@ -160,22 +144,19 @@ final class CatalogJob
         return $this->changed;
     }
 
-    public function getRefusedCount(): int
+    public function getRefused(): int
     {
-        return $this->refusedCount;
-    }
-
-    /**
-     * @return list<array{subject: string, reason: string, parameters: array<string, string|int>}>
-     */
-    public function getRefusals(): array
-    {
-        return $this->refusals;
+        return $this->refused;
     }
 
     public function getStatus(): CatalogJobStatus
     {
         return $this->status;
+    }
+
+    public function isDone(): bool
+    {
+        return $this->status === CatalogJobStatus::Done;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

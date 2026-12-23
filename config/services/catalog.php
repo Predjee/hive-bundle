@@ -11,8 +11,8 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
-use Yiggle\Hive\Catalog\Application\Bulk\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
+use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
 use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
@@ -109,6 +109,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Admin/Message/',
             __DIR__ . '/../../src/Catalog/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Job/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/MessageHandler/StartBulkEditMessageHandler.php',
             __DIR__ . '/../../src/Catalog/Application/Bulk/ProductEditor.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Sulu/',
