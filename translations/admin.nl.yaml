@@ -1245,6 +1245,7 @@ yiggle_hive:
         invoice_email: 'E-mailadres voor facturen'
         invoice_email_info: 'Staat op facturen. Een wijziging van bankrekening, btw-nummer of btw-status wordt ook aan dit adres gemeld.'
         payment_term: 'Betaaltermijn in dagen'
+        payment_term_info: 'Hoeveel dagen een klant heeft om een factuur te betalen. Het bepaalt de vervaldatum op de factuur en wanneer herinneringen beginnen; een formulier kan een eigen termijn hebben.'
         electronic_address: 'Peppol-ID voor e-facturen'
         electronic_address_info: 'Alleen als je boekhouder je er een gaf, bijvoorbeeld 0106:12345678. Laat het leeg om je KvK-nummer te gebruiken.'
         peppol_ready: 'Facturen aan bedrijven op Peppol gaan via Peppol vanaf deze Peppol-ID.'
@@ -1276,6 +1277,7 @@ yiggle_hive:
         prefix: 'Tekst ervoor'
         prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
         with_year: 'Begin met het jaar'
+        with_year_info: 'Begint elk jaar weer bij 1, met het jaar ervoor. De wet vraagt nummers zonder gaten; zo of zo blijven ze zonder gaten.'
         digits: 'Aantal cijfers'
         preview: 'Je volgende factuur:'
         preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
@@ -1749,6 +1751,7 @@ yiggle_hive:
     payment_failed_title: 'Titel bij mislukte betaling'
     payment_failed_text: 'Bericht bij mislukte betaling'
     currency: Valuta
+    currency_info: 'Prijzen, betalingen en facturen van dit formulier zijn in deze valuta. Bedragen worden niet omgerekend, dus wijzig hem alleen voordat iemand heeft betaald.'
     discount_codes:
       title: Kortingscodes
       empty: 'Nog geen kortingscodes'
@@ -2120,6 +2123,7 @@ yiggle_hive:
     on_this_screen: 'Op dit scherm'
     connected: 'Hangt samen met'
     open:
+      catalog_setup: 'Open de inrichting'
       forms: 'Formulieren bekijken'
       shop_settings: 'Winkelinstellingen openen'
       invoice_layout: 'Factuuropmaak openen'
@@ -2147,6 +2151,11 @@ yiggle_hive:
         house_style_unusable: 'De huisstijl kan niet op een factuur, dus nieuwe facturen houden hun vorige uiterlijk tot hij is aangepast.'
         version: 'Nieuwe facturen gebruiken versie {number} van de opmaak, van {date, date, long}.'
         no_version: 'Er is nog geen factuur uitgegeven; de eerste krijgt de opmaak met de huisstijl.'
+      discount:
+        standing: '{usable, plural, =0 {Geen korting is nu te gebruiken} one {# korting is nu te gebruiken} other {# kortingen zijn nu te gebruiken}}{ended, plural, =0 {.} one {; # is verlopen of op.} other {; # zijn verlopen of op.}}'
+      catalog:
+        incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
+        types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
 sulu_activity:
   resource:
     hive_forms: Formulier

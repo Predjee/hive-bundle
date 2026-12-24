@@ -88,6 +88,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **Help says what matters.** The help of discount codes says how many can be used now, the help of the products
+  how many are not complete and that adding a product creates its type. The payment term, numbering invoices per year
+  and a form's currency say why they matter.
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.

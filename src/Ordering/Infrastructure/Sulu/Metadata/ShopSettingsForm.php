@@ -107,6 +107,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.invoice_email_info');
         if ($this->invoices) {
             $business->number('paymentTermDays', self::LABEL . 'business.payment_term')->colspan(6)
+                ->help(self::LABEL . 'business.payment_term_info')
                 ->param('min', 0)
                 ->param('max', 365);
             $business->text('electronicAddress', self::LABEL . 'business.electronic_address')->colspan(6)
@@ -186,6 +187,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $invoices->text('invoicePrefix', self::LABEL . 'invoices.prefix')->colspan(4)
             ->help(self::LABEL . 'invoices.prefix_info');
         $invoices->switch('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
+            ->help(self::LABEL . 'invoices.with_year_info')
             ->param('default_value', true);
         $invoices->number('invoiceNumberDigits', self::LABEL . 'invoices.digits')->colspan(4)->required()
             ->param('min', InvoiceNumberFormat::MIN_DIGITS)

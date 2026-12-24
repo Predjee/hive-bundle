@@ -1245,6 +1245,7 @@ yiggle_hive:
         invoice_email: 'E-mail address for invoices'
         invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
         payment_term: 'Payment term in days'
+        payment_term_info: 'How many days a customer has to pay an invoice. It sets the due date on the invoice and when reminders start; a form can set its own.'
         electronic_address: 'Peppol ID for e-invoices'
         electronic_address_info: 'Only if your accountant gave you one, for example 0106:12345678. Leave it empty to use your chamber of commerce number.'
         peppol_ready: 'Invoices to businesses on Peppol go out over Peppol from this Peppol ID.'
@@ -1276,6 +1277,7 @@ yiggle_hive:
         prefix: 'Text in front'
         prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
         with_year: 'Start with the year'
+        with_year_info: 'Starts the numbers again at 1 each year, with the year in front. The law asks for numbers without gaps; either way they stay without gaps.'
         digits: 'Number of digits'
         preview: 'Your next invoice:'
         preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
@@ -1749,6 +1751,7 @@ yiggle_hive:
     payment_failed_title: 'Payment failure title'
     payment_failed_text: 'Payment failure message'
     currency: Currency
+    currency_info: 'Prices, payments and invoices of this form are in this currency. Amounts are not converted, so change it only before anyone has paid.'
     discount_codes:
       title: 'Discount codes'
       empty: 'No discount codes yet'
@@ -2120,6 +2123,7 @@ yiggle_hive:
     on_this_screen: 'On this screen'
     connected: 'Connected to'
     open:
+      catalog_setup: 'Open the setup'
       forms: 'Show the forms'
       shop_settings: 'Open shop settings'
       invoice_layout: 'Open invoice layout'
@@ -2147,6 +2151,11 @@ yiggle_hive:
         house_style_unusable: 'The house style cannot go on an invoice, so new invoices keep their previous look until it is changed.'
         version: 'New invoices use version {number} of the layout, from {date, date, long}.'
         no_version: 'No invoice has been issued yet; the first one gets the layout with the house style.'
+      discount:
+        standing: '{usable, plural, =0 {No discount can be used right now} one {# discount can be used right now} other {# discounts can be used right now}}{ended, plural, =0 {.} one {; # has expired or is used up.} other {; # have expired or are used up.}}'
+      catalog:
+        incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
+        types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
 sulu_activity:
   resource:
     hive_forms: Form

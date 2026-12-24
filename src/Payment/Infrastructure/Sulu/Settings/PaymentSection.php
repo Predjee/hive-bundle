@@ -94,6 +94,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->visibleIf(PaymentConditions::ONLINE)
             ->help('yiggle_hive.commerce.payment.business_transfer_info');
         $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
+            ->help('yiggle_hive.commerce.currency_info')
             ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(self::CURRENCIES[0])
             ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
