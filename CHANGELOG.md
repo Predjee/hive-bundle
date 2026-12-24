@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **A live preview of a product.** Beside the product's page the admin shows the product as the website does and
+  follows what the editor types before saving, through Sulu's preview; nothing is stored until *Save*. See
+  [Products and variants](docs/user/catalog/products.md#see-it-as-visitors-will).
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

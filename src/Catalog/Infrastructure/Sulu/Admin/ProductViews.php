@@ -8,6 +8,8 @@ use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilde
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Bundle\PreviewBundle\SuluPreviewBundle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
@@ -29,10 +31,15 @@ final readonly class ProductViews
 
     private const string IMPORT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.import';
 
+    /**
+     * @param array<string, class-string> $bundles the kernel's bundles, for Sulu's preview, which a host may leave out
+     */
     public function __construct(
         private ViewBuilderFactoryInterface $views,
         private ContentLocalesInterface $locales,
         private ?ActivityViewBuilderFactoryInterface $activity = null,
+        #[Autowire(param: 'kernel.bundles')]
+        private array $bundles = [],
     ) {
     }
 
@@ -116,7 +123,10 @@ final readonly class ProductViews
      */
     private function editTabs(ViewCollection $views, array $actions): void
     {
-        $views->add($this->views->createFormViewBuilder(self::EDIT . '.details', '/details')
+        $details = \in_array(SuluPreviewBundle::class, $this->bundles, true)
+            ? $this->views->createPreviewFormViewBuilder(self::EDIT . '.details', '/details')
+            : $this->views->createFormViewBuilder(self::EDIT . '.details', '/details');
+        $views->add($details
             ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
             ->setFormKey(CatalogAdminKeys::FORM_PRODUCT)
             ->setTabTitle('sulu_admin.details')

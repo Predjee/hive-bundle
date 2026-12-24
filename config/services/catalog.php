@@ -25,6 +25,7 @@ use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
+use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
@@ -51,6 +52,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductListQuery;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
@@ -150,6 +152,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(StockInterface::class, CatalogStock::class);
     $services->alias(PlacementRepositoryInterface::class, DoctrinePlacementRepository::class);
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
+    $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);
 
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class);

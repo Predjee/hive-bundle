@@ -1,0 +1,5 @@
+{#- A catalogue page in Sulu's preview: Sulu swaps what lies between the two markers while the editor types, so the
+    page's `body` block sits between them. `preview_page` is the page template. -#}
+{% extends preview_page %}
+
+{% block body %}<!-- CONTENT-REPLACER -->{{ parent() }}<!-- CONTENT-REPLACER -->{% endblock %}

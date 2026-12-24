@@ -13,6 +13,8 @@
 {% endblock %}
 
 {% block body %}
+{#- Set again here, as a preview renders this block on its own. -#}
+{% set shown = variant ?? product %}
 <main class="{{ hive_class('page') }} hive-catalog-product">
     <div class="hive-catalog-product__media">
         {% for image in images %}

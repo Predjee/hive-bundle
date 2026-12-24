@@ -23,8 +23,8 @@ cmsig_seal:
             adapter: 'loupe://%kernel.project_dir%/var/indexes/'
 ```
 
-A larger site switches to another SEAL adapter (Meilisearch, Typesense, Elasticsearch) by changing `adapter`; the
-catalogue needs no change. The catalogue adds its index, `hive_catalog`, to the `default` engine.
+A larger site switches to another SEAL adapter (Meilisearch, Typesense, Elasticsearch, OpenSearch, Solr, or Redis
+with the RediSearch module) by installing it and changing `adapter`; the catalogue needs no change. The catalogue adds its index, `hive_catalog`, to the `default` engine.
 
 ## Build and keep the index
 

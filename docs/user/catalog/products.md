@@ -19,6 +19,12 @@ their product type; set those up first, see [Setting up the catalogue](setting-u
    - *In stock* is how many units are left. Leave it empty when you do not count stock: the product can then always
      be ordered. A product with variants has this field on each variant instead.
 
+## See it as visitors will
+
+Beside the product's page the admin shows the product as the website shows it, and follows what you type before you
+save. Nothing is stored until **Save**. The preview also shows a product that is switched off or not complete yet.
+Sulu's preview toolbar opens it in a window and shows it on a phone or tablet screen.
+
 ## Add what is missing where you choose it
 
 A field that chooses from the catalogue also adds what is missing. Type in **Categories** and choose *New category

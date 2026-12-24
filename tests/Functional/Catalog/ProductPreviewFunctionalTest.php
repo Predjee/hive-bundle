@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Catalog;
+
+use Sulu\Bundle\PreviewBundle\Preview\Preview;
+use Sulu\Bundle\PreviewBundle\Preview\PreviewContext;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPreviewController;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPreviewDefaults;
+use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
+
+/**
+ * The preview beside the product form shows what is typed, and stores nothing.
+ */
+final class ProductPreviewFunctionalTest extends CatalogFunctionalTestCase
+{
+    private string $productId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Poster',
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
+            'sku' => 'SUNSET',
+            'enabled' => false,
+            'values' => [
+                'name' => 'Sunset',
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $product);
+        $this->productId = $product->getId();
+    }
+
+    public function testThePreviewShowsWhatIsTypedAndStoresNothing(): void
+    {
+        $log = self::getContainer()->get(RecordingCatalogActivityLog::class);
+        self::assertInstanceOf(RecordingCatalogActivityLog::class, $log);
+        $activities = \count($log->recorded);
+        $rows = $this->em->getConnection()->fetchAllAssociative('SELECT * FROM hive_catalog_values ORDER BY id');
+
+        $preview = self::getContainer()->get(ProductPreviewInterface::class);
+        self::assertInstanceOf(ProductPreviewInterface::class, $preview);
+        self::assertSame('Night', $preview->view($this->productId, [
+            'id' => $this->productId,
+            'value_name' => 'Night',
+        ], 'en')?->name());
+        self::assertSame('Sunset', $preview->view($this->productId, [
+            'sku' => '',
+        ], 'en')?->name(), 'A form the save would refuse shows the stored product.');
+
+        self::assertSame($rows, $this->em->getConnection()->fetchAllAssociative('SELECT * FROM hive_catalog_values ORDER BY id'));
+        self::assertCount($activities, $log->recorded);
+        $views = self::getContainer()->get(ProductViewProviderInterface::class);
+        self::assertInstanceOf(ProductViewProviderInterface::class, $views);
+        self::assertSame('Sunset', $views->product($this->productId, 'en')?->name());
+    }
+
+    public function testSulusPreviewRendersTheProductPageWithTheUnsavedFormEvenWhenItIsSwitchedOff(): void
+    {
+        $defaults = new ProductPreviewDefaults();
+        $context = new PreviewContext($this->productId, 'en');
+        $attributes = $defaults->updateValues($context, $defaults->getDefaults($context), [
+            'value_name' => 'Night',
+        ]);
+        self::assertSame(ProductPreviewController::class, $attributes['_controller']);
+
+        $request = new Request(attributes: $attributes);
+        $request->setLocale('en');
+        $kernel = self::getContainer()->get('http_kernel');
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+        $response = $kernel->handle($request, HttpKernelInterface::SUB_REQUEST);
+
+        self::assertSame(200, $response->getStatusCode());
+        $page = (string) $response->getContent();
+        self::assertStringContainsString('Night', $page);
+        self::assertSame(3, \count(explode(Preview::CONTENT_REPLACER, $page)), 'Sulu swaps what lies between its two markers.');
+
+        $request->attributes->set('partial', true);
+        $update = $kernel->handle($request, HttpKernelInterface::SUB_REQUEST);
+        self::assertSame(200, $update->getStatusCode());
+        $part = (string) $update->getContent();
+        self::assertStringContainsString('Night', $part);
+        self::assertStringNotContainsString('<html', $part, 'An update sends only the part that changes.');
+    }
+}
