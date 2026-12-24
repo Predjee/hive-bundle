@@ -4,6 +4,7 @@ import { observer } from 'mobx-react';
 import jexl from 'jexl';
 import { Loader } from 'sulu-admin-bundle/components';
 import { FormInspector, conditionDataProviderRegistry, resourceFormStoreFactory, withToolbar } from 'sulu-admin-bundle/containers';
+import { withSidebar } from 'sulu-admin-bundle/containers/Sidebar';
 import { translate } from 'sulu-admin-bundle/utils';
 import { takeOpenRequestAmong } from '../sectionRequest';
 import { DocumentFrame } from '../ui';
@@ -19,6 +20,7 @@ import { backButtonOf, localeChoiceOf } from './documentToolbar';
 import settingsSectionRegistry from './settingsSectionRegistry';
 import { isReadOnly, requestedSectionId, saveState, sectionId } from './documentModel';
 import { documentOverview } from './documentOverview';
+import documentPreview from './documentPreview';
 import styles from './SettingsDocument.scss';
 
 const h = React.createElement;
@@ -223,7 +225,7 @@ class SettingsDocument extends React.Component {
 }
 
 // Saving lives in the document's save bar; the toolbar keeps the screen's other actions and Sulu's error list.
-export default withToolbar(observer(SettingsDocument), function () {
+export default withToolbar(withSidebar(observer(SettingsDocument), documentPreview), function () {
   const { locales, resourceStore, router } = this.props;
 
   return {

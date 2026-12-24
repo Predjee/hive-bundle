@@ -8,16 +8,19 @@ use Sulu\Bundle\PreviewBundle\Preview\Preview;
 use Sulu\Bundle\PreviewBundle\Preview\PreviewContext;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogPreviewDefaults;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPreviewController;
-use Yiggle\Hive\Catalog\UserInterface\Controller\Website\ProductPreviewDefaults;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
 
 /**
@@ -69,9 +72,32 @@ final class ProductPreviewFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('Sunset', $views->product($this->productId, 'en')?->name());
     }
 
+    public function testACategoryPreviewShowsTheNameAsTypedAndStoresNothing(): void
+    {
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Prints',
+        ]), 'en'));
+        self::assertInstanceOf(Category::class, $category);
+        $defaults = CatalogPreviewDefaults::categories();
+        $context = new PreviewContext($category->getId(), 'en');
+        $request = new Request(attributes: $defaults->updateValues($context, $defaults->getDefaults($context), [
+            'name' => 'Posters',
+        ]));
+        $request->setLocale('en');
+        $kernel = self::getContainer()->get('http_kernel');
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+
+        $response = $kernel->handle($request, HttpKernelInterface::SUB_REQUEST);
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringContainsString('Posters', (string) $response->getContent());
+        $this->em->clear();
+        self::assertSame('Prints', $this->em->find(Category::class, $category->getId())?->getNames()->in('en'));
+    }
+
     public function testSulusPreviewRendersTheProductPageWithTheUnsavedFormEvenWhenItIsSwitchedOff(): void
     {
-        $defaults = new ProductPreviewDefaults();
+        $defaults = CatalogPreviewDefaults::products();
         $context = new PreviewContext($this->productId, 'en');
         $attributes = $defaults->updateValues($context, $defaults->getDefaults($context), [
             'value_name' => 'Night',
@@ -87,7 +113,7 @@ final class ProductPreviewFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(200, $response->getStatusCode());
         $page = (string) $response->getContent();
         self::assertStringContainsString('Night', $page);
-        self::assertSame(3, \count(explode(Preview::CONTENT_REPLACER, $page)), 'Sulu swaps what lies between its two markers.');
+        self::assertCount(3, explode(Preview::CONTENT_REPLACER, $page), 'Sulu swaps what lies between its two markers.');
 
         $request->attributes->set('partial', true);
         $update = $kernel->handle($request, HttpKernelInterface::SUB_REQUEST);

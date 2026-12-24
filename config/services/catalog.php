@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
+use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
@@ -48,6 +49,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineAttributeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogJobRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogReferences;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
@@ -80,6 +82,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
 use Yiggle\Hive\Catalog\Infrastructure\Transfer\LocalImportFiles;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CacheReferences;
+use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogPreviewDefaults;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogRouteDefaults;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -153,6 +156,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(PlacementRepositoryInterface::class, DoctrinePlacementRepository::class);
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class);
+    $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);
 
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class);
@@ -191,6 +195,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     ]);
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\', '../../src/Catalog/UserInterface/Controller/Website/');
+    $services->remove(CatalogPreviewDefaults::class);
+    foreach ([
+        CatalogAdminKeys::RESOURCE_KEY_PRODUCTS => 'products',
+        CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => 'categories',
+    ] as $resourceKey => $factory) {
+        $services->set('yiggle_hive.catalog.preview.' . $factory, CatalogPreviewDefaults::class)
+            ->factory([CatalogPreviewDefaults::class, $factory])
+            ->tag('sulu_preview.object_provider', [
+                'provider-key' => $resourceKey,
+            ]);
+    }
     $services->get(CatalogRouteDefaults::class)
         ->tag(CatalogRouteDefaults::TAG, [
             'resource_key' => CatalogAdminKeys::RESOURCE_KEY_PRODUCTS,

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Website;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
@@ -17,17 +17,17 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
  *
  * @internal
  */
-final class ProductPreviewController extends AbstractController
+#[AsController]
+final readonly class ProductPreviewController
 {
     public const string PRODUCT = 'productId';
 
     public const string FORM = 'form';
 
-    private const string PREVIEW = '@YiggleHive/catalog/_preview.html.twig';
-
     public function __construct(
-        private readonly ProductPreviewInterface $preview,
-        private readonly CatalogImagesInterface $images,
+        private ProductPreviewInterface $preview,
+        private CatalogImagesInterface $images,
+        private CatalogPreviewRenderer $renderer,
     ) {
     }
 
@@ -39,18 +39,10 @@ final class ProductPreviewController extends AbstractController
             throw new NotFoundHttpException();
         }
 
-        $parameters = [
+        return $this->renderer->render($request, ProductPageController::TEMPLATE, [
             'product' => $product,
             'variant' => null,
             'images' => $this->images->resolve($product->imageIds(), $request->getLocale()),
-        ];
-        // Sulu asks for the whole page once, then only for what changes while the editor types.
-        if ($request->attributes->getBoolean('partial')) {
-            return new Response($this->renderBlockView(ProductPageController::TEMPLATE, 'body', $parameters));
-        }
-
-        return $this->render(self::PREVIEW, $parameters + [
-            'preview_page' => ProductPageController::TEMPLATE,
         ]);
     }
 }

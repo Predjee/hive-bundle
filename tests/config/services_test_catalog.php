@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivityLogInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
+use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
@@ -29,6 +30,7 @@ use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductReferenceRows;
@@ -69,6 +71,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class)->public();
     $services->alias(StockInterface::class, CatalogStock::class)->public();
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class)->public();
+    $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class)->public();
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class)->public();
     $services->alias(ContentLocalesInterface::class, KernelContentLocales::class)->public();
     $services->alias(TranslatorInterface::class, 'translator')->public();
@@ -80,6 +83,7 @@ return static function (ContainerConfigurator $container): void {
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\',
         '../../src/Catalog/UserInterface/Controller/Website/'
     )->autowire()->autoconfigure();
+    $services->remove(\Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogPreviewDefaults::class);
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class)->public();
     $services->alias(CatalogSearchInterface::class, SealCatalogSearch::class)->public();
     $services->alias(CatalogImagesInterface::class, NoCatalogImages::class);

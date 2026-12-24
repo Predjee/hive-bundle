@@ -8,6 +8,8 @@ use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilde
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Bundle\PreviewBundle\SuluPreviewBundle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 
@@ -22,10 +24,15 @@ final readonly class CategoryViews
 
     private const string EDIT = CatalogAdminKeys::CATEGORIES_LIST_VIEW . '.edit';
 
+    /**
+     * @param array<string, class-string> $bundles the kernel's bundles, for Sulu's preview, which a host may leave out
+     */
     public function __construct(
         private ViewBuilderFactoryInterface $views,
         private ContentLocalesInterface $locales,
         private ?ActivityViewBuilderFactoryInterface $activity = null,
+        #[Autowire(param: 'kernel.bundles')]
+        private array $bundles = [],
     ) {
     }
 
@@ -67,7 +74,7 @@ final readonly class CategoryViews
                 ->addLocales($locales)
                 ->setBackView(CatalogAdminKeys::CATEGORIES_LIST_VIEW)
                 ->setTitleProperty('name'));
-            $views->add(CatalogDocument::of($this->views, $view, CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $view === self::ADD ? $addActions : $editActions, $view === self::ADD ? self::EDIT : null)
+            $views->add(CatalogDocument::of($this->views, $view, CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $view === self::ADD ? $addActions : $editActions, $view === self::ADD ? self::EDIT : null, $view === self::EDIT && \in_array(SuluPreviewBundle::class, $this->bundles, true))
                 ->setOption('routerAttributesToFormRequest', ['parentId']));
         }
     }

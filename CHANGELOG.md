@@ -11,8 +11,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Added
 
-- **A live preview of a product.** Beside the product's page the admin shows the product as the website does and
-  follows what the editor types before saving, through Sulu's preview; nothing is stored until *Save*. See
+- **A live preview of products and categories.** Beside a product's or category's page the admin shows it as the
+  website does and follows what the editor types before saving, through Sulu's preview; nothing is stored until
+  *Save*. See
   [Products and variants](docs/user/catalog/products.md#see-it-as-visitors-will).
 - **Hive mails on their own transport.** `yiggle_hive.mail.transport` names a transport under
   `framework.mailer.transports` that sends every mail of Yiggle Hive, while the site's own mails keep the default

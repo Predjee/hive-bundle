@@ -17,6 +17,12 @@ finds a category by name and then shows its whole path. Click a category to open
 - **Position** orders categories among their siblings; equal positions follow the name.
 - **Delete** a category once it has no subcategories and no products: move or remove those first.
 
+
+## See it as visitors will
+
+Beside a saved category the admin shows its page as the website does and follows its name as you type; nothing is
+stored until **Save**.
+
 ## Products in a category
 
 - On a category, *Products* lists its products in the order the website shows them; drag to change it, add or remove

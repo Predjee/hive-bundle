@@ -44,7 +44,9 @@ search and the filters, with the label in the admin's language. The view arrives
 A document is the view type `yiggle_hive.settings_document`, its sections built in PHP
 ([ADR 016](../adr/016-settings-sections-in-php.md)). It saves in its save bar; `sulu_admin.save` among its toolbar
 actions turns saving on, and is not drawn in the toolbar. A form Sulu renders itself, because its fields depend on the
-record or other slices add to it, saves in the same bar through the toolbar action `yiggle_hive.save_bar`.
+record or other slices add to it, saves in the same bar through the toolbar action `yiggle_hive.save_bar`. A document
+whose view sets the option `preview` shows Sulu's live preview beside a saved record, when the host runs Sulu's
+preview; its resource key needs a preview provider tagged `sulu_preview.object_provider`.
 
 ## Choice fields create what is missing
 
