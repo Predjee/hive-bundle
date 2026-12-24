@@ -122,7 +122,7 @@ class FormOverview extends React.Component {
   }
 
   renderRegistrations(registrations) {
-    return h(Card, null,
+    return h(Card, { className: classes.fill },
       h(SectionHeader, { title: t('registrations_title') }),
       h('p', { className: classes.figure }, registrations.max === null
         ? t('registrations_count', { taken: registrations.taken })
@@ -132,7 +132,7 @@ class FormOverview extends React.Component {
   renderLatest(latest) {
     const canOpen = reachable(SUBMISSIONS_VIEW);
 
-    return h(Card, null,
+    return h(Card, { className: classes.fill },
       h(SectionHeader, { title: t('latest_title') }),
       latest.items.length === 0
         ? h('p', { className: classes.muted }, t('latest_empty'))
@@ -196,11 +196,12 @@ class FormOverview extends React.Component {
     return h(DashboardFrame, { 'data-hive-screen': 'overview' },
       empty ? this.renderEmpty() : null,
       this.renderWarnings(warnings),
-      // Status and registrations share one column beside the latest submissions, so neither leaves a gap below it.
-      h('div', { className: classes.column },
-        this.renderStatus(data),
-        !empty && registrations ? this.renderRegistrations(registrations) : null),
-      !empty && latest ? this.renderLatest(latest) : null,
+      // One row: status and registrations take a third, the latest submissions the rest, both as tall as the row.
+      h(FullWidth, null, h('div', { className: classes.split },
+        h('div', { className: classes.column },
+          this.renderStatus(data),
+          !empty && registrations ? this.renderRegistrations(registrations) : null),
+        !empty && latest ? this.renderLatest(latest) : null)),
       this.renderSummaries(summaryGroups(data.summaries)));
   }
 }
