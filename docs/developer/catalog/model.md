@@ -26,6 +26,8 @@ erDiagram
     hive_catalog_attribute_options ||--o{ hive_catalog_values : "chosen in"
     hive_catalog_categories ||--o{ hive_catalog_product_categories : "holds"
     hive_catalog_products ||--o{ hive_catalog_product_categories : "in"
+    hive_catalog_products ||--o| hive_catalog_stock : "counted"
+    hive_catalog_variants ||--o| hive_catalog_stock : "counted"
 ```
 
 | Table | Columns | Keys and indexes |
@@ -47,6 +49,7 @@ erDiagram
 | `hive_catalog_categories` | `id`, `parent_id` nullable, `path` `VARCHAR(255)`, `depth`, `position`, `external_id` | FK `parent_id` restrict; index `path` |
 | `hive_catalog_category_translations` | `category_id`, `locale`, `name`, `slug` | PK (`category_id`, `locale`); FK cascade |
 | `hive_catalog_product_categories` | `product_id`, `category_id`, `position` | PK (`product_id`, `category_id`); index (`category_id`, `position`); FKs cascade |
+| `hive_catalog_stock` | `item_id` (the product without variants, or the variant), `product_id`, `variant_id` nullable, `on_hand` | PK `item_id`; FKs cascade |
 
 - **Codes** are lowercase letters, digits and `_`, start with a letter, at most 60 characters, and never change.
 - **`type`** is the key of a registered property type; the registry resolves it, the entity never branches on it.
@@ -64,6 +67,16 @@ erDiagram
 - **Category paths** are the ancestors' ids and the category's own, `/<id>/<id>/`, so a subtree is one
   `LIKE 'path%'` with a parameter, a move rewrites the subtree's paths in one update, and a category never moves under
   itself. Six levels fit the column; deeper is refused.
+
+## Stock
+
+A sellable item (a product without variants, or a variant) is counted in `hive_catalog_stock`
+([ADR 057](../../adr/057-stock-in-the-catalogue-reservations-in-the-shop.md)). No row means it is not counted and
+always available. Stock is no property and does not count towards completeness. Setting a count saves with the
+product's flush; adding and taking units is one `UPDATE` that refuses to go below zero, so parallel sales never take
+the last unit twice and parallel deliveries lose nothing. A copy starts uncounted; the trash keeps the counts and a
+restore brings them back. Read and take stock through `StockInterface` (`@api`); every change dispatches
+`StockChangedEvent` and queues the product for the search index.
 
 Products and variants have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)
 §5): a saved change is what the website shows. Their URL is a Sulu route per locale.

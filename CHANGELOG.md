@@ -102,6 +102,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   actions, delete, help.
 - **The catalogue setup steps back.** *Catalogue > Setup* (product types, properties, property tabs) is for shaping
   and tidying; adding products does not need it, and its help says so.
+- **Stock per product or variant.** The catalogue counts how many units of a product without variants, or of each
+  variant, are on hand; an item without a count is always available. `StockInterface` reads and takes stock, a host
+  can replace it to keep stock elsewhere, and `StockChangedEvent` tells what changed. See
+  [Catalog model](docs/developer/catalog/model.md#stock).
 - **Catalogue events for hosts.** `ProductCreatedEvent`, `ProductChangedEvent`, `ProductRemovedEvent`,
   `CategoryCreatedEvent`, `CategoryChangedEvent` and `CategoryRemovedEvent` tell a host or another slice what an editor
   changed in the catalogue. See [Reference](docs/developer/reference.md#events).

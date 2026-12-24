@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\Stock;
+
+use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
+
+/**
+ * The stock of sellable items: a product without variants, or a variant, by id. Replace it to read stock from another
+ * system; the catalogue's screens, its website and the shop all go through it.
+ *
+ * @api
+ */
+interface StockInterface
+{
+    /**
+     * Null when the item's stock is not counted: it is always available.
+     */
+    public function onHand(string $itemId): ?int;
+
+    /**
+     * Takes sold units in one step, so two buyers never get the last one; an item whose stock is not counted is left
+     * as it is.
+     *
+     * @throws NotEnoughStock
+     */
+    public function take(string $itemId, int $quantity): void;
+}

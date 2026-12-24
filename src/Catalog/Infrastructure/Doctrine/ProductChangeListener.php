@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductPlacement;
+use Yiggle\Hive\Catalog\Domain\Model\Stock;
 use Yiggle\Hive\Catalog\Domain\Model\ValueRow;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
@@ -41,7 +42,7 @@ final class ProductChangeListener
         foreach ([...$work->getScheduledEntityInsertions(), ...$work->getScheduledEntityUpdates(), ...$work->getScheduledEntityDeletions()] as $entity) {
             $id = match (true) {
                 $entity instanceof Product => $entity->getId(),
-                $entity instanceof Variant, $entity instanceof ValueRow, $entity instanceof ProductPlacement, $entity instanceof Completeness => $entity->getProduct()->getId(),
+                $entity instanceof Variant, $entity instanceof ValueRow, $entity instanceof ProductPlacement, $entity instanceof Completeness, $entity instanceof Stock => $entity->getProduct()->getId(),
                 default => null,
             };
             if ($id !== null) {

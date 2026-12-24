@@ -309,6 +309,23 @@ final class Version20270501120000 extends AbstractMigration
                 'FK_D725B3594584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
             ],
         ],
+        'hive_catalog_stock' => [
+            'columns' => [
+                'item_id' => self::UUID,
+                'product_id' => self::UUID,
+                'variant_id' => self::OPTIONAL_UUID,
+                'on_hand' => [Types::INTEGER, []],
+            ],
+            'primary' => ['item_id'],
+            'indexes' => [
+                'IDX_F45255674584665A' => ['product_id'],
+                'IDX_F45255673B69A9AF' => ['variant_id'],
+            ],
+            'foreignKeys' => [
+                'FK_F45255674584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+                'FK_F45255673B69A9AF' => ['variant_id', 'hive_catalog_variants', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_catalog_skus' => [
             'columns' => [
                 'sku' => [

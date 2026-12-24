@@ -36,6 +36,7 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Catalog\Domain\Event\CategoryCreatedEvent` | Once per category, in the transaction that saves it | `categoryId`, `locale` |
 | `Catalog\Domain\Event\CategoryChangedEvent` | When a category is renamed, reordered or moved, in the same transaction | `categoryId`, `locale` |
 | `Catalog\Domain\Event\CategoryRemovedEvent` | When a category goes to the trash, in the same transaction | `categoryId`, `name` |
+| `Catalog\Domain\Event\StockChangedEvent` | When the count of a product without variants or of a variant is set, added to or taken from, in the same transaction | `productId`, `itemId`, `onHand` and `previous` (`null` when not counted) |
 
 ## Messages
 
@@ -77,10 +78,11 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Send a submission's mails again, or test mails to an address. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Validate and sign return URLs, for example in a payment provider. |
 | `Payment\Domain\Repository\SubmissionPaymentRepositoryInterface`, `Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface` | Read payment attempts and price settings. Commerce only. |
+| `Catalog\Application\Stock\StockInterface` | Read how many units of a product without variants or a variant are on hand (`null`: not counted, always available), and take sold units; `take()` throws `Catalog\Domain\Model\NotEnoughStock` and changes nothing when too few are left. Catalog only. |
 
 Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface`
 ([Completion gates](extending/completion-gates.md)), `Submission\Application\Security\CaptchaVerifierInterface`
-([Captcha](extending/captcha.md)) and `ReturnUrlServiceInterface`.
+([Captcha](extending/captcha.md)), `ReturnUrlServiceInterface` and `StockInterface`, to keep stock in another system.
 
 ## Tags
 

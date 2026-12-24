@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * A removed product with its variants, values in every language and categories; restored with the same ids, so pages
@@ -29,6 +30,7 @@ final readonly class ProductTrashItemHandler implements StoreTrashItemHandlerInt
         private ProductSnapshots $snapshots,
         private ProductRestore $restore,
         private CatalogActivities $activities,
+        private StockRepositoryInterface $stock,
     ) {
     }
 
@@ -43,7 +45,10 @@ final readonly class ProductTrashItemHandler implements StoreTrashItemHandlerInt
         }
         $title = \is_string($options[SuluCatalogTrash::TITLE] ?? null) ? $options[SuluCatalogTrash::TITLE] : $resource->getId();
 
-        return $this->trashItems->create(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $resource->getId(), $title, $this->snapshots->take($resource), null, [], CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, null, null);
+        return $this->trashItems->create(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $resource->getId(), $title, [
+            ...$this->snapshots->take($resource),
+            ProductRestore::STOCK => $this->stock->ofProduct($resource->getId()),
+        ], null, [], CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, null, null);
     }
 
     /**

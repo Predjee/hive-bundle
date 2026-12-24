@@ -73,8 +73,8 @@ filterable without search code of its own:
   number is refused.
 - `Text` parts of translatable properties are searchable text in the locale's document.
 
-`CatalogSearchInterface` (`@api`) searches the index with a `CatalogQuery`; the Shop will add price and stock to the
-documents when it needs them.
+`CatalogSearchInterface` (`@api`) searches the index with a `CatalogQuery`; the Shop will add price to the documents
+when it needs it.
 
 ## Shipped types
 
