@@ -24,7 +24,12 @@ final readonly class TransferColumn
 
     public const string CATEGORIES = 'categories';
 
-    public const array IDENTITY = [self::EXTERNAL_ID, self::SKU, self::PRODUCT_TYPE, self::PARENT, self::ENABLED, self::CATEGORIES];
+    /**
+     * Units on hand; an empty cell is not counted, so an exported file imports again without change.
+     */
+    public const string STOCK = 'stock';
+
+    public const array IDENTITY = [self::EXTERNAL_ID, self::SKU, self::PRODUCT_TYPE, self::PARENT, self::ENABLED, self::STOCK, self::CATEGORIES];
 
     /**
      * @param string|null $property the property's code, null for an identity column

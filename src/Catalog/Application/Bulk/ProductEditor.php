@@ -6,11 +6,13 @@ namespace Yiggle\Hive\Catalog\Application\Bulk;
 
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\ValueWriter;
+use Yiggle\Hive\Catalog\Application\Stock\StockWriter;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
 /**
  * @internal
@@ -24,6 +26,7 @@ final readonly class ProductEditor implements ProductEditorInterface
         private string $locale,
         private ValueWriter $values,
         private Placements $placements,
+        private StockWriter $stock,
     ) {
     }
 
@@ -93,9 +96,39 @@ final readonly class ProductEditor implements ProductEditorInterface
         $this->placements->placeProduct($this->product, array_values(array_diff($this->placements->categoriesOf($this->product), $categoryIds)));
     }
 
+    #[\Override]
+    public function setStock(?int $units): void
+    {
+        self::refusing(function () use ($units): void {
+            foreach ($this->items() as $variant) {
+                $this->stock->count($this->product, $variant, $units);
+            }
+        });
+    }
+
+    #[\Override]
+    public function adjustStock(int $units): void
+    {
+        self::refusing(function () use ($units): void {
+            foreach ($this->items() as $variant) {
+                $this->stock->adjust($variant?->getId() ?? $this->product->getId(), $units);
+            }
+        });
+    }
+
     public function product(): Product
     {
         return $this->product;
+    }
+
+    /**
+     * What is counted: each variant, or the product itself (null) when it has none.
+     *
+     * @return list<?Variant>
+     */
+    private function items(): array
+    {
+        return $this->product->getProductType()->hasVariants() ? $this->product->getVariants() : [null];
     }
 
     private function attribute(string $code): ?Attribute

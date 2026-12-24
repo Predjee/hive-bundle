@@ -911,6 +911,11 @@ yiggle_hive:
       categories_action: 'Wat doen'
       categories_add: 'Toevoegen aan'
       categories_remove: 'Halen uit'
+      set_stock: 'Voorraad instellen'
+      add_stock: 'Voorraad erbij'
+      take_stock: 'Voorraad eraf'
+      units: 'Aantal'
+      set_stock_info: 'Varianten krijgen elk dit aantal. Leeg: de voorraad wordt niet meer geteld.'
       error:
         too_many_products: 'Er kunnen hoogstens {max} producten tegelijk worden gewijzigd; maak de lijst kleiner met de filters.'
         property_not_in_type: 'Het producttype heeft deze eigenschap niet.'
@@ -942,6 +947,7 @@ yiggle_hive:
         product_type: 'Producttype'
         parent: 'Product (bij een variant)'
         enabled: 'Actief'
+        stock: 'Op voorraad'
         categories: 'Categorieën'
       error:
         too_many_rows: 'Een bestand heeft hoogstens {max} rijen; splits het.'

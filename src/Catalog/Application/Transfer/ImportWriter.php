@@ -36,8 +36,10 @@ final readonly class ImportWriter
     /**
      * @param array<string, array<string, mixed>> $payloads the product form's input by locale, the main one first
      * @param list<string>|null                   $categoryIds null leaves the categories as they are
+     *
+     * @return Product|null the product written, null when there was nothing to write
      */
-    public function product(?Product $product, ProductType $type, array $payloads, ?array $categoryIds): void
+    public function product(?Product $product, ProductType $type, array $payloads, ?array $categoryIds): ?Product
     {
         foreach ($payloads as $locale => $payload) {
             if ($product === null) {
@@ -48,18 +50,20 @@ final readonly class ImportWriter
             $this->writer->apply($product, ProductChange::of($payload, $locale));
         }
         if ($product === null) {
-            return;
+            return null;
         }
         if ($categoryIds !== null) {
             $this->placements->placeProduct($product, $categoryIds);
         }
         $this->website->productChanged($product);
+
+        return $product;
     }
 
     /**
      * @param array<string, array<string, mixed>> $payloads
      */
-    public function variant(Product $product, ?Variant $variant, array $payloads): void
+    public function variant(Product $product, ?Variant $variant, array $payloads): ?Variant
     {
         foreach ($payloads as $locale => $payload) {
             $variant = $this->variants->put($product, $variant, VariantChange::of($payload, $locale));
@@ -67,5 +71,7 @@ final readonly class ImportWriter
         // The product writer counts completeness on its own; a variant written alone does not.
         $this->completeness->refresh($product);
         $this->website->productChanged($product);
+
+        return $variant;
     }
 }

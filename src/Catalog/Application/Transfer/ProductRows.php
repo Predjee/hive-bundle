@@ -41,6 +41,7 @@ final readonly class ProductRows
             TransferColumn::PRODUCT_TYPE => $product->getProductType()->getCode()->value,
             TransferColumn::PARENT => '',
             TransferColumn::ENABLED => $product->isEnabled() ? '1' : '0',
+            TransferColumn::STOCK => self::count($main['stock'] ?? null),
             TransferColumn::CATEGORIES => implode(CellCodec::SEPARATOR, $this->categoryKeys($main['categories'] ?? [])),
         ];
         $rows = [$this->row($columns, $identity, static fn (string $locale): array => $forms[$locale] ?? [], $locales[0])];
@@ -71,7 +72,13 @@ final readonly class ProductRows
             TransferColumn::EXTERNAL_ID => (string) ($main['externalId'] ?? ''),
             TransferColumn::SKU => (string) ($main['sku'] ?? ''),
             TransferColumn::ENABLED => ($main['enabled'] ?? true) ? '1' : '0',
+            TransferColumn::STOCK => self::count($main['stock'] ?? null),
         ], $variant, $mainLocale);
+    }
+
+    private static function count(mixed $onHand): string
+    {
+        return \is_int($onHand) ? (string) $onHand : '';
     }
 
     /**

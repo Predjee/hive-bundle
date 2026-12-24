@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\SetStockMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -15,6 +16,7 @@ use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * 29 posters and one mug, whose type has no colour.
@@ -120,6 +122,47 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('This action is not available.', $this->json()['message']);
         self::assertSame([], $this->em->getRepository(CatalogJob::class)->findAll());
+    }
+
+    public function testStockIsSetForADeliveryAddedToAndTakenFromButNeverBelowZero(): void
+    {
+        $posters = \array_slice($this->products, 0, 3);
+        $stock = function (): array {
+            $this->em->clear();
+            $repository = self::getContainer()->get(StockRepositoryInterface::class);
+            self::assertInstanceOf(StockRepositoryInterface::class, $repository);
+
+            return array_map(static fn (string $id): ?int => $repository->onHand($id), \array_slice($this->products, 0, 3));
+        };
+
+        self::assertSame(3, $this->job($this->start([
+            'ids' => $posters,
+            'form' => [
+                'operation' => 'set_stock',
+                'set_stock_units' => 2,
+            ],
+        ])['id'])['changed']);
+        $this->job($this->start([
+            'ids' => $posters,
+            'form' => [
+                'operation' => 'add_stock',
+                'add_stock_units' => 5,
+            ],
+        ])['id']);
+        self::assertSame([7, 7, 7], $stock());
+
+        $this->dispatch(new SetStockMessage($posters[1], 1));
+        $job = $this->job($this->start([
+            'ids' => $posters,
+            'form' => [
+                'operation' => 'take_stock',
+                'take_stock_units' => 3,
+            ],
+        ])['id']);
+
+        self::assertSame([2, 1], [$job['changed'], $job['refused']]);
+        self::assertSame('Stock cannot go below zero.', $job['refusals'][0]['reason']);
+        self::assertSame([4, 1, 4], $stock());
     }
 
     /**

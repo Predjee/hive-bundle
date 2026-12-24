@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Job\CatalogJobWorkerInterface;
 use Yiggle\Hive\Catalog\Application\Job\ItemRefused;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessRecorder;
 use Yiggle\Hive\Catalog\Application\Product\ValueWriter;
+use Yiggle\Hive\Catalog\Application\Stock\StockWriter;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJobItem;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
@@ -30,6 +31,7 @@ final readonly class BulkEditWorker implements CatalogJobWorkerInterface
         private ValueWriter $values,
         private Placements $placements,
         private CompletenessRecorder $completeness,
+        private StockWriter $stock,
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class BulkEditWorker implements CatalogJobWorkerInterface
         unset($input['values']);
         try {
             $this->operations->get(\is_string($input[self::OPERATION] ?? null) ? $input[self::OPERATION] : '')
-                ->apply(new ProductEditor($product, $job->getLocale(), $this->values, $this->placements), new BulkInput($input, $values));
+                ->apply(new ProductEditor($product, $job->getLocale(), $this->values, $this->placements, $this->stock), new BulkInput($input, $values));
         } catch (BulkRefusal $refusal) {
             throw new ItemRefused($refusal->translationKey, $refusal->parameters);
         }

@@ -6,11 +6,15 @@ namespace Yiggle\Hive\Catalog\Application\Transfer;
 
 use Yiggle\Hive\Catalog\Application\Job\CatalogJobWorkerInterface;
 use Yiggle\Hive\Catalog\Application\Job\ItemRefused;
+use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
+use Yiggle\Hive\Catalog\Application\Stock\StockWriter;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJobItem;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
 /**
  * Imports one row: a product without a parent, a variant with one. It makes what is not there yet and changes what is;
@@ -33,6 +37,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
     public function __construct(
         private ImportTargets $targets,
         private ImportWriter $writer,
+        private StockWriter $stock,
     ) {
     }
 
@@ -71,7 +76,10 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
             $identity['enabled'] = CellCodec::bool($cells[TransferColumn::ENABLED], true);
         }
         $categories = ($cells[TransferColumn::CATEGORIES] ?? '') === '' ? null : $this->targets->categoryIds($cells[TransferColumn::CATEGORIES]);
-        $this->writer->product($product, $type, ImportPayloads::of($cells, $columns, $type, $type->productLevel(), $job->getLocale(), $identity), $categories);
+        $written = $this->writer->product($product, $type, ImportPayloads::of($cells, $columns, $type, $type->productLevel(), $job->getLocale(), $identity), $categories);
+        if ($written !== null) {
+            $this->count($written, null, $cells);
+        }
     }
 
     /**
@@ -97,6 +105,23 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
             'externalId' => ($cells[TransferColumn::EXTERNAL_ID] ?? '') ?: $variant?->getExternalId(),
             'enabled' => CellCodec::bool($cells[TransferColumn::ENABLED] ?? '', $variant?->isEnabled() ?? true),
         ];
-        $this->writer->variant($product, $variant, ImportPayloads::of($cells, $columns, $product->getProductType(), ProductLevel::Variant, $job->getLocale(), $identity));
+        $written = $this->writer->variant($product, $variant, ImportPayloads::of($cells, $columns, $product->getProductType(), ProductLevel::Variant, $job->getLocale(), $identity));
+        $this->count($product, $written, $cells);
+    }
+
+    /**
+     * Only when the file has the column; an empty cell stops counting, as on the product page. A product with variants
+     * is counted per variant, so its own row leaves an empty cell alone.
+     *
+     * @param array<string, string> $cells
+     *
+     * @throws CatalogRuleViolation
+     */
+    private function count(Product $product, ?Variant $variant, array $cells): void
+    {
+        if (! \array_key_exists(TransferColumn::STOCK, $cells) || ($variant === null && $product->getProductType()->hasVariants() && trim($cells[TransferColumn::STOCK]) === '')) {
+            return;
+        }
+        $this->stock->count($product, $variant, ChangeFields::count($cells, TransferColumn::STOCK));
     }
 }

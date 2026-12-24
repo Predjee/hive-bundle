@@ -15,6 +15,7 @@ spreadsheet opens. Each product has a row, followed by a row per variant. The fi
 | `product_type` | The product type's code, such as `t_shirt`. |
 | `parent` | On a variant's row: its product's external ID or article number. Empty on a product's row. |
 | `enabled` | `1` active, `0` not. |
+| `stock` | Units in stock of a product without variants, or of a variant. Empty: stock is not counted. Empty on the row of a product with variants, which is counted per variant. |
 | `categories` | The categories' external IDs, or else their ids, separated by ` \| `. |
 | a property's code | Its value: `colour`, `size.min` for a part, `name@nl` for the Dutch text of a translated property. |
 
@@ -33,5 +34,9 @@ catalogue is a new column; nothing needs to be set up.
 A row is matched by its external ID, else its article number. A filled-in cell sets the value; an empty cell in a
 column you import empties it. A row that cannot be imported, such as one with an unknown product type, is listed
 with the reason; the other rows are imported.
+
+**Stock from a till or another system:** a file with only `sku`, `parent` (for variants) and `stock` changes the
+stock and nothing else. Its empty cells stop counting, as on the product page; leave the column out to keep the
+counts as they are.
 
 The import runs in the background, like the catalogue's other work; the screen follows it until it is done.

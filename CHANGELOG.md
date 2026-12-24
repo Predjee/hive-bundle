@@ -104,7 +104,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   and tidying; adding products does not need it, and its help says so.
 - **Stock per product or variant.** The catalogue counts how many units of a product without variants, or of each
   variant, are on hand; an item without a count is always available. Editors fill it in on the product page; the
-  product list marks *Sold out* and *Low* (from the product type's *Running low at*) and shows *Sold out* products. `StockInterface` reads and takes stock, a host
+  product list marks *Sold out* and *Low* (from the product type's *Running low at*) and shows *Sold out* products.
+  Import and export carry a `stock` column, and *Change products* sets, adds and takes stock. `StockInterface` reads and takes stock, a host
   can replace it to keep stock elsewhere, and `StockChangedEvent` tells what changed. See
   [Catalog model](docs/developer/catalog/model.md#stock).
 - **Catalogue events for hosts.** `ProductCreatedEvent`, `ProductChangedEvent`, `ProductRemovedEvent`,

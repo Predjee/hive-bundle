@@ -82,7 +82,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
     {
         $rows = $this->export();
 
-        self::assertSame(['external_id', 'sku', 'product_type', 'parent', 'enabled', 'categories'], \array_slice($rows[0], 0, 6));
+        self::assertSame(['external_id', 'sku', 'product_type', 'parent', 'enabled', 'stock', 'categories'], \array_slice($rows[0], 0, 7));
         self::assertContains('name@nl', $rows[0]);
         self::assertContains('description@en', $rows[0]);
         $cells = array_map(fn (array $row): array => array_combine($rows[0], $row), \array_slice($rows, 1));
@@ -94,12 +94,31 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
 
     public function testImportingAnExportAgainChangesNothing(): void
     {
+        $this->import($this->csv([['sku', 'parent', 'stock'], ['TS-S', 'TS', '4']]), trial: false);
         $before = $this->export();
+        self::assertSame(['', '4', ''], array_column(array_map(static fn (array $row): array => array_combine($before[0], $row), \array_slice($before, 1)), 'stock'));
 
         $job = $this->import($this->csv($before), trial: false);
 
         self::assertSame([3, 0], [$job['changed'], $job['refused']], (string) json_encode($job['refusals']));
         self::assertSame($before, $this->export());
+    }
+
+    public function testAFileOfArticleNumbersAndCountsChangesOnlyTheStock(): void
+    {
+        $before = $this->export();
+
+        $job = $this->import($this->csv([['sku', 'parent', 'stock'], ['TS-S', 'TS', '7'], ['TS-M', 'TS', '0'], ['TS', '', '3']]), trial: false);
+
+        self::assertSame([2, 1], [$job['changed'], $job['refused']], 'The product itself is counted per variant.');
+        $after = $this->export();
+        $stock = array_search('stock', $after[0], true);
+        self::assertIsInt($stock);
+        self::assertSame(['', '7', '0'], array_column(\array_slice($after, 1), $stock));
+        $unchanged = static fn (array $rows): array => array_map(static fn (array $row): array => array_values(array_diff_key($row, [
+            $stock => true,
+        ])), $rows);
+        self::assertSame($unchanged($before), $unchanged($after));
     }
 
     public function testAnImportMakesAndChangesProductsAndVariantsAndReportsEachRefusedRow(): void

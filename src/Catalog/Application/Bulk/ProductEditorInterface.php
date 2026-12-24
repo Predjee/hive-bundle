@@ -46,4 +46,19 @@ interface ProductEditorInterface
      * @param list<string> $categoryIds
      */
     public function removeFromCategories(array $categoryIds): void;
+
+    /**
+     * Counts the product, or every variant of it, at this many units; null stops counting.
+     *
+     * @throws BulkRefusal
+     */
+    public function setStock(?int $units): void;
+
+    /**
+     * Adds units to the product or to every variant of it, or takes them with a negative number; refused when one of
+     * them is not counted or would go below zero.
+     *
+     * @throws BulkRefusal
+     */
+    public function adjustStock(int $units): void;
 }

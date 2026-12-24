@@ -66,6 +66,9 @@ reaches every product the list shows, over all its pages. Pick what to change:
   in the list's language.
 - **Empty a value**: the name cannot be emptied.
 - **Activate or deactivate**.
+- **Set stock**, **Add to stock** (a delivery) or **Take from stock**: a product with variants changes every variant.
+  Taking more than a product or variant has, or adding to one whose stock is not counted, is refused for that
+  product with the reason.
 - **Categories**: add the products to categories or take them out; their other categories stay.
 
 The screen says how many products the change reaches. It runs in the background; when it is done you see how many
