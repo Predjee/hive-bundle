@@ -1,7 +1,6 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Icon, Popover } from '../../shared/ui';
-import styles from './FilterPanel.scss';
+import { FilterPeriod, FilterPills, FilterPopover } from '../../shared/workspace';
 import {
   NO_FILTERS, isFiltering, toggleAnswer, withHandled, withPeriod, withWhen,
 } from './inboxFilterState';
@@ -10,46 +9,14 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.filter.${key}`, parameters);
 
 /**
- * Native inputs, so arrow keys, space and screen readers work as in any radio group or checkbox list; a tick marks
- * chosen ones besides colour.
- */
-function Pills({ legend, type, name, options, isChecked, onToggle }) {
-  return h('fieldset', { className: styles.group },
-    h('legend', { className: styles.legend }, legend),
-    h('div', { className: styles.pills },
-      options.map((option) => {
-        const checked = isChecked(option.value);
-
-        return h('label', { key: option.value, className: styles.pill },
-          h('input', {
-            type,
-            name,
-            value: option.value,
-            checked,
-            onChange: () => onToggle(option.value),
-          }),
-          checked ? h(Icon, { name: 'check', size: 14 }) : null,
-          h('span', null, option.label));
-      })));
-}
-
-function DateField({ id, label, value, min, max, onChange }) {
-  return h('label', { htmlFor: id, className: styles.date },
-    h('span', null, label),
-    h('input', { id, type: 'date', value, min, max, className: styles.input, onChange: (event) => onChange(event.target.value) }));
-}
-
-/**
  * A pill applies at once; typed dates apply once the editor pauses.
  *
  * @param {{filters: object, questions: Array<{key: string, label: string, options: Array<{value: string, label: string}>}>,
  *   followUp: boolean, activeCount: number, onChange: function(object), onChangeLater: function(object)}} props
  */
 export default function FilterPanel({ filters, questions, followUp, activeCount, onChange, onChangeLater }) {
-  const label = activeCount > 0 ? t('button_count', { count: activeCount }) : t('button');
-
-  return h(Popover, { label, icon: 'filter', title: t('title'), align: 'end', wide: true, variant: activeCount > 0 ? 'primary' : 'secondary' }, ({ close }) => h('div', { className: styles.filter },
-    h(Pills, {
+  return h(FilterPopover, { title: t('title'), activeCount, filtering: isFiltering(filters), onClear: () => onChange(NO_FILTERS) },
+    h(FilterPills, {
       legend: t('when'),
       type: 'radio',
       name: 'hive-filter-when',
@@ -58,12 +25,10 @@ export default function FilterPanel({ filters, questions, followUp, activeCount,
       onToggle: (value) => onChange(withWhen(filters, value)),
     }),
     filters.when === 'period'
-      ? h('div', { className: styles.period },
-        h(DateField, { id: 'hive-filter-from', label: t('from'), value: filters.from, max: filters.to || undefined, onChange: (from) => onChangeLater(withPeriod(filters, from, filters.to)) }),
-        h(DateField, { id: 'hive-filter-to', label: t('to'), value: filters.to, min: filters.from || undefined, onChange: (to) => onChangeLater(withPeriod(filters, filters.from, to)) }))
+      ? h(FilterPeriod, { idPrefix: 'hive-filter', from: filters.from, to: filters.to, onChange: (from, to) => onChangeLater(withPeriod(filters, from, to)) })
       : null,
     followUp
-      ? h(Pills, {
+      ? h(FilterPills, {
         legend: t('handled'),
         type: 'radio',
         name: 'hive-filter-handled',
@@ -72,7 +37,7 @@ export default function FilterPanel({ filters, questions, followUp, activeCount,
         onToggle: (value) => onChange(withHandled(filters, value)),
       })
       : null,
-    questions.map((question) => h(Pills, {
+    questions.map((question) => h(FilterPills, {
       key: question.key,
       legend: question.label,
       type: 'checkbox',
@@ -80,8 +45,5 @@ export default function FilterPanel({ filters, questions, followUp, activeCount,
       options: question.options,
       isChecked: (value) => (filters.answers[question.key] ?? []).includes(value),
       onToggle: (value) => onChange(toggleAnswer(filters, question.key, value)),
-    })),
-    h('div', { className: styles.actions },
-      isFiltering(filters) ? h(Button, { variant: 'ghost', small: true, onClick: () => onChange(NO_FILTERS) }, t('clear')) : null,
-      h(Button, { variant: 'primary', small: true, onClick: () => close() }, t('done')))));
+    })));
 }

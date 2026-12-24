@@ -7,3 +7,4 @@ export { default as WorkspaceRow } from './WorkspaceRow';
 export { default as WorkspaceRows } from './WorkspaceRows';
 export { default as WorkspaceSelection } from './WorkspaceSelection';
 export { ALL_VIEW, emptyStateOf, nextAfterRemoval } from './workspaceState';
+export { FilterPeriod, FilterPills, FilterPopover } from './WorkspaceFilter';

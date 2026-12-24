@@ -680,8 +680,6 @@ yiggle_hive:
       search_placeholder: 'Zoeken'
       filters: 'Toon'
       filter:
-        button: Filter
-        button_count: 'Filter ({count})'
         title: 'Mensen filteren'
         active: 'Actieve filters'
         when: Ingestuurd
@@ -689,8 +687,6 @@ yiggle_hive:
         when_today: Vandaag
         when_week: 'Deze week'
         when_period: 'Een periode'
-        from: Van
-        to: 'Tot en met'
         token_today: 'Vandaag ingestuurd'
         token_week: 'Deze week ingestuurd'
         period_between: 'Ingestuurd {from} – {to}'
@@ -702,8 +698,6 @@ yiggle_hive:
         handled_choice_no: 'Nog niet afgehandeld'
         handled_yes: Afgehandeld
         handled_no: 'Nog niet afgehandeld'
-        clear: 'Filters wissen'
-        done: Klaar
       chip:
         all: Alles
         to_do: 'Nog te doen'
@@ -1904,6 +1898,13 @@ yiggle_hive:
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
   workspace:
+    filter:
+      button: Filter
+      button_count: 'Filter ({count})'
+      from: Van
+      to: 'Tot en met'
+      clear: 'Filters wissen'
+      done: Klaar
     load_more: 'Meer laden'
     load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
     back_to_list: 'Terug naar lijst'

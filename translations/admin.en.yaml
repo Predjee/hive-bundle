@@ -680,8 +680,6 @@ yiggle_hive:
       search_placeholder: 'Search'
       filters: 'Show'
       filter:
-        button: Filter
-        button_count: 'Filter ({count})'
         title: 'Filter people'
         active: 'Active filters'
         when: Submitted
@@ -689,8 +687,6 @@ yiggle_hive:
         when_today: Today
         when_week: 'This week'
         when_period: 'A period'
-        from: From
-        to: Until
         token_today: 'Submitted today'
         token_week: 'Submitted this week'
         period_between: 'Submitted {from} – {to}'
@@ -702,8 +698,6 @@ yiggle_hive:
         handled_choice_no: 'Not handled yet'
         handled_yes: Handled
         handled_no: 'Not handled yet'
-        clear: 'Clear filters'
-        done: Done
       chip:
         all: Everything
         to_do: 'To do'
@@ -1904,6 +1898,13 @@ yiggle_hive:
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
   workspace:
+    filter:
+      button: Filter
+      button_count: 'Filter ({count})'
+      from: From
+      to: Until
+      clear: 'Clear filters'
+      done: Done
     load_more: 'Load more'
     load_error: 'The list could not be loaded. Reload the page to try again.'
     back_to_list: 'Back to list'
