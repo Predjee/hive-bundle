@@ -24,5 +24,6 @@ points are listed apart in [Extending](extending/README.md#money-for-forms). Ins
 |------|--------|
 | [Contributing](../../CONTRIBUTING.md) | Setup, how a change is shaped, versioning, commits and how the bundle tests itself |
 | [Architecture](architecture.md) | Concepts, context map, request and message flows, payment lifecycle, data model |
+| [Admin screens](admin-ui.md) | The five kinds of screen, the parts to build them from, the rules every screen follows |
 | [Builder parity](builder-parity.md) | What the visual form builder covers, each with its round-trip test |
 | [Architecture decisions](../adr/README.md) | Why things are built this way |
