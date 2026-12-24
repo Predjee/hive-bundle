@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Shared\Domain\Types;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
@@ -38,20 +39,11 @@ final readonly class FlowPrefill
         }
 
         $values = $this->fromSession($request, $form);
-        foreach ($this->stepFields($form) as $stepUuid => $stepFields) {
-            foreach ($stepFields as $stepField) {
-                $field = $stepField->getField();
-                $param = $this->param($field->getConfig());
-                $raw = $param !== null ? $request->query->all()[$param] ?? null : null;
-                if (! \is_string($raw)) {
-                    continue;
-                }
-
-                $handler = $this->registry->has($field->getType()) ? $this->registry->get($field->getType()) : null;
-                $value = $handler instanceof PrefillableFieldTypeInterface ? $handler->prefillValue($field->getConfig(), $raw) : null;
-                if ($value !== null) {
-                    $values[$stepUuid][$field->getName()] = $value;
-                }
+        $query = $request->query->all();
+        foreach (self::fields($form) as [$stepUuid, $field]) {
+            $value = $this->prefillValue($field, $query);
+            if ($value !== null) {
+                $values[$stepUuid][$field->getName()] = $value;
             }
         }
 
@@ -80,24 +72,39 @@ final readonly class FlowPrefill
     {
         $prefilled = $this->fromSession($request, $form);
         $enforced = [];
-
-        foreach ($this->stepFields($form) as $stepUuid => $stepFields) {
-            foreach ($stepFields as $stepField) {
-                $field = $stepField->getField();
-                $name = $field->getName();
-                $config = $field->getConfig();
-                $fromLink = $prefilled[$stepUuid][$name] ?? null;
-
-                $handler = $this->registry->has($field->getType()) ? $this->registry->get($field->getType()) : null;
-                if ($handler instanceof FixedValueFieldTypeInterface) {
-                    $enforced[$stepUuid][$name] = $fromLink ?? $handler->fixedValue($config);
-                } elseif ($fromLink !== null && ($config[self::LOCKED] ?? false) === true) {
-                    $enforced[$stepUuid][$name] = $fromLink;
-                }
+        foreach (self::fields($form) as [$stepUuid, $field]) {
+            $name = $field->getName();
+            $fromLink = $prefilled[$stepUuid][$name] ?? null;
+            $handler = $this->handlerOf($field);
+            if ($handler instanceof FixedValueFieldTypeInterface) {
+                $enforced[$stepUuid][$name] = $fromLink ?? $handler->fixedValue($field->getConfig());
+                continue;
+            }
+            if ($fromLink !== null && ($field->getConfig()[self::LOCKED] ?? false) === true) {
+                $enforced[$stepUuid][$name] = $fromLink;
             }
         }
 
         return $enforced;
+    }
+
+    /**
+     * The value the field's type reads from the link's parameter; null without one or for a value it refuses.
+     *
+     * @param array<mixed> $query
+     */
+    private function prefillValue(Field $field, array $query): mixed
+    {
+        $param = $this->param($field->getConfig());
+        $raw = $param === null ? null : $query[$param] ?? null;
+        $handler = $this->handlerOf($field);
+
+        return \is_string($raw) && $handler instanceof PrefillableFieldTypeInterface ? $handler->prefillValue($field->getConfig(), $raw) : null;
+    }
+
+    private function handlerOf(Field $field): ?FieldTypeHandlerInterface
+    {
+        return $this->registry->has($field->getType()) ? $this->registry->get($field->getType()) : null;
     }
 
     /**
@@ -125,16 +132,15 @@ final readonly class FlowPrefill
     }
 
     /**
-     * @return array<string, list<StepField>>
+     * @return iterable<array{string, Field}> each field with the uuid of its step
      */
-    private function stepFields(FormInterface $form): array
+    private static function fields(FormInterface $form): iterable
     {
-        $fields = [];
         foreach ($form->getSteps() as $step) {
-            $fields[$step->getUuid()] = array_values($step->getStepFields());
+            foreach ($step->getStepFields() as $stepField) {
+                yield [$step->getUuid(), $stepField->getField()];
+            }
         }
-
-        return $fields;
     }
 
     private function key(FormInterface $form): string

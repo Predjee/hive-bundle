@@ -247,12 +247,6 @@ parameters:
 			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/UniqueTaggedKeysPass.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionAnswerDisplay\:\:display\(\)" is 21, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Admin/SubmissionAnswerDisplay.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\Inbox\\InboxAnswerFilters\:\:answersFrom\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -353,18 +347,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/UserInterface/FieldType/WebsitePartPass.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Flow\\FlowPrefill\:\:capture\(\)" is 20, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Flow/FlowPrefill.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Flow\\FlowPrefill\:\:enforced\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Flow/FlowPrefill.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Condition\\ConditionalFieldOptions\:\:withOptionRules\(\)" is 10, keep it under 8$#'

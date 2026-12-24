@@ -142,28 +142,35 @@ final readonly class SubmissionAnswerDisplay
 
     private function display(mixed $value, string $locale): string
     {
-        if ($value === null || $value === '' || $value === []) {
-            return '–';
-        }
-        if ($value instanceof \DateTimeInterface) {
-            return $value->format('d-m-Y');
-        }
-        if ($value instanceof TranslatableInterface) {
-            return $value->trans($this->translator, $locale);
-        }
-        if (\is_bool($value)) {
-            return $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale);
-        }
-        if (\is_array($value)) {
-            $parts = [];
-            foreach ($value as $key => $item) {
-                $text = \is_array($item) ? '(' . $this->display($item, $locale) . ')' : $this->display($item, $locale);
-                $parts[] = \is_string($key) ? $key . ': ' . $text : $text;
+        return match (true) {
+            $value === null, $value === '', $value === [] => '–',
+            $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
+            $value instanceof TranslatableInterface => $value->trans($this->translator, $locale),
+            \is_bool($value) => $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale),
+            \is_array($value) => $this->displayList($value, $locale),
+            \is_scalar($value), $value instanceof \Stringable => (string) $value,
+            default => '–',
+        };
+    }
+
+    /**
+     * Named parts as "name: text", nested lists in brackets; a plain list joined by commas, anything else by semicolons.
+     *
+     * @param array<mixed> $value
+     */
+    private function displayList(array $value, string $locale): string
+    {
+        $parts = [];
+        $nested = false;
+        foreach ($value as $key => $item) {
+            $text = $this->display($item, $locale);
+            if (\is_array($item)) {
+                $text = '(' . $text . ')';
+                $nested = true;
             }
-
-            return implode(array_is_list($value) && ! array_filter($value, \is_array(...)) ? ', ' : '; ', $parts);
+            $parts[] = \is_string($key) ? $key . ': ' . $text : $text;
         }
 
-        return \is_scalar($value) || $value instanceof \Stringable ? (string) $value : '–';
+        return implode(array_is_list($value) && ! $nested ? ', ' : '; ', $parts);
     }
 }
