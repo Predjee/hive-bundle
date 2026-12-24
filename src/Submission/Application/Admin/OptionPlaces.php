@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
@@ -72,13 +73,10 @@ final readonly class OptionPlaces
     private function rowUsage(array $places, array $waiting, string $formUuid, string $stepUuid, string $group, array $config): array
     {
         $usage = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
-                continue;
-            }
-            $options = $this->usage($places, $waiting, $formUuid, $stepUuid, FormCapacities::rowField($group, $rowField['name']), $rowField);
+        foreach (FieldConfig::of($config)->namedRowFields() as $name => $rowField) {
+            $options = $this->usage($places, $waiting, $formUuid, $stepUuid, FormCapacities::rowField($group, $name), $rowField);
             if ($options !== []) {
-                $usage[$rowField['name']] = $options;
+                $usage[$name] = $options;
             }
         }
 

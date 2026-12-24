@@ -25,12 +25,6 @@ parameters:
 			path: src/Form/Application/Condition/ConditionEvaluator.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Pricing\\FormPrices\:\:onFields\(\)" is 19, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Pricing/FormPrices.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionSet\:\:pairContradicts\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -125,18 +119,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Notification/Application/Mail/Recipient/CustomerRecipientResolver.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Template\\MailVariableBuilder\:\:rows\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Template/MailVariableBuilder.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Template\\MailVariableBuilder\:\:variables\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Template/MailVariableBuilder.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Webhook\\Payload\\WebhookPayloadBuilder\:\:scalarize\(\)" is 9, keep it under 8$#'
@@ -289,12 +271,6 @@ parameters:
 			path: src/Submission/Application/Export/ExportAnswerCells.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterQuestions\:\:fieldsOf\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Export/ExportFilterQuestions.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterFactory\:\:fieldFilters\(\)" is 17, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -311,12 +287,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Application/Export/SubmissionExportFilter.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Sample\\SampleSubmissionFactory\:\:sample\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Sample/SampleSubmissionFactory.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Summary\\AnswerSummaryBuilder\:\:entry\(\)" is 9, keep it under 8$#'

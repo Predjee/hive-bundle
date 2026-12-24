@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailAnswerText;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
@@ -220,7 +221,7 @@ final class MailSectionsTest extends TestCase
         $form = new Form('wizard');
         $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceipt(true)));
         $settings = InMemoryFormPaymentSettings::with($form, $paymentSettings);
-        $mailVariables = new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator(), [
+        $mailVariables = new MailVariableBuilder(new MailAnswerText(FieldValueMappers::core(), new IdentityTranslator()), [
             new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), new IdentityTranslator()),
         ]);
 
@@ -248,7 +249,7 @@ final class MailSectionsTest extends TestCase
             $payments,
             new AdminConditionParser(),
             Validation::createValidator(),
-            $variables ?? new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator()),
+            $variables ?? new MailVariableBuilder(new MailAnswerText(FieldValueMappers::core(), new IdentityTranslator())),
         );
     }
 

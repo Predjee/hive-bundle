@@ -24,6 +24,7 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailAnswerText;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\AdminMailReceivers;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionEmails;
@@ -57,7 +58,7 @@ trait BuildsSubmissionMailer
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
-        $variables = new MailVariableBuilder($fieldValueMapper, $translator, $contextProviders);
+        $variables = new MailVariableBuilder(new MailAnswerText($fieldValueMapper, $translator), $contextProviders);
 
         return new SubmissionMailer(
             $mailer,

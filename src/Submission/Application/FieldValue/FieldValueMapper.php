@@ -8,6 +8,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
@@ -36,7 +37,7 @@ final readonly class FieldValueMapper
             return $display->displayValue($config, $value);
         }
 
-        return $this->readable($value, $config, \is_array($config['options'] ?? null) ? $config['options'] : [], self::rowsOf($config));
+        return $this->readable($value, $config, \is_array($config['options'] ?? null) ? $config['options'] : [], FieldConfig::of($config)->rowFields());
     }
 
     /**
@@ -49,7 +50,7 @@ final readonly class FieldValueMapper
         return $this->mapFromConfig($answer->value, [
             ...$config,
             'type' => $answer->field->type,
-        ], \is_array($config['options'] ?? null) ? array_values($config['options']) : [], self::rowsOf($config));
+        ], \is_array($config['options'] ?? null) ? array_values($config['options']) : [], FieldConfig::of($config)->rowFields());
     }
 
     /**
@@ -204,23 +205,6 @@ final readonly class FieldValueMapper
         $scalars = array_filter($value, is_scalar(...));
 
         return \count($scalars) === \count($value) ? implode(', ', $scalars) : (string) json_encode($value);
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     *
-     * @return list<array<string, mixed>>
-     */
-    private static function rowsOf(array $config): array
-    {
-        $rows = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
-            if (\is_array($row)) {
-                $rows[] = $row;
-            }
-        }
-
-        return $rows;
     }
 
     private function displayType(mixed $type): ?AnswerDisplayInterface

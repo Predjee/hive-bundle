@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Structure;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Validation\FormLocation;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
-use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -47,30 +47,12 @@ final readonly class FormKindRules
     private function assertFieldTypes(FormInterface $form): void
     {
         foreach (PlacedFields::of($form) as [$step, $stepField, $field]) {
-            foreach (self::typesOf($field) as $type) {
+            foreach ([$field->getType(), ...FieldConfig::of($field->getConfig())->rowFieldTypes()] as $type) {
                 if (! $this->kinds->allowsFieldType($form, $type)) {
                     throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used in this kind of form.', PlacedFields::label($field)), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
                 }
             }
         }
-    }
-
-    /**
-     * The field's own type and the types of the rows a repeatable field holds.
-     *
-     * @return list<string>
-     */
-    private static function typesOf(Field $field): array
-    {
-        $rows = $field->getConfig()['rowFields'] ?? [];
-        $types = [$field->getType()];
-        foreach (\is_array($rows) ? $rows : [] as $row) {
-            if (\is_array($row) && \is_string($row['type'] ?? null) && $row['type'] !== '') {
-                $types[] = $row['type'];
-            }
-        }
-
-        return $types;
     }
 
     /**

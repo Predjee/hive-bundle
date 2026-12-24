@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -45,29 +46,12 @@ final class CapacityFields
         if ($places !== []) {
             yield $name => [$places, null];
         }
-        foreach (self::rowFieldsOf($config) as $rowName => $rowField) {
+        foreach (FieldConfig::of($config)->namedRowFields() as $rowName => $rowField) {
             $places = self::capacities($rowField);
             if ($places !== []) {
                 yield FormCapacities::rowField($name, $rowName) => [$places, [$name, $rowName]];
             }
         }
-    }
-
-    /**
-     * @param array<mixed> $config
-     *
-     * @return array<string, array<mixed>> the row fields of a repeatable group, by name
-     */
-    public static function rowFieldsOf(array $config): array
-    {
-        $rows = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-            if (\is_array($rowField) && \is_string($rowField['name'] ?? null) && $rowField['name'] !== '') {
-                $rows[$rowField['name']] = $rowField;
-            }
-        }
-
-        return $rows;
     }
 
     /**

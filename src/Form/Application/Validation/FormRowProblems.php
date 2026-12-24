@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Validation;
 
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
  * The rows of a repeatable field: there are some, each has a label, holds no role and shows on conditions that exist.
@@ -58,14 +59,6 @@ final class FormRowProblems
      */
     private static function rowsByName(Field $field): array
     {
-        $rows = $field->getConfig()['rowFields'] ?? null;
-        $byName = [];
-        foreach (\is_array($rows) ? $rows : [] as $row) {
-            if (\is_array($row) && \is_string($row['name'] ?? null)) {
-                $byName[$row['name']] = $row;
-            }
-        }
-
-        return $byName;
+        return FieldConfig::of($field->getConfig())->namedRowFields();
     }
 }

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tax\Application;
 
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
@@ -98,10 +99,8 @@ final readonly class FormSales
         if ($own !== null) {
             $kinds[] = $own;
         }
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
-            if (\is_array($row)) {
-                $kinds = [...$kinds, ...self::fromConfig($row)];
-            }
+        foreach (FieldConfig::of($config)->rowFields() as $row) {
+            $kinds = [...$kinds, ...self::fromConfig($row)];
         }
 
         return $kinds;

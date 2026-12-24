@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Domain\Model;
 use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
  * So the inbox filters on answers in the query. A question inside a repeatable group holds the choices of every row.
@@ -85,9 +86,9 @@ final readonly class AnswerKeys
     private static function choiceRowFields(FieldDefinition $group, \Closure $isChoice): array
     {
         $names = [];
-        foreach (\is_array($group->config['rowFields'] ?? null) ? $group->config['rowFields'] : [] as $rowField) {
-            if (\is_array($rowField) && \is_string($rowField['name'] ?? null) && \is_string($rowField['type'] ?? null) && $isChoice($rowField['type'])) {
-                $names[] = $rowField['name'];
+        foreach (FieldConfig::of($group->config)->namedRowFields() as $name => $rowField) {
+            if (\is_string($rowField['type'] ?? null) && $isChoice($rowField['type'])) {
+                $names[] = $name;
             }
         }
 

@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
@@ -61,9 +62,9 @@ final readonly class SampleSubmissionFactory
      */
     private function sample(string $type, array $config, ?string $label, string $email): mixed
     {
-        $options = \is_array($config['options'] ?? null) ? array_values($config['options']) : [];
-        if ($options !== [] && \is_array($options[0]) && isset($options[0]['value'])) {
-            return str_ends_with($type, 'checkbox') || ($config['multiple'] ?? false) === true ? [(string) $options[0]['value']] : (string) $options[0]['value'];
+        $option = self::firstOption($config);
+        if ($option !== null) {
+            return str_ends_with($type, 'checkbox') || ($config['multiple'] ?? false) === true ? [$option] : $option;
         }
 
         return match ($type) {
@@ -73,7 +74,7 @@ final readonly class SampleSubmissionFactory
             'date' => $this->clock->now()->format('Y-m-d'),
             'tel' => '0612345678',
             'country' => 'NL',
-            'repeatable_group' => [$this->row(\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [], $email)],
+            'repeatable_group' => [$this->row(FieldConfig::of($config)->namedRowFields(), $email)],
             default => $this->translator->trans('yiggle_hive.mail.test_mail.sample', [
                 '%field%' => $label ?: $type,
             ], 'admin'),
@@ -81,16 +82,25 @@ final readonly class SampleSubmissionFactory
     }
 
     /**
-     * @param array<mixed> $rowFields
+     * @param array<string, mixed> $config
+     */
+    private static function firstOption(array $config): ?string
+    {
+        $options = \is_array($config['options'] ?? null) ? array_values($config['options']) : [];
+        $first = $options[0] ?? null;
+
+        return \is_array($first) && isset($first['value']) && \is_scalar($first['value']) ? (string) $first['value'] : null;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $rowFields by name
      * @return array<string, mixed>
      */
     private function row(array $rowFields, string $email): array
     {
         $row = [];
-        foreach ($rowFields as $rowField) {
-            if (\is_array($rowField) && \is_string($rowField['name'] ?? null) && $rowField['name'] !== '') {
-                $row[$rowField['name']] = $this->sample((string) ($rowField['type'] ?? 'text'), $rowField, \is_string($rowField['label'] ?? null) ? $rowField['label'] : null, $email);
-            }
+        foreach ($rowFields as $name => $rowField) {
+            $row[$name] = $this->sample(\is_string($rowField['type'] ?? null) ? $rowField['type'] : 'text', $rowField, \is_string($rowField['label'] ?? null) ? $rowField['label'] : null, $email);
         }
 
         return $row;

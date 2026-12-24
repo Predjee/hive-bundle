@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\Application\Export;
 
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 
@@ -59,12 +60,12 @@ final readonly class ExportFilterQuestions
         }
 
         $fields = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || ! \is_string($rowField['type'] ?? null)) {
+        foreach (FieldConfig::of($config)->namedRowFields() as $name => $rowField) {
+            if (! \is_string($rowField['type'] ?? null)) {
                 continue;
             }
-            $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
-            $fields[] = $this->field($types, $locale, $step, [$field->getName(), $label], $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
+            $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $name;
+            $fields[] = $this->field($types, $locale, $step, [$field->getName(), $label], $name, $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
         }
 
         return array_values(array_filter($fields));

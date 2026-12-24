@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Template;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Contracts\Translation\TranslatableInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -20,8 +17,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class MailVariableBuilder
 {
     private const string REPEATABLE_GROUP = 'repeatable_group';
-
-    private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
     private const string REFERENCE = 'reference';
 
@@ -33,8 +28,7 @@ final readonly class MailVariableBuilder
      * @param iterable<MailContextProviderInterface> $contextProviders
      */
     public function __construct(
-        private FieldValueMapper $fieldValueMapper,
-        private TranslatorInterface $translator,
+        private MailAnswerText $answers,
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
     ) {
@@ -50,23 +44,32 @@ final readonly class MailVariableBuilder
     {
         $variables = [];
         foreach ($form->getSteps() as $step) {
+            $stepData = $visibleData[$step->getUuid()] ?? [];
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                $stepData = $visibleData[$step->getUuid()] ?? [];
-                if (! \is_array($stepData) || ! \array_key_exists($field->getName(), $stepData) || isset($variables[$field->getName()])) {
-                    continue;
+                if (\is_array($stepData) && \array_key_exists($field->getName(), $stepData) && ! isset($variables[$field->getName()])) {
+                    $variables = [...$variables, ...$this->fieldVariables($field, $stepData[$field->getName()])];
                 }
-
-                if ($field->getType() === self::REPEATABLE_GROUP) {
-                    $variables = [...$variables, ...$this->groupVariables($field->getName(), $this->rows($field->getConfig(), $stepData[$field->getName()]))];
-                    continue;
-                }
-
-                $variables[$field->getName()] = $this->stringify($this->translateValue($this->fieldValueMapper->map($field, $stepData[$field->getName()])));
             }
         }
 
         return [...$variables, ...$this->generalVariables($form, $submission, $receipt)];
+    }
+
+    /**
+     * One variable per field; a repeatable group gives its rows, their count and each row field.
+     *
+     * @return array<string, string>
+     */
+    private function fieldVariables(Field $field, mixed $answer): array
+    {
+        if ($field->getType() === self::REPEATABLE_GROUP) {
+            return $this->groupVariables($field->getName(), $this->answers->rows($field->getConfig(), $answer));
+        }
+
+        return [
+            $field->getName() => $this->answers->text($field, $answer),
+        ];
     }
 
     /**
@@ -121,7 +124,7 @@ final readonly class MailVariableBuilder
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if ($field->getType() === self::REPEATABLE_GROUP && ! isset($lists[$field->getName()])) {
-                    $lists[$field->getName()] = $this->rows($field->getConfig(), $visibleData[$step->getUuid()][$field->getName()] ?? []);
+                    $lists[$field->getName()] = $this->answers->rows($field->getConfig(), $visibleData[$step->getUuid()][$field->getName()] ?? []);
                 }
             }
         }
@@ -134,37 +137,7 @@ final readonly class MailVariableBuilder
      */
     public function displayValue(Field $field, mixed $value): mixed
     {
-        $display = $this->translateValue($this->fieldValueMapper->map($field, $value));
-
-        // A date answer comes back as a date.
-        return $display instanceof \DateTimeInterface ? $this->stringify($display) : $display;
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @return list<array<string, string>> per row: "nr" and row field name => display text
-     */
-    private function rows(array $config, mixed $value): array
-    {
-        $rowFields = array_values(array_filter(
-            \is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [],
-            static fn (mixed $rowField): bool => \is_array($rowField) && \is_string($rowField['name'] ?? null),
-        ));
-        $rows = [];
-        foreach (\is_array($value) ? array_values($value) : [] as $index => $entry) {
-            $row = [
-                'nr' => (string) ($index + 1),
-            ];
-            foreach ($rowFields as $rowField) {
-                $options = \is_array($rowField['options'] ?? null) ? $rowField['options'] : [];
-                $row[$rowField['name']] = $this->stringify($this->translateValue(
-                    $this->fieldValueMapper->mapFromConfig(\is_array($entry) ? ($entry[$rowField['name']] ?? null) : null, $rowField, $options),
-                ));
-            }
-            $rows[] = $row;
-        }
-
-        return $rows;
+        return $this->answers->display($field, $value);
     }
 
     /**
@@ -192,43 +165,5 @@ final readonly class MailVariableBuilder
         }
 
         return $variables;
-    }
-
-    private function stringify(mixed $value): string
-    {
-        return match (true) {
-            \is_array($value) && \array_key_exists('value', $value) => $this->stringify($value['value']),
-            \is_array($value) => implode(', ', array_filter(array_map($this->stringify(...), $value), static fn (string $part): bool => $part !== '')),
-            \is_bool($value) => $value ? $this->trans('mail.yes') : $this->trans('mail.no'),
-            \is_scalar($value) => (string) $value,
-            $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
-            default => '',
-        };
-    }
-
-    private function translateValue(mixed $value): mixed
-    {
-        if ($value instanceof TranslatableInterface) {
-            return $value->trans($this->translator);
-        }
-
-        if (\is_array($value)) {
-            return array_map(function (mixed $v): mixed {
-                if (\is_array($v) && \array_key_exists('value', $v)) {
-                    $v['value'] = $this->translateValue($v['value']);
-
-                    return $v;
-                }
-
-                return $this->translateValue($v);
-            }, $value);
-        }
-
-        return $value;
-    }
-
-    private function trans(string $id): string
-    {
-        return $this->translator->trans(self::TRANSLATION_DOMAIN . '.' . $id, [], self::TRANSLATION_DOMAIN);
     }
 }

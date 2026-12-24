@@ -121,6 +121,56 @@ final readonly class FieldConfig
     }
 
     /**
+     * The settings of a repeatable group's row fields; none for another field.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function rowFields(): array
+    {
+        $rows = [];
+        foreach (\is_array($this->values['rowFields'] ?? null) ? $this->values['rowFields'] : [] as $row) {
+            if (\is_array($row)) {
+                /** @var array<string, mixed> $row */
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<string> the field types of a repeatable group's rows
+     */
+    public function rowFieldTypes(): array
+    {
+        $types = [];
+        foreach ($this->rowFields() as $row) {
+            if (\is_string($row['type'] ?? null) && $row['type'] !== '') {
+                $types[] = $row['type'];
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * The row fields that have a name, by name.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function namedRowFields(): array
+    {
+        $rows = [];
+        foreach ($this->rowFields() as $row) {
+            if (\is_string($row['name'] ?? null) && $row['name'] !== '') {
+                $rows[$row['name']] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * @return list<string>
      */
     public function strings(string $key): array

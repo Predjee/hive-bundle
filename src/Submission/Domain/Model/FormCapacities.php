@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Domain\Model;
 
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -42,7 +43,7 @@ final readonly class FormCapacities
                 $options[$stepUuid][$key] = $places;
                 $rowFields[$stepUuid][$key] = $row;
             }
-            if ($field->getName() === $placeGroup && CapacityFields::rowFieldsOf($field->getConfig()) !== []) {
+            if ($field->getName() === $placeGroup && FieldConfig::of($field->getConfig())->rowFields() !== []) {
                 $placeRows = [$stepUuid, $field->getName()];
             }
         }
