@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
@@ -216,6 +217,29 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
             'locale' => 'nl',
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    public function testThePreviewShowsNoInvoiceToWhoMayNotSeeInvoices(): void
+    {
+        $this->issueInvoice('invoices-denied-preview-form');
+        $this->securityChecker()->deny(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+
+        $this->send('GET', self::URI);
+        self::assertFalse($this->json()['hasInvoice']);
+
+        $this->send('POST', self::URI . '/preview', [
+            'definition' => $this->definition(),
+            'source' => 'latest',
+            'locale' => 'nl',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->send('POST', self::URI . '/preview', [
+            'definition' => $this->definition(),
+            'source' => 'sample',
+            'locale' => 'nl',
+        ]);
+        self::assertResponseIsSuccessful();
     }
 
     /**

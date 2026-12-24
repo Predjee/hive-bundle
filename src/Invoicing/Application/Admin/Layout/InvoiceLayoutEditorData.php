@@ -48,17 +48,17 @@ final readonly class InvoiceLayoutEditorData
 
     /**
      * Before the first save the standard layout shows without a version, so reading never writes. `hasInvoice` tells
-     * whether a preview with the latest invoice is possible.
+     * whether a preview with the latest invoice is possible: there is one, and the editor may see invoices.
      *
      * @return array<string, mixed>
      */
-    public function of(bool $canEdit): array
+    public function of(bool $canEdit, bool $canSeeInvoices): array
     {
         $version = $this->layouts->findDefault()?->getCurrentVersion();
 
         return [
             'canEdit' => $canEdit,
-            'hasInvoice' => $this->invoices->latest() instanceof InvoiceInterface,
+            'hasInvoice' => $canSeeInvoices && $this->invoices->latest() instanceof InvoiceInterface,
             'layout' => $this->layout($version),
             'houseStyle' => $this->houseStyle(),
             'locales' => $this->locales->locales(),

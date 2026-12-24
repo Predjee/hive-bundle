@@ -21,6 +21,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutInput;
 use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutPreviewInput;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutEditorData;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutPreview;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
@@ -28,6 +29,7 @@ use Yiggle\Hive\Invoicing\Application\Admin\Layout\RejectedInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Admin\Message\SaveInvoiceLayoutMessage;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
+use Yiggle\Hive\Invoicing\UserInterface\Http\InvoicePreviewAccess;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -62,6 +64,7 @@ final class InvoiceLayoutAdminController extends AbstractController
 
         return new JsonResponse($this->editorData->of(
             $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
+            $this->securityChecker->hasPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW),
         ));
     }
 
@@ -89,6 +92,7 @@ final class InvoiceLayoutAdminController extends AbstractController
     #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function preview(#[MapRequestPayload] InvoiceLayoutPreviewInput $input, Request $request): Response
     {
+        InvoicePreviewAccess::check($this->securityChecker, $input->source);
         try {
             $rendered = $this->preview->render($input->definition, $input->source, $input->locale($request->getLocale()));
         } catch (InvalidInvoiceLayout $invalid) {

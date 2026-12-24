@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,6 +18,7 @@ use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutVersions;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoicePreviewSource;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
+use Yiggle\Hive\Invoicing\UserInterface\Http\InvoicePreviewAccess;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -35,6 +37,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
         private readonly InvoiceLayoutPreview $preview,
         private readonly InvoiceLayoutEditorData $editorData,
         private readonly TranslatorInterface $translator,
+        private readonly SecurityCheckerInterface $securityChecker,
     ) {
     }
 
@@ -58,6 +61,7 @@ final class InvoiceLayoutVersionsAdminController extends AbstractController
         $version = $this->version($id);
         $locale = $request->query->getString('locale') ?: $request->getLocale();
         $source = InvoicePreviewSource::tryFrom($request->query->getString('source')) ?? InvoicePreviewSource::Sample;
+        InvoicePreviewAccess::check($this->securityChecker, $source);
         try {
             return InvoiceResponse::inline($this->preview->renderVersion($version, $source, $locale));
         } catch (NoInvoiceToPreview) {
