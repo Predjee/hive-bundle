@@ -38,7 +38,7 @@ admin_submission_file_controller:
     type: attribute
 
 admin_processing_controller:
-    resource: ../../src/Processing/UserInterface/Controller/Admin/ProcessingAdminController.php
+    resource: ../../src/Processing/UserInterface/Controller/Admin/
     type: attribute
 
 admin_submission_list_controller:

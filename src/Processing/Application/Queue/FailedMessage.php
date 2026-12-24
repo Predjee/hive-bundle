@@ -14,10 +14,7 @@ final readonly class FailedMessage
         public string $messageClass,
         public ?string $submissionUuid,
         public ?string $mailType,
-        public ?string $error,
-        public ?string $errorClass,
-        public ?\DateTimeImmutable $failedAt,
-        public int $retries,
+        public MessageFailure $failure,
     ) {
     }
 }

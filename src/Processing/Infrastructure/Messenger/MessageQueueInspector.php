@@ -18,6 +18,7 @@ use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
+use Yiggle\Hive\Processing\Application\Queue\MessageFailure;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
@@ -145,10 +146,12 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
             $message::class,
             $message instanceof ProcessSubmission || $message instanceof SendStatusMail ? $message->submissionUuid : null,
             $message instanceof SendStatusMail ? $message->type : null,
-            $error?->getExceptionMessage(),
-            $error?->getExceptionClass(),
-            $failedAt !== null ? \DateTimeImmutable::createFromInterface($failedAt) : null,
-            $retries === [] ? 0 : max($retries),
+            new MessageFailure(
+                $error?->getExceptionMessage(),
+                $error?->getExceptionClass(),
+                $failedAt !== null ? \DateTimeImmutable::createFromInterface($failedAt) : null,
+                $retries === [] ? 0 : max($retries),
+            ),
         );
     }
 

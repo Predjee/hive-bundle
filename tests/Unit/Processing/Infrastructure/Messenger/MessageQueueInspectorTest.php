@@ -51,12 +51,12 @@ final class MessageQueueInspectorTest extends TestCase
         self::assertSame('7', $messages[0]->id);
         self::assertSame(ProcessSubmission::class, $messages[0]->messageClass);
         self::assertSame('sub-1', $messages[0]->submissionUuid);
-        self::assertSame('Connection refused', $messages[0]->error);
-        self::assertSame(\RuntimeException::class, $messages[0]->errorClass);
-        self::assertSame(5, $messages[0]->retries);
-        self::assertSame('2026-11-23 10:00', $messages[0]->failedAt?->format('Y-m-d H:i'));
+        self::assertSame('Connection refused', $messages[0]->failure->error);
+        self::assertSame(\RuntimeException::class, $messages[0]->failure->errorClass);
+        self::assertSame(5, $messages[0]->failure->retries);
+        self::assertSame('2026-11-23 10:00', $messages[0]->failure->failedAt?->format('Y-m-d H:i'));
         self::assertSame('payment_reminder', $messages[1]->mailType);
-        self::assertSame(0, $messages[1]->retries);
+        self::assertSame(0, $messages[1]->failure->retries);
     }
 
     public function testRetryDispatchesTheMessageAgainBeforeRemovingIt(): void

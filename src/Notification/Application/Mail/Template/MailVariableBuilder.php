@@ -66,25 +66,33 @@ final readonly class MailVariableBuilder
             }
         }
 
+        return [...$variables, ...$this->generalVariables($form, $submission, $receipt)];
+    }
+
+    /**
+     * The submission's own and those of other contexts, each also under its Dutch name.
+     *
+     * @return array<string, string>
+     */
+    private function generalVariables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
+    {
         $general = [
             self::REFERENCE => $submission->getReference(),
             self::DATE => $submission->getCreatedAt()->format('d-m-Y'),
             self::FORM => $form->getTitle(),
         ];
-        $aliases = [
+        foreach ([
             'referentie' => self::REFERENCE,
             'datum' => self::DATE,
             'formulier' => self::FORM,
-        ];
-        foreach ($aliases as $alias => $name) {
+        ] as $alias => $name) {
             $general[$alias] = $general[$name];
         }
-
         foreach ($this->contextProviders as $provider) {
             $general = [...$general, ...$provider->variables($form, $submission, $receipt)];
         }
 
-        return [...$variables, ...$general];
+        return $general;
     }
 
     /**

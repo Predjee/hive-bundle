@@ -9,12 +9,15 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookDeliveryResult;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -39,17 +42,12 @@ final readonly class SendWebhookHandler
     {
         $submission = $this->submissions->findByUuid($message->submissionUuid);
         $event = WebhookEvent::tryFrom($message->event);
-        $webhook = null;
-        foreach ($submission?->getForm()->getWebhooks() ?? [] as $candidate) {
-            if ($candidate->id === $message->webhookId) {
-                $webhook = $candidate;
-            }
-        }
+        $webhook = array_find($submission?->getForm()->getWebhooks() ?? [], static fn (Webhook $candidate): bool => $candidate->id === $message->webhookId);
         if ($submission === null || $event === null || $webhook === null) {
             return;
         }
 
-        $deliveryId = hash('sha256', $message->submissionUuid . '|' . $message->webhookId . '|' . $message->event . ($message->occurrence === null ? '' : '|' . $message->occurrence));
+        $deliveryId = self::deliveryId($message);
         $payload = $this->locale->run($submission->getForm(), fn (): array => $this->payloads->build($submission, $event, $deliveryId));
         $result = $this->sender->send($webhook, $event, $deliveryId, $payload);
 
@@ -64,6 +62,22 @@ final readonly class SendWebhookHandler
             $result->durationMs,
         ));
 
+        $this->assertDelivered($result, $webhook, $submission);
+    }
+
+    /**
+     * The same for every retry of one occurrence, so the receiver can recognise a delivery it already has.
+     */
+    private static function deliveryId(SendWebhook $message): string
+    {
+        return hash('sha256', $message->submissionUuid . '|' . $message->webhookId . '|' . $message->event . ($message->occurrence === null ? '' : '|' . $message->occurrence));
+    }
+
+    /**
+     * A refused URL is never retried; any other failure is, by Messenger.
+     */
+    private function assertDelivered(WebhookDeliveryResult $result, Webhook $webhook, SubmissionInterface $submission): void
+    {
         if ($result->refused) {
             throw new UnrecoverableMessageHandlingException('Webhook URL is not allowed.');
         }

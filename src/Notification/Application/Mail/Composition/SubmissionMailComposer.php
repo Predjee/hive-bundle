@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailTemplateRenderer;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
-use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -25,10 +22,8 @@ final readonly class SubmissionMailComposer
         private MailConditions $conditions,
         private MailVariableBuilder $variables,
         private SubmissionReceipts $receipts,
-        private FormLocale $locale,
-        private MailSender $sender,
+        private MailEnvelopes $envelopes,
         private MailAnswers $answers,
-        private MailBrandingResolver $branding,
         private MailContributions $contributions = new MailContributions(),
     ) {
         $this->templateRenderer = new MailTemplateRenderer();
@@ -42,44 +37,53 @@ final readonly class SubmissionMailComposer
     {
         // The questions as answered, also when the form changed since; the settings stay the form's own.
         $form = $submission->answeredForm($form);
-        $sender = $this->sender->of($form);
-        if ($sender === null) {
+        $envelope = $this->envelopes->for($form, $submission);
+        if ($envelope === null) {
             return null;
         }
 
-        $settings = $form->getMailSettings();
         $submissionData = $this->conditions->visibleData($form, $submission);
-        $displayFields = $this->answers->fields($form, $submission, $submissionData, $isAdmin);
         $receipt = $this->receipts->of($submission, $submissionData);
         $variables = $this->variables->variables($form, $submission, $submissionData, $receipt);
         $lists = $this->variables->lists($form, $submissionData);
-        $introText = $statusMail['text'] ?? ($isAdmin ? $settings->adminMail()->text() : $settings->customerMail()->text());
         $subject = $statusMail['subject'] ?? $this->subjectFor($form, $isAdmin);
-        $branding = $this->branding->resolve($form, UrlOrigin::of($submission->getReturnUrl()), $this->locale->of($form));
-        $intro = $this->introText($form, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
+        $intro = $this->introText($form, $statusMail['text'] ?? self::mainText($form, $isAdmin), $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
 
         return new ComposedMail(
-            fromEmail: $sender['email'],
-            fromName: $sender['name'],
+            envelope: $envelope,
             subject: $this->templateRenderer->render($subject, $variables, false, $lists),
-            htmlTemplate: $branding->htmlTemplate,
-            textTemplate: $branding->textTemplate,
             context: [
-                'hiveForm' => $form,
-                'forOrganisation' => $isAdmin,
-                'branding' => $branding,
-                'senderName' => $sender['name'],
-                'fields' => $displayFields,
+                ...$this->context($form, $submission, $submissionData, $receipt, $isAdmin, $statusMail !== null),
+                'branding' => $envelope->branding,
+                'senderName' => $envelope->fromName,
                 'introText' => $intro,
                 'introPlain' => self::plain($intro),
-                'showData' => $statusMail === null && ($isAdmin ? $settings->adminMail()->includesFormCopy() : ($settings->customerMail()->includesFormCopy() || \count($displayFields) > 0)),
-                'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
-                'currency' => $submission->getCurrency(),
-                'reference' => $submission->getReference(),
                 ...$this->contributions->context($form, $submission, $statusMail['occasion'] ?? null),
             ],
             attachments: $this->attachments($form, $submission, $submissionData, $isAdmin, $statusMail['occasion'] ?? null),
         );
+    }
+
+    /**
+     * A status mail shows the receipt whenever there is one, never a copy of the answers.
+     *
+     * @param array<string, array<string, mixed>> $submissionData
+     * @return array<string, mixed>
+     */
+    private function context(FormInterface $form, SubmissionInterface $submission, array $submissionData, ReceiptInterface $receipt, bool $isAdmin, bool $isStatusMail): array
+    {
+        $settings = $form->getMailSettings();
+        $displayFields = $this->answers->fields($form, $submission, $submissionData, $isAdmin);
+
+        return [
+            'hiveForm' => $form,
+            'forOrganisation' => $isAdmin,
+            'fields' => $displayFields,
+            'showData' => ! $isStatusMail && ($isAdmin ? $settings->adminMail()->includesFormCopy() : ($settings->customerMail()->includesFormCopy() || \count($displayFields) > 0)),
+            'receipt' => ! $isStatusMail ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
+            'currency' => $submission->getCurrency(),
+            'reference' => $submission->getReference(),
+        ];
     }
 
     /**
@@ -113,6 +117,11 @@ final readonly class SubmissionMailComposer
         }
 
         return new MailAttachments(files: $this->contributions->files($form, $submission, $statusMail));
+    }
+
+    private static function mainText(FormInterface $form, bool $isAdmin): ?string
+    {
+        return $isAdmin ? $form->getMailSettings()->adminMail()->text() : $form->getMailSettings()->customerMail()->text();
     }
 
     private function subjectFor(FormInterface $form, bool $isAdmin): string

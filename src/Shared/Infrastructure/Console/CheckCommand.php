@@ -66,6 +66,11 @@ final class CheckCommand extends Command
         $io->title('Yiggle Hive setup check');
         $io->table(['', 'Check', 'Result'], $rows);
 
+        return self::conclude($io, $failed, $warnings);
+    }
+
+    private static function conclude(SymfonyStyle $io, int $failed, int $warnings): int
+    {
         if ($failed > 0) {
             $io->error(\sprintf('%d check(s) failed.', $failed));
 

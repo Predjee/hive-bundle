@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -71,53 +72,47 @@ final class ProcessingAdmin extends Admin
                 ->setParent(ProcessingAdminKeys::VIEW)
         );
 
-        $failedActions = [];
+        $viewCollection->add($this->list('failed', ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES, ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES, $this->failedActions(), EmptyListState::allClear('yiggle_hive.processing.failed_empty', 'yiggle_hive.processing.failed_empty_next')));
+        $viewCollection->add($this->list('unconfirmed', ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED, ProcessingAdminKeys::LIST_KEY_UNCONFIRMED, $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
+            ? [new ToolbarAction('yiggle_hive.resend_confirmation')]
+            : [], EmptyListState::allClear('yiggle_hive.processing.unconfirmed_empty', 'yiggle_hive.processing.unconfirmed_empty_next')));
+    }
+
+    /**
+     * @return list<ToolbarAction>
+     */
+    private function failedActions(): array
+    {
+        $actions = [];
         if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
-            $failedActions[] = new ToolbarAction('yiggle_hive.retry_failed_message');
+            $actions[] = new ToolbarAction('yiggle_hive.retry_failed_message');
         }
         if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)) {
-            $failedActions[] = new ToolbarAction('sulu_admin.delete');
+            $actions[] = new ToolbarAction('sulu_admin.delete');
         }
 
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.failed', '/failed')
-                ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES)
-                ->setListKey(ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES)
-                ->setTabTitle('yiggle_hive.processing.tabs.failed')
-                ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions(EmptyListState::allClear(
-                    'yiggle_hive.processing.failed_empty',
-                    'yiggle_hive.processing.failed_empty_next',
-                )->adapterOptions())
-                ->addToolbarActions($failedActions)
-                ->disableSearching()
-                ->disablePagination()
-                ->disableColumnOptions()
-                ->setParent(ProcessingAdminKeys::VIEW)
-        );
+        return $actions;
+    }
 
-        $unconfirmedActions = $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
-            ? [new ToolbarAction('yiggle_hive.resend_confirmation')]
-            : [];
-
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.unconfirmed', '/unconfirmed')
-                ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED)
-                ->setListKey(ProcessingAdminKeys::LIST_KEY_UNCONFIRMED)
-                ->setTabTitle('yiggle_hive.processing.tabs.unconfirmed')
-                ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions(EmptyListState::allClear(
-                    'yiggle_hive.processing.unconfirmed_empty',
-                    'yiggle_hive.processing.unconfirmed_empty_next',
-                )->adapterOptions())
-                ->addToolbarActions($unconfirmedActions)
-                ->disableSearching()
-                ->disablePagination()
-                ->disableColumnOptions()
-                ->setParent(ProcessingAdminKeys::VIEW)
-        );
+    /**
+     * A tab with a short list.
+     *
+     * @param list<ToolbarAction> $actions
+     */
+    private function list(string $tab, string $resourceKey, string $listKey, array $actions, EmptyListState $empty): ViewBuilderInterface
+    {
+        return $this->viewBuilderFactory
+            ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.' . $tab, '/' . $tab)
+            ->setResourceKey($resourceKey)
+            ->setListKey($listKey)
+            ->setTabTitle('yiggle_hive.processing.tabs.' . $tab)
+            ->addListAdapters([EmptyListState::ADAPTER])
+            ->addAdapterOptions($empty->adapterOptions())
+            ->addToolbarActions($actions)
+            ->disableSearching()
+            ->disablePagination()
+            ->disableColumnOptions()
+            ->setParent(ProcessingAdminKeys::VIEW);
     }
 
     #[\Override]

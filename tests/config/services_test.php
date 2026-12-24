@@ -67,7 +67,6 @@ use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookInteg
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
-use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
@@ -311,7 +310,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProcessingOverviewBuilder::class);
     $services->set(SuluProcessingActivityLog::class);
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
-    $services->set(ProcessingAdminController::class)
+    $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
     $services->set(GrantedSubmissions::class);
     foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class] as $controller) {

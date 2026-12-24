@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsFieldOption;
@@ -90,18 +91,24 @@ final readonly class SettingsMetadataFactory
         }
 
         foreach ($field->blockTypes() as $blockType) {
-            $type = new FormMetadata();
-            $type->setKey($blockType->name());
-            if ($blockType->title() !== null) {
-                $type->setTitle($this->trans($blockType->title(), $locale), $locale);
-            }
-            foreach ($blockType->fields() as $child) {
-                $type->addItem($this->field($child, $locale));
-            }
-            $metadata->addType($type);
+            $metadata->addType($this->blockType($blockType, $locale));
         }
 
         return $metadata;
+    }
+
+    private function blockType(SettingsBlockType $blockType, string $locale): FormMetadata
+    {
+        $type = new FormMetadata();
+        $type->setKey($blockType->name());
+        if ($blockType->title() !== null) {
+            $type->setTitle($this->trans($blockType->title(), $locale), $locale);
+        }
+        foreach ($blockType->fields() as $child) {
+            $type->addItem($this->field($child, $locale));
+        }
+
+        return $type;
     }
 
     private function option(SettingsFieldOption $option, string $locale): OptionMetadata

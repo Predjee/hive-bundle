@@ -78,48 +78,37 @@ final readonly class HostInstaller
         if (! is_file($path) && ! $install) {
             return CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('%s does not exist, so the form runs without its controllers; install symfony/stimulus-bundle and %s.', self::CONTROLLERS_FILE, self::INSTALL_HINT));
         }
-
-        $json = is_file($path) ? json_decode((string) file_get_contents($path), false) : (object) [
-            'controllers' => new \stdClass(),
-            'entrypoints' => [],
-        ];
-        if (! $json instanceof \stdClass) {
-            return CheckResult::error(self::CONTROLLERS_LABEL, \sprintf('%s is not valid JSON.', self::CONTROLLERS_FILE));
+        $json = self::controllersJson($path);
+        if (\is_string($json)) {
+            return CheckResult::error(self::CONTROLLERS_LABEL, $json);
         }
-        $packages = $json->controllers ?? null;
-        if (! $packages instanceof \stdClass) {
-            $packages = new \stdClass();
-        }
-
-        $registered = $packages->{self::PACKAGE} ?? new \stdClass();
+        $registered = $json->controllers->{self::PACKAGE} ?? new \stdClass();
         if (! $registered instanceof \stdClass) {
             return CheckResult::error(self::CONTROLLERS_LABEL, \sprintf('"%s" in %s is not an object.', self::PACKAGE, self::CONTROLLERS_FILE));
         }
         $missing = array_values(array_filter(array_keys($available), static fn (string $name): bool => ! isset($registered->{$name})));
 
         if (! $install) {
-            return $missing === []
-                ? CheckResult::ok(self::CONTROLLERS_LABEL, \sprintf('All %d controllers are registered in %s.', \count($available), self::CONTROLLERS_FILE))
-                : CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('Not registered in %s: %s; %s.', self::CONTROLLERS_FILE, implode(', ', $missing), self::INSTALL_HINT));
+            return self::registration(\count($available), $missing);
         }
-
         if ($missing === [] && is_file($path)) {
             return CheckResult::ok(self::CONTROLLERS_LABEL, \sprintf('All %d controllers were already registered in %s.', \count($available), self::CONTROLLERS_FILE));
         }
 
-        foreach ($missing as $name) {
-            $registered->{$name} = $available[$name];
-        }
-        $packages->{self::PACKAGE} = $registered;
-        $json->controllers = $packages;
-        if (! is_dir(\dirname($path))) {
-            mkdir(\dirname($path), 0o777, true);
-        }
-        file_put_contents($path, json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
+        return self::register($path, $json, $registered, array_intersect_key($available, array_flip($missing)));
+    }
 
-        return CheckResult::ok(self::CONTROLLERS_LABEL, $missing === []
-            ? \sprintf('Created %s.', self::CONTROLLERS_FILE)
-            : \sprintf('Registered %s in %s.', implode(', ', $missing), self::CONTROLLERS_FILE));
+    /**
+     * @param array<string, mixed> $missing what each missing controller is registered with, by name
+     */
+    private static function register(string $path, \stdClass $json, \stdClass $registered, array $missing): CheckResult
+    {
+        foreach ($missing as $name => $controller) {
+            $registered->{$name} = $controller;
+        }
+        $json->controllers->{self::PACKAGE} = $registered;
+
+        return self::write($path, $json, array_map(strval(...), array_keys($missing)));
     }
 
     /**
@@ -160,5 +149,49 @@ final readonly class HostInstaller
         }
 
         return $options;
+    }
+
+    /**
+     * @param list<string> $missing
+     */
+    private static function registration(int $available, array $missing): CheckResult
+    {
+        return $missing === []
+            ? CheckResult::ok(self::CONTROLLERS_LABEL, \sprintf('All %d controllers are registered in %s.', $available, self::CONTROLLERS_FILE))
+            : CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('Not registered in %s: %s; %s.', self::CONTROLLERS_FILE, implode(', ', $missing), self::INSTALL_HINT));
+    }
+
+    /**
+     * A new file starts empty; the message says why an existing one cannot be read.
+     */
+    private static function controllersJson(string $path): \stdClass|string
+    {
+        $json = is_file($path) ? json_decode((string) file_get_contents($path), false) : (object) [
+            'controllers' => new \stdClass(),
+            'entrypoints' => [],
+        ];
+        if (! $json instanceof \stdClass) {
+            return \sprintf('%s is not valid JSON.', self::CONTROLLERS_FILE);
+        }
+        if (! ($json->controllers ?? null) instanceof \stdClass) {
+            $json->controllers = new \stdClass();
+        }
+
+        return $json;
+    }
+
+    /**
+     * @param list<string> $added
+     */
+    private static function write(string $path, \stdClass $json, array $added): CheckResult
+    {
+        if (! is_dir(\dirname($path))) {
+            mkdir(\dirname($path), 0o777, true);
+        }
+        file_put_contents($path, json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
+
+        return CheckResult::ok(self::CONTROLLERS_LABEL, $added === []
+            ? \sprintf('Created %s.', self::CONTROLLERS_FILE)
+            : \sprintf('Registered %s in %s.', implode(', ', $added), self::CONTROLLERS_FILE));
     }
 }

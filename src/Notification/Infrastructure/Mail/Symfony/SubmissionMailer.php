@@ -4,25 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Infrastructure\Mail\Symfony;
 
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Notification\Application\Mail\Composition\ComposedMail;
-use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
-use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\StatusMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Renders in the form's locale, also when Mailer itself is asynchronous.
@@ -33,13 +26,11 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 {
     public function __construct(
         private MailerInterface $mailer,
-        private SubmissionMailComposer $composer,
+        private SubmissionEmails $emails,
         private CustomerRecipientResolver $customers,
-        private MailConditions $conditions,
+        private AdminMailReceivers $receivers,
         private TranslatorInterface $translator,
         private FormLocale $locale,
-        private ?FileStorageInterface $files = null,
-        private ?BodyRendererInterface $renderer = null,
     ) {
     }
 
@@ -100,18 +91,18 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
         $settings = $form->getMailSettings()->getStatusMail($occasion->type);
         $defaults = 'yiggle_hive.mail.status_mail.' . $occasion->type->key();
-        $mail = $this->composer->compose($form, $submission, false, [
+        $email = $this->emails->compose($form, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
                 '%form%' => $form->getTitle(),
             ], 'yiggle_hive')) . '</p>',
             'occasion' => $occasion,
         ]);
-        if ($mail === null) {
+        if ($email === null) {
             return false;
         }
 
-        $this->mailer->send($this->email($mail, $submission)->to($customerEmail));
+        $this->mailer->send($email->to($customerEmail));
 
         return true;
     }
@@ -121,12 +112,10 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         $form = $sample->getForm();
         $sent = 0;
         foreach ([true, false] as $isAdmin) {
-            $mail = $this->composer->compose($form, $sample, $isAdmin);
-            if ($mail === null) {
+            $email = $this->emails->compose($form, $sample, $isAdmin);
+            if ($email === null) {
                 continue;
             }
-
-            $email = $this->email($mail, $sample);
             $email->to($to)->subject('[Test] ' . $email->getSubject());
             $this->mailer->send($email);
             ++$sent;
@@ -141,41 +130,16 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
             return;
         }
 
-        $mail = $this->composer->compose($form, $submission, true);
-        if ($mail === null) {
+        $email = $this->emails->compose($form, $submission, true);
+        if ($email === null || ! $this->receivers->address($email, $form, $submission)) {
             return;
         }
-
-        $email = $this->email($mail, $submission);
         $customerEmail = $this->customers->address($form, $submission);
         if ($customerEmail !== null) {
             $email->replyTo($customerEmail);
         }
 
-        $visibleData = $this->conditions->visibleData($form, $submission);
-        $hasReceiver = false;
-        foreach ($form->getMailSettings()->adminMail()->receivers() as $receiver) {
-            $emailAddress = $receiver['email'] ?? null;
-            if (! \is_string($emailAddress) || ! filter_var($emailAddress, \FILTER_VALIDATE_EMAIL)) {
-                continue;
-            }
-
-            if (! $this->conditions->meets($receiver['conditions'] ?? null, $visibleData)) {
-                continue;
-            }
-
-            $address = new Address($emailAddress, (string) ($receiver['name'] ?? ''));
-            match ($receiver['receiverType'] ?? 'to') {
-                'cc' => $email->addCc($address),
-                'bcc' => $email->addBcc($address),
-                default => $email->addTo($address),
-            };
-            $hasReceiver = true;
-        }
-
-        if ($hasReceiver) {
-            $this->mailer->send($email);
-        }
+        $this->mailer->send($email);
     }
 
     private function customerConfirmation(FormInterface $form, SubmissionInterface $submission): void
@@ -192,40 +156,13 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
             return false;
         }
 
-        $mail = $this->composer->compose($form, $submission, false);
-        if ($mail === null) {
+        $email = $this->emails->compose($form, $submission, false);
+        if ($email === null) {
             return false;
         }
 
-        $this->mailer->send($this->email($mail, $submission)->to($customerEmail));
+        $this->mailer->send($email->to($customerEmail));
 
         return true;
-    }
-
-    private function email(ComposedMail $mail, SubmissionInterface $submission): TemplatedEmail
-    {
-        $email = new TemplatedEmail()
-            ->from(new Address($mail->fromEmail, $mail->fromName))
-            ->subject($mail->subject)
-            ->htmlTemplate($mail->htmlTemplate)
-            ->textTemplate($mail->textTemplate)
-            ->context($mail->context);
-        $this->renderer?->render($email);
-        foreach ($mail->attachments->files as $file) {
-            $email->attach($file->content, $file->filename, $file->mimeType);
-        }
-
-        if ($this->files === null) {
-            return $email;
-        }
-
-        foreach ($mail->attachments->uploads as $file) {
-            $stream = $this->files->readStream($submission->getUuid(), $file->id);
-            if (\is_resource($stream)) {
-                $email->attach($stream, $file->name, $file->mimeType);
-            }
-        }
-
-        return $email;
     }
 }

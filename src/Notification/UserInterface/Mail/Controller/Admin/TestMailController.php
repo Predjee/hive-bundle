@@ -15,13 +15,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
-use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionMailerInterface;
+use Yiggle\Hive\Notification\Application\Mail\Test\TestMails;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Filled with example answers.
@@ -34,10 +31,8 @@ final class TestMailController extends AbstractController
     public function __construct(
         private readonly FormRepositoryInterface $forms,
         private readonly AdminMailRecipientInterface $recipient,
-        private readonly SampleSubmissionFactory $samples,
-        private readonly SubmissionMailerInterface $mailer,
+        private readonly TestMails $testMails,
         private readonly TranslatorInterface $translator,
-        private readonly FormLocale $locale,
         private readonly FormAccessInterface $formAccess,
     ) {
     }
@@ -54,8 +49,7 @@ final class TestMailController extends AbstractController
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $sample = $this->locale->run($form, fn (): SubmissionInterface => $this->samples->create($form, $to, $request->getSchemeAndHttpHost()));
-        $sent = $this->mailer->sendTestMails($sample, $to);
+        $sent = $this->testMails->send($form, $to, $request->getSchemeAndHttpHost());
         if ($sent === 0) {
             return $this->json([
                 'message' => $this->translator->trans('yiggle_hive.mail.test_mail.no_sender', [], 'admin'),

@@ -13,16 +13,23 @@ final readonly class TaxBreakdownRow
 {
     public TaxRowKind $kind;
 
+    public int $netMinor;
+
+    public int $taxMinor;
+
+    public int $grossMinor;
+
     public function __construct(
         public TaxScheme $scheme,
         public int $ratePpm,
         public TaxJurisdiction $jurisdiction,
         public string $taxName,
-        public int $netMinor = 0,
-        public int $taxMinor = 0,
-        public int $grossMinor = 0,
+        TaxRowAmounts $amounts = new TaxRowAmounts(),
     ) {
         $this->kind = TaxRowKind::of($scheme);
+        $this->netMinor = $amounts->netMinor;
+        $this->taxMinor = $amounts->taxMinor;
+        $this->grossMinor = $amounts->grossMinor;
     }
 
     public static function of(TaxDecision $tax): self
@@ -37,7 +44,7 @@ final readonly class TaxBreakdownRow
 
     public function plus(int $netMinor, int $taxMinor, int $grossMinor): self
     {
-        return new self($this->scheme, $this->ratePpm, $this->jurisdiction, $this->taxName, $this->netMinor + $netMinor, $this->taxMinor + $taxMinor, $this->grossMinor + $grossMinor);
+        return new self($this->scheme, $this->ratePpm, $this->jurisdiction, $this->taxName, new TaxRowAmounts($this->netMinor + $netMinor, $this->taxMinor + $taxMinor, $this->grossMinor + $grossMinor));
     }
 
     public function getPercentage(): string

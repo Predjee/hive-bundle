@@ -13,11 +13,8 @@ final readonly class ComposedMail
      * @param array<string, mixed> $context template context
      */
     public function __construct(
-        public string $fromEmail,
-        public string $fromName,
+        public MailEnvelope $envelope,
         public string $subject,
-        public string $htmlTemplate,
-        public string $textTemplate,
         public array $context,
         public MailAttachments $attachments = new MailAttachments(),
     ) {

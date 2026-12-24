@@ -150,21 +150,30 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
                 throw new InvalidFormDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
             }
 
-            $events = [];
-            foreach (\is_array($row['events'] ?? null) ? $row['events'] : [] as $event) {
-                $known = \is_string($event) ? WebhookEvent::tryFrom($event) : null;
-                if ($known !== null) {
-                    $events[] = $known;
-                }
-            }
+            $events = self::events($row['events'] ?? null);
             if ($events === []) {
                 throw new InvalidFormDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
             }
 
             $id = \is_string($row['id'] ?? null) && isset($secrets[$row['id']]) ? $row['id'] : Uuid::v7()->toRfc4122();
-            $webhooks[] = new Webhook($id, $url, array_values(array_unique($events, \SORT_REGULAR)), $secrets[$id] ?? bin2hex(random_bytes(32)));
+            $webhooks[] = new Webhook($id, $url, $events, $secrets[$id] ?? bin2hex(random_bytes(32)));
         }
 
         return $webhooks;
+    }
+
+    /**
+     * Unknown events are left out.
+     *
+     * @return list<WebhookEvent>
+     */
+    private static function events(mixed $raw): array
+    {
+        $events = array_filter(array_map(
+            static fn (mixed $event): ?WebhookEvent => \is_string($event) ? WebhookEvent::tryFrom($event) : null,
+            \is_array($raw) ? $raw : [],
+        ));
+
+        return array_values(array_unique($events, \SORT_REGULAR));
     }
 }

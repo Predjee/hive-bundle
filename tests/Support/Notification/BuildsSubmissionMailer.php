@@ -18,12 +18,15 @@ use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailAnswers;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailContributions;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailEnvelopes;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\AdminMailReceivers;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionEmails;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionMailer;
 use Yiggle\Hive\Pricing\Application\Mail\TotalMailContextProvider;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
@@ -58,23 +61,20 @@ trait BuildsSubmissionMailer
 
         return new SubmissionMailer(
             $mailer,
-            new SubmissionMailComposer(
+            new SubmissionEmails(new SubmissionMailComposer(
                 $conditions,
                 $variables,
                 new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
-                $locale,
-                new MailSender($defaultFromEmail, $defaultFromName),
+                new MailEnvelopes(new MailSender($defaultFromEmail, $defaultFromName), new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()), $locale),
                 new MailAnswers($variables, new FieldTypeRegistry(new ServiceLocator([
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
-                new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()),
                 contributions: new MailContributions($contextProviders, $attachmentProviders),
-            ),
+            ), $files),
             new CustomerRecipientResolver($conditions),
-            $conditions,
+            new AdminMailReceivers($conditions),
             $translator,
             $locale,
-            $files,
         );
     }
 }
