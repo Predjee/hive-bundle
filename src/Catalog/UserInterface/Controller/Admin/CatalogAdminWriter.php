@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
 
-use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -13,15 +11,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * Checks a catalogue permission and sends a change over sulu_message_bus; a refused change becomes a 400 in the
- * editor's language.
+ * Sends a change over sulu_message_bus; a refused change becomes a 400 in the editor's language.
  *
  * @internal
  */
@@ -32,16 +28,9 @@ final class CatalogAdminWriter
     public function __construct(
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
-        private readonly SecurityCheckerInterface $securityChecker,
         private readonly TranslatorInterface $translator,
     ) {
         $this->messageBus = $messageBus;
-    }
-
-    public function require(string $permission, string $context = CatalogAdminKeys::SETUP_SECURITY_CONTEXT): void
-    {
-        $this->securityChecker->checkPermission($context, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission($context, $permission);
     }
 
     /**

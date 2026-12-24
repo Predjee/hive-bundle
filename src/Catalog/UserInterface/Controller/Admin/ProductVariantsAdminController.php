@@ -19,6 +19,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * A product's variants as a list: what the variants screen shows, generation and actions on several at once.
@@ -39,17 +40,17 @@ final class ProductVariantsAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_product_variants', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function list(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
 
         return new JsonResponse($this->data($this->products->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH . '/generate', name: 'hive_catalog_product_variants_generate', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function generate(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $payload = $request->toArray();
         $axes = [];
         foreach (\is_array($payload['axes'] ?? null) ? $payload['axes'] : [] as $code => $codes) {
@@ -61,11 +62,23 @@ final class ProductVariantsAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{action}', name: 'hive_catalog_product_variants_change', methods: ['POST'], requirements: [
-        'action' => 'activate|deactivate|remove',
+        'action' => 'activate|deactivate',
     ])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function change(string $id, string $action, Request $request): JsonResponse
     {
-        $this->writer->require($action === ChangeVariantsMessage::REMOVE ? PermissionTypes::DELETE : PermissionTypes::EDIT, self::CONTEXT);
+        return $this->changeVariants($id, $action, $request);
+    }
+
+    #[Route(self::PATH . '/' . ChangeVariantsMessage::REMOVE, name: 'hive_catalog_product_variants_remove', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
+    public function remove(string $id, Request $request): JsonResponse
+    {
+        return $this->changeVariants($id, ChangeVariantsMessage::REMOVE, $request);
+    }
+
+    private function changeVariants(string $id, string $action, Request $request): JsonResponse
+    {
         $ids = $request->toArray()['ids'] ?? [];
         $product = $this->writer->write(new ChangeVariantsMessage($id, \is_array($ids) ? array_values(array_filter($ids, is_string(...))) : [], $action), Product::class, $request->getLocale());
 

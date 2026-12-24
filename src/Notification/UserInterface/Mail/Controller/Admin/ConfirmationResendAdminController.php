@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,13 +15,14 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal Sends a submission's confirmation again from the submissions list (EDIT on submissions).
  */
-final class ConfirmationResendAdminController extends AbstractController implements SecuredControllerInterface
+final class ConfirmationResendAdminController extends AbstractController
 {
     public function __construct(
         private readonly SubmissionRepositoryInterface $submissions,
@@ -33,6 +33,7 @@ final class ConfirmationResendAdminController extends AbstractController impleme
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}/resend-confirmation', name: 'hive_submissions_resend_confirmation', methods: ['POST'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function resendConfirmation(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
@@ -43,17 +44,5 @@ final class ConfirmationResendAdminController extends AbstractController impleme
             'result' => $result->value,
             'message' => $this->translator->trans('yiggle_hive.submission.inbox.resend.' . $result->value, [], 'admin', $request->getLocale()),
         ], $result->isSent() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

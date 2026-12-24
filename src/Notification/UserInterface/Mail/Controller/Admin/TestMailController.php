@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,6 +19,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionMailerInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -29,7 +29,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * @internal
  */
 #[Route('/admin/api/hive/forms/{id}/test-mail', name: 'hive_admin_test_mail', methods: ['POST'])]
-final class TestMailController extends AbstractController implements SecuredControllerInterface
+final class TestMailController extends AbstractController
 {
     public function __construct(
         private readonly FormRepositoryInterface $forms,
@@ -42,6 +42,7 @@ final class TestMailController extends AbstractController implements SecuredCont
     ) {
     }
 
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function __invoke(Request $request, string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD) || throw new AccessDeniedHttpException();
@@ -65,17 +66,5 @@ final class TestMailController extends AbstractController implements SecuredCont
             'to' => $to,
             'sent' => $sent,
         ]);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return FormAdminPermissions::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

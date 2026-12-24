@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Form\UserInterface\Controller\Admin;
 
 use Sulu\Component\Rest\Exception\ReferencingResourcesFoundExceptionInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -37,6 +36,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormResource;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
@@ -45,7 +45,7 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
  * @internal
  */
 #[Route('/admin/api/hive/forms')]
-final class FormAdminController extends AbstractController implements SecuredControllerInterface
+final class FormAdminController extends AbstractController
 {
     use HandlesSynchronously;
 
@@ -68,6 +68,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
      * pickers.
      */
     #[Route('', name: 'hive_forms_list', methods: ['GET'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
         $kind = $request->query->getString('kind', DefaultFormKind::KEY);
@@ -84,6 +85,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
      * Named for SuluSecurityListener to map POST requests to the ADD permission.
      */
     #[Route('', name: 'hive_forms_create', methods: ['POST'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function postAction(Request $request, #[MapRequestPayload] FormAggregateInput $input): JsonResponse
     {
         try {
@@ -96,6 +98,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
     }
 
     #[Route('/{id}', name: 'hive_forms_detail', methods: ['GET'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function getOne(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -110,6 +113,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
     }
 
     #[Route('/{id}', name: 'hive_forms_update', methods: ['PUT'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(Request $request, string $id, #[MapRequestPayload] FormAggregateInput $input): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
@@ -133,6 +137,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
      * anyway?" dialog repeats the request with `force=true`.
      */
     #[Route('/{id}', name: 'hive_forms_delete', methods: ['DELETE'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(Request $request, string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE) || throw new AccessDeniedHttpException();
@@ -156,18 +161,6 @@ final class FormAdminController extends AbstractController implements SecuredCon
         $this->handleSynchronously(new Envelope(new RemoveFormMessage($id), [new EnableFlushStamp()]));
 
         return $this->json(null, 204);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return FormAdminPermissions::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     /**

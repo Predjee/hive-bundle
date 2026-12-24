@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -20,6 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Mail\RegistrationMailType;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Submission\Application\Admin\Message\CancelSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -33,7 +33,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *
  * @internal
  */
-final class CancelSubmissionAdminController extends AbstractController implements SecuredControllerInterface
+final class CancelSubmissionAdminController extends AbstractController
 {
     use HandlesSynchronously;
 
@@ -49,6 +49,7 @@ final class CancelSubmissionAdminController extends AbstractController implement
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}/cancel', name: 'hive_submissions_cancel_options', methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function options(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->granted($uuid);
@@ -67,6 +68,7 @@ final class CancelSubmissionAdminController extends AbstractController implement
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}/cancel', name: 'hive_submissions_cancel', methods: ['POST'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function cancel(string $uuid, Request $request): JsonResponse
     {
         if (! $this->granted($uuid)->getStatus()->canBeCancelled()) {
@@ -84,18 +86,6 @@ final class CancelSubmissionAdminController extends AbstractController implement
         return new JsonResponse([
             'message' => $this->trans('done', $request),
         ]);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     private function granted(string $uuid): SubmissionInterface

@@ -17,6 +17,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * *Change products*: how many products a choice reaches, starting the change, and how far it got.
@@ -38,9 +39,9 @@ final class BulkEditAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/count', name: 'hive_catalog_bulk_edits_count', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function count(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $ids = self::strings($request->query->all('ids'));
 
         return new JsonResponse([
@@ -49,9 +50,9 @@ final class BulkEditAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_bulk_edits_start', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function start(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $payload = $request->toArray();
         $form = \is_array($payload['form'] ?? null) ? $payload['form'] : [];
         $filter = \is_array($payload['filter'] ?? null) ? $payload['filter'] : [];
@@ -62,9 +63,9 @@ final class BulkEditAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_bulk_edits_detail', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
 
         return new JsonResponse($this->report->of($this->jobs->get($id) ?? throw new NotFoundHttpException(), $request->getLocale()));
     }

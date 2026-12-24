@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,13 +13,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxAnswerFilters;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * @internal
  */
-final class InboxFilterController extends AbstractController implements SecuredControllerInterface
+final class InboxFilterController extends AbstractController
 {
     public function __construct(
         private readonly FormRepositoryInterface $forms,
@@ -30,6 +30,7 @@ final class InboxFilterController extends AbstractController implements SecuredC
     }
 
     #[Route('/admin/api/hive/forms/{id}/inbox-filters', name: 'hive_inbox_filters', methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function questions(string $id, Request $request): JsonResponse
     {
         $this->formAccess->isGranted($id, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -38,17 +39,5 @@ final class InboxFilterController extends AbstractController implements SecuredC
         return new JsonResponse([
             'questions' => $this->answerFilters->questions($form, $request->getLocale()),
         ]);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

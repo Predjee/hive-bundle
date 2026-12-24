@@ -20,6 +20,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeMessage;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * The properties products can have.
@@ -39,9 +40,9 @@ final class AttributeAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_properties_list', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
         $locale = ContentLocale::of($request);
         $rows = array_map(fn (Attribute $attribute): array => [
             'id' => $attribute->getId(),
@@ -57,17 +58,17 @@ final class AttributeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_properties_detail', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
 
         return new JsonResponse(AttributeFormData::of($this->attributes->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_properties_create', methods: ['POST'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function create(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD);
         $locale = ContentLocale::of($request);
         $attribute = $this->writer->write(new CreateAttributeMessage(AttributeFormData::message($request->toArray()), $locale), Attribute::class, $request->getLocale());
 
@@ -75,9 +76,9 @@ final class AttributeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_properties_update', methods: ['PUT'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT);
         $current = $this->attributes->get($id) ?? throw new NotFoundHttpException();
         $locale = ContentLocale::of($request);
         $attribute = $this->writer->write(new ModifyAttributeMessage($id, AttributeFormData::message($request->toArray(), $current->getType()), $locale), Attribute::class, $request->getLocale());
@@ -86,9 +87,9 @@ final class AttributeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_properties_delete', methods: ['DELETE'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::DELETE);
         $this->writer->remove(new RemoveAttributeMessage($id), $request->getLocale());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

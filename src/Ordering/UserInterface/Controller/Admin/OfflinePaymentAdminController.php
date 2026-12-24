@@ -32,6 +32,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -42,6 +43,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *           changes as messages over `sulu_message_bus`. All need view and edit on the submissions of the form.
  *           The invoice reaches the customer as a link in the confirmation, so on request that goes out again.
  */
+#[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
 final class OfflinePaymentAdminController extends AbstractController
 {
     use HandlesSynchronously;

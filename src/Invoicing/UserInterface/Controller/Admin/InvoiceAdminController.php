@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,6 +21,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -32,13 +31,14 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
  * @internal
  */
 #[AsController]
-final readonly class InvoiceAdminController implements SecuredControllerInterface
+#[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
+#[RequiresPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
+final readonly class InvoiceAdminController
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private InvoiceRendererInterface $renderer,
         private FormAccessInterface $formAccess,
-        private SecurityCheckerInterface $securityChecker,
         private EInvoiceFiles $eInvoices,
         private EInvoiceDeliveryRepositoryInterface $deliveries,
     ) {
@@ -47,24 +47,18 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
     #[Route('/admin/api/hive/invoices/{id}', name: 'hive_invoice_download', methods: ['GET'])]
     public function download(string $id, Request $request): Response
     {
-        $this->requireList();
-
         return InvoiceResponse::attachment($this->renderer->render($this->invoice($id), $request->getLocale()));
     }
 
     #[Route('/admin/api/hive/invoices/{id}/document', name: 'hive_invoice_document', methods: ['GET'])]
     public function document(string $id, Request $request): Response
     {
-        $this->requireList();
-
         return InvoiceResponse::framedBySelf($this->renderer->render($this->invoice($id), $request->getLocale()));
     }
 
     #[Route('/admin/api/hive/invoices/{id}/e-invoice', name: 'hive_invoice_e_invoice', methods: ['GET'])]
     public function eInvoice(string $id, Request $request): Response
     {
-        $this->requireList();
-
         return InvoiceResponse::attachment($this->eInvoices->ubl($this->invoice($id), $request->getLocale()) ?? throw new NotFoundHttpException());
     }
 
@@ -75,7 +69,6 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
     #[Route('/admin/api/hive/invoices/{id}/summary', name: 'hive_invoice_summary', methods: ['GET'])]
     public function summary(string $id, Request $request): JsonResponse
     {
-        $this->requireList();
         $invoice = $this->invoice($id);
         $submission = $invoice->getOrder()?->getSubmission();
 
@@ -88,18 +81,6 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
             'eInvoiceGaps' => array_map(static fn (EInvoiceGap $gap): string => $gap->value, $this->eInvoices->gaps($invoice, $request->getLocale())),
             'eInvoiceDelivery' => $this->delivery($invoice),
         ]);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     private function invoice(string $id): InvoiceInterface
@@ -123,10 +104,5 @@ final readonly class InvoiceAdminController implements SecuredControllerInterfac
             'recipient' => $delivery->recipient(),
             'error' => $delivery->lastError(),
         ];
-    }
-
-    private function requireList(): void
-    {
-        $this->securityChecker->checkPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
     }
 }

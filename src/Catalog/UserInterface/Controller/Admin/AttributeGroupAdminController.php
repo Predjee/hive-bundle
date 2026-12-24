@@ -18,6 +18,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * The tabs of the product form.
@@ -36,9 +37,9 @@ final class AttributeGroupAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_tabs_list', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
         $groups = $this->groups->all();
         usort($groups, static fn (AttributeGroup $a, AttributeGroup $b): int => $a->getPosition() <=> $b->getPosition());
 
@@ -50,17 +51,17 @@ final class AttributeGroupAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_tabs_detail', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
 
         return new JsonResponse($this->data($this->groups->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_tabs_create', methods: ['POST'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function create(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD);
         $locale = ContentLocale::of($request);
         $group = $this->writer->write(new CreateAttributeGroupMessage($request->toArray(), $locale), AttributeGroup::class, $request->getLocale());
 
@@ -68,9 +69,9 @@ final class AttributeGroupAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_tabs_update', methods: ['PUT'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT);
         $locale = ContentLocale::of($request);
         $group = $this->writer->write(new ModifyAttributeGroupMessage($id, $request->toArray(), $locale), AttributeGroup::class, $request->getLocale());
 
@@ -78,9 +79,9 @@ final class AttributeGroupAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_tabs_delete', methods: ['DELETE'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::DELETE);
         $this->writer->remove(new RemoveAttributeGroupMessage($id), $request->getLocale());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

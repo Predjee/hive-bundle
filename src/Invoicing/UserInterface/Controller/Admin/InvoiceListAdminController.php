@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -14,6 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceList;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListCriteria;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -23,6 +23,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
  * @internal
  */
 #[AsController]
+#[RequiresPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
 final readonly class InvoiceListAdminController
 {
     private const int DEFAULT_LIMIT = 20;
@@ -32,14 +33,12 @@ final readonly class InvoiceListAdminController
     public function __construct(
         private InvoiceList $invoices,
         private FormAccessInterface $formAccess,
-        private SecurityCheckerInterface $securityChecker,
     ) {
     }
 
     #[Route('/admin/api/hive/invoices', name: 'hive_invoices_list', methods: ['GET'])]
     public function __invoke(Request $request): JsonResponse
     {
-        $this->securityChecker->checkPermission(InvoicingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $filter = $request->query->all('filter');

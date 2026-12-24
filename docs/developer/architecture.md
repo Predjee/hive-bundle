@@ -288,6 +288,17 @@ sequenceDiagram
 
 Invalid input throws `InvalidFormDefinition`, which the controller turns into a 422.
 
+## Admin permissions
+
+Every admin action declares the permission it needs with `#[RequiresPermission(context, permission)]`, on the method
+or on the class for all of its actions. One `kernel.controller` listener checks view and the declared permission on
+Sulu's security context before the action runs; a controller never calls `checkPermission` itself.
+`AdminRoutePermissionTest` fails for an admin route without the attribute.
+
+Two kinds of check stay in code, because they depend on what is asked for: the permission on one form (Sulu's access
+control per form, through `FormAccessInterface`) and the screens whose security context follows from the request
+(help and settings schemas).
+
 ## Data model
 
 The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bundle-owned-migrations.md)). The

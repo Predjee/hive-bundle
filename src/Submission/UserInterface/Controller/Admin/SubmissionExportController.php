@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
@@ -28,7 +28,7 @@ use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
  *
  * @internal
  */
-final class SubmissionExportController extends AbstractController implements SecuredControllerInterface
+final class SubmissionExportController extends AbstractController
 {
     public function __construct(
         private readonly FormRepositoryInterface $forms,
@@ -43,6 +43,7 @@ final class SubmissionExportController extends AbstractController implements Sec
     #[Route('/admin/api/hive/forms/{id}/submissions.{format}', name: 'hive_admin_export_submissions_csv', requirements: [
         'format' => 'csv|xlsx',
     ], methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $id, string $format, Request $request): Response
     {
         $form = $this->form($id);
@@ -72,21 +73,10 @@ final class SubmissionExportController extends AbstractController implements Sec
     }
 
     #[Route('/admin/api/hive/forms/{id}/export-options', name: 'hive_admin_export_options', methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function options(string $id, Request $request): JsonResponse
     {
         return new JsonResponse($this->filters->options($this->form($id), $request->getLocale()));
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     private function form(string $id): FormInterface

@@ -29,6 +29,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutViolation;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
@@ -55,9 +56,9 @@ final class InvoiceLayoutAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/invoice-layout', name: 'hive_invoice_layout_detail', methods: ['GET'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(): JsonResponse
     {
-        $this->require(PermissionTypes::VIEW);
 
         return new JsonResponse($this->editorData->of(
             $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
@@ -65,9 +66,9 @@ final class InvoiceLayoutAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/invoice-layout', name: 'hive_invoice_layout_update', methods: ['PUT'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(Request $request): JsonResponse
     {
-        $this->require(PermissionTypes::EDIT);
 
         $data = $request->toArray();
         $user = $this->tokenStorage?->getToken()?->getUser();
@@ -87,9 +88,9 @@ final class InvoiceLayoutAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/invoice-layout/preview', name: 'hive_invoice_layout_preview', methods: ['POST'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function preview(Request $request): Response
     {
-        $this->require(PermissionTypes::VIEW);
 
         $data = $request->toArray();
         $locale = \is_string($data['locale'] ?? null) && $data['locale'] !== '' ? $data['locale'] : $request->getLocale();
@@ -117,12 +118,6 @@ final class InvoiceLayoutAdminController extends AbstractController
     private static function definitionOf(array $data): array
     {
         return \is_array($data[self::DEFINITION] ?? null) ? $data[self::DEFINITION] : [];
-    }
-
-    private function require(string $permission): void
-    {
-        $this->securityChecker->checkPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
     }
 
     /**

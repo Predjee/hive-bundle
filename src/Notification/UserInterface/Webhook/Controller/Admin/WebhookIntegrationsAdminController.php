@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
@@ -25,13 +23,14 @@ use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookDeliverySummary;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookNotFound;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookDeliveryResult;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
  * @internal The webhook cards on the settings tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
  *           messages over `sulu_message_bus`; POST routes need EDIT on integrations.
  */
-final class WebhookIntegrationsAdminController extends AbstractController implements SecuredControllerInterface
+final class WebhookIntegrationsAdminController extends AbstractController
 {
     use HandlesSynchronously;
 
@@ -46,6 +45,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
     }
 
     #[Route('/admin/api/hive/forms/{id}/webhook-deliveries', name: 'hive_webhook_deliveries', methods: ['GET'])]
+    #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function deliveries(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -57,6 +57,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
     }
 
     #[Route('/admin/api/hive/forms/{id}/webhooks/{webhookId}/test', name: 'hive_webhook_test', methods: ['POST'])]
+    #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function test(string $id, string $webhookId): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
@@ -78,6 +79,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
     }
 
     #[Route('/admin/api/hive/forms/{id}/webhooks/{webhookId}/secret', name: 'hive_webhook_rotate_secret', methods: ['POST'])]
+    #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function rotateSecret(string $id, string $webhookId): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
@@ -92,17 +94,5 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         return new JsonResponse([
             'secret' => $secret,
         ]);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return WebhookAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

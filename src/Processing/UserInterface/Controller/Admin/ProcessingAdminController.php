@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\UserInterface\Controller\Admin;
 
 use Psr\Clock\ClockInterface;
-use Sulu\Component\Security\SecuredControllerInterface;
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,6 +22,7 @@ use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -33,7 +34,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  * @internal
  */
 #[Route('/admin/api/hive/processing')]
-final class ProcessingAdminController extends AbstractController implements SecuredControllerInterface
+final class ProcessingAdminController extends AbstractController
 {
     private const int LIST_LIMIT = 100;
 
@@ -51,12 +52,14 @@ final class ProcessingAdminController extends AbstractController implements Secu
     }
 
     #[Route('', name: 'hive_processing_overview', methods: ['GET'])]
+    #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function overview(): JsonResponse
     {
         return new JsonResponse($this->overview->build($this->clock->now()));
     }
 
     #[Route('/failed-messages', name: 'hive_processing_failed_messages', methods: ['GET'])]
+    #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function failedMessages(Request $request): JsonResponse
     {
         $messages = $this->queue->failedMessages(self::LIST_LIMIT) ?? [];
@@ -84,6 +87,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     }
 
     #[Route('/failed-messages/{id}', name: 'hive_processing_failed_message', methods: ['DELETE'])]
+    #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function removeFailedMessage(string $id): Response
     {
         if (! $this->queue->remove($id)) {
@@ -96,6 +100,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     }
 
     #[Route('/failed-messages/{id}/retry', name: 'hive_processing_failed_message_retry', methods: ['POST'])]
+    #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function retryFailedMessage(string $id, Request $request): JsonResponse
     {
         if (! $this->queue->retry($id)) {
@@ -108,6 +113,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     }
 
     #[Route('/unconfirmed', name: 'hive_processing_unconfirmed', methods: ['GET'])]
+    #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
@@ -125,18 +131,6 @@ final class ProcessingAdminController extends AbstractController implements Secu
             ], $items),
             $this->processing->countUnconfirmed(ConfirmationDelivery::TYPES, $before),
         );
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return ProcessingAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     private function messageLabel(FailedMessage $message, string $locale): string

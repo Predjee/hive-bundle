@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\FieldUsage;
 
 /**
@@ -21,7 +20,7 @@ use Yiggle\Hive\Submission\Application\Admin\FieldUsage;
  *
  * @internal
  */
-final class FieldUsageAdminController extends AbstractController implements SecuredControllerInterface
+final class FieldUsageAdminController extends AbstractController
 {
     public function __construct(
         private readonly FormRepositoryInterface $forms,
@@ -31,6 +30,7 @@ final class FieldUsageAdminController extends AbstractController implements Secu
     }
 
     #[Route('/admin/api/hive/forms/{id}/field-usage', name: 'hive_admin_field_usage', methods: ['GET'])]
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -42,17 +42,5 @@ final class FieldUsageAdminController extends AbstractController implements Secu
         }
 
         return new JsonResponse($this->usage->of($form));
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return FormAdminPermissions::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

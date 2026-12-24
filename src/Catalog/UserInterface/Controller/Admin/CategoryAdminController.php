@@ -18,6 +18,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * The category tree as Sulu's tree list reads it, and one category with its products in order.
@@ -39,9 +40,9 @@ final class CategoryAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_categories_list', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
         $ids = AdminListResponse::ids($request);
         $rows = $ids !== null ? $this->tree->chosen($this->categories->all(), ContentLocale::of($request), $ids) : $this->tree->rows(
             $this->categories->all(),
@@ -59,17 +60,17 @@ final class CategoryAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_detail', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
 
         return new JsonResponse($this->data($this->categories->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_categories_create', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
     public function create(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD, self::CONTEXT);
         $locale = ContentLocale::of($request);
         $data = $request->toArray() + array_filter([
             'parent' => $request->query->getString('parentId') ?: null,
@@ -83,9 +84,9 @@ final class CategoryAdminController extends AbstractController
      * Also Sulu's move action, `?action=move&destination=<parent id or root>`.
      */
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_update', methods: ['PUT', 'POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $locale = ContentLocale::of($request);
         $data = $request->query->getString('action') === 'move' ? [
             'parent' => $request->query->getString('destination') === 'root' ? null : $request->query->getString('destination'),
@@ -96,9 +97,9 @@ final class CategoryAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_delete', methods: ['DELETE'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::DELETE, self::CONTEXT);
         $this->writer->remove(new RemoveCategoryMessage($id), $request->getLocale());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

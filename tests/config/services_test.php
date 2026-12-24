@@ -6,13 +6,13 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\AdminBundle\ExpressionLanguage\ContainerExpressionLanguageProvider;
-use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
@@ -72,6 +72,7 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RequiresPermissionListener;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HelpAdminController;
@@ -150,9 +151,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestFormAccess::class);
     $services->alias(FormAccessInterface::class, TestFormAccess::class);
 
-    $services->set(SuluSecurityListener::class)
+    $services->set(RequiresPermissionListener::class)
         ->arg('$securityChecker', service(TestSecurityChecker::class))
-        ->tag('kernel.event_subscriber');
+        ->tag('kernel.event_listener', [
+            'event' => ControllerEvent::class,
+        ]);
 
     $services->set(UnavailableListServices::class);
 

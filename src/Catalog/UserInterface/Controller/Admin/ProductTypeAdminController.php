@@ -21,6 +21,7 @@ use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * What products of a type have.
@@ -39,9 +40,9 @@ final class ProductTypeAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_product_types_list', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
         $locale = ContentLocale::of($request);
         $rows = array_map(static fn (ProductType $type): array => [
             'id' => $type->getId(),
@@ -55,17 +56,17 @@ final class ProductTypeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_detail', methods: ['GET'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW);
 
         return new JsonResponse($this->data($this->productTypes->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_product_types_create', methods: ['POST'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function create(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD);
         $locale = ContentLocale::of($request);
         $type = $this->writer->write(new CreateProductTypeMessage($request->toArray(), $locale), ProductType::class, $request->getLocale());
 
@@ -73,9 +74,9 @@ final class ProductTypeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_update', methods: ['PUT'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT);
         $locale = ContentLocale::of($request);
         $type = $this->writer->write(new ModifyProductTypeMessage($id, $request->toArray(), $locale), ProductType::class, $request->getLocale());
         $response = new JsonResponse($this->data($type, $locale));
@@ -86,9 +87,9 @@ final class ProductTypeAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_delete', methods: ['DELETE'])]
+    #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::DELETE);
         $this->writer->remove(new RemoveProductTypeMessage($id), $request->getLocale());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

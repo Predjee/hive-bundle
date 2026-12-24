@@ -9,6 +9,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpFact;
@@ -38,7 +39,7 @@ final readonly class HelpAdminController
     public function __invoke(string $view, Request $request): JsonResponse
     {
         $help = $this->help->views()[$view] ?? throw new NotFoundHttpException();
-        $this->securityChecker->checkPermission($help->securityContext, PermissionTypes::VIEW);
+        $this->securityChecker->hasPermission($help->securityContext, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $id = $request->query->get('id');
 
         return new JsonResponse([

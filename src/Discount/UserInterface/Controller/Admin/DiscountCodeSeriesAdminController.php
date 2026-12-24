@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -30,6 +29,7 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 
@@ -52,7 +52,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         private readonly DiscountCodeUsage $usage,
         private readonly ExportDownload $download,
         private readonly TranslatorInterface $translator,
-        private readonly SecurityCheckerInterface $securityChecker,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly DiscountFormAccess $formAccess,
@@ -61,9 +60,9 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_list', methods: ['GET'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->require(PermissionTypes::VIEW);
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
@@ -82,17 +81,17 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_detail', methods: ['GET'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->require(PermissionTypes::VIEW);
 
         return new JsonResponse($this->serialize($this->find($id, PermissionTypes::VIEW), $request->getLocale()));
     }
 
     #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_create', methods: ['POST'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function create(Request $request): JsonResponse
     {
-        $this->require(PermissionTypes::EDIT);
         $payload = $request->toArray();
         $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
         $series = $this->write(new CreateDiscountCodeSeriesMessage($payload));
@@ -101,9 +100,9 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_update', methods: ['PUT'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->require(PermissionTypes::EDIT);
         $this->find($id, PermissionTypes::EDIT);
         $payload = $request->toArray();
         $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
@@ -113,9 +112,9 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_delete', methods: ['DELETE'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function delete(string $id): JsonResponse
     {
-        $this->require(PermissionTypes::EDIT);
         $this->find($id, PermissionTypes::EDIT);
 
         try {
@@ -128,9 +127,9 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}/download', name: 'hive_discount_code_series_download', methods: ['GET'])]
+    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function download(string $id, Request $request): Response
     {
-        $this->require(PermissionTypes::VIEW);
         $series = $this->find($id, PermissionTypes::VIEW);
         $locale = $request->getLocale();
         $headers = array_map(fn (string $key): string => $this->trans('yiggle_hive.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
@@ -143,12 +142,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         })();
 
         return $this->download->send('codes', $series->getName(), $series->getUuid(), $headers, $rows);
-    }
-
-    private function require(string $permission): void
-    {
-        $this->securityChecker->checkPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission(PaymentAdminKeys::SECURITY_CONTEXT, $permission);
     }
 
     private function find(string $id, string $permission): DiscountCodeSeries

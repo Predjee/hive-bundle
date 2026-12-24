@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormPreviewController;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 
@@ -26,7 +26,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
  * @internal
  */
 #[Route('/admin/api/hive/forms/{id}/preview-link', name: 'hive_admin_form_preview_link', methods: ['GET'])]
-final class FormPreviewLinkController extends AbstractController implements SecuredControllerInterface
+final class FormPreviewLinkController extends AbstractController
 {
     public function __construct(
         private readonly FormRepositoryInterface $forms,
@@ -37,6 +37,7 @@ final class FormPreviewLinkController extends AbstractController implements Secu
     ) {
     }
 
+    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(Request $request, string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -50,17 +51,5 @@ final class FormPreviewLinkController extends AbstractController implements Secu
         $response->headers->addCacheControlDirective('no-store');
 
         return $response;
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return FormAdminPermissions::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

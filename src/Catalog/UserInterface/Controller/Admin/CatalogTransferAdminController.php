@@ -24,6 +24,7 @@ use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * Export of what the product list finds, and import: upload with a preview, then a trial or the import itself.
@@ -49,9 +50,9 @@ final class CatalogTransferAdminController extends AbstractController
     }
 
     #[Route(self::PATH . 'export', name: 'hive_catalog_export', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function export(Request $request): StreamedResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
         $format = $this->format($request->query->getString('format', 'csv'));
         $locales = self::strings($request->query->all('locales')) ?: $this->services->locales->all();
         $columns = $this->columns->all($request->getLocale(), $locales);
@@ -71,9 +72,9 @@ final class CatalogTransferAdminController extends AbstractController
     }
 
     #[Route(self::PATH . 'imports', name: 'hive_catalog_imports_upload', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function upload(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $file = $request->files->get('file');
         if (! $file instanceof UploadedFile || ! $file->isValid() || $file->getSize() > self::MAX_BYTES) {
             throw new BadRequestHttpException($this->services->trans('file_invalid', $request));
@@ -94,9 +95,9 @@ final class CatalogTransferAdminController extends AbstractController
     }
 
     #[Route(self::PATH . 'imports/{upload}', name: 'hive_catalog_imports_start', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function start(string $upload, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $payload = $request->toArray();
         $mapping = \is_array($payload['mapping'] ?? null) ? array_values(array_map(static fn (mixed $key): string => \is_string($key) ? $key : '', $payload['mapping'])) : [];
         $message = new StartImportMessage($upload, \is_string($payload['format'] ?? null) ? $payload['format'] : '', $mapping, (bool) ($payload['trial'] ?? true), ContentLocale::of($request));

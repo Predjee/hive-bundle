@@ -20,6 +20,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
  * @internal
@@ -39,9 +40,9 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH, name: 'hive_catalog_products_list', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
         $list = $this->rows->of($request);
 
         return new JsonResponse([
@@ -56,17 +57,17 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_products_detail', methods: ['GET'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::VIEW, self::CONTEXT);
 
         return new JsonResponse($this->data->of($this->products->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_products_create', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
     public function create(Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD, self::CONTEXT);
         $payload = $request->toArray();
         $locale = ContentLocale::of($request);
         $type = \is_string($payload['productType'] ?? null) ? $payload['productType'] : '';
@@ -76,9 +77,9 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_products_update', methods: ['PUT'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $locale = ContentLocale::of($request);
         $payload = $request->toArray();
         unset($payload['id'], $payload['productType']);
@@ -88,9 +89,9 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}/copy', name: 'hive_catalog_products_copy', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
     public function copy(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::ADD, self::CONTEXT);
         $payload = $request->toArray();
         $locale = ContentLocale::of($request);
         $copy = $this->writer->write(new CopyProductMessage($id, \is_string($payload['sku'] ?? null) ? $payload['sku'] : '', (bool) ($payload['withVariants'] ?? true), $locale), Product::class, $request->getLocale());
@@ -99,9 +100,9 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}/copy-language', name: 'hive_catalog_products_copy_language', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function copyLanguage(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::EDIT, self::CONTEXT);
         $payload = $request->toArray();
         $locale = ContentLocale::of($request);
         $product = $this->writer->write(new CopyProductLanguageMessage($id, \is_string($payload['from'] ?? null) ? $payload['from'] : '', $locale, (bool) ($payload['overwrite'] ?? false)), Product::class, $request->getLocale());
@@ -110,9 +111,9 @@ final class ProductAdminController extends AbstractController
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_products_delete', methods: ['DELETE'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->require(PermissionTypes::DELETE, self::CONTEXT);
         $this->writer->remove(new RemoveProductMessage($id), $request->getLocale());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);

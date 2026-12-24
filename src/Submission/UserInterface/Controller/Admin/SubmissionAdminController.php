@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -23,6 +22,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
@@ -42,7 +42,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *
  * @internal
  */
-final class SubmissionAdminController extends AbstractController implements SecuredControllerInterface
+final class SubmissionAdminController extends AbstractController
 {
     use HandlesSynchronously;
 
@@ -68,6 +68,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
     }
 
     #[Route('/admin/api/hive/forms/{id}/submissions', name: 'hive_submissions_list', methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function list(string $id, Request $request): JsonResponse
     {
         $this->formAccess->isGranted($id, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -108,6 +109,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_detail', methods: ['GET'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->grantedSubmission($uuid, PermissionTypes::VIEW);
@@ -124,6 +126,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_update', methods: ['PUT'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $uuid, Request $request): JsonResponse
     {
         $this->grantedSubmission($uuid, PermissionTypes::EDIT);
@@ -141,24 +144,13 @@ final class SubmissionAdminController extends AbstractController implements Secu
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_delete', methods: ['DELETE'])]
+    #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $uuid): JsonResponse
     {
         $this->grantedSubmission($uuid, PermissionTypes::DELETE);
         $this->dispatch(new RemoveSubmissionMessage($uuid));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 
     private function grantedSubmission(string $uuid, string $permission): SubmissionInterface

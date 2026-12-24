@@ -30,6 +30,7 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -42,6 +43,8 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *           edit on the payment security context and view on the submissions, both checked per form.
  *           The amount is always worked out here from the selected rows; the browser never sends one.
  */
+#[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
+#[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
 final class RefundAdminController extends AbstractController
 {
     use HandlesSynchronously;

@@ -27,6 +27,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -38,6 +39,8 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *           `sulu_message_bus`. Both need view on the submissions and edit on the payments, checked per form.
  *           The amount is always the payment's own; the browser never sends one.
  */
+#[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
+#[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
 final class ExtraPaymentAdminController extends AbstractController
 {
     use HandlesSynchronously;

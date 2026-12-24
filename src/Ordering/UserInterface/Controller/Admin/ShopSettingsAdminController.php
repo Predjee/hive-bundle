@@ -32,6 +32,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
@@ -71,17 +72,19 @@ final class ShopSettingsAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/shop-settings/{id}', name: 'hive_shop_settings_detail', methods: ['GET'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function detail(string $id, Request $request): JsonResponse
     {
-        $this->require($id, PermissionTypes::VIEW);
+        self::assertKnown($id);
 
         return new JsonResponse($this->serialize($this->settings->find() ?? new ShopSettings(), $request->getLocale()));
     }
 
     #[Route('/admin/api/hive/shop-settings/{id}', name: 'hive_shop_settings_update', methods: ['PUT'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(string $id, Request $request): JsonResponse
     {
-        $this->require($id, PermissionTypes::EDIT);
+        self::assertKnown($id);
 
         try {
             $settings = $this->handleSynchronously(new Envelope(new ModifyShopSettingsMessage($request->toArray()), [new EnableFlushStamp()]));
@@ -96,17 +99,19 @@ final class ShopSettingsAdminController extends AbstractController
     }
 
     #[Route('/admin/api/hive/shop-settings/{id}/tax-rates', name: 'hive_shop_settings_tax_rates', methods: ['GET'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function taxRates(string $id): JsonResponse
     {
-        $this->require($id, PermissionTypes::VIEW);
+        self::assertKnown($id);
 
         return new JsonResponse($this->serializeTaxRates());
     }
 
     #[Route('/admin/api/hive/shop-settings/{id}/tax-rates', name: 'hive_shop_settings_tax_rates_add', methods: ['POST'])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function addTaxRate(string $id, Request $request): JsonResponse
     {
-        $this->require($id, PermissionTypes::EDIT);
+        self::assertKnown($id);
 
         $user = $this->tokenStorage?->getToken()?->getUser();
         try {
@@ -124,9 +129,10 @@ final class ShopSettingsAdminController extends AbstractController
     #[Route('/admin/api/hive/shop-settings/{id}/tax-rates/{rateId}', name: 'hive_shop_settings_tax_rates_remove', methods: ['DELETE'], requirements: [
         'rateId' => '\d+',
     ])]
+    #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function removeTaxRate(string $id, int $rateId, Request $request): JsonResponse
     {
-        $this->require($id, PermissionTypes::EDIT);
+        self::assertKnown($id);
 
         try {
             $this->handleSynchronously(new Envelope(new RemoveTaxRateMessage($rateId), [new EnableFlushStamp()]));
@@ -139,10 +145,8 @@ final class ShopSettingsAdminController extends AbstractController
         return new JsonResponse($this->serializeTaxRates());
     }
 
-    private function require(string $id, string $permission): void
+    private static function assertKnown(string $id): void
     {
-        $this->securityChecker->checkPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
         if ($id !== OrderingActivity::SHOP_SETTINGS_ID) {
             throw new NotFoundHttpException();
         }
