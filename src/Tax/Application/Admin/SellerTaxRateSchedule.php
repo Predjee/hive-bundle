@@ -56,24 +56,10 @@ final readonly class SellerTaxRateSchedule
 
         $categories = [];
         foreach (self::CATEGORIES as $category) {
-            $current = null;
-            $upcoming = [];
-            foreach (self::applying($this->rates->schedule($country, $category)) as $rate) {
-                if ($rate->since <= $today) {
-                    $current = $rate;
-                } else {
-                    $upcoming[] = self::row($rate, true);
-                }
+            $schedule = self::schedule($category, self::applying($this->rates->schedule($country, $category)), $today);
+            if ($schedule !== null) {
+                $categories[] = $schedule;
             }
-            if ($current === null && $upcoming === []) {
-                continue;
-            }
-
-            $categories[] = [
-                'category' => $category->value,
-                'current' => $current === null ? null : self::row($current, false),
-                'upcoming' => $upcoming,
-            ];
         }
 
         return $categories;
@@ -91,6 +77,35 @@ final readonly class SellerTaxRateSchedule
         }
 
         return array_values($byDate);
+    }
+
+    /**
+     * The rate that applies today and those that will; null for a category the country has no rate for.
+     *
+     * @param list<ScheduledTaxRate> $rates oldest first
+     *
+     * @return CategoryRates|null
+     */
+    private static function schedule(TaxCategory $category, array $rates, \DateTimeImmutable $today): ?array
+    {
+        $current = null;
+        $upcoming = [];
+        foreach ($rates as $rate) {
+            if ($rate->since <= $today) {
+                $current = $rate;
+                continue;
+            }
+            $upcoming[] = self::row($rate, true);
+        }
+        if ($current === null && $upcoming === []) {
+            return null;
+        }
+
+        return [
+            'category' => $category->value,
+            'current' => $current === null ? null : self::row($current, false),
+            'upcoming' => $upcoming,
+        ];
     }
 
     /**

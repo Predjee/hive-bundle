@@ -36,17 +36,26 @@ final readonly class EmailFieldProvider
         $choices = [];
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($this->asksEmail($field)) {
-                    $choices[] = [
-                        'name' => $field->getName(),
-                        'title' => sprintf('%s (%s)', $field->getLabel() ?: $field->getName(), $field->getName()),
-                    ];
-                }
+                $choices = [...$choices, ...$this->choice($stepField->getField())];
             }
         }
 
         return $choices;
+    }
+
+    /**
+     * @return list<array{name: string, title: string}> the field, when it asks for an e-mail address
+     */
+    private function choice(Field $field): array
+    {
+        if (! $this->asksEmail($field)) {
+            return [];
+        }
+
+        return [[
+            'name' => $field->getName(),
+            'title' => \sprintf('%s (%s)', $field->getLabel() ?: $field->getName(), $field->getName()),
+        ]];
     }
 
     private function asksEmail(Field $field): bool

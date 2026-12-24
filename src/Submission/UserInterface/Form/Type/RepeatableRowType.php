@@ -173,14 +173,22 @@ final class RepeatableRowType extends AbstractType
     private function hasRules(array $rowFieldConfigs): bool
     {
         foreach ($rowFieldConfigs as $fieldConfig) {
-            if ($this->conditionsOf($fieldConfig) !== null) {
+            if ($this->conditionsOf($fieldConfig) !== null || self::hasOptionRules($fieldConfig)) {
                 return true;
             }
+        }
 
-            foreach (\is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [] as $option) {
-                if (\is_array($option) && ($option['conditions']['rules'] ?? []) !== []) {
-                    return true;
-                }
+        return false;
+    }
+
+    /**
+     * @param array<mixed> $fieldConfig
+     */
+    private static function hasOptionRules(array $fieldConfig): bool
+    {
+        foreach (\is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [] as $option) {
+            if (\is_array($option) && ($option['conditions']['rules'] ?? []) !== []) {
+                return true;
             }
         }
 

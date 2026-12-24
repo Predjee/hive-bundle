@@ -61,20 +61,30 @@ final readonly class FullOptionChoices
         if ($full === []) {
             return $fieldOptions;
         }
-
+        $isFull = array_fill_keys($full, true);
         $suffix = $this->translator?->trans('yiggle_hive.submission.capacity.option_full_label', [], 'yiggle_hive') ?? 'Full';
-        $fieldOptions['choice_label'] = static fn (mixed $choice, string $label, string $value): string => \in_array($value, $full, true) ? $label . ' – ' . $suffix : $label;
-        $fieldOptions['constraints'][] = new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($full): void {
-            foreach (\is_array($value) ? $value : [$value] as $chosen) {
-                if (\is_scalar($chosen) && \in_array((string) $chosen, $full, true)) {
-                    $context->addViolation($this->translator?->trans('yiggle_hive.submission.capacity.option_full', [], 'yiggle_hive') ?? 'This option is full.');
-
-                    return;
-                }
+        $fieldOptions['choice_label'] = static fn (mixed $choice, string $label, string $value): string => isset($isFull[$value]) ? $label . ' – ' . $suffix : $label;
+        $fieldOptions['constraints'][] = new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($isFull): void {
+            if (self::choosesFull($value, $isFull)) {
+                $context->addViolation($this->translator?->trans('yiggle_hive.submission.capacity.option_full', [], 'yiggle_hive') ?? 'This option is full.');
             }
         });
 
         return $fieldOptions;
+    }
+
+    /**
+     * @param array<string, true> $isFull
+     */
+    private static function choosesFull(mixed $value, array $isFull): bool
+    {
+        foreach (\is_array($value) ? $value : [$value] as $chosen) {
+            if (\is_scalar($chosen) && isset($isFull[(string) $chosen])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
