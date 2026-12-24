@@ -103,26 +103,17 @@ final readonly class CapacityService
         if ($this->isClosed($form)) {
             throw new CapacityExceeded(self::CLOSED);
         }
-
         $capacities = FormCapacities::of($form);
         $left = $this->formPlacesLeft($form, $capacities, $excludeSubmission);
         if ($left !== null && ($left === 0 || $capacities->places($answers) > $left)) {
             throw new CapacityExceeded(self::FULL);
         }
-
         if (! $capacities->hasOptionPlaces()) {
             return;
         }
-
-        $taken = $this->taken($form, $capacities, $excludeSubmission);
-        foreach ($capacities->count([$answers]) as $stepUuid => $fields) {
-            foreach ($fields as $name => $values) {
-                foreach ($values as $value => $count) {
-                    if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities->placesOf($stepUuid, $name, (string) $value)) {
-                        throw new CapacityExceeded(self::OPTION_FULL, $stepUuid);
-                    }
-                }
-            }
+        $fullStep = $capacities->overbookedStep($this->taken($form, $capacities, $excludeSubmission), $answers);
+        if ($fullStep !== null) {
+            throw new CapacityExceeded(self::OPTION_FULL, $fullStep);
         }
     }
 

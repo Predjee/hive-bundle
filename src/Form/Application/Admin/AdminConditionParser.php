@@ -39,29 +39,59 @@ final readonly class AdminConditionParser
     public function configWithConditions(array $config, string $owner): array
     {
         foreach (['rowFields', 'options'] as $key) {
-            if (! \is_array($config[$key] ?? null)) {
-                continue;
-            }
-
-            foreach ($config[$key] as $index => $item) {
-                if (! \is_array($item)) {
-                    continue;
-                }
-
-                $itemOwner = sprintf('%s / %s', $owner, (string) ($item['label'] ?? $item['name'] ?? $item['value'] ?? $index));
-                $item = $this->configWithConditions($item, $itemOwner);
-                $conditions = $this->parse(\is_array($item['conditions'] ?? null) ? $item['conditions'] : null, $itemOwner);
-
-                if ($conditions === null) {
-                    unset($item['conditions']);
-                } else {
-                    $item['conditions'] = $conditions->toArray();
-                }
-
-                $config[$key][$index] = $item;
+            if (\is_array($config[$key] ?? null)) {
+                $config[$key] = $this->itemsWithConditions($config[$key], $owner);
             }
         }
 
         return $config;
+    }
+
+    /**
+     * @param array<mixed> $items row fields or options
+     *
+     * @return array<mixed>
+     */
+    private function itemsWithConditions(array $items, string $owner): array
+    {
+        foreach ($items as $index => $item) {
+            if (\is_array($item)) {
+                $items[$index] = $this->itemWithConditions($item, self::itemOwner($owner, $item, $index));
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * How a problem names the row field or option: by its label, name or value, else its position.
+     *
+     * @param array<mixed> $item
+     */
+    private static function itemOwner(string $owner, array $item, int|string $index): string
+    {
+        return \sprintf('%s / %s', $owner, (string) ($item['label'] ?? $item['name'] ?? $item['value'] ?? $index));
+    }
+
+    /**
+     * A row field or option with its own conditions parsed, and those of what it holds.
+     *
+     * @param array<mixed> $item
+     *
+     * @return array<mixed>
+     */
+    private function itemWithConditions(array $item, string $owner): array
+    {
+        /** @var array<string, mixed> $item */
+        $item = $this->configWithConditions($item, $owner);
+        $conditions = $this->parse(\is_array($item['conditions'] ?? null) ? $item['conditions'] : null, $owner);
+        if ($conditions === null) {
+            unset($item['conditions']);
+
+            return $item;
+        }
+        $item['conditions'] = $conditions->toArray();
+
+        return $item;
     }
 }

@@ -7,12 +7,6 @@ parameters:
 			path: src/Discount/Application/DiscountResolver.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\AdminConditionParser\:\:configWithConditions\(\)" is 15, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/AdminConditionParser.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -29,12 +23,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Domain/Condition/ConditionSet.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\VisibilityMap\:\:filter\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/Condition/VisibilityMap.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\FieldType\\RoleAnswers\:\:of\(\)" is 9, keep it under 8$#'
@@ -227,12 +215,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Application/Admin/SubmissionListFilter.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Capacity\\CapacityService\:\:assertAvailable\(\)" is 15, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Capacity/CapacityService.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFieldCells\:\:groupRows\(\)" is 11, keep it under 8$#'

@@ -151,6 +151,39 @@ final readonly class FormCapacities
     }
 
     /**
+     * The step of the first option these answers choose more often than it has places left beside those taken.
+     *
+     * @param OptionCounts         $taken
+     * @param array<string, mixed> $answers answers per step
+     */
+    public function overbookedStep(array $taken, array $answers): ?string
+    {
+        foreach (self::entries($this->count([$answers])) as [$stepUuid, $key, $value, $chosen]) {
+            if (($taken[$stepUuid][$key][$value] ?? 0) + $chosen > $this->placesOf($stepUuid, $key, $value)) {
+                return $stepUuid;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param OptionCounts $counts
+     *
+     * @return iterable<array{string, string, string, int}> step uuid, field key, option value and count
+     */
+    private static function entries(array $counts): iterable
+    {
+        foreach ($counts as $stepUuid => $fields) {
+            foreach ($fields as $key => $values) {
+                foreach ($values as $value => $count) {
+                    yield [(string) $stepUuid, (string) $key, (string) $value, $count];
+                }
+            }
+        }
+    }
+
+    /**
      * @return \Generator<int, array{string, string, string, ItemReference}> step uuid, field name, option value, item
      */
     public function optionItems(): \Generator
