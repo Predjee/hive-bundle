@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormListColumns;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
@@ -92,16 +93,30 @@ final readonly class FormList
      */
     private function withColumns(array $rows): array
     {
-        $ids = array_values(array_filter(array_map(static fn (mixed $row): mixed => \is_array($row) ? ($row['id'] ?? null) : null, $rows), \is_string(...)));
-        $forms = [];
-        foreach ($ids === [] ? [] : $this->forms->findByUuids($ids) as $form) {
-            $forms[$form->getUuid()] = $form;
-        }
+        $forms = $this->formsOf($rows);
 
         return array_map(function (mixed $row) use ($forms): mixed {
             $form = \is_array($row) && \is_string($row['id'] ?? null) ? ($forms[$row['id']] ?? null) : null;
 
             return $form === null ? $row : [...$row, ...$this->columns->for($form)];
         }, array_values($rows));
+    }
+
+    /**
+     * The forms of the rows, loaded in one query.
+     *
+     * @param array<mixed> $rows
+     *
+     * @return array<string, FormInterface> by uuid
+     */
+    private function formsOf(array $rows): array
+    {
+        $ids = array_values(array_filter(array_map(static fn (mixed $row): mixed => \is_array($row) ? ($row['id'] ?? null) : null, $rows), \is_string(...)));
+        $forms = [];
+        foreach ($ids === [] ? [] : $this->forms->findByUuids($ids) as $form) {
+            $forms[$form->getUuid()] = $form;
+        }
+
+        return $forms;
     }
 }

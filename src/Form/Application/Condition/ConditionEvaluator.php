@@ -44,14 +44,11 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         $visibleAnswers = [];
         foreach ($steps as $step) {
             $stepUuid = $step->getUuid();
-            $stepVisible = $step->getConditions() === null || $this->isSatisfied($step->getConditions(), $visibleAnswers);
+            $stepVisible = $this->allows($step->getConditions(), $visibleAnswers);
             $stepVisibility[$stepUuid] = $stepVisible;
-            $fields = $step->getStepFields();
-            usort($fields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
-            foreach ($fields as $stepField) {
+            foreach (self::inOrder($step->getStepFields()) as $stepField) {
                 $name = $stepField->getField()->getName();
-                $conditions = $stepField->getConditions();
-                $visible = $stepVisible && ($conditions === null || $this->isSatisfied($conditions, $visibleAnswers));
+                $visible = $stepVisible && $this->allows($stepField->getConditions(), $visibleAnswers);
                 $visibility[$stepUuid][$name] = $visible;
                 if ($visible) {
                     $visibleAnswers[$stepUuid][$name] = $this->sanitize($stepField->getField()->getConfig(), $submittedData[$stepUuid][$name] ?? null, $visibleAnswers);
@@ -215,5 +212,26 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         } catch (\InvalidArgumentException) {
             return null;
         }
+    }
+
+    /**
+     * @param array<string, mixed> $visibleAnswers
+     */
+    private function allows(?ConditionSet $conditions, array $visibleAnswers): bool
+    {
+        return $conditions === null || $this->isSatisfied($conditions, $visibleAnswers);
+    }
+
+    /**
+     * @param array<StepField> $fields
+     *
+     * @return list<StepField>
+     */
+    private static function inOrder(array $fields): array
+    {
+        $fields = array_values($fields);
+        usort($fields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
+
+        return $fields;
     }
 }

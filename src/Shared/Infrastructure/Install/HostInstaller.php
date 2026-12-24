@@ -118,10 +118,8 @@ final readonly class HostInstaller
     {
         $files = [];
         foreach (['config/routes.*', 'config/routes/*.*', 'config/routes/*/*.*'] as $pattern) {
-            foreach (glob($this->projectDir . '/' . $pattern) ?: [] as $file) {
-                if (is_file($file) && \in_array(pathinfo($file, \PATHINFO_EXTENSION), ['yaml', 'yml', 'php', 'xml'], true)) {
-                    $files[] = substr($file, \strlen($this->projectDir) + 1);
-                }
+            foreach (array_filter(glob($this->projectDir . '/' . $pattern) ?: [], self::isRouteFile(...)) as $file) {
+                $files[] = substr($file, \strlen($this->projectDir) + 1);
             }
         }
 
@@ -193,5 +191,10 @@ final readonly class HostInstaller
         return CheckResult::ok(self::CONTROLLERS_LABEL, $added === []
             ? \sprintf('Created %s.', self::CONTROLLERS_FILE)
             : \sprintf('Registered %s in %s.', implode(', ', $added), self::CONTROLLERS_FILE));
+    }
+
+    private static function isRouteFile(string $file): bool
+    {
+        return is_file($file) && \in_array(pathinfo($file, \PATHINFO_EXTENSION), ['yaml', 'yml', 'php', 'xml'], true);
     }
 }

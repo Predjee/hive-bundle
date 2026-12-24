@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Admin;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\EmailAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
@@ -74,15 +75,30 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     {
         $data = $submission->getData();
         foreach ($submission->getForm()->formSteps()->ordered() as $step) {
+            $answers = \is_array($data[$step->getUuid()] ?? null) ? $data[$step->getUuid()] : [];
             foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $answer = \is_array($data[$step->getUuid()] ?? null) ? ($data[$step->getUuid()][$field->getName()] ?? null) : null;
-                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof EmailAnswerInterface && \is_string($answer) && filter_var($answer, \FILTER_VALIDATE_EMAIL)) {
-                    return $answer;
+                $email = $this->emailIn($stepField->getField(), $answers);
+                if ($email !== null) {
+                    return $email;
                 }
             }
         }
 
         return null;
+    }
+
+    /**
+     * @param array<mixed> $answers the step's
+     */
+    private function emailIn(Field $field, array $answers): ?string
+    {
+        $answer = $answers[$field->getName()] ?? null;
+
+        return $this->asksEmail($field) && \is_string($answer) && filter_var($answer, \FILTER_VALIDATE_EMAIL) !== false ? $answer : null;
+    }
+
+    private function asksEmail(Field $field): bool
+    {
+        return $this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof EmailAnswerInterface;
     }
 }

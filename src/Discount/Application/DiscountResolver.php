@@ -49,10 +49,7 @@ final readonly class DiscountResolver
             return null;
         }
 
-        foreach ($submittedData as $stepData) {
-            if (! \is_array($stepData)) {
-                continue;
-            }
+        foreach (array_filter($submittedData, \is_array(...)) as $stepData) {
             if (\array_key_exists(self::SNAPSHOT, $stepData)) {
                 return AppliedDiscount::fromArray($stepData[self::SNAPSHOT]);
             }

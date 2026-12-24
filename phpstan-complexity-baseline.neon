@@ -1,24 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\DiscountResolver\:\:resolve\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Discount/Application/DiscountResolver.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/Settings/FormSettingsSections.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:visibleFields\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Condition/ConditionEvaluator.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionSet\:\:pairContradicts\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -37,22 +19,10 @@ parameters:
 			path: src/Form/Domain/Webhook/Webhook.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\UserInterface\\Admin\\List\\FormList\:\:withColumns\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/UserInterface/Admin/List/FormList.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Application\\Invoice\\InvoiceDocument\:\:bankAccount\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Invoicing/Application/Invoice/InvoiceDocument.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Admin\\ConfirmationSubmissionListColumn\:\:firstEmailAnswer\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Admin/ConfirmationSubmissionListColumn.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Recipient\\CustomerRecipientResolver\:\:findValueRecursive\(\)" is 9, keep it under 8$#'
@@ -101,12 +71,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Shared/Infrastructure/Console/CheckCommand.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Install\\HostInstaller\:\:routeFiles\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Shared/Infrastructure/Install/HostInstaller.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Summary\\AnswerSummaryBuilder\:\:entry\(\)" is 9, keep it under 8$#'

@@ -90,15 +90,7 @@ final readonly class FormSettingsSections
      */
     public function write(FormInterface $form, array $payload): void
     {
-        $editable = [];
-        foreach ($this->available() as $section) {
-            if ($this->canEdit($section)) {
-                $editable[] = $section;
-            } else {
-                $this->assertUnchanged($section, $form, $payload);
-            }
-        }
-
+        $editable = $this->editable($form, $payload);
         $wasOnline = $form->isPublished();
         $blockedBefore = $wasOnline && $this->publishBlock($form, false) !== null;
         foreach ($editable as $section) {
@@ -236,5 +228,26 @@ final readonly class FormSettingsSections
         }
 
         return $available;
+    }
+
+    /**
+     * The sections this user may edit; a section they may not edit must come back unchanged.
+     *
+     * @param array<string, mixed> $payload
+     *
+     * @return list<FormSettingsSectionInterface>
+     */
+    private function editable(FormInterface $form, array $payload): array
+    {
+        $editable = [];
+        foreach ($this->available() as $section) {
+            if (! $this->canEdit($section)) {
+                $this->assertUnchanged($section, $form, $payload);
+                continue;
+            }
+            $editable[] = $section;
+        }
+
+        return $editable;
     }
 }
