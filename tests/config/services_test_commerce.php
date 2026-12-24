@@ -11,6 +11,7 @@ use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountAdminController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeAdminController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountListRows;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
@@ -117,6 +118,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(DiscountActivityLogInterface::class, SuluDiscountActivityLog::class);
 
     $services->set(DiscountFormAccess::class);
+    $services->set(DiscountListRows::class);
     $services->set(DiscountAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(DiscountCodeAdminController::class)
