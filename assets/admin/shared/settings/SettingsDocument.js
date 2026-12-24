@@ -15,6 +15,7 @@ import SectionScrollSpy from './SectionScrollSpy';
 import SettingsIndex from './SettingsIndex';
 import SettingsSection from './SettingsSection';
 import { canSave, fetchSchema, routerAttributeOptions, toolbarActionsOf } from './settingsRoute';
+import { backButtonOf, localeChoiceOf } from './documentToolbar';
 import settingsSectionRegistry from './settingsSectionRegistry';
 import { isReadOnly, requestedSectionId, saveState, sectionId } from './documentModel';
 import { documentOverview } from './documentOverview';
@@ -198,14 +199,13 @@ class SettingsDocument extends React.Component {
       visibleErrors: this.visibleErrors,
       serverErrorField: this.feedback.serverError?.field ?? null,
     }, extensionOf, evaluate);
-    const single = this.sections.length === 1;
 
-    // An index of one entry only takes width: a single-section document uses the whole column.
+    // An index of one entry only takes width; untitled sections have none, so it counts the titled ones.
     return h(React.Fragment, null,
       h(DocumentFrame, {
         ref: this.root,
         'data-hive-screen': 'settings',
-        index: single ? null : h(SettingsIndex, { entries, current: this.scrollSpy.current ?? entries[0]?.id, onJump: this.scrollSpy.jumpTo }),
+        index: entries.length < 2 ? null : h(SettingsIndex, { entries, current: this.scrollSpy.current ?? entries[0]?.id, onJump: this.scrollSpy.jumpTo }),
         footer: this.canSave
           ? h(SaveBar, {
             state: saveState(changed.size),
@@ -224,7 +224,11 @@ class SettingsDocument extends React.Component {
 
 // Saving lives in the document's save bar; the toolbar keeps the screen's other actions and Sulu's error list.
 export default withToolbar(observer(SettingsDocument), function () {
+  const { locales, resourceStore, router } = this.props;
+
   return {
+    backButton: backButtonOf(router, resourceStore),
+    locale: localeChoiceOf(router, resourceStore, locales),
     errors: this.feedback.errors,
     items: this.toolbarActions
       .map((toolbarAction) => toolbarAction.getToolbarItemConfig())
