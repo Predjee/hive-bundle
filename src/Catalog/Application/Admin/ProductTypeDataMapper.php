@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeAttributeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
-use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\Code;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -33,13 +35,13 @@ final readonly class ProductTypeDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function create(AdminInput $input): ProductType
+    public function create(ProductTypeInput $input, string $locale): ProductType
     {
-        $labels = Labels::required($input->labels('label', Labels::of([]))->all());
-        $code = CodeInput::new($input, $labels, fn (string $code): bool => $this->productTypes->getByCode($code) instanceof ProductType);
+        $labels = SetupFields::label(Labels::of([]), $locale, $input->label, 'label');
+        $code = Code::chosen($input->code, $labels, fn (string $code): bool => $this->productTypes->getByCode($code) instanceof ProductType);
         $name = $this->basics->name();
         $productType = ProductType::define($code, $labels, $name);
-        $this->apply($productType, $input);
+        $this->apply($productType, $input, $locale);
 
         return $productType;
     }
@@ -47,35 +49,31 @@ final readonly class ProductTypeDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(ProductType $productType, AdminInput $input): void
+    public function apply(ProductType $productType, ProductTypeInput $input, string $locale): void
     {
-        $productType->relabel($input->labels('label', $productType->getLabels()));
-        if ($input->has('attributes')) {
-            $this->applyAttributes($productType, $input->array('attributes'));
+        $productType->relabel(SetupFields::label($productType->getLabels(), $locale, $input->label, 'label'));
+        if ($input->attributes !== null) {
+            $this->applyAttributes($productType, $input->attributes);
         }
-        if ($input->has('axes')) {
-            $this->varyIn($productType, array_map($this->axis(...), array_values($input->array('axes'))));
+        if ($input->axes !== null) {
+            $this->varyIn($productType, array_map($this->axis(...), $input->axes));
         }
-        if (array_any(AttributeRole::cases(), static fn (AttributeRole $role): bool => $input->has($role->field()))) {
-            $productType->assignRoles($this->roles($input));
-        }
-        if ($input->has('externalId')) {
-            $productType->identifyExternally($input->string('externalId'));
+        $productType->assignRoles(array_map($this->attribute(...), $input->roles()));
+        if (SetupFields::given($input->externalId)) {
+            $productType->identifyExternally(SetupFields::text($input->externalId));
         }
     }
 
     /**
-     * @param array<array-key, mixed> $rows each `{attribute, mode, required}`, in order
+     * @param list<ProductTypeAttributeInput> $rows in order
      */
     private function applyAttributes(ProductType $productType, array $rows): void
     {
         $kept = [];
         foreach ($rows as $row) {
-            $row = AdminInput::of(\is_array($row) ? $row : [], '');
-            $attribute = $this->attribute($row->string('attribute'));
-            $mode = AttributeMode::tryFrom((string) $row->string('mode')) ?? AttributeMode::Shared;
-            $this->guardMode($productType, $attribute, $mode);
-            $productType->include($attribute, $mode, $attribute->isName() || $row->bool('required'));
+            $attribute = $this->attribute($row->attribute);
+            $this->guardMode($productType, $attribute, $row->mode);
+            $productType->include($attribute, $row->mode, $attribute->isName() || $row->required);
             $kept[] = $attribute->getId();
         }
         foreach ($productType->getAttributes() as $link) {
@@ -96,7 +94,7 @@ final readonly class ProductTypeDataMapper
     {
         $current = array_map(static fn ($link): Attribute => $link->getAttribute(), $productType->getAxes());
         if ($current !== $axes && $this->usage->productsOf($productType) > 0) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.axes_fixed');
+            throw CatalogRuleViolation::at('axes', 'yiggle_hive.catalog.error.axes_fixed');
         }
         $productType->varyIn($axes);
     }
@@ -113,33 +111,17 @@ final readonly class ProductTypeDataMapper
     {
         $count = $this->usage->productsWithValuesFor($attribute, $productType);
         if ($count > 0) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_has_values', [
+            throw CatalogRuleViolation::at('attributes', 'yiggle_hive.catalog.error.property_has_values', [
                 '{count}' => $count,
             ]);
         }
     }
 
-    /**
-     * @return array<string, Attribute> role value => property
-     */
-    private function roles(AdminInput $input): array
+    private function axis(string $id): Attribute
     {
-        $roles = [];
-        foreach (AttributeRole::cases() as $role) {
-            $id = $input->string($role->field());
-            if ($id !== null) {
-                $roles[$role->value] = $this->attribute($id);
-            }
-        }
-
-        return $roles;
-    }
-
-    private function axis(mixed $id): Attribute
-    {
-        $attribute = $this->attribute(\is_string($id) ? $id : null);
+        $attribute = $this->attribute($id);
         if (! $this->types->get($attribute->getType())->canBeAxis() || $attribute->isTranslatable()) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.cannot_be_axis', [
+            throw CatalogRuleViolation::at('axes', 'yiggle_hive.catalog.error.cannot_be_axis', [
                 '{property}' => $attribute->getLabels()->first(),
             ]);
         }

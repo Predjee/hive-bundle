@@ -9,9 +9,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\StartBulkEditInput;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
@@ -40,24 +43,19 @@ final class BulkEditAdminController extends AbstractController
 
     #[Route(self::PATH . '/count', name: 'hive_catalog_bulk_edits_count', methods: ['GET'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function count(Request $request): JsonResponse
+    public function count(Request $request, #[MapQueryString] StartBulkEditInput $scope = new StartBulkEditInput()): JsonResponse
     {
-        $ids = self::strings($request->query->all('ids'));
-
         return new JsonResponse([
-            'count' => $ids !== [] ? \count($ids) : \count($this->search->ids(ContentLocale::of($request), self::search($request->query->getString('search')), ProductListFilter::fromList($request->query->all('filter')))),
+            'count' => $scope->ids !== [] ? \count($scope->ids) : \count($this->search->ids(ContentLocale::of($request), $scope->search(), ProductListFilter::fromList($scope->filter))),
         ]);
     }
 
     #[Route(self::PATH, name: 'hive_catalog_bulk_edits_start', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function start(Request $request): JsonResponse
+    public function start(#[MapRequestPayload] StartBulkEditInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
-        $form = \is_array($payload['form'] ?? null) ? $payload['form'] : [];
-        $filter = \is_array($payload['filter'] ?? null) ? $payload['filter'] : [];
-        $message = new StartBulkEditMessage($form, ContentLocale::of($request), self::strings($payload['ids'] ?? []), ProductListFilter::fromList($filter), self::search($payload['search'] ?? null));
-        $job = $this->writer->write($message, CatalogJob::class, $request->getLocale());
+        $message = new StartBulkEditMessage($input->form, ContentLocale::of($request), $input->ids, ProductListFilter::fromList($input->filter), $input->search());
+        $job = $this->writer->write($message, CatalogJob::class);
 
         return new JsonResponse($this->report->of($job, $request->getLocale()), Response::HTTP_CREATED);
     }
@@ -68,18 +66,5 @@ final class BulkEditAdminController extends AbstractController
     {
 
         return new JsonResponse($this->report->of($this->jobs->get($id) ?? throw new NotFoundHttpException(), $request->getLocale()));
-    }
-
-    private static function search(mixed $search): ?string
-    {
-        return \is_string($search) && trim($search) !== '' ? trim($search) : null;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function strings(mixed $values): array
-    {
-        return \is_array($values) ? array_values(array_filter($values, is_string(...))) : [];
     }
 }

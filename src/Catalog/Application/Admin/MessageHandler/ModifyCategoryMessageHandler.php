@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\CategoryDataMapper;
@@ -32,7 +31,7 @@ final readonly class ModifyCategoryMessageHandler
     public function __invoke(ModifyCategoryMessage $message): Category
     {
         $category = $this->categories->get($message->id) ?? throw CatalogItemNotFound::of('category', $message->id);
-        $this->mapper->apply($category, AdminInput::of($message->data, $message->locale));
+        $this->mapper->apply($category, $message->input, $message->locale);
         $this->website->categoryChanged($category);
 
         $this->activities->category(CatalogActivity::MODIFIED, $category, $message->locale);

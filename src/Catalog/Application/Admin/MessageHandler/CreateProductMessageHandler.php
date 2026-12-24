@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
@@ -34,11 +33,11 @@ final readonly class CreateProductMessageHandler
     public function __invoke(CreateProductMessage $message): Product
     {
         $productType = $this->productTypes->get($message->productTypeId) ?? throw CatalogItemNotFound::of('product type', $message->productTypeId);
-        $product = $this->writer->create($productType, AdminInput::of($message->data, $message->locale));
+        $product = $this->writer->create($productType, $message->change);
         $this->products->add($product);
         $this->website->productChanged($product);
 
-        $this->activities->product(CatalogActivity::CREATED, $product, $message->locale);
+        $this->activities->product(CatalogActivity::CREATED, $product, $message->change->locale);
         return $product;
     }
 }

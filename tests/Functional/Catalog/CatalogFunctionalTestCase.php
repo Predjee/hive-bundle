@@ -6,6 +6,11 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
@@ -38,6 +43,42 @@ abstract class CatalogFunctionalTestCase extends FunctionalTestCase
     protected static function getKernelClass(): string
     {
         return CatalogTestKernel::class;
+    }
+
+    /**
+     * The admin's payload as `#[MapRequestPayload]` maps it.
+     *
+     * @template T of object
+     *
+     * @param class-string<T>      $class
+     * @param array<string, mixed> $data
+     *
+     * @return T
+     */
+    protected function input(string $class, array $data): object
+    {
+        $serializer = self::getContainer()->get('serializer');
+        self::assertInstanceOf(DenormalizerInterface::class, $serializer);
+        $input = $serializer->denormalize($data, $class);
+        self::assertInstanceOf($class, $input);
+
+        return $input;
+    }
+
+    /**
+     * @param array<string, mixed> $data the property form's fields, settings under `settings`
+     */
+    protected function createAttribute(array $data, string $locale = 'en'): CreateAttributeMessage
+    {
+        return new CreateAttributeMessage($this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale);
+    }
+
+    /**
+     * @param array<string, mixed> $data the property form's fields, settings under `settings`
+     */
+    protected function modifyAttribute(string $id, array $data, string $locale = 'en'): ModifyAttributeMessage
+    {
+        return new ModifyAttributeMessage($id, $this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale);
     }
 
     protected function dispatch(object $message): mixed

@@ -8,7 +8,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
@@ -39,13 +38,13 @@ final readonly class ModifyProductMessageHandler
     public function __invoke(ModifyProductMessage $message): Product
     {
         $product = $this->products->get($message->id) ?? throw CatalogItemNotFound::of('product', $message->id);
-        $this->writer->apply($product, AdminInput::of($message->data, $message->locale));
+        $this->writer->apply($product, $message->change);
         foreach ($this->tabs as $tab) {
-            $tab->write($product->getId(), $message->data, $message->locale);
+            $tab->write($product->getId(), $message->form, $message->change->locale);
         }
         $this->website->productChanged($product);
 
-        $this->activities->product(CatalogActivity::MODIFIED, $product, $message->locale);
+        $this->activities->product(CatalogActivity::MODIFIED, $product, $message->change->locale);
         return $product;
     }
 }

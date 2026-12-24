@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
@@ -33,7 +33,7 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $colour = $this->dispatch(new CreateAttributeMessage([
+        $colour = $this->dispatch($this->createAttribute([
             'label' => 'Colour',
             'type' => 'choice',
             'choices' => [[
@@ -44,15 +44,15 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
         ], 'en'));
         self::assertInstanceOf(Attribute::class, $colour);
         $this->colour = $colour;
-        $poster = $this->dispatch(new CreateProductTypeMessage([
+        $poster = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $colour->getId(),
             ]],
-        ], 'en'));
-        $mug = $this->dispatch(new CreateProductTypeMessage([
+        ]), 'en'));
+        $mug = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Mug',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $poster);
         self::assertInstanceOf(ProductType::class, $mug);
         $this->poster = $poster;
@@ -110,20 +110,15 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
 
     public function testAnUnknownChangeIsRefusedBeforeAnythingIsQueued(): void
     {
-        $this->client->catchExceptions(false);
-        try {
-            $this->client->jsonRequest('POST', '/admin/api/hive/catalog/bulk-edits?locale=en', [
-                'ids' => $this->products,
-                'form' => [
-                    'operation' => 'drop_tables',
-                ],
-            ]);
-            self::fail('The change was accepted.');
-        } catch (BadRequestHttpException $refusal) {
-            self::assertSame('This action is not available.', $refusal->getMessage());
-        } finally {
-            $this->client->catchExceptions(true);
-        }
+        $this->client->jsonRequest('POST', '/admin/api/hive/catalog/bulk-edits?locale=en', [
+            'ids' => $this->products,
+            'form' => [
+                'operation' => 'drop_tables',
+            ],
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('This action is not available.', $this->json()['message']);
         self::assertSame([], $this->em->getRepository(CatalogJob::class)->findAll());
     }
 
@@ -164,12 +159,12 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
 
     private function product(ProductType $type, string $sku): string
     {
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => $sku,
             'values' => [
                 'name' => $sku,
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();

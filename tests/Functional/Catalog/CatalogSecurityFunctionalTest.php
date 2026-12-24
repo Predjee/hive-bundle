@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilters;
 use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
@@ -25,12 +26,12 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $story = $this->dispatch(new CreateAttributeMessage([
+        $story = $this->dispatch($this->createAttribute([
             'label' => 'Story',
             'type' => 'rich_text',
             'translatable' => true,
         ], 'en'));
-        $colour = $this->dispatch(new CreateAttributeMessage([
+        $colour = $this->dispatch($this->createAttribute([
             'label' => 'Colour',
             'type' => 'choice',
             'filterable' => true,
@@ -40,14 +41,14 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
         ], 'en'));
         self::assertInstanceOf(Attribute::class, $story);
         self::assertInstanceOf(Attribute::class, $colour);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $story->getId(),
             ], [
                 'attribute' => $colour->getId(),
             ]],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
     }
@@ -69,7 +70,7 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
 
     public function testAValueForAPropertyOutsideTheTypeIsNeverStored(): void
     {
-        $secret = $this->dispatch(new CreateAttributeMessage([
+        $secret = $this->dispatch($this->createAttribute([
             'label' => 'Secret',
             'type' => 'text',
         ], 'en'));
@@ -117,12 +118,12 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
      */
     private function product(array $values): string
     {
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'sku' => 'P' . random_int(1, 99999),
             'values' => [
                 'name' => 'Poster',
             ] + $values,
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();

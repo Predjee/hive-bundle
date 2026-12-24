@@ -9,10 +9,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
@@ -65,20 +67,20 @@ final class ProductTypeAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_product_types_create', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] ProductTypeInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new CreateProductTypeMessage($request->toArray(), $locale), ProductType::class, $request->getLocale());
+        $type = $this->writer->write(new CreateProductTypeMessage($input, $locale), ProductType::class);
 
         return new JsonResponse($this->data($type, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_update', methods: ['PUT'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] ProductTypeInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new ModifyProductTypeMessage($id, $request->toArray(), $locale), ProductType::class, $request->getLocale());
+        $type = $this->writer->write(new ModifyProductTypeMessage($id, $input, $locale), ProductType::class);
         $response = new JsonResponse($this->data($type, $locale));
         // Once the change is saved, as a worker or this request counts the products against it.
         $this->bus->dispatch(new RefreshCompleteness($id));
@@ -90,7 +92,7 @@ final class ProductTypeAdminController extends AbstractController
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveProductTypeMessage($id), $request->getLocale());
+        $this->writer->remove(new RemoveProductTypeMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

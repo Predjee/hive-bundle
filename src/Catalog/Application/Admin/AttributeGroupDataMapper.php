@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeGroupInput;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\Code;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 
@@ -22,12 +24,12 @@ final readonly class AttributeGroupDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function create(AdminInput $input): AttributeGroup
+    public function create(AttributeGroupInput $input, string $locale): AttributeGroup
     {
-        $labels = $input->labels('label', Labels::of([]));
-        $code = CodeInput::new($input, $labels, fn (string $code): bool => $this->groups->getByCode($code) instanceof AttributeGroup);
-        $group = AttributeGroup::create($code, Labels::required($labels->all()));
-        $this->apply($group, $input);
+        $labels = SetupFields::label(Labels::of([]), $locale, $input->label, 'label');
+        $code = Code::chosen($input->code, $labels, fn (string $code): bool => $this->groups->getByCode($code) instanceof AttributeGroup);
+        $group = AttributeGroup::create($code, $labels);
+        $this->apply($group, $input, $locale);
 
         return $group;
     }
@@ -35,14 +37,14 @@ final readonly class AttributeGroupDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(AttributeGroup $group, AdminInput $input): void
+    public function apply(AttributeGroup $group, AttributeGroupInput $input, string $locale): void
     {
-        $group->relabel($input->labels('label', $group->getLabels()));
-        if ($input->has('position')) {
-            $group->moveTo((int) $input->string('position'));
+        $group->relabel(SetupFields::label($group->getLabels(), $locale, $input->label, 'label'));
+        if ($input->position !== null) {
+            $group->moveTo($input->position);
         }
-        if ($input->has('externalId')) {
-            $group->identifyExternally($input->string('externalId'));
+        if (SetupFields::given($input->externalId)) {
+            $group->identifyExternally(SetupFields::text($input->externalId));
         }
     }
 }

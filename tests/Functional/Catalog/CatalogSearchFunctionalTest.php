@@ -6,11 +6,13 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use CmsIg\Seal\EngineInterface;
 use Symfony\Component\Filesystem\Filesystem;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
 use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
@@ -64,7 +66,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         $engine = self::getContainer()->get(EngineInterface::class);
         self::assertInstanceOf(EngineInterface::class, $engine);
         $engine->createIndex(CatalogIndexFields::INDEX);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $colour->getId(),
@@ -73,7 +75,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             ], [
                 'attribute' => $description->getId(),
             ]],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $red = $colour->getChoices()[0]->getId();
         $blue = $colour->getChoices()[1]->getId();
@@ -92,12 +94,12 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             'paper' => 300,
             'description' => 'A single rose',
         ]);
-        $this->dispatch(new ModifyProductMessage($this->products['Harbour'], [
+        $this->dispatch(new ModifyProductMessage($this->products['Harbour'], ProductChange::of([
             'values' => [
                 'name' => 'Haven',
                 'description' => 'Boten in een haven',
             ],
-        ], 'nl'));
+        ], 'nl')));
     }
 
     public function testTheSetupCheckTellsWhetherTheIndexHoldsTheProducts(): void
@@ -146,10 +148,10 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
 
     public function testACategoryPageFiltersAndASearchPageFinds(): void
     {
-        $category = $this->dispatch(new CreateCategoryMessage([
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
             'name' => 'Prints',
             'products' => array_values($this->products),
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(Category::class, $category);
 
         $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?filter[colour][]=blue');
@@ -189,12 +191,12 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
      */
     private function product(ProductType $type, string $name, array $values): string
     {
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => strtoupper($name),
             'values' => [
                 'name' => $name,
             ] + $values,
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();
@@ -205,7 +207,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

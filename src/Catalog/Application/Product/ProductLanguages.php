@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Product;
 
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 
@@ -32,13 +31,13 @@ final readonly class ProductLanguages
         $target = $this->data->of($product, $to);
         $values = self::copied($source, $target, $translated, $overwrite);
         if ($values !== []) {
-            $this->writer->apply($product, AdminInput::of(ProductFormData::input($values), $to));
+            $this->writer->apply($product, ProductChange::of(ProductFormData::input($values), $to));
         }
         foreach ($product->getVariants() as $index => $variant) {
             $row = \is_array($target['variants'][$index] ?? null) ? $target['variants'][$index] : [];
             $values = self::copied(\is_array($source['variants'][$index] ?? null) ? $source['variants'][$index] : [], $row, $translated, $overwrite);
             if ($values !== []) {
-                $this->variants->put($product, $variant, AdminInput::of(ProductFormData::input($values + array_intersect_key($row, array_flip(self::IDENTITY))), $to));
+                $this->variants->put($product, $variant, VariantChange::of(ProductFormData::input($values + array_intersect_key($row, array_flip(self::IDENTITY))), $to));
             }
         }
     }

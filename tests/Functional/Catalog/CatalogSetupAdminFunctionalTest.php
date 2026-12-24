@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
  * An administrator sets up T-shirts through the admin API, in English and then in Dutch.
@@ -81,16 +80,12 @@ final class CatalogSetupAdminFunctionalTest extends CatalogFunctionalTestCase
 
     public function testARefusedChangeAnswersInTheEditorsLanguage(): void
     {
-        $this->client->catchExceptions(false);
+        $this->client->jsonRequest('POST', '/admin/api/hive/catalog/properties?locale=en', [
+            'label' => 'Material',
+        ]);
 
-        try {
-            $this->client->jsonRequest('POST', '/admin/api/hive/catalog/properties?locale=en', [
-                'label' => 'Material',
-            ]);
-            self::fail('A property without a kind was accepted.');
-        } catch (BadRequestHttpException $refusal) {
-            self::assertSame('Choose a kind of property.', $refusal->getMessage());
-        }
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('type', 'yiggle_hive.catalog.error.type_required');
     }
 
     /**

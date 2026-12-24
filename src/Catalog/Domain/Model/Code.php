@@ -26,7 +26,7 @@ final readonly class Code implements \Stringable
     public static function of(string $value): self
     {
         if (preg_match(self::PATTERN, $value) !== 1) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.invalid_code', [
+            throw CatalogRuleViolation::at('code', 'yiggle_hive.catalog.error.invalid_code', [
                 '{code}' => $value,
             ]);
         }
@@ -44,6 +44,36 @@ final readonly class Code implements \Stringable
         $slug = ltrim($slug, '0123456789_');
 
         return new self(substr($slug === '' ? 'property' : $slug, 0, self::MAX_LENGTH));
+    }
+
+    /**
+     * The code of something new: the one entered, or one made from its label, numbered until it is free.
+     *
+     * @param \Closure(string): bool $taken
+     *
+     * @throws CatalogRuleViolation
+     */
+    public static function chosen(?string $entered, Labels $labels, \Closure $taken): self
+    {
+        $entered = $entered === null ? '' : trim($entered);
+        if ($entered !== '') {
+            $code = self::of($entered);
+            if ($taken($code->value)) {
+                throw CatalogRuleViolation::at('code', 'yiggle_hive.catalog.error.code_taken', [
+                    '{code}' => $code->value,
+                ]);
+            }
+
+            return $code;
+        }
+
+        $base = self::fromLabel($labels->first());
+        $code = $base;
+        for ($number = 2; $taken($code->value); ++$number) {
+            $code = new self(substr($base->value, 0, self::MAX_LENGTH - 4) . '_' . $number);
+        }
+
+        return $code;
     }
 
     public function equals(self $other): bool

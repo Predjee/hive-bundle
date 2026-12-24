@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Transfer;
 
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessRecorder;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
+use Yiggle\Hive\Catalog\Application\Product\VariantChange;
 use Yiggle\Hive\Catalog\Application\Product\VariantWriter;
 use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -40,11 +41,11 @@ final readonly class ImportWriter
     {
         foreach ($payloads as $locale => $payload) {
             if ($product === null) {
-                $product = $this->writer->create($type, AdminInput::of($payload, $locale));
+                $product = $this->writer->create($type, ProductChange::of($payload, $locale));
                 $this->products->add($product);
                 continue;
             }
-            $this->writer->apply($product, AdminInput::of($payload, $locale));
+            $this->writer->apply($product, ProductChange::of($payload, $locale));
         }
         if ($product === null) {
             return;
@@ -61,7 +62,7 @@ final readonly class ImportWriter
     public function variant(Product $product, ?Variant $variant, array $payloads): void
     {
         foreach ($payloads as $locale => $payload) {
-            $variant = $this->variants->put($product, $variant, AdminInput::of($payload, $locale));
+            $variant = $this->variants->put($product, $variant, VariantChange::of($payload, $locale));
         }
         // The product writer counts completeness on its own; a variant written alone does not.
         $this->completeness->refresh($product);

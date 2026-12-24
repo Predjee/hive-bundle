@@ -8,9 +8,12 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\GenerateVariantsInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\SelectedIdsInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ChangeVariantsMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\GenerateVariantsMessage;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
@@ -49,14 +52,9 @@ final class ProductVariantsAdminController extends AbstractController
 
     #[Route(self::PATH . '/generate', name: 'hive_catalog_product_variants_generate', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function generate(string $id, Request $request): JsonResponse
+    public function generate(string $id, #[MapRequestPayload] GenerateVariantsInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
-        $axes = [];
-        foreach (\is_array($payload['axes'] ?? null) ? $payload['axes'] : [] as $code => $codes) {
-            $axes[(string) $code] = \is_array($codes) ? array_values(array_map(strval(...), array_filter($codes, is_scalar(...)))) : [];
-        }
-        $product = $this->writer->write(new GenerateVariantsMessage($id, $axes, \is_string($payload['skuPattern'] ?? null) ? $payload['skuPattern'] : ''), Product::class, $request->getLocale());
+        $product = $this->writer->write(new GenerateVariantsMessage($id, $input->axes, $input->skuPattern), Product::class);
 
         return new JsonResponse($this->data($product, ContentLocale::of($request)));
     }
@@ -65,22 +63,21 @@ final class ProductVariantsAdminController extends AbstractController
         'action' => 'activate|deactivate',
     ])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function change(string $id, string $action, Request $request): JsonResponse
+    public function change(string $id, string $action, #[MapRequestPayload] SelectedIdsInput $selected, Request $request): JsonResponse
     {
-        return $this->changeVariants($id, $action, $request);
+        return $this->changeVariants($id, $action, $selected, $request);
     }
 
     #[Route(self::PATH . '/' . ChangeVariantsMessage::REMOVE, name: 'hive_catalog_product_variants_remove', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
-    public function remove(string $id, Request $request): JsonResponse
+    public function remove(string $id, #[MapRequestPayload] SelectedIdsInput $selected, Request $request): JsonResponse
     {
-        return $this->changeVariants($id, ChangeVariantsMessage::REMOVE, $request);
+        return $this->changeVariants($id, ChangeVariantsMessage::REMOVE, $selected, $request);
     }
 
-    private function changeVariants(string $id, string $action, Request $request): JsonResponse
+    private function changeVariants(string $id, string $action, SelectedIdsInput $selected, Request $request): JsonResponse
     {
-        $ids = $request->toArray()['ids'] ?? [];
-        $product = $this->writer->write(new ChangeVariantsMessage($id, \is_array($ids) ? array_values(array_filter($ids, is_string(...))) : [], $action), Product::class, $request->getLocale());
+        $product = $this->writer->write(new ChangeVariantsMessage($id, $selected->ids, $action), Product::class);
 
         return new JsonResponse($this->data($product, ContentLocale::of($request)));
     }

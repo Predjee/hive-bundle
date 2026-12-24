@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeTypeInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
@@ -11,6 +13,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\Code;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -36,14 +39,14 @@ final readonly class AttributeDataMapper
     /**
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
-    public function create(AdminInput $input): Attribute
+    public function create(AttributeInput $input, AttributeBehaviourInput $behaviour, string $locale): Attribute
     {
-        $labels = Labels::required($input->labels('label', Labels::of([]))->all());
-        $code = CodeInput::new($input, $labels, fn (string $code): bool => $this->attributes->getByCode($code) instanceof Attribute);
-        $typeKey = $input->string('type') ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.type_required');
+        $labels = SetupFields::label(Labels::of([]), $locale, $input->label, 'label');
+        $code = Code::chosen($input->code, $labels, fn (string $code): bool => $this->attributes->getByCode($code) instanceof Attribute);
+        $typeKey = SetupFields::text($input->type) ?? throw CatalogRuleViolation::at('type', 'yiggle_hive.catalog.error.type_required');
         $type = $this->types->get($typeKey);
-        $attribute = Attribute::define($code, $typeKey, $this->group($input), $labels, $type->normaliseSettings($input->array('settings')), $input->bool('translatable'));
-        $this->apply($attribute, $input);
+        $attribute = Attribute::define($code, $typeKey, $this->group($input), $labels, $type->normaliseSettings($behaviour->settings ?? []), $behaviour->translatable ?? false);
+        $this->apply($attribute, $input, $behaviour, $locale);
 
         return $attribute;
     }
@@ -51,38 +54,44 @@ final readonly class AttributeDataMapper
     /**
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
-    public function apply(Attribute $attribute, AdminInput $input): void
+    public function apply(Attribute $attribute, AttributeInput $input, AttributeBehaviourInput $behaviour, string $locale): void
     {
-        $attribute->relabel($input->labels('label', $attribute->getLabels()), $input->labels('help', $attribute->getHelp(), 2000));
-        if ($input->has('group') || $input->has('position')) {
-            $attribute->placeIn($this->group($input, $attribute->getGroup()), (int) ($input->string('position') ?? $attribute->getPosition()));
+        $attribute->relabel(
+            SetupFields::label($attribute->getLabels(), $locale, $input->label, 'label'),
+            SetupFields::label($attribute->getHelp(), $locale, $input->help, 'help', false, 2000),
+        );
+        if ($input->group !== null || $input->position !== null) {
+            $attribute->placeIn($this->group($input, $attribute->getGroup()), $input->position ?? $attribute->getPosition());
         }
-        $type = $this->changeType($attribute, $input);
-        if ($input->has('translatable') && $input->bool('translatable') !== $attribute->isTranslatable()) {
-            $this->guardNoValues($attribute);
-            $attribute->makeTranslatable($input->bool('translatable'));
+        $type = $this->changeType($attribute, $input->type, $behaviour->settings);
+        if ($behaviour->translatable !== null && $behaviour->translatable !== $attribute->isTranslatable()) {
+            $this->guardNoValues($attribute, 'translatable');
+            $attribute->makeTranslatable($behaviour->translatable);
         }
-        $this->applyRules($attribute, $type, $input);
-        if ($input->has('externalId')) {
-            $attribute->identifyExternally($input->string('externalId'));
+        $this->applyRules($attribute, $type, $behaviour);
+        if (SetupFields::given($behaviour->externalId)) {
+            $attribute->identifyExternally(SetupFields::text($behaviour->externalId));
         }
-        if ($type->usesChoices() && $input->has('choices')) {
-            $this->choices->apply($attribute, $input);
+        if ($type->usesChoices() && $behaviour->choices !== null) {
+            $this->choices->apply($attribute, $behaviour->choices, $locale);
         }
     }
 
-    private function changeType(Attribute $attribute, AdminInput $input): AttributeTypeInterface
+    /**
+     * @param array<string, mixed>|null $entered null keeps the settings there are
+     */
+    private function changeType(Attribute $attribute, ?string $typeKey, ?array $entered): AttributeTypeInterface
     {
-        $typeKey = $input->string('type') ?? $attribute->getType();
+        $typeKey = SetupFields::text($typeKey) ?? $attribute->getType();
         $type = $this->types->get($typeKey);
-        if ($typeKey === $attribute->getType() && ! $input->has('settings')) {
+        if ($typeKey === $attribute->getType() && $entered === null) {
             return $type;
         }
-        $settings = $type->normaliseSettings($input->array('settings'));
+        $settings = $type->normaliseSettings($entered ?? []);
         $changesMeaning = $typeKey !== $attribute->getType()
             || array_any($type->fixedSettings(), static fn (string $key): bool => ($settings->toArray()[$key] ?? null) !== ($attribute->getSettings()->toArray()[$key] ?? null));
         if ($changesMeaning) {
-            $this->guardNoValues($attribute);
+            $this->guardNoValues($attribute, 'type');
         }
         $attribute->changeType($typeKey, $settings);
 
@@ -94,38 +103,38 @@ final readonly class AttributeDataMapper
      *
      * @throws CatalogRuleViolation
      */
-    private function guardNoValues(Attribute $attribute): void
+    private function guardNoValues(Attribute $attribute, string $property): void
     {
         $count = $this->usage->productsWithValuesFor($attribute);
         if ($count > 0) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.property_has_values', [
+            throw CatalogRuleViolation::at($property, 'yiggle_hive.catalog.error.property_has_values', [
                 '{count}' => $count,
             ]);
         }
     }
 
-    private function applyRules(Attribute $attribute, AttributeTypeInterface $type, AdminInput $input): void
+    private function applyRules(Attribute $attribute, AttributeTypeInterface $type, AttributeBehaviourInput $behaviour): void
     {
-        $unique = $input->bool('uniqueValues', $attribute->hasUniqueValues());
+        $unique = $behaviour->uniqueValues ?? $attribute->hasUniqueValues();
         if ($unique && ! $type->canBeUnique()) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.cannot_be_unique');
+            throw CatalogRuleViolation::at('uniqueValues', 'yiggle_hive.catalog.error.cannot_be_unique');
         }
         $attribute->requireUniqueValues($unique);
 
-        $filterable = $input->bool('filterable', $attribute->isFilterable());
+        $filterable = $behaviour->filterable ?? $attribute->isFilterable();
         if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::None) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.cannot_be_filtered');
+            throw CatalogRuleViolation::at('filterable', 'yiggle_hive.catalog.error.cannot_be_filtered');
         }
         $attribute->makeFilterable($filterable);
     }
 
-    private function group(AdminInput $input, ?AttributeGroup $current = null): AttributeGroup
+    private function group(AttributeInput $input, ?AttributeGroup $current = null): AttributeGroup
     {
-        $id = $input->string('group');
+        $id = SetupFields::text($input->group);
         if ($id === null) {
             return $current ?? $this->basics->general();
         }
 
-        return $this->groups->get($id) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.unknown_tab');
+        return $this->groups->get($id) ?? throw CatalogRuleViolation::at('group', 'yiggle_hive.catalog.error.unknown_tab');
     }
 }

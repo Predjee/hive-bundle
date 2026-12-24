@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -24,7 +25,7 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
         parent::setUp();
         $colour = $this->property('Colour', ['Red', 'Blue', 'Green', 'Black']);
         $size = $this->property('Size', ['XS', 'S', 'M', 'L', 'XL']);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
                 'attribute' => $colour->getId(),
@@ -34,14 +35,14 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
                 'mode' => 'per_variant',
             ]],
             'axes' => [$colour->getId(), $size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'TS',
             'values' => [
                 'name' => 'Classic',
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->productId = $product->getId();
     }
@@ -110,7 +111,7 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(string $label, array $choices): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage([
+        $attribute = $this->dispatch($this->createAttribute([
             'label' => $label,
             'type' => 'choice',
             'choices' => array_map(static fn (string $choice): array => [

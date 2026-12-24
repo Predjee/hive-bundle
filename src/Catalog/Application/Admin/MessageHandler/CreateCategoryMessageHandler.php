@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\CategoryDataMapper;
 use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
@@ -30,7 +29,7 @@ final readonly class CreateCategoryMessageHandler
 
     public function __invoke(CreateCategoryMessage $message): Category
     {
-        $category = $this->mapper->create(AdminInput::of($message->data, $message->locale));
+        $category = $this->mapper->create($message->input, $message->locale, $message->parentId);
         $this->categories->add($category);
         $this->website->categoryChanged($category);
 

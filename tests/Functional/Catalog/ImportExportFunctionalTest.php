@@ -6,9 +6,10 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -26,7 +27,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $size = $this->dispatch(new CreateAttributeMessage([
+        $size = $this->dispatch($this->createAttribute([
             'label' => 'Size',
             'type' => 'choice',
             'choices' => [[
@@ -35,7 +36,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
                 'label' => 'M',
             ]],
         ], 'en'));
-        $description = $this->dispatch(new CreateAttributeMessage([
+        $description = $this->dispatch($this->createAttribute([
             'label' => 'Description',
             'type' => 'long_text',
             'translatable' => true,
@@ -45,7 +46,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
         foreach ($size->getChoices() as $choice) {
             $this->sizes[$choice->getCode()] = $choice->getId();
         }
-        $shirt = $this->dispatch(new CreateProductTypeMessage([
+        $shirt = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
                 'attribute' => $description->getId(),
@@ -54,9 +55,9 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
                 'mode' => 'per_variant',
             ]],
             'axes' => [$size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $shirt);
-        $product = $this->dispatch(new CreateProductMessage($shirt->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($shirt->getId(), ProductChange::of([
             'sku' => 'TS',
             'values' => [
                 'name' => 'Classic',
@@ -73,7 +74,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
                     'size' => $this->sizes['m'],
                 ],
             ]],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
     }
 

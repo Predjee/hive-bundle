@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -36,17 +37,17 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
         parent::setUp();
         $colour = $this->property('Colour', ['Red', 'Blue']);
         $paper = $this->property('Paper', ['Matte', 'Glossy']);
-        $poster = $this->dispatch(new CreateProductTypeMessage([
+        $poster = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $colour->getId(),
             ], [
                 'attribute' => $paper->getId(),
             ]],
-        ], 'en'));
-        $mug = $this->dispatch(new CreateProductTypeMessage([
+        ]), 'en'));
+        $mug = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Mug',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $poster);
         self::assertInstanceOf(ProductType::class, $mug);
         $this->poster = $poster;
@@ -150,13 +151,13 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
      */
     private function product(ProductType $type, string $sku, array $values, bool $enabled = true): void
     {
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => $sku,
             'enabled' => $enabled,
             'values' => [
                 'name' => $sku,
             ] + array_map(fn (string $code): string => $this->choices[$code], $values),
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->products[$sku] = $product->getId();
     }
@@ -166,7 +167,7 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(string $label, array $choices): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage([
+        $attribute = $this->dispatch($this->createAttribute([
             'label' => $label,
             'type' => 'choice',
             'filterable' => true,

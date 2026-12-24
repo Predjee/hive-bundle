@@ -9,15 +9,19 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CopyProductInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CopyProductLanguageInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductLanguageMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CopyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -71,7 +75,7 @@ final class ProductAdminController extends AbstractController
         $payload = $request->toArray();
         $locale = ContentLocale::of($request);
         $type = \is_string($payload['productType'] ?? null) ? $payload['productType'] : '';
-        $product = $this->writer->write(new CreateProductMessage($type, ProductFormData::input($payload), $locale), Product::class, $request->getLocale());
+        $product = $this->writer->write(new CreateProductMessage($type, ProductChange::of(ProductFormData::input($payload), $locale)), Product::class);
 
         return new JsonResponse($this->data->of($product, $locale), Response::HTTP_CREATED);
     }
@@ -83,29 +87,28 @@ final class ProductAdminController extends AbstractController
         $locale = ContentLocale::of($request);
         $payload = $request->toArray();
         unset($payload['id'], $payload['productType']);
-        $product = $this->writer->write(new ModifyProductMessage($id, ProductFormData::input($payload), $locale), Product::class, $request->getLocale());
+        $form = ProductFormData::input($payload);
+        $product = $this->writer->write(new ModifyProductMessage($id, ProductChange::of($form, $locale), $form), Product::class);
 
         return new JsonResponse($this->data->of($product, $locale));
     }
 
     #[Route(self::PATH . '/{id}/copy', name: 'hive_catalog_products_copy', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
-    public function copy(string $id, Request $request): JsonResponse
+    public function copy(string $id, #[MapRequestPayload] CopyProductInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
         $locale = ContentLocale::of($request);
-        $copy = $this->writer->write(new CopyProductMessage($id, \is_string($payload['sku'] ?? null) ? $payload['sku'] : '', (bool) ($payload['withVariants'] ?? true), $locale), Product::class, $request->getLocale());
+        $copy = $this->writer->write(new CopyProductMessage($id, $input->sku, $input->withVariants, $locale), Product::class);
 
         return new JsonResponse($this->data->of($copy, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}/copy-language', name: 'hive_catalog_products_copy_language', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function copyLanguage(string $id, Request $request): JsonResponse
+    public function copyLanguage(string $id, #[MapRequestPayload] CopyProductLanguageInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
         $locale = ContentLocale::of($request);
-        $product = $this->writer->write(new CopyProductLanguageMessage($id, \is_string($payload['from'] ?? null) ? $payload['from'] : '', $locale, (bool) ($payload['overwrite'] ?? false)), Product::class, $request->getLocale());
+        $product = $this->writer->write(new CopyProductLanguageMessage($id, $input->from, $locale, $input->overwrite), Product::class);
 
         return new JsonResponse($this->data->of($product, $locale));
     }
@@ -114,7 +117,7 @@ final class ProductAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveProductMessage($id), $request->getLocale());
+        $this->writer->remove(new RemoveProductMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

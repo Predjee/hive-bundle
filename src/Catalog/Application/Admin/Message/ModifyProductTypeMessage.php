@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin\Message;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+
 /**
  * The handler returns the changed entity.
  *
@@ -11,12 +13,9 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Message;
  */
 final readonly class ModifyProductTypeMessage
 {
-    /**
-     * @param array<string, mixed> $data
-     */
     public function __construct(
         public string $id,
-        public array $data,
+        public ProductTypeInput $input,
         public string $locale,
     ) {
     }

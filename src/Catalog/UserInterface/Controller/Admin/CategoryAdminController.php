@@ -9,11 +9,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyCategoryMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\MoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -69,29 +72,34 @@ final class CategoryAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_categories_create', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] CategoryInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $data = $request->toArray() + array_filter([
-            'parent' => $request->query->getString('parentId') ?: null,
-        ]);
-        $category = $this->writer->write(new CreateCategoryMessage($data, $locale), Category::class, $request->getLocale());
+        $category = $this->writer->write(new CreateCategoryMessage($input, $locale, $request->query->getString('parentId') ?: null), Category::class);
 
         return new JsonResponse($this->data($category, $locale), Response::HTTP_CREATED);
     }
 
-    /**
-     * Also Sulu's move action, `?action=move&destination=<parent id or root>`.
-     */
-    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_update', methods: ['PUT', 'POST'])]
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_update', methods: ['PUT'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] CategoryInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $data = $request->query->getString('action') === 'move' ? [
-            'parent' => $request->query->getString('destination') === 'root' ? null : $request->query->getString('destination'),
-        ] : $request->toArray();
-        $category = $this->writer->write(new ModifyCategoryMessage($id, $data, $locale), Category::class, $request->getLocale());
+        $category = $this->writer->write(new ModifyCategoryMessage($id, $input, $locale), Category::class);
+
+        return new JsonResponse($this->data($category, $locale));
+    }
+
+    /**
+     * Sulu's move action, `?action=move&destination=<parent id or root>`.
+     */
+    #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_move', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    public function move(string $id, Request $request): JsonResponse
+    {
+        $locale = ContentLocale::of($request);
+        $destination = $request->query->getString('destination');
+        $category = $this->writer->write(new MoveCategoryMessage($id, $destination === 'root' || $destination === '' ? null : $destination, $locale), Category::class);
 
         return new JsonResponse($this->data($category, $locale));
     }
@@ -100,7 +108,7 @@ final class CategoryAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveCategoryMessage($id), $request->getLocale());
+        $this->writer->remove(new RemoveCategoryMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

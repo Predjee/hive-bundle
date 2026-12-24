@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\ChoiceInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -27,11 +28,13 @@ final readonly class AttributeChoicesMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(Attribute $attribute, AdminInput $input): void
+    /**
+     * @param list<ChoiceInput> $rows in order
+     */
+    public function apply(Attribute $attribute, array $rows, string $locale): void
     {
-        $rows = array_values(array_filter($input->array('choices'), is_array(...)));
         if (\count($rows) > self::MAX_CHOICES) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.too_many_choices', [
+            throw CatalogRuleViolation::at('choices', 'yiggle_hive.catalog.error.too_many_choices', [
                 '{max}' => self::MAX_CHOICES,
             ]);
         }
@@ -40,7 +43,7 @@ final readonly class AttributeChoicesMapper
         foreach ($attribute->getChoices() as $choice) {
             $existing[$choice->getCode()] = $choice;
         }
-        $kept = $this->offer($attribute, $rows, $existing, $input->locale());
+        $kept = $this->offer($attribute, $rows, $existing, $locale);
         foreach ($existing as $code => $choice) {
             if (! \in_array($code, $kept, true)) {
                 $this->withdraw($attribute, $choice);
@@ -50,7 +53,7 @@ final readonly class AttributeChoicesMapper
     }
 
     /**
-     * @param list<array<array-key, mixed>>  $rows
+     * @param list<ChoiceInput>              $rows
      * @param array<string, AttributeOption> $existing by code
      *
      * @return list<string> the codes of the choices offered, in order
@@ -59,11 +62,10 @@ final readonly class AttributeChoicesMapper
     {
         $kept = [];
         foreach ($rows as $row) {
-            $choice = AdminInput::of($row, $locale);
-            $current = $existing[(string) $choice->string('code')] ?? null;
-            $labels = $choice->labels('label', $current?->getLabels() ?? Labels::of([]));
+            $current = $existing[(string) SetupFields::text($row->code)] ?? null;
+            $labels = SetupFields::label($current?->getLabels() ?? Labels::of([]), $locale, $row->label, 'choices');
             $code = $current === null
-                ? CodeInput::new($choice, Labels::required($labels->all()), static fn (string $code): bool => isset($existing[$code]) || \in_array($code, $kept, true))
+                ? Code::chosen($row->code, $labels, static fn (string $code): bool => isset($existing[$code]) || \in_array($code, $kept, true))
                 : Code::of($current->getCode());
             $attribute->offerChoice($code, $labels);
             $kept[] = $code->value;
@@ -79,7 +81,7 @@ final readonly class AttributeChoicesMapper
     {
         $count = $this->usage->productsChoosing($choice);
         if ($count > 0) {
-            throw CatalogRuleViolation::because('yiggle_hive.catalog.error.choice_in_use', [
+            throw CatalogRuleViolation::at('choices', 'yiggle_hive.catalog.error.choice_in_use', [
                 '{choice}' => $choice->getLabels()->first(),
                 '{count}' => $count,
             ]);

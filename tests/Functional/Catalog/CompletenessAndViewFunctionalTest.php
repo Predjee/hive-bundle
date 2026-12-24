@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -37,7 +38,7 @@ final class CompletenessAndViewFunctionalTest extends CatalogFunctionalTestCase
                 'suffix' => 'g/m²',
             ],
         ]);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [
                 [
@@ -48,51 +49,51 @@ final class CompletenessAndViewFunctionalTest extends CatalogFunctionalTestCase
                     'attribute' => $paper->getId(),
                 ],
             ],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
     }
 
     public function testAProductBecomesCompleteInALanguageWhenItsLastRequiredValueIsFilled(): void
     {
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'sku' => 'P-1',
             'values' => [
                 'name' => 'Sunset',
                 'description' => 'A sunset over the sea',
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         self::assertSame([
             'en' => [2, 2, true],
             'nl' => [0, 2, false],
         ], $this->recorded($product));
 
-        $this->dispatch(new ModifyProductMessage($product->getId(), [
+        $this->dispatch(new ModifyProductMessage($product->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Zonsondergang',
             ],
-        ], 'nl'));
+        ], 'nl')));
         self::assertSame([1, 2, false], $this->recorded($product)['nl']);
 
-        $this->dispatch(new ModifyProductMessage($product->getId(), [
+        $this->dispatch(new ModifyProductMessage($product->getId(), ProductChange::of([
             'values' => [
                 'description' => 'Een zonsondergang boven zee',
             ],
-        ], 'nl'));
+        ], 'nl')));
         self::assertSame([2, 2, true], $this->recorded($product)['nl']);
     }
 
     public function testTheViewFallsBackToTheDefaultLanguageAndPresentsValues(): void
     {
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'sku' => 'P-2',
             'values' => [
                 'name' => 'Sunset',
                 'description' => 'A sunset over the sea',
                 'paper' => 200,
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->em->clear();
 
@@ -140,7 +141,7 @@ final class CompletenessAndViewFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

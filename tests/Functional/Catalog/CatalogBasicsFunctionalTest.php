@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
@@ -25,16 +25,16 @@ final class CatalogBasicsFunctionalTest extends CatalogFunctionalTestCase
 
     public function testTheBasicsAreMadeOnFirstUse(): void
     {
-        $colour = $this->dispatch(new CreateAttributeMessage([
+        $colour = $this->dispatch($this->createAttribute([
             'label' => 'Colour',
             'type' => 'text',
         ], 'en'));
         self::assertInstanceOf(Attribute::class, $colour);
         self::assertSame(AttributeGroup::GENERAL, $colour->getGroup()->getCode()->value);
 
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         self::assertSame(Attribute::NAME, $type->getAttributes()[0]->getAttribute()->getCode()->value);
         self::assertSame([

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -124,16 +125,16 @@ final class CategoriesFunctionalTest extends CatalogFunctionalTestCase
     {
         $type = $this->em->getRepository(ProductType::class)->findOneBy([
             'code' => 'poster',
-        ]) ?? $this->dispatch(new CreateProductTypeMessage([
+        ]) ?? $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => $sku,
             'values' => [
                 'name' => $sku,
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();
@@ -159,16 +160,8 @@ final class CategoriesFunctionalTest extends CatalogFunctionalTestCase
 
     private function assertRefused(string $method, string $path, string $message): void
     {
-        $this->client->catchExceptions(false);
-        try {
-            $this->send($method, $path);
-            self::fail('The change was accepted.');
-        } catch (BadRequestHttpException $refusal) {
-            self::assertSame($message, $refusal->getMessage());
-        } finally {
-            $this->client->catchExceptions(true);
-            $this->em->clear();
-        }
+        self::assertSame($message, $this->send($method, $path, status: Response::HTTP_UNPROCESSABLE_ENTITY)['message'] ?? null);
+        $this->em->clear();
     }
 
     /**

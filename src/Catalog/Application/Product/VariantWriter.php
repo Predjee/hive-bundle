@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Product;
 
 use Psr\Clock\ClockInterface;
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
@@ -31,13 +30,13 @@ final readonly class VariantWriter
     }
 
     /**
-     * @param list<array<array-key, mixed>> $rows each `{id?, sku, enabled, externalId, values}`
+     * @param list<VariantChange> $rows
      *
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
-    public function sync(Product $product, array $rows, string $locale): void
+    public function sync(Product $product, array $rows): void
     {
-        $listed = array_map(static fn (array $row): string => (string) AdminInput::of($row, $locale)->string('id'), $rows);
+        $listed = array_map(static fn (VariantChange $row): string => (string) $row->id, $rows);
         $existing = [];
         foreach ($product->getVariants() as $variant) {
             if (\in_array($variant->getId(), $listed, true)) {
@@ -47,15 +46,14 @@ final readonly class VariantWriter
             $product->removeVariant($variant);
         }
         foreach (array_values($rows) as $position => $row) {
-            $input = AdminInput::of($row, $locale);
-            $variant = $existing[(string) $input->string('id')] ?? null;
-            $axes = $this->axisValues($product, $input->array('values'));
+            $variant = $existing[(string) $row->id] ?? null;
+            $axes = $this->axisValues($product, $row->values);
             if ($variant === null) {
                 $variant = $product->addVariant($axes, $this->clock->now());
             } else {
                 $product->reaxis($variant, $axes);
             }
-            $this->apply($product, $variant, $input, $position);
+            $this->apply($product, $variant, $row, $position);
         }
     }
 
@@ -65,30 +63,30 @@ final readonly class VariantWriter
      *
      * @throws CatalogRuleViolation
      */
-    public function put(Product $product, ?Variant $variant, AdminInput $input, ?string $newId = null): Variant
+    public function put(Product $product, ?Variant $variant, VariantChange $change, ?string $newId = null): Variant
     {
-        $values = $input->array('values');
+        $values = $change->values;
         $complete = array_all($product->getProductType()->getAxes(), static fn ($axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
         if ($variant === null) {
             $variant = $product->addVariant($this->axisValues($product, $values), $this->clock->now(), $newId);
         } elseif ($complete) {
             $product->reaxis($variant, $this->axisValues($product, $values));
         }
-        $this->apply($product, $variant, $input, $variant->getPosition());
+        $this->apply($product, $variant, $change, $variant->getPosition());
         $product->settleSkus();
 
         return $variant;
     }
 
-    private function apply(Product $product, Variant $variant, AdminInput $input, int $position): void
+    private function apply(Product $product, Variant $variant, VariantChange $change, int $position): void
     {
-        $sku = Sku::optional($input->string('sku')) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.sku_required');
+        $sku = Sku::optional($change->sku) ?? throw CatalogRuleViolation::at('sku', 'yiggle_hive.catalog.error.sku_required');
         $ownIds = [$product->getId(), ...array_map(static fn (Variant $own): string => $own->getId(), $product->getVariants())];
-        $variant->identify($this->skus->free($sku, $ownIds), $input->string('externalId'));
-        $variant->enable($input->bool('enabled', true));
+        $variant->identify($this->skus->free($sku, $ownIds), $change->externalId);
+        $variant->enable($change->enabled);
         $variant->moveTo($position);
         $variant->touch($this->clock->now());
-        $this->values->write($product, $variant, $input->array('values'), $input->locale());
+        $this->values->write($product, $variant, $change->values, $change->locale);
     }
 
     /**

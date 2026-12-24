@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Product;
 
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -72,7 +71,7 @@ final readonly class ProductSnapshots
      */
     private function locale(Product $product, array $form, string $locale): void
     {
-        $this->writer->apply($product, AdminInput::of(ProductFormData::input(array_diff_key($form, array_flip(self::NOT_INPUT))), $locale));
+        $this->writer->apply($product, ProductChange::of(ProductFormData::input(array_diff_key($form, array_flip(self::NOT_INPUT))), $locale));
         foreach (\is_array($form['variants'] ?? null) ? $form['variants'] : [] as $row) {
             $this->variant($product, \is_array($row) ? $row : [], $locale);
         }
@@ -85,7 +84,7 @@ final readonly class ProductSnapshots
     {
         $id = (string) ($row['id'] ?? '');
         $existing = array_find($product->getVariants(), static fn ($variant): bool => $variant->getId() === $id);
-        $this->variants->put($product, $existing, AdminInput::of(ProductFormData::input(array_diff_key($row, array_flip(self::NOT_INPUT))), $locale), $id === '' ? null : $id);
+        $this->variants->put($product, $existing, VariantChange::of(ProductFormData::input(array_diff_key($row, array_flip(self::NOT_INPUT))), $locale), $id === '' ? null : $id);
     }
 
     /**

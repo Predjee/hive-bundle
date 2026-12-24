@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Category;
 
-use Yiggle\Hive\Catalog\Application\Admin\AdminInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
 /**
- * The category form: a name and URL part per locale, its parent, its place among its siblings and its products in
- * order. A move takes the subtree along and is refused under the category itself or deeper than the tree allows.
+ * The category form: a name and URL part per locale, its place among its siblings and its products in order. A move
+ * takes the subtree along and is refused under the category itself or deeper than the tree allows.
  *
  * @internal
  */
@@ -27,11 +28,11 @@ final readonly class CategoryDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function create(AdminInput $input): Category
+    public function create(CategoryInput $input, string $locale, ?string $parentId = null): Category
     {
-        $names = Labels::required($input->labels('name', Labels::of([]))->all());
-        $category = Category::create($this->parent($input), $names, $this->slugs($input, []));
-        $this->apply($category, $input, false);
+        $names = SetupFields::label(Labels::of([]), $locale, $input->name, 'name');
+        $category = Category::create($this->parent($parentId), $names, $this->slugs($input, $locale, []));
+        $this->apply($category, $input, $locale);
 
         return $category;
     }
@@ -39,21 +40,32 @@ final readonly class CategoryDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(Category $category, AdminInput $input, bool $mayMove = true): void
+    public function apply(Category $category, CategoryInput $input, string $locale): void
     {
-        $category->rename($input->labels('name', $category->getNames()), $this->slugs($input, $category->getSlugs()));
-        if ($mayMove && $input->has('parent') && $this->parent($input)?->getId() !== $category->getParent()?->getId()) {
-            $this->move($category, $this->parent($input));
+        $category->rename(SetupFields::label($category->getNames(), $locale, $input->name, 'name'), $this->slugs($input, $locale, $category->getSlugs()));
+        if ($input->position !== null) {
+            $category->moveTo($input->position);
         }
-        if ($input->has('position')) {
-            $category->moveTo((int) $input->string('position'));
+        if (SetupFields::given($input->externalId)) {
+            $category->identifyExternally(SetupFields::text($input->externalId));
         }
-        if ($input->has('externalId')) {
-            $category->identifyExternally($input->string('externalId'));
+        if ($input->products !== null) {
+            $this->placements->orderCategory($category, $input->products);
         }
-        if ($input->has('products')) {
-            $this->placements->orderCategory($category, array_values(array_filter($input->array('products'), is_string(...))));
+    }
+
+    /**
+     * Under another parent, or to the top with none; staying where it is changes nothing.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function moveTo(Category $category, ?string $parentId): void
+    {
+        $parent = $this->parent($parentId);
+        if ($parent?->getId() === $category->getParent()?->getId()) {
+            return;
         }
+        $this->move($category, $parent);
     }
 
     /**
@@ -68,11 +80,9 @@ final readonly class CategoryDataMapper
         $this->categories->movePaths($oldPath, $category, $oldDepth);
     }
 
-    private function parent(AdminInput $input): ?Category
+    private function parent(?string $id): ?Category
     {
-        $id = $input->string('parent');
-
-        return $id === null ? null : ($this->categories->get($id) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.unknown_category'));
+        return $id === null || $id === '' ? null : ($this->categories->get($id) ?? throw CatalogRuleViolation::at('parent', 'yiggle_hive.catalog.error.unknown_category'));
     }
 
     /**
@@ -80,12 +90,12 @@ final readonly class CategoryDataMapper
      *
      * @return array<string, string>
      */
-    private function slugs(AdminInput $input, array $current): array
+    private function slugs(CategoryInput $input, string $locale, array $current): array
     {
-        $slug = $input->string('slug');
+        $slug = SetupFields::text($input->slug);
 
         return $slug === null ? $current : [
-            $input->locale() => $slug,
+            $locale => $slug,
         ] + $current;
     }
 }

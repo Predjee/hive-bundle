@@ -12,10 +12,11 @@ use Sulu\Component\Webspace\PortalInformation;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
@@ -42,12 +43,12 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $this->related()->getId(),
             ]],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->hidden = $this->product($type, [
             'sku' => 'OFF',
@@ -109,7 +110,7 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
 
     private function related(): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage([
+        $attribute = $this->dispatch($this->createAttribute([
             'label' => 'Related',
             'type' => 'product',
         ], 'en'));
@@ -123,7 +124,7 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
      */
     private function product(ProductType $type, array $data): string
     {
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), $data, 'en'));
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of($data, 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();

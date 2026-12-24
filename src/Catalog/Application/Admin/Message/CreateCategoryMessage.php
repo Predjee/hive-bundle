@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin\Message;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+
 /**
  * The handler returns the new category.
  *
@@ -11,12 +13,10 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Message;
  */
 final readonly class CreateCategoryMessage
 {
-    /**
-     * @param array<string, mixed> $data
-     */
     public function __construct(
-        public array $data,
+        public CategoryInput $input,
         public string $locale,
+        public ?string $parentId = null,
     ) {
     }
 }

@@ -9,10 +9,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeGroupInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeGroupMessage;
@@ -60,20 +62,20 @@ final class AttributeGroupAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_tabs_create', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] AttributeGroupInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $group = $this->writer->write(new CreateAttributeGroupMessage($request->toArray(), $locale), AttributeGroup::class, $request->getLocale());
+        $group = $this->writer->write(new CreateAttributeGroupMessage($input, $locale), AttributeGroup::class);
 
         return new JsonResponse($this->data($group, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_tabs_update', methods: ['PUT'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] AttributeGroupInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $group = $this->writer->write(new ModifyAttributeGroupMessage($id, $request->toArray(), $locale), AttributeGroup::class, $request->getLocale());
+        $group = $this->writer->write(new ModifyAttributeGroupMessage($id, $input, $locale), AttributeGroup::class);
 
         return new JsonResponse($this->data($group, $locale));
     }
@@ -82,7 +84,7 @@ final class AttributeGroupAdminController extends AbstractController
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveAttributeGroupMessage($id), $request->getLocale());
+        $this->writer->remove(new RemoveAttributeGroupMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeGroupInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeGroupMessage;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
-use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeMessage;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
@@ -34,9 +34,9 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
 
     public function testAnAdministratorSetsUpAProductType(): void
     {
-        $specifications = $this->dispatch(new CreateAttributeGroupMessage([
+        $specifications = $this->dispatch(new CreateAttributeGroupMessage($this->input(AttributeGroupInput::class, [
             'label' => 'Specifications',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(AttributeGroup::class, $specifications);
         $colour = $this->property([
             'label' => 'Colour',
@@ -55,7 +55,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
             'translatable' => true,
         ]);
 
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
                 'attribute' => $description->getId(),
@@ -66,7 +66,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
                 'required' => true,
             ]],
             'axes' => [$colour->getId()],
-        ], 'en'));
+        ]), 'en'));
         $this->em->clear();
 
         $type = $this->em->find(ProductType::class, $this->idOf($type));
@@ -88,7 +88,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
             ]],
         ]);
 
-        $this->dispatch(new ModifyAttributeMessage($colour->getId(), [
+        $this->dispatch($this->modifyAttribute($colour->getId(), [
             'label' => 'Kleur',
             'choices' => [[
                 'code' => 'red',
@@ -111,21 +111,21 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
 
     public function testAPropertyInUseAndATabWithPropertiesStay(): void
     {
-        $tab = $this->dispatch(new CreateAttributeGroupMessage([
+        $tab = $this->dispatch(new CreateAttributeGroupMessage($this->input(AttributeGroupInput::class, [
             'label' => 'Care',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(AttributeGroup::class, $tab);
         $washing = $this->property([
             'label' => 'Washing',
             'type' => 'text',
             'group' => $tab->getId(),
         ]);
-        $this->dispatch(new CreateProductTypeMessage([
+        $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Sock',
             'attributes' => [[
                 'attribute' => $washing->getId(),
             ]],
-        ], 'en'));
+        ]), 'en'));
 
         $this->assertRefused(new RemoveAttributeMessage($washing->getId()), 'property_in_use');
         $this->assertRefused(new RemoveAttributeGroupMessage($tab->getId()), 'tab_in_use');
@@ -138,14 +138,14 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
             'type' => 'text',
         ]);
 
-        $this->assertRefused(new CreateProductTypeMessage([
+        $this->assertRefused(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Bag',
             'attributes' => [[
                 'attribute' => $material->getId(),
                 'mode' => 'per_variant',
             ]],
             'axes' => [$material->getId()],
-        ], 'en'), 'cannot_be_axis');
+        ]), 'en'), 'cannot_be_axis');
     }
 
     /**
@@ -153,7 +153,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

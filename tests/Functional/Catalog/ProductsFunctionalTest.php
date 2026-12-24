@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
-use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -62,7 +62,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
             'type' => 'text',
             'uniqueValues' => true,
         ]);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [
                 [
@@ -84,7 +84,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
                 ],
             ],
             'axes' => [$size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
     }
@@ -92,12 +92,12 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
     public function testAProductWithThreeVariantsAndTranslatedValuesReadsBackResolved(): void
     {
         $product = $this->create();
-        $this->dispatch(new ModifyProductMessage($product->getId(), [
+        $this->dispatch(new ModifyProductMessage($product->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Klassiek T-shirt',
                 'description' => 'Zacht katoen',
             ],
-        ], 'nl'));
+        ], 'nl')));
         $this->em->clear();
 
         $product = $this->load($product->getId());
@@ -121,24 +121,24 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
     {
         $product = $this->create();
 
-        $this->assertRefused(new ModifyProductMessage($product->getId(), [
+        $this->assertRefused(new ModifyProductMessage($product->getId(), ProductChange::of([
             'values' => [
                 'ean' => '1',
             ],
-        ], 'en'), 'value_not_here');
-        $this->assertRefused(new ModifyProductMessage($product->getId(), [
+        ], 'en')), 'value_not_here');
+        $this->assertRefused(new ModifyProductMessage($product->getId(), ProductChange::of([
             'variants' => [$this->variant('s', 'A'), $this->variant('s', 'B')],
-        ], 'en'), 'variant_exists');
-        $this->assertRefused(new ModifyProductMessage($product->getId(), [
+        ], 'en')), 'variant_exists');
+        $this->assertRefused(new ModifyProductMessage($product->getId(), ProductChange::of([
             'variants' => [$this->variant('s', 'A'), $this->variant('m', 'A')],
-        ], 'en'), 'sku_taken');
-        $this->assertRefused(new CreateProductMessage($this->type->getId(), [
+        ], 'en')), 'sku_taken');
+        $this->assertRefused(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Copy',
             ],
             'variants' => [$this->variant('l', 'TS-S')],
-        ], 'en'), 'sku_taken');
-        $this->assertRefused(new CreateProductMessage($this->type->getId(), [
+        ], 'en')), 'sku_taken');
+        $this->assertRefused(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Copy',
             ],
@@ -146,7 +146,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
                 $this->variant('l', 'OTHER', [
                     'ean' => '8710000000001',
                 ])],
-        ], 'en'), 'value_taken');
+        ], 'en')), 'value_taken');
     }
 
     public function testThePropertySetupStaysWhileProductsUseIt(): void
@@ -157,10 +157,10 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
         ]);
         self::assertInstanceOf(Attribute::class, $size);
 
-        $this->assertRefused(new ModifyAttributeMessage($size->getId(), [
+        $this->assertRefused($this->modifyAttribute($size->getId(), [
             'type' => 'text',
         ], 'en'), 'property_has_values');
-        $this->assertRefused(new ModifyAttributeMessage($size->getId(), [
+        $this->assertRefused($this->modifyAttribute($size->getId(), [
             'choices' => [[
                 'code' => 'm',
                 'label' => 'M',
@@ -183,7 +183,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
             'code' => 'size',
         ]);
         self::assertInstanceOf(Attribute::class, $size);
-        $this->dispatch(new ModifyAttributeMessage($size->getId(), [
+        $this->dispatch($this->modifyAttribute($size->getId(), [
             'choices' => [[
                 'code' => 's',
                 'label' => 'S',
@@ -205,12 +205,12 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
                 ],
             ];
         }
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Big',
             ],
             'variants' => $variants,
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->em->clear();
 
@@ -227,7 +227,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
 
     private function create(): Product
     {
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'values' => [
                 'name' => 'Classic T-shirt',
                 'description' => 'Soft cotton',
@@ -245,7 +245,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
                     'ean' => '8710000000003',
                 ]),
             ],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product;
@@ -271,7 +271,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

@@ -9,7 +9,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -54,7 +54,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
             'label' => 'Age',
             'type' => 'range',
         ]);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [
                 [
@@ -72,7 +72,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
                 ],
             ],
             'axes' => [$size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
         TestProductTab::$prices = [];
@@ -206,7 +206,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

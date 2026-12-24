@@ -58,27 +58,26 @@ final class AttributeFormData
     }
 
     /**
-     * The payload with the chosen kind's settings gathered under `settings`; other kinds' fields are dropped.
+     * The chosen kind's settings from their own fields; other kinds' fields are left out.
      *
      * @param array<string, mixed> $payload
      *
      * @return array<string, mixed>
      */
-    public static function message(array $payload, ?string $currentType = null): array
+    public static function settings(array $payload, ?string $currentType = null): array
     {
         $type = \is_string($payload['type'] ?? null) && $payload['type'] !== '' ? $payload['type'] : $currentType;
-        $prefix = $type === null ? null : self::settingField($type, '');
+        if ($type === null) {
+            return [];
+        }
+        $prefix = self::settingField($type, '');
         $settings = [];
-        foreach (array_filter($payload, static fn (string $key): bool => str_starts_with($key, 'settings_'), \ARRAY_FILTER_USE_KEY) as $key => $value) {
-            unset($payload[$key]);
-            if ($prefix !== null && str_starts_with($key, $prefix)) {
+        foreach ($payload as $key => $value) {
+            if (str_starts_with($key, $prefix)) {
                 $settings[substr($key, \strlen($prefix))] = $value;
             }
         }
-        unset($payload['id'], $payload['fixedKind']);
 
-        return $payload + [
-            'settings' => $settings,
-        ];
+        return $settings;
     }
 }

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -31,24 +33,24 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $description = $this->dispatch(new CreateAttributeMessage([
+        $description = $this->dispatch($this->createAttribute([
             'label' => 'Description',
             'type' => 'text',
             'translatable' => true,
         ], 'en'));
         self::assertInstanceOf(Attribute::class, $description);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $description->getId(),
                 'required' => true,
             ]],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
-        $prints = $this->dispatch(new CreateCategoryMessage([
+        $prints = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
             'name' => 'Prints',
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(Category::class, $prints);
         $this->prints = $prints;
     }
@@ -71,7 +73,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
 
     public function testTheSearchEngineTitleAndDescriptionComeFromTheirRoles(): void
     {
-        $seo = $this->dispatch(new CreateAttributeMessage([
+        $seo = $this->dispatch($this->createAttribute([
             'label' => 'Search title',
             'type' => 'text',
             'translatable' => true,
@@ -81,7 +83,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'code' => 'description',
         ]);
         self::assertInstanceOf(Attribute::class, $description);
-        $this->dispatch(new ModifyProductTypeMessage($this->type->getId(), [
+        $this->dispatch(new ModifyProductTypeMessage($this->type->getId(), $this->input(ProductTypeInput::class, [
             'attributes' => [[
                 'attribute' => $description->getId(),
                 'required' => true,
@@ -90,13 +92,13 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             ]],
             'role_seo_title' => $seo->getId(),
             'role_seo_description' => $description->getId(),
-        ], 'en'));
+        ]), 'en'));
         $product = $this->product('Sunset', 'A sunset over the sea');
-        $this->dispatch(new ModifyProductMessage($product, [
+        $this->dispatch(new ModifyProductMessage($product, ProductChange::of([
             'values' => [
                 'search_title' => 'Sunset poster – buy online',
             ],
-        ], 'en'));
+        ], 'en')));
 
         $this->client->request('GET', '/test-catalog/products/' . $product);
 
@@ -151,14 +153,14 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
 
     private function product(string $name, ?string $description): string
     {
-        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
             'sku' => strtoupper($name),
             'categories' => [$this->prints->getId()],
             'values' => array_filter([
                 'name' => $name,
                 'description' => $description,
             ]),
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
 
         return $product->getId();

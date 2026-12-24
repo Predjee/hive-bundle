@@ -9,8 +9,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\StartImportInput;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\CatalogAdminWriter;
@@ -32,12 +34,10 @@ final readonly class StartCatalogImportAdminController
 
     #[Route(TransferFormats::PATH . 'imports/{upload}', name: 'hive_catalog_imports_start', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $upload, Request $request): JsonResponse
+    public function __invoke(string $upload, #[MapRequestPayload] StartImportInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
-        $mapping = \is_array($payload['mapping'] ?? null) ? array_values(array_map(static fn (mixed $key): string => \is_string($key) ? $key : '', $payload['mapping'])) : [];
-        $message = new StartImportMessage($upload, \is_string($payload['format'] ?? null) ? $payload['format'] : '', $mapping, (bool) ($payload['trial'] ?? true), ContentLocale::of($request));
-        $job = $this->writer->write($message, CatalogJob::class, $request->getLocale());
+        $message = new StartImportMessage($upload, $input->format, $input->mapping, $input->trial, ContentLocale::of($request));
+        $job = $this->writer->write($message, CatalogJob::class);
 
         return new JsonResponse($this->report->of($job, $request->getLocale()), Response::HTTP_CREATED);
     }

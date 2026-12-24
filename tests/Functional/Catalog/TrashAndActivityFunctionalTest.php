@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
@@ -72,12 +73,12 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
 
     private function shirt(): Product
     {
-        $description = $this->dispatch(new CreateAttributeMessage([
+        $description = $this->dispatch($this->createAttribute([
             'label' => 'Description',
             'type' => 'long_text',
             'translatable' => true,
         ], 'en'));
-        $size = $this->dispatch(new CreateAttributeMessage([
+        $size = $this->dispatch($this->createAttribute([
             'label' => 'Size',
             'type' => 'choice',
             'choices' => [[
@@ -88,7 +89,7 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         ], 'en'));
         self::assertInstanceOf(Attribute::class, $description);
         self::assertInstanceOf(Attribute::class, $size);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
                 'attribute' => $description->getId(),
@@ -97,13 +98,13 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
                 'mode' => 'per_variant',
             ]],
             'axes' => [$size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $choices = [];
         foreach ($size->getChoices() as $choice) {
             $choices[$choice->getCode()] = $choice->getId();
         }
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'TS',
             'values' => [
                 'name' => 'Classic',
@@ -120,7 +121,7 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
                     'size' => $choices['m'],
                 ],
             ]],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->client->jsonRequest('PUT', '/admin/api/hive/catalog/products/' . $product->getId() . '?locale=nl', [
             'value_name' => 'Klassiek',

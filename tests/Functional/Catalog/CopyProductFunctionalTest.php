@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -38,7 +39,7 @@ final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
                 'label' => 'M',
             ]],
         ]);
-        $type = $this->dispatch(new CreateProductTypeMessage([
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'T-shirt',
             'attributes' => [[
                 'attribute' => $description->getId(),
@@ -49,13 +50,13 @@ final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
                 'mode' => 'per_variant',
             ]],
             'axes' => [$size->getId()],
-        ], 'en'));
+        ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
         $sizes = [];
         foreach ($size->getChoices() as $choice) {
             $sizes[$choice->getCode()] = $choice->getId();
         }
-        $product = $this->dispatch(new CreateProductMessage($type->getId(), [
+        $product = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'TS',
             'externalId' => 'ERP-1',
             'values' => [
@@ -74,7 +75,7 @@ final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
                     'size' => $sizes['m'],
                 ],
             ]],
-        ], 'en'));
+        ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->productId = $product->getId();
     }
@@ -135,7 +136,7 @@ final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
      */
     private function property(array $data): Attribute
     {
-        $attribute = $this->dispatch(new CreateAttributeMessage($data, 'en'));
+        $attribute = $this->dispatch($this->createAttribute($data, 'en'));
         self::assertInstanceOf(Attribute::class, $attribute);
 
         return $attribute;

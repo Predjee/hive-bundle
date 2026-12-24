@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin\Message;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
+
 /**
  * The handler returns the changed entity.
  *
@@ -11,12 +14,10 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Message;
  */
 final readonly class ModifyAttributeMessage
 {
-    /**
-     * @param array<string, mixed> $data
-     */
     public function __construct(
         public string $id,
-        public array $data,
+        public AttributeInput $input,
+        public AttributeBehaviourInput $behaviour,
         public string $locale,
     ) {
     }

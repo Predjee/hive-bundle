@@ -60,6 +60,22 @@ final readonly class Labels
         return $labels;
     }
 
+    /**
+     * The labels with this locale's text; null keeps it, an emptied text removes the locale.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function withText(string $locale, ?string $text, int $maxLength = self::MAX_LENGTH): self
+    {
+        if ($text === null) {
+            return $this;
+        }
+
+        return self::of([
+            $locale => $text,
+        ] + $this->texts, $maxLength);
+    }
+
     public function in(string $locale): ?string
     {
         return $this->texts[$locale] ?? null;

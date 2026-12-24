@@ -25,7 +25,7 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 | `StoredValue` | What one row holds, made by `string()`, `text()`, `integer()`, `boolean()`, `date()`, `dateTime()`, `option()`, `reference()` or `structured()`. |
 | `AttributeSettings` | The property's validated settings, read through typed getters. |
 | `FilterKind` | Enum: `None`, `Choice` (facet), `Range`; decides how search indexes the value. |
-| `InvalidAttributeInput` | Thrown for settings or a value the type refuses; its message is an `admin` translation key. |
+| `InvalidAttributeInput` | Thrown for settings or a value the type refuses; its message is an `admin` translation key, and the admin answers it with the same 422 as every refused input. |
 | `PresentationContext` | The settings, the locale and the labels of the options and references a value points to. |
 | `PresentedValue` | The text a visitor reads and the raw value a template may use. |
 
