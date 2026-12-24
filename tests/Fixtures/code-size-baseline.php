@@ -14,12 +14,6 @@ return [
     'Form/Domain/Definition/StepDefinition.php::StepDefinition' => [
         'constructor' => 7,
     ],
-    'Invoicing/Application/Invoice/InvoiceIssuer.php::InvoiceIssuer' => [
-        'constructor' => 8,
-    ],
-    'Invoicing/Application/Layout/SampleInvoice.php::SampleInvoice' => [
-        'constructor' => 7,
-    ],
     'Invoicing/Application/Layout/View/InvoiceBuyerView.php::InvoiceBuyerView' => [
         'constructor' => 8,
     ],
@@ -31,19 +25,6 @@ return [
     ],
     'Invoicing/Application/Layout/View/InvoiceView.php::InvoiceView' => [
         'constructor' => 14,
-    ],
-    'Invoicing/Application/Mail/InvoiceMailContextProvider.php::InvoiceMailContextProvider' => [
-        'constructor' => 7,
-    ],
-    'Invoicing/Domain/Model/Layout/InvoiceLayoutVersion.php::InvoiceLayoutVersion' => [
-        'methods' => [
-            'violations' => 36,
-        ],
-    ],
-    'Invoicing/Infrastructure/Sulu/Search/AdminInvoiceReindexProvider.php::AdminInvoiceReindexProvider' => [
-        'methods' => [
-            'provide' => 36,
-        ],
     ],
     'Notification/Application/Mail/Composition/ComposedMail.php::ComposedMail' => [
         'constructor' => 7,

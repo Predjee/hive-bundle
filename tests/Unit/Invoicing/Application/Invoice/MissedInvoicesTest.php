@@ -9,6 +9,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceIssuer;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceNumbering;
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
 use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
@@ -105,12 +106,10 @@ final class MissedInvoicesTest extends TestCase
         $this->issuer = new InvoiceIssuer(
             $this->invoices,
             $invoiceSettings,
-            $this->shop,
             $this->owed,
-            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()),
+            new InvoiceNumbering($this->invoices, $this->shop, new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new MockClock('2027-04-02 09:00')),
             new EventDispatcher(),
             InvoiceFixtures::payOnInvoice($invoiceSettings),
-            new MockClock('2027-04-02 09:00'),
         );
         $this->missed = new MissedInvoices($this->owed, $this->issuer, $this->refunds, new NullLogger(), new InMemoryOrders());
 

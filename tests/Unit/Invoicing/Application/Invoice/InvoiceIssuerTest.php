@@ -9,6 +9,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceIssuer;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceNumbering;
 use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
@@ -237,12 +238,10 @@ final class InvoiceIssuerTest extends TestCase
         return new InvoiceIssuer(
             $this->invoices,
             $invoiceSettings,
-            new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()),
             $this->owed,
-            new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()),
+            new InvoiceNumbering($this->invoices, new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()), new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new MockClock($now)),
             $events,
             InvoiceFixtures::payOnInvoice($invoiceSettings),
-            new MockClock($now),
         );
     }
 }

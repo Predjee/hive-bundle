@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
@@ -17,14 +14,11 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
-use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
  * Each once: asking again returns the document already issued, so a repeated webhook issues nothing new. An order paid
@@ -42,12 +36,10 @@ final readonly class InvoiceIssuer
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
-        private ShopSettingsRepositoryInterface $shopSettings,
         private OrdersOwedAnInvoiceInterface $owed,
-        private CurrentInvoiceLayout $layout,
+        private InvoiceNumbering $numbering,
         private EventDispatcherInterface $events,
         private PayOnInvoice $payOnInvoice,
-        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -57,7 +49,7 @@ final readonly class InvoiceIssuer
     public function invoicesOnPayment(FormInterface $form): bool
     {
         return $this->invoiceSettings->modeOf($form) === InvoiceMode::OnPayment
-            && $this->completeShop() !== null;
+            && $this->numbering->completeShop() !== null;
     }
 
     /**
@@ -132,13 +124,13 @@ final readonly class InvoiceIssuer
         if ($existing !== null) {
             return $existing;
         }
-        $shop = $this->completeShop();
+        $shop = $this->numbering->completeShop();
         if ($shop === null) {
             return null;
         }
 
         $whole = $refund === null || $refund->getAmountMinor() === $order->getTotal()->minor;
-        $creditNote = $this->numbered($shop, static fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
+        $creditNote = $this->numbering->numbered($shop, static fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
             ? Invoice::creditNoteFor(Invoice::of($invoice), $shop, $layout, $number, $refundKey, $at)
             : Invoice::creditNoteForRefund(Invoice::of($invoice), Refund::of($refund), $shop, $layout, $number, $refundKey, $at));
         $this->events->dispatch(new CreditNoteIssuedEvent($creditNote));
@@ -148,7 +140,7 @@ final readonly class InvoiceIssuer
 
     private function issue(Order $order): ?InvoiceInterface
     {
-        $shop = $this->completeShop();
+        $shop = $this->numbering->completeShop();
         if ($shop === null) {
             return null;
         }
@@ -157,7 +149,7 @@ final readonly class InvoiceIssuer
             return $existing;
         }
 
-        $invoice = $this->numbered($shop, fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder(
+        $invoice = $this->numbering->numbered($shop, fn (InvoiceLayoutVersion $layout, string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder(
             $order,
             $shop,
             $layout,
@@ -168,27 +160,5 @@ final readonly class InvoiceIssuer
         $this->events->dispatch(new InvoiceIssuedEvent($invoice));
 
         return $invoice;
-    }
-
-    private function completeShop(): ?ShopSettings
-    {
-        $shop = $this->shopSettings->find();
-
-        return $shop !== null && ShopSettingsSummaries::missingDetails($shop) === [] ? $shop : null;
-    }
-
-    /**
-     * So no two documents ever carry the same number. The layout version is taken under the same lock, so two documents
-     * issued at once never both add one.
-     *
-     * @param \Closure(InvoiceLayoutVersion, string, \DateTimeImmutable): InvoiceInterface $create
-     */
-    private function numbered(ShopSettings $shop, \Closure $create): InvoiceInterface
-    {
-        $at = $this->clock->now();
-        $format = $shop->invoicing()->numberFormat();
-        $year = $format->withYear ? (int) $at->format('Y') : 0;
-
-        return $this->invoices->issueNumbered(Invoice::SERIES, $year, fn (int $sequence): InvoiceInterface => $create($this->layout->version(), $format->format($sequence, $at), $at));
     }
 }

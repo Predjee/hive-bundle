@@ -67,21 +67,29 @@ final readonly class AdminInvoiceReindexProvider implements ReindexProviderInter
             $query->andWhere('invoice.id IN (:ids)')->setParameter('ids', $ids);
         }
 
-        $rows = $query->getQuery()->toIterable();
-        foreach ($rows as $row) {
-            yield [
-                'id' => self::identifier($row['id']),
-                'resourceKey' => InvoicingAdminKeys::RESOURCE_KEY_INVOICES,
-                'resourceId' => $row['id'],
-                'title' => $row['number'],
-                'securityContext' => SubmissionAdminKeys::SECURITY_CONTEXT,
-                'createdAt' => $row['issuedAt']->format('c'),
-                'metadata' => [
-                    'formId' => $row['formUuid'],
-                    'submissionId' => $row['submissionUuid'],
-                ],
-            ];
+        foreach ($query->getQuery()->toIterable() as $row) {
+            yield self::document($row);
         }
+    }
+
+    /**
+     * @param array{id: string, number: string, issuedAt: \DateTimeImmutable, submissionUuid: string, formUuid: string} $row
+     * @return array<string, mixed>
+     */
+    private static function document(array $row): array
+    {
+        return [
+            'id' => self::identifier($row['id']),
+            'resourceKey' => InvoicingAdminKeys::RESOURCE_KEY_INVOICES,
+            'resourceId' => $row['id'],
+            'title' => $row['number'],
+            'securityContext' => SubmissionAdminKeys::SECURITY_CONTEXT,
+            'createdAt' => $row['issuedAt']->format('c'),
+            'metadata' => [
+                'formId' => $row['formUuid'],
+                'submissionId' => $row['submissionUuid'],
+            ],
+        ];
     }
 
     private function linkedInvoices(): QueryBuilder

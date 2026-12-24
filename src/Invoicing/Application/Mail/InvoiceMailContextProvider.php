@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Mail;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
@@ -20,9 +17,7 @@ use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -62,9 +57,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         private InvoiceRepositoryInterface $invoices,
         private InvoiceLinkGeneratorInterface $links,
         private FormInvoiceSettingsRepositoryInterface $invoiceSettings,
-        private InvoiceDocument $document,
-        private FormLocale $locale,
-        private MoneyFormatter $money,
+        private InvoicePaymentInstructions $instructions,
     ) {
     }
 
@@ -89,7 +82,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         return [
             'invoiceUrl' => $invoice?->getType() === InvoiceType::Invoice ? $this->links->generate($invoice) : null,
             'creditNoteUrl' => $creditNote === null ? null : $this->links->generate($creditNote),
-            'paymentInstructions' => $invoice === null ? null : $this->instructions($form, $order, $invoice, $reminder),
+            'paymentInstructions' => $invoice === null ? null : $this->instructions->of($form, $order, $invoice, $reminder),
             // Its terms name a due date that has passed by the time a reminder goes out.
             'paymentOverdue' => $reminder,
         ];
@@ -108,13 +101,13 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     {
         $order = $this->orders->findBySubmission($submission);
         $invoice = $order === null ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
-        $instructions = $order === null || $invoice === null ? null : $this->instructions($form, $order, $invoice, false);
+        $instructions = $order === null || $invoice === null ? null : $this->instructions->of($form, $order, $invoice, false);
         $variables = [
             self::AMOUNT_DUE => $instructions->amountDue ?? '',
             self::DUE_DATE => $instructions->dueDate ?? '',
             self::PAYMENT_REFERENCE => $instructions->reference ?? '',
             self::BANK_ACCOUNT => $instructions->bankAccount ?? '',
-            self::AMOUNT_OPEN => $order === null || $instructions === null ? '' : $this->openAmount($form, $order),
+            self::AMOUNT_OPEN => $order === null || $instructions === null ? '' : $this->instructions->openAmount($form, $order),
             self::INVOICE_NUMBER => $instructions === null ? '' : (string) $invoice?->getNumber(),
             self::REMINDER_NUMBER => self::reminderNumber($invoice),
         ];
@@ -137,22 +130,5 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         $creditNotes = array_filter($this->invoices->forOrder($order), static fn (InvoiceInterface $document): bool => $document->getType() === InvoiceType::CreditNote);
 
         return $creditNotes === [] ? null : end($creditNotes);
-    }
-
-    private function openAmount(FormInterface $form, OrderInterface $order): string
-    {
-        $open = $order->getOpenAmount();
-
-        return $this->money->format(max(0, $open->minor), $open->currency, $this->locale->of($form));
-    }
-
-    private function instructions(FormInterface $form, OrderInterface $order, InvoiceInterface $invoice, bool $stillOpen): ?InvoicePaymentView
-    {
-        if ($order->getState() !== OrderState::Placed || $invoice->getType() !== InvoiceType::Invoice) {
-            return null;
-        }
-        $payment = $this->document->payment($invoice, $this->locale->of($form));
-
-        return $stillOpen ? $payment?->withAmountDue($this->openAmount($form, $order)) : $payment;
     }
 }

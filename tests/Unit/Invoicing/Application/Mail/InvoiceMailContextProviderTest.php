@@ -14,6 +14,7 @@ use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Application\Mail\InvoiceMailContextProvider;
+use Yiggle\Hive\Invoicing\Application\Mail\InvoicePaymentInstructions;
 use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
@@ -146,9 +147,7 @@ final class InvoiceMailContextProviderTest extends TestCase
                 }
             },
             InMemoryFormInvoiceSettings::with($this->form, $mode),
-            new InvoiceDocument(new MoneyFormatter(), new IdentityTranslator(), 'en'),
-            new FormLocale(new LocaleSwitcher('en', []), 'en'),
-            new MoneyFormatter(),
+            new InvoicePaymentInstructions(new InvoiceDocument(new MoneyFormatter(), new IdentityTranslator(), 'en'), new FormLocale(new LocaleSwitcher('en', []), 'en'), new MoneyFormatter()),
         );
     }
 }

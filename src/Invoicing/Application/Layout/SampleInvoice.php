@@ -25,22 +25,25 @@ final readonly class SampleInvoice implements InvoiceInterface
 
     private const int TERM_DAYS = 14;
 
+    private const array WORDS = ['seller', 'buyer', 'street', 'city', 'ticket', 'shirt'];
+
+    /**
+     * @param array<value-of<self::WORDS>, string> $words the sample's names and items in the editor's language
+     */
     private function __construct(
         private \DateTimeImmutable $issuedAt,
-        private string $sellerName,
-        private string $buyerName,
-        private string $street,
-        private string $city,
-        private string $ticket,
-        private string $shirt,
+        private array $words,
     ) {
     }
 
     public static function in(TranslatorInterface $translator, string $locale, \DateTimeImmutable $issuedAt): self
     {
-        $trans = static fn (string $key): string => $translator->trans(self::PREFIX . $key, [], self::DOMAIN, $locale);
+        $words = [];
+        foreach (self::WORDS as $word) {
+            $words[$word] = $translator->trans(self::PREFIX . $word, [], self::DOMAIN, $locale);
+        }
 
-        return new self($issuedAt, $trans('seller'), $trans('buyer'), $trans('street'), $trans('city'), $trans('ticket'), $trans('shirt'));
+        return new self($issuedAt, $words);
     }
 
     #[\Override]
@@ -146,10 +149,10 @@ final readonly class SampleInvoice implements InvoiceInterface
     public function getSeller(): array
     {
         return [
-            'companyName' => $this->sellerName,
-            'address' => $this->street,
+            'companyName' => $this->words['seller'],
+            'address' => $this->words['street'],
             'postalCode' => '1234 AB',
-            'city' => $this->city,
+            'city' => $this->words['city'],
             'country' => 'NL',
             'taxNumber' => 'NL000099998B57',
             'chamberOfCommerceNumber' => '12345678',
@@ -168,10 +171,10 @@ final readonly class SampleInvoice implements InvoiceInterface
             'business' => false,
             'companyName' => null,
             'taxId' => null,
-            'name' => $this->buyerName,
-            'street' => $this->street,
+            'name' => $this->words['buyer'],
+            'street' => $this->words['street'],
             'postalCode' => '1234 AB',
-            'city' => $this->city,
+            'city' => $this->words['city'],
             'countryCode' => 'NL',
             'reference' => null,
         ];
@@ -180,7 +183,7 @@ final readonly class SampleInvoice implements InvoiceInterface
     #[\Override]
     public function getLines(): array
     {
-        return [self::line($this->ticket, 2500, 2066), self::line($this->ticket, 2500, 2066), self::line($this->shirt, 1500, 1240)];
+        return [self::line($this->words['ticket'], 2500, 2066), self::line($this->words['ticket'], 2500, 2066), self::line($this->words['shirt'], 1500, 1240)];
     }
 
     #[\Override]

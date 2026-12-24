@@ -154,24 +154,47 @@ final class InvoiceLayoutVersion
         $placed = [];
         foreach (InvoiceZone::cases() as $zone) {
             foreach ($definition->placementsIn($zone) as $index => $placement) {
-                $path = \sprintf('zones.%s.%d', $zone->value, $index);
                 $rule = $catalog->rule($placement->block);
-                if (! $rule instanceof InvoiceBlockRule) {
-                    if (! \in_array($placement->block, $keptBlocks, true)) {
-                        $violations[] = new InvoiceLayoutViolation($path, InvoiceLayoutViolation::UNKNOWN_BLOCK);
-                    }
-
-                    continue;
+                if ($rule instanceof InvoiceBlockRule) {
+                    $placed[$rule->block] = ($placed[$rule->block] ?? 0) + 1;
                 }
-                $placed[$rule->block] = ($placed[$rule->block] ?? 0) + 1;
-                if (! $rule->allows($zone)) {
-                    $violations[] = new InvoiceLayoutViolation($path, InvoiceLayoutViolation::ZONE_NOT_ALLOWED);
-                }
-                foreach ($rule->rejectedSettings($placement->settings) as $setting) {
-                    $violations[] = new InvoiceLayoutViolation($path . '.settings.' . $setting, InvoiceLayoutViolation::SETTING);
-                }
+                $violations = [...$violations, ...self::placementViolations($zone, $index, $placement, $rule, $keptBlocks)];
             }
         }
+
+        return [...$violations, ...self::requiredViolations($catalog, $placed)];
+    }
+
+    /**
+     * A block no longer known is only allowed where an earlier version already placed it.
+     *
+     * @param list<string> $keptBlocks
+     * @return list<InvoiceLayoutViolation>
+     */
+    private static function placementViolations(InvoiceZone $zone, int $index, InvoiceBlockPlacement $placement, ?InvoiceBlockRule $rule, array $keptBlocks): array
+    {
+        $path = \sprintf('zones.%s.%d', $zone->value, $index);
+        if ($rule === null) {
+            return \in_array($placement->block, $keptBlocks, true) ? [] : [new InvoiceLayoutViolation($path, InvoiceLayoutViolation::UNKNOWN_BLOCK)];
+        }
+
+        $violations = $rule->allows($zone) ? [] : [new InvoiceLayoutViolation($path, InvoiceLayoutViolation::ZONE_NOT_ALLOWED)];
+        foreach ($rule->rejectedSettings($placement->settings) as $setting) {
+            $violations[] = new InvoiceLayoutViolation($path . '.settings.' . $setting, InvoiceLayoutViolation::SETTING);
+        }
+
+        return $violations;
+    }
+
+    /**
+     * Every required block once.
+     *
+     * @param array<string, int> $placed how often each known block is placed
+     * @return list<InvoiceLayoutViolation>
+     */
+    private static function requiredViolations(InvoiceBlockCatalogInterface $catalog, array $placed): array
+    {
+        $violations = [];
         foreach ($catalog->required() as $rule) {
             $count = $placed[$rule->block] ?? 0;
             if ($count !== 1) {
