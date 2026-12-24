@@ -18,6 +18,7 @@ reopen settled questions without new arguments.
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
 | [053](053-catalog-model-after-sulu-product-bundle.md) | Give the catalogue attribute modes, values in parts, measurements and external identifiers, and show products without draft and live | Accepted | `Catalog`, `Shop`, `Shared` |
 | [054](054-bulk-edit-and-import-export-in-the-catalogue.md) | Ship bulk editing and import/export in the catalogue as background jobs with extension points | Accepted | `Catalog` |
+| [055](055-four-screen-types-one-action-model.md) | Build every Yiggle Hive screen from four screen types with one action model | Accepted | `Shared`, `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`, `Catalog`, `Processing` |
 | [052](052-help-lives-in-the-admin.md) | Build each screen's help from its own metadata and from facts the contexts report | Accepted | `Shared`, admin screens |
 | [051](051-invoices-take-the-house-style-when-issued.md) | Take the house style into a new layout version when an invoice is issued | Accepted | `Invoicing`, `Shared` |
 | [050](050-e-invoices-go-out-through-channels.md) | Send e-invoices through channels, written from one EN 16931 document | Accepted | `Invoicing`, `Ordering`, `Notification`, `Processing` |
