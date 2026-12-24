@@ -67,27 +67,17 @@ final readonly class SubmissionPurger
      */
     public function purgeBefore(\DateTimeImmutable $before, ?string $formUuid, bool $anonymizePaid, bool $dryRun = false): array
     {
-        $deleted = 0;
-        $anonymized = 0;
+        $counts = [
+            'deleted' => 0,
+            'anonymized' => 0,
+        ];
         foreach ($this->submissions->iterateCreatedBefore($before, $formUuid) as $submission) {
-            $paid = $submission->getStatus() === SubmissionStatus::Completed;
-            if (($anonymizePaid && $paid) || $this->isHeld($submission)) {
-                if ($submission->getData() === []) {
-                    continue;
-                }
-                ++$anonymized;
-                if (! $dryRun) {
-                    $this->anonymize($submission);
-                }
-            } else {
-                ++$deleted;
-                if (! $dryRun) {
-                    // The files go once the flush succeeded.
-                    $this->em->remove($submission);
-                }
+            $outcome = $this->purge($submission, $anonymizePaid, $dryRun);
+            if ($outcome === null) {
+                continue;
             }
-
-            if (! $dryRun && ($deleted + $anonymized) % self::BATCH === 0) {
+            ++$counts[$outcome];
+            if (! $dryRun && ($counts['deleted'] + $counts['anonymized']) % self::BATCH === 0) {
                 $this->em->flush();
                 $this->em->clear();
             }
@@ -97,10 +87,31 @@ final readonly class SubmissionPurger
             $this->em->flush();
         }
 
-        return [
-            'deleted' => $deleted,
-            'anonymized' => $anonymized,
-        ];
+        return $counts;
+    }
+
+    /**
+     * @return 'deleted'|'anonymized'|null null for a kept record that holds no answers anymore
+     */
+    private function purge(SubmissionInterface $submission, bool $anonymizePaid, bool $dryRun): ?string
+    {
+        $paid = $submission->getStatus() === SubmissionStatus::Completed;
+        if (($anonymizePaid && $paid) || $this->isHeld($submission)) {
+            if ($submission->getData() === []) {
+                return null;
+            }
+            if (! $dryRun) {
+                $this->anonymize($submission);
+            }
+
+            return 'anonymized';
+        }
+        if (! $dryRun) {
+            // The files go once the flush succeeded.
+            $this->em->remove($submission);
+        }
+
+        return 'deleted';
     }
 
     /**

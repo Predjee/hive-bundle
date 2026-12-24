@@ -19,9 +19,11 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerDisplay;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimeline;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
@@ -185,7 +187,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
-        $builder = new SubmissionDetailBuilder(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+        $builder = new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator()), new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
         self::assertSame([
             'label' => 'Participants',
@@ -232,7 +234,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
-        $builder = new SubmissionDetailBuilder(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+        $builder = new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator()), new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
         self::assertSame('First name', $builder->build($submission, 'en')['sections'][0]['steps'][0]['answers'][0]['label']);
     }
@@ -299,7 +301,7 @@ final class SubmissionDetailBuilderTest extends TestCase
                 : '/page',
         );
 
-        return new SubmissionDetailBuilder(FieldValueMappers::core(), $conditions, $fieldTypes, new IdentityTranslator(), $urls, $contributors);
+        return new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), $conditions, $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator(), $contributors), new IdentityTranslator(), $urls, $contributors);
     }
 
     /**

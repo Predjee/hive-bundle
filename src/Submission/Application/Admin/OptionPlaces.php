@@ -52,15 +52,33 @@ final readonly class OptionPlaces
                 if ($options !== []) {
                     $usage['fields'][$stepField->getUuid()] = $options;
                 }
-                foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
-                        continue;
-                    }
-                    $options = $this->usage($places, $waiting, $form->getUuid(), $step->getUuid(), FormCapacities::rowField($field->getName(), $rowField['name']), $rowField);
-                    if ($options !== []) {
-                        $usage['rows'][$stepField->getUuid()][$rowField['name']] = $options;
-                    }
+                $rows = $this->rowUsage($places, $waiting, $form->getUuid(), $step->getUuid(), $field->getName(), $config);
+                if ($rows !== []) {
+                    $usage['rows'][$stepField->getUuid()] = $rows;
                 }
+            }
+        }
+
+        return $usage;
+    }
+
+    /**
+     * @param array<string, array{item: ItemReference, capacity: int, taken: int}> $places
+     * @param array<string, int> $waiting
+     * @param array<mixed> $config the repeatable group's
+     *
+     * @return array<string, Usage> per row field name
+     */
+    private function rowUsage(array $places, array $waiting, string $formUuid, string $stepUuid, string $group, array $config): array
+    {
+        $usage = [];
+        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
+            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
+                continue;
+            }
+            $options = $this->usage($places, $waiting, $formUuid, $stepUuid, FormCapacities::rowField($group, $rowField['name']), $rowField);
+            if ($options !== []) {
+                $usage[$rowField['name']] = $options;
             }
         }
 

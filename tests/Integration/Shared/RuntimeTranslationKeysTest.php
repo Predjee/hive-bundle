@@ -46,7 +46,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         'src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php' => ['trans', 'yiggle_hive.commerce.refund.', 'admin'],
         'src/Invoicing/Application/Invoice/InvoiceDocument.php' => ['trans', 'yiggle_hive.commerce.invoice.', 'yiggle_hive'],
         'src/Ordering/Infrastructure/Sulu/Inbox/ExtraPaymentDetailContributor.php' => ['trans', 'yiggle_hive.commerce.extra_payment.', 'admin'],
-        'src/Submission/UserInterface/Form/Type/FileUploadType.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
+        'src/Submission/UserInterface/Form/Type/UploadReceiver.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
         'src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php' => ['trans', 'yiggle_hive.submission.inbox.cancel.', 'admin'],
         'src/Catalog/UserInterface/Controller/Admin/CatalogTransferAdminController.php' => ['trans', 'yiggle_hive.catalog.transfer.error.', 'admin'],
     ];

@@ -30,18 +30,7 @@ final readonly class FieldUsage
      */
     public function of(FormInterface $form): array
     {
-        $fields = [];
-        foreach ($form->formSteps()->ordered() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $fields[] = [
-                    'id' => $stepField->getUuid(),
-                    'step' => $step->getUuid(),
-                    'name' => $stepField->getField()->getName(),
-                    'submissions' => 0,
-                ];
-            }
-        }
-
+        $fields = self::fields($form);
         $submissions = 0;
         foreach ($this->answers->iterateAnswersByFormUuid($form->getUuid()) as $answers) {
             ++$submissions;
@@ -59,6 +48,26 @@ final readonly class FieldUsage
             'orders' => $this->receipts->countForForm($form->getUuid()),
             'fields' => $fields,
         ];
+    }
+
+    /**
+     * @return list<array{id: string, step: string, name: string, submissions: int}>
+     */
+    private static function fields(FormInterface $form): array
+    {
+        $fields = [];
+        foreach ($form->formSteps()->ordered() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $fields[] = [
+                    'id' => $stepField->getUuid(),
+                    'step' => $step->getUuid(),
+                    'name' => $stepField->getField()->getName(),
+                    'submissions' => 0,
+                ];
+            }
+        }
+
+        return $fields;
     }
 
     private static function isAnswered(mixed $value): bool

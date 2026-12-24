@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
+use Yiggle\Hive\Submission\Application\Admin\CreatedPeriod;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -19,8 +20,8 @@ final class SubmissionListFilterTest extends TestCase
         $filter = SubmissionListFilter::fromQuery([], new Form('form'));
 
         self::assertSame([], $filter->statuses);
-        self::assertNull($filter->from);
-        self::assertNull($filter->until);
+        self::assertNull($filter->period->from);
+        self::assertNull($filter->period->until);
         self::assertNull($filter->handled);
     }
 
@@ -42,8 +43,8 @@ final class SubmissionListFilterTest extends TestCase
             ],
         ], new Form('form'));
 
-        self::assertSame('2026-03-01 00:00:00', $filter->from?->format('Y-m-d H:i:s'));
-        self::assertSame('2026-04-01 00:00:00', $filter->until?->format('Y-m-d H:i:s'));
+        self::assertSame('2026-03-01 00:00:00', $filter->period->from?->format('Y-m-d H:i:s'));
+        self::assertSame('2026-04-01 00:00:00', $filter->period->until?->format('Y-m-d H:i:s'));
     }
 
     public function testIgnoresEmptyOrInvalidDates(): void
@@ -55,8 +56,8 @@ final class SubmissionListFilterTest extends TestCase
             ],
         ], new Form('form'));
 
-        self::assertNull($filter->from);
-        self::assertNull($filter->until);
+        self::assertNull($filter->period->from);
+        self::assertNull($filter->period->until);
     }
 
     #[DataProvider('handledValues')]
@@ -80,15 +81,14 @@ final class SubmissionListFilterTest extends TestCase
     {
         $combined = new SubmissionListFilter(
             [SubmissionStatus::Completed, SubmissionStatus::Cancelled],
-            from: new \DateTimeImmutable('2026-01-01'),
+            period: new CreatedPeriod(new \DateTimeImmutable('2026-01-01')),
             uuids: ['a', 'b'],
             answers: [
                 'step::ticket' => ['adult', 'child'],
             ],
         )->and(new SubmissionListFilter(
             [SubmissionStatus::Cancelled],
-            from: new \DateTimeImmutable('2026-02-01'),
-            until: new \DateTimeImmutable('2026-03-01'),
+            period: new CreatedPeriod(new \DateTimeImmutable('2026-02-01'), new \DateTimeImmutable('2026-03-01')),
             handled: false,
             uuids: ['b', 'c'],
             answers: [
@@ -99,8 +99,7 @@ final class SubmissionListFilterTest extends TestCase
 
         self::assertEquals(new SubmissionListFilter(
             [SubmissionStatus::Cancelled],
-            new \DateTimeImmutable('2026-02-01'),
-            new \DateTimeImmutable('2026-03-01'),
+            new CreatedPeriod(new \DateTimeImmutable('2026-02-01'), new \DateTimeImmutable('2026-03-01')),
             false,
             ['b'],
             [

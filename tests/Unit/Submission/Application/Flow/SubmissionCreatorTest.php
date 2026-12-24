@@ -12,8 +12,11 @@ use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionAnswerRecorder;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionStore;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedAnswers;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -53,19 +56,18 @@ final class SubmissionCreatorTest extends TestCase
             ));
 
         $creator = new SubmissionCreator(
-            priceCalculator: $priceCalculator,
-            submissions: $repo,
-            eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+            submittedAnswers: new SubmittedAnswers($this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],
                 ]),
-            ]),
-            searchText: FieldValueMappers::searchText(),
-            choices: FieldValueMappers::choiceAnswers(),
+            ])),
+            answers: new SubmissionAnswerRecorder(FieldValueMappers::searchText(), FieldValueMappers::choiceAnswers()),
+            priceCalculator: $priceCalculator,
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
+            store: new SubmissionStore($repo),
+            eventDispatcher: $bus,
         );
 
         $result = $creator->create($form, $data, 'EUR');
@@ -102,19 +104,18 @@ final class SubmissionCreatorTest extends TestCase
         $repo->expects(self::once())->method('save');
 
         $creator = new SubmissionCreator(
-            priceCalculator: $priceCalculator,
-            submissions: $repo,
-            eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+            submittedAnswers: new SubmittedAnswers($this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],
                 ]),
-            ]),
-            searchText: FieldValueMappers::searchText(),
-            choices: FieldValueMappers::choiceAnswers(),
+            ])),
+            answers: new SubmissionAnswerRecorder(FieldValueMappers::searchText(), FieldValueMappers::choiceAnswers()),
+            priceCalculator: $priceCalculator,
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $paymentSettings),
+            store: new SubmissionStore($repo),
+            eventDispatcher: $bus,
         );
 
         $result = $creator->create($form, $data, 'EUR');

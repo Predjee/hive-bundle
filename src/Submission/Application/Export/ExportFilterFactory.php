@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
@@ -18,14 +17,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  * Answer filters may only use the fields and operators of that form, so nothing arbitrary reaches the data.
  *
  * @internal
- * @phpstan-type FilterField array{key: string, step: string, field: string, group: ?string, groupLabel: ?string, stepTitle: string, label: string, type: string, operators: list<string>, values: string, options: list<array{value: string, label: string}>}
+ * @phpstan-import-type FilterField from ExportFilterQuestions
  */
 final readonly class ExportFilterFactory
 {
-    private const string REPEATABLE_GROUP = 'repeatable_group';
-
     public function __construct(
-        private ConditionFieldTypes $conditionFields,
+        private ExportFilterQuestions $questions,
         private TranslatorInterface $translator,
         private FormPaymentProfileInterface $payments,
         private SpreadsheetExportWriterInterface $spreadsheets,
@@ -56,7 +53,7 @@ final readonly class ExportFilterFactory
                     static fn (SubmissionStatus $status): string => $status->value,
                     array_filter($statuses, static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
                 )),
-            'fields' => array_values($this->questions($form, $locale)),
+            'fields' => array_values($this->questions->of($form, $locale)),
         ];
     }
 
@@ -92,40 +89,6 @@ final readonly class ExportFilterFactory
     }
 
     /**
-     * Options of a type that brings its own are labelled only when a locale is given.
-     *
-     * @return array<string, FilterField>
-     */
-    public function questions(FormInterface $form, ?string $locale = null): array
-    {
-        $types = $this->conditionFields->all();
-        $fields = [];
-
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $label = $field->getLabel() ?: $field->getName();
-                $config = $field->getConfig();
-
-                if ($field->getType() !== self::REPEATABLE_GROUP) {
-                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
-                    continue;
-                }
-
-                foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || ! \is_string($rowField['type'] ?? null)) {
-                        continue;
-                    }
-                    $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
-                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
-                }
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
      * @return list<ExportFieldFilter>
      */
     private function fieldFilters(FormInterface $form, mixed $raw): array
@@ -139,7 +102,7 @@ final readonly class ExportFilterFactory
             throw new \InvalidArgumentException('Invalid answer filters.');
         }
 
-        $fields = $this->questions($form);
+        $fields = $this->questions->of($form);
         $result = [];
         foreach ($filters as $filter) {
             $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
@@ -156,70 +119,6 @@ final readonly class ExportFilterFactory
         }
 
         return $result;
-    }
-
-    /**
-     * @param array<string, FilterField> $fields
-     * @param array<string, array{operators: list<string>, values: string, choices?: list<string>}> $types
-     * @param array<string, mixed> $config
-     */
-    private function addField(array &$fields, array $types, ?string $locale, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
-    {
-        $operators = $types[$type]['operators'] ?? [];
-        if ($operators === []) {
-            return;
-        }
-
-        $key = implode('::', array_filter([$step, $group, $name], static fn (?string $part): bool => $part !== null));
-        $fields[$key] = [
-            'key' => $key,
-            'step' => $step,
-            'field' => $name,
-            'group' => $group,
-            'groupLabel' => $groupLabel,
-            'stepTitle' => $stepTitle,
-            'label' => $label,
-            'type' => $type,
-            'operators' => $operators,
-            'values' => $types[$type]['values'],
-            'options' => $locale !== null && isset($types[$type]['choices']) ? $this->conditionFields->fixedOptions($type, $locale) : $this->choices($types[$type]['values'], $config),
-        ];
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @return list<array{value: string, label: string}>
-     */
-    private function choices(string $kind, array $config): array
-    {
-        if ($kind === 'yes_no') {
-            return [
-                [
-                    'value' => '1',
-                    'label' => \is_string($config['yesLabel'] ?? null) && $config['yesLabel'] !== '' ? $config['yesLabel'] : '',
-                ],
-                [
-                    'value' => '0',
-                    'label' => \is_string($config['noLabel'] ?? null) && $config['noLabel'] !== '' ? $config['noLabel'] : '',
-                ],
-            ];
-        }
-        if ($kind !== 'options' || ! \is_array($config['options'] ?? null)) {
-            return [];
-        }
-
-        $choices = [];
-        foreach ($config['options'] as $option) {
-            if (\is_array($option) && isset($option['value']) && \is_scalar($option['value']) && (string) $option['value'] !== '') {
-                $label = \is_string($option['label'] ?? null) && $option['label'] !== '' ? $option['label'] : (string) $option['value'];
-                $choices[] = [
-                    'value' => (string) $option['value'],
-                    'label' => $label,
-                ];
-            }
-        }
-
-        return $choices;
     }
 
     private function date(mixed $value): ?\DateTimeImmutable

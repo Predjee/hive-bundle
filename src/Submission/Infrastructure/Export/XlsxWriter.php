@@ -129,35 +129,36 @@ final class XlsxWriter
 
     private function cell(string $reference, string|int|float|\DateTimeInterface|ExportAmount|null $value, int $style, int $column): string
     {
-        $styleAttribute = static fn (int $id): string => $id === 0 ? '' : ' s="' . $id . '"';
-
         if ($value === null || $value === '') {
             $this->measure($column, '');
 
-            return $style === 0 ? '' : '<c r="' . $reference . '"' . $styleAttribute($style) . '/>';
+            return $style === 0 ? '' : '<c r="' . $reference . '"' . self::styleAttribute($style) . '/>';
         }
-        if ($value instanceof \DateTimeInterface) {
-            $this->measure($column, '00-00-0000 00:00');
-            $serial = ((int) $value->format('U') + $value->getOffset()) / 86400 + 25569;
-
-            return '<c r="' . $reference . '"' . $styleAttribute(self::STYLE_DATE) . '><v>' . $this->number($serial) . '</v></c>';
+        if (\is_string($value)) {
+            return $this->textCell($reference, $value, $style, $column);
         }
-        if ($value instanceof ExportAmount) {
-            $this->measure($column, $value->format());
+        [$shown, $number, $numberStyle] = match (true) {
+            $value instanceof \DateTimeInterface => ['00-00-0000 00:00', ((int) $value->format('U') + $value->getOffset()) / 86400 + 25569, self::STYLE_DATE],
+            $value instanceof ExportAmount => [$value->format(), (float) $value->decimal(), self::STYLE_AMOUNT_BY_DECIMALS[$value->currency->fractionDigits] ?? self::STYLE_AMOUNT],
+            default => [(string) $value, $value, $style],
+        };
+        $this->measure($column, $shown);
 
-            return '<c r="' . $reference . '"' . $styleAttribute(self::STYLE_AMOUNT_BY_DECIMALS[$value->currency->fractionDigits] ?? self::STYLE_AMOUNT) . '><v>' . $this->number((float) $value->decimal()) . '</v></c>';
-        }
-        if (\is_int($value) || \is_float($value)) {
-            $this->measure($column, (string) $value);
+        return '<c r="' . $reference . '"' . self::styleAttribute($numberStyle) . '><v>' . $this->number($number) . '</v></c>';
+    }
 
-            return '<c r="' . $reference . '"' . $styleAttribute($style) . '><v>' . $this->number($value) . '</v></c>';
-        }
-
+    private function textCell(string $reference, string $value, int $style, int $column): string
+    {
         $text = $this->cleanText($value);
         $this->measure($column, $text, $style === self::STYLE_HEADER ? 4 : 0);
 
-        return '<c r="' . $reference . '" t="inlineStr"' . $styleAttribute($style) . '><is><t xml:space="preserve">'
+        return '<c r="' . $reference . '" t="inlineStr"' . self::styleAttribute($style) . '><is><t xml:space="preserve">'
             . htmlspecialchars($text, \ENT_XML1 | \ENT_QUOTES, 'UTF-8') . '</t></is></c>';
+    }
+
+    private static function styleAttribute(int $id): string
+    {
+        return $id === 0 ? '' : ' s="' . $id . '"';
     }
 
     private function cleanText(string $value): string

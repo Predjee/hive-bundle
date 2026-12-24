@@ -46,28 +46,18 @@ final class PurgeSubmissionsCommand extends Command
     {
         $option = $input->getOption('older-than');
         $form = \is_string($input->getOption('form')) ? $input->getOption('form') : null;
-        $anonymizePaid = $this->anonymizePaidByDefault || (bool) $input->getOption('anonymize-paid');
-        $dryRun = (bool) $input->getOption('dry-run');
-
-        if ($option === null && $form !== null) {
-            $output->writeln('<error>--form needs --older-than=<months>.</error>');
+        $error = self::invalidOptions($option, $form);
+        if ($error !== null) {
+            $output->writeln('<error>' . $error . '</error>');
 
             return Command::INVALID;
         }
 
-        if ($option !== null) {
-            if (! is_numeric($option) || (int) $option < 1) {
-                $output->writeln('<error>--older-than must be a number of months of at least 1.</error>');
-
-                return Command::INVALID;
-            }
-            $months = (int) $option;
-            $result = $this->purger->purgeBefore(new \DateTimeImmutable(\sprintf('-%d months', $months)), $form, $anonymizePaid, $dryRun);
-            $period = \sprintf('older than %d months', $months);
-        } else {
-            $result = $this->purger->purgeExpired($anonymizePaid, $dryRun);
-            $period = 'past the retention period of their form';
-        }
+        $anonymizePaid = $this->anonymizePaidByDefault || (bool) $input->getOption('anonymize-paid');
+        $dryRun = (bool) $input->getOption('dry-run');
+        [$result, $period] = $option === null
+            ? [$this->purger->purgeExpired($anonymizePaid, $dryRun), 'past the retention period of their form']
+            : [$this->purger->purgeBefore(new \DateTimeImmutable(\sprintf('-%d months', (int) $option)), $form, $anonymizePaid, $dryRun), \sprintf('older than %d months', (int) $option)];
 
         $output->writeln(\sprintf(
             '%s %d submission(s) and anonymised %d paid submission(s) %s.',
@@ -78,5 +68,14 @@ final class PurgeSubmissionsCommand extends Command
         ));
 
         return Command::SUCCESS;
+    }
+
+    private static function invalidOptions(mixed $olderThan, ?string $form): ?string
+    {
+        return match (true) {
+            $olderThan === null && $form !== null => '--form needs --older-than=<months>.',
+            $olderThan !== null && (! is_numeric($olderThan) || (int) $olderThan < 1) => '--older-than must be a number of months of at least 1.',
+            default => null,
+        };
     }
 }

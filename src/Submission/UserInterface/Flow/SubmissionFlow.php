@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
  * @internal
@@ -14,10 +13,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 final readonly class SubmissionFlow
 {
     public function __construct(
-        private FormRepositoryInterface $forms,
-        private FlowReturnUrl $returnUrl,
-        private FlowPrefill $prefill,
-        private FlowEndStates $endStates,
+        private FlowStart $start,
         private FlowPages $pages,
         private FlowGate $gate,
         private FlowFinisher $finisher,
@@ -31,19 +27,9 @@ final readonly class SubmissionFlow
      */
     public function run(Request $request, string $id, ?string $currency = null, bool $preview = false): SubmissionFlowResult
     {
-        $hiveForm = $this->forms->findByUuid($id);
-        if (! $hiveForm || (! $preview && ! $hiveForm->isPublished())) {
-            return SubmissionFlowResult::notFound();
-        }
-
-        if (! $preview) {
-            $this->returnUrl->remember($request, $id);
-        }
-        $this->prefill->capture($request, $hiveForm);
-
-        $instead = $this->endStates->replacingSteps($request, $hiveForm, $preview);
-        if ($instead !== null) {
-            return $instead;
+        $hiveForm = $this->start->open($request, $id, $preview);
+        if ($hiveForm instanceof SubmissionFlowResult) {
+            return $hiveForm;
         }
 
         $flow = $this->pages->open($hiveForm);

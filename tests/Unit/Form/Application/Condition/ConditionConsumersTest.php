@@ -22,9 +22,11 @@ use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
-use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionAnswerRecorder;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionStore;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedAnswers;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
@@ -36,6 +38,7 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Submission\SubmissionExporters;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class ConditionConsumersTest extends TestCase
@@ -78,7 +81,7 @@ final class ConditionConsumersTest extends TestCase
         $submission = new Submission($form, 'submission');
         $submission->recordAnswers($this->answers(), SearchText::none(), AnswerKeys::none());
         $submission->complete();
-        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
+        $exporter = SubmissionExporters::of(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $this->translator(), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
         $headers = $exporter->buildHeaders($form);
         $rows = $exporter->rowsForSubmission($form, $submission);
         self::assertContains('Extra', $headers);
@@ -138,7 +141,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (SubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new SubmissionCreator($this->calculator(), $repository, $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings), FieldValueMappers::searchText(), FieldValueMappers::choiceAnswers());
+        $creator = new SubmissionCreator(new SubmittedAnswers(new ConditionEvaluator()), new SubmissionAnswerRecorder(FieldValueMappers::searchText(), FieldValueMappers::choiceAnswers()), $this->calculator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings), new SubmissionStore($repository), $events);
         $result = $creator->create($form, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);

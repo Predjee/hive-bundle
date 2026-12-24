@@ -13,8 +13,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionContext;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
@@ -27,8 +25,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 final class RepeatableRowType extends AbstractType
 {
     public function __construct(
-        private readonly FieldTypeRegistryInterface $registry,
-        private readonly WebsiteFieldTypes $websiteTypes,
+        private readonly WebsiteFieldOptions $websiteFields,
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,
@@ -103,29 +100,13 @@ final class RepeatableRowType extends AbstractType
     {
         $definitions = [];
         foreach ($rowFieldConfigs as $fieldConfig) {
-            $type = (string) ($fieldConfig['type'] ?? '');
-            $name = (string) ($fieldConfig['name'] ?? '');
-            if ($type === '' || $name === '' || ! $this->registry->has($type)) {
+            $field = $this->websiteFields->ofRowField($fieldConfig);
+            if ($field === null) {
                 continue;
             }
-
-            $handler = $this->registry->get($type);
-            $website = $this->websiteTypes->get($type);
-            $opts = $website->buildSymfonyOptions($fieldConfig);
-            $opts['label'] = $fieldConfig['label'] ?? $opts['label'] ?? $name;
-            $opts['required'] = (bool) ($fieldConfig['required'] ?? $opts['required'] ?? false);
-            $opts['constraints'] = $handler->getConstraints($fieldConfig);
-            $width = (int) ($fieldConfig['width'] ?? 12);
-            $opts['row_attr'] = array_merge($opts['row_attr'] ?? [], [
-                'data-hive-width' => $width,
-                'class' => trim(($opts['row_attr']['class'] ?? '') . ' hive-field-wrapper'),
-            ]);
-            $opts['attr'] = array_merge($opts['attr'] ?? [], [
-                'data-hive-width' => $width,
-            ]);
+            $name = (string) ($fieldConfig['name'] ?? '');
+            [$symfonyType, $opts] = $field;
             $opts = $this->fullOptions->labelAndRefuse($opts, $full[$name] ?? []);
-
-            $symfonyType = $website->getSymfonyType();
             $definitions[$name] = [$symfonyType, $opts, $fieldConfig];
             $builder->add($name, $symfonyType, $this->fullOptions->disable($opts, $full[$name] ?? []));
         }
@@ -143,42 +124,47 @@ final class RepeatableRowType extends AbstractType
      */
     private function applyRules(FormEvent $event, bool $submitted, array $definitions, array $rowFieldConfigs, ConditionContext $context, string $step, array $full): array
     {
-        $row = $event->getData();
-        $row = \is_array($row) ? $row : [];
+        $row = \is_array($event->getData()) ? $event->getData() : [];
         $visible = $this->evaluator->visibleRowFields($rowFieldConfigs, $row, $context->answers);
         $rowAnswers = [];
         $hidden = [];
-
         foreach ($definitions as $name => [$type, $opts, $fieldConfig]) {
             $isHidden = ! ($visible[$name] ?? true);
             $answersHere = [
                 ...$context->answers,
                 ConditionFieldReference::CURRENT_ROW => $rowAnswers,
             ];
-
-            $rowAttr = $opts['row_attr'];
-            $opts['row_attr'] = array_replace(\is_array($rowAttr) ? $rowAttr : [], $this->attributes->forRowField($step, $name, $this->conditionsOf($fieldConfig), $context->answers, $isHidden));
-
             if ($isHidden) {
-                $opts = $this->fieldOptions->hidden($opts, $fieldConfig, ConditionFieldReference::CURRENT_ROW, $context->answers);
                 $hidden[] = $name;
-                if ($submitted) {
-                    unset($row[$name]);
-                }
             } else {
-                $opts = $this->fieldOptions->withOptionRules($opts, $fieldConfig, ConditionFieldReference::CURRENT_ROW, $context->answers, static fn (): array => $answersHere);
                 $rowAnswers[$name] = $row[$name] ?? null;
             }
 
             $event->getForm()->remove($name);
-            $event->getForm()->add($name, $type, $this->fullOptions->disable($opts, $full[$name] ?? []));
+            $event->getForm()->add($name, $type, $this->fullOptions->disable($this->ruledOptions($opts, $fieldConfig, $name, $context, $step, $isHidden, $answersHere), $full[$name] ?? []));
         }
 
         if ($submitted) {
-            $event->setData($row);
+            $event->setData(array_diff_key($row, array_flip($hidden)));
         }
 
         return $hidden;
+    }
+
+    /**
+     * @param array<string, mixed> $opts
+     * @param array<string, mixed> $fieldConfig
+     * @param array<string, mixed> $answersHere the answers with the row's earlier fields
+     * @return array<string, mixed>
+     */
+    private function ruledOptions(array $opts, array $fieldConfig, string $name, ConditionContext $context, string $step, bool $isHidden, array $answersHere): array
+    {
+        $rowAttr = $opts['row_attr'];
+        $opts['row_attr'] = array_replace(\is_array($rowAttr) ? $rowAttr : [], $this->attributes->forRowField($step, $name, $this->conditionsOf($fieldConfig), $context->answers, $isHidden));
+
+        return $isHidden
+            ? $this->fieldOptions->hidden($opts, $fieldConfig, ConditionFieldReference::CURRENT_ROW, $context->answers)
+            : $this->fieldOptions->withOptionRules($opts, $fieldConfig, ConditionFieldReference::CURRENT_ROW, $context->answers, static fn (): array => $answersHere);
     }
 
     /**

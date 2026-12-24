@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
+use Yiggle\Hive\Submission\Application\Export\ExportFilterQuestions;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -94,7 +95,7 @@ final class ExportFilterFactoryTest extends TestCase
     private function factory(): ExportFilterFactory
     {
         return new ExportFilterFactory(
-            new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([]))),
+            new ExportFilterQuestions(new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([])))),
             new IdentityTranslator(),
             PaymentProfiles::of(new InMemoryFormPaymentSettings()),
             $this->createStub(SpreadsheetExportWriterInterface::class),

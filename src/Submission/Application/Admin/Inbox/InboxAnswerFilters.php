@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
+use Yiggle\Hive\Submission\Application\Export\ExportFilterQuestions;
 use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 
@@ -21,7 +21,7 @@ final readonly class InboxAnswerFilters
     private const string DOMAIN = 'admin';
 
     public function __construct(
-        private ExportFilterFactory $exportFilters,
+        private ExportFilterQuestions $exportFilters,
         private ChoiceAnswers $choices,
         private TranslatorInterface $translator,
     ) {
@@ -74,7 +74,7 @@ final readonly class InboxAnswerFilters
     private function offered(FormInterface $form): array
     {
         $offered = [];
-        foreach ($this->exportFilters->questions($form) as $field) {
+        foreach ($this->exportFilters->of($form) as $field) {
             if (! $this->choices->isChoice($field['type']) || $field['options'] === []) {
                 continue;
             }

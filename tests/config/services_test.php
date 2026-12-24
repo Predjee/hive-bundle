@@ -89,11 +89,15 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\InboxFilterController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\ListSubmissionsAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
-use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\RemoveSubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionDetailAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\UpdateSubmissionAdminController;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopCartLineSource;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
@@ -309,8 +313,11 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(SubmissionAdminController::class)
-        ->tag('controller.service_arguments');
+    $services->set(GrantedSubmissions::class);
+    foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class] as $controller) {
+        $services->set($controller)
+            ->tag('controller.service_arguments');
+    }
     $services->set(CancelSubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(InboxFilterController::class)

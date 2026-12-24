@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
 use Yiggle\Hive\Submission\Application\Completion\HeldResultType;
+use Yiggle\Hive\Submission\Application\Completion\HeldSubmissions;
 
 /**
  * @internal
@@ -24,6 +25,7 @@ final readonly class FlowEndStates
     public function __construct(
         private CompletionService $completion,
         private CompletionStateInterface $completionState,
+        private HeldSubmissions $heldSubmissions,
     ) {
     }
 
@@ -56,11 +58,11 @@ final readonly class FlowEndStates
     {
         $isPost = $request->isMethod('POST');
         if ($isPost && $request->request->has(self::FILL_IN_AGAIN)) {
-            return $this->completion->release($hiveForm, $request->request->getString('_token'))
+            return $this->heldSubmissions->release($hiveForm, $request->request->getString('_token'))
                 ? SubmissionFlowResult::response(new RedirectResponse($request->getUri(), Response::HTTP_SEE_OTHER))
                 : SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN));
         }
-        $held = $this->completion->heldResult(
+        $held = $this->heldSubmissions->heldResult(
             $hiveForm,
             refresh: $isPost,
             retryToken: $isPost && $request->request->has('hive_retry') ? $request->request->getString('_token') : null,

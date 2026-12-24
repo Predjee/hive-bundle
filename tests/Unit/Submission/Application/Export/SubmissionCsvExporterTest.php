@@ -28,6 +28,7 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Submission\SubmissionExporters;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -81,7 +82,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = FieldValueMappers::core();
 
-        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
+        $exporter = SubmissionExporters::of(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator);
 
         $field = new Field();
         $field->rename('first_name');
@@ -279,7 +280,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
     private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, FormPaymentSettingsRepositoryInterface $settings): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($settings), columns: [
+        return SubmissionExporters::of(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, payments: PaymentProfiles::of($settings), columns: [
             new PaymentStatusExportColumns(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), $translator),
         ]);
     }

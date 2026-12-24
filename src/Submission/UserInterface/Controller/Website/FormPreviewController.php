@@ -82,27 +82,31 @@ final class FormPreviewController extends AbstractController
             ...$result->viewData,
             'formAction' => $url,
         ];
-        $response = new Response(null, $result->status);
 
+        return $this->withPreviewHeaders($this->page($request, $parameters, new Response(null, $result->status)));
+    }
+
+    /**
+     * Only the form when the frame reloads, otherwise the form on the site's page template when there is one.
+     *
+     * @param array<string, mixed> $parameters
+     */
+    private function page(Request $request, array $parameters, Response $response): Response
+    {
         if ($request->headers->has('Turbo-Frame')) {
-            return $this->withPreviewHeaders(
-                $this->render('@YiggleHive/submission/flow/_widget.html.twig', $parameters, $response),
-            );
+            return $this->render('@YiggleHive/submission/flow/_widget.html.twig', $parameters, $response);
         }
 
         $page = $this->pages?->resolve($request->getLocale());
         if (! $page instanceof PreviewPage) {
-            return $this->withPreviewHeaders(
-                $this->render('@YiggleHive/submission/pages/form_preview.html.twig', $parameters, $response),
-            );
+            return $this->render('@YiggleHive/submission/pages/form_preview.html.twig', $parameters, $response);
         }
-
         $request->attributes->add($page->requestAttributes);
 
-        return $this->withPreviewHeaders($this->render('@YiggleHive/submission/pages/form_preview_page.html.twig', [
+        return $this->render('@YiggleHive/submission/pages/form_preview_page.html.twig', [
             ...$parameters,
             'previewTemplate' => $page->template,
-        ], $response));
+        ], $response);
     }
 
     private function withPreviewHeaders(Response $response): Response

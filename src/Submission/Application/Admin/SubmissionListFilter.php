@@ -21,8 +21,7 @@ final readonly class SubmissionListFilter
      */
     public function __construct(
         public array $statuses = [],
-        public ?\DateTimeImmutable $from = null,
-        public ?\DateTimeImmutable $until = null,
+        public CreatedPeriod $period = new CreatedPeriod(),
         public ?bool $handled = null,
         public ?array $uuids = null,
         public array $answers = [],
@@ -63,8 +62,7 @@ final readonly class SubmissionListFilter
 
         return new self(
             $statuses,
-            self::later($this->from, $other->from),
-            self::earlier($this->until, $other->until),
+            $this->period->and($other->period),
             $this->handled ?? $other->handled,
             $this->uuids === null || $other->uuids === null ? $this->uuids ?? $other->uuids : array_values(array_intersect($this->uuids, $other->uuids)),
             $answers,
@@ -81,16 +79,6 @@ final readonly class SubmissionListFilter
      */
     public static function fromQuery(array $filter, FormInterface $form): self
     {
-        $statuses = [];
-        if (\is_string($filter['status'] ?? null)) {
-            foreach (explode(',', $filter['status']) as $value) {
-                $status = SubmissionStatus::tryFrom(trim($value));
-                if ($status !== null) {
-                    $statuses[] = $status;
-                }
-            }
-        }
-
         $period = \is_array($filter['createdAt'] ?? null) ? $filter['createdAt'] : [];
         $handled = $filter['handled'] ?? null;
         if ($handled !== null && ! $form->getSubmissionSettings()->followsUp()) {
@@ -98,9 +86,8 @@ final readonly class SubmissionListFilter
         }
 
         return new self(
-            $statuses,
-            self::day($period['from'] ?? null),
-            self::day($period['to'] ?? null)?->modify('+1 day'),
+            self::statuses($filter['status'] ?? null),
+            CreatedPeriod::ofDays($period['from'] ?? null, $period['to'] ?? null),
             match (true) {
                 $handled === true, $handled === 'true', $handled === '1' => true,
                 $handled === false, $handled === 'false', $handled === '0' => false,
@@ -109,26 +96,19 @@ final readonly class SubmissionListFilter
         );
     }
 
-    private static function later(?\DateTimeImmutable $one, ?\DateTimeImmutable $other): ?\DateTimeImmutable
+    /**
+     * @return list<SubmissionStatus> the known ones only
+     */
+    private static function statuses(mixed $list): array
     {
-        return $one === null || $other === null ? $one ?? $other : max($one, $other);
-    }
-
-    private static function earlier(?\DateTimeImmutable $one, ?\DateTimeImmutable $other): ?\DateTimeImmutable
-    {
-        return $one === null || $other === null ? $one ?? $other : min($one, $other);
-    }
-
-    private static function day(mixed $value): ?\DateTimeImmutable
-    {
-        if (! \is_string($value) || $value === '') {
-            return null;
+        $statuses = [];
+        foreach (\is_string($list) ? explode(',', $list) : [] as $value) {
+            $status = SubmissionStatus::tryFrom(trim($value));
+            if ($status !== null) {
+                $statuses[] = $status;
+            }
         }
 
-        try {
-            return new \DateTimeImmutable(substr($value, 0, 10) . ' 00:00:00');
-        } catch (\Exception) {
-            return null;
-        }
+        return $statuses;
     }
 }

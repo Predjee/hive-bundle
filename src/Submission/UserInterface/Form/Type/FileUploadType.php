@@ -13,12 +13,9 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FileKind;
-use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
-use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
@@ -31,8 +28,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
 final class FileUploadType extends AbstractType
 {
     public function __construct(
-        private readonly FileStorageInterface $storage,
-        private readonly UploadOwnershipInterface $ownership,
+        private readonly UploadReceiver $receiver,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'yiggle_hive.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
@@ -42,25 +38,29 @@ final class FileUploadType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $kinds = FileKind::listFrom($options['kinds']);
-        $maxFiles = max(1, (int) $options['max_files']);
-        $maxBytes = min(max(1, (int) $options['max_size_mb']), $this->maxFileSizeMb) * 1024 * 1024;
-
+        $limits = UploadLimits::of($options['kinds'], $options['max_files'], $options['max_size_mb'], $this->maxFileSizeMb);
         $builder->add('upload', FileType::class, [
             'mapped' => false,
             'required' => false,
             'label' => false,
-            'multiple' => $maxFiles > 1,
+            'multiple' => $limits->maxFiles > 1,
             'attr' => [
-                'accept' => FileKind::acceptAttribute($kinds),
+                'accept' => FileKind::acceptAttribute($limits->kinds),
             ],
         ]);
+        $this->addReceiving($builder, $limits);
+    }
 
+    /**
+     * @param FormBuilderInterface<mixed> $builder
+     */
+    private function addReceiving(FormBuilderInterface $builder, UploadLimits $limits): void
+    {
         $files = [];
         $errors = [];
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($kinds, $maxFiles, $maxBytes, &$files, &$errors): void {
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($limits, &$files, &$errors): void {
             $data = \is_array($event->getData()) ? $event->getData() : [];
-            [$files, $errors] = $this->receive($this->keptFiles($event->getForm(), $data), $data['upload'] ?? [], $kinds, $maxFiles, $maxBytes);
+            [$files, $errors] = $this->receiver->receive($this->receiver->keptFiles($event->getForm(), $data), $data['upload'] ?? [], $limits);
             $event->setData([
                 'upload' => null,
             ]);
@@ -69,19 +69,28 @@ final class FileUploadType extends AbstractType
             $event->setData(array_map(static fn (FileReference $file): array => $file->toArray(), $files));
         });
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use (&$files, &$errors): void {
-            $form = $event->getForm();
-            if ($form->isDisabled()) {
-                return;
-            }
-
-            if ($files === [] && $errors === [] && $form->isRequired()) {
-                $errors[] = $this->translator->trans('yiggle_hive.submission.validation.required', [], 'yiggle_hive');
-            }
-
-            foreach ($errors as $error) {
-                $form->addError(new FormError($error));
-            }
+            $this->report($event->getForm(), $files, $errors);
         });
+    }
+
+    /**
+     * A required field without files fails, unless the uploads already did.
+     *
+     * @param FormInterface<mixed> $form
+     * @param list<FileReference> $files
+     * @param list<string> $errors
+     */
+    private function report(FormInterface $form, array $files, array $errors): void
+    {
+        if ($form->isDisabled()) {
+            return;
+        }
+        if ($files === [] && $errors === [] && $form->isRequired()) {
+            $errors[] = $this->translator->trans('yiggle_hive.submission.validation.required', [], 'yiggle_hive');
+        }
+        foreach ($errors as $error) {
+            $form->addError(new FormError($error));
+        }
     }
 
     #[\Override]
@@ -123,113 +132,5 @@ final class FileUploadType extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'hive_file_upload';
-    }
-
-    /**
-     * Never more than the limit, as extra files would only fill the temporary storage.
-     *
-     * @param list<FileReference> $files
-     * @param list<FileKind> $kinds
-     * @return array{list<FileReference>, list<string>} the files and the error messages
-     */
-    private function receive(array $files, mixed $uploads, array $kinds, int $maxFiles, int $maxBytes): array
-    {
-        $errors = [];
-        foreach (\is_array($uploads) ? $uploads : [$uploads] as $upload) {
-            if (! $upload instanceof UploadedFile) {
-                continue;
-            }
-            if (\count($files) >= $maxFiles) {
-                $errors[] = $this->message('count', [
-                    '%count%' => $maxFiles,
-                ]);
-                break;
-            }
-            $error = $this->check($upload, $kinds, $maxBytes);
-            if ($error !== null) {
-                $errors[] = $error;
-                continue;
-            }
-
-            $file = FileReference::create($upload->getClientOriginalName(), (int) $upload->getSize(), (string) $upload->getMimeType());
-            $this->storage->storeTemporary($file->id, $upload->getPathname());
-            $this->ownership->own($file);
-            $files[] = $file;
-        }
-
-        if (\count($files) > $maxFiles) {
-            $errors[] = $this->message('count', [
-                '%count%' => $maxFiles,
-            ]);
-            $files = \array_slice($files, 0, $maxFiles);
-        }
-
-        return [$files, $errors];
-    }
-
-    /**
-     * @param FormInterface<mixed> $form
-     * @param array<string, mixed> $data
-     * @return list<FileReference>
-     */
-    private function keptFiles(FormInterface $form, array $data): array
-    {
-        $previous = [];
-        foreach (FileReference::listFrom($form->getData()) as $file) {
-            $previous[$file->id] = $file;
-        }
-
-        $remove = array_map(strval(...), \is_array($data['remove'] ?? null) ? $data['remove'] : []);
-        $kept = [];
-        foreach (\is_array($data['kept'] ?? null) ? $data['kept'] : [] as $id) {
-            $id = (string) $id;
-            if (preg_match(FileReference::ID_PATTERN, $id) !== 1 || \in_array($id, $remove, true) || isset($kept[$id])) {
-                continue;
-            }
-
-            $file = $previous[$id] ?? $this->ownership->get($id);
-            if ($file !== null && $this->storage->hasTemporary($id)) {
-                $kept[$id] = $file;
-            }
-        }
-
-        return array_values($kept);
-    }
-
-    /**
-     * @param list<FileKind> $kinds
-     */
-    private function check(UploadedFile $upload, array $kinds, int $maxBytes): ?string
-    {
-        if (! $upload->isValid()) {
-            return \in_array($upload->getError(), [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], true)
-                ? $this->message('size', [
-                    '%size%' => (int) ($maxBytes / 1024 / 1024),
-                ])
-                : $this->message('failed');
-        }
-
-        if ((int) $upload->getSize() > $maxBytes) {
-            return $this->message('size', [
-                '%size%' => (int) ($maxBytes / 1024 / 1024),
-            ]);
-        }
-
-        // getMimeType() looks at the content; the client-sent type and the extension alone are not trusted.
-        if (! FileKind::accepts($kinds, (string) $upload->getMimeType(), $upload->getClientOriginalExtension())) {
-            return $this->message('type', [
-                '%name%' => $upload->getClientOriginalName(),
-            ]);
-        }
-
-        return null;
-    }
-
-    /**
-     * @param array<string, int|string> $parameters
-     */
-    private function message(string $key, array $parameters = []): string
-    {
-        return $this->translator->trans('yiggle_hive.upload.validation.' . $key, $parameters, 'yiggle_hive');
     }
 }

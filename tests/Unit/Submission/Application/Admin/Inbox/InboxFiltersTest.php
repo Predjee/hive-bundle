@@ -17,10 +17,7 @@ use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\ToDoInboxFilter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
-use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
-use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
-use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Submission\Application\Export\ExportFilterQuestions;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class InboxFiltersTest extends TestCase
@@ -86,12 +83,7 @@ final class InboxFiltersTest extends TestCase
     private function filters(SubmissionAdminQueryInterface $queries): InboxFilters
     {
         $answers = new InboxAnswerFilters(
-            new ExportFilterFactory(
-                new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([]))),
-                new IdentityTranslator(),
-                PaymentProfiles::of(new InMemoryFormPaymentSettings()),
-                $this->createStub(SpreadsheetExportWriterInterface::class),
-            ),
+            new ExportFilterQuestions(new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([])))),
             FieldValueMappers::choiceAnswers(),
             new IdentityTranslator(),
         );

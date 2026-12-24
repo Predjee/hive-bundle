@@ -8,6 +8,7 @@ use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\Query\Expr\Comparison;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
@@ -150,25 +151,45 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             $condition->add($qb->expr()->in('s.progress.status', ':' . $prefix . 'statuses'));
             $qb->setParameter($prefix . 'statuses', $filter->statuses);
         }
-        if ($filter->from !== null) {
-            $condition->add(new Comparison('s.createdAt', Comparison::GTE, ':' . $prefix . 'from'));
-            $qb->setParameter($prefix . 'from', $filter->from);
-        }
-        if ($filter->until !== null) {
-            $condition->add(new Comparison('s.createdAt', Comparison::LT, ':' . $prefix . 'until'));
-            $qb->setParameter($prefix . 'until', $filter->until);
-        }
+        $this->addPeriod($qb, $condition, $filter, $prefix);
         if ($filter->handled !== null) {
-            $marked = new Comparison('s.followUp.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL');
-            if ($filter->stillToDo === []) {
-                $condition->add($marked);
-            } else {
-                $qb->setParameter($prefix . 'stillToDo', $filter->stillToDo);
-                $condition->add($filter->handled
-                    ? $qb->expr()->andX($marked, $qb->expr()->notIn('s.uuid', ':' . $prefix . 'stillToDo'))
-                    : $qb->expr()->orX($marked, $qb->expr()->in('s.uuid', ':' . $prefix . 'stillToDo')));
-            }
+            $condition->add($this->handledCondition($qb, $filter->handled, $filter->stillToDo, $prefix));
         }
+        $this->addAnswers($qb, $condition, $filter, $prefix);
+
+        return $condition->count() === 0 ? null : $condition;
+    }
+
+    private function addPeriod(QueryBuilder $qb, Andx $condition, SubmissionListFilter $filter, string $prefix): void
+    {
+        if ($filter->period->from !== null) {
+            $condition->add(new Comparison('s.createdAt', Comparison::GTE, ':' . $prefix . 'from'));
+            $qb->setParameter($prefix . 'from', $filter->period->from);
+        }
+        if ($filter->period->until !== null) {
+            $condition->add(new Comparison('s.createdAt', Comparison::LT, ':' . $prefix . 'until'));
+            $qb->setParameter($prefix . 'until', $filter->period->until);
+        }
+    }
+
+    /**
+     * @param list<string> $stillToDo
+     */
+    private function handledCondition(QueryBuilder $qb, bool $handled, array $stillToDo, string $prefix): Comparison|Andx|Orx
+    {
+        $marked = new Comparison('s.followUp.handledAt', $handled ? 'IS NOT' : 'IS', 'NULL');
+        if ($stillToDo === []) {
+            return $marked;
+        }
+        $qb->setParameter($prefix . 'stillToDo', $stillToDo);
+
+        return $handled
+            ? $qb->expr()->andX($marked, $qb->expr()->notIn('s.uuid', ':' . $prefix . 'stillToDo'))
+            : $qb->expr()->orX($marked, $qb->expr()->in('s.uuid', ':' . $prefix . 'stillToDo'));
+    }
+
+    private function addAnswers(QueryBuilder $qb, Andx $condition, SubmissionListFilter $filter, string $prefix): void
+    {
         $index = 0;
         foreach ($filter->answers as $question => $values) {
             ++$index;
@@ -180,7 +201,5 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             }
             $condition->add($anyOf);
         }
-
-        return $condition->count() === 0 ? null : $condition;
     }
 }

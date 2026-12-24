@@ -1,0 +1,169 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Submission\Application\Admin;
+
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+
+/**
+ * The answers of a submission as the editor reads them, per step, against the questions it was answered against.
+ *
+ * @internal
+ * @phpstan-type Answer array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}
+ */
+final readonly class SubmissionAnswerDisplay
+{
+    public function __construct(
+        private FieldValueMapper $values,
+        private ConditionEvaluatorInterface $conditions,
+        private FieldTypeRegistryInterface $fieldTypes,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    /**
+     * Only the answers to the fields the person saw.
+     *
+     * @return list<array{title: string, answers: list<Answer>}>
+     */
+    public function of(SubmissionInterface $submission, string $locale): array
+    {
+        $form = $submission->answeredForm();
+        $data = $submission->getData();
+
+        return $this->steps($form, $this->conditions->visibleFields($form, $data)->filter($data), $locale);
+    }
+
+    /**
+     * Without display-only fields and steps without answers.
+     *
+     * @param array<string, array<string, mixed>> $visible
+     * @return list<array{title: string, answers: list<Answer>}>
+     */
+    private function steps(FormInterface $form, array $visible, string $locale): array
+    {
+        $steps = [];
+        foreach ($form->formSteps()->ordered() as $step) {
+            $answers = [];
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($this->fieldTypes->takesAnswers($field->getType())) {
+                    $answers[] = $this->answer($field, $visible[$step->getUuid()][$field->getName()] ?? null, $locale);
+                }
+            }
+            if ($answers !== []) {
+                $steps[] = [
+                    'title' => $step->getTitle(),
+                    'answers' => $answers,
+                ];
+            }
+        }
+
+        return $steps;
+    }
+
+    /**
+     * @return Answer
+     */
+    private function answer(Field $field, mixed $answer, string $locale): array
+    {
+        $value = $this->values->map($field, $answer);
+        $label = $field->getLabel() ?: $field->getName();
+        $rows = $this->rows($field, $value, $locale);
+        if ($rows === null) {
+            return [
+                'label' => $label,
+                'value' => $this->display($value, $locale),
+            ];
+        }
+
+        return [
+            'label' => $label,
+            'value' => $rows === [] ? '–' : (string) \count($rows),
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * Null for any other field.
+     *
+     * @return list<list<array{label: string, value: string}>>|null
+     */
+    private function rows(Field $field, mixed $value, string $locale): ?array
+    {
+        if (($field->getConfig()['rowFields'] ?? []) === []) {
+            return null;
+        }
+        if (! \is_array($value) || ! array_is_list($value)) {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($value as $entry) {
+            $fields = $this->rowFields(\is_array($entry) ? $entry : [], $locale);
+            if ($fields !== []) {
+                $rows[] = $fields;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param array<mixed> $entry
+     * @return list<array{label: string, value: string}> the answered fields of one row
+     */
+    private function rowFields(array $entry, string $locale): array
+    {
+        $fields = [];
+        foreach ($entry as $item) {
+            if (! \is_array($item) || ! \is_string($item['label'] ?? null)) {
+                continue;
+            }
+            $text = $this->display($item['value'] ?? null, $locale);
+            if ($text !== '–') {
+                $fields[] = [
+                    'label' => $item['label'],
+                    'value' => $text,
+                ];
+            }
+        }
+
+        return $fields;
+    }
+
+    private function display(mixed $value, string $locale): string
+    {
+        if ($value === null || $value === '' || $value === []) {
+            return '–';
+        }
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('d-m-Y');
+        }
+        if ($value instanceof TranslatableInterface) {
+            return $value->trans($this->translator, $locale);
+        }
+        if (\is_bool($value)) {
+            return $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale);
+        }
+        if (\is_array($value)) {
+            $parts = [];
+            foreach ($value as $key => $item) {
+                $text = \is_array($item) ? '(' . $this->display($item, $locale) . ')' : $this->display($item, $locale);
+                $parts[] = \is_string($key) ? $key . ': ' . $text : $text;
+            }
+
+            return implode(array_is_list($value) && ! array_filter($value, \is_array(...)) ? ', ' : '; ', $parts);
+        }
+
+        return \is_scalar($value) || $value instanceof \Stringable ? (string) $value : '–';
+    }
+}

@@ -42,7 +42,6 @@ final readonly class SubmissionExportFilter
         $allowed = null;
         foreach ($this->fields as $field) {
             $set = new ConditionSet('all', [$field->rule]);
-
             if (! $field->isRowFilter()) {
                 if (! $evaluator->isSatisfied($set, $data)) {
                     return false;
@@ -50,18 +49,7 @@ final readonly class SubmissionExportFilter
                 continue;
             }
 
-            $rows = $data[$field->stepUuid][$field->group] ?? [];
-            $matching = [];
-            foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
-                $context = [
-                    ...$data,
-                    ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],
-                ];
-                if ($evaluator->isSatisfied($set, $context)) {
-                    $matching[] = $index;
-                }
-            }
-
+            $matching = self::matchingRowsOf($evaluator, $set, $data, $data[$field->stepUuid][$field->group] ?? []);
             $allowed = $allowed === null ? $matching : array_values(array_intersect($allowed, $matching));
             if ($allowed === []) {
                 return false;
@@ -69,5 +57,25 @@ final readonly class SubmissionExportFilter
         }
 
         return $allowed;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return list<int>
+     */
+    private static function matchingRowsOf(ConditionEvaluatorInterface $evaluator, ConditionSet $set, array $data, mixed $rows): array
+    {
+        $matching = [];
+        foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
+            $context = [
+                ...$data,
+                ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],
+            ];
+            if ($evaluator->isSatisfied($set, $context)) {
+                $matching[] = $index;
+            }
+        }
+
+        return $matching;
     }
 }

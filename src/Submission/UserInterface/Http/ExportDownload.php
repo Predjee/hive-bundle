@@ -52,18 +52,7 @@ final readonly class ExportDownload
             return $response;
         }
 
-        $response = new StreamedResponse(function () use ($headers, $rows): void {
-            $handle = fopen('php://output', 'wb');
-            if (! \is_resource($handle)) {
-                throw new \RuntimeException('Unable to open the output stream for a CSV download.');
-            }
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, array_map($this->cellSanitizer->sanitize(...), $headers), ';', escape: '');
-            foreach ($rows as $row) {
-                fputcsv($handle, array_map(fn (mixed $cell): string => $this->cellSanitizer->sanitize(self::text($cell)), $row), ';', escape: '');
-            }
-            fclose($handle);
-        });
+        $response = new StreamedResponse(fn () => $this->writeCsv($headers, $rows));
         $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
         $response->headers->set('Content-Disposition', $response->headers->makeDisposition(
             ResponseHeaderBag::DISPOSITION_ATTACHMENT,
@@ -71,6 +60,24 @@ final readonly class ExportDownload
         ));
 
         return $response;
+    }
+
+    /**
+     * @param list<string> $headers
+     * @param iterable<list<string|int|float|\DateTimeInterface|ExportAmount|null>> $rows
+     */
+    private function writeCsv(array $headers, iterable $rows): void
+    {
+        $handle = fopen('php://output', 'wb');
+        if (! \is_resource($handle)) {
+            throw new \RuntimeException('Unable to open the output stream for a CSV download.');
+        }
+        fwrite($handle, "\xEF\xBB\xBF");
+        fputcsv($handle, array_map($this->cellSanitizer->sanitize(...), $headers), ';', escape: '');
+        foreach ($rows as $row) {
+            fputcsv($handle, array_map(fn (mixed $cell): string => $this->cellSanitizer->sanitize(self::text($cell)), $row), ';', escape: '');
+        }
+        fclose($handle);
     }
 
     private static function text(string|int|float|\DateTimeInterface|ExportAmount|null $cell): string

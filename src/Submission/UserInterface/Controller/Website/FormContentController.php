@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 use Yiggle\Hive\Submission\UserInterface\Form\Flow\SubmissionFlowType;
+use Yiggle\Hive\Submission\UserInterface\FormMount\FormMount;
 use Yiggle\Hive\Submission\UserInterface\FormMount\HybridFormMountResolver;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 
@@ -44,30 +45,7 @@ final class FormContentController extends ContentController
         bool $preview = false,
         bool $partial = false,
     ): Response {
-        if ($request->isMethod('POST') && $request->request->has('hive_flow')) {
-            $payload = $request->request->all('hive_flow');
-            $formId = $payload[SubmissionFlowType::FORM_ID_FIELD] ?? null;
-
-            if (\is_string($formId) && $formId !== '') {
-                $result = $this->submissionFlow->run($request, $formId);
-
-                if ($result->response) {
-                    return $result->response;
-                }
-
-                if ($request->headers->has('Turbo-Frame')) {
-                    return $this->render(
-                        '@YiggleHive/submission/flow/_widget.html.twig',
-                        $result->viewData,
-                        new Response(null, $result->status),
-                    );
-                }
-
-                $request->attributes->set($this->attrKey($formId), $result->viewData);
-            }
-        }
-
-        return parent::indexAction($request, $object, $view, $preview, $partial);
+        return $this->posted($request) ?? parent::indexAction($request, $object, $view, $preview, $partial);
     }
 
     /**
@@ -79,45 +57,72 @@ final class FormContentController extends ContentController
     protected function resolveSuluParameters(DimensionContentInterface $object, string $webspaceKey, bool $normalize): array
     {
         $params = parent::resolveSuluParameters($object, $webspaceKey, $normalize);
-
-        $params['hive_form_views'] = [];
-
         $mounts = $this->mountResolver->resolve($params);
-        if (! $mounts) {
-            return $params;
-        }
-
         $request = $this->requestStack->getCurrentRequest();
-        if (! $request) {
-            return $params;
+        $params['hive_form_views'] = $mounts !== [] && $request !== null ? $this->formViews($request, $mounts) : [];
+
+        return $params;
+    }
+
+    /**
+     * A posted step of one of the page's forms. Null renders the page, with that form's result in its place.
+     */
+    private function posted(Request $request): ?Response
+    {
+        $formId = $request->isMethod('POST') ? ($request->request->all('hive_flow')[SubmissionFlowType::FORM_ID_FIELD] ?? null) : null;
+        if (! \is_string($formId) || $formId === '') {
+            return null;
         }
 
+        $result = $this->submissionFlow->run($request, $formId);
+        if ($result->response) {
+            return $result->response;
+        }
+        if ($request->headers->has('Turbo-Frame')) {
+            return $this->render('@YiggleHive/submission/flow/_widget.html.twig', $result->viewData, new Response(null, $result->status));
+        }
+        $request->attributes->set($this->attrKey($formId), $result->viewData);
+
+        return null;
+    }
+
+    /**
+     * @param list<FormMount> $mounts
+     *
+     * @return array<string, mixed> per mount key
+     */
+    private function formViews(Request $request, array $mounts): array
+    {
         $formViews = [];
-
         foreach ($mounts as $mount) {
-            $uuid = $mount->formUuid;
-            $key = $mount->key;
-            $attrKey = $this->attrKey($uuid);
-
-            if ($request->attributes->has($attrKey)) {
-                $formViews[$key] = $request->attributes->get($attrKey);
-            } else {
-                $result = $this->submissionFlow->run($request, $uuid);
-                if ($result->notFound || $result->response) {
-                    continue;
-                }
-                $formViews[$key] = $result->viewData;
+            $formView = $this->formView($request, $mount);
+            if ($formView === null) {
+                continue;
             }
-
-            $form = $formViews[$key]['hiveForm'] ?? null;
+            $formViews[$mount->key] = $formView;
+            $form = $formView['hiveForm'] ?? null;
             if ($form instanceof FormInterface) {
                 $this->cacheLifetime->limitTo($form);
             }
         }
 
-        $params['hive_form_views'] = $formViews;
+        return $formViews;
+    }
 
-        return $params;
+    /**
+     * The result of a step posted earlier in this request, or the form as it opens. Null when it does not show.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function formView(Request $request, FormMount $mount): ?array
+    {
+        $posted = $request->attributes->get($this->attrKey($mount->formUuid));
+        if (\is_array($posted)) {
+            return $posted;
+        }
+        $result = $this->submissionFlow->run($request, $mount->formUuid);
+
+        return $result->notFound || $result->response ? null : $result->viewData;
     }
 
     private function attrKey(string $formId): string

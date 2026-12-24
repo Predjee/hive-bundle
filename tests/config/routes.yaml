@@ -41,8 +41,20 @@ admin_processing_controller:
     resource: ../../src/Processing/UserInterface/Controller/Admin/ProcessingAdminController.php
     type: attribute
 
-admin_submission_controller:
-    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionAdminController.php
+admin_submission_list_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/ListSubmissionsAdminController.php
+    type: attribute
+
+admin_submission_detail_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionDetailAdminController.php
+    type: attribute
+
+admin_submission_update_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/UpdateSubmissionAdminController.php
+    type: attribute
+
+admin_submission_remove_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/RemoveSubmissionAdminController.php
     type: attribute
 
 admin_inbox_filter_controller:

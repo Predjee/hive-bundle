@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcomeType;
@@ -25,11 +22,9 @@ final readonly class FlowFinisher
     public function __construct(
         private CompletionService $completion,
         private FlowGate $gate,
-        private FlowEndStates $endStates,
         private FlowPrefill $prefill,
         private FlowReturnUrl $returnUrl,
-        private FlowPages $pages,
-        private LoggerInterface $logger = new NullLogger(),
+        private FlowOutcomes $outcomes,
     ) {
     }
 
@@ -43,43 +38,24 @@ final readonly class FlowFinisher
             return $refused;
         }
 
-        $id = $hiveForm->getUuid();
         $outcome = $this->completion->complete(
             form: $hiveForm,
             data: $this->answers($flow),
             currency: $currency,
-            returnUrl: $this->returnUrl->of($request, $id),
+            returnUrl: $this->returnUrl->of($request, $hiveForm->getUuid()),
             summary: $receipt,
         );
-
         if ($outcome->isRefusal()) {
-            [$message, $parameters] = $outcome->refusalMessage($hiveForm);
-            $this->logger->notice('Yiggle Hive: submission refused.', [
-                'form' => $id,
-                'reason' => $message,
-            ]);
-
-            return $this->pages->refused($hiveForm, $flow, $receipt, $message, Response::HTTP_CONFLICT, $parameters);
+            return $this->outcomes->refused($hiveForm, $flow, $receipt, $outcome);
         }
 
         $flow->getConfig()->getDataStorage()->clear();
-
         if ($outcome->type === CompletionOutcomeType::Unavailable) {
-            $this->logger->notice('Yiggle Hive: submission refused, no places left.', [
-                'form' => $id,
-                'reason' => $outcome->unavailableReason,
-            ]);
-
-            return SubmissionFlowResult::unavailable($hiveForm, (string) $outcome->unavailableReason, Response::HTTP_CONFLICT);
+            return $this->outcomes->unavailable($hiveForm, $outcome);
         }
-
         $this->prefill->forget($request, $hiveForm);
 
-        return match ($outcome->type) {
-            CompletionOutcomeType::Held => $this->endStates->held($request, $hiveForm) ?? SubmissionFlowResult::notFound(),
-            CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $outcome->redirectUrl),
-            default => SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $id)),
-        };
+        return $this->outcomes->finished($request, $hiveForm, $outcome);
     }
 
     /**

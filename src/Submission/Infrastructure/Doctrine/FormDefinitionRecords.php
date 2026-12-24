@@ -35,8 +35,22 @@ final readonly class FormDefinitionRecords implements FormDefinitionRecordsInter
             return $stored;
         }
 
-        // Stored outside the unit of work: two visitors of a changed form may store the same content at once, and a
-        // failed flush would close the entity manager.
+        $this->insert($definition, $hash);
+
+        $record = $this->entityManager->find(FormDefinitionRecord::class, $hash);
+        if (! $record instanceof FormDefinitionRecord) {
+            throw new \LogicException(\sprintf('The definition %s of form %s was not stored.', $hash, $definition->formUuid));
+        }
+
+        return $record;
+    }
+
+    /**
+     * Stored outside the unit of work: two visitors of a changed form may store the same content at once, and a failed
+     * flush would close the entity manager.
+     */
+    private function insert(FormDefinition $definition, string $hash): void
+    {
         try {
             $this->entityManager->getConnection()->insert('hive_form_definitions', [
                 'hash' => $hash,
@@ -51,12 +65,5 @@ final readonly class FormDefinitionRecords implements FormDefinitionRecordsInter
             ]);
         } catch (UniqueConstraintViolationException) {
         }
-
-        $record = $this->entityManager->find(FormDefinitionRecord::class, $hash);
-        if (! $record instanceof FormDefinitionRecord) {
-            throw new \LogicException(\sprintf('The definition %s of form %s was not stored.', $hash, $definition->formUuid));
-        }
-
-        return $record;
     }
 }

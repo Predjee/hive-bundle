@@ -188,42 +188,41 @@ final readonly class FieldValueMapper
     {
         $mapped = [];
         $processedKeys = [];
-
         foreach ($rowFields as $fieldConfig) {
             $name = $fieldConfig['name'] ?? null;
-            if (! is_string($name) || ! array_key_exists($name, $entry)) {
-                continue;
+            if (is_string($name) && array_key_exists($name, $entry)) {
+                $mapped[] = [
+                    'label' => (string) ($fieldConfig['label'] ?? $name),
+                    'value' => $this->mapRowValue($fieldConfig, $entry[$name]),
+                    'width' => (int) ($fieldConfig['width'] ?? 12),
+                ];
+                $processedKeys[] = $name;
             }
-
-            $rawValue = $entry[$name];
-            $options = is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [];
-
-            $display = $this->displayType($fieldConfig['type'] ?? null);
-            $displayValue = match (true) {
-                $display !== null => $display->displayValue($fieldConfig, $rawValue),
-                is_array($rawValue) => $this->renderValueSafe($rawValue),
-                default => $this->mapScalar($rawValue, $fieldConfig, $options),
-            };
-
-            $mapped[] = [
-                'label' => (string) ($fieldConfig['label'] ?? $name),
-                'value' => $displayValue,
-                'width' => (int) ($fieldConfig['width'] ?? 12),
-            ];
-            $processedKeys[] = $name;
         }
 
-        foreach ($entry as $key => $value) {
-            if (! in_array($key, $processedKeys, true)) {
-                $mapped[] = [
-                    'label' => ucfirst((string) $key),
-                    'value' => is_array($value) ? $this->renderValueSafe($value) : $value,
-                    'width' => 12,
-                ];
-            }
+        foreach (array_filter($entry, static fn (int|string $key): bool => ! in_array($key, $processedKeys, true), \ARRAY_FILTER_USE_KEY) as $key => $value) {
+            $mapped[] = [
+                'label' => ucfirst((string) $key),
+                'value' => is_array($value) ? $this->renderValueSafe($value) : $value,
+                'width' => 12,
+            ];
         }
 
         return $mapped;
+    }
+
+    /**
+     * @param array<string, mixed> $fieldConfig
+     */
+    private function mapRowValue(array $fieldConfig, mixed $rawValue): mixed
+    {
+        $display = $this->displayType($fieldConfig['type'] ?? null);
+
+        return match (true) {
+            $display !== null => $display->displayValue($fieldConfig, $rawValue),
+            is_array($rawValue) => $this->renderValueSafe($rawValue),
+            default => $this->mapScalar($rawValue, $fieldConfig, is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : []),
+        };
     }
 
     private function renderValueSafe(mixed $value): string

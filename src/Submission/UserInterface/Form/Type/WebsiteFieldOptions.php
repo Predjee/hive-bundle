@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
+
+use Symfony\Component\Form\FormTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
+
+/**
+ * The Symfony form type and options of a question on the website, before its conditions apply.
+ *
+ * @internal
+ */
+final readonly class WebsiteFieldOptions
+{
+    public function __construct(
+        private FieldTypeRegistryInterface $registry,
+        private WebsiteFieldTypes $websiteTypes,
+    ) {
+    }
+
+    /**
+     * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}
+     */
+    public function ofStepField(StepField $stepField): array
+    {
+        $field = $stepField->getField();
+        $config = $field->getConfig();
+        $website = $this->websiteTypes->get($field->getType());
+
+        $options = $website->buildSymfonyOptions($config);
+        $options['label'] = $config['label'] ?? $field->getLabel();
+        $options['required'] = $stepField->isRequired();
+        $options['constraints'] = $this->registry->get($field->getType())->getConstraints([
+            ...$config,
+            'required' => $stepField->isRequired(),
+        ]);
+        $options['row_attr'] = array_replace($options['row_attr'] ?? [], [
+            'class' => trim(($options['row_attr']['class'] ?? '') . ' hive-field'),
+            'data-hive-width' => $stepField->getWidth() ?: 12,
+        ]);
+
+        return [$website->getSymfonyType(), $options];
+    }
+
+    /**
+     * Null for a row field without a known type or a name.
+     *
+     * @param array<string, mixed> $fieldConfig
+     * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}|null
+     */
+    public function ofRowField(array $fieldConfig): ?array
+    {
+        $type = (string) ($fieldConfig['type'] ?? '');
+        $name = (string) ($fieldConfig['name'] ?? '');
+        if ($type === '' || $name === '' || ! $this->registry->has($type)) {
+            return null;
+        }
+
+        $website = $this->websiteTypes->get($type);
+        $options = $website->buildSymfonyOptions($fieldConfig);
+        $options['label'] = $fieldConfig['label'] ?? $options['label'] ?? $name;
+        $options['required'] = (bool) ($fieldConfig['required'] ?? $options['required'] ?? false);
+        $options['constraints'] = $this->registry->get($type)->getConstraints($fieldConfig);
+        $width = (int) ($fieldConfig['width'] ?? 12);
+        $options['row_attr'] = array_merge($options['row_attr'] ?? [], [
+            'data-hive-width' => $width,
+            'class' => trim(($options['row_attr']['class'] ?? '') . ' hive-field-wrapper'),
+        ]);
+        $options['attr'] = array_merge($options['attr'] ?? [], [
+            'data-hive-width' => $width,
+        ]);
+
+        return [$website->getSymfonyType(), $options];
+    }
+}

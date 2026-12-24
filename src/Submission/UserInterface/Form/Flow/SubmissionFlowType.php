@@ -67,18 +67,7 @@ final class SubmissionFlowType extends AbstractFlowType
         $hiveForm = $options['hive_form'];
 
         $steps = $this->sortedSteps($hiveForm);
-
-        foreach ($steps as $stepEntity) {
-            $uuid = $stepEntity->getUuid();
-
-            $builder->addStep($uuid, DynamicStepType::class, [
-                'label' => $stepEntity->getTitle(),
-                'help' => $stepEntity->getStepInstruction(),
-                'translation_domain' => 'yiggle_hive',
-                'step' => $stepEntity,
-                'property_path' => '[' . $uuid . ']',
-            ], skip: fn (mixed $data): bool => ! $this->visibility($hiveForm, $data)->isStepVisible($uuid));
-        }
+        $this->addSteps($builder, $hiveForm, $steps);
 
         $this->addSpamChecks($builder, $hiveForm);
         $builder->add(self::FORM_ID_FIELD, HiddenType::class, [
@@ -92,6 +81,26 @@ final class SubmissionFlowType extends AbstractFlowType
             'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $hiveForm, $options['data_storage']),
             'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
         ]);
+    }
+
+    /**
+     * A step the conditions hide is skipped.
+     *
+     * @param FormFlowBuilderInterface<mixed> $builder
+     * @param list<Step> $steps
+     */
+    private function addSteps(FormFlowBuilderInterface $builder, FormInterface $hiveForm, array $steps): void
+    {
+        foreach ($steps as $stepEntity) {
+            $uuid = $stepEntity->getUuid();
+            $builder->addStep($uuid, DynamicStepType::class, [
+                'label' => $stepEntity->getTitle(),
+                'help' => $stepEntity->getStepInstruction(),
+                'translation_domain' => 'yiggle_hive',
+                'step' => $stepEntity,
+                'property_path' => '[' . $uuid . ']',
+            ], skip: fn (mixed $data): bool => ! $this->visibility($hiveForm, $data)->isStepVisible($uuid));
+        }
     }
 
     #[\Override]

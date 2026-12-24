@@ -122,9 +122,10 @@ sequenceDiagram
     end
 ```
 
-`SubmissionFlow` only orchestrates: `FlowEndStates` decides what replaces the steps, `FlowPages` runs the Symfony
-form flow and knows when its last visible step was sent, `FlowGate` turns the submit gate's refusals into pages and
-`FlowFinisher` completes a finished form, or finishes an editor's preview without storing anything.
+`SubmissionFlow` only orchestrates: `FlowStart` opens the form and asks `FlowEndStates` what replaces the steps,
+`FlowPages` runs the Symfony form flow and knows when its last visible step was sent, `FlowGate` turns the submit
+gate's refusals into pages and `FlowFinisher` completes a finished form, or finishes an editor's preview without
+storing anything; `FlowOutcomes` turns the completion's outcome into the page the visitor sees.
 
 `FormContentController` does the same for a form placed on a Sulu page. Spam checks (`SpamGuard`) run before
 completion. One condition evaluator decides visibility on the server, and the JavaScript mirrors it
@@ -187,7 +188,7 @@ stateDiagram-v2
 ### Orders
 
 A submission with a non-empty receipt places an *order* ([ADR 019](../adr/019-order-in-core-shop-in-bridge-product-in-pim.md)).
-`SubmissionCreator` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
+`SubmissionStore` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
 order are written together. Core binds `NoStoredReceipts`, which stores nothing; Ordering binds `OrderBook`, which
 turns the receipt into `Order` and `OrderLine` rows without recalculating anything. Lines are written once and never
 updated. A discount becomes a line per VAT rate; lines sharing a position are one receipt line again when read.

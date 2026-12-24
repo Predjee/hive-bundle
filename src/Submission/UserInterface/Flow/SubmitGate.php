@@ -9,7 +9,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Submission\Application\Completion\CompletionService;
+use Yiggle\Hive\Submission\Application\Security\CaptchaCheck;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final readonly class SubmitGate
 {
     public function __construct(
-        private CompletionService $completion,
+        private CaptchaCheck $captcha,
         private ?SpamGuard $spamGuard = null,
         private LoggerInterface $logger = new NullLogger(),
     ) {
@@ -50,15 +50,7 @@ final readonly class SubmitGate
             return SubmitVerdict::CaptchaFailed;
         }
 
-        $suspicion = $this->spamGuard?->suspicion($request, $formId);
-        $this->spamGuard?->forget($request, $formId);
-        if ($suspicion !== null) {
-            $this->logger->warning('Yiggle Hive: submission blocked as spam.', [
-                'form' => $formId,
-                'reason' => $suspicion,
-                'network' => self::network($request),
-            ]);
-
+        if ($this->isSpam($request, $formId)) {
             return SubmitVerdict::Spam;
         }
 
@@ -71,12 +63,28 @@ final readonly class SubmitGate
         return SubmitVerdict::Accepted;
     }
 
+    private function isSpam(Request $request, string $formId): bool
+    {
+        $suspicion = $this->spamGuard?->suspicion($request, $formId);
+        $this->spamGuard?->forget($request, $formId);
+        if ($suspicion === null) {
+            return false;
+        }
+        $this->logger->warning('Yiggle Hive: submission blocked as spam.', [
+            'form' => $formId,
+            'reason' => $suspicion,
+            'network' => self::network($request),
+        ]);
+
+        return true;
+    }
+
     private function passesCaptcha(Request $request, FormInterface $form): bool
     {
-        $field = $this->completion->captchaResponseField($form);
+        $field = $this->captcha->responseField($form);
         $token = $field !== null ? $request->request->get($field) : null;
 
-        return $this->completion->passesCaptcha($form, \is_string($token) ? $token : null, $request->getClientIp());
+        return $this->captcha->passes($form, \is_string($token) ? $token : null, $request->getClientIp());
     }
 
     private function logRateLimited(Request $request, string $formId): void

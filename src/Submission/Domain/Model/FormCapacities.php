@@ -48,20 +48,30 @@ final readonly class FormCapacities
                 if ($rows !== [] && $field->getName() === $placeGroup) {
                     $placeRows = [$step->getUuid(), $field->getName()];
                 }
-                foreach ($rows as $rowField) {
-                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || $rowField['name'] === '') {
-                        continue;
-                    }
-                    $key = self::rowField($field->getName(), $rowField['name']);
-                    foreach (self::capacities($rowField) as $value => $places) {
-                        $options[$step->getUuid()][$key][$value] = $places;
-                        $rowFields[$step->getUuid()][$key] = [$field->getName(), $rowField['name']];
-                    }
-                }
+                self::addRowFields($options, $rowFields, $step->getUuid(), $field->getName(), $rows);
             }
         }
 
         return new self($form, $options, $rowFields, $placeRows);
+    }
+
+    /**
+     * @param OptionCounts $options
+     * @param array<string, array<string, array{string, string}>> $rowFields
+     * @param array<mixed> $rows the row fields of a repeatable group
+     */
+    private static function addRowFields(array &$options, array &$rowFields, string $stepUuid, string $group, array $rows): void
+    {
+        foreach ($rows as $rowField) {
+            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || $rowField['name'] === '') {
+                continue;
+            }
+            $key = self::rowField($group, $rowField['name']);
+            foreach (self::capacities($rowField) as $value => $places) {
+                $options[$stepUuid][$key][$value] = $places;
+                $rowFields[$stepUuid][$key] = [$group, $rowField['name']];
+            }
+        }
     }
 
     public static function rowField(string $group, string $field): string

@@ -52,12 +52,22 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
             return null;
         }
 
+        return new PreviewPage($template, [
+            RequestAnalyzer::SULU_ATTRIBUTE => $this->requestAttributes($webspace, $locale),
+            'webspace' => $webspace->getKey(),
+        ]);
+    }
+
+    /**
+     * The preview route lies outside any webspace; the page template needs one for its navigation and links.
+     */
+    private function requestAttributes(Webspace $webspace, string $locale): RequestAttributes
+    {
         $portalInformation = $this->webspaces
             ->findPortalInformationsByWebspaceKeyAndLocale($webspace->getKey(), $locale, $this->environment);
         $portalInformation = $portalInformation === [] ? null : reset($portalInformation);
 
-        // The preview route lies outside any webspace; the page template needs one for its navigation and links.
-        $suluAttributes = new RequestAttributes([
+        return new RequestAttributes([
             'webspace' => $webspace,
             'locale' => $locale,
             'localization' => $webspace->getLocalization($locale),
@@ -65,11 +75,6 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
             'portalUrl' => $portalInformation?->getUrl(),
             'resourceLocatorPrefix' => $portalInformation?->getPrefix(),
             'portalInformation' => $portalInformation,
-        ]);
-
-        return new PreviewPage($template, [
-            RequestAnalyzer::SULU_ATTRIBUTE => $suluAttributes,
-            'webspace' => $webspace->getKey(),
         ]);
     }
 
