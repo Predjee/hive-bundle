@@ -14,6 +14,15 @@ export function rowSummary(row) {
   return [row?.kindLabel, row?.discount].filter((part) => typeof part === 'string' && part.trim() !== '').join(' · ') || null;
 }
 
+/** How often it was used; a series says it in its own sentence, a single code needs the word. */
+export function usesLine(row, t) {
+  if (typeof row?.uses !== 'string' || row.uses === '') {
+    return null;
+  }
+
+  return row.kind === 'series' ? row.uses : t('uses_line', { uses: row.uses });
+}
+
 /** The facts of a row in the order the pane shows them; dates as days, what is missing left out. */
 export function factsOf(row, day) {
   if (!row) {

@@ -1728,6 +1728,7 @@ yiggle_hive:
       max_uses: 'Maximaal aantal keer te gebruiken (leeg: onbeperkt)'
       max_uses_info: 'Gebruik telt pas als de inschrijving betaald of afgerond is.'
       uses: Gebruikt
+      uses_line: 'Gebruikt: {uses}'
       uses_of: '{used} van {max}'
       forms: 'Alleen voor deze formulieren'
       forms_info: 'Leeg laten om de code te laten gelden voor elk formulier met kortingscodes aan.'

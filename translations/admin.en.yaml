@@ -1728,6 +1728,7 @@ yiggle_hive:
       max_uses: 'Maximum number of uses (empty: unlimited)'
       max_uses_info: 'A use counts once the registration is paid or completed.'
       uses: Used
+      uses_line: 'Used: {uses}'
       uses_of: '{used} of {max}'
       forms: 'Only for these forms'
       forms_info: 'Leave empty to use the code on every form with discount codes switched on.'
