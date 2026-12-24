@@ -25,6 +25,10 @@ admin_submission_export_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute
 
+admin_submission_export_controller_options:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportOptionsController.php
+    type: attribute
+
 form_wizard_website:
     resource: website
     type: yiggle_hive

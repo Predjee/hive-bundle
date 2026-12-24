@@ -4,12 +4,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { functionSizes, moduleLines } from '../Support/jsSource.mjs';
 
-// The baseline holds the modules that were over a limit when the limits became hard. An entry only goes down: a
-// module that grows fails, and one that shrinks must lower or drop its entry.
 const MODULE_LINES = 250;
 const FUNCTION_LINES = 60;
 const ADMIN = new URL('../../assets/admin/', import.meta.url);
-const BASELINE = new URL('../Fixtures/admin-code-size-baseline.json', import.meta.url);
 
 export function offence(source) {
   const lines = moduleLines(source);
@@ -34,12 +31,11 @@ export function offenders() {
   );
 }
 
-test('no admin module goes over a limit beyond the baseline', () => {
+test('no admin module goes over a limit', () => {
   assert.deepEqual(
     offenders(),
-    JSON.parse(readFileSync(BASELINE, 'utf8')),
-    `A module grew past a limit (module ${MODULE_LINES} lines, function ${FUNCTION_LINES}): split it by responsibility. `
-      + 'Or it shrank: lower or drop its entry in tests/Fixtures/admin-code-size-baseline.json.',
+    {},
+    `A module is over a limit (module ${MODULE_LINES} lines, function ${FUNCTION_LINES}): split it by responsibility.`,
   );
 });
 

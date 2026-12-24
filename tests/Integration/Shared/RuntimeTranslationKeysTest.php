@@ -46,7 +46,6 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         'src/Ordering/Infrastructure/Sulu/Inbox/ExtraPaymentDetailContributor.php' => ['trans', 'yiggle_hive.commerce.extra_payment.', 'admin'],
         'src/Submission/UserInterface/Form/Type/UploadReceiver.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
         'src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php' => ['trans', 'yiggle_hive.submission.inbox.cancel.', 'admin'],
-        'src/Catalog/UserInterface/Controller/Admin/CatalogTransferAdminController.php' => ['trans', 'yiggle_hive.catalog.transfer.error.', 'admin'],
     ];
 
     public function testEveryPlaceThatBuildsAKeyIsCovered(): void
@@ -139,7 +138,6 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.tax.number.' => ['yiggle_hive', $taxNames],
             'yiggle_hive.commerce.discount_series.' => ['admin', ['export_code', 'export_used', 'export_used_on']],
             'yiggle_hive.catalog.transfer.column.' => ['admin', TransferColumn::IDENTITY],
-            'yiggle_hive.catalog.transfer.error.' => ['admin', ['file_invalid', 'file_unreadable']],
             'yiggle_hive.commerce.extra_payment.dialog.' => ['admin', ['done', 'on_its_way']],
             'yiggle_hive.mail.extra_payment.' => ['yiggle_hive', self::values(ExtraPaymentKind::cases())],
             'yiggle_hive.commerce.payment_status.' => ['yiggle_hive', self::values(PaymentStatus::cases())],

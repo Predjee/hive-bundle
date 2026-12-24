@@ -78,6 +78,7 @@ use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HelpAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HouseStyleAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Export\ExportRows;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
@@ -86,6 +87,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\ExportableForms;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\GrantedSubmissions;
@@ -95,6 +97,7 @@ use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminContr
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\RemoveSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionDetailAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportOptionsController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\UpdateSubmissionAdminController;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
@@ -294,6 +297,10 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->public()
         ->tag('controller.service_arguments');
+    $services->set(SubmissionExportOptionsController::class)
+        ->tag('controller.service_arguments');
+    $services->set(ExportableForms::class);
+    $services->set(ExportRows::class);
 
     $services->set(TestAdminMailRecipient::class);
     $services->alias(AdminMailRecipientInterface::class, TestAdminMailRecipient::class);

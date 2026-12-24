@@ -10,7 +10,7 @@ is checked on the diff, by Claude, before `git commit`. A change that breaks one
 Read `git diff --cached` as a reviewer who did not write it, against each section below. Fix what fails, then commit.
 In the final summary, name any rule that was knowingly bent and why.
 
-List every touched file that is over a size limit or in a size or style baseline. For each one, the diff makes it
+List every touched file that is in the complexity or style baseline. For each one, the diff makes it
 smaller or the summary names the refactor ticket that will.
 
 ## Architectural quality before 1.0
@@ -52,8 +52,7 @@ Judge a change by whether it moves the code towards the target architecture of A
 - **SOLID.** One reason to change per class.
 - **Size limits are hard.** A PHP class at most 250 lines, a method at most 30, a constructor at most 6
   dependencies; an admin JS module at most 250 lines, a function or component at most 60. A change that would cross a
-  limit splits by responsibility first. `CodeSizeTest` and `tests/js/code_size.test.mjs` enforce this; the baseline of
-  older files only shrinks.
+  limit splits by responsibility first. `CodeSizeTest` and `tests/js/code_size.test.mjs` enforce this on every file.
 - **Thin entry points.** Controllers, message handlers, console commands and Sulu admin classes translate input and
   delegate. Rules, calculations and decisions live in a domain object or one focused application service.
 - **No fat services.** A service that branches on a type, kind or mode to do unrelated work is split per case

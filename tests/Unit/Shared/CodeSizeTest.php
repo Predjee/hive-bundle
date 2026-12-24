@@ -9,24 +9,15 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Tests\Support\CodeSize\PhpCodeSize;
 use Yiggle\Hive\Tests\Support\CodeSize\PhpCodeSizeLimits;
 
-/**
- * The baseline holds the classes that were over a limit when the limits became hard. An entry only goes down: a
- * class that grows fails, and one that shrinks must lower or drop its entry.
- */
 final class CodeSizeTest extends TestCase
 {
-    private const string BASELINE = __DIR__ . '/../../Fixtures/code-size-baseline.php';
-
-    public function testNoClassGoesOverALimitBeyondTheBaseline(): void
+    public function testNoClassGoesOverALimit(): void
     {
-        $baseline = require self::BASELINE;
-
         self::assertSame(
-            $baseline,
+            [],
             PhpCodeSizeLimits::offendersIn(\dirname(__DIR__, 3) . '/src'),
             \sprintf(
-                'A class grew past a limit (class %d lines, method %d, constructor %d parameters): split it by responsibility. '
-                . 'Or it shrank: lower or drop its entry in tests/Fixtures/code-size-baseline.php.',
+                'A class is over a limit (class %d lines, method %d, constructor %d parameters): split it by responsibility.',
                 PhpCodeSizeLimits::CLASS_LINES,
                 PhpCodeSizeLimits::METHOD_LINES,
                 PhpCodeSizeLimits::CONSTRUCTOR_PARAMETERS,
