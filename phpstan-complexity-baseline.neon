@@ -13,36 +13,6 @@ parameters:
 			path: src/Form/Application/Admin/AdminConditionParser.php
 
 		-
-			message: '#^Class cognitive complexity is 77, keep it under 50$#'
-			identifier: complexity.classLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureRules.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldCapabilities\(\)" is 17, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureRules.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldNames\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureRules.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertKindRules\(\)" is 30, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureRules.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertUniquePrefillParams\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureRules.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

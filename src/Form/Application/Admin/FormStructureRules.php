@@ -4,168 +4,49 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
-use Yiggle\Hive\Form\Application\Validation\FormLocation;
+use Yiggle\Hive\Form\Application\Admin\Structure\FieldCapabilityRules;
+use Yiggle\Hive\Form\Application\Admin\Structure\FieldNameRules;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormKindRules;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
-use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 
 /**
- * The builder only offers valid choices, so these catch a request that bypasses it.
+ * The builder only offers valid choices, so these catch a request that bypasses it: names in the input, then the
+ * form's kind and what each field type offers.
  *
  * @internal
  */
 final readonly class FormStructureRules
 {
-    private const string FIELD_NAME = '/^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/D';
-
     public function __construct(
-        private FieldTypeRegistryInterface $fieldTypes,
-        private FormKindRegistry $kinds = new FormKindRegistry(),
+        private FieldCapabilityRules $capabilities,
+        private FormKindRules $kinds = new FormKindRules(),
     ) {
     }
 
     /**
      * @param list<StepInput> $stepInputs
+     *
+     * @throws InvalidFormDefinition
      */
     public function assertInput(array $stepInputs): void
     {
-        $this->assertUniquePrefillParams($stepInputs);
-        foreach ($stepInputs as $stepInput) {
-            $this->assertFieldNames($stepInput);
-        }
-    }
-
-    public function assertKindRules(FormInterface $form): void
-    {
-        $kind = $this->kinds->of($form);
-        if ($kind === null) {
-            return;
-        }
-
-        $present = [];
-        foreach ($form->getSteps() as $step) {
-            if ($step->getKindStep() !== null) {
-                $present[$step->getKindStep()] = true;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $rows = $field->getConfig()['rowFields'] ?? [];
-                $rowTypes = \is_array($rows) ? array_map(static fn (mixed $row): string => \is_array($row) && \is_string($row['type'] ?? null) ? $row['type'] : '', $rows) : [];
-                foreach ([$field->getType(), ...array_filter($rowTypes)] as $type) {
-                    if (! $this->kinds->allowsFieldType($form, $type)) {
-                        throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used in this kind of form.', $field->getLabel() ?: $field->getName()), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
-                    }
-                }
-            }
-        }
-
-        foreach ($kind->requiredSteps() as $required) {
-            if (! isset($present[$required->key])) {
-                throw new InvalidFormDefinition(\sprintf('The step "%s" is needed for this kind of form and cannot be removed.', $required->title));
-            }
-        }
+        FieldNameRules::assert($stepInputs);
     }
 
     /**
-     * Only on a field whose type offers it, so readers can trust the config.
+     * @throws InvalidFormDefinition
+     */
+    public function assertKindRules(FormInterface $form): void
+    {
+        $this->kinds->assert($form);
+    }
+
+    /**
+     * @throws InvalidFormDefinition
      */
     public function assertFieldCapabilities(FormInterface $form): void
     {
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if (! $this->fieldTypes->has($field->getType())) {
-                    continue;
-                }
-                $type = $this->fieldTypes->get($field->getType());
-                $config = $field->getConfig();
-                $role = FieldRole::fromConfig($config['role'] ?? null);
-                $label = $field->getLabel() ?: $field->getName();
-                if ($role !== null && ! \in_array($role, $type->getFieldRoles(), true)) {
-                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used for these details.', $label), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
-                }
-                if (\is_string($config['optionSource'] ?? null) && $config['optionSource'] !== '' && ! $type instanceof OptionSourceFieldTypeInterface) {
-                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot take its options from a list.', $label), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
-                }
-            }
-        }
-    }
-
-    /**
-     * Field names become form names and keys of the stored answers: otherwise the public form breaks or one answer
-     * silently overwrites another.
-     */
-    private function assertFieldNames(StepInput $stepInput): void
-    {
-        $fieldInputs = array_values($stepInput->fields);
-        $problem = $this->nameProblem(array_map(static fn (StepFieldInput $input): string => $input->field->name, $fieldInputs), $stepInput->title);
-        if ($problem !== null) {
-            throw new InvalidFormDefinition($problem[1], location: FormLocation::of($stepInput->id, $fieldInputs[$problem[0]]->id));
-        }
-
-        foreach ($fieldInputs as $fieldInput) {
-            $rows = $fieldInput->field->rawConfig['rowFields'] ?? null;
-            if (! \is_array($rows)) {
-                continue;
-            }
-            $problem = $this->nameProblem(
-                array_map(static fn (mixed $row): string => \is_array($row) && \is_scalar($row['name'] ?? null) ? (string) $row['name'] : '', array_values($rows)),
-                $fieldInput->displayName(),
-            );
-            if ($problem !== null) {
-                throw new InvalidFormDefinition($problem[1], location: FormLocation::of($stepInput->id, $fieldInput->id, $problem[0]));
-            }
-        }
-    }
-
-    /**
-     * @param list<string> $names
-     *
-     * @return array{int, string}|null the position of the first unusable name and why
-     */
-    private function nameProblem(array $names, string $owner): ?array
-    {
-        $seen = [];
-        foreach ($names as $index => $name) {
-            if (preg_match(self::FIELD_NAME, $name) !== 1) {
-                return [$index, \sprintf('"%s" in "%s" is not a valid name (key). Use letters, digits, - and _ only, without spaces.', $name, $owner)];
-            }
-            if (isset($seen[$name])) {
-                return [$index, \sprintf('The name (key) "%s" is used more than once in "%s". Every field needs its own name.', $name, $owner)];
-            }
-            $seen[$name] = true;
-        }
-
-        return null;
-    }
-
-    /**
-     * It must survive in a URL without encoding.
-     *
-     * @param list<StepInput> $stepInputs
-     */
-    private function assertUniquePrefillParams(array $stepInputs): void
-    {
-        $seen = [];
-        foreach ($stepInputs as $stepInput) {
-            foreach ($stepInput->fields as $fieldInput) {
-                $param = $fieldInput->field->rawConfig['prefillParam'] ?? null;
-                if (! \is_string($param) || trim($param) === '') {
-                    continue;
-                }
-                $param = trim($param);
-                if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, SubmissionFlowQuery::RESERVED, true)) {
-                    throw new InvalidFormDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param), location: FormLocation::of($stepInput->id, $fieldInput->id));
-                }
-                if (isset($seen[$param])) {
-                    throw new InvalidFormDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param), location: FormLocation::of($stepInput->id, $fieldInput->id));
-                }
-                $seen[$param] = true;
-            }
-        }
+        $this->capabilities->assert($form);
     }
 }
