@@ -54,6 +54,21 @@ final class CatalogAdminKeys
     public const string FORM_PRODUCT_VARIANTS = 'hive_catalog_product_variants';
 
     /**
+     * A product's categories: chosen from the tree by path, or created where they are chosen.
+     */
+    public const string CATEGORY_PICKER = 'hive_category_picker';
+
+    /**
+     * A choice property's value: chosen from its choices, or a new choice created where it is chosen.
+     */
+    public const string CHOICE_FIELD = 'hive_catalog_choice';
+
+    /**
+     * The product type of a new product: chosen, or a new type created where it is chosen.
+     */
+    public const string PRODUCT_TYPE_FIELD = 'hive_product_type_choice';
+
+    /**
      * The admin's product selection field; variants are linked through the API.
      */
     public const string PRODUCT_SELECTION = 'hive_catalog_product_selection';

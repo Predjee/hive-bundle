@@ -1,10 +1,13 @@
-import { listFieldTransformerRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
+import { fieldRegistry, listFieldTransformerRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import BulkEditView from './bulk/BulkEditView';
 import CompletenessFieldTransformer from './list/CompletenessFieldTransformer';
 import ThumbnailFieldTransformer from './list/ThumbnailFieldTransformer';
 import ImportView from './transfer/ImportView';
 import CategoriesView from './categories/CategoriesView';
+import CategoryPickerField from './fields/CategoryPickerField';
+import ChoiceField from './fields/ChoiceField';
+import ProductTypeField from './fields/ProductTypeField';
 import CategoryAddBelowToolbarAction from './categories/CategoryAddBelowToolbarAction';
 import CategoryMoveToolbarAction from './categories/CategoryMoveToolbarAction';
 import ProductsView from './products/ProductsView';
@@ -14,6 +17,9 @@ import CopyProductToolbarAction from './product/CopyProductToolbarAction';
 import VariantsView from './variants/VariantsView';
 
 export function registerCatalog() {
+  fieldRegistry.add('hive_category_picker', CategoryPickerField);
+  fieldRegistry.add('hive_catalog_choice', ChoiceField);
+  fieldRegistry.add('hive_product_type_choice', ProductTypeField);
   viewRegistry.add('yiggle_hive.catalog_variants', VariantsView);
   listFieldTransformerRegistry.add('hive_completeness', new CompletenessFieldTransformer());
   listFieldTransformerRegistry.add('hive_thumbnail', new ThumbnailFieldTransformer());

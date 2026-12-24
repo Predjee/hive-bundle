@@ -990,6 +990,17 @@ yiggle_hive:
       image: 'Afbeelding'
       seo_title: 'Titel voor zoekmachines'
       seo_description: 'Omschrijving voor zoekmachines'
+    create:
+      new_category: 'Nieuwe categorie “{text}”'
+      new_choice: '“{text}” toevoegen'
+      new_type: 'Nieuw producttype “{text}”'
+      none: 'Niets gevonden; typ een naam.'
+      failed: 'Dit kon niet worden toegevoegd. Probeer het opnieuw.'
+      chosen: Gekozen
+      remove: '{name} weghalen'
+      placeholder_category: 'Typ om een categorie te zoeken of toe te voegen'
+      placeholder_choice: 'Typ om een keuze te zoeken of toe te voegen'
+      placeholder_type: 'Typ om een producttype te zoeken of toe te voegen'
     product:
       picture: 'Afbeelding'
       empty: 'Nog geen producten'

@@ -31,6 +31,7 @@ final class TranslationKeysTest extends TestCase
         '/^yiggle_hive\.commerce\.offline_payment\.dialog\.kind_[a-z_]+$/',
         '/^yiggle_hive\.commerce\.invoice_layout\.editor\.(preview|tab|accent_color)_[a-z_]+$/',
         '/^yiggle_hive\.webhook\.card\.when_/',
+        '/^yiggle_hive\.catalog\.create\.(new|placeholder)_[a-z]+$/',
         '/^yiggle_hive\.webhook\.card\.outcome\.[a-z_]+_at$/',
     ];
 

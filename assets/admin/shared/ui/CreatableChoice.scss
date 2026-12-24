@@ -1,0 +1,123 @@
+@import './tokens.scss';
+
+.choice {
+    display: grid;
+    gap: $space-s;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 0 4px 0 12px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-pill;
+    background: $color-paper;
+    color: $color-ink;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.remove {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+        background: $color-sunk;
+        color: $color-ink;
+    }
+
+    &:focus-visible {
+        outline: $focus-outline;
+        outline-offset: $focus-offset;
+    }
+}
+
+.field {
+    position: relative;
+}
+
+.input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: $control-height-regular;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid $color-line-strong;
+    border-radius: $radius-field;
+    background: $color-paper;
+    color: $color-ink;
+    font: inherit;
+
+    &:focus {
+        border-color: $color-ink;
+        outline: none;
+        box-shadow: $focus-halo;
+    }
+}
+
+.list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: 280px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    background: $color-paper;
+    box-shadow: $shadow-lifted;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    padding: $space-s 10px;
+    border-radius: $radius-field;
+    color: $color-ink;
+    cursor: pointer;
+
+    &[aria-selected="true"],
+    &:hover {
+        background: $color-accent-wash;
+    }
+}
+
+.create {
+    font-weight: 700;
+}
+
+.none {
+    padding: $space-s 10px;
+    color: $color-muted;
+}
+
+.failure {
+    margin: 0;
+    color: $color-bad;
+    font-size: $font-size-small;
+}

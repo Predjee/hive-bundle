@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Product;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -37,6 +38,7 @@ final readonly class PropertyFieldMetadata
         if (! \is_array($parts)) {
             $field = $this->field(ProductFormData::field($attribute->getCode()->value), $property, self::withSuffix($label, $property), $locale);
             if ($type->usesChoices()) {
+                $this->creatable($field, $attribute, $property);
                 $field->addOption($this->choices($attribute, $locale));
             }
             $field->setDescription($help ?? $attribute->getHelp()->in($locale) ?? '', $locale);
@@ -76,6 +78,25 @@ final readonly class PropertyFieldMetadata
         }
 
         return $field;
+    }
+
+    /**
+     * A choice property is chosen in a field that can also add a choice to it; `select` takes several.
+     *
+     * @param array<array-key, mixed> $property
+     */
+    private function creatable(FieldMetadata $field, Attribute $attribute, array $property): void
+    {
+        $field->setType(CatalogAdminKeys::CHOICE_FIELD);
+        foreach ([
+            'property' => $attribute->getId(),
+            'multiple' => ($property['type'] ?? null) === 'select',
+        ] as $name => $value) {
+            $option = new OptionMetadata();
+            $option->setName($name);
+            $option->setValue($value);
+            $field->addOption($option);
+        }
     }
 
     private function choices(Attribute $attribute, string $locale): OptionMetadata

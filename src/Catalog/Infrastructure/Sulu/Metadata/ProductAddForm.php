@@ -28,7 +28,7 @@ final readonly class ProductAddForm implements AdminFormInterface
     #[\Override]
     public function build(AdminFormBuilder $form): void
     {
-        $form->singleSelect('productType', self::LABEL . 'product_type')->required()->choicesFrom(ProductTypeValuesProvider::class);
+        $form->field('productType', CatalogAdminKeys::PRODUCT_TYPE_FIELD, self::LABEL . 'product_type')->required();
         $form->text(ProductFormData::field(Attribute::NAME), self::LABEL . 'name')->required()->colspan(8);
         $form->text('sku', self::LABEL . 'sku')->colspan(4)->help(self::LABEL . 'sku_info');
     }

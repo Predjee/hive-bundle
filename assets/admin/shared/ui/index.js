@@ -7,6 +7,7 @@ export { default as Card } from './Card';
 export { default as ChoiceCards } from './ChoiceCards';
 export { default as ConsequenceDialog } from './ConsequenceDialog';
 export { default as CopyChip } from './CopyChip';
+export { default as CreatableChoice } from './CreatableChoice';
 export { default as Dialog } from './Dialog';
 export { default as EmptyState } from './EmptyState';
 export { FieldLabel, Hint, TextArea, TextInput } from './Field';

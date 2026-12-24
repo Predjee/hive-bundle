@@ -990,6 +990,17 @@ yiggle_hive:
       image: 'Picture'
       seo_title: 'Title for search engines'
       seo_description: 'Description for search engines'
+    create:
+      new_category: 'New category “{text}”'
+      new_choice: 'Add “{text}”'
+      new_type: 'New product type “{text}”'
+      none: 'Nothing matches; type a name.'
+      failed: 'This could not be added. Please try again.'
+      chosen: Chosen
+      remove: 'Remove {name}'
+      placeholder_category: 'Type to find or add a category'
+      placeholder_choice: 'Type to find or add a choice'
+      placeholder_type: 'Type to find or add a product type'
     product:
       picture: 'Picture'
       empty: 'No products yet'

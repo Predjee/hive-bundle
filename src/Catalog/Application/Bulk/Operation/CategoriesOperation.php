@@ -45,7 +45,7 @@ final readonly class CategoriesOperation implements BulkOperationInterface
             self::ADD => 'yiggle_hive.catalog.bulk.categories_add',
             self::REMOVE => 'yiggle_hive.catalog.bulk.categories_remove',
         ])->defaultValue(self::ADD)->colspan(4);
-        $fields->fields()->field(self::CATEGORIES, CatalogAdminKeys::CATEGORY_SELECTION, 'yiggle_hive.catalog.product.categories')->required()->colspan(8);
+        $fields->fields()->field(self::CATEGORIES, CatalogAdminKeys::CATEGORY_PICKER, 'yiggle_hive.catalog.product.categories')->required()->colspan(8);
     }
 
     #[\Override]

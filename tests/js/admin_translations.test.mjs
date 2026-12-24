@@ -86,6 +86,8 @@ const BUILT = {
   'assets/admin/catalog/setup/SetupView.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
   'assets/admin/catalog/setup/SetupView.js|`list.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.list.${kind}`),
   'assets/admin/catalog/setup/SetupView.js|`empty.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.empty.${kind}`),
+  'assets/admin/catalog/fields/fieldTexts.js|`new_${kind}`': each(['category', 'choice', 'type'], (kind) => `yiggle_hive.catalog.create.new_${kind}`),
+  'assets/admin/catalog/fields/fieldTexts.js|`placeholder_${kind}`': each(['category', 'choice', 'type'], (kind) => `yiggle_hive.catalog.create.placeholder_${kind}`),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
     ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
     'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',

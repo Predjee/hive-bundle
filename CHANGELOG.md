@@ -91,6 +91,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **Add what is missing where you choose it.** On a product, *Categories* creates a category, a choice property
+  creates a choice, and *Add product* creates a product type, by typing its name, within the right to create it.
 - **The catalogue setup in lists.** Product types, properties and property tabs each list what they hold (a type's
   properties and what it varies in, a property's kind, tab and flags); a click opens one.
 - **The catalogue saves in the save bar.** A product, a category, a product type, a property and a property tab save

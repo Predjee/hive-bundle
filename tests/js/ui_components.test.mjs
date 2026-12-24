@@ -101,3 +101,21 @@ test('the view menu button names the active view with its count', () => {
     assert.equal(viewMenuLabel('Show', { label: 'Archive' }), 'Show: Archive');
     assert.equal(viewMenuLabel('Show', undefined), 'Show');
 });
+
+test('a creatable choice offers what matches, then a new one when no option has that name', async () => {
+    const { chosenOf, itemsFor, labelOf, withChosen, withoutChosen } = await import('../../assets/admin/shared/ui/creatableChoiceState.js');
+    const options = [{ value: 'r', label: 'Red' }, { value: 'b', label: 'Blue' }, { value: 'rb', label: 'Red brown' }];
+
+    assert.deepEqual(itemsFor(options, [], 'red', true).map((item) => item.option?.value ?? `new:${item.text}`), ['r', 'rb']);
+    assert.deepEqual(itemsFor(options, ['r'], 're', true).map((item) => item.option?.value ?? `new:${item.text}`), ['rb', 'new:re']);
+    assert.deepEqual(itemsFor(options, [], ' Mint ', true).map((item) => item.option?.value ?? `new:${item.text}`), ['new:Mint']);
+    assert.deepEqual(itemsFor(options, [], 'mint', false), [], 'Without the right, nothing is offered to create.');
+    assert.deepEqual(chosenOf(null), []);
+    assert.deepEqual(chosenOf(['a', '']), ['a']);
+    assert.deepEqual(chosenOf({ length: 1, 0: 'a' }), ['a'], 'A MobX 4 array fails Array.isArray but is still a list.');
+    assert.deepEqual(withChosen(['r'], 'b', true), ['r', 'b']);
+    assert.equal(withChosen('r', 'b', false), 'b');
+    assert.deepEqual(withoutChosen(['r', 'b'], 'r', true), ['b']);
+    assert.equal(withoutChosen('r', 'r', false), null);
+    assert.equal(labelOf(options, 'gone'), 'gone');
+});

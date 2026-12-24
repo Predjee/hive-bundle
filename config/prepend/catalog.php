@@ -58,20 +58,6 @@ return static function (ContainerBuilder $builder): void {
                         ],
                     ],
                 ],
-                CatalogAdminKeys::CATEGORY_SELECTION => [
-                    'default_type' => 'list_overlay',
-                    'resource_key' => CatalogAdminKeys::RESOURCE_KEY_CATEGORIES,
-                    'types' => [
-                        'list_overlay' => [
-                            'adapter' => 'tree_table',
-                            'list_key' => CatalogAdminKeys::RESOURCE_KEY_CATEGORIES,
-                            'display_properties' => ['name'],
-                            'icon' => 'su-folder',
-                            'label' => 'yiggle_hive.catalog.category.categories',
-                            'overlay_title' => 'yiggle_hive.catalog.category.choose',
-                        ],
-                    ],
-                ],
             ],
         ],
     ]);
