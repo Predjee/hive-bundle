@@ -29,6 +29,7 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentController;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Payment\Infrastructure\Maker\MakePaymentProvider;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieClientFactory;
+use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentUrls;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
@@ -136,11 +137,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->factory([MollieClientFactory::class, 'create'])
             ->arg('$apiKey', param('yiggle_hive.payment.mollie.api_key'));
 
+        $providers->set(MolliePaymentUrls::class)
+            ->autowire()
+            ->arg('$webhookUrlBase', param('yiggle_hive.payment.mollie.webhook_url_base'));
         $providers->set(MollieProvider::class)
             ->autowire()
             ->arg('$mollie', service('yiggle_hive.mollie_client'))
             ->arg('$enabled', param('yiggle_hive.payment.mollie.enabled'))
-            ->arg('$webhookUrlBase', param('yiggle_hive.payment.mollie.webhook_url_base'))
             ->arg('$apiKey', param('yiggle_hive.payment.mollie.api_key'))
             ->tag(AsPaymentProvider::TAG, [
                 'alias' => MollieProvider::ALIAS,

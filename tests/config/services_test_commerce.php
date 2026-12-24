@@ -36,6 +36,7 @@ use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentMoneySection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
@@ -94,6 +95,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentMailsSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(PaymentMoneySection::class);
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
     $services->set(InvoiceDocumentsDetailContributor::class)

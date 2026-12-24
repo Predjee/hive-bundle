@@ -7,34 +7,10 @@ parameters:
 			path: src/Discount/Application/Admin/DiscountCodeDataMapper.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\Admin\\DiscountTerms\:\:fromAdmin\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Discount/Application/Admin/DiscountTerms.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\DiscountCodeIssuer\:\:issue\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Discount/Application/DiscountCodeIssuer.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Application\\DiscountResolver\:\:resolve\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Discount/Application/DiscountResolver.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Infrastructure\\Sulu\\Admin\\DiscountAdmin\:\:configureSeries\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Discount/Infrastructure/Sulu/Admin/DiscountAdmin.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Discount\\Infrastructure\\Sulu\\Admin\\DiscountAdmin\:\:configureViews\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Discount/Infrastructure/Sulu/Admin/DiscountAdmin.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\AdminConditionParser\:\:configWithConditions\(\)" is 15, keep it under 8$#'
@@ -308,18 +284,6 @@ parameters:
 			path: src/Ordering/Application/Refund/OrderRefunds.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Application\\PaymentInitiator\:\:startPayment\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Payment/Application/PaymentInitiator.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Application\\PaymentStatusProcessor\:\:apply\(\)" is 15, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Payment/Application/PaymentStatusProcessor.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Infrastructure\\Check\\PaymentProviderCheck\:\:check\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -330,12 +294,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Payment/Infrastructure/Sulu/Settings/PaymentSection.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\UserInterface\\Controller\\Website\\PaymentRetryController\:\:__invoke\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Payment/UserInterface/Controller/Website/PaymentRetryController.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\FieldPriceLines\:\:addGroup\(\)" is 18, keep it under 8$#'

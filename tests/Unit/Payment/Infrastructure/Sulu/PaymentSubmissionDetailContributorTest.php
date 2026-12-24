@@ -27,6 +27,7 @@ use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentMoneySection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
@@ -181,7 +182,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $orders->method('findBySubmission')->willReturn($order);
         $access = $this->createStub(FormAccessInterface::class);
         $access->method('isGranted')->willReturn($granted);
-        $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), orderRefunds: $orderRefunds, refundableLines: new RefundableLines($refunds), formAccess: $access);
+        $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), new PaymentMoneySection(new MoneyFormatter(), new IdentityTranslator(), $orderRefunds, new RefundableLines($refunds), $access), new RefundableLines($refunds));
 
         return array_map(
             static fn (SubmissionDetailSection $section): array => $section->toArray(static fn (): string => '/admin/api/hive/submissions/refund-submission/refund'),
@@ -212,6 +213,6 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $orders = $this->createStub(OrderRepositoryInterface::class);
         $orders->method('findBySubmission')->willReturn($order);
 
-        return new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator());
+        return new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), new PaymentMoneySection(new MoneyFormatter(), new IdentityTranslator()));
     }
 }

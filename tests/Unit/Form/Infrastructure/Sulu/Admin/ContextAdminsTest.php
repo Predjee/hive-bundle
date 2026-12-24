@@ -17,6 +17,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountViews;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
@@ -354,7 +355,7 @@ final class ContextAdminsTest extends TestCase
             new ProcessingAdmin($views, $security),
             new BrandAdmin($views, $security),
             new PaymentAdmin($views, $security),
-            new DiscountAdmin($views, $security),
+            new DiscountAdmin(new DiscountViews($views), $security),
             new OrderingAdmin($views, $security),
             new InvoicingAdmin($views, $security),
             new WebhookAdmin(),

@@ -11,10 +11,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\UserInterface\Controller\Website\PaymentWebhookController;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Payment\PaymentStatusProcessors;
 
 final class PaymentWebhookControllerTest extends TestCase
 {
@@ -23,7 +23,7 @@ final class PaymentWebhookControllerTest extends TestCase
         $repo = $this->createStub(SubmissionRepositoryInterface::class);
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
-        $processor = new PaymentStatusProcessor(
+        $processor = PaymentStatusProcessors::build(
             $repo,
             $registry,
             $this->createStub(EventDispatcherInterface::class),
@@ -52,7 +52,7 @@ final class PaymentWebhookControllerTest extends TestCase
     {
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('warning')->with('Payment webhook: Missing transaction ID');
-        $processor = new PaymentStatusProcessor(
+        $processor = PaymentStatusProcessors::build(
             $this->createStub(SubmissionRepositoryInterface::class),
             $this->createStub(PaymentProviderRegistryInterface::class),
             $this->createStub(EventDispatcherInterface::class),

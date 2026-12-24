@@ -17,7 +17,6 @@ use Mollie\Api\Resources\Payment;
 use Mollie\Api\Resources\Refund;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
@@ -30,7 +29,6 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
-use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -42,11 +40,9 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
 
     public function __construct(
         private ?MollieApiClient $mollie,
-        private UrlGeneratorInterface $urlGenerator,
-        private ReturnUrlServiceInterface $returnUrlService,
+        private MolliePaymentUrls $urls,
         private PaymentDescription $description,
         private ?bool $enabled = true,
-        private ?string $webhookUrlBase = null,
         private LoggerInterface $logger = new NullLogger(),
         private ?string $apiKey = null,
     ) {
@@ -69,33 +65,40 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     #[\Override]
     public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
-        if (! $this->isEnabled()) {
+        if (! $this->isEnabled() || $payment->getAmountMinor() <= 0) {
             return null;
         }
 
         $submission = $payment->getSubmission();
-
-        $cents = $payment->getAmountMinor();
-        $currency = $payment->getCurrency();
-
-        if ($cents <= 0) {
-            return null;
-        }
-
-        $webhookUrl = $this->buildWebhookUrl();
-        if ($webhookUrl === null) {
-            $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_hive.commerce.payment.mollie.webhook_url_base.');
-
-            throw Misconfiguration::mollieWebhookOnLocalhost();
-        }
-
-        $redirectUrl = $this->buildRedirectUrl($submission);
+        $webhookUrl = $this->urls->webhook() ?? $this->unreachableWebhook();
+        $redirectUrl = $this->urls->redirect($submission);
         if ($redirectUrl === null) {
             return null;
         }
 
+        $molliePayment = $this->send($submission, $this->paymentRequest($submission, $payment->getAmountMinor(), $payment->getCurrency(), $redirectUrl, $webhookUrl));
+        if ($molliePayment === null) {
+            return null;
+        }
+        $checkoutUrl = $molliePayment->getCheckoutUrl() ?: throw new \RuntimeException('Mollie returned payment without checkout URL.');
+
+        return new ProviderCheckout($molliePayment->id, $checkoutUrl);
+    }
+
+    private function unreachableWebhook(): never
+    {
+        $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_hive.commerce.payment.mollie.webhook_url_base.');
+
+        throw Misconfiguration::mollieWebhookOnLocalhost();
+    }
+
+    /**
+     * A refusal is logged and starts nothing, so the customer sees the payment failed.
+     */
+    private function send(SubmissionInterface $submission, CreatePaymentRequest $request): ?Payment
+    {
         try {
-            $molliePayment = $this->client()->send($this->paymentRequest($submission, $cents, $currency, $redirectUrl, $webhookUrl));
+            return $this->client()->send($request);
         } catch (ApiException|LogicException|MollieException $exception) {
             $this->logger->error('Mollie refused to start a payment.', [
                 'submission' => $submission->getUuid(),
@@ -104,12 +107,6 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
 
             return null;
         }
-
-        $checkoutUrl = $molliePayment->getCheckoutUrl();
-        if (! $checkoutUrl) {
-            throw new \RuntimeException('Mollie returned payment without checkout URL.');
-        }
-        return new ProviderCheckout($molliePayment->id, $checkoutUrl);
     }
 
     #[\Override]
@@ -236,44 +233,5 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         }
 
         return $currency->toMinor($value);
-    }
-
-    private function buildRedirectUrl(SubmissionInterface $submission): ?string
-    {
-        $returnUrl = $submission->getReturnUrl();
-        if (! $returnUrl) {
-            return null;
-        }
-
-        return $this->returnUrlService->buildSignedFinalUrl(
-            $returnUrl,
-            $submission->getUuid(),
-            $submission->getForm()->getUuid(),
-        );
-    }
-
-    private function buildWebhookUrl(): ?string
-    {
-        if ($this->webhookUrlBase) {
-            $path = $this->urlGenerator->generate(
-                'hive_payment_webhook',
-                [
-                    'provider' => self::ALIAS,
-                ],
-                UrlGeneratorInterface::ABSOLUTE_PATH
-            );
-
-            return rtrim($this->webhookUrlBase, '/') . $path;
-        }
-
-        $absolute = $this->urlGenerator->generate(
-            'hive_payment_webhook',
-            [
-                'provider' => self::ALIAS,
-            ],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
-
-        return str_contains($absolute, 'localhost') ? null : $absolute;
     }
 }

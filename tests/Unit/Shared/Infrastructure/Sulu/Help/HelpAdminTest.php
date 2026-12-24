@@ -10,6 +10,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountViews;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Admin\InvoicingAdmin;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Admin\OrderingAdmin;
@@ -55,7 +56,7 @@ final class HelpAdminTest extends TestCase
             new FormAdmin($factory, $security),
             new SubmissionAdmin($factory, $security),
             new PaymentAdmin($factory, $security),
-            new DiscountAdmin($factory, $security),
+            new DiscountAdmin(new DiscountViews($factory), $security),
             new OrderingAdmin($factory, $security),
             new InvoicingAdmin($factory, $security),
             new ProcessingAdmin($factory, $security),

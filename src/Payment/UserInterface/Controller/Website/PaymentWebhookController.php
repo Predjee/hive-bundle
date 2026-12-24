@@ -43,6 +43,14 @@ final readonly class PaymentWebhookController
             return new Response('Missing transaction ID', Response::HTTP_BAD_REQUEST);
         }
 
+        return $this->process($provider, $transactionId, $context);
+    }
+
+    /**
+     * @param array{provider: string, id: string} $context
+     */
+    private function process(string $provider, string $transactionId, array $context): Response
+    {
         try {
             $status = $this->processor->processByTransactionId($provider, $transactionId);
         } catch (PaymentProviderMismatch) {

@@ -23,7 +23,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
     public function testUnsignedUrlIsNotFound(): void
     {
         $this->createSubmission();
-        $this->expectLoggedErrors('/NotFoundHttpException: "" at FakePaymentController\.php line 41$/');
+        $this->expectLoggedErrors('/NotFoundHttpException: "" at FakePaymentController\.php line \d+$/');
         $this->client->request('GET', '/_hive/fake-payment/' . self::REFERENCE);
 
         self::assertResponseStatusCodeSame(404);
@@ -32,7 +32,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
     public function testSubmissionOfOtherProviderIsNotFound(): void
     {
         $this->createSubmission('test');
-        $this->expectLoggedErrors('/NotFoundHttpException: "" at FakePaymentController\.php line 41$/');
+        $this->expectLoggedErrors('/NotFoundHttpException: "" at FakePaymentController\.php line \d+$/');
         $this->client->request('GET', $this->checkoutUrl());
 
         self::assertResponseStatusCodeSame(404);

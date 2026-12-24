@@ -5,27 +5,6 @@ declare(strict_types=1);
 // Classes over a size limit when the limits became hard. Entries only go down; see CodeSizeTest. An entry marked
 // approved stays on purpose, for the reason given.
 return [
-    'Discount/Application/Admin/DiscountTerms.php::DiscountTerms' => [
-        'methods' => [
-            'fromAdmin' => 31,
-        ],
-    ],
-    'Discount/Application/DiscountCodeIssuer.php::DiscountCodeIssuer' => [
-        'methods' => [
-            'issue' => 34,
-        ],
-    ],
-    'Discount/Infrastructure/Doctrine/DiscountListQuery.php::DiscountListQuery' => [
-        'methods' => [
-            'findPage' => 37,
-        ],
-    ],
-    'Discount/Infrastructure/Sulu/Admin/DiscountAdmin.php::DiscountAdmin' => [
-        'methods' => [
-            'configureSeries' => 67,
-            'configureViews' => 65,
-        ],
-    ],
     'Form/Application/Validation/InvalidFormDefinition.php::InvalidFormDefinition' => [
         'constructor' => 7,
     ],
@@ -112,56 +91,6 @@ return [
     ],
     'Ordering/Application/OrderLine/SourceLine.php::SourceLine' => [
         'constructor' => 8,
-    ],
-    'Payment/Application/PaymentInitiator.php::PaymentInitiator' => [
-        'methods' => [
-            'startPayment' => 49,
-        ],
-        'constructor' => 10,
-    ],
-    'Payment/Application/PaymentStatusProcessor.php::PaymentStatusProcessor' => [
-        'methods' => [
-            'apply' => 43,
-            'processByTransactionId' => 36,
-        ],
-        'constructor' => 11,
-    ],
-    'Payment/Infrastructure/Fake/FakePaymentController.php::FakePaymentController' => [
-        'methods' => [
-            '__invoke' => 31,
-        ],
-    ],
-    'Payment/Infrastructure/Mollie/MollieProvider.php::MollieProvider' => [
-        'methods' => [
-            'startPayment' => 44,
-        ],
-        'constructor' => 8,
-    ],
-    'Payment/Infrastructure/Sulu/MoneySectionActions.php::MoneySectionActions' => [
-        'methods' => [
-            'of' => 39,
-        ],
-    ],
-    'Payment/Infrastructure/Sulu/Overview/PaymentWarnings.php::PaymentWarnings' => [
-        'constructor' => 7,
-    ],
-    'Payment/Infrastructure/Sulu/PaymentMoneySection.php::PaymentMoneySection' => [
-        'methods' => [
-            'of' => 41,
-        ],
-    ],
-    'Payment/Infrastructure/Sulu/PaymentSubmissionDetailContributor.php::PaymentSubmissionDetailContributor' => [
-        'constructor' => 8,
-    ],
-    'Payment/UserInterface/Controller/Website/PaymentRetryController.php::PaymentRetryController' => [
-        'methods' => [
-            '__invoke' => 43,
-        ],
-    ],
-    'Payment/UserInterface/Controller/Website/PaymentWebhookController.php::PaymentWebhookController' => [
-        'methods' => [
-            '__invoke' => 39,
-        ],
     ],
     'Pricing/Application/FieldPriceLines.php::FieldPriceLines' => [
         'methods' => [

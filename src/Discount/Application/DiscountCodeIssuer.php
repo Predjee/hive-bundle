@@ -45,8 +45,6 @@ final readonly class DiscountCodeIssuer
         if ($count < 1) {
             throw new \InvalidArgumentException('At least one code is issued.');
         }
-        $prefix = $series->getPrefix();
-        $length = $series->getCodeLength();
 
         $unique = [];
         for ($round = 0; \count($unique) < $count; ++$round) {
@@ -54,15 +52,8 @@ final readonly class DiscountCodeIssuer
                 throw new \RuntimeException(\sprintf('Could not find %d unused discount codes.', $count));
             }
 
-            $candidates = [];
-            while (\count($unique) + \count($candidates) < $count) {
-                $code = DiscountCode::normalize(($this->draw)($prefix, $length));
-                if (! isset($unique[$code])) {
-                    $candidates[$code] = true;
-                }
-            }
-            foreach (array_diff(array_keys($candidates), $this->codes->existingCodes(array_map(strval(...), array_keys($candidates)))) as $code) {
-                $unique[(string) $code] = true;
+            foreach ($this->unused($this->draw($series, $count - \count($unique), $unique)) as $code) {
+                $unique[$code] = true;
             }
         }
 
@@ -73,5 +64,31 @@ final readonly class DiscountCodeIssuer
         }
 
         return $issued;
+    }
+
+    /**
+     * @param array<string, true> $taken codes already found in an earlier round
+     * @return list<string> distinct codes, none of them taken
+     */
+    private function draw(DiscountCodeSeries $series, int $count, array $taken): array
+    {
+        $candidates = [];
+        while (\count($candidates) < $count) {
+            $code = DiscountCode::normalize(($this->draw)($series->getPrefix(), $series->getCodeLength()));
+            if (! isset($taken[$code])) {
+                $candidates[$code] = true;
+            }
+        }
+
+        return array_map(strval(...), array_keys($candidates));
+    }
+
+    /**
+     * @param list<string> $candidates
+     * @return list<string> those no code in the database has
+     */
+    private function unused(array $candidates): array
+    {
+        return array_values(array_diff($candidates, $this->codes->existingCodes($candidates)));
     }
 }

@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Checkout page of the fake payment provider (development and CI only). Part of that adapter: it is
@@ -34,13 +35,7 @@ final class FakePaymentController extends AbstractController
     #[Route('/_hive/fake-payment/{reference}', name: 'hive_fake_payment', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $reference): Response
     {
-        $payment = $this->uriSigner->checkRequest($request)
-            ? $this->payments->findByProviderReference($reference)
-            : null;
-        if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
-            throw new NotFoundHttpException();
-        }
-        $submission = $payment->getSubmission();
+        $submission = $this->submissionOf($request, $reference);
 
         $outcome = FakePaymentProvider::OUTCOMES[(string) $request->request->get('outcome')] ?? null;
         if ($request->isMethod('POST') && $outcome !== null) {
@@ -49,10 +44,7 @@ final class FakePaymentController extends AbstractController
 
             $returnUrl = $submission->getReturnUrl();
             if ($returnUrl !== null && $returnUrl !== '') {
-                return $this->redirect(
-                    $this->returnUrlService->buildSignedFinalUrl($returnUrl, $submission->getUuid(), $submission->getForm()->getUuid()),
-                    Response::HTTP_SEE_OTHER,
-                );
+                return $this->redirect($this->returnUrlService->buildSignedFinalUrl($returnUrl, $submission->getUuid(), $submission->getForm()->getUuid()), Response::HTTP_SEE_OTHER);
             }
         }
 
@@ -62,5 +54,18 @@ final class FakePaymentController extends AbstractController
             'outcomes' => array_keys(FakePaymentProvider::OUTCOMES),
             'action' => $request->getUri(),
         ]);
+    }
+
+    /**
+     * Only through the signed link, and only for a payment of this provider.
+     */
+    private function submissionOf(Request $request, string $reference): SubmissionInterface
+    {
+        $payment = $this->uriSigner->checkRequest($request) ? $this->payments->findByProviderReference($reference) : null;
+        if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
+            throw new NotFoundHttpException();
+        }
+
+        return $payment->getSubmission();
     }
 }

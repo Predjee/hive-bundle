@@ -10,8 +10,10 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Payment\Application\PaymentHold;
 use Yiggle\Hive\Payment\Application\PaymentInitiator;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Payment\Application\PaymentReminders;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
@@ -79,15 +81,15 @@ final class PaymentInitiatorReservationsTest extends TestCase
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
         $capacity = new CapacityService(new InMemoryCapacityCounter());
 
+        $submissions = $this->createStub(SubmissionRepositoryInterface::class);
+
         return new PaymentInitiator(
             $registry,
-            $this->createStub(SubmissionRepositoryInterface::class),
-            new EventDispatcher(),
-            $bus,
             InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, 'test')),
-            new InMemorySubmissionPayments(),
-            $capacity,
-            reservations: new SubmissionReservations($capacity, new InMemoryReservations(), [$availability]),
+            $submissions,
+            new PaymentHold($submissions, new InMemorySubmissionPayments(), $capacity, reservations: new SubmissionReservations($capacity, new InMemoryReservations(), [$availability])),
+            new PaymentReminders($bus),
+            new EventDispatcher(),
         );
     }
 }

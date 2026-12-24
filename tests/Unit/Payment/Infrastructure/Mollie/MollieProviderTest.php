@@ -21,6 +21,7 @@ use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentUrls;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
@@ -34,8 +35,7 @@ final class MollieProviderTest extends TestCase
     {
         $provider = new MollieProvider(
             $this->createStub(MollieApiClient::class),
-            $this->createStub(UrlGeneratorInterface::class),
-            $this->createStub(ReturnUrlServiceInterface::class),
+            new MolliePaymentUrls($this->createStub(UrlGeneratorInterface::class), $this->createStub(ReturnUrlServiceInterface::class)),
             new PaymentDescription(new IdentityTranslator()),
             enabled: $enabled,
             apiKey: $apiKey,
@@ -132,7 +132,7 @@ final class MollieProviderTest extends TestCase
         $submission->price(1000, 'EUR');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
-        $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), new PaymentDescription(new IdentityTranslator()), logger: $logger);
+        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $this->createStub(ReturnUrlServiceInterface::class)), new PaymentDescription(new IdentityTranslator()), logger: $logger);
 
         $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
@@ -156,7 +156,7 @@ final class MollieProviderTest extends TestCase
         $submission = new Submission($form, 'refused');
         $submission->returnTo('https://shop.example/form');
 
-        $provider = new MollieProvider($client, $urlGenerator, $returnUrls, new PaymentDescription(new IdentityTranslator()), logger: $logger);
+        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $returnUrls), new PaymentDescription(new IdentityTranslator()), logger: $logger);
 
         self::assertNull($provider->startPayment(new SubmissionPayment($submission, 1000, 'EUR', 'mollie')));
     }
@@ -238,8 +238,7 @@ final class MollieProviderTest extends TestCase
     {
         return new MollieProvider(
             $client,
-            $this->createStub(UrlGeneratorInterface::class),
-            $this->createStub(ReturnUrlServiceInterface::class),
+            new MolliePaymentUrls($this->createStub(UrlGeneratorInterface::class), $this->createStub(ReturnUrlServiceInterface::class)),
             new PaymentDescription(new IdentityTranslator()),
         );
     }

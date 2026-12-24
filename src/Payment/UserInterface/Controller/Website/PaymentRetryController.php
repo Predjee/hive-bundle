@@ -13,12 +13,11 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
-use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Application\RetryablePayments;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -28,14 +27,21 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  */
 final class PaymentRetryController extends AbstractController
 {
+    private const string FAILED = 'failed';
+
+    private const string SOLD_OUT = 'sold_out';
+
+    private const string PAYABLE = 'payable';
+
+    private const string NOT_PAYABLE = 'not_payable';
+
     public function __construct(
         private readonly SubmissionRepositoryInterface $submissions,
         private readonly PaymentInitiatorInterface $paymentInitiator,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly LoggerInterface $logger,
-        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
-        private readonly PaymentMailTypes $mailTypes,
+        private readonly RetryablePayments $retryable,
         private readonly StoredReceiptsInterface $receipts,
     ) {
     }
@@ -48,41 +54,57 @@ final class PaymentRetryController extends AbstractController
             throw new NotFoundHttpException();
         }
 
-        $form = $found->getForm();
-        $payable = $this->paymentSettings->settingsFor($form)->getPaymentProvider() !== null
-            && ($this->mailTypes->appliesToSubmission(StatusMailType::PaymentFailed, $found) || $this->mailTypes->appliesToSubmission(StatusMailType::PaymentReminder, $found));
-        $failed = false;
-        $soldOut = false;
-
         // The page has no form token (hosts override its template), so a POST must come from this site.
-        if ($request->isMethod('POST') && ! $this->isSameOrigin($request)) {
+        $posted = $request->isMethod('POST');
+        if ($posted && ! $this->isSameOrigin($request)) {
             throw new AccessDeniedHttpException();
         }
 
-        if ($payable && $request->isMethod('POST')) {
-            try {
-                return $this->redirect($this->paymentInitiator->startPayment($form, $found), Response::HTTP_SEE_OTHER);
-            } catch (CapacityExceeded) {
-                // Checked again on retry: the places were taken while the payment was open.
-                $soldOut = true;
-                $payable = false;
-            } catch (\Throwable $exception) {
-                $this->logger->error('Could not restart the payment.', [
-                    'exception' => $exception,
-                ]);
-                $failed = true;
-            }
+        $outcome = $this->outcome($found, $posted);
+        if ($outcome instanceof Response) {
+            return $outcome;
         }
 
         return $this->render('@YiggleHive/payment/retry.html.twig', [
-            'hiveForm' => $form,
+            'hiveForm' => $found->getForm(),
             'submission' => $found,
-            'receipt' => $payable ? $this->receipts->find($found) : null,
-            'payable' => $payable,
-            'failed' => $failed,
-            'soldOut' => $soldOut,
+            'receipt' => \in_array($outcome, [self::PAYABLE, self::FAILED], true) ? $this->receipts->find($found) : null,
+            'payable' => \in_array($outcome, [self::PAYABLE, self::FAILED], true),
+            'failed' => $outcome === self::FAILED,
+            'soldOut' => $outcome === self::SOLD_OUT,
             'action' => $request->getUri(),
         ]);
+    }
+
+    /**
+     * @return Response|self::PAYABLE|self::NOT_PAYABLE|self::FAILED|self::SOLD_OUT the way to the provider, or why there is none
+     */
+    private function outcome(SubmissionInterface $submission, bool $posted): Response|string
+    {
+        if (! $this->retryable->allows($submission)) {
+            return self::NOT_PAYABLE;
+        }
+
+        return $posted ? $this->restart($submission) : self::PAYABLE;
+    }
+
+    /**
+     * @return Response|self::FAILED|self::SOLD_OUT
+     */
+    private function restart(SubmissionInterface $submission): Response|string
+    {
+        try {
+            return $this->redirect($this->paymentInitiator->startPayment($submission->getForm(), $submission), Response::HTTP_SEE_OTHER);
+        } catch (CapacityExceeded) {
+            // Checked again on retry: the places were taken while the payment was open.
+            return self::SOLD_OUT;
+        } catch (\Throwable $exception) {
+            $this->logger->error('Could not restart the payment.', [
+                'exception' => $exception,
+            ]);
+
+            return self::FAILED;
+        }
     }
 
     private function isSameOrigin(Request $request): bool

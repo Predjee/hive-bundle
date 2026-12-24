@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Infrastructure\Sulu;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
-use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
-use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
@@ -37,19 +34,14 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
 
     private const string DOMAIN = 'admin';
 
-    private PaymentMoneySection $moneySection;
-
     public function __construct(
         private SubmissionPaymentRepositoryInterface $payments,
         private OrderRepositoryInterface $orders,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
-        ?OrderRefunds $orderRefunds = null,
+        private PaymentMoneySection $moneySection,
         private ?RefundableLines $refundableLines = null,
-        ?FormAccessInterface $formAccess = null,
-        ?OfflinePayments $offlinePayments = null,
     ) {
-        $this->moneySection = new PaymentMoneySection($money, $translator, $orderRefunds, $refundableLines, $formAccess, $offlinePayments);
     }
 
     #[\Override]

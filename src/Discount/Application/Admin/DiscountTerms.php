@@ -32,19 +32,6 @@ final readonly class DiscountTerms
     public static function fromAdmin(array $data): self
     {
         $type = DiscountType::tryFrom(\is_string($data['type'] ?? null) ? $data['type'] : '') ?? DiscountType::Percentage;
-        $amount = is_numeric($data['value'] ?? null) ? (float) $data['value'] : 0.0;
-        $value = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
-        if ($value <= 0 || ($type === DiscountType::Percentage && $value > 100)) {
-            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.invalid_value');
-        }
-
-        $forms = [];
-        foreach (\is_array($data['forms'] ?? null) ? $data['forms'] : [] as $form) {
-            if (\is_string($form) && $form !== '') {
-                $forms[] = $form;
-            }
-        }
-
         $validFrom = self::date($data['validFrom'] ?? null);
         $validUntil = self::date($data['validUntil'] ?? null);
         if ($validFrom !== null && $validUntil !== null && $validUntil < $validFrom) {
@@ -53,12 +40,28 @@ final readonly class DiscountTerms
 
         return new self(
             $type,
-            $value,
+            self::value($type, $data['value'] ?? null),
             $validFrom,
             $validUntil,
-            $forms,
+            array_values(array_filter(\is_array($data['forms'] ?? null) ? $data['forms'] : [], static fn (mixed $form): bool => \is_string($form) && $form !== '')),
             ($data['active'] ?? true) !== false,
         );
+    }
+
+    /**
+     * The editor enters a percentage or an amount in the currency; a fixed amount is kept in minor units.
+     *
+     * @throws InvalidDiscountCode
+     */
+    private static function value(DiscountType $type, mixed $entered): int
+    {
+        $amount = is_numeric($entered) ? (float) $entered : 0.0;
+        $value = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
+        if ($value <= 0 || ($type === DiscountType::Percentage && $value > 100)) {
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.invalid_value');
+        }
+
+        return $value;
     }
 
     private static function date(mixed $value): ?\DateTimeImmutable

@@ -41,6 +41,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrders;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Payment\PaymentStatusProcessors;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
@@ -77,7 +78,7 @@ final class PaymentStatusProcessorTest extends TestCase
             ->with(self::isInstanceOf(ProcessSubmission::class))
             ->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
 
-        $processor = new PaymentStatusProcessor($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
+        $processor = PaymentStatusProcessors::build($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
         $expected = $allowed ? $to : $from;
         self::assertSame($expected, $processor->processByTransactionId('test', 'tr_123'));
         self::assertSame($expected, $payment->getStatus());
@@ -91,7 +92,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $repo->expects(self::never())->method('save');
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
-        $processor = new PaymentStatusProcessor($repo, $registry, $this->createStub(EventDispatcherInterface::class), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments));
+        $processor = PaymentStatusProcessors::build($repo, $registry, $this->createStub(EventDispatcherInterface::class), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments));
 
         $this->expectException(PaymentProviderMismatch::class);
         $processor->processByTransactionId('other', 'tr_123');
@@ -106,7 +107,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $provider->failFetch = true;
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
         $registry->method('get')->willReturn($provider);
-        $processor = new PaymentStatusProcessor($repo, $registry, $this->createStub(EventDispatcherInterface::class), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments));
+        $processor = PaymentStatusProcessors::build($repo, $registry, $this->createStub(EventDispatcherInterface::class), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments));
 
         try {
             $processor->processByTransactionId('test', 'tr_123');
@@ -130,7 +131,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $events->expects(self::once())->method('dispatch');
         $bus = $this->createMock(MessageBusInterface::class);
         $bus->expects(self::once())->method('dispatch')->willReturn(new Envelope(new ProcessSubmission('sub-123')));
-        $processor = new PaymentStatusProcessor($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
+        $processor = PaymentStatusProcessors::build($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
 
         $processor->processByTransactionId('test', 'tr_123');
         $processor->processByTransactionId('test', 'tr_123');
@@ -150,7 +151,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $events->expects(self::never())->method('dispatch');
         $bus = $this->createMock(MessageBusInterface::class);
         $bus->expects(self::never())->method('dispatch');
-        $processor = new PaymentStatusProcessor($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
+        $processor = PaymentStatusProcessors::build($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
 
         self::assertSame(PaymentStatus::Completed, $processor->processByTransactionId('test', 'tr_123'));
         self::assertSame(PaymentStatus::Pending, $payment->getStatus());
@@ -175,7 +176,7 @@ final class PaymentStatusProcessorTest extends TestCase
             return Envelope::wrap($message);
         });
 
-        new PaymentStatusProcessor($repo, $registry, $this->createStub(EventDispatcherInterface::class), $bus, $this->payments, new PaymentMailTypes($this->payments))->processByTransactionId('test', 'tr_123');
+        PaymentStatusProcessors::build($repo, $registry, $this->createStub(EventDispatcherInterface::class), $bus, $this->payments, new PaymentMailTypes($this->payments))->processByTransactionId('test', 'tr_123');
 
         $mails = array_values(array_filter($sent, static fn (object $message): bool => $message instanceof SendStatusMail));
         self::assertCount($expectMail ? 1 : 0, $mails);
@@ -214,7 +215,7 @@ final class PaymentStatusProcessorTest extends TestCase
         });
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
-        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+        $processor = PaymentStatusProcessors::build($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
 
         $processor->processByTransactionId('test', 'tr_123');
         $processor->processByTransactionId('test', 'tr_123');
@@ -266,7 +267,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $provider->status = PaymentStatus::Failed;
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
         $registry->method('get')->willReturn($provider);
-        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+        $processor = PaymentStatusProcessors::build($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
 
         $processor->processByTransactionId('test', 'tr_123');
 
@@ -285,7 +286,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $reservations = new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter()), new InMemoryReservations(), [$availability]);
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
-        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $bus, $this->payments, new PaymentMailTypes($this->payments), reservations: $reservations);
+        $processor = PaymentStatusProcessors::build($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $bus, $this->payments, new PaymentMailTypes($this->payments), reservations: $reservations);
 
         $processor->processByTransactionId('test', 'tr_123');
 
@@ -330,7 +331,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
 
-        return [new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders), $paid, $extra];
+        return [PaymentStatusProcessors::build($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders), $paid, $extra];
     }
 
     private function payment(PaymentStatus $status): SubmissionPayment

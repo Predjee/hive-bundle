@@ -19,6 +19,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
+use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
 /**
@@ -54,23 +55,12 @@ final readonly class PaymentMoneySection
         $receipt = OrderReceipt::of($order);
         $currency = $order->getCurrency();
         $format = fn (int $cents): string => $this->money->format($cents, $currency, $locale);
-        $rows = [];
-        foreach ($this->refundableLines?->rows($order) ?? [] as $row) {
-            $rows[$row['position']] = $row;
-        }
-        // OrderReceipt builds one receipt line per position, in position order.
-        $positions = array_values(array_unique(array_map(static fn (OrderLineInterface $line): int => $line->getPosition(), $order->getLines())));
-        sort($positions);
-
-        [$lines, $discounts] = $this->lines($receipt, $rows, $positions, $format, $locale);
-        $vat = [];
-        foreach ($receipt->getVatBreakdown() as $row) {
-            $vat[] = [
-                'label' => $this->labels->label($row, $locale),
-                'amount' => $format($row->taxMinor),
-            ];
-        }
-        $reverseCharged = $receipt->notesReverseCharge();
+        $rows = array_column($this->refundableLines?->rows($order) ?? [], null, 'position');
+        [$lines, $discounts] = $this->lines($receipt, $rows, self::positions($order), $format, $locale);
+        $vat = array_map(fn (TaxBreakdownRow $row): array => [
+            'label' => $this->labels->label($row, $locale),
+            'amount' => $format($row->taxMinor),
+        ], $receipt->getVatBreakdown());
 
         $section = SubmissionDetailSection::money([
             'status' => $this->status($order, $payment),
@@ -82,13 +72,26 @@ final readonly class PaymentMoneySection
             ], self::WEBSITE_DOMAIN, $locale),
             'vat' => $vat,
             'total' => $format($receipt->getTotalMinor()),
-            'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
+            'note' => $receipt->notesReverseCharge() ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
             'method' => $this->method($order, $payment, $locale),
             'refunded' => $refundedMinor > 0 ? $format($refundedMinor) : null,
             'refundHint' => $this->hasMoneyLeft($order, $rows) && ! $this->canRefund($order) ? $this->trans('refund_elsewhere', [], $locale) : null,
         ]);
 
         return $section->withActions(...$this->actions->of($order, $locale));
+    }
+
+    /**
+     * OrderReceipt builds one receipt line per position, in position order.
+     *
+     * @return list<int>
+     */
+    private static function positions(OrderInterface $order): array
+    {
+        $positions = array_values(array_unique(array_map(static fn (OrderLineInterface $line): int => $line->getPosition(), $order->getLines())));
+        sort($positions);
+
+        return $positions;
     }
 
     private function status(OrderInterface $order, ?SubmissionPaymentInterface $payment): ?string

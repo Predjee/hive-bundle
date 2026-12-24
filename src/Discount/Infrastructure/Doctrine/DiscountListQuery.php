@@ -33,28 +33,8 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
         usort($keys, static fn (array $a, array $b): int => [$b['createdAt'], $b['uuid']] <=> [$a['createdAt'], $a['uuid']]);
         $pageKeys = \array_slice($keys, ($page - 1) * $limit, $limit);
 
-        $loaded = [];
-        foreach ([DiscountCode::class, DiscountCodeSeries::class] as $class) {
-            $uuids = array_values(array_map(
-                static fn (array $key): string => $key['uuid'],
-                array_filter($pageKeys, static fn (array $key): bool => $key['class'] === $class),
-            ));
-            if ($uuids === []) {
-                continue;
-            }
-            foreach ($this->entityManager->getRepository($class)->findBy([
-                'uuid' => $uuids,
-            ]) as $entity) {
-                $loaded[$entity->getUuid()] = $entity;
-            }
-        }
-
-        $items = [];
-        foreach ($pageKeys as $key) {
-            if (isset($loaded[$key['uuid']])) {
-                $items[] = $loaded[$key['uuid']];
-            }
-        }
+        $loaded = $this->load($pageKeys);
+        $items = array_values(array_filter(array_map(static fn (array $key): DiscountCode|DiscountCodeSeries|null => $loaded[$key['uuid']] ?? null, $pageKeys)));
 
         return [
             'items' => $items,
@@ -119,6 +99,30 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
         return array_map(static fn (array $row): array => $row + [
             'class' => $class,
         ], $rows);
+    }
+
+    /**
+     * One query per kind of entry on the page.
+     *
+     * @param list<array{uuid: string, class: class-string<DiscountCode>|class-string<DiscountCodeSeries>}> $keys
+     * @return array<string, DiscountCode|DiscountCodeSeries> by uuid
+     */
+    private function load(array $keys): array
+    {
+        $loaded = [];
+        foreach ([DiscountCode::class, DiscountCodeSeries::class] as $class) {
+            $uuids = array_values(array_map(
+                static fn (array $key): string => $key['uuid'],
+                array_filter($keys, static fn (array $key): bool => $key['class'] === $class),
+            ));
+            foreach ($uuids === [] ? [] : $this->entityManager->getRepository($class)->findBy([
+                'uuid' => $uuids,
+            ]) as $entity) {
+                $loaded[$entity->getUuid()] = $entity;
+            }
+        }
+
+        return $loaded;
     }
 
     private static function like(string $value): string

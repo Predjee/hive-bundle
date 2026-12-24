@@ -49,9 +49,17 @@ final readonly class MoneySectionActions
                 dialog: PaymentSubmissionDetailContributor::REFUND_DIALOG,
             );
         }
-        if (! $this->mayChangeSubmissions($order)) {
-            return $actions;
-        }
+
+        return $this->mayChangeSubmissions($order) ? [...$actions, ...$this->offlineActions($order, $parameters, $locale)] : $actions;
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     * @return list<SectionAction>
+     */
+    private function offlineActions(OrderInterface $order, array $parameters, string $locale): array
+    {
+        $actions = [];
         $payBack = $this->offlinePayments?->canPayBack($order) === true;
         if ($payBack || $this->offlinePayments?->canReceive($order) === true) {
             $actions[] = new SectionAction(

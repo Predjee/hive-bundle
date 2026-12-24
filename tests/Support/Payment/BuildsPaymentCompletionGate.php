@@ -11,7 +11,6 @@ use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -27,7 +26,7 @@ trait BuildsPaymentCompletionGate
         ?SubmissionRepositoryInterface $submissions = null,
         InMemorySubmissionPayments $payments = new InMemorySubmissionPayments(),
     ): PaymentCompletionGate {
-        return new PaymentCompletionGate($initiator, $settings, new PaymentStatusProcessor(
+        return new PaymentCompletionGate($initiator, $settings, PaymentStatusProcessors::build(
             $submissions ?? $this->createStub(SubmissionRepositoryInterface::class),
             $this->createStub(PaymentProviderRegistryInterface::class),
             $this->createStub(EventDispatcherInterface::class),
