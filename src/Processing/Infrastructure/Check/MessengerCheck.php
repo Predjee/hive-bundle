@@ -125,6 +125,23 @@ final readonly class MessengerCheck implements SetupCheckInterface
      */
     private function sendersOf(string $message): array
     {
+        $senders = [];
+        foreach (self::routedTypes($message) as $type) {
+            foreach ($this->routing[$type] ?? [] as $sender) {
+                $senders[] = str_starts_with($sender, self::TRANSPORT_PREFIX) ? substr($sender, \strlen(self::TRANSPORT_PREFIX)) : $sender;
+            }
+        }
+
+        return array_values(array_unique($senders));
+    }
+
+    /**
+     * Every key routing can name the message by: its class, parents and interfaces, each namespace wildcard, and "*".
+     *
+     * @return list<string>
+     */
+    private static function routedTypes(string $message): array
+    {
         $types = [$message, ...array_values(class_parents($message) ?: []), ...array_values(class_implements($message) ?: [])];
         for ($namespace = $message; ($pos = strrpos($namespace, '\\')) !== false;) {
             $namespace = substr($namespace, 0, $pos);
@@ -132,13 +149,6 @@ final readonly class MessengerCheck implements SetupCheckInterface
         }
         $types[] = '*';
 
-        $senders = [];
-        foreach ($types as $type) {
-            foreach ($this->routing[$type] ?? [] as $sender) {
-                $senders[] = str_starts_with($sender, self::TRANSPORT_PREFIX) ? substr($sender, \strlen(self::TRANSPORT_PREFIX)) : $sender;
-            }
-        }
-
-        return array_values(array_unique($senders));
+        return $types;
     }
 }

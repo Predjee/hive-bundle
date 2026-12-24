@@ -199,30 +199,45 @@ final readonly class OfflinePayments
      */
     private function changeLocked(Order $order, \DateTimeImmutable $day, \Closure $change): ?ReceivedPayment
     {
-        if (! $this->isOffline($order)) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
-        }
         $wasPaid = $order->getState() === OrderState::Paid;
-        if (! $wasPaid && ! $this->canReceive($order)) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
-        }
         $now = $this->clock->now();
-        if (! $wasPaid && ! $order->offlinePayments()->canReceiveOn($day, $now)) {
-            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
-        }
-
+        $this->assertChangeable($order, $day, $now, $wasPaid);
         $payment = $change($order, $now);
         if ($payment === null) {
             return null;
         }
         $this->submissions->save($order->getSubmission());
+        $this->announce($order, $payment, $wasPaid);
+
+        return $payment;
+    }
+
+    /**
+     * An offline order takes a change once paid; before that only while open and on a day it can be received.
+     */
+    private function assertChangeable(Order $order, \DateTimeImmutable $day, \DateTimeImmutable $now, bool $wasPaid): void
+    {
+        if (! $this->isOffline($order)) {
+            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
+        }
+        if ($wasPaid) {
+            return;
+        }
+        if (! $this->canReceive($order)) {
+            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
+        }
+        if (! $order->offlinePayments()->canReceiveOn($day, $now)) {
+            throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
+        }
+    }
+
+    private function announce(Order $order, ReceivedPayment $payment, bool $wasPaid): void
+    {
         if ($payment->getKind() === ReceivedPaymentKind::Received) {
             $this->events->dispatch(new OrderPaymentReceivedEvent($order, $payment->getId(), new Money($payment->getAmountMinor(), $order->getCurrency()), $payment->getReceivedOn()));
         }
         if (! $wasPaid && $order->getState() === OrderState::Paid) {
             $this->events->dispatch(new OrderPaidEvent($order));
         }
-
-        return $payment;
     }
 }

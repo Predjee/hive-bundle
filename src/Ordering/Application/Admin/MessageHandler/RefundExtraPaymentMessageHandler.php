@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
@@ -48,10 +49,7 @@ final readonly class RefundExtraPaymentMessageHandler
         }
 
         $payment = null;
-        foreach ($this->refunds->forOrder($order) as $made) {
-            if ($made->getIdempotencyKey() !== $message->idempotencyKey || $made->getPayment()->getId() !== $message->paymentId) {
-                continue;
-            }
+        foreach ($this->madeBefore($order, $message) as $made) {
             if ($made->getProviderReference() !== null || $made->getStatus()->isFinal()) {
                 return $made;
             }
@@ -78,5 +76,16 @@ final readonly class RefundExtraPaymentMessageHandler
         }
 
         throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
+    }
+
+    /**
+     * @return list<RefundInterface> refunds this same request already made
+     */
+    private function madeBefore(OrderInterface $order, RefundExtraPaymentMessage $message): array
+    {
+        return array_values(array_filter(
+            $this->refunds->forOrder($order),
+            static fn (RefundInterface $made): bool => $made->getIdempotencyKey() === $message->idempotencyKey && $made->getPayment()->getId() === $message->paymentId,
+        ));
     }
 }

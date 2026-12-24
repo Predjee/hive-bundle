@@ -1,36 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Webhook\\Payload\\WebhookPayloadBuilder\:\:scalarize\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Webhook/Payload/WebhookPayloadBuilder.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\MessageHandler\\RefundExtraPaymentMessageHandler\:\:__invoke\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/Admin/MessageHandler/RefundExtraPaymentMessageHandler.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\OfflinePayment\\OfflinePayments\:\:changeLocked\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Ordering/Application/OfflinePayment/OfflinePayments.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\UserInterface\\Form\\ReceiptTriggerTypeExtension\:\:fieldConfigs\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Pricing/UserInterface/Form/ReceiptTriggerTypeExtension.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Processing\\Infrastructure\\Check\\MessengerCheck\:\:sendersOf\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Processing/Infrastructure/Check/MessengerCheck.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Domain\\Money\\Currency\:\:toMinorWith\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

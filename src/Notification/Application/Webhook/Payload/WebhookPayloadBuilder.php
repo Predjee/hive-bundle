@@ -120,19 +120,14 @@ final readonly class WebhookPayloadBuilder
 
     private function scalarize(mixed $value): mixed
     {
-        if ($value instanceof \DateTimeInterface) {
-            return $value->format('Y-m-d');
-        }
-        if ($value instanceof TranslatableInterface) {
-            return $value->trans($this->translator);
-        }
-        if (\is_array($value)) {
-            return array_map($this->scalarize(...), $value);
-        }
-        if (\is_object($value)) {
-            return $value instanceof \JsonSerializable ? $value : (method_exists($value, '__toString') ? (string) $value : null);
-        }
-
-        return $value;
+        return match (true) {
+            $value instanceof \DateTimeInterface => $value->format('Y-m-d'),
+            $value instanceof TranslatableInterface => $value->trans($this->translator),
+            \is_array($value) => array_map($this->scalarize(...), $value),
+            $value instanceof \JsonSerializable => $value,
+            $value instanceof \Stringable => (string) $value,
+            \is_object($value) => null,
+            default => $value,
+        };
     }
 }

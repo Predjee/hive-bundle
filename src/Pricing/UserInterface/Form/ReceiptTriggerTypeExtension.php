@@ -49,19 +49,25 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
      */
     private function fieldConfigs(array $options): array
     {
-        $configs = [];
-
         $step = $options['step'] ?? null;
-        if ($step instanceof Step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $configs[$field->getName()] = [$field->getType(), $field->getConfig()];
-            }
-
-            return $configs;
+        if (! $step instanceof Step) {
+            return self::rowFieldConfigs($options['row_fields_config'] ?? []);
+        }
+        $configs = [];
+        foreach ($step->getStepFields() as $stepField) {
+            $field = $stepField->getField();
+            $configs[$field->getName()] = [$field->getType(), $field->getConfig()];
         }
 
-        $rowFields = $options['row_fields_config'] ?? [];
+        return $configs;
+    }
+
+    /**
+     * @return array<string, array{string, array<string, mixed>}> type and config per row field name
+     */
+    private static function rowFieldConfigs(mixed $rowFields): array
+    {
+        $configs = [];
         foreach (\is_array($rowFields) ? $rowFields : [] as $fieldConfig) {
             if (\is_array($fieldConfig) && \is_string($fieldConfig['name'] ?? null) && \is_string($fieldConfig['type'] ?? null)) {
                 $configs[$fieldConfig['name']] = [$fieldConfig['type'], $fieldConfig];
