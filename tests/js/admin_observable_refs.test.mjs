@@ -12,9 +12,6 @@ const CHANGED_IN_PLACE = new Set([
   'assets/admin/shared/settings/SaveFeedback.js: errors',
   'assets/admin/shared/settings/SaveFeedback.js: finished',
   'assets/admin/shared/settings/SettingsDocument.js: saved',
-  'assets/admin/submission/inbox/InboxStore.js: rows',
-  'assets/admin/submission/inbox/InboxStore.js: counts',
-  'assets/admin/submission/inbox/InboxStore.js: pages',
 ]);
 
 test('state that starts as an array or object is observed by reference', () => {

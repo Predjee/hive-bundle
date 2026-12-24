@@ -718,10 +718,7 @@ yiggle_hive:
       paid_twice: 'Twee keer betaald'
       paid_after_cancelling: 'Betaald na annuleren'
       row_reference: 'Inzending %reference%'
-      load_more: 'Meer laden'
-      load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
       pick_someone: 'Kies links iemand om de antwoorden te zien.'
-      back_to_list: 'Terug naar lijst'
       download_list: 'Lijst downloaden'
       empty:
         nobody: 'Nog niemand heeft dit formulier ingevuld.'
@@ -1906,6 +1903,10 @@ yiggle_hive:
       queued: 'Het bericht staat weer in de wachtrij.'
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
+  workspace:
+    load_more: 'Meer laden'
+    load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+    back_to_list: 'Terug naar lijst'
   ui:
     clear_search: 'Zoekopdracht wissen'
     copy: '{value} kopiëren'

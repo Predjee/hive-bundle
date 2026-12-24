@@ -1,31 +1,25 @@
 import React from 'react';
 import { Avatar, MoneyText } from '../../shared/ui';
+import { WorkspaceRow } from '../../shared/workspace';
 import RowBadge from './RowBadge';
 import { relativeTime, rowSummary, rowTitle } from './inboxState';
-import styles from './InboxView.scss';
 
 const h = React.createElement;
 
 /** One submission in the inbox's listbox. */
 export default function InboxRow({ row, optionId, active, followUp, now, locale, onSelect }) {
   const name = rowTitle(row);
-  const summary = rowSummary(row);
 
-  return h('li', {
-    id: optionId,
-    role: 'option',
-    'aria-selected': active ? 'true' : 'false',
-    className: styles.row,
-    onClick: () => onSelect(row.id),
-  },
-  h(Avatar, { name, colorKey: row.id }),
-  h('span', { className: styles.main },
-    h('span', { className: styles.title }, name),
-    summary ? h('span', { className: styles.sub }, summary) : null,
-    h('time', { dateTime: row.createdAt, className: styles.time }, relativeTime(row.createdAt, now, locale))),
-  h('span', { className: styles.meta },
-    Number.isSafeInteger(row.amount) && row.amount > 0
-      ? h('span', { className: styles.amount }, h(MoneyText, { amount: row.amount, currency: row.currency, locale }))
-      : null,
-    h(RowBadge, { row, followUp })));
+  return h(WorkspaceRow, {
+    id: row.id,
+    optionId,
+    active,
+    onSelect,
+    leading: h(Avatar, { name, colorKey: row.id }),
+    title: name,
+    sub: rowSummary(row),
+    detail: h('time', { dateTime: row.createdAt }, relativeTime(row.createdAt, now, locale)),
+    amount: Number.isSafeInteger(row.amount) && row.amount > 0 ? h(MoneyText, { amount: row.amount, currency: row.currency, locale }) : null,
+    badge: h(RowBadge, { row, followUp }),
+  });
 }

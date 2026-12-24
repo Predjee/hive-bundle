@@ -718,10 +718,7 @@ yiggle_hive:
       paid_twice: 'Paid twice'
       paid_after_cancelling: 'Paid after cancelling'
       row_reference: 'Submission %reference%'
-      load_more: 'Load more'
-      load_error: 'The list could not be loaded. Reload the page to try again.'
       pick_someone: 'Choose someone on the left to see their answers.'
-      back_to_list: 'Back to list'
       download_list: 'Download list'
       empty:
         nobody: 'Nobody has filled in this form yet.'
@@ -1906,6 +1903,10 @@ yiggle_hive:
       queued: 'The message is back in the queue.'
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
+  workspace:
+    load_more: 'Load more'
+    load_error: 'The list could not be loaded. Reload the page to try again.'
+    back_to_list: 'Back to list'
   ui:
     clear_search: 'Clear search'
     copy: 'Copy {value}'
