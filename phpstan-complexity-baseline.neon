@@ -43,22 +43,10 @@ parameters:
 			path: src/Form/Infrastructure/Sulu/Admin/PlaceUnitValuesProvider.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:withoutAbsentParts\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\SettingsSectionKeysPass\:\:process\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Symfony/DependencyInjection/Compiler/SettingsSectionKeysPass.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\UserInterface\\Admin\\List\\FormList\:\:withColumns\(\)" is 10, keep it under 8$#'
@@ -205,12 +193,6 @@ parameters:
 			path: src/Submission/Application/Admin/OptionPlaces.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\PersonNameSubmissionListColumn\:\:fieldsByName\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Admin/PersonNameSubmissionListColumn.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\SubmissionListFilter\:\:and\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -263,12 +245,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\WebsitePartPass\:\:process\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/FieldType/WebsitePartPass.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Condition\\ConditionalFieldOptions\:\:withOptionRules\(\)" is 10, keep it under 8$#'

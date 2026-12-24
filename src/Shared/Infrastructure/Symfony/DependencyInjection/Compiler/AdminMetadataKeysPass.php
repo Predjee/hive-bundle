@@ -28,23 +28,38 @@ final readonly class AdminMetadataKeysPass implements CompilerPassInterface
     {
         foreach (self::INTERFACES as $tag => $interface) {
             $owners = [];
-            foreach (array_keys($container->findTaggedServiceIds($tag)) as $serviceId) {
-                $definition = $container->getDefinition($serviceId);
-                if ($definition->isAbstract()) {
-                    continue;
-                }
-
-                $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $serviceId);
-                if (! \is_string($class) || ! is_subclass_of($class, $interface)) {
-                    throw new InvalidArgumentException(\sprintf('Service "%s" is tagged "%s" but does not implement %s.', $serviceId, $tag, $interface));
-                }
-
+            foreach (self::taggedClasses($container, $tag, $interface) as $serviceId => $class) {
                 $key = $class::key();
                 if (isset($owners[$key])) {
                     throw new InvalidArgumentException(\sprintf('Services "%s" and "%s" both use the key "%s".', $owners[$key], $serviceId, $key));
                 }
                 $owners[$key] = $serviceId;
             }
+        }
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $interface
+     *
+     * @return iterable<string, class-string<T>> by service id
+     *
+     * @throws InvalidArgumentException for a tagged service that does not implement the interface
+     */
+    private static function taggedClasses(ContainerBuilder $container, string $tag, string $interface): iterable
+    {
+        foreach (array_keys($container->findTaggedServiceIds($tag)) as $serviceId) {
+            $definition = $container->getDefinition($serviceId);
+            if ($definition->isAbstract()) {
+                continue;
+            }
+            $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $serviceId);
+            if (! \is_string($class) || ! is_subclass_of($class, $interface)) {
+                throw new InvalidArgumentException(\sprintf('Service "%s" is tagged "%s" but does not implement %s.', $serviceId, $tag, $interface));
+            }
+
+            yield $serviceId => $class;
         }
     }
 }

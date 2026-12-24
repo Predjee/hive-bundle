@@ -21,29 +21,47 @@ final readonly class SettingsSectionKeysPass implements CompilerPassInterface
     {
         $keys = [];
         $payloadKeys = [];
-        foreach (array_keys($container->findTaggedServiceIds(FormSettingsSectionInterface::TAG)) as $serviceId) {
+        foreach (self::taggedClasses($container, FormSettingsSectionInterface::TAG, FormSettingsSectionInterface::class) as $serviceId => $class) {
+            self::claim($keys, $class::key(), $serviceId, 'Settings sections "%s" and "%s" both use the key "%s".');
+            foreach ($class::payloadKeys() as $payloadKey) {
+                self::claim($payloadKeys, $payloadKey, $serviceId, 'Settings sections "%s" and "%s" both claim the payload key "%s".');
+            }
+        }
+    }
+
+    /**
+     * @param array<string, string> $owners service id by key
+     */
+    private static function claim(array &$owners, string $key, string $serviceId, string $conflict): void
+    {
+        if (isset($owners[$key])) {
+            throw new InvalidArgumentException(\sprintf($conflict, $owners[$key], $serviceId, $key));
+        }
+        $owners[$key] = $serviceId;
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $interface
+     *
+     * @return iterable<string, class-string<T>> by service id
+     *
+     * @throws InvalidArgumentException for a tagged service that does not implement the interface
+     */
+    private static function taggedClasses(ContainerBuilder $container, string $tag, string $interface): iterable
+    {
+        foreach (array_keys($container->findTaggedServiceIds($tag)) as $serviceId) {
             $definition = $container->getDefinition($serviceId);
             if ($definition->isAbstract()) {
                 continue;
             }
-
             $class = $container->getParameterBag()->resolveValue($definition->getClass() ?? $serviceId);
-            if (! \is_string($class) || ! is_subclass_of($class, FormSettingsSectionInterface::class)) {
-                throw new InvalidArgumentException(\sprintf('Service "%s" is tagged "%s" but does not implement %s.', $serviceId, FormSettingsSectionInterface::TAG, FormSettingsSectionInterface::class));
+            if (! \is_string($class) || ! is_subclass_of($class, $interface)) {
+                throw new InvalidArgumentException(\sprintf('Service "%s" is tagged "%s" but does not implement %s.', $serviceId, $tag, $interface));
             }
 
-            $key = $class::key();
-            if (isset($keys[$key])) {
-                throw new InvalidArgumentException(\sprintf('Settings sections "%s" and "%s" both use the key "%s".', $keys[$key], $serviceId, $key));
-            }
-            $keys[$key] = $serviceId;
-
-            foreach ($class::payloadKeys() as $payloadKey) {
-                if (isset($payloadKeys[$payloadKey])) {
-                    throw new InvalidArgumentException(\sprintf('Settings sections "%s" and "%s" both claim the payload key "%s".', $payloadKeys[$payloadKey], $serviceId, $payloadKey));
-                }
-                $payloadKeys[$payloadKey] = $serviceId;
-            }
+            yield $serviceId => $class;
         }
     }
 }

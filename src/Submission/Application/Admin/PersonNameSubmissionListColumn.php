@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -17,10 +18,21 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
     /**
      * Lowered and without spaces, "-" and "_"; used when no field has a name role, as on forms built before 0.6.
      */
-    private const array NAMES_BY_PART = [
-        'first' => ['firstname', 'givenname', 'voornaam', 'roepnaam'],
-        'last' => ['lastname', 'surname', 'familyname', 'achternaam'],
-        'full' => ['name', 'fullname', 'naam', 'volledigenaam', 'contactname', 'contactpersoon'],
+    private const array PART_BY_NAME = [
+        'firstname' => 'first',
+        'givenname' => 'first',
+        'voornaam' => 'first',
+        'roepnaam' => 'first',
+        'lastname' => 'last',
+        'surname' => 'last',
+        'familyname' => 'last',
+        'achternaam' => 'last',
+        'name' => 'full',
+        'fullname' => 'full',
+        'naam' => 'full',
+        'volledigenaam' => 'full',
+        'contactname' => 'full',
+        'contactpersoon' => 'full',
     ];
 
     private const array TEXT_TYPES = ['text'];
@@ -80,24 +92,30 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
         foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if (! \in_array($field->getType(), self::TEXT_TYPES, true)) {
-                    continue;
-                }
-                $name = str_replace([' ', '-', '_'], '', mb_strtolower($field->getName()));
-                foreach (self::NAMES_BY_PART as $part => $names) {
-                    if (\in_array($name, $names, true)) {
-                        $byPart[$part] ??= [
-                            'step' => $step->getUuid(),
-                            'field' => $field->getName(),
-                        ];
-                    }
+                $part = self::partOf($field);
+                if ($part !== null) {
+                    $byPart[$part] ??= [
+                        'step' => $step->getUuid(),
+                        'field' => $field->getName(),
+                    ];
                 }
             }
         }
-
         $firstAndLast = array_values(array_filter([$byPart['first'] ?? null, $byPart['last'] ?? null]));
 
         return $firstAndLast !== [] ? $firstAndLast : array_values(array_filter([$byPart['full'] ?? null]));
+    }
+
+    /**
+     * The part of a person's name a text field asks for, read from its name in English or Dutch.
+     */
+    private static function partOf(Field $field): ?string
+    {
+        if (! \in_array($field->getType(), self::TEXT_TYPES, true)) {
+            return null;
+        }
+
+        return self::PART_BY_NAME[str_replace([' ', '-', '_'], '', mb_strtolower($field->getName()))] ?? null;
     }
 
     /**
