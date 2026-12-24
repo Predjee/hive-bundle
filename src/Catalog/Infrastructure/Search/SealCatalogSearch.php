@@ -61,6 +61,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         $conditions = [
             ...($query->text !== null && trim($query->text) !== '' ? [Condition::search(trim($query->text))] : []),
             ...($query->filters->shownOnly ? [Condition::equal(CatalogIndexFields::SHOWN, true)] : []),
+            ...($query->filters->availableOnly ? [Condition::equal(CatalogIndexFields::AVAILABLE, true)] : []),
             ...($query->categoryId !== null ? [Condition::equal(CatalogIndexFields::CATEGORIES, $query->categoryId)] : []),
         ];
         foreach ($query->filters->choices as $code => $values) {

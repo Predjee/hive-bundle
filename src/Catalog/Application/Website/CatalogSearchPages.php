@@ -20,16 +20,12 @@ final readonly class CatalogSearchPages
     ) {
     }
 
-    /**
-     * @param array<array-key, mixed> $choices
-     * @param array<array-key, mixed> $ranges
-     */
-    public function page(string $text, string $locale, array $choices = [], array $ranges = [], int $page = 1): CatalogSearchPage
+    public function page(string $text, string $locale, VisitorFilters $filters = new VisitorFilters(), int $page = 1): CatalogSearchPage
     {
         if (! $this->search->available()) {
             return new CatalogSearchPage($text, [], 0, [], false);
         }
-        $query = $this->filters->query($locale, mb_substr($text, 0, self::MAX_TEXT), null, $choices, $ranges, CategoryPages::PAGE_SIZE, (CategoryPages::reachable($page) - 1) * CategoryPages::PAGE_SIZE);
+        $query = $this->filters->query($locale, mb_substr($text, 0, self::MAX_TEXT), null, $filters, CategoryPages::PAGE_SIZE, (CategoryPages::reachable($page) - 1) * CategoryPages::PAGE_SIZE);
         $result = $this->search->search($query);
 
         return new CatalogSearchPage($text, $this->categories->shown($result->productIds, $locale), $result->total, $this->filters->block($query, $result), true);

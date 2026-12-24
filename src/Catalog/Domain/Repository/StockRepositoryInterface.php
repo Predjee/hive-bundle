@@ -23,6 +23,18 @@ interface StockRepositoryInterface
      */
     public function ofProduct(string $productId): array;
 
+    /**
+     * @param list<string> $itemIds
+     *
+     * @return array<string, int> on hand by item id, for the items that are counted
+     */
+    public function onHandOf(array $itemIds): array;
+
+    /**
+     * Whether any item is counted, so lists only offer to leave out what is sold out when there can be any.
+     */
+    public function anyCounted(): bool;
+
     public function add(Stock $stock): void;
 
     public function remove(Stock $stock): void;

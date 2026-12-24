@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Website;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
@@ -13,6 +14,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * Reads a visitor's filters from a request (`filter[colour][]=red`, `range[paper][min]=200`) into a query, and turns
@@ -25,15 +27,15 @@ final readonly class CatalogFilters
     public function __construct(
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
+        private StockRepositoryInterface $stock,
+        private TranslatorInterface $translator,
     ) {
     }
 
-    /**
-     * @param array<array-key, mixed> $choices from the request's `filter`
-     * @param array<array-key, mixed> $ranges  from the request's `range`
-     */
-    public function query(string $locale, ?string $text, ?string $categoryId, array $choices, array $ranges, int $limit, int $offset): CatalogQuery
+    public function query(string $locale, ?string $text, ?string $categoryId, VisitorFilters $visitor, int $limit, int $offset): CatalogQuery
     {
+        $choices = $visitor->choices;
+        $ranges = $visitor->ranges;
         $kinds = $this->filterable();
         $chosen = [];
         $bounds = [];
@@ -47,7 +49,7 @@ final readonly class CatalogFilters
         $selection = new CatalogFilterSelection(array_filter($chosen), array_filter($bounds, static fn (array $bound): bool => $bound !== [
             'min' => null,
             'max' => null,
-        ]), array_keys($chosen));
+        ]), array_keys($chosen), availableOnly: $visitor->availableOnly);
 
         return new CatalogQuery($locale, $text, $categoryId, $selection, paging: new CatalogPaging($limit, $offset));
     }
@@ -81,6 +83,15 @@ final readonly class CatalogFilters
             if ($kind === FilterKind::Choice && $attribute->getChoices() !== []) {
                 $filters[] = new CatalogFilter($code, $label, CatalogFilter::CHOICE, $this->choices($attribute, $query, $result));
             }
+        }
+        if ($this->stock->anyCounted()) {
+            $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.available_only', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
+                'yes' => [
+                    'label' => $this->translator->trans('yiggle_hive.catalog.available_only', [], 'yiggle_hive', $query->locale),
+                    'count' => $result->total,
+                    'selected' => $query->filters->availableOnly,
+                ],
+            ]);
         }
 
         return $filters;

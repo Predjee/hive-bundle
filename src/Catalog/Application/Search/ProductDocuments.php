@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
+use Yiggle\Hive\Catalog\Application\Stock\Availability;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
@@ -30,6 +31,7 @@ final readonly class ProductDocuments
         private CompletenessCalculator $completeness,
         private Placements $placements,
         private CategoryRepositoryInterface $categories,
+        private Availability $availability,
     ) {
     }
 
@@ -48,6 +50,7 @@ final readonly class ProductDocuments
             CatalogIndexFields::TEXT => [],
             CatalogIndexFields::VALUES => [],
             CatalogIndexFields::SHOWN => $product->isEnabled() && $this->completeness->score($product, null, $locale)->complete,
+            CatalogIndexFields::AVAILABLE => $this->availability->of($product)['product'],
         ];
         $active = array_filter($product->getVariants(), static fn (Variant $variant): bool => $variant->isEnabled());
         foreach ([null, ...$active] as $owner) {

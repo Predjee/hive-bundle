@@ -32,11 +32,8 @@ final readonly class CategoryPages
     /**
      * With a search index the products are filtered as the visitor chose and the page has its filter block; without
      * one they are all listed in the category's order.
-     *
-     * @param array<array-key, mixed> $choices
-     * @param array<array-key, mixed> $ranges
      */
-    public function page(string $categoryId, string $locale, array $choices = [], array $ranges = [], int $page = 1): ?CategoryPage
+    public function page(string $categoryId, string $locale, VisitorFilters $filters = new VisitorFilters(), int $page = 1): ?CategoryPage
     {
         $category = $this->categories->get($categoryId);
         $name = $category?->getNames()->in($locale);
@@ -48,7 +45,7 @@ final readonly class CategoryPages
 
             return new CategoryPage($category->getId(), $name, $products, $this->children($category, $locale), total: \count($products));
         }
-        $query = $this->filters->query($locale, null, $category->getId(), $choices, $ranges, self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
+        $query = $this->filters->query($locale, null, $category->getId(), $filters, self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
         $result = $this->search->search($query);
 
         return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->children($category, $locale), $this->filters->block($query, $result), $result->total);

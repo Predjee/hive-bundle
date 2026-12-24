@@ -250,4 +250,6 @@ yiggle_hive:
     reference: Referentie
   catalog:
     filter: 'Filteren'
+    available_only: 'Alleen wat leverbaar is'
+    sold_out: 'Uitverkocht'
     search: 'Producten zoeken'

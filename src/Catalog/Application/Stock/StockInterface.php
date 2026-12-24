@@ -20,6 +20,15 @@ interface StockInterface
     public function onHand(string $itemId): ?int;
 
     /**
+     * The counts of several items at once, for a list; an item that is not counted is left out.
+     *
+     * @param list<string> $itemIds
+     *
+     * @return array<string, int> by item id
+     */
+    public function onHandOf(array $itemIds): array;
+
+    /**
      * Takes sold units in one step, so two buyers never get the last one; an item whose stock is not counted is left
      * as it is.
      *

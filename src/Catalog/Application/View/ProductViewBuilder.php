@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Product\ResolvedValue;
+use Yiggle\Hive\Catalog\Application\Stock\Availability;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -25,10 +26,19 @@ final readonly class ProductViewBuilder
         private AttributeTypeRegistry $types,
         private CompletenessCalculator $completeness,
         private LocaleChain $chain,
+        private Availability $availability,
     ) {
     }
 
     public function build(Product $product, ?Variant $variant, string $locale): ProductView
+    {
+        return $this->view($product, $variant, $locale, $this->availability->of($product));
+    }
+
+    /**
+     * @param array{product: bool, variants: array<string, bool>} $available
+     */
+    private function view(Product $product, ?Variant $variant, string $locale, array $available): ProductView
     {
         $presented = [];
         foreach ($this->resolved($product, $variant, $locale) as $code => [$resolved, $foundIn]) {
@@ -45,7 +55,8 @@ final readonly class ProductViewBuilder
             $locale,
             $this->completeness->score($product, $variant, $locale),
             $presented,
-            $variant === null ? array_map(fn (Variant $one): ProductView => $this->build($product, $one, $locale), $product->getVariants()) : [],
+            $variant === null ? array_map(fn (Variant $one): ProductView => $this->view($product, $one, $locale, $available), $product->getVariants()) : [],
+            $variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true),
         );
     }
 

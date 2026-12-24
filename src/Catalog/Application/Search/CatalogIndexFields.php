@@ -34,6 +34,11 @@ final class CatalogIndexFields
 
     public const string SHOWN = 'shown';
 
+    /**
+     * Whether it can be ordered: not counted, or something left of the product or one active variant.
+     */
+    public const string AVAILABLE = 'available';
+
     private function __construct()
     {
     }

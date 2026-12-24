@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
@@ -51,6 +52,23 @@ final class DoctrineStockRepository extends ServiceEntityRepository implements S
         $rows = $this->getEntityManager()->getConnection()->fetchAllKeyValue('SELECT item_id, on_hand FROM hive_catalog_stock WHERE product_id = ?', [$productId]);
 
         return array_map(intval(...), array_combine(array_map(strval(...), array_keys($rows)), array_values($rows)));
+    }
+
+    #[\Override]
+    public function onHandOf(array $itemIds): array
+    {
+        if ($itemIds === []) {
+            return [];
+        }
+        $rows = $this->getEntityManager()->getConnection()->fetchAllKeyValue('SELECT item_id, on_hand FROM hive_catalog_stock WHERE item_id IN (?)', [$itemIds], [ArrayParameterType::STRING]);
+
+        return array_map(intval(...), array_combine(array_map(strval(...), array_keys($rows)), array_values($rows)));
+    }
+
+    #[\Override]
+    public function anyCounted(): bool
+    {
+        return $this->getEntityManager()->getConnection()->fetchOne('SELECT 1 FROM hive_catalog_stock LIMIT 1') !== false;
     }
 
     #[\Override]

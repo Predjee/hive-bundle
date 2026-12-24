@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\SetStockMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
+use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -163,6 +165,32 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             'filterable' => true,
         ]));
         self::assertSame(['Harbour', 'Rose'], $this->names($this->search($heavy)->productIds));
+    }
+
+    public function testWhatIsSoldOutIsMarkedAndCanBeLeftOut(): void
+    {
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Prints',
+            'products' => array_values($this->products),
+        ]), 'en'));
+        self::assertInstanceOf(Category::class, $category);
+        $this->client->request('GET', '/test-catalog/categories/' . $category->getId());
+        self::assertSelectorNotExists('input[name="available"]', 'Without counted stock there is nothing to leave out.');
+
+        $this->dispatch(new SetStockMessage($this->products['Sunset'], 0));
+        $this->dispatch(new SetStockMessage($this->products['Rose'], 4));
+
+        self::assertSame(['Harbour', 'Rose'], $this->names($this->search(new CatalogQuery('en', filters: new CatalogFilterSelection(availableOnly: true), sort: new CatalogSort(CatalogSort::NAME)))->productIds));
+        $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?available=1');
+        self::assertSelectorExists('input[name="available"][checked]');
+        self::assertSame(['Harbour', 'Rose'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
+        $views = self::getContainer()->get(ProductViewProviderInterface::class);
+        self::assertInstanceOf(ProductViewProviderInterface::class, $views);
+        self::assertSame([false, true], [$views->product($this->products['Sunset'], 'en')?->available, $views->product($this->products['Rose'], 'en')?->available]);
+        $this->client->request('GET', '/test-catalog/products/' . $this->products['Sunset']);
+        self::assertSelectorTextContains('.hive-catalog-product__sold-out', 'Sold out');
+        $this->client->request('GET', '/test-catalog/products/' . $this->products['Rose']);
+        self::assertSelectorNotExists('.hive-catalog-product__sold-out', 'The count itself is never printed.');
     }
 
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void

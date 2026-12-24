@@ -42,6 +42,7 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
             CatalogIndexFields::TEXT => new Field\TextField(CatalogIndexFields::TEXT, multiple: true),
             CatalogIndexFields::VALUES => new Field\TextField(CatalogIndexFields::VALUES, multiple: true, searchable: false, filterable: true, facet: true),
             CatalogIndexFields::SHOWN => new Field\BooleanField(CatalogIndexFields::SHOWN, filterable: true),
+            CatalogIndexFields::AVAILABLE => new Field\BooleanField(CatalogIndexFields::AVAILABLE, filterable: true),
             ...self::numberFields(),
         ]);
 

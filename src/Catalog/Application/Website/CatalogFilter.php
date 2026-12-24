@@ -17,6 +17,11 @@ final readonly class CatalogFilter
     public const string RANGE = 'range';
 
     /**
+     * One checkbox, `available`, to leave out what is sold out.
+     */
+    public const string AVAILABLE = 'available';
+
+    /**
      * @param array<string, array{label: string, count: int, selected: bool}> $choices by choice code
      */
     public function __construct(

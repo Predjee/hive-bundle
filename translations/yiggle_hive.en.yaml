@@ -250,4 +250,6 @@ yiggle_hive:
     reference: Reference
   catalog:
     filter: 'Filter'
+    available_only: 'Only what is available'
+    sold_out: 'Sold out'
     search: 'Search products'

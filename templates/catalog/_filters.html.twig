@@ -6,7 +6,9 @@
     {% for filter in filters %}
         <fieldset class="hive-catalog-filters__filter">
             <legend>{{ filter.label }}</legend>
-            {% if filter.kind == 'choice' %}
+            {% if filter.kind == 'available' %}
+                <label><input type="checkbox" name="available" value="1"{% if filter.choices.yes.selected %} checked{% endif %}> {{ filter.label }}</label>
+            {% elseif filter.kind == 'choice' %}
                 {% for code, choice in filter.choices %}
                     <label><input type="checkbox" name="filter[{{ filter.code }}][]" value="{{ code }}"{% if choice.selected %} checked{% endif %}> {{ choice.label }} ({{ choice.count }})</label>
                 {% endfor %}

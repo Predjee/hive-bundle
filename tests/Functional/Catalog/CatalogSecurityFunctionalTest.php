@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilters;
 use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
+use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -98,17 +99,22 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
         $filters = self::getContainer()->get(CatalogFilters::class);
         self::assertInstanceOf(CatalogFilters::class, $filters);
 
-        $query = $filters->query('en', null, null, [
-            'colour' => ['red', "' OR 1=1 --", ['nested']],
-        ], [
-            'colour' => [
-                'min' => 'drop',
+        $query = $filters->query('en', null, null, VisitorFilters::fromQuery([
+            'filter' => [
+                'colour' => ['red', "' OR 1=1 --", ['nested']],
             ],
-        ], 24, 0);
+            'range' => [
+                'colour' => [
+                    'min' => 'drop',
+                ],
+            ],
+            'available' => 'yes please',
+        ]), 24, 0);
 
         self::assertSame([
             'colour' => ['red'],
         ], $query->filters->choices);
+        self::assertFalse($query->filters->availableOnly, 'Only a yes the browser sends turns it on.');
         self::assertSame(500, CategoryPages::reachable(PHP_INT_MAX));
         self::assertSame(1, CategoryPages::reachable(-5));
     }

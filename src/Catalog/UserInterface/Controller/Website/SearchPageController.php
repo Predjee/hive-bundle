@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Website\CatalogSearchPages;
+use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
 
 /**
  * The product search, `?q=` with the same filters as a category page.
@@ -30,7 +31,7 @@ final class SearchPageController extends AbstractController
         $text = mb_substr(trim($request->query->getString('q')), 0, 200);
 
         return $this->render(self::TEMPLATE, [
-            'search' => $this->pages->page($text, $request->getLocale(), $request->query->all('filter'), $request->query->all('range'), $request->query->getInt('page', 1)),
+            'search' => $this->pages->page($text, $request->getLocale(), VisitorFilters::fromQuery($request->query->all()), $request->query->getInt('page', 1)),
         ]);
     }
 }

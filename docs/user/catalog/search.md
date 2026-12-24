@@ -45,6 +45,9 @@ Every save of a product, its variants, its categories or its completeness queues
 
 - **Category pages** filter on every property marked *Visitors can filter on it*: choices and yes-or-no with their
   counts, numbers and measurements from – to.
+- **Only what is available**: once the catalogue counts stock, category pages and the search offer a checkbox that
+  leaves out what is sold out (`?available=1`). A product with variants stays while one active variant can be
+  ordered. Product pages say *Sold out* for a product or variant with nothing left; the count itself is not shown.
 - **Product search** at `/_hive/catalog/search?q=…` finds texts in the visitor's language, with the same filters.
 - **The admin product list** searches the texts of every property in the list's language.
 

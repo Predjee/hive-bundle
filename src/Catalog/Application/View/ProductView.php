@@ -18,7 +18,9 @@ final readonly class ProductView
 {
     /**
      * @param array<string, ViewedValue>    $values   by property code, in the product type's order
-     * @param list<ProductView>             $variants a product's variants; a variant has none
+     * @param list<ProductView>             $variants  a product's variants; a variant has none
+     * @param bool                          $available whether it can be ordered: its stock is not counted or something
+     *                                                 is left; a product with variants while one of them can
      */
     public function __construct(
         public ProductIdentity $identity,
@@ -26,6 +28,7 @@ final readonly class ProductView
         public CompletenessScore $completeness,
         private array $values,
         public array $variants = [],
+        public bool $available = true,
     ) {
     }
 

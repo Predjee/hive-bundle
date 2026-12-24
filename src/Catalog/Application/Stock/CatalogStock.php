@@ -24,6 +24,12 @@ final readonly class CatalogStock implements StockInterface
     }
 
     #[\Override]
+    public function onHandOf(array $itemIds): array
+    {
+        return $this->stock->onHandOf($itemIds);
+    }
+
+    #[\Override]
     public function take(string $itemId, int $quantity): void
     {
         $changed = $this->stock->adjust($itemId, -max(0, $quantity));

@@ -22,11 +22,12 @@
     <div class="hive-catalog-product__info">
         <h1 class="hive-catalog-product__name">{{ product.name }}</h1>
         {% if shown.sku %}<p class="hive-catalog-product__sku">{{ shown.sku }}</p>{% endif %}
+        {% if not shown.available %}<p class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>{% endif %}
         {% block selling %}{% endblock %}
         {% if product.shownVariants is not empty %}
             <ul class="hive-catalog-product__variants">
                 {% for option in product.shownVariants %}
-                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.variantLabel ?: option.sku }}</a></li>
+                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.variantLabel ?: option.sku }}</a>{% if not option.available %} <span class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</li>
                 {% endfor %}
             </ul>
         {% endif %}
