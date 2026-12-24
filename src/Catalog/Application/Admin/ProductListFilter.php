@@ -20,6 +20,10 @@ final readonly class ProductListFilter
 
     public const string CATEGORY = 'category';
 
+    public const string STOCK = 'stock';
+
+    public const string SOLD_OUT = 'sold_out';
+
     public const string PROPERTY_PREFIX = 'property_';
 
     public const string YES = 'yes';
@@ -30,6 +34,7 @@ final readonly class ProductListFilter
      * @param list<string>       $productTypeIds
      * @param list<string>       $categoryIds    a product placed in one of them or below matches
      * @param list<list<string>> $choices        per property, the choice ids of which the product has one
+     * @param bool               $soldOut        only products whose every item is counted and none is left
      */
     public function __construct(
         public array $productTypeIds = [],
@@ -37,6 +42,7 @@ final readonly class ProductListFilter
         public ?bool $complete = null,
         public array $categoryIds = [],
         public array $choices = [],
+        public bool $soldOut = false,
     ) {
     }
 
@@ -45,7 +51,12 @@ final readonly class ProductListFilter
      */
     public function standing(?bool $enabled, ?bool $complete): self
     {
-        return new self($this->productTypeIds, $enabled ?? $this->enabled, $complete ?? $this->complete, $this->categoryIds, $this->choices);
+        return new self($this->productTypeIds, $enabled ?? $this->enabled, $complete ?? $this->complete, $this->categoryIds, $this->choices, $this->soldOut);
+    }
+
+    public function onlySoldOut(): self
+    {
+        return new self($this->productTypeIds, $this->enabled, $this->complete, $this->categoryIds, $this->choices, true);
     }
 
     /**
@@ -62,7 +73,7 @@ final readonly class ProductListFilter
             }
         }
 
-        return new self(self::values($filter[self::PRODUCT_TYPE] ?? null), self::yesNo($filter[self::ENABLED] ?? null), self::yesNo($filter[self::COMPLETE] ?? null), self::values($filter[self::CATEGORY] ?? null), $choices);
+        return new self(self::values($filter[self::PRODUCT_TYPE] ?? null), self::yesNo($filter[self::ENABLED] ?? null), self::yesNo($filter[self::COMPLETE] ?? null), self::values($filter[self::CATEGORY] ?? null), $choices, self::values($filter[self::STOCK] ?? null) === [self::SOLD_OUT]);
     }
 
     /**

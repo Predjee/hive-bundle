@@ -10,7 +10,9 @@ use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
@@ -37,6 +39,17 @@ final readonly class StockWriter
     public function set(string $itemId, ?int $onHand): void
     {
         [$product, $variant] = $this->items->resolve($itemId);
+        $this->count($product, $variant, $onHand);
+    }
+
+    /**
+     * For an item of a product being saved, whose new variants are not stored yet.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function count(Product $product, ?Variant $variant, ?int $onHand): void
+    {
+        $itemId = $variant?->getId() ?? $product->getId();
         $stock = $this->stock->get($itemId);
         $previous = $stock?->getOnHand();
         if ($onHand === null) {

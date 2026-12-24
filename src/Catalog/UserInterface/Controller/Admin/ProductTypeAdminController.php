@@ -107,6 +107,7 @@ final class ProductTypeAdminController extends AbstractController
             'label' => $type->getLabels()->in($locale),
             'code' => $type->getCode()->value,
             'externalId' => $type->getExternalId(),
+            'lowStockAt' => $type->getLowStockAt(),
             'attributes' => array_map(static fn (ProductTypeAttribute $link): array => [
                 'type' => CatalogAdminKeys::ATTRIBUTE_BLOCK,
                 'attribute' => $link->getAttribute()->getId(),

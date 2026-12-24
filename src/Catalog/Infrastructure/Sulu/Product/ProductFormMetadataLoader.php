@@ -74,11 +74,6 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
      */
     private function productItems(ProductType $type, string $locale, array $missing): array
     {
-        $items = [
-            $this->field('sku', 'text_line', $type->hasVariants() ? 'model_number' : 'sku', $locale, 6),
-            $this->field('enabled', 'checkbox', 'enabled', $locale, 6),
-            $this->field('categories', CatalogAdminKeys::CATEGORY_PICKER, 'categories', $locale, 12),
-        ];
         $sections = [];
         foreach ($this->links($type, $type->productLevel()) as $link) {
             $group = $link->getAttribute()->getGroup();
@@ -95,7 +90,24 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $advanced->setLabel($this->trans('advanced', $locale), $locale);
         $advanced->addItem($this->field('externalId', 'text_line', 'external_id', $locale, 12));
 
-        return [...$items, ...array_values($sections), $advanced];
+        return [...$this->identity($type, $locale), ...array_values($sections), $advanced];
+    }
+
+    /**
+     * Its number, its stock when it has no variants, whether it is active, and its categories.
+     *
+     * @return list<FieldMetadata>
+     */
+    private function identity(ProductType $type, string $locale): array
+    {
+        $variants = $type->hasVariants();
+
+        return [
+            $this->field('sku', 'text_line', $variants ? 'model_number' : 'sku', $locale, 6),
+            ...($variants ? [] : [$this->stock($locale)]),
+            $this->field('enabled', 'checkbox', 'enabled', $locale, $variants ? 6 : 3),
+            $this->field('categories', CatalogAdminKeys::CATEGORY_PICKER, 'categories', $locale, 12),
+        ];
     }
 
     /**
@@ -117,7 +129,8 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $block->setKey(CatalogAdminKeys::VARIANT_BLOCK);
         $block->setTitle($this->trans('variant', $locale), $locale);
         $block->addItem($this->field('sku', 'text_line', 'sku', $locale, 6));
-        $block->addItem($this->field('enabled', 'checkbox', 'enabled', $locale, 6));
+        $block->addItem($this->stock($locale));
+        $block->addItem($this->field('enabled', 'checkbox', 'enabled', $locale, 3));
         foreach ($this->links($type, ProductLevel::Variant) as $link) {
             $help = $link->getMode()->inherits() ? $this->trans('from_product_when_empty', $locale) : null;
             foreach ($this->properties->fields($link->getAttribute(), $locale, $help) as $field) {
@@ -142,6 +155,17 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         usort($links, static fn (ProductTypeAttribute $a, ProductTypeAttribute $b): int => [$a->getAttribute()->getGroup()->getPosition(), $a->getPosition()] <=> [$b->getAttribute()->getGroup()->getPosition(), $b->getPosition()]);
 
         return $links;
+    }
+
+    /**
+     * Empty means not counted, which the help says, so an editor never has to know that the shop reads it.
+     */
+    private function stock(string $locale): FieldMetadata
+    {
+        $field = $this->field('stock', 'number', 'stock', $locale, 3);
+        $field->setDescription($this->trans('stock_info', $locale), $locale);
+
+        return $field;
     }
 
     private function field(string $name, string $type, string $label, string $locale, int $colSpan): FieldMetadata

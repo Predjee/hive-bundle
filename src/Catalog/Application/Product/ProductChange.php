@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Product;
 
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+
 /**
  * A change to a product in one locale. The admin sends the whole product, an import or bulk edit only the fields
  * it changes: a field left out keeps what the product has, `variants` given replaces the list.
@@ -13,7 +15,7 @@ namespace Yiggle\Hive\Catalog\Application\Product;
 final readonly class ProductChange
 {
     /**
-     * @param array<array-key, mixed> $fields `sku`, `externalId`, `enabled`, `values`, `variants`, `categories`
+     * @param array<array-key, mixed> $fields `sku`, `externalId`, `enabled`, `stock`, `values`, `variants`, `categories`
      */
     private function __construct(
         public string $locale,
@@ -50,6 +52,37 @@ final readonly class ProductChange
     public function enabled(): ?bool
     {
         return ChangeFields::flag($this->fields, 'enabled');
+    }
+
+    /**
+     * The count of a product without variants; check `has('stock')` first, as null stops counting.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function stock(): ?int
+    {
+        return ChangeFields::count($this->fields, 'stock');
+    }
+
+    /**
+     * The counts the variant rows give, by row position as `variants()` lists them; a row without one is left out, so
+     * its count is kept.
+     *
+     * @return array<int, ?int>
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function variantStock(): array
+    {
+        $rows = \is_array($this->fields['variants'] ?? null) ? array_values(array_filter($this->fields['variants'], is_array(...))) : [];
+        $counts = [];
+        foreach ($rows as $position => $row) {
+            if (\array_key_exists('stock', $row)) {
+                $counts[$position] = ChangeFields::count($row, 'stock');
+            }
+        }
+
+        return $counts;
     }
 
     /**

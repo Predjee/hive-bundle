@@ -127,6 +127,88 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
         ], $this->repository()->ofProduct($shirt->getId()));
     }
 
+    public function testTheProductFormShowsAndSavesTheCountOfTheProductOrOfEachVariant(): void
+    {
+        $poster = $this->product($this->type('Poster'), 'POSTER');
+        $this->save($poster->getId(), [
+            'stock' => '7',
+        ]);
+        self::assertSame(7, $this->load($poster->getId())['stock']);
+        $this->save($poster->getId(), [
+            'enabled' => true,
+        ]);
+        self::assertNull($this->load($poster->getId())['stock'], 'Emptied, Sulu leaves the number out: it is no longer counted.');
+        $this->client->jsonRequest('PUT', '/admin/api/hive/catalog/products/' . $poster->getId() . '?locale=en', [
+            'stock' => 'many',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+
+        $shirt = $this->shirt();
+        $form = $this->load($shirt->getId());
+        self::assertIsArray($form['variants']);
+        $rows = $form['variants'];
+        self::assertIsArray($rows[0]);
+        self::assertIsArray($rows[1]);
+        $rows[0]['stock'] = 3;
+        $rows[1]['stock'] = 0;
+        $this->save($shirt->getId(), [
+            'variants' => $rows,
+        ]);
+        self::assertSame([3, 0], array_column($this->load($shirt->getId())['variants'], 'stock'));
+    }
+
+    public function testTheListMarksWhatIsSoldOutOrRunningLowAndShowsWhatIsSoldOut(): void
+    {
+        $type = $this->type('Poster', lowStockAt: 2);
+        $sold = $this->product($type, 'SOLD');
+        $low = $this->product($type, 'LOW');
+        $plenty = $this->product($type, 'PLENTY');
+        $this->product($type, 'UNCOUNTED');
+        $this->dispatch(new SetStockMessage($sold->getId(), 0));
+        $this->dispatch(new SetStockMessage($low->getId(), 2));
+        $this->dispatch(new SetStockMessage($plenty->getId(), 30));
+        $shirt = $this->shirt();
+        [$small] = $shirt->getVariants();
+        $this->dispatch(new SetStockMessage($small->getId(), 0));
+
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en');
+        $rows = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['_embedded']['hive_catalog_products'];
+        self::assertSame([
+            'TS' => null,
+            'UNCOUNTED' => null,
+            'PLENTY' => null,
+            'LOW' => 'low',
+            'SOLD' => 'sold_out',
+        ], array_column($rows, 'stock', 'sku'), 'A shirt with one variant counted is not sold out: the other is always available.');
+
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en&chip=sold_out');
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['SOLD'], array_column($data['_embedded']['hive_catalog_products'], 'sku'));
+        self::assertSame(1, array_column($data['counts'], 'count', 'key')['sold_out']);
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     */
+    private function save(string $id, array $form): void
+    {
+        $this->client->jsonRequest('PUT', '/admin/api/hive/catalog/products/' . $id . '?locale=en', $form);
+        self::assertResponseIsSuccessful();
+        $this->em->clear();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function load(string $id): array
+    {
+        $this->client->request('GET', '/admin/api/hive/catalog/products/' . $id . '?locale=en');
+        self::assertResponseIsSuccessful();
+
+        /** @var array<string, mixed> */
+        return json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+    }
+
     private function shirt(): Product
     {
         $size = $this->dispatch($this->createAttribute([
@@ -156,12 +238,13 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
      * @param list<array<string, string>> $attributes
      * @param list<string>                $axes
      */
-    private function type(string $label, array $attributes = [], array $axes = []): ProductType
+    private function type(string $label, array $attributes = [], array $axes = [], ?int $lowStockAt = null): ProductType
     {
         $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => $label,
             'attributes' => $attributes,
             'axes' => $axes,
+            'lowStockAt' => $lowStockAt,
         ]), 'en'));
         self::assertInstanceOf(ProductType::class, $type);
 

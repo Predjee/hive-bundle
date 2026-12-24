@@ -212,6 +212,10 @@ final class Version20270501120000 extends AbstractMigration
                 'id' => self::UUID,
                 'code' => self::CODE,
                 'external_id' => self::EXTERNAL_ID,
+                'low_stock_at' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
             ],
             'primary' => ['id'],
             'unique' => [

@@ -34,6 +34,7 @@ final readonly class ProductTypeInput
         public ?string $seoTitleRole = null,
         #[SerializedName('role_seo_description')]
         public ?string $seoDescriptionRole = null,
+        public int|string|null $lowStockAt = null,
     ) {
     }
 

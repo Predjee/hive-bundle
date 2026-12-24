@@ -88,7 +88,7 @@ final class ProductAdminController extends AbstractController
         $locale = ContentLocale::of($request);
         $payload = $request->toArray();
         unset($payload['id'], $payload['productType']);
-        $form = ProductFormData::input($payload);
+        $form = ProductFormData::saved($payload);
         $product = $this->writer->write(new ModifyProductMessage($id, ProductChange::of($form, $locale), $form), Product::class);
 
         return new JsonResponse($this->data->of($product, $locale));

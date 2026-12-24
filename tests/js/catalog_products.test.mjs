@@ -42,11 +42,15 @@ test('changing many and exporting reach what the view, the filters and the searc
   assert.deepEqual(scopeOf({ chip: 'incomplete', filters: { productType: ['t1'] }, search: 'mug' }), { ids: [], filter: { productType: ['t1'], complete: 'no' }, search: 'mug' });
   assert.deepEqual(scopeOf({ chip: 'disabled', filters: {}, search: '' }), { ids: [], filter: { enabled: 'no' }, search: null });
   assert.deepEqual(scopeOf({ chip: 'all', filters: {}, search: '' }), { ids: [], filter: {}, search: null });
+  assert.deepEqual(scopeOf({ chip: 'sold_out', filters: {}, search: '' }), { ids: [], filter: { stock: ['sold_out'] }, search: null });
 });
 
 test('a product shows switched off and incomplete as flags, and nothing when fine', () => {
   assert.deepEqual(rowBadges({ enabled: false, complete: false, filled: 8, required: 10 }), [{ kind: 'disabled' }, { kind: 'incomplete', filled: 8, required: 10 }]);
   assert.deepEqual(rowBadges({ enabled: true, complete: true, filled: 10, required: 10 }), []);
+  assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: 'sold_out', onHand: 0 }), [{ kind: 'sold_out' }]);
+  assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: 'low', onHand: 2 }), [{ kind: 'low', onHand: 2 }]);
+  assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: null, onHand: 40 }), []);
 });
 
 test('a row reads as article number, type and variants, leaving out what is missing', () => {

@@ -143,6 +143,8 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
             'required' => 1,
             'complete' => true,
             'imageId' => null,
+            'onHand' => null,
+            'stock' => null,
         ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS], 'The product holds one required value, its name; its variants count their own.');
     }
 
@@ -165,7 +167,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['variantMaker', 'variants'], array_keys($variants->getItems()));
         $block = $variants->getItems()['variants'];
         self::assertInstanceOf(FieldMetadata::class, $block);
-        self::assertSame(['sku', 'enabled', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+        self::assertSame(['sku', 'stock', 'enabled', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
         $extension = $product->getItems()['test_selling'] ?? null;
         self::assertInstanceOf(SectionMetadata::class, $extension, 'What another slice adds is a section of the page too.');
         self::assertSame(['testPrice'], array_keys($extension->getItems()));

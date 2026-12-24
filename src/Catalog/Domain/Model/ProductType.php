@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Domain\Model;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
@@ -29,6 +30,9 @@ final class ProductType
 
     #[ORM\Column(name: 'external_id', length: 255, nullable: true)]
     private ?string $externalId = null;
+
+    #[ORM\Column(name: 'low_stock_at', type: Types::INTEGER, nullable: true)]
+    private ?int $lowStockAt = null;
 
     /**
      * @var Collection<int, ProductTypeLabel>
@@ -147,6 +151,21 @@ final class ProductType
         }
 
         return null;
+    }
+
+    /**
+     * Products of this type with this many units or fewer left are marked as running low; null never marks them.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function markLowStockAt(?int $units): void
+    {
+        $this->lowStockAt = $units === null || $units >= 0 ? $units : throw CatalogRuleViolation::at('lowStockAt', 'yiggle_hive.catalog.error.stock_below_zero');
+    }
+
+    public function getLowStockAt(): ?int
+    {
+        return $this->lowStockAt;
     }
 
     public function identifyExternally(?string $externalId): void

@@ -16,6 +16,8 @@ their product type; set those up first, see [Setting up the catalogue](setting-u
    same bar; *Undo changes* brings back what was saved.
    - A product without variants needs an article number; a product with variants may have a model number.
    - *Active* decides whether the product may be shown on the website.
+   - *In stock* is how many units are left. Leave it empty when you do not count stock: the product can then always
+     be ordered. A product with variants has this field on each variant instead.
 
 ## Add what is missing where you choose it
 
@@ -45,7 +47,10 @@ open it; *Delete* is on the product.
 
 - **Search** finds a product by name or article number, and by the texts of every property when the search index is
   on.
-- **Show** picks *All*, *Active*, *Switched off* or *Incomplete*, each with how many products there are.
+- **Show** picks *All*, *Active*, *Switched off*, *Incomplete* or *Sold out*, each with how many products there are.
+- A product whose stock is counted says *Sold out* when nothing is left, and *Low: 2 left* when no more are left than
+  its product type's *Running low at*. A product with variants is sold out only when every variant is counted and
+  none is left.
 - **Filter** narrows the list by **product type**, **category** (a category also finds the products in its
   subcategories) and every property marked *Use as filter* that has choices, such as *Colour*. Pick several values of
   one filter to see products with any of them; several filters together show only products that match all of them.

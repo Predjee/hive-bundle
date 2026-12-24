@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
+use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * The product form's data. A value is the field `value_<code>`; a value of several parts is one field per part,
@@ -29,6 +30,7 @@ final readonly class ProductFormData
     public function __construct(
         private ProductValues $values,
         private Placements $placements,
+        private StockRepositoryInterface $stock,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -45,6 +47,7 @@ final readonly class ProductFormData
     public function of(Product $product, string $locale): array
     {
         $data = [];
+        $stock = $this->stock->ofProduct($product->getId());
         foreach ($this->tabs as $tab) {
             $data += $tab->read($product->getId(), $locale);
         }
@@ -55,6 +58,7 @@ final readonly class ProductFormData
             'hasVariants' => $product->getProductType()->hasVariants(),
             'sku' => $product->getSku(),
             'enabled' => $product->isEnabled(),
+            'stock' => $stock[$product->getId()] ?? null,
             'externalId' => $product->getExternalId(),
             'categories' => $this->placements->categoriesOf($product),
             'variants' => array_map(fn (Variant $variant): array => [
@@ -62,6 +66,7 @@ final readonly class ProductFormData
                 'id' => $variant->getId(),
                 'sku' => $variant->getSku(),
                 'enabled' => $variant->isEnabled(),
+                'stock' => $stock[$variant->getId()] ?? null,
                 'externalId' => $variant->getExternalId(),
             ] + self::flatten($this->values->normalised($product, $variant, $locale, false)), $product->getVariants()),
         ] + self::flatten($this->values->normalised($product, null, $locale));
@@ -90,6 +95,28 @@ final readonly class ProductFormData
         return $values === [] ? $input : $input + [
             'values' => $values,
         ];
+    }
+
+    /**
+     * The product page as saved: Sulu leaves an emptied number out, so a count missing from the page or a variant row
+     * is empty, which stops counting it. Imports and bulk changes use `input()`, where a missing count is kept.
+     *
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, mixed>
+     */
+    public static function saved(array $payload): array
+    {
+        $input = self::input($payload) + [
+            'stock' => null,
+        ];
+        if (\is_array($input['variants'] ?? null)) {
+            $input['variants'] = array_map(static fn (mixed $row): mixed => \is_array($row) ? $row + [
+                'stock' => null,
+            ] : $row, $input['variants']);
+        }
+
+        return $input;
     }
 
     private static function rows(mixed $rows): mixed

@@ -6,14 +6,23 @@ import styles from './Products.scss';
 
 const h = React.createElement;
 
-/** *Switched off* and *Incomplete: 8 of 10*, the flags a product carries; nothing for one that is fine. */
+const LOOKS = {
+  disabled: () => ({ label: translate('yiggle_hive.catalog.product.badge_disabled') }),
+  incomplete: ({ filled, required }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_incomplete', { filled, required }) }),
+  sold_out: () => ({ tone: 'danger', label: translate('yiggle_hive.catalog.product.badge_sold_out') }),
+  low: ({ onHand }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_low', { onHand }) }),
+};
+
+/** *Switched off*, *Incomplete: 8 of 10*, *Sold out* or *Low: 2 left*, the flags a product carries. */
 export default function ProductBadges({ row }) {
   const badges = rowBadges(row);
   if (badges.length === 0) {
     return null;
   }
 
-  return h('span', { className: styles.badges }, badges.map((badge) => (badge.kind === 'disabled'
-    ? h(Badge, { key: badge.kind }, translate('yiggle_hive.catalog.product.badge_disabled'))
-    : h(Badge, { key: badge.kind, tone: 'warning' }, translate('yiggle_hive.catalog.product.badge_incomplete', { filled: badge.filled, required: badge.required })))));
+  return h('span', { className: styles.badges }, badges.map((badge) => {
+    const { tone, label } = LOOKS[badge.kind](badge);
+
+    return h(Badge, { key: badge.kind, tone }, label);
+  }));
 }

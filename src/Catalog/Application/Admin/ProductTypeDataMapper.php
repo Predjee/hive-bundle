@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\Admin;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeAttributeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -60,6 +61,10 @@ final readonly class ProductTypeDataMapper
             $this->varyIn($productType, array_map($this->axis(...), $input->axes));
         }
         $productType->assignRoles(array_map($this->attribute(...), $input->roles()));
+        // The setup form always sends the whole type, and Sulu leaves an emptied number out: missing is empty.
+        $productType->markLowStockAt(ChangeFields::count([
+            'lowStockAt' => $input->lowStockAt,
+        ], 'lowStockAt'));
         if (SetupFields::given($input->externalId)) {
             $productType->identifyExternally(SetupFields::text($input->externalId));
         }
