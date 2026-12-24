@@ -49,7 +49,7 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
         ] as $stepKey => $name) {
             $step = new Step('step-' . $stepKey);
             $step->retitle(ucfirst($stepKey));
-            $hiveForm->addStep($step);
+            $hiveForm->formSteps()->add($step);
             $field = new Field('field-' . $name);
             $field->rename($name);
             $field->relabel(ucfirst($name));

@@ -58,7 +58,7 @@ final class BillingDetailsReaderTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'first' => FieldRole::FirstName,
             'last' => FieldRole::LastName,

@@ -37,7 +37,7 @@ final class FlowPrefillTest extends TestCase
 
         $this->form = new Form('prefill');
         $step = new Step('order');
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         $this->addField($step, 'utm', HiddenFieldTypeHandler::KEY, [
             FlowPrefill::PARAM => 'utm',
             'value' => 'direct',

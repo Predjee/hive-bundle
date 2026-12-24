@@ -18,7 +18,7 @@ final readonly class FieldPriceCheck implements FormDefinitionCheckInterface
     public function problems(FormInterface $form): array
     {
         $problems = [];
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $problems = [...$problems, ...$this->fieldProblems($stepField, \sprintf('step "%s"', $step->getTitle()))];
             }

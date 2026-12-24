@@ -23,7 +23,7 @@ final class ExportDefinitionsFunctionalTest extends FunctionalTestCase
         $form->rename('Changing form');
         $step = new Step('changing-step');
         $step->retitle('Details');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $name = $this->addField($step, 'name', 'Name', 0);
         $removed = $this->addField($step, 'diet', 'Diet', 1);
         $this->em->persist($form);

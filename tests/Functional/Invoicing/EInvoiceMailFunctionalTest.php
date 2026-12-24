@@ -156,7 +156,7 @@ final class EInvoiceMailFunctionalTest extends FunctionalTestCase
     {
         $form = new Form('e-invoice-form');
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->changeType('email');

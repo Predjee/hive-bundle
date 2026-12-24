@@ -45,7 +45,7 @@ final class PaymentMethodProcessorTest extends TestCase
     {
         $this->form = new Form('form');
         $step = new Step('step');
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         foreach ([
             'company' => FieldRole::CompanyName,
             'tax' => FieldRole::TaxId,

@@ -102,7 +102,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
         $form->rename('Export filter');
         $step = new Step(self::STEP);
         $step->retitle('Step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $email = new Field('export-filter-email');
         $email->rename('email');

@@ -80,7 +80,7 @@ final class SearchableInbox
             $field->configure($config);
             $step->addStepField(new StepField($step, $field));
         }
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $em->persist($form);
 
         foreach ([

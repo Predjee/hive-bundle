@@ -47,7 +47,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
         }
 
         $page = $this->submissions->findPageForForm($form->getUuid(), 1, self::LIMIT, null);
-        $columns = $this->columns->for($page['items'], $form->getLocale() ?? 'en');
+        $columns = $this->columns->for($page['items'], $form->getSubmissionSettings()->getLocale() ?? 'en');
 
         return [
             'total' => $page['total'],

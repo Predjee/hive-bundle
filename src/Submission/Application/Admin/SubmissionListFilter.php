@@ -93,7 +93,7 @@ final readonly class SubmissionListFilter
 
         $period = \is_array($filter['createdAt'] ?? null) ? $filter['createdAt'] : [];
         $handled = $filter['handled'] ?? null;
-        if ($handled !== null && ! $form->followsUpSubmissions()) {
+        if ($handled !== null && ! $form->getSubmissionSettings()->followsUp()) {
             throw FollowUpIsOff::forForm($form->getUuid());
         }
 

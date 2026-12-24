@@ -63,7 +63,7 @@ final class FieldPriceCheckTest extends TestCase
         $form = new Form('form-1');
         $step = new Step('step-1');
         $step->retitle('Details');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $field = new Field();
         $field->rename('size')->relabel('size')->changeType('choice')->configure($config);

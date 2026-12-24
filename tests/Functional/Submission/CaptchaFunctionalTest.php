@@ -95,11 +95,11 @@ final class CaptchaFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = new Form('wizard-captcha');
         $hiveForm->rename('Captcha wizard');
-        $hiveForm->requireCaptcha(true);
+        $hiveForm->changeSubmissionSettings($hiveForm->getSubmissionSettings()->withCaptcha(true));
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $field = new Field('field-name');
         $field->rename('name');

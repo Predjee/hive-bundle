@@ -31,30 +31,14 @@ final class Form implements FormInterface
     ])]
     private bool $published = true;
 
-    #[ORM\Column(name: 'captcha_enabled', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $captchaEnabled = false;
-
-    #[ORM\Column(name: 'retention_months', type: 'integer', nullable: true)]
-    private ?int $retentionMonths = 12;
-
-    #[ORM\Column(name: 'locale', type: 'string', length: 15, nullable: true)]
-    private ?string $locale = null;
-
-    #[ORM\Column(name: 'show_summary', type: 'boolean')]
-    private bool $showSummary = false;
-
-    #[ORM\Column(name: 'follow_up', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $followUp = false;
-
     /**
      * @var list<array<string, mixed>>|null
      */
     #[ORM\Column(name: 'webhooks', type: 'json', nullable: true)]
     private ?array $webhooks = null;
+
+    #[ORM\Embedded(class: SubmissionSettings::class, columnPrefix: false)]
+    private SubmissionSettings $submissionSettings;
 
     #[ORM\Embedded(class: MailSettings::class, columnPrefix: false)]
     private MailSettings $mailSettings;
@@ -93,6 +77,7 @@ final class Form implements FormInterface
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->kind = $kind ?? $this->kind;
         $this->steps = new ArrayCollection();
+        $this->submissionSettings = new SubmissionSettings();
         $this->mailSettings = new MailSettings();
         $this->availabilitySettings = new AvailabilitySettings();
         $this->completionMessages = new CompletionMessages();
@@ -136,45 +121,6 @@ final class Form implements FormInterface
         return $this;
     }
 
-    public function isCaptchaEnabled(): bool
-    {
-        return $this->captchaEnabled;
-    }
-
-    public function requireCaptcha(bool $captchaEnabled): self
-    {
-        $this->captchaEnabled = $captchaEnabled;
-
-        return $this;
-    }
-
-    public function getRetentionMonths(): ?int
-    {
-        return $this->retentionMonths;
-    }
-
-    public function keepSubmissionsFor(?int $retentionMonths): self
-    {
-        $this->retentionMonths = $retentionMonths;
-        if ($retentionMonths !== null && $retentionMonths < 0) {
-            throw new \InvalidArgumentException('Submissions cannot be kept for less than no time.');
-        }
-
-        return $this;
-    }
-
-    public function getLocale(): ?string
-    {
-        return $this->locale;
-    }
-
-    public function changeLocale(?string $locale): self
-    {
-        $this->locale = $locale;
-
-        return $this;
-    }
-
     /**
      * @return list<Webhook>
      */
@@ -208,40 +154,23 @@ final class Form implements FormInterface
         $this->published = false;
     }
 
-    public function getShowSummary(): bool
+    public function getSubmissionSettings(): SubmissionSettings
     {
-        return $this->showSummary;
+        return $this->submissionSettings;
     }
 
-    public function showSummaryAfterSending(bool $showSummary = false): self
+    public function changeSubmissionSettings(SubmissionSettings $submissionSettings): self
     {
-        $this->showSummary = $showSummary;
-        return $this;
-    }
-
-    public function followsUpSubmissions(): bool
-    {
-        return $this->followUp;
-    }
-
-    public function followUpSubmissions(bool $followUp): self
-    {
-        $this->followUp = $followUp;
+        $this->submissionSettings = $submissionSettings;
 
         return $this;
     }
 
-    /**
-     * @internal
-     */
     public function getMailSettings(): MailSettings
     {
         return $this->mailSettings;
     }
 
-    /**
-     * @internal
-     */
     public function changeMailSettings(MailSettings $mailSettings): self
     {
         $this->mailSettings = $mailSettings;
@@ -249,17 +178,11 @@ final class Form implements FormInterface
         return $this;
     }
 
-    /**
-     * @internal
-     */
     public function getAvailabilitySettings(): AvailabilitySettings
     {
         return $this->availabilitySettings;
     }
 
-    /**
-     * @internal
-     */
     public function changeAvailability(AvailabilitySettings $availabilitySettings): self
     {
         $this->availabilitySettings = $availabilitySettings;
@@ -267,17 +190,11 @@ final class Form implements FormInterface
         return $this;
     }
 
-    /**
-     * @internal
-     */
     public function getCompletionMessages(): CompletionMessages
     {
         return $this->completionMessages;
     }
 
-    /**
-     * @internal
-     */
     public function changeCompletionMessages(CompletionMessages $completionMessages): self
     {
         $this->completionMessages = $completionMessages;
@@ -286,13 +203,16 @@ final class Form implements FormInterface
     }
 
     /**
-     * @internal
-     *
      * @return Collection<int, Step>
      */
     public function getSteps(): Collection
     {
         return $this->steps;
+    }
+
+    public function formSteps(): FormSteps
+    {
+        return new FormSteps($this, $this->steps);
     }
 
     public function getKind(): string
@@ -311,53 +231,6 @@ final class Form implements FormInterface
         return $this;
     }
 
-    /**
-     * @internal
-     */
-    public function addStep(Step $step): self
-    {
-        if (! $this->steps->contains($step)) {
-            $this->steps->add($step);
-            $step->attachTo($this);
-        }
-        return $this;
-    }
-
-    /**
-     * @internal
-     */
-    public function removeStep(Step $step): self
-    {
-        $this->steps->removeElement($step);
-        return $this;
-    }
-
-    /**
-     * @internal
-     *
-     * @return list<Step>
-     */
-    public function getOrderedSteps(): array
-    {
-        $steps = $this->steps->toArray();
-
-        usort(
-            $steps,
-            static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition()
-        );
-
-        return $steps;
-    }
-
-    /**
-     * @internal
-     */
-    public function clearSteps(): self
-    {
-        $this->steps->clear();
-        return $this;
-    }
-
     public function getRevision(): int
     {
         return $this->revision;
@@ -366,11 +239,6 @@ final class Form implements FormInterface
     public function bumpRevision(): void
     {
         $this->revision++;
-    }
-
-    public function isMultiStep(): bool
-    {
-        return $this->steps->count() > 1;
     }
 
     public function moveToTrash(\DateTimeImmutable $at): void
@@ -386,10 +254,5 @@ final class Form implements FormInterface
     public function isTrashed(): bool
     {
         return $this->trashedAt !== null;
-    }
-
-    public function getTrashedAt(): ?\DateTimeImmutable
-    {
-        return $this->trashedAt;
     }
 }

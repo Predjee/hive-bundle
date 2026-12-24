@@ -55,7 +55,7 @@ final readonly class CompletionService
      */
     public function captchaResponseField(FormInterface $form): ?string
     {
-        return $this->captcha !== null && $form->isCaptchaEnabled() ? $this->captcha->responseField() : null;
+        return $this->captcha !== null && $form->getSubmissionSettings()->isCaptchaEnabled() ? $this->captcha->responseField() : null;
     }
 
     public function passesCaptcha(FormInterface $form, ?string $token, ?string $clientIp): bool
@@ -82,7 +82,7 @@ final readonly class CompletionService
     {
         $this->completionState->markCompleted(
             $form->getUuid(),
-            $form->getShowSummary() ? new CompletionSummary($this->answerSummaries->ofForm($form, $data->steps), $receipt) : null,
+            $form->getSubmissionSettings()->showsSummary() ? new CompletionSummary($this->answerSummaries->ofForm($form, $data->steps), $receipt) : null,
         );
     }
 
@@ -114,7 +114,7 @@ final readonly class CompletionService
             return CompletionOutcome::held();
         }
 
-        if ($form->getShowSummary()) {
+        if ($form->getSubmissionSettings()->showsSummary()) {
             $this->completionState->storeSummary($id, $this->summaryOf($result->submissionId, $summary));
         }
 

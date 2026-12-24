@@ -145,7 +145,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('0193a1b2-0000-7000-8000-0000000000a2');
         $step->retitle('Only');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $position = 0;
         foreach ([

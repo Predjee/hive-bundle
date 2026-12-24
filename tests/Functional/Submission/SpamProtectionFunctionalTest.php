@@ -68,7 +68,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $field = new Field('field-name');
         $field->rename('name');

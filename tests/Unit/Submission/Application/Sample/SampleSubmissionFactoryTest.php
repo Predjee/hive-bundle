@@ -20,7 +20,7 @@ final class SampleSubmissionFactoryTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $fields = [
             'name' => ['text', [], 'Name'],
             'email' => ['email', [], 'Email'],

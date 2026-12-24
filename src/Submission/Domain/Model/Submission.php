@@ -9,7 +9,6 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
  * @internal
@@ -26,11 +25,8 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'reference', type: 'string', length: SubmissionReference::LENGTH)]
     private string $reference;
 
-    /**
-     * @var array<string, mixed>
-     */
-    #[ORM\Column(name: 'data', type: 'json')]
-    private array $data = [];
+    #[ORM\Embedded(class: SubmissionAnswers::class, columnPrefix: false)]
+    private SubmissionAnswers $answers;
 
     #[ORM\ManyToOne(targetEntity: FormDefinitionRecord::class)]
     #[ORM\JoinColumn(name: 'definition_hash', referencedColumnName: 'hash', nullable: true, onDelete: 'RESTRICT')]
@@ -39,37 +35,17 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(name: 'status', length: 20, enumType: SubmissionStatus::class)]
-    private SubmissionStatus $status;
+    #[ORM\Embedded(class: SubmissionProgress::class, columnPrefix: false)]
+    private SubmissionProgress $progress;
 
-    #[ORM\Column(name: 'completed_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $completedAt = null;
-
-    #[ORM\Column(name: 'total_amount_cents', type: 'integer', nullable: true)]
-    private ?int $totalAmountMinor = null;
-
-    #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
-        'default' => 'EUR',
-    ])]
-    private string $currency = 'EUR';
+    #[ORM\Embedded(class: SubmissionPrice::class, columnPrefix: false)]
+    private SubmissionPrice $price;
 
     #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
     private ?string $returnUrl = null;
 
-    #[ORM\Column(name: 'hold_started_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $holdStartedAt = null;
-
-    #[ORM\Column(name: 'handled_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $handledAt = null;
-
-    #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
-    private ?string $internalNote = null;
-
-    #[ORM\Column(name: 'search_text', type: 'text')]
-    private string $searchText;
-
-    #[ORM\Column(name: 'answer_keys', type: 'text')]
-    private string $answerKeys;
+    #[ORM\Embedded(class: SubmissionFollowUp::class, columnPrefix: false)]
+    private SubmissionFollowUp $followUp;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Form::class)]
@@ -79,10 +55,11 @@ final class Submission implements SubmissionInterface
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->reference = SubmissionReference::generate()->value;
-        $this->searchText = SearchText::of($this->reference)->value;
-        $this->answerKeys = AnswerKeys::none()->value;
+        $this->answers = SubmissionAnswers::none($this->reference);
+        $this->price = new SubmissionPrice();
+        $this->followUp = new SubmissionFollowUp();
         $this->createdAt = new \DateTimeImmutable();
-        $this->status = SubmissionStatus::Submitted;
+        $this->progress = new SubmissionProgress();
     }
 
     /**
@@ -113,7 +90,7 @@ final class Submission implements SubmissionInterface
      */
     public function getData(): array
     {
-        return $this->data;
+        return $this->answers->data();
     }
 
     /**
@@ -123,10 +100,8 @@ final class Submission implements SubmissionInterface
      */
     public function recordAnswers(array $data, SearchText $searchText, AnswerKeys $answerKeys): void
     {
-        $this->assertOpen();
-        $this->data = $data;
-        $this->searchText = SearchText::of($this->reference)->and($searchText)->value;
-        $this->answerKeys = $answerKeys->value;
+        $this->progress->assertOpen();
+        $this->answers = SubmissionAnswers::recorded($this->reference, $data, $searchText, $answerKeys);
     }
 
     /**
@@ -134,7 +109,7 @@ final class Submission implements SubmissionInterface
      */
     public function answeredAgainst(FormDefinitionRecord $definition): void
     {
-        $this->assertOpen();
+        $this->progress->assertOpen();
         if ($definition->getFormUuid() !== $this->form->getUuid()) {
             throw new \DomainException('A submission is answered against a definition of its own form.');
         }
@@ -164,7 +139,7 @@ final class Submission implements SubmissionInterface
 
     public function getSearchText(): string
     {
-        return $this->searchText;
+        return $this->answers->searchText();
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -174,18 +149,17 @@ final class Submission implements SubmissionInterface
 
     public function getStatus(): SubmissionStatus
     {
-        return $this->status;
+        return $this->progress->status();
     }
 
     public function awaitPayment(): void
     {
-        $this->transitionTo(SubmissionStatus::AwaitingPayment);
+        $this->progress = $this->progress->awaitingPayment();
     }
 
     public function complete(): void
     {
-        $this->transitionTo(SubmissionStatus::Completed);
-        $this->completedAt ??= new \DateTimeImmutable();
+        $this->progress = $this->progress->completed(new \DateTimeImmutable());
     }
 
     /**
@@ -193,21 +167,17 @@ final class Submission implements SubmissionInterface
      */
     public function cancel(): void
     {
-        if (! $this->status->canBeCancelled()) {
-            throw new \DomainException('The submission is already cancelled.');
-        }
-
-        $this->transitionTo(SubmissionStatus::Cancelled);
+        $this->progress = $this->progress->cancelled();
     }
 
     public function getCompletedAt(): ?\DateTimeImmutable
     {
-        return $this->completedAt;
+        return $this->progress->completedAt();
     }
 
     public function getTotalAmountMinor(): ?int
     {
-        return $this->totalAmountMinor;
+        return $this->price->totalMinor();
     }
 
     /**
@@ -215,27 +185,18 @@ final class Submission implements SubmissionInterface
      */
     public function price(int $totalAmountMinor, string $currency): void
     {
-        $this->assertOpen();
-        if ($totalAmountMinor < 0) {
-            throw new \InvalidArgumentException('A submission cannot cost less than nothing.');
-        }
-
-        $this->totalAmountMinor = $totalAmountMinor;
-        $this->currency = strtoupper($currency);
+        $this->progress->assertOpen();
+        $this->price = SubmissionPrice::of($totalAmountMinor, $currency);
     }
 
     public function getCurrency(): string
     {
-        return $this->currency;
+        return $this->price->currency();
     }
 
     public function getTotalAmount(): ?string
     {
-        if ($this->totalAmountMinor === null) {
-            return null;
-        }
-
-        return Currency::of($this->currency)->toDecimal($this->totalAmountMinor);
+        return $this->price->totalAsDecimal();
     }
 
     public function getReturnUrl(): ?string
@@ -245,45 +206,45 @@ final class Submission implements SubmissionInterface
 
     public function returnTo(?string $returnUrl): void
     {
-        $this->assertOpen();
+        $this->progress->assertOpen();
         $this->returnUrl = $returnUrl === '' ? null : $returnUrl;
     }
 
     public function getHoldStartedAt(): ?\DateTimeImmutable
     {
-        return $this->holdStartedAt;
+        return $this->progress->holdStartedAt();
     }
 
     public function startHold(\DateTimeImmutable $at): void
     {
-        $this->holdStartedAt = $at;
+        $this->progress = $this->progress->holdStarted($at);
     }
 
     public function getHandledAt(): ?\DateTimeImmutable
     {
-        return $this->handledAt;
+        return $this->followUp->handledAt();
     }
 
     public function markHandled(\DateTimeImmutable $at): void
     {
         $this->assertFollowedUp();
-        $this->handledAt ??= $at;
+        $this->followUp = $this->followUp->handled($at);
     }
 
     public function markUnhandled(): void
     {
         $this->assertFollowedUp();
-        $this->handledAt = null;
+        $this->followUp = $this->followUp->unhandled();
     }
 
     public function getInternalNote(): ?string
     {
-        return $this->internalNote;
+        return $this->followUp->note();
     }
 
     public function writeNote(?string $note): void
     {
-        $this->internalNote = $note === '' ? null : $note;
+        $this->followUp = $this->followUp->withNote($note);
     }
 
     /**
@@ -291,31 +252,13 @@ final class Submission implements SubmissionInterface
      */
     public function anonymize(): void
     {
-        $this->data = [];
-        $this->searchText = SearchText::of($this->reference)->value;
-        $this->answerKeys = AnswerKeys::none()->value;
+        $this->answers = SubmissionAnswers::none($this->reference);
         $this->returnUrl = null;
-        $this->internalNote = null;
-    }
-
-    private function transitionTo(SubmissionStatus $status): void
-    {
-        if (! $this->status->canTransitionTo($status)) {
-            throw new \DomainException(\sprintf('A %s submission cannot become %s.', $this->status->value, $status->value));
-        }
-
-        $this->status = $status;
-    }
-
-    private function assertOpen(): void
-    {
-        if ($this->status->isFinal()) {
-            throw new \DomainException('The answers of a completed or cancelled submission do not change.');
-        }
+        $this->followUp = $this->followUp->withNote(null);
     }
 
     private function assertFollowedUp(): void
     {
-        $this->form->followsUpSubmissions() || throw FollowUpIsOff::forForm($this->form->getUuid());
+        $this->form->getSubmissionSettings()->followsUp() || throw FollowUpIsOff::forForm($this->form->getUuid());
     }
 }

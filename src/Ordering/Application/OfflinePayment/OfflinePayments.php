@@ -66,7 +66,7 @@ final readonly class OfflinePayments
      */
     public function canSettleDifference(OrderInterface $order): bool
     {
-        return $this->canReceive($order) && Order::of($order)->getReceivedPayments() !== [];
+        return $this->canReceive($order) && Order::of($order)->offlinePayments()->all() !== [];
     }
 
     public function canPayBack(OrderInterface $order): bool
@@ -80,7 +80,7 @@ final readonly class OfflinePayments
      */
     public function canUndo(OrderInterface $order): bool
     {
-        if (! $this->isOffline($order) || Order::of($order)->getReceivedPayments() === []) {
+        if (! $this->isOffline($order) || Order::of($order)->offlinePayments()->all() === []) {
             return false;
         }
 
@@ -109,7 +109,7 @@ final readonly class OfflinePayments
                     throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_AMOUNT);
                 }
 
-                return $order->receivePayment($amount, $day, $now);
+                return $order->offlinePayments()->receive($amount, $day, $now);
             },
         ));
     }
@@ -131,7 +131,7 @@ final readonly class OfflinePayments
                     throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NO_REASON);
                 }
 
-                return $order->settleDifference($reason, $day, $now);
+                return $order->offlinePayments()->settle($reason, $day, $now);
             },
         ));
 
@@ -151,11 +151,11 @@ final readonly class OfflinePayments
                 throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_AMOUNT);
             }
             $now = $this->clock->now();
-            if (! $locked->canReceivePaymentOn($day, $now)) {
+            if (! $locked->offlinePayments()->canReceiveOn($day, $now)) {
                 throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
             }
 
-            $payment = $locked->payBack($amountMinor, $day, $now);
+            $payment = $locked->offlinePayments()->payBack($amountMinor, $day, $now);
             $this->submissions->save($locked->getSubmission());
 
             return $payment;
@@ -173,7 +173,7 @@ final readonly class OfflinePayments
             if (! $this->isOffline($locked)) {
                 throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
             }
-            if ($locked->getReceivedPayments() === []) {
+            if ($locked->offlinePayments()->all() === []) {
                 return null;
             }
             if (! \in_array($locked->getState(), [OrderState::Placed, OrderState::Paid], true)) {
@@ -183,7 +183,7 @@ final readonly class OfflinePayments
                 throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::INVOICED);
             }
 
-            $payment = $locked->undoLatestReceivedPayment();
+            $payment = $locked->offlinePayments()->undoLatest();
             $this->submissions->save($locked->getSubmission());
 
             return $payment;
@@ -207,7 +207,7 @@ final readonly class OfflinePayments
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
         }
         $now = $this->clock->now();
-        if (! $wasPaid && ! $order->canReceivePaymentOn($day, $now)) {
+        if (! $wasPaid && ! $order->offlinePayments()->canReceiveOn($day, $now)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
         }
 

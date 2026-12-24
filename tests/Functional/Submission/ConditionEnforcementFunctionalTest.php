@@ -26,7 +26,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
         $this->save($hiveForm);
@@ -63,7 +63,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
         $this->save($hiveForm);
@@ -79,7 +79,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
         $this->save($hiveForm);
@@ -102,15 +102,15 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $first = new Step('first');
-        $hiveForm->addStep($first);
+        $hiveForm->formSteps()->add($first);
         $this->field($first, 'gate', 'checkbox', 0);
         $second = new Step('second');
         $second->placeAt(1);
-        $hiveForm->addStep($second);
+        $hiveForm->formSteps()->add($second);
         $this->conditionalFields($second, 'first');
         $third = new Step('third');
         $third->placeAt(2);
-        $hiveForm->addStep($third);
+        $hiveForm->formSteps()->add($third);
         $this->field($third, 'notes', 'text', 0);
         $this->save($hiveForm);
         $crawler = $this->client->request('GET', '/_hive/form/conditional');
@@ -144,7 +144,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'source', 'text', 0);
         $details = $this->field($step, 'details', 'text', 1);
         $details->makeRequired(true);
@@ -162,7 +162,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
         $this->save($hiveForm);
@@ -195,7 +195,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $step = new Step('contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
         $this->field($step, 'email', 'text', 3)->makeRequired(true);
@@ -216,11 +216,11 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $hiveForm = $this->hiveForm();
         $first = new Step('first');
-        $hiveForm->addStep($first);
+        $hiveForm->formSteps()->add($first);
         $this->field($first, 'gate', 'checkbox', 0);
         $second = new Step('second');
         $second->placeAt(1);
-        $hiveForm->addStep($second);
+        $hiveForm->formSteps()->add($second);
         $this->conditionalFields($second, 'first');
         $this->save($hiveForm);
 

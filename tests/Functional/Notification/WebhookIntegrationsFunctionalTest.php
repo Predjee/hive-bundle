@@ -357,7 +357,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('0193a1b2-0000-7000-8000-000000000001');
         $step->retitle('Step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('0193a1b2-0000-7000-8000-000000000002');
         $field->rename('name');
         $field->relabel('Your name');

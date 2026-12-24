@@ -210,7 +210,7 @@ final class CapacityServiceTest extends TestCase
     private function addWorkshops(): void
     {
         $step = new Step('step');
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         $this->addChoice($step, 'workshop', [
             [
                 'label' => 'Pottery',
@@ -270,7 +270,7 @@ final class CapacityServiceTest extends TestCase
     private function addParticipants(): void
     {
         $step = new Step('step');
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         $field = new Field('participants');
         $field->rename('participants');
         $field->changeType('repeatable_group');

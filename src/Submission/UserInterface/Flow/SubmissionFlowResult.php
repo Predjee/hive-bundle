@@ -68,7 +68,7 @@ final readonly class SubmissionFlowResult
 
     public static function completed(FormInterface $hiveForm, ?CompletionSummary $summary, ?CompletionStatus $status = null, ?string $retryToken = null): self
     {
-        $summary = $hiveForm->getShowSummary() ? $summary : null;
+        $summary = $hiveForm->getSubmissionSettings()->showsSummary() ? $summary : null;
 
         return self::render($hiveForm, $hiveForm->getUuid(), null, $summary?->receipt, true, $hiveForm->getRenderVariant()->template(), $summary?->receipt !== null, completionStatus: $status, retryToken: $retryToken, answers: $summary?->answers);
     }

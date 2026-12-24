@@ -193,7 +193,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         if ($name === '') {
             return null;
         }
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if ($field->getName() === $name) {

@@ -116,7 +116,7 @@ final class TaxDecisionMatrixTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $ticket = self::field($step, 'ticket', 'text', [
             'taxCategory' => $case['category'],
             SupplyKind::CONFIG_KEY => $case['supplyKind'],

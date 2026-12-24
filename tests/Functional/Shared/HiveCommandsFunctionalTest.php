@@ -122,7 +122,7 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
         $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step($uuid . '-step');
         $step->retitle('Step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field($uuid . '-field');
         $field->rename('name');
         $field->relabel('Name');

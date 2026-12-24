@@ -34,6 +34,11 @@ final class OrderLifecycle
     #[ORM\Column(name: 'paid_by_payment_id', type: 'string', length: 36, nullable: true)]
     private ?string $paidByPaymentId = null;
 
+    #[ORM\Column(name: 'invoice_owed', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $invoiceOwed = false;
+
     public function state(): OrderState
     {
         return $this->state;
@@ -125,6 +130,31 @@ final class OrderLifecycle
         $state = $refundedMinor >= $totalMinor ? OrderState::Refunded : OrderState::PartiallyRefunded;
 
         return $state === $this->state ? null : $this->with($state, refundedAt: $at);
+    }
+
+    /**
+     * Owed even while it cannot be issued yet.
+     */
+    public function owesInvoice(): bool
+    {
+        return $this->invoiceOwed;
+    }
+
+    /**
+     * Only a placed or paid order is owed an invoice; null when it was owed one already.
+     */
+    public function invoiceOwedFor(string $orderId): ?self
+    {
+        if ($this->state !== OrderState::Placed && ! $this->state->hasBeenPaid()) {
+            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $orderId, $this->state->value));
+        }
+        if ($this->invoiceOwed) {
+            return null;
+        }
+        $next = clone $this;
+        $next->invoiceOwed = true;
+
+        return $next;
     }
 
     private function with(

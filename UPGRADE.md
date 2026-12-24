@@ -7,6 +7,20 @@
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
    creates `hive_mail_volume`, the count of the mails of the last 24 hours, and the catalogue's `hive_catalog_*`
    tables with the tab *General* and the property *Name*. They are created whether the catalogue is on or not.
+2. **`FormInterface` settings.** The language, captcha, summary, follow-up and retention of a form are one
+   `Form\Domain\Model\SubmissionSettings`, read with `getSubmissionSettings()` and changed with
+   `changeSubmissionSettings()` and its `with*()` methods:
+
+   | Before | Now |
+   |---|---|
+   | `getLocale()`, `changeLocale($locale)` | `getSubmissionSettings()->getLocale()`, `->withLocale($locale)` |
+   | `isCaptchaEnabled()`, `requireCaptcha($on)` | `getSubmissionSettings()->isCaptchaEnabled()`, `->withCaptcha($on)` |
+   | `getShowSummary()`, `showSummaryAfterSending($on)` | `getSubmissionSettings()->showsSummary()`, `->withSummary($on)` |
+   | `followsUpSubmissions()`, `followUpSubmissions($on)` | `getSubmissionSettings()->followsUp()`, `->withFollowUp($on)` |
+   | `getRetentionMonths()`, `keepSubmissionsFor($months)` | `getSubmissionSettings()->getRetentionMonths()`, `->withRetentionMonths($months)` |
+
+   `getTrashedAt()`, `isMultiStep()` and `clearSteps()` are gone; the steps are changed through `formSteps()`. The
+   Rector set `rector/upgrade-0.9.php` rewrites the getters.
 
 ## 0.7 to 0.8
 

@@ -72,7 +72,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
             'successText' => $messages->getSuccessText(),
             'redirectAfterSending' => ! self::isEmptyLink($messages->getSuccessLink()),
             'successLink' => $messages->getSuccessLink(),
-            'showSummary' => $form->getShowSummary(),
+            'showSummary' => $form->getSubmissionSettings()->showsSummary(),
         ];
     }
 
@@ -90,7 +90,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
             ->withSuccessTitle($values->stringOr('successTitle', $messages->getSuccessTitle()))
             ->withSuccessText($values->stringOr('successText', $messages->getSuccessText()))
             ->withSuccessLink($values->switched('redirectAfterSending', $link, 'successLink')));
-        $form->showSummaryAfterSending($values->bool('showSummary') ?? $form->getShowSummary());
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withSummary($values->bool('showSummary') ?? $form->getSubmissionSettings()->showsSummary()));
     }
 
     #[\Override]
@@ -98,7 +98,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     {
         return new SettingsSummary('yiggle_hive.form.settings.after_sending.summary', [
             'ending' => self::isEmptyLink($form->getCompletionMessages()->getSuccessLink()) ? 'message' : 'redirect',
-            'overview' => $form->getShowSummary() ? 'yes' : 'no',
+            'overview' => $form->getSubmissionSettings()->showsSummary() ? 'yes' : 'no',
         ]);
     }
 

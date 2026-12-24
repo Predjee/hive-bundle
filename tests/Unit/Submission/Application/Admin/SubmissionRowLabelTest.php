@@ -142,7 +142,7 @@ final class SubmissionRowLabelTest extends TestCase
             $distance->showWhen(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('about', 'agree'), ConditionOperator::IsChecked)]));
         }
         self::field($step, 'walkers', CoreFieldType::NUMBER);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $submission = new Submission($form, 'one');
         $submission->recordAnswers([

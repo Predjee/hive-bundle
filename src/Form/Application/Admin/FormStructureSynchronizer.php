@@ -82,7 +82,7 @@ final readonly class FormStructureSynchronizer
         }
 
         if (! isset($existingByUuid[$stepUuid])) {
-            $form->addStep($step);
+            $form->formSteps()->add($step);
         }
 
         return $stepUuid;
@@ -104,7 +104,7 @@ final readonly class FormStructureSynchronizer
 
         foreach ($form->getSteps() as $existingStep) {
             if (! isset($keptSteps[$existingStep->getUuid()])) {
-                $form->removeStep($existingStep);
+                $form->formSteps()->remove($existingStep);
             }
         }
     }

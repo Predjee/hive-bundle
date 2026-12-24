@@ -23,7 +23,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $step = new Step('about');
         self::field($step, 'achternaam', CoreFieldType::TEXT, 'last_name');
         self::field($step, 'voornaam', CoreFieldType::TEXT, 'first_name');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $columns = new PersonNameSubmissionListColumn()->columns([
             self::submission($form, 'both', [
@@ -55,7 +55,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $step = new Step('about');
         self::field($step, 'city', CoreFieldType::TEXT, null);
         self::field($step, 'country', CoreFieldType::COUNTRY, null);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([], new PersonNameSubmissionListColumn()->columns([
             self::submission($form, 'one', [
@@ -72,7 +72,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         self::field($step, 'lastName', CoreFieldType::TEXT, null);
         self::field($step, 'first_name', CoreFieldType::TEXT, null);
         self::field($step, 'naam', CoreFieldType::TEXT, null);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([
             'one' => [
@@ -92,7 +92,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $form = new Form('form');
         $step = new Step('about');
         self::field($step, 'Full Name', CoreFieldType::TEXT, null);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([
             'one' => [
@@ -111,7 +111,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $step = new Step('about');
         self::field($step, 'naam', CoreFieldType::TEXT, null);
         self::field($step, 'roepnaam_kind', CoreFieldType::TEXT, 'first_name');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([
             'one' => [

@@ -107,7 +107,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
         $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 5, placePerRowOf: 'participants'));
         $step = new Step('step');
         $step->retitle('Walkers');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('participants');
         $field->rename('participants');
         $field->relabel('Participants');
@@ -151,7 +151,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
         $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
         $step = new Step('step');
         $step->retitle('Size');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('size');
         $field->rename('size');
         $field->relabel('Size');

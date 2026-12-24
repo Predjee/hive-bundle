@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Field;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
@@ -92,10 +92,8 @@ final class SubmissionCsvExporterTest extends TestCase
         $step = new Step('step-1');
         $step->addStepField(new StepField($step, $field));
 
-        $form = $this->createConfiguredStub(FormInterface::class, [
-            'getSteps' => [$step],
-            'getOrderedSteps' => [$step],
-        ]);
+        $form = new Form('form-1');
+        $form->formSteps()->add($step);
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
             'getDefinition' => FormDefinition::of($form),
@@ -168,10 +166,8 @@ final class SubmissionCsvExporterTest extends TestCase
         $step = new Step('step-1');
         $step->addStepField(new StepField($step, $field));
 
-        $form = $this->createConfiguredStub(FormInterface::class, [
-            'getSteps' => [$step],
-            'getOrderedSteps' => [$step],
-        ]);
+        $form = new Form('form-1');
+        $form->formSteps()->add($step);
 
         $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
@@ -231,9 +227,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = FieldValueMappers::core();
 
-        $form = $this->createConfiguredStub(FormInterface::class, [
-            'getSteps' => [],
-        ]);
+        $form = new Form('form-1');
 
         $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
@@ -258,9 +252,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = FieldValueMappers::core();
 
-        $form = $this->createConfiguredStub(FormInterface::class, [
-            'getSteps' => [],
-        ]);
+        $form = new Form('form-1');
 
         $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 

@@ -88,7 +88,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('only');
         $step->retitle('Only');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $position = 0;
         foreach ([

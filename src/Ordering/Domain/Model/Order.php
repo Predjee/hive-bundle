@@ -37,11 +37,6 @@ final class Order implements OrderInterface
     #[ORM\Embedded(class: OrderLifecycle::class, columnPrefix: false)]
     private OrderLifecycle $lifecycle;
 
-    #[ORM\Column(name: 'invoice_owed', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $invoiceOwed = false;
-
     /**
      * @var Collection<int, OrderLine>
      */
@@ -86,14 +81,17 @@ final class Order implements OrderInterface
         $this->lines = new ArrayCollection();
         $this->receivedPayments = new ArrayCollection();
         $this->lifecycle = new OrderLifecycle();
-        foreach ($lines as $line) {
-            $line->attachTo($this);
-            $this->lines->add($line);
-            $this->totalMinor += $line->getGrossMinor();
-        }
+        array_walk($lines, $this->addLine(...));
         if ($this->totalMinor < 0) {
             throw new \InvalidArgumentException('An order total cannot be negative.');
         }
+    }
+
+    private function addLine(OrderLine $line): void
+    {
+        $line->attachTo($this);
+        $this->lines->add($line);
+        $this->totalMinor += $line->getGrossMinor();
     }
 
     /**
@@ -177,12 +175,9 @@ final class Order implements OrderInterface
         return array_values($this->lines->toArray());
     }
 
-    /**
-     * Owed even while it cannot be issued yet.
-     */
     public function owesInvoice(): bool
     {
-        return $this->invoiceOwed;
+        return $this->lifecycle->owesInvoice();
     }
 
     /**
@@ -191,15 +186,7 @@ final class Order implements OrderInterface
      */
     public function oweInvoice(): bool
     {
-        if ($this->getState() !== OrderState::Placed && ! $this->getState()->hasBeenPaid()) {
-            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->getState()->value));
-        }
-        if ($this->invoiceOwed) {
-            return false;
-        }
-        $this->invoiceOwed = true;
-
-        return true;
+        return $this->moveTo($this->lifecycle->invoiceOwedFor($this->id));
     }
 
     public function keeps(SubmissionPaymentInterface $payment): bool
@@ -223,60 +210,6 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Not before the day the order was placed and not after today.
-     */
-    public function canReceivePaymentOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
-    {
-        $date = $day->format('Y-m-d');
-
-        return $date >= $this->placedAt->format('Y-m-d') && $date <= $now->format('Y-m-d');
-    }
-
-    /**
-     * Each amount counts towards the total; the order is paid on the day the amounts reach it. Today keeps the current
-     * time; an earlier day never puts the payment before the order.
-     *
-     * @return ReceivedPayment|null null when the order is paid already
-     * @internal driven by the bundle's offline payments
-     */
-    public function receivePayment(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ?ReceivedPayment
-    {
-        if ($this->getState() === OrderState::Paid) {
-            return null;
-        }
-        $this->assertOpenOn($day, $now);
-
-        return $this->paidIfSettled($this->payments()->receive($amountMinor, $day, $now), $day, $now);
-    }
-
-    /**
-     * Closes what a short payment left open, so the order counts as paid.
-     *
-     * @internal driven by the bundle's offline payments
-     */
-    public function settleDifference(string $reason, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
-    {
-        $this->assertOpenOn($day, $now);
-
-        return $this->paidIfSettled($this->payments()->settle($this->openMinor(), $reason, $day, $now), $day, $now);
-    }
-
-    /**
-     * @internal driven by the bundle's offline payments
-     */
-    public function payBack(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
-    {
-        if ($this->getState() !== OrderState::Paid) {
-            throw new \DomainException(\sprintf('Order %s holds no %d paid too much.', $this->id, $amountMinor));
-        }
-        if (! $this->canReceivePaymentOn($day, $now)) {
-            throw new \DomainException(\sprintf('Order %s cannot pay back on %s.', $this->id, $day->format('Y-m-d')));
-        }
-
-        return $this->payments()->payBack($amountMinor, $this->openMinor(), $day, $now);
-    }
-
-    /**
      * Nothing is owed any more. Money already received stays with the order and is settled by refunding it.
      *
      * @return bool whether the order was cancelled; false when it was paid, received money or was cancelled already
@@ -284,7 +217,7 @@ final class Order implements OrderInterface
      */
     public function cancelUnpaid(\DateTimeImmutable $at): bool
     {
-        if ($this->getState() !== OrderState::Placed || ! $this->payments()->isEmpty()) {
+        if ($this->getState() !== OrderState::Placed || ! $this->offlinePayments()->isEmpty()) {
             return false;
         }
 
@@ -292,78 +225,21 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Only the latest, so what is left always adds up; an order paid by it is open again.
+     * The money received by hand; a change to it may pay or reopen the order.
      *
-     * @return ReceivedPayment|null the payment taken back; null when there is none
      * @internal driven by the bundle's offline payments
      */
-    public function undoLatestReceivedPayment(): ?ReceivedPayment
+    public function offlinePayments(): OrderPayments
     {
-        if ($this->payments()->isEmpty()) {
-            return null;
-        }
-        if (! \in_array($this->getState(), [OrderState::Placed, OrderState::Paid], true)) {
-            throw new \DomainException(\sprintf('Order %s is %s; its payments cannot be taken back.', $this->id, $this->getState()->value));
-        }
-
-        $latest = $this->payments()->undoLatest();
-        if ($this->getState() === OrderState::Paid && $this->openMinor() > 0) {
-            $this->lifecycle = $this->lifecycle->reopened();
-        }
-
-        return $latest;
-    }
-
-    /**
-     * @return list<ReceivedPayment> in the order they were recorded
-     */
-    public function getReceivedPayments(): array
-    {
-        return $this->payments()->all();
+        return new OrderPayments($this, $this->receivedPayments, $this->lifecycle, function (OrderLifecycle $next): void {
+            $this->lifecycle = $next;
+        });
     }
 
     #[\Override]
     public function getOpenAmount(): Money
     {
-        return new Money($this->openMinor(), $this->currency);
-    }
-
-    /**
-     * Negative when the customer paid too much.
-     */
-    private function openMinor(): int
-    {
-        return $this->lifecycle->countsReceivedMoney() ? $this->payments()->openOf($this->totalMinor) : 0;
-    }
-
-    private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void
-    {
-        if ($this->paymentMethod !== OrderPaymentMethod::Offline) {
-            throw new \DomainException(\sprintf('Order %s is paid online; only its payment provider pays it.', $this->id));
-        }
-        if ($this->getState() !== OrderState::Placed || $this->openMinor() <= 0) {
-            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->getState()->value));
-        }
-        if (! $this->canReceivePaymentOn($day, $now)) {
-            throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $this->id, $day->format('Y-m-d')));
-        }
-    }
-
-    private function payments(): OrderPayments
-    {
-        return new OrderPayments($this, $this->receivedPayments);
-    }
-
-    /**
-     * Paid on the day the amounts reach the total.
-     */
-    private function paidIfSettled(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
-    {
-        if ($this->openMinor() <= 0) {
-            $this->lifecycle = $this->lifecycle->paid($day->format('Y-m-d') === $now->format('Y-m-d') ? $now : max($this->placedAt, $day->setTime(0, 0)));
-        }
-
-        return $payment;
+        return new Money($this->offlinePayments()->openMinor(), $this->currency);
     }
 
     /**

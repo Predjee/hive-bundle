@@ -144,7 +144,7 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
         $step = new Step('contact');
         $step->retitle('Contact');
         $step->instruct(self::EDITOR_HTML);
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $field = new Field('name');
         $field->rename('name');
         $field->relabel('Name');

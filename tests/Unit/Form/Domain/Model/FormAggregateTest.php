@@ -32,18 +32,18 @@ final class FormAggregateTest extends TestCase
     public function testRetentionIsForeverOrAPositiveNumberOfMonths(): void
     {
         $form = new Form('form');
-        $form->keepSubmissionsFor(0);
-        $form->keepSubmissionsFor(null);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withRetentionMonths(0));
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withRetentionMonths(null));
 
         $this->expectException(\InvalidArgumentException::class);
-        $form->keepSubmissionsFor(-1);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withRetentionMonths(-1));
     }
 
     public function testAddingAStepAttachesItToTheForm(): void
     {
         $form = new Form('form');
         $step = new Step('step', kindStep: 'contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame($form, $step->getForm());
         self::assertSame('contact', $step->getKindStep());

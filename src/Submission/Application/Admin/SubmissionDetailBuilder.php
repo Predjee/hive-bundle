@@ -73,7 +73,7 @@ final readonly class SubmissionDetailBuilder
     private function steps(FormInterface $form, array $visible, string $locale): array
     {
         $steps = [];
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             $answers = [];
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();

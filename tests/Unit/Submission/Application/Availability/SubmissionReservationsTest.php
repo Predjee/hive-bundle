@@ -48,7 +48,7 @@ final class SubmissionReservationsTest extends TestCase
                 'value' => 'S',
             ]],
         ]);
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         $step->addStepField(new StepField($step, $field));
         $this->reservations = new InMemoryReservations();
     }

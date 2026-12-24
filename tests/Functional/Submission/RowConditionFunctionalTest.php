@@ -98,7 +98,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
         $hiveForm->rename('Participants');
         $step = new Step('step');
         $step->retitle('Step');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $field = new Field('participants-field');
         $field->rename('participants');

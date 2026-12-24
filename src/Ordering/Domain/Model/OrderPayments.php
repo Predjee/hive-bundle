@@ -7,19 +7,22 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 use Doctrine\Common\Collections\Collection;
 
 /**
- * The money received by hand for one order, and what it leaves open. The order decides whether it may be paid at all
- * and what it becomes; this ledger keeps the amounts adding up.
+ * The money received by hand for one order: whether it may be paid on a day, what it leaves open and when it pays the
+ * order, which moves the order's lifecycle.
  *
  * @internal
  */
-final readonly class OrderPayments
+final class OrderPayments
 {
     /**
      * @param Collection<int, ReceivedPayment> $payments the order's own collection, which Doctrine persists
+     * @param \Closure(OrderLifecycle): void $moveOrder
      */
     public function __construct(
-        private Order $order,
-        private Collection $payments,
+        private readonly Order $order,
+        private readonly Collection $payments,
+        private OrderLifecycle $lifecycle,
+        private readonly \Closure $moveOrder,
     ) {
     }
 
@@ -40,56 +43,128 @@ final readonly class OrderPayments
     }
 
     /**
-     * Negative when the customer paid too much.
+     * Negative when the customer paid too much; nothing while the money received does not count.
      */
-    public function openOf(int $totalMinor): int
+    public function openMinor(): int
     {
-        return $totalMinor - array_sum(array_map(
+        if (! $this->lifecycle->countsReceivedMoney()) {
+            return 0;
+        }
+
+        return $this->order->getTotal()->minor - array_sum(array_map(
             static fn (ReceivedPayment $payment): int => $payment->settledMinor(),
             $this->payments->toArray(),
         ));
     }
 
-    public function receive(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    /**
+     * Not before the day the order was placed and not after today.
+     */
+    public function canReceiveOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
     {
-        return $this->record(new ReceivedPayment($this->order, ReceivedPaymentKind::Received, $amountMinor, $day, $now));
+        $date = $day->format('Y-m-d');
+
+        return $date >= $this->order->getPlacedAt()->format('Y-m-d') && $date <= $now->format('Y-m-d');
+    }
+
+    /**
+     * @return ReceivedPayment|null null when the order is paid already
+     */
+    public function receive(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ?ReceivedPayment
+    {
+        if ($this->lifecycle->state() === OrderState::Paid) {
+            return null;
+        }
+        $this->assertOpenOn($day, $now);
+
+        return $this->paidIfSettled($this->record(new ReceivedPayment($this->order, ReceivedPaymentKind::Received, $amountMinor, $day, $now)), $day, $now);
     }
 
     /**
      * Closes what a short payment left open; there must be a payment to settle.
      */
-    public function settle(int $openMinor, string $reason, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    public function settle(string $reason, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
+        $this->assertOpenOn($day, $now);
         if ($this->payments->isEmpty()) {
             throw new \DomainException(\sprintf('Order %s has received nothing; cancel it instead of settling all of it.', $this->order->getId()));
         }
+        $difference = new ReceivedPayment($this->order, ReceivedPaymentKind::Difference, $this->openMinor(), $day, $now, $reason);
 
-        return $this->record(new ReceivedPayment($this->order, ReceivedPaymentKind::Difference, $openMinor, $day, $now, $reason));
+        return $this->paidIfSettled($this->record($difference), $day, $now);
     }
 
     /**
-     * No more than was paid too much.
+     * No more than was paid too much, and only from a paid order.
      */
-    public function payBack(int $amountMinor, int $openMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    public function payBack(int $amountMinor, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
-        if ($amountMinor > -$openMinor) {
-            throw new \DomainException(\sprintf('Order %s holds no %d paid too much.', $this->order->getId(), $amountMinor));
+        $tooMuch = \sprintf('Order %s holds no %d paid too much.', $this->order->getId(), $amountMinor);
+        if ($this->lifecycle->state() !== OrderState::Paid) {
+            throw new \DomainException($tooMuch);
+        }
+        if (! $this->canReceiveOn($day, $now)) {
+            throw new \DomainException(\sprintf('Order %s cannot pay back on %s.', $this->order->getId(), $day->format('Y-m-d')));
+        }
+        if ($amountMinor > -$this->openMinor()) {
+            throw new \DomainException($tooMuch);
         }
 
         return $this->record(new ReceivedPayment($this->order, ReceivedPaymentKind::PaidBack, $amountMinor, $day, $now));
     }
 
     /**
-     * Only the latest, so what is left always adds up.
+     * Only the latest, so what is left always adds up; an order paid by it is open again.
      */
     public function undoLatest(): ?ReceivedPayment
     {
-        $latest = $this->all()[\count($this->payments) - 1] ?? null;
-        if ($latest !== null) {
-            $this->payments->removeElement($latest);
+        if ($this->payments->isEmpty()) {
+            return null;
+        }
+        $state = $this->lifecycle->state();
+        if (! \in_array($state, [OrderState::Placed, OrderState::Paid], true)) {
+            throw new \DomainException(\sprintf('Order %s is %s; its payments cannot be taken back.', $this->order->getId(), $state->value));
+        }
+        $latest = $this->all()[\count($this->payments) - 1];
+        $this->payments->removeElement($latest);
+        if ($state === OrderState::Paid && $this->openMinor() > 0) {
+            $this->moveTo($this->lifecycle->reopened());
         }
 
         return $latest;
+    }
+
+    private function assertOpenOn(\DateTimeImmutable $day, \DateTimeImmutable $now): void
+    {
+        $id = $this->order->getId();
+        if ($this->order->getPaymentMethod() !== OrderPaymentMethod::Offline) {
+            throw new \DomainException(\sprintf('Order %s is paid online; only its payment provider pays it.', $id));
+        }
+        if ($this->lifecycle->state() !== OrderState::Placed || $this->openMinor() <= 0) {
+            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $id, $this->lifecycle->state()->value));
+        }
+        if (! $this->canReceiveOn($day, $now)) {
+            throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $id, $day->format('Y-m-d')));
+        }
+    }
+
+    /**
+     * Paid on the day the amounts reach the total. Today keeps the current time; an earlier day never puts the payment
+     * before the order.
+     */
+    private function paidIfSettled(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
+    {
+        if ($this->openMinor() <= 0) {
+            $this->moveTo($this->lifecycle->paid($day->format('Y-m-d') === $now->format('Y-m-d') ? $now : max($this->order->getPlacedAt(), $day->setTime(0, 0))));
+        }
+
+        return $payment;
+    }
+
+    private function moveTo(OrderLifecycle $next): void
+    {
+        $this->lifecycle = $next;
+        ($this->moveOrder)($next);
     }
 
     private function record(ReceivedPayment $payment): ReceivedPayment

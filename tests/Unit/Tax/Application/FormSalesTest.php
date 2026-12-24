@@ -72,7 +72,7 @@ final class FormSalesTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('downloads');
         $field->changeType(CoreFieldType::CHOICE_WITH_PRICE);
         $field->configure([
@@ -117,7 +117,7 @@ final class FormSalesTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ($configs as $index => $config) {
             $field = new Field('field-' . $index);
             $field->changeType('number');

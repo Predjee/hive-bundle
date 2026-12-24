@@ -39,10 +39,10 @@ final class InvoiceOverdueTest extends TestCase
         $day = new \DateTimeImmutable('2027-02-20');
         $now = new \DateTimeImmutable('2027-02-20 12:00');
 
-        $order->receivePayment(1000, $day, $now);
+        $order->offlinePayments()->receive(1000, $day, $now);
         self::assertTrue($invoice->isOverdueOn($day));
 
-        $order->receivePayment($order->getOpenAmount()->minor, $day, $now);
+        $order->offlinePayments()->receive($order->getOpenAmount()->minor, $day, $now);
         self::assertFalse($invoice->isOverdueOn($day));
     }
 
@@ -53,8 +53,8 @@ final class InvoiceOverdueTest extends TestCase
         $day = new \DateTimeImmutable('2027-02-20');
         $now = new \DateTimeImmutable('2027-02-20 12:00');
 
-        $order->receivePayment($order->getTotal()->minor - 50, $day, $now);
-        $order->settleDifference('Bank charges', $day, $now);
+        $order->offlinePayments()->receive($order->getTotal()->minor - 50, $day, $now);
+        $order->offlinePayments()->settle('Bank charges', $day, $now);
 
         self::assertFalse($invoice->isOverdueOn($day));
     }
@@ -92,7 +92,7 @@ final class InvoiceOverdueTest extends TestCase
     {
         $order = $this->order();
         $invoice = $this->invoice($order, termDays: 14);
-        $order->receivePayment($order->getTotal()->minor, new \DateTimeImmutable('2027-02-20'), new \DateTimeImmutable('2027-02-20 12:00'));
+        $order->offlinePayments()->receive($order->getTotal()->minor, new \DateTimeImmutable('2027-02-20'), new \DateTimeImmutable('2027-02-20 12:00'));
 
         self::assertNull($invoice->remind(new \DateTimeImmutable('2027-03-31'), new ReminderSchedule([1])));
         self::assertSame(0, $invoice->getRemindersSent());

@@ -219,7 +219,7 @@ final class FormCapacitiesTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $step->addStepField(new StepField($step, $field));
 
         return $form;

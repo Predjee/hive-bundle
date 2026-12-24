@@ -26,7 +26,7 @@ final class FormWarningsTest extends TestCase
             'type' => 'to',
             'email' => 'office@example.com',
         ]])));
-        $form->addStep(new Step('step'));
+        $form->formSteps()->add(new Step('step'));
 
         self::assertSame([self::PREFIX . 'step_problems'], $this->keys($form));
     }
@@ -53,8 +53,8 @@ final class FormWarningsTest extends TestCase
     {
         $form = $this->form();
         $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
-        $form->addStep(new Step('one'));
-        $form->addStep(new Step('two'));
+        $form->formSteps()->add(new Step('one'));
+        $form->formSteps()->add(new Step('two'));
 
         $warnings = $this->warnings($form);
 

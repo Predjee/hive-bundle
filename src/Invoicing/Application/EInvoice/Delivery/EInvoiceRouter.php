@@ -33,7 +33,7 @@ final readonly class EInvoiceRouter
 
     public function document(InvoiceInterface $invoice): EInvoiceDocument
     {
-        return $this->documents->create($invoice, $invoice->getOrder()?->getSubmission()->getForm()->getLocale() ?? $this->defaultLocale);
+        return $this->documents->create($invoice, $invoice->getOrder()?->getSubmission()->getForm()->getSubmissionSettings()->getLocale() ?? $this->defaultLocale);
     }
 
     /**

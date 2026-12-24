@@ -77,7 +77,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
         $form->rename('Export scale');
         $step = new Step(self::STEP);
         $step->retitle('Step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $name = new Field('export-scale-name');
         $name->rename('name');

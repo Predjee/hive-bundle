@@ -79,7 +79,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     {
         return [
             'status' => $form->isPublished() ? self::STATUS_ONLINE : self::STATUS_DRAFT,
-            'locale' => $form->getLocale() ?? FormLocaleValuesProvider::DEFAULT,
+            'locale' => $form->getSubmissionSettings()->getLocale() ?? FormLocaleValuesProvider::DEFAULT,
         ];
     }
 
@@ -94,7 +94,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
         }
 
         $online ? $form->publish() : $form->unpublish();
-        $form->changeLocale($this->locale($values->string('locale'), $form->getLocale()));
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withLocale($this->locale($values->string('locale'), $form->getSubmissionSettings()->getLocale())));
     }
 
     private function online(?string $status, bool $current): bool
@@ -109,7 +109,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
 
     private function hasQuestions(FormInterface $form): bool
     {
-        return array_any($form->getOrderedSteps(), static fn (Step $step): bool => $step->getStepFields() !== []);
+        return array_any($form->formSteps()->ordered(), static fn (Step $step): bool => $step->getStepFields() !== []);
     }
 
     /**

@@ -56,7 +56,7 @@ final class InvoiceWebhookFieldsTest extends TestCase
         $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('2027-03-01 10:00'), paymentMethod: OrderPaymentMethod::Offline);
         $issuedAt = new \DateTimeImmutable('2027-03-01');
         $this->invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), InvoiceFixtures::layoutVersion(), '2027-00001', $issuedAt, new PaymentRequest($issuedAt, 14, '2027-00001'));
-        $order->receivePayment(1000, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
+        $order->offlinePayments()->receive(1000, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
 
         $fields = new InvoiceWebhookFields($this->invoices)->submissionFields($submission);
 

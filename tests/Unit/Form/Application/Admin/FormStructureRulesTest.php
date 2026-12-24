@@ -56,7 +56,7 @@ final class FormStructureRulesTest extends TestCase
         $step = new Step('details');
         $step->addStepField(new StepField($step, $field));
         $form = new Form('form');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         if (! $allowed) {
             $this->expectException(InvalidFormDefinition::class);

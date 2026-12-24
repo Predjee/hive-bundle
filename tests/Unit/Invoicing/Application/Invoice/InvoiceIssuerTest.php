@@ -120,7 +120,7 @@ final class InvoiceIssuerTest extends TestCase
         $issuer = $this->issuer($order, mode: InvoiceMode::OnPlacement);
         $invoice = $issuer->invoiceOnPlacement($order);
 
-        $order->receivePayment($order->getTotal()->minor, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
+        $order->offlinePayments()->receive($order->getTotal()->minor, new \DateTimeImmutable('2027-03-05'), new \DateTimeImmutable('2027-03-05 12:00'));
 
         self::assertSame($invoice, $issuer->invoice($order));
         self::assertCount(1, $this->invoices->issued);

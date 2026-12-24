@@ -101,7 +101,7 @@ final class SubmissionAdminController extends AbstractController
             'counts' => $this->inboxFilters->counts($form, $search, $locale, $narrowing),
             'form' => [
                 'published' => $form->isPublished(),
-                'followUp' => $form->followsUpSubmissions(),
+                'followUp' => $form->getSubmissionSettings()->followsUp(),
                 // Only the empty inbox names the pages the form is on, as its next step.
                 'pages' => $result['total'] === 0 ? array_column($this->references->referencingResources($form->getUuid()), 'title') : [],
             ],
@@ -120,7 +120,7 @@ final class SubmissionAdminController extends AbstractController
         return new JsonResponse([
             ...$this->details->build($submission, $locale),
             'cancellable' => $submission->getStatus()->canBeCancelled(),
-            'followUp' => $submission->getForm()->followsUpSubmissions(),
+            'followUp' => $submission->getForm()->getSubmissionSettings()->followsUp(),
             'row' => [...$this->row($submission, $locale), ...$this->columns->for([$submission], $locale)[$submission->getUuid()] ?? []],
         ]);
     }

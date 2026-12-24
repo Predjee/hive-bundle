@@ -76,7 +76,7 @@ final class FormBrandFunctionalTest extends FunctionalTestCase
         $form = new Form($uuid);
         $form->rename('Registration');
         $step = new Step($uuid . '-step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $name = new Field($uuid . '-name');
         $name->rename('name');
         $name->relabel('Name');

@@ -65,7 +65,7 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
     {
         $form = new Form(self::FORM_ID);
         $form->rename('Every field');
-        $form->changeLocale($locale);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withLocale($locale));
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
             ->withAdminMail($form->getMailSettings()->adminMail()
@@ -81,7 +81,7 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
                 ->withReceipt(true)));
         $step = new Step('only');
         $step->retitle('Only');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $option = [
             'value' => 'day',

@@ -63,7 +63,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
     public function testAReminderSaysWhatIsStillOpenAndHowToPayIt(): void
     {
         $order = $this->invoicedOrder();
-        $order->receivePayment(500, new \DateTimeImmutable(), new \DateTimeImmutable());
+        $order->offlinePayments()->receive(500, new \DateTimeImmutable(), new \DateTimeImmutable());
         $this->em->flush();
         $this->dueDaysAgo(1);
         $before = \count(self::getMailerMessages());
@@ -90,7 +90,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
     public function testAPaidOrderIsNotReminded(): void
     {
         $order = $this->invoicedOrder();
-        $order->receivePayment($order->getTotal()->minor, new \DateTimeImmutable(), new \DateTimeImmutable());
+        $order->offlinePayments()->receive($order->getTotal()->minor, new \DateTimeImmutable(), new \DateTimeImmutable());
         $this->em->flush();
         $this->dueDaysAgo(1);
         $before = \count(self::getMailerMessages());
@@ -104,7 +104,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
         $form = new Form('reminder-walk');
         $form->rename('Walk');
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('E-mail');

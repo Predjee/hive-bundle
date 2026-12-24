@@ -28,7 +28,7 @@ trait VatFormFixture
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'ticket' => [
                 '10.00', [

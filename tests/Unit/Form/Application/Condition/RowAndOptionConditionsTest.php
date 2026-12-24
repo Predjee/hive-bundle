@@ -101,7 +101,7 @@ final class RowAndOptionConditionsTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('participants-field');
         $field->rename('participants');
         $field->changeType('repeatable_group');

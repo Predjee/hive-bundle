@@ -62,7 +62,7 @@ final class FlysystemFileStorageTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('doc-field');
         $field->rename('doc');
         $field->changeType('file_upload');

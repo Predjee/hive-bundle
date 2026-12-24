@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
@@ -126,7 +127,7 @@ final class SubmissionTest extends TestCase
 
     public function testHandlingKeepsTheFirstMomentAndAnonymisingErasesThePerson(): void
     {
-        $submission = new Submission(new Form('form')->followUpSubmissions(true));
+        $submission = new Submission(new Form('form')->changeSubmissionSettings(new SubmissionSettings(followUp: true)));
         $submission->recordAnswers([
             'step' => [
                 'name' => 'Ann',

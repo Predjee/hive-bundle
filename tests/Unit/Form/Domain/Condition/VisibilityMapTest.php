@@ -142,7 +142,7 @@ final class VisibilityMapTest extends TestCase
     {
         $step = new Step($uuid);
         $step->placeAt($position);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         return $step;
     }

@@ -29,6 +29,6 @@ final readonly class PaymentDescription
         return $this->translator->trans('yiggle_hive.commerce.payment.description', [
             '%form%' => mb_substr($form->getTitle(), 0, self::MAX_TITLE_LENGTH),
             '%reference%' => $submission->getReference(),
-        ], 'yiggle_hive', $form->getLocale());
+        ], 'yiggle_hive', $form->getSubmissionSettings()->getLocale());
     }
 }

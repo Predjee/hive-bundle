@@ -38,7 +38,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
     #[\Override]
     public function takenAnswers(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): iterable
     {
-        foreach ($this->taken($formUuid, $reservedSince, $excludeSubmission)->select('s.data')->getQuery()->toIterable() as $row) {
+        foreach ($this->taken($formUuid, $reservedSince, $excludeSubmission)->select('s.answers.data AS data')->getQuery()->toIterable() as $row) {
             yield \is_array($row['data'] ?? null) ? $row['data'] : [];
         }
     }
@@ -61,8 +61,8 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
             ->andWhere('IDENTITY(s.form) = :form')
             // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
             // A cancelled registration that was completed keeps its place until the editor gives it away.
-            ->andWhere('s.status = :completed OR (s.status = :cancelled AND s.completedAt IS NOT NULL)'
-                . ' OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')
+            ->andWhere('s.progress.status = :completed OR (s.progress.status = :cancelled AND s.progress.completedAt IS NOT NULL)'
+                . ' OR (s.progress.status = :awaiting AND COALESCE(s.progress.holdStartedAt, s.createdAt) >= :since)')
             // Places given back for someone else (a failed payment, a refund) no longer count.
             ->andWhere('NOT EXISTS (SELECT r.id FROM ' . Reservation::class . ' r WHERE r.submission = s AND r.state = :released AND SUBSTRING(r.itemReference, 1, :prefixLength) = :prefix)')
             ->setParameter('form', $formUuid)

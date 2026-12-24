@@ -81,7 +81,7 @@ final class DiscountReceiptTest extends TestCase
         $form = new Form('form');
         $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'standard' => ['12.10', 'standard'],
             'reduced' => ['10.90', 'reduced'],

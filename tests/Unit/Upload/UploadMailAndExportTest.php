@@ -104,7 +104,7 @@ final class UploadMailAndExportTest extends TestCase
             'email' => 'office@example.test',
         ]])));
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'doc' => 'file_upload',
             'email' => 'email',

@@ -76,7 +76,7 @@ final readonly class DoctrineFormProvider implements FormProviderInterface
             ->andWhere('IDENTITY(s.form) = :form')
             ->setParameter('form', $formUuid);
         if ($statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses));
+            $qb->andWhere('s.progress.status IN (:statuses)')->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses));
         }
 
         return $qb;

@@ -120,14 +120,14 @@ final readonly class SubmissionExportQuery implements SubmissionExportSourceInte
             $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
         }
         if ($filter->statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')
+            $qb->andWhere('s.progress.status IN (:statuses)')
                 ->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $filter->statuses));
         }
         if ($filter->minTotalMinor !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountMinor, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalMinor);
+            $qb->andWhere('COALESCE(s.price.totalMinor, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalMinor);
         }
         if ($filter->maxTotalMinor !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountMinor, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalMinor);
+            $qb->andWhere('COALESCE(s.price.totalMinor, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalMinor);
         }
 
         return $qb;

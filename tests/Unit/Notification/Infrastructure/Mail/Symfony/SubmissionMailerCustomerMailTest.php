@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\AdminMail;
 use Yiggle\Hive\Form\Domain\Model\CustomerMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailFile;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -36,7 +37,9 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $form = $this->createStub(FormInterface::class);
+        $form = $this->createConfiguredStub(FormInterface::class, [
+            'getSubmissionSettings' => new SubmissionSettings(),
+        ]);
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
@@ -85,7 +88,9 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             }
         };
         $notifier = self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class), attachmentProviders: [$provider]);
-        $form = $this->createStub(FormInterface::class);
+        $form = $this->createConfiguredStub(FormInterface::class, [
+            'getSubmissionSettings' => new SubmissionSettings(),
+        ]);
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
             ->withAdminMail(AdminMail::standard()->withMode(AdminMailMode::None))
@@ -125,7 +130,9 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $form = $this->createStub(FormInterface::class);
+        $form = $this->createConfiguredStub(FormInterface::class, [
+            'getSubmissionSettings' => new SubmissionSettings(),
+        ]);
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())

@@ -39,7 +39,7 @@ final readonly class ToDoInboxFilter implements InboxFilterInterface
     #[\Override]
     public function isOfferedFor(FormInterface $form): bool
     {
-        return $form->followsUpSubmissions();
+        return $form->getSubmissionSettings()->followsUp();
     }
 
     #[\Override]

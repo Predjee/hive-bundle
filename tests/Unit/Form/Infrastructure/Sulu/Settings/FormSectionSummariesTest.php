@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\RenderVariant;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
@@ -31,7 +32,7 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('privacyStates')]
     public function testPrivacy(?int $months, ?int $siteMonths, bool $captcha, string $en, string $nl): void
     {
-        $form = new Form('form')->keepSubmissionsFor($months)->requireCaptcha($captcha);
+        $form = new Form('form')->changeSubmissionSettings(new SubmissionSettings(retentionMonths: $months, captchaEnabled: $captcha));
 
         $this->assertSentences(new FormPrivacySection($siteMonths)->summary($form), $en, $nl);
     }
@@ -56,7 +57,7 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('afterSendingStates')]
     public function testAfterSending(?array $link, bool $overview, string $en, string $nl): void
     {
-        $form = new Form('form')->showSummaryAfterSending($overview);
+        $form = new Form('form')->changeSubmissionSettings(new SubmissionSettings(showSummary: $overview));
         $form->changeCompletionMessages($form->getCompletionMessages()->withSuccessLink($link));
 
         $this->assertSentences(new FormAfterSendingSection()->summary($form), $en, $nl);

@@ -183,11 +183,11 @@ final class ConditionConsumersTest extends TestCase
         $form->rename('Registration');
         $this->paymentSettings->save($form, new PaymentSettings(paymentMode: PaymentMode::Online, fixedAmount: '10.00'));
         $first = new Step('first');
-        $form->addStep($first);
+        $form->formSteps()->add($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);
         $second = new Step('second');
         $second->placeAt(1);
-        $form->addStep($second);
+        $form->formSteps()->add($second);
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'gate'), ConditionOperator::IsChecked)]);
         $price = $this->field($second, 'paid', 'Extra', 'checkbox_with_price', 0);
         $price->chargeBasePrice('7.00');

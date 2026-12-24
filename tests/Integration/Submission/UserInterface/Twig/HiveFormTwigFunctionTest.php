@@ -67,7 +67,7 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $field = new Field('field-name');
         $field->rename('name');

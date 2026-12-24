@@ -65,7 +65,7 @@ final class OverdueNoticesTest extends TestCase
     {
         $order = $this->issue(dueInDays: 14)->getOrder();
         self::assertNotNull($order);
-        Order::of($order)->receivePayment($order->getTotal()->minor, new \DateTimeImmutable('2027-03-10'), new \DateTimeImmutable('2027-03-10 12:00'));
+        Order::of($order)->offlinePayments()->receive($order->getTotal()->minor, new \DateTimeImmutable('2027-03-10'), new \DateTimeImmutable('2027-03-10 12:00'));
 
         $this->clock->modify('+10 days');
 

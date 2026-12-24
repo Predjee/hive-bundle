@@ -254,7 +254,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $step = new Step($uuid);
         $step->retitle($title);
         $step->placeAt($position);
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         return $step;
     }

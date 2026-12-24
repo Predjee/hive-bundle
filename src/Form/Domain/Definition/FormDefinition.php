@@ -31,7 +31,7 @@ final readonly class FormDefinition
 
     public static function of(FormInterface $form): self
     {
-        return new self($form->getUuid(), array_map(StepDefinition::of(...), $form->getOrderedSteps()));
+        return new self($form->getUuid(), array_map(StepDefinition::of(...), $form->formSteps()->ordered()));
     }
 
     /**
@@ -88,15 +88,11 @@ final readonly class FormDefinition
         if (trim($live->getTitle()) !== '') {
             $form->rename($live->getTitle());
         }
-        $form->changeLocale($live->getLocale());
+        $form->changeSubmissionSettings($live->getSubmissionSettings());
         $form->changeMailSettings($live->getMailSettings());
         $form->changeAvailability($live->getAvailabilitySettings());
         $form->changeCompletionMessages($live->getCompletionMessages());
         $form->renderAs($live->getRenderVariant());
-        $form->showSummaryAfterSending($live->getShowSummary());
-        $form->followUpSubmissions($live->followsUpSubmissions());
-        $form->requireCaptcha($live->isCaptchaEnabled());
-        $form->keepSubmissionsFor($live->getRetentionMonths());
         $form->connectWebhooks($live->getWebhooks());
         $live->isPublished() ? $form->publish() : $form->unpublish();
 
@@ -122,7 +118,7 @@ final readonly class FormDefinition
                     ->showWhen($fieldDefinition->conditions !== null ? ConditionSet::fromArray($fieldDefinition->conditions) : null);
                 $step->addStepField($stepField);
             }
-            $form->addStep($step);
+            $form->formSteps()->add($step);
         }
 
         return $form;

@@ -206,7 +206,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     public function testStartingPaymentDoesNotMarkWizardAsCompleted(): void
     {
         $submission = $this->createSubmission();
-        $submission->getForm()->showSummaryAfterSending(true);
+        $submission->getForm()->changeSubmissionSettings($submission->getForm()->getSubmissionSettings()->withSummary(true));
         $this->em->remove($submission);
         $this->em->flush();
         $crawler = $this->client->request('GET', '/test-wizard/payment-wizard');
@@ -285,7 +285,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
         $step = new Step('contact');
         $step->retitle('Contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $field = new Field('name');
         $field->rename('name');
         $field->relabel('Name');

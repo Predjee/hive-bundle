@@ -56,7 +56,7 @@ final class ProviderMoneyChangesFunctionalTest extends FunctionalTestCase
     {
         $this->paidSubmission();
         $submission = $this->em->find(Submission::class, 'refund-submission') ?? self::fail('No submission.');
-        $submission->getForm()->followUpSubmissions(true);
+        $submission->getForm()->changeSubmissionSettings($submission->getForm()->getSubmissionSettings()->withFollowUp(true));
         $submission->markHandled(new \DateTimeImmutable());
         $this->em->flush();
         $this->provider()->report(self::REFERENCE, new ProviderPayment(PaymentStatus::Completed, chargedBackMinor: 2800));

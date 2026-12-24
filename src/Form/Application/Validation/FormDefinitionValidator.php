@@ -88,7 +88,7 @@ final readonly class FormDefinitionValidator
         $problems = [];
         $roles = [];
 
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             $stepLabel = \sprintf('step "%s"', $step->getTitle());
             $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems($step->getConditions(), $stepLabel)];
             if ($step->getStepFields() === []) {
@@ -197,7 +197,7 @@ final readonly class FormDefinitionValidator
     private function fieldIndex(FormInterface $form): array
     {
         $index = [];
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $config = $stepField->getField()->getConfig();
                 $options = null;

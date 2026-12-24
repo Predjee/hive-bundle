@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\MessageHandler\ModifySubmissionMessageHandler;
@@ -111,7 +112,7 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
     private function submission(bool $followUp = false): Submission
     {
         $form = new Form('walk');
-        $form->rename('Walk')->followUpSubmissions($followUp);
+        $form->rename('Walk')->changeSubmissionSettings(new SubmissionSettings(followUp: $followUp));
 
         return new Submission($form, 'sub');
     }

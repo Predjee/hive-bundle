@@ -152,7 +152,7 @@ final class BusinessTransferFunctionalTest extends FunctionalTestCase
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)->withToField('email'))->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $position = 0;
         foreach ([

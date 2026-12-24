@@ -77,7 +77,7 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
     private static function fieldsByName(FormInterface $form): array
     {
         $byPart = [];
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if (! \in_array($field->getType(), self::TEXT_TYPES, true)) {

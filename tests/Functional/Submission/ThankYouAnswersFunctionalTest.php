@@ -106,7 +106,7 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('walk');
         $hiveForm->rename('Walk');
-        $hiveForm->showSummaryAfterSending($showSummary);
+        $hiveForm->changeSubmissionSettings($hiveForm->getSubmissionSettings()->withSummary($showSummary));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
 
         $participant = $this->step($hiveForm, 'participant', 'Participant', 0);
@@ -131,7 +131,7 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
         $step = new Step($uuid);
         $step->retitle($title);
         $step->placeAt($position);
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         return $step;
     }

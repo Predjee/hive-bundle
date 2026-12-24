@@ -30,24 +30,6 @@ interface FormInterface
 
     public function rename(string $title): self;
 
-    public function isCaptchaEnabled(): bool;
-
-    public function requireCaptcha(bool $captchaEnabled): self;
-
-    /**
-     * Null follows the bundle default, 0 keeps them forever.
-     */
-    public function getRetentionMonths(): ?int;
-
-    public function keepSubmissionsFor(?int $retentionMonths): self;
-
-    /**
-     * Null means the application's default locale.
-     */
-    public function getLocale(): ?string;
-
-    public function changeLocale(?string $locale): self;
-
     /**
      * @return list<Webhook>
      */
@@ -57,6 +39,10 @@ interface FormInterface
      * @param list<Webhook> $webhooks
      */
     public function connectWebhooks(array $webhooks): self;
+
+    public function getSubmissionSettings(): SubmissionSettings;
+
+    public function changeSubmissionSettings(SubmissionSettings $submissionSettings): self;
 
     public function isPublished(): bool;
 
@@ -69,17 +55,6 @@ interface FormInterface
      * @internal
      */
     public function unpublish(): void;
-
-    public function getShowSummary(): bool;
-
-    public function showSummaryAfterSending(bool $showSummary = false): self;
-
-    /**
-     * Editors mark each submission as handled once they followed it up.
-     */
-    public function followsUpSubmissions(): bool;
-
-    public function followUpSubmissions(bool $followUp): self;
 
     /**
      * @internal
@@ -121,39 +96,20 @@ interface FormInterface
     /**
      * `form` for the bundle's own forms.
      */
+    /**
+     * @internal
+     */
+    public function formSteps(): FormSteps;
+
     public function getKind(): string;
 
     public function getRenderVariant(): RenderVariant;
 
     public function renderAs(RenderVariant $renderVariant): self;
 
-    /**
-     * @internal
-     */
-    public function addStep(Step $step): self;
-
-    /**
-     * @internal
-     */
-    public function removeStep(Step $step): self;
-
-    /**
-     * @internal
-     *
-     * @return list<Step>
-     */
-    public function getOrderedSteps(): array;
-
-    /**
-     * @internal
-     */
-    public function clearSteps(): self;
-
     public function getRevision(): int;
 
     public function bumpRevision(): void;
-
-    public function isMultiStep(): bool;
 
     /**
      * The data stays until the trash item is removed for good.
@@ -163,6 +119,4 @@ interface FormInterface
     public function restoreFromTrash(): void;
 
     public function isTrashed(): bool;
-
-    public function getTrashedAt(): ?\DateTimeImmutable;
 }

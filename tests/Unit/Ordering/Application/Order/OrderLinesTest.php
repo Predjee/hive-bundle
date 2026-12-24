@@ -216,7 +216,7 @@ final class OrderLinesTest extends TestCase
         $form = new Form('form');
         $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'tickets' => [CoreFieldType::QUANTITY_WITH_PRICE, [
                 'price' => '15.00',

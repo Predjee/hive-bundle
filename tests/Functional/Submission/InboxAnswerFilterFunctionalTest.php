@@ -121,7 +121,7 @@ final class InboxAnswerFilterFunctionalTest extends FunctionalTestCase
         $form->rename('Inbox answers');
         $step = new Step(self::STEP);
         $step->retitle('About you');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         foreach ([
             'email' => ['email', 'Email', []],

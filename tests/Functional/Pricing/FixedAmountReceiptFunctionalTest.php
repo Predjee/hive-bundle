@@ -52,7 +52,7 @@ final class FixedAmountReceiptFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
         $step = new Step('only');
         $step->retitle('Only');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $field = new Field('name-field');
         $field->rename('name');
         $field->relabel('Name');

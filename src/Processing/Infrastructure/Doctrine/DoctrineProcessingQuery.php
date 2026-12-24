@@ -45,11 +45,11 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     public function countsByStatusSince(\DateTimeImmutable $since): array
     {
         $rows = $this->entityManager->createQueryBuilder()
-            ->select('s.status AS status', 'COUNT(s.uuid) AS count')
+            ->select('s.progress.status AS status', 'COUNT(s.uuid) AS count')
             ->from(Submission::class, 's')
             ->andWhere('s.createdAt >= :since')
             ->setParameter('since', $since)
-            ->groupBy('s.status')
+            ->groupBy('s.progress.status')
             ->getQuery()
             ->getArrayResult();
 
@@ -93,7 +93,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
         $builder = $this->entityManager->createQueryBuilder()
             ->select('s')
             ->from(Submission::class, 's')
-            ->andWhere('s.status = :completed')
+            ->andWhere('s.progress.status = :completed')
             ->andWhere('s.createdAt < :before')
             ->setParameter('completed', SubmissionStatus::Completed->value)
             ->setParameter('before', $before);

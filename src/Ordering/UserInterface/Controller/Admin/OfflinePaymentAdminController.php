@@ -84,7 +84,7 @@ final class OfflinePaymentAdminController extends AbstractController
                 'amount' => $payment->getAmountMinor(),
                 'on' => $payment->getReceivedOn()->format(self::DAY_FORMAT),
                 'reason' => $payment->getReason(),
-            ], Order::of($order)->getReceivedPayments()),
+            ], Order::of($order)->offlinePayments()->all()),
             'actions' => [
                 'receive' => $this->offlinePayments->canReceive($order),
                 'settleDifference' => $this->offlinePayments->canSettleDifference($order),

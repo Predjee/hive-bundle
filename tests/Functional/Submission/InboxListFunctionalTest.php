@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -165,7 +166,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             ]);
             $step->addStepField(new StepField($step, $field));
         }
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $this->em->persist($form);
         $submission = new Submission($form, 'anna');
         $submission->recordAnswers([
@@ -190,7 +191,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $form = new Form('inbox');
-        $form->rename('Inbox')->followUpSubmissions(true);
+        $form->rename('Inbox')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
         $form->unpublish();
         $this->em->persist($form);
         $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '35.00')));

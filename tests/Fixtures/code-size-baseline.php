@@ -63,16 +63,13 @@ return [
     ],
     'Form/Domain/Definition/FormDefinition.php::FormDefinition' => [
         'methods' => [
-            'asForm' => 45,
+            'asForm' => 41,
         ],
     ],
     'Form/Domain/Definition/StepDefinition.php::StepDefinition' => [
         'constructor' => 7,
     ],
     // Approved: one getter per method of the @api FormInterface.
-    'Form/Domain/Model/Form.php::Form' => [
-        'lines' => 378,
-    ],
     'Form/Domain/Receipt/Receipt.php::Receipt' => [
         'methods' => [
             'getGroupedLines' => 38,
@@ -227,12 +224,6 @@ return [
         ],
     ],
     // Approved: one getter per method of the @api OrderInterface.
-    'Ordering/Domain/Model/Order.php::Order' => [
-        'lines' => 363,
-        'methods' => [
-            '__construct' => 32,
-        ],
-    ],
     'Ordering/Domain/Model/OrderLine.php::OrderLine' => [
         'methods' => [
             '__construct' => 50,
@@ -419,9 +410,6 @@ return [
         ],
     ],
     // Approved: one getter per method of the @api SubmissionInterface.
-    'Submission/Domain/Model/Submission.php::Submission' => [
-        'lines' => 302,
-    ],
     'Submission/Infrastructure/Console/PurgeSubmissionsCommand.php::PurgeSubmissionsCommand' => [
         'methods' => [
             'execute' => 37,

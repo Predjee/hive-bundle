@@ -82,7 +82,7 @@ final class InvoiceMailContextProviderTest extends TestCase
 
         $this->invoices->issued = [];
         $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
-        $this->order->receivePayment($this->order->getTotal()->minor, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
+        $this->order->offlinePayments()->receive($this->order->getTotal()->minor, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
 
         self::assertNull($this->provider(InvoiceMode::OnPlacement)->context($this->form, $this->submission, null)['paymentInstructions']);
     }
@@ -90,7 +90,7 @@ final class InvoiceMailContextProviderTest extends TestCase
     public function testAReminderSaysWhatIsStillOpenAndWhichReminderItIs(): void
     {
         $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
-        $this->order->receivePayment(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
+        $this->order->offlinePayments()->receive(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
         $provider = $this->provider(InvoiceMode::OnPlacement);
 
         self::assertSame('', $provider->variables($this->form, $this->submission, new Receipt([], 0))['reminder_number']);
@@ -107,7 +107,7 @@ final class InvoiceMailContextProviderTest extends TestCase
     public function testAReminderCarriesTheInvoiceAndWhatIsStillOpen(): void
     {
         $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
-        $this->order->receivePayment(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
+        $this->order->offlinePayments()->receive(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
 
         $context = $this->provider(InvoiceMode::OnPlacement)->context($this->form, $this->submission, new StatusMailOccasion(InvoiceMailType::InvoiceReminder, '1'));
 

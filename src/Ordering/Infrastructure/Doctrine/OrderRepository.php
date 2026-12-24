@@ -134,7 +134,7 @@ final class OrderRepository extends ServiceEntityRepository implements OrderStor
             ->join('o.submission', 's')
             ->andWhere('o.lifecycle.state = :placed')
             ->andWhere('o.paymentMethod = :offline')
-            ->andWhere('s.status = :completed')
+            ->andWhere('s.progress.status = :completed')
             ->setParameter('placed', OrderState::Placed->value)
             ->setParameter('offline', OrderPaymentMethod::Offline->value)
             ->setParameter('completed', SubmissionStatus::Completed->value);

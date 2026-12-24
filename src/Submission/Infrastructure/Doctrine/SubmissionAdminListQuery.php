@@ -124,7 +124,7 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             ->setParameter('formUuid', $formUuid);
 
         foreach (array_slice(preg_split('/\s+/u', mb_strtolower(trim($search ?? '')), -1, \PREG_SPLIT_NO_EMPTY) ?: [], 0, self::MAX_SEARCH_WORDS) as $index => $word) {
-            $matches = $qb->expr()->orX(new Comparison('s.searchText', 'LIKE', ':word' . $index));
+            $matches = $qb->expr()->orX(new Comparison('s.answers.searchText', 'LIKE', ':word' . $index));
             $reference = SubmissionReference::normalize($word);
             if ($reference !== null) {
                 $matches->add(new Comparison('s.reference', '=', ':reference' . $index));
@@ -147,7 +147,7 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             $qb->setParameter($prefix . 'uuids', $filter->uuids);
         }
         if ($filter->statuses !== []) {
-            $condition->add($qb->expr()->in('s.status', ':' . $prefix . 'statuses'));
+            $condition->add($qb->expr()->in('s.progress.status', ':' . $prefix . 'statuses'));
             $qb->setParameter($prefix . 'statuses', $filter->statuses);
         }
         if ($filter->from !== null) {
@@ -159,7 +159,7 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             $qb->setParameter($prefix . 'until', $filter->until);
         }
         if ($filter->handled !== null) {
-            $marked = new Comparison('s.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL');
+            $marked = new Comparison('s.followUp.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL');
             if ($filter->stillToDo === []) {
                 $condition->add($marked);
             } else {
@@ -175,7 +175,7 @@ final readonly class SubmissionAdminListQuery implements SubmissionAdminQueryInt
             $anyOf = $qb->expr()->orX();
             foreach ($values as $valueIndex => $value) {
                 $parameter = $prefix . 'answer' . $index . '_' . $valueIndex;
-                $anyOf->add(new Comparison('s.answerKeys', 'LIKE', ':' . $parameter));
+                $anyOf->add(new Comparison('s.answers.answerKeys', 'LIKE', ':' . $parameter));
                 $qb->setParameter($parameter, self::like(AnswerKeys::needle($question, $value)));
             }
             $condition->add($anyOf);

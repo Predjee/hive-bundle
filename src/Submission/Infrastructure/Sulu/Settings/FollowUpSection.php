@@ -60,13 +60,13 @@ final readonly class FollowUpSection implements FormSettingsSectionInterface
     public function read(FormInterface $form): array
     {
         return [
-            self::FOLLOW_UP => $form->followsUpSubmissions(),
+            self::FOLLOW_UP => $form->getSubmissionSettings()->followsUp(),
         ];
     }
 
     #[\Override]
     public function write(FormInterface $form, array $payload): void
     {
-        $form->followUpSubmissions(new SettingsPayload($payload)->bool(self::FOLLOW_UP) ?? $form->followsUpSubmissions());
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withFollowUp(new SettingsPayload($payload)->bool(self::FOLLOW_UP) ?? $form->getSubmissionSettings()->followsUp()));
     }
 }

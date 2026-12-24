@@ -50,7 +50,7 @@ final readonly class SubmissionPurger
             'anonymized' => 0,
         ];
         foreach ($this->forms->findAllIncludingTrashed() as $form) {
-            $months = $form->getRetentionMonths() ?? $this->defaultMonths;
+            $months = $form->getSubmissionSettings()->getRetentionMonths() ?? $this->defaultMonths;
             if ($months === null || $months < 1) {
                 continue;
             }

@@ -22,14 +22,14 @@ final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
         $form = new Form('wizard');
         $form->rename('Conditions');
         $first = new Step('first');
-        $form->addStep($first);
+        $form->formSteps()->add($first);
         $source = new Field('source');
         $source->rename('source');
         $source->changeType('text');
         $first->addStepField(new StepField($first, $source, 'source-link'));
         $second = new Step('second');
         $second->placeAt(1);
-        $form->addStep($second);
+        $form->formSteps()->add($second);
         $field = new Field('target');
         $field->rename('target');
         $field->changeType('text');

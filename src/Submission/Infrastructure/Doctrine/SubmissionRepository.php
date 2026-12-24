@@ -63,12 +63,12 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
         /** @var list<SubmissionInterface> */
         return $this->createQueryBuilder('s')
             ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->andWhere('s.completedAt >= :from')
-            ->andWhere('s.completedAt < :until')
+            ->andWhere('s.progress.completedAt >= :from')
+            ->andWhere('s.progress.completedAt < :until')
             ->setParameter('formUuid', $formUuid)
             ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
             ->setParameter('until', $until, Types::DATETIME_IMMUTABLE)
-            ->orderBy('s.completedAt', 'ASC')
+            ->orderBy('s.progress.completedAt', 'ASC')
             ->getQuery()
             ->getResult();
     }
@@ -79,7 +79,7 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     public function iterateAnswersByFormUuid(string $formUuid): iterable
     {
         $rows = $this->createQueryBuilder('s')
-            ->select('s.data')
+            ->select('s.answers.data AS data')
             ->andWhere('IDENTITY(s.form) = :formUuid')
             ->setParameter('formUuid', $formUuid)
             ->getQuery()

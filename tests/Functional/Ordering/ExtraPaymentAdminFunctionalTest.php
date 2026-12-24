@@ -97,7 +97,7 @@ final class ExtraPaymentAdminFunctionalTest extends FunctionalTestCase
         $this->paidSubmission();
         $form = $this->em->find(Form::class, 'refund-wizard');
         self::assertInstanceOf(Form::class, $form);
-        $form->followUpSubmissions(true);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withFollowUp(true));
         $submission = $this->em->find(Submission::class, 'refund-submission');
         self::assertInstanceOf(Submission::class, $submission);
         $extra = new SubmissionPayment($submission, 2800, 'EUR', FakePaymentProvider::ALIAS)->recordCheckout(self::EXTRA_REFERENCE);

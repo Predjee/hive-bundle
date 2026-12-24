@@ -33,7 +33,7 @@ final class PlacesPerRowMySqlTest extends MySqlConcurrencyTestCase
 
         $this->form = new Form('walk')->rename('Walk');
         $step = new Step('step');
-        $this->form->addStep($step);
+        $this->form->formSteps()->add($step);
         $participants = new Field('participants');
         $participants->rename('participants');
         $participants->changeType('repeatable_group');

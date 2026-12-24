@@ -118,7 +118,7 @@ final readonly class PaymentStatusProcessor
         if ($chargedBack) {
             $payment->recordChargeback($reported->chargedBackMinor, $this->clock->now());
             // Someone has to settle a chargeback, so it shows under "To do" again.
-            if ($submission->getForm()->followsUpSubmissions()) {
+            if ($submission->getForm()->getSubmissionSettings()->followsUp()) {
                 $submission->markUnhandled();
             }
         }

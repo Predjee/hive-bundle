@@ -53,7 +53,7 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
         $hiveForm->rename('Prefill wizard');
         $step = new Step('order');
         $step->retitle('Order');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $this->addField($step, 'package', 'choice_with_price', [
             FlowPrefill::PARAM => 'package',

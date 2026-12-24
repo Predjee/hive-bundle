@@ -325,7 +325,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(Form::class, $form);
         $step = new Step('tickets');
         $step->retitle('Tickets');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('ticket-field');
         $field->rename('ticket');
         $field->relabel('Ticket');

@@ -126,7 +126,7 @@ final class OrderTest extends TestCase
         $order = $this->order();
 
         $this->expectException(\DomainException::class);
-        $order->receivePayment(750, new \DateTimeImmutable(), new \DateTimeImmutable());
+        $order->offlinePayments()->receive(750, new \DateTimeImmutable(), new \DateTimeImmutable());
     }
 
     public function testMoneyReceivedTodayPaysThePlacedOrderOnceAtTheCurrentTime(): void
@@ -134,8 +134,8 @@ final class OrderTest extends TestCase
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
 
-        self::assertNotNull($order->receivePayment(1000, new \DateTimeImmutable('2026-12-14'), $now));
-        self::assertNull($order->receivePayment(1000, new \DateTimeImmutable('2026-12-14'), $now));
+        self::assertNotNull($order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-14'), $now));
+        self::assertNull($order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-14'), $now));
         self::assertSame(OrderState::Paid, $order->getState());
         self::assertEquals($now, $order->getPaidAt());
         self::assertSame(0, $order->getOpenAmount()->minor);
@@ -145,7 +145,7 @@ final class OrderTest extends TestCase
     {
         $order = $this->placedOn('2026-12-10 15:00');
 
-        $order->receivePayment(1000, new \DateTimeImmutable('2026-12-10'), new \DateTimeImmutable('2026-12-14 11:30'));
+        $order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-10'), new \DateTimeImmutable('2026-12-14 11:30'));
 
         self::assertEquals(new \DateTimeImmutable('2026-12-10 15:00'), $order->getPaidAt());
     }
@@ -155,13 +155,13 @@ final class OrderTest extends TestCase
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
 
-        self::assertTrue($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-10'), $now));
-        self::assertTrue($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-14 23:00'), $now));
-        self::assertFalse($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-09'), $now));
-        self::assertFalse($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-15'), $now));
+        self::assertTrue($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-10'), $now));
+        self::assertTrue($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-14 23:00'), $now));
+        self::assertFalse($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-09'), $now));
+        self::assertFalse($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-15'), $now));
 
         $this->expectException(\DomainException::class);
-        $order->receivePayment(1000, new \DateTimeImmutable('2026-12-15'), $now);
+        $order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-15'), $now);
     }
 
     public function testPartPaymentsPayTheOrderOnTheDayTheyReachTheTotal(): void
@@ -169,11 +169,11 @@ final class OrderTest extends TestCase
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
 
-        $order->receivePayment(400, new \DateTimeImmutable('2026-12-11'), $now);
+        $order->offlinePayments()->receive(400, new \DateTimeImmutable('2026-12-11'), $now);
         self::assertSame(OrderState::Placed, $order->getState());
         self::assertSame(600, $order->getOpenAmount()->minor);
 
-        $order->receivePayment(600, new \DateTimeImmutable('2026-12-12'), $now);
+        $order->offlinePayments()->receive(600, new \DateTimeImmutable('2026-12-12'), $now);
         self::assertSame(OrderState::Paid, $order->getState());
         self::assertEquals(new \DateTimeImmutable('2026-12-12'), $order->getPaidAt());
     }
@@ -182,9 +182,9 @@ final class OrderTest extends TestCase
     {
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
-        $order->receivePayment(985, new \DateTimeImmutable('2026-12-14'), $now);
+        $order->offlinePayments()->receive(985, new \DateTimeImmutable('2026-12-14'), $now);
 
-        $difference = $order->settleDifference('Bank charges', new \DateTimeImmutable('2026-12-14'), $now);
+        $difference = $order->offlinePayments()->settle('Bank charges', new \DateTimeImmutable('2026-12-14'), $now);
 
         self::assertSame(15, $difference->getAmountMinor());
         self::assertSame('Bank charges', $difference->getReason());
@@ -197,17 +197,17 @@ final class OrderTest extends TestCase
         $order = $this->placedOn('2026-12-10 15:00');
 
         $this->expectException(\DomainException::class);
-        $order->settleDifference('Never paid', new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-14 11:30'));
+        $order->offlinePayments()->settle('Never paid', new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-14 11:30'));
     }
 
     public function testAnOverpaymentIsOpenAsMoneyToPayBack(): void
     {
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
-        $order->receivePayment(1200, new \DateTimeImmutable('2026-12-14'), $now);
+        $order->offlinePayments()->receive(1200, new \DateTimeImmutable('2026-12-14'), $now);
         self::assertSame(-200, $order->getOpenAmount()->minor);
 
-        $order->payBack(200, new \DateTimeImmutable('2026-12-14'), $now);
+        $order->offlinePayments()->payBack(200, new \DateTimeImmutable('2026-12-14'), $now);
 
         self::assertSame(0, $order->getOpenAmount()->minor);
         self::assertSame(OrderState::Paid, $order->getState());
@@ -217,23 +217,23 @@ final class OrderTest extends TestCase
     {
         $order = $this->placedOn('2026-12-10 15:00');
         $now = new \DateTimeImmutable('2026-12-14 11:30');
-        $order->receivePayment(1200, new \DateTimeImmutable('2026-12-14'), $now);
+        $order->offlinePayments()->receive(1200, new \DateTimeImmutable('2026-12-14'), $now);
 
         $this->expectException(\DomainException::class);
-        $order->payBack(201, new \DateTimeImmutable('2026-12-14'), $now);
+        $order->offlinePayments()->payBack(201, new \DateTimeImmutable('2026-12-14'), $now);
     }
 
     public function testTheLatestReceivedPaymentIsTakenBackFirstAndReopensThePaidOrder(): void
     {
         $order = $this->placedOn('2026-12-10 15:00');
-        $first = $order->receivePayment(400, new \DateTimeImmutable('2026-12-11'), new \DateTimeImmutable('2026-12-14 11:00'));
-        $second = $order->receivePayment(600, new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-14 11:30'));
+        $first = $order->offlinePayments()->receive(400, new \DateTimeImmutable('2026-12-11'), new \DateTimeImmutable('2026-12-14 11:00'));
+        $second = $order->offlinePayments()->receive(600, new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-14 11:30'));
 
-        self::assertSame($second, $order->undoLatestReceivedPayment());
+        self::assertSame($second, $order->offlinePayments()->undoLatest());
         self::assertSame(OrderState::Placed, $order->getState());
         self::assertNull($order->getPaidAt());
-        self::assertSame($first, $order->undoLatestReceivedPayment());
-        self::assertNull($order->undoLatestReceivedPayment());
+        self::assertSame($first, $order->offlinePayments()->undoLatest());
+        self::assertNull($order->offlinePayments()->undoLatest());
         self::assertSame(1000, $order->getOpenAmount()->minor);
     }
 
@@ -241,11 +241,11 @@ final class OrderTest extends TestCase
     {
         $order = $this->placedOn('2026-12-10 15:00');
         $at = new \DateTimeImmutable('2026-12-14 09:00');
-        $order->receivePayment(1000, new \DateTimeImmutable('2026-12-14'), $at);
+        $order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-14'), $at);
         $order->followRefunds(250, $at);
 
         $this->expectException(\DomainException::class);
-        $order->undoLatestReceivedPayment();
+        $order->offlinePayments()->undoLatest();
     }
 
     public function testOnlyAnUnpaidOrderWithoutMoneyReceivedIsCancelled(): void
@@ -253,7 +253,7 @@ final class OrderTest extends TestCase
         $at = new \DateTimeImmutable('2026-12-14 11:30');
         $unpaid = $this->placedOn('2026-12-10 15:00');
         $partlyPaid = $this->placedOn('2026-12-10 15:00');
-        $partlyPaid->receivePayment(400, new \DateTimeImmutable('2026-12-12'), $at);
+        $partlyPaid->offlinePayments()->receive(400, new \DateTimeImmutable('2026-12-12'), $at);
 
         self::assertTrue($unpaid->cancelUnpaid($at));
         self::assertFalse($unpaid->cancelUnpaid($at));

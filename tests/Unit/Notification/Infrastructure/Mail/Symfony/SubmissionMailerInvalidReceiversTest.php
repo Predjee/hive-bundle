@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\AdminMail;
 use Yiggle\Hive\Form\Domain\Model\CustomerMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
@@ -30,7 +31,9 @@ final class SubmissionMailerInvalidReceiversTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $form = $this->createStub(FormInterface::class);
+        $form = $this->createConfiguredStub(FormInterface::class, [
+            'getSubmissionSettings' => new SubmissionSettings(),
+        ]);
 
         $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())

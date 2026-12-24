@@ -86,7 +86,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         ]])));
         $form->changeMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',

@@ -161,7 +161,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
             $step = new Step($stepId);
             $step->retitle(ucfirst($stepId));
             $step->placeAt($position);
-            $hiveForm->addStep($step);
+            $hiveForm->formSteps()->add($step);
             $field = new Field($stepId . '-' . $name);
             $field->rename($name);
             $field->relabel($name);

@@ -38,7 +38,7 @@ final class FormDefinitionTest extends TestCase
         $form = $answered->asForm($live);
 
         self::assertSame('Renamed form', $form->getTitle());
-        self::assertSame('First name', $form->getOrderedSteps()[0]->getStepFields()[0]->getField()->getLabel());
+        self::assertSame('First name', $form->formSteps()->ordered()[0]->getStepFields()[0]->getField()->getLabel());
         self::assertSame('form', $form->getUuid());
     }
 
@@ -53,7 +53,7 @@ final class FormDefinitionTest extends TestCase
             'placeholder' => 'Ann',
         ]);
         $step->addStepField(new StepField($step, $field, 'step-field'));
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         return $form;
     }

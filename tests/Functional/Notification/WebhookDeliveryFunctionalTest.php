@@ -232,7 +232,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('form-step');
         $step->retitle('Step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('form-field');
         $field->rename('name');
         $field->relabel('Your name');

@@ -22,7 +22,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
 
         $step = new Step('step-participants');
         $step->retitle('Participants');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $field = new Field('field-participants');
         $field->rename('participants');

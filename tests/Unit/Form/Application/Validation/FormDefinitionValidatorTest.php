@@ -153,7 +153,7 @@ final class FormDefinitionValidatorTest extends TestCase
             new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 'xl'),
             new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 's'),
         ]));
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([
             'A rule of row field "age" of field "people" in step "Details" refers to the row field "gone", which no longer exists.',
@@ -177,7 +177,7 @@ final class FormDefinitionValidatorTest extends TestCase
         $step = new Step('step-2');
         $step->retitle('Extra');
         $step->placeAt(1);
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         self::assertSame([
             'Field "email" in step "Details" has no label.',
@@ -364,7 +364,7 @@ final class FormDefinitionValidatorTest extends TestCase
         $form->rename('Registration');
         $step = new Step('step-1');
         $step->retitle('Details');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $this->addField($form, 'email', 'email');
         $form->changeMailSettings($form->getMailSettings()->withAdminMail($form->getMailSettings()->adminMail()->withReceivers([[
             'type' => 'to',
@@ -380,7 +380,7 @@ final class FormDefinitionValidatorTest extends TestCase
      */
     private function addField(Form $form, string $name, string $type, array $config = []): void
     {
-        $step = $form->getOrderedSteps()[0];
+        $step = $form->formSteps()->ordered()[0];
         self::assertInstanceOf(Step::class, $step);
         $field = new Field($name);
         $field->rename($name);
@@ -396,7 +396,7 @@ final class FormDefinitionValidatorTest extends TestCase
     private function stepFields(Form $form): array
     {
         $fields = [];
-        foreach ($form->getOrderedSteps()[0]->getStepFields() as $stepField) {
+        foreach ($form->formSteps()->ordered()[0]->getStepFields() as $stepField) {
             $fields[$stepField->getField()->getName()] = $stepField;
         }
 

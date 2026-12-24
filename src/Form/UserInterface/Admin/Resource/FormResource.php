@@ -44,7 +44,7 @@ final readonly class FormResource implements \JsonSerializable
         return new self(
             id: $form->getUuid(),
             title: $form->getTitle(),
-            steps: array_map(StepResource::fromEntity(...), $form->getOrderedSteps()),
+            steps: array_map(StepResource::fromEntity(...), $form->formSteps()->ordered()),
             revision: $form->getRevision(),
             sections: $sections,
             readOnly: $readOnly,

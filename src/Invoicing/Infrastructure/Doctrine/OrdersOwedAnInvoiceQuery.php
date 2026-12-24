@@ -53,7 +53,7 @@ final readonly class OrdersOwedAnInvoiceQuery implements OrdersOwedAnInvoiceInte
         return $this->em->createQueryBuilder()
             ->select('o')
             ->from(Order::class, 'o')
-            ->andWhere('o.invoiceOwed = true')
+            ->andWhere('o.lifecycle.invoiceOwed = true')
             ->andWhere('o.lifecycle.state IN (:owing)')
             ->andWhere('NOT EXISTS (SELECT invoice.id FROM ' . Invoice::class . ' invoice WHERE invoice.order = o AND invoice.issueKey = :invoiceKey)')
             ->setParameter('owing', [OrderState::Placed->value, OrderState::Paid->value, OrderState::PartiallyRefunded->value, OrderState::Refunded->value])

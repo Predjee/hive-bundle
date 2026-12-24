@@ -77,7 +77,7 @@ final class CustomerTaxProfileReaderTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'country' => [CoreFieldType::COUNTRY, FieldRole::BillingCountry],
             'region' => ['text', FieldRole::BillingRegion],

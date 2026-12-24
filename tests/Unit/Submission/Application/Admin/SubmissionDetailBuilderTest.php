@@ -136,7 +136,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $form = new Form('form');
         $step = new Step('participants-step');
         $step->retitle('Participants');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $group = new Field('group');
         $group->rename('participants');
         $group->relabel('Participants');
@@ -217,7 +217,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $form = new Form('form');
         $step = new Step('step');
         $step->retitle('You');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field();
         $field->rename('name')->relabel('First name')->changeType('text');
         $step->addStepField(new StepField($step, $field));
@@ -257,7 +257,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $form = new Form('form');
         $step = new Step('contact');
         $step->retitle('Contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('E-mail');

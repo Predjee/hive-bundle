@@ -40,7 +40,7 @@ trait PaidRefundSubmission
         $form = new Form('refund-wizard');
         $form->rename('Workshop');
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('E-mail');

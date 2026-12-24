@@ -63,7 +63,7 @@ final readonly class FormOverview
         return [
             'status' => $form->isPublished() ? 'online' : 'draft',
             'openUntil' => $form->getAvailabilitySettings()->getOpenUntil()?->format(\DATE_ATOM),
-            'hasSteps' => $form->getOrderedSteps() !== [],
+            'hasSteps' => $form->formSteps()->ordered() !== [],
             'blocks' => (object) $blocks,
             'warnings' => $warnings,
             'summaries' => (object) $this->summariesByTab($summaries),

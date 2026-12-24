@@ -79,6 +79,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the
   website's search keeps page numbers, search text and filter values within what visitors can choose.
 
+### Changed
+
+- **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and
+  retention of a form from `getSubmissionSettings()` instead of ten methods of its own. See [UPGRADE.md](UPGRADE.md).
+
 ## [0.8.0] - 2026-12-23
 
 ### Added

@@ -95,7 +95,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             'email' => 'office@example.test',
         ]])));
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('first-name');
         $field->rename('first_name');
         $field->changeType('text');
@@ -144,7 +144,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             'email' => 'office@example.test',
         ]])));
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->changeType('email');

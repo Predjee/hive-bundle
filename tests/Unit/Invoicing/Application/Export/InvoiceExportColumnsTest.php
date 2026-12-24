@@ -81,8 +81,8 @@ final class InvoiceExportColumnsTest extends TestCase
         $paidOrder = $this->askPayment($paid, '2027-00002', 'RF18 0000 2');
         $this->issue($online, '2027-00003');
         $day = new \DateTimeImmutable('2027-03-05');
-        $partlyOrder->receivePayment(1000, $day, $day);
-        $paidOrder->receivePayment($paidOrder->getTotal()->minor, $day, $day);
+        $partlyOrder->offlinePayments()->receive(1000, $day, $day);
+        $paidOrder->offlinePayments()->receive($paidOrder->getTotal()->minor, $day, $day);
 
         $columns = $this->columns();
 

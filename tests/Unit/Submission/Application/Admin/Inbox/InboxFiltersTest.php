@@ -10,6 +10,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\EverythingInboxFilter;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxAnswerFilters;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
@@ -100,6 +101,6 @@ final class InboxFiltersTest extends TestCase
 
     private static function followedUp(): Form
     {
-        return new Form('form')->followUpSubmissions(true);
+        return new Form('form')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
     }
 }

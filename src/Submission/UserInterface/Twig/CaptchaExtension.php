@@ -32,7 +32,7 @@ final class CaptchaExtension extends AbstractExtension
      */
     public function captcha(mixed $form): ?array
     {
-        if ($this->captcha === null || ! $form instanceof FormInterface || ! $form->isCaptchaEnabled()) {
+        if ($this->captcha === null || ! $form instanceof FormInterface || ! $form->getSubmissionSettings()->isCaptchaEnabled()) {
             return null;
         }
 

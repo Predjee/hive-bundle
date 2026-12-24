@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -145,6 +146,6 @@ final class SubmissionListFilterTest extends TestCase
 
     private static function followedUp(): Form
     {
-        return new Form('form')->followUpSubmissions(true);
+        return new Form('form')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
     }
 }

@@ -36,12 +36,12 @@ trait OpensFormPreview
         $this->client->disableReboot();
         $form = new Form('preview-form');
         $form->rename('Preview wizard');
-        $form->changeLocale($locale);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withLocale($locale));
         $form->unpublish();
         $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
         $step = new Step('contact');
         $step->retitle('Contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $field = new Field('email-field');
         $field->rename('email');

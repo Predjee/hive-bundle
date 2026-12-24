@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -24,6 +25,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionProgress;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -204,11 +206,11 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('handling');
-        $form->rename('Walk')->followUpSubmissions(true);
+        $form->rename('Walk')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
         $form->changeMailSettings($form->getMailSettings()->withFromEmail($sender)->withCustomerMail($form->getMailSettings()->customerMail()->withToField('email')));
         $step = new Step('contact');
         $step->retitle('Contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('E-mail');
@@ -224,7 +226,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
         $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
         $this->em->persist($payment);
-        new \ReflectionProperty(Submission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
+        new \ReflectionProperty(Submission::class, 'progress')->setValue($new, new SubmissionProgress(SubmissionStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02')));
         $notification = new SentMail($new, 'confirmation');
         new \ReflectionProperty(SentMail::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
         $this->em->persist($notification);

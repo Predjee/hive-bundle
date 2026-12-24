@@ -73,7 +73,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     private function firstEmailAnswer(SubmissionInterface $submission): ?string
     {
         $data = $submission->getData();
-        foreach ($submission->getForm()->getOrderedSteps() as $step) {
+        foreach ($submission->getForm()->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $answer = \is_array($data[$step->getUuid()] ?? null) ? ($data[$step->getUuid()][$field->getName()] ?? null) : null;

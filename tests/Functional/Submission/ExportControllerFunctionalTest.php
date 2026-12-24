@@ -48,7 +48,7 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
 
         $step = new Step('formula-step');
         $step->retitle('Formula step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
 
         $field = new Field('formula-field');
         $field->rename('formula');

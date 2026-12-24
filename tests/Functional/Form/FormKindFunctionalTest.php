@@ -22,7 +22,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
         ]);
         self::assertInstanceOf(Form::class, $stored);
         self::assertSame(WorkshopFormKind::KEY, $stored->getKind());
-        self::assertSame(WorkshopFormKind::REQUIRED_STEP, $stored->getOrderedSteps()[0]->getKindStep());
+        self::assertSame(WorkshopFormKind::REQUIRED_STEP, $stored->formSteps()->ordered()[0]->getKindStep());
     }
 
     public function testTheRequiredStepKeepsItsMarkWhenSavedAndCannotBeRemoved(): void
@@ -88,7 +88,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
         ]);
         self::assertInstanceOf(Form::class, $stored);
         self::assertSame('form', $stored->getKind());
-        self::assertSame([], $stored->getOrderedSteps());
+        self::assertSame([], $stored->formSteps()->ordered());
     }
 
     /**

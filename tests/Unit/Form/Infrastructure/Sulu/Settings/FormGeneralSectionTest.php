@@ -19,13 +19,13 @@ final class FormGeneralSectionTest extends TestCase
     public function testLocaleUpdates(?string $initial, ?string $sent, ?string $expected, string $shown): void
     {
         $form = new Form('wizard');
-        $form->changeLocale($initial);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withLocale($initial));
 
         new FormGeneralSection()->write($form, [
             'locale' => $sent,
         ]);
 
-        self::assertSame($expected, $form->getLocale());
+        self::assertSame($expected, $form->getSubmissionSettings()->getLocale());
         self::assertSame($shown, new FormGeneralSection()->read($form)['locale']);
     }
 
@@ -109,7 +109,7 @@ final class FormGeneralSectionTest extends TestCase
     public function testAFormWithoutQuestionsCannotGoOnline(bool $initial, array $payload): void
     {
         $form = new Form('wizard');
-        $form->addStep(new Step('step'));
+        $form->formSteps()->add(new Step('step'));
         $initial ? $form->publish() : $form->unpublish();
 
         try {
@@ -162,7 +162,7 @@ final class FormGeneralSectionTest extends TestCase
     {
         $form = new Form('wizard');
         $step = new Step('step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('field');
         $field->rename('name');
         $field->relabel('Name');

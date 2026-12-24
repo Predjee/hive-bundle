@@ -9,6 +9,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Invoicing\Application\Overdue\OverdueNotices;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
@@ -421,7 +422,7 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
     private function placedOrder(PaymentMode $mode = PaymentMode::Offline, InvoiceMode $invoiceMode = InvoiceMode::Off, bool $handled = false): void
     {
         $form = new Form('cash-walk');
-        $form->rename('Walk')->followUpSubmissions(true);
+        $form->rename('Walk')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
         $submission = new Submission($form, 'cash-submission');
         $submission->complete();
         if ($handled) {

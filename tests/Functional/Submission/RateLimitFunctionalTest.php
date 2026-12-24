@@ -121,13 +121,13 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $contact = new Step($uuid . '-contact');
         $contact->retitle('Contact');
         $contact->placeAt(0);
-        $hiveForm->addStep($contact);
+        $hiveForm->formSteps()->add($contact);
         $this->addTextField($contact, $uuid . '-name', 'name', 'Name');
 
         $details = new Step($uuid . '-details');
         $details->retitle('Details');
         $details->placeAt(1);
-        $hiveForm->addStep($details);
+        $hiveForm->formSteps()->add($details);
         $this->addTextField($details, $uuid . '-comment', 'comment', 'Comment');
 
         $this->em->persist($hiveForm);

@@ -107,7 +107,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         $hiveForm->rename('Status form');
         $step = new Step('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
         $step->retitle('Contact');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
         $field = new Field('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
         $field->rename('name');
         $field->relabel('Name');

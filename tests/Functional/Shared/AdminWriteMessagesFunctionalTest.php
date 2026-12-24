@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
@@ -65,21 +66,21 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         $id = $this->json()['id'];
         self::assertIsString($id);
-        self::assertSame(6, $this->storedForm($id)?->getRetentionMonths());
+        self::assertSame(6, $this->storedForm($id)?->getSubmissionSettings()->getRetentionMonths());
 
         $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Retention',
             'retentionMonths' => 0,
         ]);
         self::assertResponseIsSuccessful();
-        self::assertSame(0, $this->storedForm($id)?->getRetentionMonths());
+        self::assertSame(0, $this->storedForm($id)?->getSubmissionSettings()->getRetentionMonths());
 
         $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Retention',
             'retentionMonths' => 'default',
         ]);
         self::assertResponseIsSuccessful();
-        self::assertNull($this->storedForm($id)?->getRetentionMonths());
+        self::assertNull($this->storedForm($id)?->getSubmissionSettings()->getRetentionMonths());
     }
 
     public function testModifyingAnUnknownFormIsNotFound(): void
@@ -200,7 +201,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     private function storeSubmissionWithFile(): void
     {
         $form = new Form('walk');
-        $form->rename('Walk')->followUpSubmissions(true);
+        $form->rename('Walk')->changeSubmissionSettings(new SubmissionSettings(followUp: true));
         $submission = new Submission($form, 'sub');
         $this->em->persist($form);
         $this->em->persist($submission);

@@ -156,7 +156,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None))->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true))->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $hiveForm->addStep($step);
+        $hiveForm->formSteps()->add($step);
 
         $field = new Field('session-field');
         $field->rename('session');

@@ -31,7 +31,7 @@ final readonly class FieldUsage
     public function of(FormInterface $form): array
     {
         $fields = [];
-        foreach ($form->getOrderedSteps() as $step) {
+        foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $fields[] = [
                     'id' => $stepField->getUuid(),

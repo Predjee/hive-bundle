@@ -66,7 +66,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $form = $this->em->find(Form::class, $id);
         self::assertInstanceOf(Form::class, $form);
         $step = new Step('about');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'voornaam' => 'Voornaam',
             'achternaam' => 'Achternaam',
@@ -147,7 +147,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $form = $this->em->find(Form::class, $id);
         self::assertInstanceOf(Form::class, $form);
         $step = new Step('service-step');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('advice');
         $field->rename('advice');
         $field->configure([

@@ -57,14 +57,14 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
     {
         $form = new Form('locale-form');
         $form->rename('Inschrijving');
-        $form->changeLocale($locale);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withLocale($locale));
         $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
             ->withCustomerMail($form->getMailSettings()->customerMail()
                 ->withToField('email')
                 ->withFormCopy(true)));
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('E-mail');

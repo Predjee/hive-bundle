@@ -109,7 +109,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         ]])));
 
         $step = new Step('contact');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->relabel('Email');

@@ -101,7 +101,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         ])));
 
         $step = new Step('route');
-        $form->addStep($step);
+        $form->formSteps()->add($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',

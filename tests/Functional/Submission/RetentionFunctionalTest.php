@@ -372,7 +372,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $form = new Form($uuid);
         $form->rename('Form ' . $uuid);
-        $form->keepSubmissionsFor($retentionMonths);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withRetentionMonths($retentionMonths));
         $this->em->persist($form);
         $this->em->flush();
 
