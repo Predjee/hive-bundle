@@ -43,12 +43,6 @@ parameters:
 			path: src/Form/Infrastructure/Sulu/Admin/PlaceUnitValuesProvider.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:withoutAbsentParts\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\UserInterface\\Admin\\List\\FormList\:\:withColumns\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -97,12 +91,6 @@ parameters:
 			path: src/Notification/Infrastructure/Mail/Sulu/Settings/CustomerMailSection.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Infrastructure\\Webhook\\Sulu\\Settings\\WebhooksSection\:\:webhooks\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Infrastructure/Webhook/Sulu/Settings/WebhooksSection.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Ordering\\Application\\Admin\\MessageHandler\\RefundExtraPaymentMessageHandler\:\:__invoke\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -131,12 +119,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Ordering/Application/Refund/OrderRefunds.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Infrastructure\\Check\\PaymentProviderCheck\:\:check\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Payment/Infrastructure/Check/PaymentProviderCheck.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Payment\\Infrastructure\\Sulu\\Settings\\PaymentSection\:\:write\(\)" is 10, keep it under 8$#'
@@ -239,12 +221,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Infrastructure/Security/ReturnUrlService.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Admin\\SubmissionFileDownloadController\:\:find\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Condition\\ConditionalFieldOptions\:\:withOptionRules\(\)" is 10, keep it under 8$#'

@@ -139,27 +139,35 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
         foreach ($existing as $webhook) {
             $secrets[$webhook->id] = $webhook->secret;
         }
-
         $webhooks = [];
         foreach ($rows as $row) {
             $url = \is_string($row['url'] ?? null) ? trim($row['url']) : '';
-            if ($url === '') {
-                continue;
+            if ($url !== '') {
+                $webhooks[] = self::webhook($url, $row, $secrets);
             }
-            if (! WebhookUrlPolicy::isAllowed($url)) {
-                throw new InvalidFormDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
-            }
-
-            $events = self::events($row['events'] ?? null);
-            if ($events === []) {
-                throw new InvalidFormDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
-            }
-
-            $id = \is_string($row['id'] ?? null) && isset($secrets[$row['id']]) ? $row['id'] : Uuid::v7()->toRfc4122();
-            $webhooks[] = new Webhook($id, $url, $events, $secrets[$id] ?? bin2hex(random_bytes(32)));
         }
 
         return $webhooks;
+    }
+
+    /**
+     * A webhook keeps its id and secret when it was there before; a new one gets both.
+     *
+     * @param array<mixed>          $row
+     * @param array<string, string> $secrets by webhook id
+     */
+    private static function webhook(string $url, array $row, array $secrets): Webhook
+    {
+        if (! WebhookUrlPolicy::isAllowed($url)) {
+            throw new InvalidFormDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
+        }
+        $events = self::events($row['events'] ?? null);
+        if ($events === []) {
+            throw new InvalidFormDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
+        }
+        $id = \is_string($row['id'] ?? null) && isset($secrets[$row['id']]) ? $row['id'] : Uuid::v7()->toRfc4122();
+
+        return new Webhook($id, $url, $events, $secrets[$id] ?? bin2hex(random_bytes(32)));
     }
 
     /**

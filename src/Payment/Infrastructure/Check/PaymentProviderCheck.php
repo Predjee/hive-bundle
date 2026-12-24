@@ -48,16 +48,30 @@ final readonly class PaymentProviderCheck implements SetupCheckInterface
             return [CheckResult::error(self::LABEL, 'The fake payment provider is enabled outside debug mode, so visitors can mark payments as paid; set yiggle_hive.commerce.payment.fake.enabled: false.')];
         }
 
-        if (\in_array(MollieProvider::ALIAS, $enabled, true) && $this->mollieApiKey !== null) {
-            $live = str_starts_with($this->mollieApiKey, 'live_');
-            if ($this->debug && $live) {
-                return [CheckResult::warning(self::LABEL, 'Mollie uses a live_ API key in debug mode; use a test_ key outside production.')];
-            }
-            if (! $this->debug && ! $live) {
-                return [CheckResult::warning(self::LABEL, 'Mollie does not use a live_ API key outside debug mode; payments are not real.')];
-            }
+        $mollieKey = \in_array(MollieProvider::ALIAS, $enabled, true) ? $this->mollieKeyWarning() : null;
+        if ($mollieKey !== null) {
+            return [$mollieKey];
         }
 
         return [CheckResult::ok(self::LABEL, \sprintf('Enabled: %s.', implode(', ', $enabled)))];
+    }
+
+    /**
+     * A live key belongs in production only, a test key everywhere else.
+     */
+    private function mollieKeyWarning(): ?CheckResult
+    {
+        if ($this->mollieApiKey === null) {
+            return null;
+        }
+        $live = str_starts_with($this->mollieApiKey, 'live_');
+        if ($this->debug && $live) {
+            return CheckResult::warning(self::LABEL, 'Mollie uses a live_ API key in debug mode; use a test_ key outside production.');
+        }
+        if (! $this->debug && ! $live) {
+            return CheckResult::warning(self::LABEL, 'Mollie does not use a live_ API key outside debug mode; payments are not real.');
+        }
+
+        return null;
     }
 }

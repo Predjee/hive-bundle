@@ -66,16 +66,26 @@ final class SubmissionFileDownloadController extends AbstractController
      */
     private function find(array $data, string $id): ?FileReference
     {
-        foreach ($data as $answers) {
-            foreach (\is_array($answers) ? $answers : [] as $value) {
-                foreach (FileReference::listFrom($value) as $reference) {
-                    if ($reference->id === $id) {
-                        return $reference;
-                    }
-                }
+        foreach (self::references($data) as $reference) {
+            if ($reference->id === $id) {
+                return $reference;
             }
         }
 
         return null;
+    }
+
+    /**
+     * @param array<mixed> $data answers per step
+     *
+     * @return iterable<FileReference> every uploaded file the answers hold
+     */
+    private static function references(array $data): iterable
+    {
+        foreach ($data as $answers) {
+            foreach (\is_array($answers) ? $answers : [] as $value) {
+                yield from FileReference::listFrom($value);
+            }
+        }
     }
 }

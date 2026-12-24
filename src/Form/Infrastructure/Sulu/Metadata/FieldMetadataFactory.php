@@ -130,19 +130,30 @@ final readonly class FieldMetadataFactory
         $kept = [];
         foreach ($properties as $property) {
             $part = $property[AdminFieldTypeInterface::PART] ?? null;
-            if (\is_string($part) && ! $this->registry->hasPart($part, $key)) {
-                continue;
+            if (! \is_string($part) || $this->registry->hasPart($part, $key)) {
+                $kept[] = $this->withTypesWithoutAbsentParts($property, $key);
             }
-            foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
-                if (\is_array($type) && \is_array($type['properties'] ?? null)) {
-                    $typeProperties = $type['properties'];
-                    $property['types'][$typeName]['properties'] = $this->withoutAbsentParts($typeProperties, $key);
-                }
-            }
-            $kept[] = $property;
         }
 
         return $kept;
+    }
+
+    /**
+     * A property that switches between types keeps, per type, only the parts the field type has.
+     *
+     * @param array<string, mixed> $property
+     *
+     * @return array<string, mixed>
+     */
+    private function withTypesWithoutAbsentParts(array $property, string $key): array
+    {
+        foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
+            if (\is_array($type) && \is_array($type['properties'] ?? null)) {
+                $property['types'][$typeName]['properties'] = $this->withoutAbsentParts($type['properties'], $key);
+            }
+        }
+
+        return $property;
     }
 
     /**
