@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Content;
 
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 
@@ -23,6 +24,8 @@ final readonly class ProductResourceLoader implements ResourceLoaderInterface
 
     public function __construct(
         private ProductViewProviderInterface $views,
+        #[Autowire(param: 'kernel.default_locale')]
+        private string $defaultLocale,
     ) {
     }
 
@@ -31,7 +34,7 @@ final readonly class ProductResourceLoader implements ResourceLoaderInterface
     {
         $loaded = [];
         foreach ($ids as $id) {
-            $view = $this->views->product((string) $id, $locale ?? 'en');
+            $view = $this->views->product((string) $id, $locale ?? $this->defaultLocale);
             if ($view instanceof ProductView && $view->isShown()) {
                 $loaded[$id] = $view;
             }

@@ -87,6 +87,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and
   retention of a form from `getSubmissionSettings()` instead of ten methods of its own. See [UPGRADE.md](UPGRADE.md).
+- **`make:hive-field-type` writes the languages of your admin.** It adds the type's name for every language the Sulu
+  admin is translated into (`sulu_core.translations`) instead of always English and Dutch; `--locale` names others.
 
 ## [0.8.0] - 2026-12-23
 

@@ -34,27 +34,44 @@ final readonly class ExportFilterFactory
      */
     public function options(FormInterface $form, string $locale): array
     {
-        $hasPayment = $this->payments->collectsPayment($form);
-        $statuses = array_filter(
-            SubmissionStatus::cases(),
-            fn (SubmissionStatus $status): bool => $this->payments->offersPayments() || $status !== SubmissionStatus::AwaitingPayment,
-        );
-
         return [
             'formats' => $this->spreadsheets->isSupported() ? ['xlsx', 'csv'] : ['csv'],
-            'hasPayment' => $hasPayment,
+            'hasPayment' => $this->payments->collectsPayment($form),
             'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
                 'label' => $this->translator->trans('yiggle_hive.submission.status.' . $status->value, [], 'yiggle_hive', $locale),
-            ], array_values($statuses)),
-            'defaultStatuses' => $hasPayment
-                ? [SubmissionStatus::Completed->value]
-                : array_values(array_map(
-                    static fn (SubmissionStatus $status): string => $status->value,
-                    array_filter($statuses, static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
-                )),
+            ], $this->statuses()),
+            'defaultStatuses' => $this->defaultStatuses($form),
             'fields' => array_values($this->questions->of($form, $locale)),
         ];
+    }
+
+    /**
+     * Completed only for a form that collects payment; otherwise everything but cancelled.
+     *
+     * @return list<string>
+     */
+    public function defaultStatuses(FormInterface $form): array
+    {
+        if ($this->payments->collectsPayment($form)) {
+            return [SubmissionStatus::Completed->value];
+        }
+
+        return array_values(array_map(
+            static fn (SubmissionStatus $status): string => $status->value,
+            array_filter($this->statuses(), static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
+        ));
+    }
+
+    /**
+     * @return list<SubmissionStatus>
+     */
+    private function statuses(): array
+    {
+        return array_values(array_filter(
+            SubmissionStatus::cases(),
+            fn (SubmissionStatus $status): bool => $this->payments->offersPayments() || $status !== SubmissionStatus::AwaitingPayment,
+        ));
     }
 
     /**

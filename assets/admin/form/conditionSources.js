@@ -193,11 +193,14 @@ export function canNeverMatch(conditions, issues) {
   return conditions.match === 'any' ? missing.length > 0 && missing.every(Boolean) : missing.some(Boolean);
 }
 
+/** Without a page language, Intl uses the browser's. */
+const languages = (lang) => (lang ? [lang] : []);
+
 let regionNames = null;
 
 function regionName(code) {
   try {
-    regionNames ??= new Intl.DisplayNames([globalThis.document?.documentElement?.lang || 'en'], { type: 'region' });
+    regionNames ??= new Intl.DisplayNames(languages(globalThis.document?.documentElement?.lang), { type: 'region' });
 
     return regionNames.of(code) ?? code;
   } catch {

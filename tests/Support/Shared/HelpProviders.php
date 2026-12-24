@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Shared;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Admin\Help\FormHelpFacts;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Help\InvoicingHelpFacts;
@@ -33,7 +35,7 @@ final class HelpProviders
 
         return new HelpFacts([
             new FormHelpFacts($forms, $brands, TestBrands::resolver()),
-            new MailHelpFacts($forms, new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), $brands)),
+            new MailHelpFacts($forms, new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), $brands), new FormLocale(new LocaleSwitcher('en', []), 'en')),
             $shopFacts,
             new InvoicingHelpFacts(InvoiceFixtures::houseStyle(), $layouts ?? new InMemoryInvoiceLayouts(), $shopFacts),
         ]);

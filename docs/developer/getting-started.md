@@ -25,8 +25,10 @@ bin/console make:hive-field-type Rating
 ```
 
 This writes `src/HiveForm/FieldType/RatingFieldTypeHandler.php` (a text field to start from) and a unit test in
-`tests/HiveForm/FieldType/`, and adds the type's name to `translations/admin.*.yaml` (or prints the lines to add when
-the file exists). The attribute `#[AsFieldType]` registers it; there is nothing else to wire.
+`tests/HiveForm/FieldType/`, and adds the type's name to `translations/admin.<language>.yaml` for every language the
+Sulu admin is translated into (`sulu_core.translations`; without Sulu, `framework.enabled_locales`), or prints the lines to add when the file exists. Name other
+languages with `--locale`, once per language: `--locale=de --locale=fr`. The attribute `#[AsFieldType]` registers it;
+there is nothing else to wire.
 
 ## 2. Make it a rating
 

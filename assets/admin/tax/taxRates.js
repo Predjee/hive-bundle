@@ -97,7 +97,7 @@ export function suggestedRate(types, category) {
 /** "Nederland" for ('NL', 'nl'); the code itself where the browser cannot name it. */
 export function regionName(code, locale) {
   try {
-    return new Intl.DisplayNames([locale || 'en'], { type: 'region' }).of(code) ?? code;
+    return new Intl.DisplayNames(locale ? [locale] : [], { type: 'region' }).of(code) ?? code;
   } catch {
     return code;
   }

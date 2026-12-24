@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Help;
 
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
@@ -31,6 +32,7 @@ final readonly class MailHelpFacts implements HelpFactsProviderInterface
     public function __construct(
         private FormRepositoryInterface $forms,
         private MailBrandingResolver $branding,
+        private FormLocale $locales,
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class MailHelpFacts implements HelpFactsProviderInterface
             return [];
         }
 
-        $mail = $this->branding->resolve($form, null, 'en');
+        $mail = $this->branding->resolve($form, null, $this->locales->of($form));
         $color = (string) $mail->theme['primary'];
         $ownFooter = $form->getMailSettings()->getMailBranding()->footerText !== null;
 

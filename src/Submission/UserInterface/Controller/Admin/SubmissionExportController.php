@@ -88,10 +88,8 @@ final class SubmissionExportController extends AbstractController
 
     private function defaultFilter(FormInterface $form): SubmissionExportFilter
     {
-        $options = $this->filters->options($form, 'en');
-
         return $this->filters->fromQuery($form, [
-            'statuses' => $options['defaultStatuses'],
+            'statuses' => $this->filters->defaultStatuses($form),
         ]);
     }
 }

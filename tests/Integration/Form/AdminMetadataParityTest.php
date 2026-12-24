@@ -159,6 +159,7 @@ final class AdminMetadataParityTest extends TestCase
                 array_map(static fn (AdminListInterface $list): \Closure => static fn (): AdminListInterface => $list, $lists),
             )),
             new AdminListMetadataFactory($translator),
+            'en',
         );
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Twig;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -21,6 +22,8 @@ final class CatalogUrlExtension extends AbstractExtension
     public function __construct(
         private readonly CatalogUrlsInterface $urls,
         private readonly RequestStack $requestStack,
+        #[Autowire(param: 'kernel.default_locale')]
+        private readonly string $defaultLocale,
     ) {
     }
 
@@ -35,6 +38,6 @@ final class CatalogUrlExtension extends AbstractExtension
 
     private function url(string $resourceKey, string $id): ?string
     {
-        return $this->urls->url($resourceKey, $id, $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en');
+        return $this->urls->url($resourceKey, $id, $this->requestStack->getCurrentRequest()?->getLocale() ?? $this->defaultLocale);
     }
 }

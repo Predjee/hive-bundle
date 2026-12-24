@@ -28,7 +28,8 @@ With `symfony/maker-bundle` installed:
 bin/console make:hive-field-type
 ```
 
-It asks for a class name and a key, and writes the handler and a unit test. Or write it by hand as below.
+It asks for a class name and a key, and writes the handler, a unit test and the type's name in every language of the
+Sulu admin; `--locale` names other languages. Or write it by hand as below.
 
 ## 2. Write the handler
 

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
@@ -27,6 +28,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
         private SubmissionAdminQueryInterface $submissions,
         private SecurityCheckerInterface $securityChecker,
         private SubmissionListColumns $columns,
+        private FormLocale $locales,
     ) {
     }
 
@@ -47,7 +49,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
         }
 
         $page = $this->submissions->findPageForForm($form->getUuid(), 1, self::LIMIT, null);
-        $columns = $this->columns->for($page['items'], $form->getSubmissionSettings()->getLocale() ?? 'en');
+        $columns = $this->columns->for($page['items'], $this->locales->of($form));
 
         return [
             'total' => $page['total'],

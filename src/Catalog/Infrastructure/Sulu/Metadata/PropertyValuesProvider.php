@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -20,6 +21,8 @@ final readonly class PropertyValuesProvider
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
         private RequestStack $requestStack,
+        #[Autowire(param: 'kernel.default_locale')]
+        private string $defaultLocale,
     ) {
     }
 
@@ -59,7 +62,7 @@ final readonly class PropertyValuesProvider
      */
     private function values(\Closure $offered, ?\Closure $name = null): array
     {
-        $locale = $this->requestStack->getMainRequest()?->getLocale() ?? 'en';
+        $locale = $this->requestStack->getMainRequest()?->getLocale() ?? $this->defaultLocale;
         $attributes = array_values(array_filter($this->attributes->all(), $offered));
         $label = static fn (Attribute $attribute): string => ($attribute->getGroup()->getLabels()->in($locale) ?? $attribute->getGroup()->getLabels()->first())
             . ' › ' . ($attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first());

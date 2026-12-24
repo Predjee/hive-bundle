@@ -232,7 +232,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-        $container->services()->set(MakeFieldType::class)->tag('maker.command');
+        $container->services()->set(MakeFieldType::class)->args([param($config['enable_sulu'] ? 'sulu_core.translations' : 'kernel.enabled_locales')])->tag('maker.command');
         $container->services()->set(MakeFormKind::class)->tag('maker.command');
         $container->services()->set(MakeOptionSource::class)->tag('maker.command');
     }
