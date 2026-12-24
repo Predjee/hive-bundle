@@ -76,7 +76,7 @@ final readonly class ProductFormData
      */
     public static function input(array $payload): array
     {
-        unset($payload['hasVariants']);
+        unset($payload['hasVariants'], $payload['variantMaker']);
         $input = [];
         $values = [];
         foreach ($payload as $key => $value) {

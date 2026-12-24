@@ -23,8 +23,3 @@ function post(url, body) {
 export function generateVariants(productId, locale, axes, skuPattern) {
   return post(`${endpoint(productId, '/generate')}?locale=${encodeURIComponent(locale)}`, { axes, skuPattern });
 }
-
-/** `action` is activate, deactivate or remove. */
-export function changeVariants(productId, locale, action, ids) {
-  return post(`${endpoint(productId, `/${action}`)}?locale=${encodeURIComponent(locale)}`, { ids });
-}

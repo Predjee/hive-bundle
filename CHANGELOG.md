@@ -22,7 +22,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   [Setting up the catalogue](docs/user/catalog/setting-up.md).
 - **Products and variants.** *Catalogue > Products* adds products of a product type with a form built from that type,
   per language, and their variants with their own article numbers and values; a value set per variant may fall back
-  to the product's. A slice or host adds a tab to every product with `ProductTabInterface`. See
+  to the product's. A slice or host adds a section to every product with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
 - **Completeness per language.** The product list shows how complete each product is in its language and filters on
   it, and the form marks missing required fields. Developers read a product or variant for the website as a
@@ -91,6 +91,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **A product is one page.** Its details, its variants and what other slices add are sections of one page with one
+  save bar. Variants are made on that page by ticking values per axis, and a missing value is added there.
 - **Add what is missing where you choose it.** On a product, *Categories* creates a category, a choice property
   creates a choice, and *Add product* creates a product type, by typing its name, within the right to create it.
 - **The catalogue setup in lists.** Product types, properties and property tabs each list what they hold (a type's

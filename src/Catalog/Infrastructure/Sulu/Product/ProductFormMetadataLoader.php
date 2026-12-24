@@ -20,8 +20,8 @@ use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
 /**
- * The product form and its variants form, built from the product's type: one section per tab, one field per property
- * that the product or its variants hold. Sulu passes the product's id from the route.
+ * The product's one page, built from its type: one section per property tab, the variants with the maker of them when
+ * the type has variants, and a section per extension another slice adds. Sulu passes the product's id from the route.
  *
  * @internal
  */
@@ -37,13 +37,14 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
         private SchemaMetadataProvider $schema,
         private CompletenessCalculator $completeness,
+        private ProductExtensionSections $extensions,
     ) {
     }
 
     #[\Override]
     public function getMetadata(string $key, string $locale, array $metadataOptions = []): ?FormMetadata
     {
-        if ($key !== CatalogAdminKeys::FORM_PRODUCT && $key !== CatalogAdminKeys::FORM_PRODUCT_VARIANTS) {
+        if ($key !== CatalogAdminKeys::FORM_PRODUCT) {
             return null;
         }
         $id = $metadataOptions['id'] ?? null;
@@ -53,9 +54,11 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         }
         $form = new FormMetadata();
         $form->setKey($key);
-        $items = $key === CatalogAdminKeys::FORM_PRODUCT
-            ? $this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale))
-            : [$this->variants($product->getProductType(), $locale)];
+        $items = [
+            ...$this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale)),
+            ...($product->getProductType()->hasVariants() ? [$this->variantsSection($product->getProductType(), $locale)] : []),
+            ...$this->extensions->sections($locale),
+        ];
         foreach ($items as $item) {
             $form->addItem($item);
         }
@@ -93,6 +96,19 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $advanced->addItem($this->field('externalId', 'text_line', 'external_id', $locale, 12));
 
         return [...$items, ...array_values($sections), $advanced];
+    }
+
+    /**
+     * Making variants from the axis values, then every variant to fill in.
+     */
+    private function variantsSection(ProductType $type, string $locale): SectionMetadata
+    {
+        $section = new SectionMetadata('variants');
+        $section->setLabel($this->trans('variants', $locale), $locale);
+        $section->addItem($this->field('variantMaker', CatalogAdminKeys::VARIANT_MAKER, 'make_variants', $locale, 12));
+        $section->addItem($this->variants($type, $locale));
+
+        return $section;
     }
 
     private function variants(ProductType $type, string $locale): FieldMetadata

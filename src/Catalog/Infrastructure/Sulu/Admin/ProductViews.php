@@ -8,11 +8,9 @@ use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilde
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
-use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
@@ -31,15 +29,10 @@ final readonly class ProductViews
 
     private const string IMPORT = CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.import';
 
-    /**
-     * @param iterable<ProductTabInterface> $tabs
-     */
     public function __construct(
         private ViewBuilderFactoryInterface $views,
         private ContentLocalesInterface $locales,
         private ?ActivityViewBuilderFactoryInterface $activity = null,
-        #[AutowireIterator(ProductTabInterface::TAG)]
-        private iterable $tabs = [],
     ) {
     }
 
@@ -48,7 +41,7 @@ final readonly class ProductViews
      */
     public static function names(): array
     {
-        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::EDIT . '.variants', self::EDIT . '.generate', self::BULK_EDIT, self::IMPORT, self::EDIT . '.activity'];
+        return [CatalogAdminKeys::PRODUCTS_LIST_VIEW, self::ADD, self::ADD . '.details', self::EDIT, self::EDIT . '.details', self::BULK_EDIT, self::IMPORT, self::EDIT . '.activity'];
     }
 
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
@@ -117,32 +110,18 @@ final readonly class ProductViews
     }
 
     /**
-     * Details, variants for a type that has them, and every tab another slice adds.
+     * The product's one page: its details, its variants and what other slices add are sections of it.
      *
      * @param list<ToolbarAction> $actions
      */
     private function editTabs(ViewCollection $views, array $actions): void
     {
-        $views->add($this->views->createViewBuilder(self::EDIT . '.generate', '/variants-generate', CatalogAdminKeys::VARIANTS_VIEW_TYPE)
-            ->setOption('tabTitle', 'yiggle_hive.catalog.variants.tab')
-            ->setOption('tabCondition', 'hasVariants == true')
-            ->setOption('tabOrder', 15)
+        $views->add($this->views->createFormViewBuilder(self::EDIT . '.details', '/details')
+            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
+            ->setFormKey(CatalogAdminKeys::FORM_PRODUCT)
+            ->setTabTitle('sulu_admin.details')
+            ->addRouterAttributesToFormMetadata(['id'])
+            ->addToolbarActions($actions)
             ->setParent(self::EDIT));
-        $tabs = [['details', CatalogAdminKeys::FORM_PRODUCT, 'sulu_admin.details', null], ['variants', CatalogAdminKeys::FORM_PRODUCT_VARIANTS, 'yiggle_hive.catalog.product.variants', 'hasVariants == true']];
-        foreach ($this->tabs as $tab) {
-            $tabs[] = [$tab::key(), $tab::key(), $tab->title(), null];
-        }
-        foreach ($tabs as [$tab, $formKey, $title, $condition]) {
-            $form = $this->views->createFormViewBuilder(self::EDIT . '.' . $tab, '/' . $tab)
-                ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
-                ->setFormKey($formKey)
-                ->setTabTitle($title)
-                ->addRouterAttributesToFormMetadata(['id'])
-                ->addToolbarActions($actions);
-            if ($condition !== null) {
-                $form->setTabCondition($condition);
-            }
-            $views->add($form->setParent(self::EDIT));
-        }
     }
 }

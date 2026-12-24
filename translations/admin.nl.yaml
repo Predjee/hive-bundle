@@ -971,21 +971,13 @@ yiggle_hive:
       confirm: 'Kopiëren'
       done: 'De teksten zijn gekopieerd.'
     variants:
-      tab: 'Varianten maken'
-      generate: 'Varianten maken'
       sku_pattern: 'Artikelnummers'
       sku_pattern_help: "'{sku}' is het modelnummer, '{axes}' de gekozen waarden, of noem er een: '{colour}'."
       count: '{made} nieuw, {existing} bestaan al'
       make: 'Maak {count} varianten'
-      variants: 'Varianten ({count})'
-      activate: 'Activeren'
-      deactivate: 'Deactiveren'
-      remove: 'Verwijderen'
-      empty: 'Nog geen varianten.'
-      active: 'Actief'
-      inactive: 'Inactief'
-      complete: 'Compleet'
-      incomplete: 'Niet compleet'
+      save_first: 'Sla eerst je wijzigingen op en maak dan varianten.'
+      new_value: 'Nieuwe {axis}'
+      add_value: Toevoegen
     role:
       image: 'Afbeelding'
       seo_title: 'Titel voor zoekmachines'
@@ -1002,6 +994,7 @@ yiggle_hive:
       placeholder_choice: 'Typ om een keuze te zoeken of toe te voegen'
       placeholder_type: 'Typ om een producttype te zoeken of toe te voegen'
     product:
+      make_variants: 'Varianten maken'
       picture: 'Afbeelding'
       empty: 'Nog geen producten'
       empty_next: 'Voeg een product toe, of importeer een spreadsheet ermee.'

@@ -99,21 +99,22 @@ Export the list to a spreadsheet, change it and import it again: see [Import and
 
 ## Variants
 
-To make many at once, open *Make variants*: tick the values per property (for example four colours and five sizes)
-and choose how the article numbers are built: `{sku}` is the product's model number, `{axes}` the chosen values, or
-name one such as `{colour}`. The screen says how many new variants this makes; combinations that exist are skipped,
-so making them again is safe. Below, select variants to activate, deactivate or delete them together.
+A product of a type that varies (for example in size) has a *Variants* section on its page, below its details.
 
-To add or change one variant by hand:
+To make many at once, tick the values per property in that section (for example four colours and five sizes); a
+value that is missing, such as a new size *XXL*, is added with the field under it. Choose how the article numbers
+are built: `{sku}` is the product's model number, `{axes}` the chosen values, or name one such as `{colour}`. The
+section says how many new variants this makes; combinations that exist are skipped, so making them again is safe.
+Save other changes first: making variants reloads the page.
 
-A product of a type that varies (for example in size) has a *Variants* tab.
+To add or change one variant by hand, in the list below it:
 
 1. Add a variant per combination: choose its values for the properties the variants vary in, its article number,
    and whether it is active.
 2. Fill in what is set per variant, such as an EAN.
 3. A property that is *Per variant, product gives the default* shows empty on a variant until you give that variant
    its own value. Empty means the product's value; clear the field to go back to it.
-4. Removing a variant from the list and saving deletes it.
+4. Removing a variant from the list and saving deletes it; to switch several off, use *Change products* or the import.
 
 Two variants of one product cannot have the same combination of values, and no two products or variants share an
 article number. Values of a property that is *No two products the same* are refused when another product already

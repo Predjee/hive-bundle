@@ -17,7 +17,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | You want to | Page | Registered by |
 |-------------|------|---------------|
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsFieldType('key')]` |
-| Add a tab to every product, such as selling details | [Property types](property-types.md#a-tab-on-every-product) | `ProductTabInterface` |
+| Add a section to every product, such as selling details | [Property types](property-types.md#a-section-on-every-product) | `ProductTabInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |
 | Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |

@@ -91,11 +91,14 @@ final class CatalogAdminTest extends TestCase
         self::assertCount(9, $documents, 'Product add, category add and edit, and add and edit of the three setup lists.');
         self::assertSame(CatalogAdminKeys::FORM_PRODUCT_ADD, $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('formKey'));
         self::assertSame(CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit', $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('editView'));
-        foreach (['details', 'variants'] as $tab) {
-            $actions = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.' . $tab]->getOption('toolbarActions'));
-            self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $actions, $tab);
-            self::assertNotContains('sulu_admin.save', $actions, $tab);
-        }
+        $actions = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.details']->getOption('toolbarActions'));
+        self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $actions);
+        self::assertNotContains('sulu_admin.save', $actions);
+        self::assertSame(
+            [CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.details'],
+            array_values(array_filter(array_keys($views), static fn (string $name): bool => str_starts_with($name, CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.'))),
+            'A product is one page; its variants and what other slices add are sections of it, not tabs (activity, from Sulu, comes with its bundle).',
+        );
     }
 
     public function testProductsCategoriesAndTheSetupAreListsWhoseRowsOpenTheRecord(): void

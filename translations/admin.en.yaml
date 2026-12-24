@@ -971,21 +971,13 @@ yiggle_hive:
       confirm: 'Copy'
       done: 'The texts are copied.'
     variants:
-      tab: 'Make variants'
-      generate: 'Make variants'
       sku_pattern: 'Article numbers'
       sku_pattern_help: "'{sku}' is the model number, '{axes}' the chosen values, or name one: '{colour}'."
       count: '{made} new, {existing} exist already'
       make: 'Make {count} variants'
-      variants: 'Variants ({count})'
-      activate: 'Activate'
-      deactivate: 'Deactivate'
-      remove: 'Delete'
-      empty: 'No variants yet.'
-      active: 'Active'
-      inactive: 'Inactive'
-      complete: 'Complete'
-      incomplete: 'Not complete'
+      save_first: 'Save your changes first, then make variants.'
+      new_value: 'New {axis}'
+      add_value: Add
     role:
       image: 'Picture'
       seo_title: 'Title for search engines'
@@ -1002,6 +994,7 @@ yiggle_hive:
       placeholder_choice: 'Type to find or add a choice'
       placeholder_type: 'Type to find or add a product type'
     product:
+      make_variants: 'Make variants'
       picture: 'Picture'
       empty: 'No products yet'
       empty_next: 'Add a product, or import a spreadsheet of them.'

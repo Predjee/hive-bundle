@@ -29,8 +29,6 @@ final class CatalogAdminKeys
 
     public const string VARIANT_BLOCK = 'variant';
 
-    public const string VARIANTS_VIEW_TYPE = 'yiggle_hive.catalog_variants';
-
     public const string FORM_BULK_EDIT = 'hive_catalog_bulk_edit';
 
     public const string BULK_EDIT_VIEW_TYPE = 'yiggle_hive.catalog_bulk_edit';
@@ -51,7 +49,10 @@ final class CatalogAdminKeys
 
     public const string FORM_PRODUCT = 'hive_catalog_product';
 
-    public const string FORM_PRODUCT_VARIANTS = 'hive_catalog_product_variants';
+    /**
+     * Makes a product's missing variants from the values chosen per axis, on the product's page.
+     */
+    public const string VARIANT_MAKER = 'hive_variant_maker';
 
     /**
      * A product's categories: chosen from the tree by path, or created where they are chosen.

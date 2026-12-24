@@ -1,0 +1,31 @@
+@import '../../shared/ui/tokens.scss';
+
+.maker {
+    display: grid;
+    gap: $space-s;
+    padding: $space-m;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-canvas;
+}
+
+.newValue {
+    display: flex;
+    gap: $space-s;
+    align-items: center;
+    max-width: 420px;
+}
+
+.axis {
+    display: grid;
+    gap: $space-s;
+    margin-bottom: $space-m;
+}
+
+.footer {
+    align-items: center;
+    display: flex;
+    gap: $space-m;
+    justify-content: space-between;
+    margin-top: $space-m;
+}

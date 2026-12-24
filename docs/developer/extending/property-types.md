@@ -140,9 +140,9 @@ final readonly class AreaFamily implements MeasurementFamilyInterface
 
 *Measurement* properties then offer *Area* as a kind of measurement, filterable like weight or length.
 
-## A tab on every product
+## A section on every product
 
-A slice or a host adds a tab to every product's form by implementing `Catalog\Application\Admin\ProductTabInterface`
+A slice or a host adds a section to every product's page by implementing `Catalog\Application\Admin\ProductTabInterface`
 (`@api`). It builds its form like any admin form (`build()` with an `AdminFormBuilder`), reads its fields with the
-product (`read()`) and writes them in the same save as the product (`write()`), keyed by the product's id. The Shop
-slice adds its *Selling* tab this way, so the catalogue never knows about prices.
+product (`read()`) and writes them in the same save as the product (`write()`), keyed by the product's id. `title()`
+is the section's heading in the page's index. The Shop slice adds its *Selling* section this way, so the catalogue never knows about prices.

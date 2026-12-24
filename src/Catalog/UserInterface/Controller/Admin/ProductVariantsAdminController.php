@@ -105,7 +105,7 @@ final class ProductVariantsAdminController extends AbstractController
     }
 
     /**
-     * @return array{code: string, label: string, values: list<array{id: string, code: string, label: string}>}
+     * @return array{property: string, code: string, label: string, values: list<array{id: string, code: string, label: string}>}
      */
     private function axis(ProductTypeAttribute $axis, string $locale): array
     {
@@ -131,6 +131,7 @@ final class ProductVariantsAdminController extends AbstractController
         }
 
         return [
+            'property' => $attribute->getId(),
             'code' => $attribute->getCode()->value,
             'label' => $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first(),
             'values' => $values,

@@ -14,13 +14,13 @@ import ProductsView from './products/ProductsView';
 import SetupView from './setup/SetupView';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
-import VariantsView from './variants/VariantsView';
+import VariantMaker from './variants/VariantMaker';
 
 export function registerCatalog() {
   fieldRegistry.add('hive_category_picker', CategoryPickerField);
   fieldRegistry.add('hive_catalog_choice', ChoiceField);
   fieldRegistry.add('hive_product_type_choice', ProductTypeField);
-  viewRegistry.add('yiggle_hive.catalog_variants', VariantsView);
+  fieldRegistry.add('hive_variant_maker', VariantMaker);
   listFieldTransformerRegistry.add('hive_completeness', new CompletenessFieldTransformer());
   listFieldTransformerRegistry.add('hive_thumbnail', new ThumbnailFieldTransformer());
   viewRegistry.add('yiggle_hive.catalog_bulk_edit', BulkEditView);

@@ -158,15 +158,17 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         $product = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT, 'en', [
             'id' => $created['id'],
         ]);
-        $variants = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT_VARIANTS, 'en', [
-            'id' => $created['id'],
-        ]);
-
         self::assertSame(['value_name', 'value_description', 'value_age__from', 'value_age__to'], $this->propertyFields($product));
-        self::assertInstanceOf(FormMetadata::class, $variants);
+        self::assertInstanceOf(FormMetadata::class, $product);
+        $variants = $product->getItems()['variants'];
+        self::assertInstanceOf(SectionMetadata::class, $variants, 'Its variants are a section of the same page.');
+        self::assertSame(['variantMaker', 'variants'], array_keys($variants->getItems()));
         $block = $variants->getItems()['variants'];
         self::assertInstanceOf(FieldMetadata::class, $block);
         self::assertSame(['sku', 'enabled', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+        $extension = $product->getItems()['test_selling'] ?? null;
+        self::assertInstanceOf(SectionMetadata::class, $extension, 'What another slice adds is a section of the page too.');
+        self::assertSame(['testPrice'], array_keys($extension->getItems()));
     }
 
     /**
@@ -177,7 +179,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(FormMetadata::class, $form);
         $names = [];
         foreach ($form->getItems() as $item) {
-            if ($item instanceof SectionMetadata && $item->getName() !== 'advanced') {
+            if ($item instanceof SectionMetadata && ! \in_array($item->getName(), ['advanced', 'variants'], true) && ! str_starts_with($item->getName(), 'test_')) {
                 array_push($names, ...array_map(strval(...), array_keys($item->getItems())));
             }
         }

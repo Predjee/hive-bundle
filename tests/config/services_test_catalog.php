@@ -30,10 +30,12 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductsList;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductExtensionSections;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
+use Yiggle\Hive\Tests\Support\Catalog\AdminFormMetadataProvider;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
@@ -74,6 +76,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set('sulu_admin.schema_metadata_provider', SchemaMetadataProvider::class)
         ->args([inline_service(PropertyMetadataMapperRegistry::class)->args([inline_service(ServiceLocator::class)->args([[]])])]);
     $services->set(PropertyFieldMetadata::class)->autowire();
+    $services->set('sulu_admin.form_metadata_provider', AdminFormMetadataProvider::class)->autowire();
+    $services->set(ProductExtensionSections::class)->autowire();
     $services->set(ProductFormMetadataLoader::class)->autowire()->public();
     $services->set(ProductsList::class)->autowire()->public();
     $services->load(
