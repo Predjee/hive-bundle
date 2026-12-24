@@ -1,36 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionSet\:\:pairContradicts\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/Condition/ConditionSet.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\FieldType\\RoleAnswers\:\:of\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/FieldType/RoleAnswers.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Webhook\\Webhook\:\:fromArray\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/Webhook/Webhook.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Application\\Invoice\\InvoiceDocument\:\:bankAccount\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Invoicing/Application/Invoice/InvoiceDocument.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Recipient\\CustomerRecipientResolver\:\:findValueRecursive\(\)" is 9, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Recipient/CustomerRecipientResolver.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Webhook\\Payload\\WebhookPayloadBuilder\:\:scalarize\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

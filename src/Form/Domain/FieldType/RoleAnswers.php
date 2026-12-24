@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
 
 /**
  * The first answered field with a role counts.
@@ -29,19 +30,31 @@ final readonly class RoleAnswers
         $answers = [];
         foreach ($form->getSteps() as $step) {
             $stepData = $visibleData[$step->getUuid()] ?? null;
-            if (! \is_array($stepData)) {
-                continue;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
-                if ($role !== null && \array_key_exists($field->getName(), $stepData)) {
-                    $answers[$role->value] ??= $stepData[$field->getName()];
-                }
+            if (\is_array($stepData)) {
+                $answers += self::stepAnswers($step, $stepData);
             }
         }
 
         return new self($answers);
+    }
+
+    /**
+     * @param array<mixed> $stepData
+     *
+     * @return array<string, mixed> the first answer per role in the step
+     */
+    private static function stepAnswers(Step $step, array $stepData): array
+    {
+        $answers = [];
+        foreach ($step->getStepFields() as $stepField) {
+            $field = $stepField->getField();
+            $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
+            if ($role !== null && \array_key_exists($field->getName(), $stepData)) {
+                $answers[$role->value] ??= $stepData[$field->getName()];
+            }
+        }
+
+        return $answers;
     }
 
     public function answer(FieldRole $role): mixed

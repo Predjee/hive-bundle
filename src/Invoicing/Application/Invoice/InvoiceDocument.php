@@ -226,27 +226,35 @@ final readonly class InvoiceDocument
      */
     private function bankAccount(array $seller, string $locale): ?string
     {
-        $accountNumber = $seller['accountNumber'] ?? null;
-        if ($seller['iban'] === null && $accountNumber === null) {
+        if ($seller['iban'] === null && ($seller['accountNumber'] ?? null) === null) {
             return null;
         }
-        $parts = [];
-        if ($seller['iban'] !== null) {
-            $parts[] = $this->trans('iban', [], $locale) . ': ' . $seller['iban'];
-        } else {
-            $parts[] = $this->trans('account_number', [], $locale) . ': ' . $accountNumber;
-            if (($seller['bankCode'] ?? null) !== null) {
-                $parts[] = $this->trans('bank_code', [], $locale) . ': ' . $seller['bankCode'];
-            }
-            if (($seller['bankName'] ?? null) !== null) {
-                $parts[] = $seller['bankName'];
-            }
-        }
+        $parts = $seller['iban'] !== null ? [$this->trans('iban', [], $locale) . ': ' . $seller['iban']] : $this->domesticAccount($seller, $locale);
         if (($seller['bic'] ?? null) !== null) {
             $parts[] = $this->trans('bic', [], $locale) . ': ' . $seller['bic'];
         }
 
         return implode(' · ', $parts);
+    }
+
+    /**
+     * An account outside IBAN: its number, the bank code and the bank's name where known.
+     *
+     * @param array<string, mixed> $seller
+     *
+     * @return list<string>
+     */
+    private function domesticAccount(array $seller, string $locale): array
+    {
+        $parts = [$this->trans('account_number', [], $locale) . ': ' . $seller['accountNumber']];
+        if (($seller['bankCode'] ?? null) !== null) {
+            $parts[] = $this->trans('bank_code', [], $locale) . ': ' . $seller['bankCode'];
+        }
+        if (($seller['bankName'] ?? null) !== null) {
+            $parts[] = $seller['bankName'];
+        }
+
+        return $parts;
     }
 
     /**

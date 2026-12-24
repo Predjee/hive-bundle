@@ -83,19 +83,22 @@ final readonly class ConditionSet
             return false;
         }
 
-        if ($a->operator->isOppositeOf($b->operator)) {
-            return true;
-        }
+        return $a->operator->isOppositeOf($b->operator) || self::valuesContradict($a, $b);
+    }
 
+    /**
+     * "Is x" with "is y", or "is x" with "is not x", can never both hold.
+     */
+    private static function valuesContradict(ConditionRule $a, ConditionRule $b): bool
+    {
         if (! \is_scalar($a->value) || ! \is_scalar($b->value)) {
             return false;
         }
         $same = (string) $a->value === (string) $b->value;
 
-        return match (true) {
-            $a->operator === ConditionOperator::Is && $b->operator === ConditionOperator::Is => ! $same,
-            $a->operator === ConditionOperator::Is && $b->operator === ConditionOperator::IsNot,
-            $a->operator === ConditionOperator::IsNot && $b->operator === ConditionOperator::Is => $same,
+        return match ([$a->operator, $b->operator]) {
+            [ConditionOperator::Is, ConditionOperator::Is] => ! $same,
+            [ConditionOperator::Is, ConditionOperator::IsNot], [ConditionOperator::IsNot, ConditionOperator::Is] => $same,
             default => false,
         };
     }

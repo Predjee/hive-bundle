@@ -65,14 +65,22 @@ final readonly class CustomerRecipientResolver
             if ($key === $targetKey && \is_string($value)) {
                 return $value;
             }
-            if (\is_array($value)) {
-                $result = $this->findValueRecursive($value, $targetKey);
-                if ($result) {
-                    return $result;
-                }
+            $nested = $this->nestedValue($value, $targetKey);
+            if ($nested !== null) {
+                return $nested;
             }
         }
 
         return null;
+    }
+
+    /**
+     * A non-empty value found deeper; "0" counts as empty, as no e-mail address is "0".
+     */
+    private function nestedValue(mixed $value, string $targetKey): ?string
+    {
+        $found = \is_array($value) ? $this->findValueRecursive($value, $targetKey) : null;
+
+        return $found === null || $found === '' || $found === '0' ? null : $found;
     }
 }

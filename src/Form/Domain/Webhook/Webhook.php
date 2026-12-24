@@ -31,15 +31,23 @@ final readonly class Webhook
             return null;
         }
 
-        $events = [];
-        foreach (\is_array($data['events'] ?? null) ? $data['events'] : [] as $event) {
-            $known = \is_string($event) ? WebhookEvent::tryFrom($event) : null;
-            if ($known !== null) {
-                $events[] = $known;
+        return new self($data['id'], $data['url'], self::events($data['events'] ?? null), $data['secret']);
+    }
+
+    /**
+     * @return list<WebhookEvent> the known ones
+     */
+    private static function events(mixed $events): array
+    {
+        $known = [];
+        foreach (\is_array($events) ? $events : [] as $event) {
+            $case = \is_string($event) ? WebhookEvent::tryFrom($event) : null;
+            if ($case !== null) {
+                $known[] = $case;
             }
         }
 
-        return new self($data['id'], $data['url'], $events, $data['secret']);
+        return $known;
     }
 
     /**
