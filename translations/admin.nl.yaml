@@ -986,6 +986,25 @@ yiggle_hive:
       save_first: 'Sla eerst je wijzigingen op en maak dan varianten.'
       new_value: 'Nieuwe {axis}'
       add_value: Toevoegen
+    search:
+      section: 'Zoekmachines'
+      preview: 'In zoekresultaten'
+      title: 'Titel voor zoekmachines'
+      title_info: 'Leeg: de naam. Zoekmachines tonen zo’n 60 tekens.'
+      description: 'Omschrijving voor zoekmachines'
+      description_info: 'Leeg: de productomschrijving. Zoekmachines tonen zo’n 160 tekens.'
+      category_description_info: 'Zoekmachines tonen zo’n 160 tekens.'
+      slug: 'URL-deel'
+      slug_info: 'Leeg: gemaakt van de naam. Bij wijzigen blijft het oude adres werken.'
+      no_index: 'Verbergen voor zoekmachines'
+      no_index_info: 'Zoekmachines tonen deze pagina niet.'
+      hide_in_sitemap: 'Niet in de sitemap'
+      hide_in_sitemap_info: 'Zoekmachines vinden de pagina niet via de sitemap.'
+      count: '{label}: {length} van {limit}'
+      not_indexed: 'Verborgen voor zoekmachines'
+      no_title: 'Nog geen titel'
+      no_description: 'Nog geen omschrijving'
+      uses_name: 'De titel is de naam tot je er een geeft.'
     role:
       image: 'Afbeelding'
     create:

@@ -15,6 +15,8 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
  */
 final readonly class CategoryForm implements AdminFormInterface
 {
+    private const string SEARCH = 'yiggle_hive.catalog.search.';
+
     private const string LABEL = 'yiggle_hive.catalog.category.';
 
     #[\Override]
@@ -30,6 +32,12 @@ final readonly class CategoryForm implements AdminFormInterface
         $form->text('slug', self::LABEL . 'slug')->colspan(6)->help(self::LABEL . 'slug_info');
         $form->number('position', self::LABEL . 'position')->colspan(6)->param('min', 0);
         $form->field('products', CatalogAdminKeys::PRODUCT_SELECTION, self::LABEL . 'products')->help(self::LABEL . 'products_info');
+        $search = $form->section('search')->title(self::SEARCH . 'section');
+        $search->field('searchSnippet', CatalogAdminKeys::SEARCH_SNIPPET)->param('title_field', 'name')->param('slug_field', 'slug');
+        $search->text('seoTitle', self::SEARCH . 'title')->help(self::SEARCH . 'title_info');
+        $search->textArea('seoDescription', self::SEARCH . 'description')->help(self::SEARCH . 'category_description_info');
+        $search->switch('seoNoIndex', self::SEARCH . 'no_index')->colspan(6)->help(self::SEARCH . 'no_index_info');
+        $search->switch('seoHideInSitemap', self::SEARCH . 'hide_in_sitemap')->colspan(6)->help(self::SEARCH . 'hide_in_sitemap_info');
         AdvancedFields::add($form);
     }
 }

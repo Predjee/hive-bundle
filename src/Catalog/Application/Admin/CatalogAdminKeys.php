@@ -55,6 +55,11 @@ final class CatalogAdminKeys
     public const string VARIANT_MAKER = 'hive_variant_maker';
 
     /**
+     * The search result a product or category page gets, shown while its search engine texts are typed.
+     */
+    public const string SEARCH_SNIPPET = 'hive_search_snippet';
+
+    /**
      * A product's categories: chosen from the tree by path, or created where they are chosen.
      */
     public const string CATEGORY_PICKER = 'hive_category_picker';

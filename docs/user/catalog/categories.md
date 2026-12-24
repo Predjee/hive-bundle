@@ -18,6 +18,12 @@ finds a category by name and then shows its whole path. Click a category to open
 - **Delete** a category once it has no subcategories and no products: move or remove those first.
 
 
+## Search engines
+
+The section *Search engines* holds, per language, the title and description search engines show and whether they
+may index the category and find it in the sitemap. An empty title uses the category's name; the URL part is the field
+*URL part* above.
+
 ## See it as visitors will
 
 Beside a saved category the admin shows its page as the website does and follows its name as you type; nothing is

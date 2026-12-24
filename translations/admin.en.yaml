@@ -986,6 +986,25 @@ yiggle_hive:
       save_first: 'Save your changes first, then make variants.'
       new_value: 'New {axis}'
       add_value: Add
+    search:
+      section: 'Search engines'
+      preview: 'In search results'
+      title: 'Title for search engines'
+      title_info: 'Empty: the name. Search engines show about 60 characters.'
+      description: 'Description for search engines'
+      description_info: 'Empty: the product description. Search engines show about 160 characters.'
+      category_description_info: 'Search engines show about 160 characters.'
+      slug: 'URL part'
+      slug_info: 'Empty: made from the name. Changing it keeps the old address working.'
+      no_index: 'Hide from search engines'
+      no_index_info: 'Search engines do not show this page.'
+      hide_in_sitemap: 'Leave out of the sitemap'
+      hide_in_sitemap_info: 'Search engines do not find it through the sitemap.'
+      count: '{label}: {length} of {limit}'
+      not_indexed: 'Hidden from search engines'
+      no_title: 'No title yet'
+      no_description: 'No description yet'
+      uses_name: 'The title is the name until you give one.'
     role:
       image: 'Picture'
     create:

@@ -181,7 +181,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(FormMetadata::class, $form);
         $names = [];
         foreach ($form->getItems() as $item) {
-            if ($item instanceof SectionMetadata && ! \in_array($item->getName(), ['advanced', 'variants'], true) && ! str_starts_with($item->getName(), 'test_')) {
+            if ($item instanceof SectionMetadata && ! \in_array($item->getName(), ['advanced', 'variants', 'search'], true) && ! str_starts_with($item->getName(), 'test_')) {
                 array_push($names, ...array_map(strval(...), array_keys($item->getItems())));
             }
         }

@@ -15,12 +15,14 @@ import SetupView from './setup/SetupView';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
 import VariantMaker from './variants/VariantMaker';
+import SearchSnippetField from './search/SearchSnippetField';
 
 export function registerCatalog() {
   fieldRegistry.add('hive_category_picker', CategoryPickerField);
   fieldRegistry.add('hive_catalog_choice', ChoiceField);
   fieldRegistry.add('hive_product_type_choice', ProductTypeField);
   fieldRegistry.add('hive_variant_maker', VariantMaker);
+  fieldRegistry.add('hive_search_snippet', SearchSnippetField);
   listFieldTransformerRegistry.add('hive_completeness', new CompletenessFieldTransformer());
   listFieldTransformerRegistry.add('hive_thumbnail', new ThumbnailFieldTransformer());
   viewRegistry.add('yiggle_hive.catalog_bulk_edit', BulkEditView);
