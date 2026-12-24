@@ -1761,6 +1761,8 @@ yiggle_hive:
     too_long: "This text is too long."
     idempotency_key: "This request cannot be matched to a dialog. Close the dialog and try again."
     quantities: "Enter a whole number of zero or more for each line."
+    form_title: "Give the form a name."
+    step_title: "Give every step a title."
   webhook:
     settings:
       title: Connections

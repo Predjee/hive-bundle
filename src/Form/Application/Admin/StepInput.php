@@ -18,7 +18,7 @@ final readonly class StepInput
         #[Assert\Uuid]
         public ?string $id = null,
         public string $type = 'step',
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(message: 'yiggle_hive.validation.step_title')]
         public string $title = '',
         public string $stepInstruction = '',
         #[Assert\Valid]

@@ -1761,6 +1761,8 @@ yiggle_hive:
     too_long: "Deze tekst is te lang."
     idempotency_key: "Dit verzoek hoort niet bij een venster. Sluit het venster en probeer het opnieuw."
     quantities: "Vul per regel een heel getal van nul of meer in."
+    form_title: "Geef het formulier een naam."
+    step_title: "Geef elke stap een titel."
   webhook:
     settings:
       title: Koppelingen
