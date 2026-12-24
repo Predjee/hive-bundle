@@ -190,20 +190,12 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
 
     private function fieldLabel(FormInterface $form, string $name): ?string
     {
-        if ($name === '') {
+        $field = $name === '' ? null : $form->formSteps()->fieldNamed($name);
+        if ($field === null) {
             return null;
         }
-        foreach ($form->formSteps()->ordered() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getName() === $name) {
-                    $label = trim($field->getLabel() ?? '');
+        $label = trim($field->getLabel());
 
-                    return $label === '' ? $name : $label;
-                }
-            }
-        }
-
-        return null;
+        return $label === '' ? $name : $label;
     }
 }

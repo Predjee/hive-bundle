@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
@@ -63,13 +65,17 @@ final readonly class PlaceUnitValuesProvider
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                $rows = $field->getConfig()['rowFields'] ?? null;
-                if (\is_array($rows) && $rows !== []) {
-                    $groups[$field->getName()] = trim($field->getLabel()) !== '' ? $field->getLabel() : $field->getName();
+                if (FieldConfig::of($field->getConfig())->rowFields() !== []) {
+                    $groups[$field->getName()] = self::labelOf($field);
                 }
             }
         }
 
         return $groups;
+    }
+
+    private static function labelOf(Field $field): string
+    {
+        return trim($field->getLabel()) !== '' ? $field->getLabel() : $field->getName();
     }
 }

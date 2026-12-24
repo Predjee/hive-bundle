@@ -46,4 +46,20 @@ final readonly class FormSteps
 
         return $steps;
     }
+
+    /**
+     * The first field with this name, in the order of the steps.
+     */
+    public function fieldNamed(string $name): ?Field
+    {
+        foreach ($this->ordered() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                if ($stepField->getField()->getName() === $name) {
+                    return $stepField->getField();
+                }
+            }
+        }
+
+        return null;
+    }
 }
