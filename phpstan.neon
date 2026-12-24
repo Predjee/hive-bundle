@@ -59,7 +59,6 @@ parameters:
 
 includes:
     - tests/Support/PHPStan/CognitiveComplexity/extension.neon
-    - phpstan-complexity-baseline.neon
 
 rules:
     # ADR 006 enforcement: query text is a literal string, values are parameters.

@@ -32,22 +32,27 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
             return null;
         }
 
-        if (str_starts_with($url, '/')) {
-            if (str_starts_with($url, '//') || isset($parts['scheme'], $parts['host'])) {
-                return null;
-            }
+        $safe = str_starts_with($url, '/') ? self::isOwnPath($url, $parts) : self::isWebAddress($parts);
 
-            return $url;
-        }
+        return $safe ? $url : null;
+    }
 
-        if (
-            ! isset($parts['scheme'], $parts['host'])
-            || ! \in_array(strtolower($parts['scheme']), ['http', 'https'], true)
-        ) {
-            return null;
-        }
+    /**
+     * A path on this site; "//host" would leave it.
+     *
+     * @param array<string, int|string> $parts
+     */
+    private static function isOwnPath(string $url, array $parts): bool
+    {
+        return ! str_starts_with($url, '//') && ! isset($parts['scheme'], $parts['host']);
+    }
 
-        return $url;
+    /**
+     * @param array<string, int|string> $parts
+     */
+    private static function isWebAddress(array $parts): bool
+    {
+        return isset($parts['scheme'], $parts['host']) && \in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true);
     }
 
     public function resolveReturnTo(string $host, ?string ...$candidates): ?string

@@ -97,9 +97,9 @@ final readonly class AnswerSummaryBuilder
     private function entry(array $entry): array
     {
         $questions = [];
-        foreach ($entry as $rowField) {
-            $text = \is_array($rowField) ? $this->text($rowField['value'] ?? null) : '';
-            if ($text !== '' && \is_array($rowField)) {
+        foreach (array_filter($entry, \is_array(...)) as $rowField) {
+            $text = $this->text($rowField['value'] ?? null);
+            if ($text !== '') {
                 $questions[] = AnsweredQuestion::answer(\is_scalar($rowField['label'] ?? null) ? (string) $rowField['label'] : '', $text);
             }
         }

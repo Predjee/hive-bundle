@@ -40,9 +40,8 @@ Two checks are not part of `composer qa`:
   JavaScript module 250 lines and a function 60. PHPStan keeps a method's cognitive complexity at 8 or below and a
   class's at 50, with the rule in `tests/Support/PHPStan/CognitiveComplexity` (taken over from the abandoned
   `tomasvotruba/cognitive-complexity`). `CodeSizeTest` and
-  `tests/js/code_size.test.mjs` hold every class and module to the size limits. Complexity that was over the limit
-  when it came in is listed in `phpstan-complexity-baseline.neon`; that baseline only goes down: code that grows
-  fails, and code that shrinks must lower or remove its entry.
+  `tests/js/code_size.test.mjs` hold every class and module to the size limits. There is no complexity baseline:
+  every method and class keeps the limits.
 - **Styles.** Admin styles live in SCSS modules next to their component. A `style` object only passes a value known at
   runtime, as a CSS custom property. Twig templates have no `<style>` and no hand-written `style` attribute; a mail
   prints a style value prepared from the brand. `tests/Fixtures/admin-inline-styles-allowlist.json` and

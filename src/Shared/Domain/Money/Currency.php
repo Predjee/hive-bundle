@@ -116,26 +116,29 @@ final readonly class Currency
 
     private function toMinorWith(mixed $decimal, int $digits): int
     {
-        if (\is_int($decimal)) {
-            $decimal = (string) $decimal;
-        } elseif (\is_float($decimal)) {
-            $decimal = number_format($decimal, $digits + 2, '.', '');
-        }
-        if (! \is_string($decimal)) {
+        $text = self::decimalText($decimal, $digits);
+        $normalised = str_replace(',', '.', preg_replace('/[^0-9.,-]/', '', $text ?? '') ?? '');
+        if ($text === null || preg_match('/^(-?)(\d*)(?:\.(\d*))?$/D', $normalised, $parts) !== 1 || ($parts[2] === '' && ($parts[3] ?? '') === '')) {
             return 0;
         }
-        $normalised = str_replace(',', '.', preg_replace('/[^0-9.,-]/', '', $decimal) ?? '');
-        if (preg_match('/^(-?)(\d*)(?:\.(\d*))?$/D', $normalised, $parts) !== 1 || ($parts[2] === '' && ($parts[3] ?? '') === '')) {
-            return 0;
-        }
-
         $fraction = $parts[3] ?? '';
-        $kept = str_pad(substr($fraction, 0, $digits), $digits, '0');
-        $minor = (int) (($parts[2] === '' ? '0' : $parts[2]) . $kept);
-        if (((int) ($fraction[$digits] ?? '0')) >= 5) {
-            ++$minor;
-        }
+        $minor = (int) (($parts[2] === '' ? '0' : $parts[2]) . str_pad(substr($fraction, 0, $digits), $digits, '0'));
+        // Rounded half up on the first digit beyond the currency's.
+        $minor += ((int) ($fraction[$digits] ?? '0')) >= 5 ? 1 : 0;
 
         return $parts[1] === '-' ? -$minor : $minor;
+    }
+
+    /**
+     * A float keeps two digits beyond the currency's, so rounding sees the digit that decides it.
+     */
+    private static function decimalText(mixed $decimal, int $digits): ?string
+    {
+        return match (true) {
+            \is_int($decimal) => (string) $decimal,
+            \is_float($decimal) => number_format($decimal, $digits + 2, '.', ''),
+            \is_string($decimal) => $decimal,
+            default => null,
+        };
     }
 }

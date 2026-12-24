@@ -55,12 +55,10 @@ final class CheckCommand extends Command
         $failed = 0;
         $warnings = 0;
         $rows = [];
-        foreach ($this->checks as $check) {
-            foreach ($check->check() as $result) {
-                $failed += $result->status->fails($strict) ? 1 : 0;
-                $warnings += $result->status === CheckStatus::Warning ? 1 : 0;
-                $rows[] = [self::badge($result), $result->label, $result->message];
-            }
+        foreach ($this->results() as $result) {
+            $failed += $result->status->fails($strict) ? 1 : 0;
+            $warnings += $result->status === CheckStatus::Warning ? 1 : 0;
+            $rows[] = [self::badge($result), $result->label, $result->message];
         }
 
         $io->title('Yiggle Hive setup check');
@@ -96,5 +94,15 @@ final class CheckCommand extends Command
             CheckStatus::Warning => '<comment>WARN</comment>',
             CheckStatus::Error => '<error>FAIL</error>',
         };
+    }
+
+    /**
+     * @return iterable<CheckResult>
+     */
+    private function results(): iterable
+    {
+        foreach ($this->checks as $check) {
+            yield from $check->check();
+        }
     }
 }

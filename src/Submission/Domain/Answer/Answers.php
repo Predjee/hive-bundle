@@ -30,12 +30,11 @@ final readonly class Answers implements \IteratorAggregate, \Countable
     {
         $answers = [];
         foreach ($definition->steps as $step) {
-            $stepData = $data[$step->uuid] ?? [];
+            $stepData = \is_array($data[$step->uuid] ?? null) ? $data[$step->uuid] : [];
             foreach ($step->fields as $field) {
-                if (! $takesAnswer($field->type)) {
-                    continue;
+                if ($takesAnswer($field->type)) {
+                    $answers[] = new Answer($step->uuid, $field, $stepData[$field->name] ?? null);
                 }
-                $answers[] = new Answer($step->uuid, $field, \is_array($stepData) ? $stepData[$field->name] ?? null : null);
             }
         }
 
