@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Search;
 
 /**
- * The search index of the catalogue: one document per product and locale, marked when the website shows it there. Choices and yes-or-no values
- * are tokens `<property>:<value>` in one field, so a new property never changes the schema; each filterable number
- * has a field of its own.
+ * The search index of the catalogue: one document per product and locale, marked when the website shows it there.
+ * Choices and yes-or-no values are tokens `<property>:<value>` in one field; each filterable number has one of a fixed
+ * number of numbered fields (its search slot). The schema is the same for every catalogue, so no setup change needs it
+ * built again.
  *
  * @internal
  */
@@ -42,17 +43,22 @@ final class CatalogIndexFields
         return $productId . ':' . $locale;
     }
 
-    public static function number(string $code): string
+    /**
+     * How many properties can be filterable numbers at once.
+     */
+    public const int NUMBER_SLOTS = 16;
+
+    public static function number(int $slot): string
     {
-        return 'number_' . $code;
+        return 'number_' . $slot;
     }
 
     /**
      * The lowest of a filterable number's values, as engines sort on one value only.
      */
-    public static function sortNumber(string $code): string
+    public static function sortNumber(int $slot): string
     {
-        return 'sort_' . $code;
+        return 'sort_' . $slot;
     }
 
     public static function token(string $code, string $value): string

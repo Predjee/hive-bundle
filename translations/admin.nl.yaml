@@ -1186,6 +1186,7 @@ yiggle_hive:
       cannot_be_axis: 'Varianten kunnen alleen verschillen in een keuze of een ja-of-nee-eigenschap; "{property}" is geen van beide.'
       cannot_be_unique: 'Deze soort eigenschap kan niet bij elk product anders zijn.'
       cannot_be_filtered: 'Bezoekers kunnen niet filteren op deze soort eigenschap.'
+      too_many_number_filters: 'Er kunnen hooguit {count} getal-eigenschappen tegelijk filter zijn. Zet eerst bij een andere Gebruik als filter uit.'
       type_required: 'Kies een soort eigenschap.'
       unknown_type: 'Deze soort eigenschap is op deze site niet beschikbaar.'
       unknown_property: 'Deze eigenschap bestaat niet meer.'

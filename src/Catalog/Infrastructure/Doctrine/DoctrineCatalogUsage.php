@@ -78,6 +78,20 @@ final readonly class DoctrineCatalogUsage implements CatalogUsageInterface
     }
 
     #[\Override]
+    public function productIdsWithValuesFor(Attribute $attribute): array
+    {
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(row.product) AS id')
+            ->from(ValueRow::class, 'row')
+            ->where('row.attribute = :attribute')
+            ->setParameter('attribute', $attribute->getId())
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(strval(...), $rows));
+    }
+
+    #[\Override]
     public function productsChoosing(AttributeOption $option): int
     {
         return (int) $this->entityManager->createQueryBuilder()

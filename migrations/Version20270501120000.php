@@ -136,6 +136,10 @@ final class Version20270501120000 extends AbstractMigration
                 'translatable' => [Types::BOOLEAN, []],
                 'unique_values' => [Types::BOOLEAN, []],
                 'filterable' => [Types::BOOLEAN, []],
+                'search_slot' => [
+                    Types::SMALLINT, [
+                        'notnull' => false,
+                    ]],
                 'settings' => [Types::JSON, []],
                 'external_id' => self::EXTERNAL_ID,
             ],
@@ -563,7 +567,7 @@ final class Version20270501120000 extends AbstractMigration
     {
         $this->addSql('INSERT INTO hive_catalog_attribute_groups (id, code, position, external_id) VALUES (?, ?, 0, NULL)', [self::GENERAL_GROUP_ID, 'general']);
         $this->addSql(
-            "INSERT INTO hive_catalog_attributes (id, code, type, group_id, position, translatable, unique_values, filterable, settings, external_id) VALUES (?, 'name', 'text', ?, 0, 1, 0, 0, '[]', NULL)",
+            "INSERT INTO hive_catalog_attributes (id, code, type, group_id, position, translatable, unique_values, filterable, search_slot, settings, external_id) VALUES (?, 'name', 'text', ?, 0, 1, 0, 0, NULL, '[]', NULL)",
             [self::NAME_ATTRIBUTE_ID, self::GENERAL_GROUP_ID],
         );
         foreach ([

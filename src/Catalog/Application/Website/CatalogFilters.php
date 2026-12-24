@@ -134,7 +134,7 @@ final readonly class CatalogFilters
 
     private function kind(Attribute $attribute): FilterKind
     {
-        return $attribute->isFilterable() && $this->types->has($attribute->getType()) ? $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) : FilterKind::None;
+        return $attribute->getFiltering()->isOn() && $this->types->has($attribute->getType()) ? $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) : FilterKind::None;
     }
 
     private static function bound(?int $bound): ?string

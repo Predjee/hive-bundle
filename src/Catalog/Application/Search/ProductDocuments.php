@@ -69,7 +69,7 @@ final readonly class ProductDocuments
     {
         foreach ($document as $field => $numbers) {
             if (str_starts_with($field, 'number_') && \is_array($numbers) && $numbers !== []) {
-                $document[CatalogIndexFields::sortNumber(substr($field, \strlen('number_')))] = min($numbers);
+                $document[CatalogIndexFields::sortNumber((int) substr($field, \strlen('number_')))] = min($numbers);
             }
         }
 
@@ -84,13 +84,13 @@ final readonly class ProductDocuments
      */
     private function add(array $document, Attribute $attribute, array $parts): array
     {
-        $filter = $attribute->isFilterable() ? $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) : FilterKind::None;
+        $filter = $attribute->getFiltering()->isOn() ? $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) : FilterKind::None;
         $codes = [];
         foreach ($attribute->getChoices() as $choice) {
             $codes[$choice->getId()] = $choice->getCode();
         }
         foreach (array_merge([], ...array_values($parts)) as $value) {
-            $document = self::addValue($document, $attribute->getCode()->value, $filter, $value, $codes);
+            $document = self::addValue($document, $attribute, $filter, $value, $codes);
         }
 
         return $document;
@@ -102,17 +102,18 @@ final readonly class ProductDocuments
      *
      * @return array<string, mixed>
      */
-    private static function addValue(array $document, string $code, FilterKind $filter, StoredValue $value, array $codes): array
+    private static function addValue(array $document, Attribute $attribute, FilterKind $filter, StoredValue $value, array $codes): array
     {
         if ($value->kind === StorageKind::String || $value->kind === StorageKind::Text) {
             $document[CatalogIndexFields::TEXT][] = trim(strip_tags($value->asString()));
         }
-        if ($filter === FilterKind::Range && $value->kind === StorageKind::Integer) {
-            $document[CatalogIndexFields::number($code)][] = $value->asInteger();
+        $slot = $attribute->getFiltering()->searchSlot();
+        if ($filter === FilterKind::Range && $slot !== null && $value->kind === StorageKind::Integer) {
+            $document[CatalogIndexFields::number($slot)][] = $value->asInteger();
         }
         $token = $filter === FilterKind::Choice ? self::token($value, $codes) : null;
         if ($token !== null) {
-            $document[CatalogIndexFields::VALUES][] = CatalogIndexFields::token($code, $token);
+            $document[CatalogIndexFields::VALUES][] = CatalogIndexFields::token($attribute->getCode()->value, $token);
         }
 
         return $document;

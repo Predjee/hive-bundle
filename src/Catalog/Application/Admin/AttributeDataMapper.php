@@ -121,11 +121,11 @@ final readonly class AttributeDataMapper
         }
         $attribute->requireUniqueValues($unique);
 
-        $filterable = $behaviour->filterable ?? $attribute->isFilterable();
+        $filterable = $behaviour->filterable ?? $attribute->getFiltering()->isOn();
         if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::None) {
             throw CatalogRuleViolation::at('filterable', 'yiggle_hive.catalog.error.cannot_be_filtered');
         }
-        $attribute->makeFilterable($filterable);
+        $attribute->filter($attribute->getFiltering()->withFilterable($filterable));
     }
 
     private function group(AttributeInput $input, ?AttributeGroup $current = null): AttributeGroup

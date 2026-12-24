@@ -38,10 +38,16 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
      */
     private array $products = [];
 
+    private Attribute $paper;
+
     protected function setUp(): void
     {
         new Filesystem()->remove(sys_get_temp_dir() . CatalogSearchTestKernel::INDEX_DIR);
         parent::setUp();
+        // Created before any property exists: the schema does not depend on the catalogue's setup.
+        $engine = self::getContainer()->get(EngineInterface::class);
+        self::assertInstanceOf(EngineInterface::class, $engine);
+        $engine->createIndex(CatalogIndexFields::INDEX);
         $colour = $this->property([
             'label' => 'Colour',
             'type' => 'choice',
@@ -52,7 +58,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
                 'label' => 'Blue',
             ]],
         ]);
-        $paper = $this->property([
+        $this->paper = $this->property([
             'label' => 'Paper',
             'type' => 'whole_number',
             'filterable' => true,
@@ -62,16 +68,12 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             'type' => 'long_text',
             'translatable' => true,
         ]);
-        // As after making a number filterable: the engine reads the schema with its field, and the index is created.
-        $engine = self::getContainer()->get(EngineInterface::class);
-        self::assertInstanceOf(EngineInterface::class, $engine);
-        $engine->createIndex(CatalogIndexFields::INDEX);
         $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Poster',
             'attributes' => [[
                 'attribute' => $colour->getId(),
             ], [
-                'attribute' => $paper->getId(),
+                'attribute' => $this->paper->getId(),
             ], [
                 'attribute' => $description->getId(),
             ]],
@@ -138,6 +140,29 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             'red' => 2,
             'blue' => 1,
         ], $this->search(new CatalogQuery('en', filters: new CatalogFilterSelection(facets: ['colour'])))->facets['colour'] ?? [], 'Counts per choice, in any order.');
+    }
+
+    public function testANumberMadeFilterableLaterFiltersWithoutBuildingTheIndexAgain(): void
+    {
+        $heavy = new CatalogQuery('en', filters: new CatalogFilterSelection(ranges: [
+            'paper' => [
+                'min' => 250,
+                'max' => null,
+            ],
+        ]));
+        $this->dispatch($this->modifyAttribute($this->paper->getId(), [
+            'label' => 'Paper',
+            'type' => 'whole_number',
+            'filterable' => false,
+        ]));
+        self::assertCount(3, $this->search($heavy)->productIds, 'A number that no longer filters is not filtered on.');
+
+        $this->dispatch($this->modifyAttribute($this->paper->getId(), [
+            'label' => 'Paper',
+            'type' => 'whole_number',
+            'filterable' => true,
+        ]));
+        self::assertSame(['Harbour', 'Rose'], $this->names($this->search($heavy)->productIds));
     }
 
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void

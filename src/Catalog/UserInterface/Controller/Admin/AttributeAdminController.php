@@ -53,7 +53,7 @@ final class AttributeAdminController extends AbstractController
             'kind' => $this->kind($attribute, $request->getLocale()),
             'tab' => AdminListResponse::label($attribute->getGroup()->getLabels(), $locale),
             'translatable' => $attribute->isTranslatable(),
-            'filterable' => $attribute->isFilterable(),
+            'filterable' => $attribute->getFiltering()->isOn(),
             'canVary' => $this->types->has($attribute->getType()) && $this->types->get($attribute->getType())->canBeAxis(),
         ], $this->attributes->all());
         usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));

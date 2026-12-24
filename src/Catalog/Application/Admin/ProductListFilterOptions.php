@@ -49,7 +49,7 @@ final readonly class ProductListFilterOptions
     {
         $properties = [];
         foreach ($this->attributes->all() as $attribute) {
-            if ($attribute->isFilterable() && $attribute->getChoices() !== []) {
+            if ($attribute->getFiltering()->isOn() && $attribute->getChoices() !== []) {
                 $properties[] = [
                     'key' => ProductListFilter::PROPERTY_PREFIX . $attribute->getCode()->value,
                     'label' => $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first(),

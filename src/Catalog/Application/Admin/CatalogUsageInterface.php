@@ -27,5 +27,10 @@ interface CatalogUsageInterface
      */
     public function productsWithValuesFor(Attribute $attribute, ?ProductType $productType = null): int;
 
+    /**
+     * @return list<string>
+     */
+    public function productIdsWithValuesFor(Attribute $attribute): array;
+
     public function productsChoosing(AttributeOption $option): int;
 }

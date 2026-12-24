@@ -41,7 +41,7 @@ final class AttributeFormData
             'position' => $attribute->getPosition(),
             'translatable' => $attribute->isTranslatable(),
             'uniqueValues' => $attribute->hasUniqueValues(),
-            'filterable' => $attribute->isFilterable(),
+            'filterable' => $attribute->getFiltering()->isOn(),
             'externalId' => $attribute->getExternalId(),
             'fixedKind' => $attribute->isName(),
             'choices' => array_map(static fn (AttributeOption $choice): array => [

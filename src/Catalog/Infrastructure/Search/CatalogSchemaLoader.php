@@ -8,18 +8,14 @@ use CmsIg\Seal\Schema\Field;
 use CmsIg\Seal\Schema\Index;
 use CmsIg\Seal\Schema\Loader\LoaderInterface;
 use CmsIg\Seal\Schema\Schema;
-use Doctrine\DBAL\Exception\TableNotFoundException;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
-use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
-use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 
 /**
- * Adds the catalogue's index to the default SEAL engine, with a field for every filterable number property. Making a
- * number filterable changes the schema; the index is then created again by a reindex.
+ * Adds the catalogue's index to the default SEAL engine. Its fields are fixed and read nothing from the database, so the
+ * schema is the same before the bundle's tables exist and after any change to the catalogue's setup.
  *
  * @internal
  */
@@ -29,8 +25,6 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
     public function __construct(
         #[AutowireDecorated]
         private LoaderInterface $inner,
-        private AttributeRepositoryInterface $attributes,
-        private AttributeTypeRegistry $types,
     ) {
     }
 
@@ -48,33 +42,23 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
             CatalogIndexFields::TEXT => new Field\TextField(CatalogIndexFields::TEXT, multiple: true),
             CatalogIndexFields::VALUES => new Field\TextField(CatalogIndexFields::VALUES, multiple: true, searchable: false, filterable: true, facet: true),
             CatalogIndexFields::SHOWN => new Field\BooleanField(CatalogIndexFields::SHOWN, filterable: true),
-            ...$this->numberFields(),
+            ...self::numberFields(),
         ]);
 
         return new Schema($indexes);
     }
 
     /**
-     * One multi-valued field to filter on and one with the lowest value to sort on, per filterable number.
+     * One multi-valued field to filter on and one with the lowest value to sort on, per search slot.
      *
      * @return array<string, Field\IntegerField>
      */
-    private function numberFields(): array
+    private static function numberFields(): array
     {
-        try {
-            $attributes = $this->attributes->all();
-        } catch (TableNotFoundException) {
-            // Sulu's own build loads the search schema before the bundle's tables exist; there are no properties yet.
-            return [];
-        }
         $fields = [];
-        foreach ($attributes as $attribute) {
-            if ($attribute->isFilterable() && $this->types->has($attribute->getType()) && $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) === FilterKind::Range) {
-                $name = CatalogIndexFields::number($attribute->getCode()->value);
-                $fields[$name] = new Field\IntegerField($name, multiple: true, filterable: true);
-                $sort = CatalogIndexFields::sortNumber($attribute->getCode()->value);
-                $fields[$sort] = new Field\IntegerField($sort, sortable: true);
-            }
+        for ($slot = 0; $slot < CatalogIndexFields::NUMBER_SLOTS; ++$slot) {
+            $fields[CatalogIndexFields::number($slot)] = new Field\IntegerField(CatalogIndexFields::number($slot), multiple: true, filterable: true);
+            $fields[CatalogIndexFields::sortNumber($slot)] = new Field\IntegerField(CatalogIndexFields::sortNumber($slot), sortable: true);
         }
 
         return $fields;

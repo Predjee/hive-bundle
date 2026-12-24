@@ -67,9 +67,10 @@ filterable without search code of its own:
 
 - `Choice`: each value becomes a token `<code>:<value>` in the multi-valued, faceted field `attribute_values` (choices
   by option code, yes/no as `1` or `0`, strings as they are). A new property never changes the index schema.
-- `Range`: an `Integer` part becomes a multi-valued integer field `number_<code>` to filter on, and its lowest value
-  `sort_<code>` to sort on; both are added to the schema when the property is made filterable, after which the index
-  is built again (`cmsig:seal:reindex --index=hive_catalog --drop`).
+- `Range`: a filterable property gets one of 16 search slots. Its `Integer` parts go into the multi-valued integer field
+  `number_<slot>` to filter on, and the lowest of them into `sort_<slot>` to sort on. The schema has every slot from
+  the start, so making a number filterable only indexes the products with its values again; a seventeenth filterable
+  number is refused.
 - `Text` parts of translatable properties are searchable text in the locale's document.
 
 `CatalogSearchInterface` (`@api`) searches the index with a `CatalogQuery`; the Shop will add price and stock to the

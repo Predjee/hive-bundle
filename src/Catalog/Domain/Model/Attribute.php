@@ -35,8 +35,8 @@ final class Attribute
     #[ORM\Column(name: 'unique_values', type: Types::BOOLEAN)]
     private bool $uniqueValues = false;
 
-    #[ORM\Column(type: Types::BOOLEAN)]
-    private bool $filterable = false;
+    #[ORM\Embedded(class: AttributeFiltering::class, columnPrefix: false)]
+    private AttributeFiltering $filtering;
 
     /**
      * @var array<string, scalar|list<scalar>>
@@ -76,6 +76,7 @@ final class Attribute
         $this->id = Uuid::v7()->toRfc4122();
         $this->labels = new ArrayCollection();
         $this->options = new ArrayCollection();
+        $this->filtering = AttributeFiltering::off();
     }
 
     public static function define(Code $code, string $type, AttributeGroup $group, Labels $labels, AttributeSettings $settings, bool $translatable): self
@@ -132,9 +133,9 @@ final class Attribute
         $this->uniqueValues = $unique;
     }
 
-    public function makeFilterable(bool $filterable): void
+    public function filter(AttributeFiltering $filtering): void
     {
-        $this->filterable = $filterable;
+        $this->filtering = $filtering;
     }
 
     public function identifyExternally(?string $externalId): void
@@ -213,9 +214,9 @@ final class Attribute
         return $this->uniqueValues;
     }
 
-    public function isFilterable(): bool
+    public function getFiltering(): AttributeFiltering
     {
-        return $this->filterable;
+        return $this->filtering;
     }
 
     public function getSettings(): AttributeSettings

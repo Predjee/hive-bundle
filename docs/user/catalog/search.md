@@ -28,11 +28,14 @@ catalogue needs no change. The catalogue adds its index, `hive_catalog`, to the 
 
 ## Build and keep the index
 
-Create the index once, and again after making a number property filterable, as that adds a field:
+Create the index once:
 
 ```bash
 bin/console cmsig:seal:reindex --index=hive_catalog --drop
 ```
+
+Making a property *Use as filter* or switching that off needs no new index: the products with its values are
+indexed again by themselves. At most 16 number properties can be filters at once.
 
 Every save of a product, its variants, its categories or its completeness queues
 `Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged`. Route it to your worker, as in

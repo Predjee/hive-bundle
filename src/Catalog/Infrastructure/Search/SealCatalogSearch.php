@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
+use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 
 /**
  * @internal
@@ -20,6 +21,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
 final readonly class SealCatalogSearch implements CatalogSearchInterface
 {
     public function __construct(
+        private AttributeRepositoryInterface $attributes,
         private ?EngineInterface $engine = null,
     ) {
     }
@@ -38,7 +40,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         }
         $search = $this->engine->createSearchBuilder(CatalogIndexFields::INDEX)
             ->addFilter(Condition::equal(CatalogIndexFields::LOCALE, $query->locale))
-            ->addSortBy($query->sort->by === CatalogSort::NAME ? CatalogIndexFields::NAME : CatalogIndexFields::sortNumber($query->sort->by), $query->sort->descending ? 'desc' : 'asc')
+            ->addSortBy($this->sortField($query->sort->by), $query->sort->descending ? 'desc' : 'asc')
             ->limit($query->paging->limit)
             ->offset($query->paging->offset);
         $this->filter($search, $query);
@@ -65,7 +67,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
             $conditions[] = Condition::in(CatalogIndexFields::VALUES, array_map(static fn (string $value): string => CatalogIndexFields::token($code, $value), $values));
         }
         foreach ($query->filters->ranges as $code => $bounds) {
-            array_push($conditions, ...self::range($code, $bounds));
+            array_push($conditions, ...$this->range($code, $bounds));
         }
         foreach ($conditions as $condition) {
             $search->addFilter($condition);
@@ -73,13 +75,32 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
     }
 
     /**
+     * By name, or by a filterable number's lowest value; a number that is no longer filterable sorts by name.
+     */
+    private function sortField(string $by): string
+    {
+        $slot = $by === CatalogSort::NAME ? null : $this->slotOf($by);
+
+        return $slot === null ? CatalogIndexFields::NAME : CatalogIndexFields::sortNumber($slot);
+    }
+
+    private function slotOf(string $code): ?int
+    {
+        return $this->attributes->getByCode($code)?->getFiltering()->searchSlot();
+    }
+
+    /**
      * @param array{min: ?int, max: ?int} $bounds
      *
      * @return list<object>
      */
-    private static function range(string $code, array $bounds): array
+    private function range(string $code, array $bounds): array
     {
-        $field = CatalogIndexFields::number($code);
+        $slot = $this->slotOf($code);
+        if ($slot === null) {
+            return [];
+        }
+        $field = CatalogIndexFields::number($slot);
 
         return [
             ...($bounds['min'] !== null ? [Condition::greaterThanEqual($field, $bounds['min'])] : []),
