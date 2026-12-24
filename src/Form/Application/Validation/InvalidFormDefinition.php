@@ -16,9 +16,7 @@ final class InvalidFormDefinition extends \InvalidArgumentException
         string $message = '',
         int $code = 0,
         ?\Throwable $previous = null,
-        public readonly ?string $stepId = null,
-        public readonly ?string $fieldId = null,
-        public readonly ?int $row = null,
+        public readonly ?FormLocation $location = null,
         public readonly ?string $property = null,
     ) {
         parent::__construct($message, $code, $previous);
@@ -37,11 +35,11 @@ final class InvalidFormDefinition extends \InvalidArgumentException
      */
     public function at(string $stepId, ?string $fieldId = null, ?int $row = null): self
     {
-        if ($this->stepId !== null) {
+        if ($this->location !== null) {
             return $this;
         }
 
-        return new self($this->getMessage(), $this->getCode(), $this->getPrevious(), $stepId, $fieldId, $row, $this->property);
+        return new self($this->getMessage(), $this->getCode(), $this->getPrevious(), new FormLocation($stepId, $fieldId, $row), $this->property);
     }
 
     /**
@@ -49,10 +47,6 @@ final class InvalidFormDefinition extends \InvalidArgumentException
      */
     public function location(): ?array
     {
-        return $this->stepId === null ? null : [
-            'step' => $this->stepId,
-            'field' => $this->fieldId,
-            'row' => $this->row,
-        ];
+        return $this->location?->toArray();
     }
 }

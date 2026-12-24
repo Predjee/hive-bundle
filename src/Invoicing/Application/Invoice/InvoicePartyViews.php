@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
 use Symfony\Component\Intl\Countries;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceAddressView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBankView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceBuyerView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceSellerView;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
@@ -25,18 +27,11 @@ final readonly class InvoicePartyViews
     {
         return new InvoiceSellerView(
             companyName: $seller['companyName'],
-            address: $seller['address'],
-            postalCode: $seller['postalCode'],
-            city: $seller['city'],
-            countryName: self::country($seller['country'], $locale),
+            address: new InvoiceAddressView($seller['address'], $seller['postalCode'], $seller['city'], self::country($seller['country'], $locale)),
             taxNumber: $seller['chargesTax'] ? $seller['taxNumber'] : null,
             chamberOfCommerceNumber: $seller['chamberOfCommerceNumber'],
-            iban: $seller['iban'],
             email: $seller['email'],
-            bic: $seller['bic'] ?? null,
-            accountNumber: $seller['accountNumber'] ?? null,
-            bankCode: $seller['bankCode'] ?? null,
-            bankName: $seller['bankName'] ?? null,
+            bank: new InvoiceBankView($seller['iban'], $seller['bic'] ?? null, $seller['accountNumber'] ?? null, $seller['bankCode'] ?? null, $seller['bankName'] ?? null),
         );
     }
 
@@ -48,10 +43,12 @@ final readonly class InvoicePartyViews
         return new InvoiceBuyerView(
             name: $customer['name'] ?? null,
             companyName: $customer['companyName'],
-            street: $customer['street'] ?? null,
-            postalCode: $customer['postalCode'] ?? null,
-            city: $customer['city'] ?? null,
-            countryName: $customer['country'] === null ? null : self::country($customer['country'], $locale),
+            address: new InvoiceAddressView(
+                $customer['street'] ?? null,
+                $customer['postalCode'] ?? null,
+                $customer['city'] ?? null,
+                $customer['country'] === null ? null : self::country($customer['country'], $locale),
+            ),
             taxId: $customer['taxId'],
             reference: $customer['reference'] ?? null,
         );

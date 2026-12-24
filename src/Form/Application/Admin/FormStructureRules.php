@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Validation\FormLocation;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
@@ -56,7 +57,7 @@ final readonly class FormStructureRules
                 $rowTypes = \is_array($rows) ? array_map(static fn (mixed $row): string => \is_array($row) && \is_string($row['type'] ?? null) ? $row['type'] : '', $rows) : [];
                 foreach ([$field->getType(), ...array_filter($rowTypes)] as $type) {
                     if (! $this->kinds->allowsFieldType($form, $type)) {
-                        throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used in this kind of form.', $field->getLabel() ?: $field->getName()), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                        throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used in this kind of form.', $field->getLabel() ?: $field->getName()), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
                     }
                 }
             }
@@ -85,10 +86,10 @@ final readonly class FormStructureRules
                 $role = FieldRole::fromConfig($config['role'] ?? null);
                 $label = $field->getLabel() ?: $field->getName();
                 if ($role !== null && ! \in_array($role, $type->getFieldRoles(), true)) {
-                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used for these details.', $label), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used for these details.', $label), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
                 }
                 if (\is_string($config['optionSource'] ?? null) && $config['optionSource'] !== '' && ! $type instanceof OptionSourceFieldTypeInterface) {
-                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot take its options from a list.', $label), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot take its options from a list.', $label), location: FormLocation::of($step->getUuid(), $stepField->getUuid()));
                 }
             }
         }
@@ -103,7 +104,7 @@ final readonly class FormStructureRules
         $fieldInputs = array_values($stepInput->fields);
         $problem = $this->nameProblem(array_map(static fn (StepFieldInput $input): string => $input->field->name, $fieldInputs), $stepInput->title);
         if ($problem !== null) {
-            throw new InvalidFormDefinition($problem[1], stepId: $stepInput->id, fieldId: $fieldInputs[$problem[0]]->id);
+            throw new InvalidFormDefinition($problem[1], location: FormLocation::of($stepInput->id, $fieldInputs[$problem[0]]->id));
         }
 
         foreach ($fieldInputs as $fieldInput) {
@@ -116,7 +117,7 @@ final readonly class FormStructureRules
                 $fieldInput->displayName(),
             );
             if ($problem !== null) {
-                throw new InvalidFormDefinition($problem[1], stepId: $stepInput->id, fieldId: $fieldInput->id, row: $problem[0]);
+                throw new InvalidFormDefinition($problem[1], location: FormLocation::of($stepInput->id, $fieldInput->id, $problem[0]));
             }
         }
     }
@@ -158,10 +159,10 @@ final readonly class FormStructureRules
                 }
                 $param = trim($param);
                 if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, SubmissionFlowQuery::RESERVED, true)) {
-                    throw new InvalidFormDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param), stepId: $stepInput->id, fieldId: $fieldInput->id);
+                    throw new InvalidFormDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param), location: FormLocation::of($stepInput->id, $fieldInput->id));
                 }
                 if (isset($seen[$param])) {
-                    throw new InvalidFormDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param), stepId: $stepInput->id, fieldId: $fieldInput->id);
+                    throw new InvalidFormDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param), location: FormLocation::of($stepInput->id, $fieldInput->id));
                 }
                 $seen[$param] = true;
             }

@@ -12,19 +12,24 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
  */
 final readonly class StepDefinition
 {
+    public string $title;
+
+    public string $instruction;
+
     /**
      * @param array<string, mixed>|null $conditions
      * @param list<FieldDefinition>     $fields
      */
     public function __construct(
         public string $uuid,
-        public string $title,
+        StepText $text,
         public int $position,
-        public string $instruction,
         public ?string $kindStep,
         public ?array $conditions,
         public array $fields,
     ) {
+        $this->title = $text->title;
+        $this->instruction = $text->instruction;
     }
 
     /**
@@ -37,9 +42,8 @@ final readonly class StepDefinition
 
         return new self(
             $step->getUuid(),
-            $step->getTitle(),
+            new StepText($step->getTitle(), $step->getStepInstruction()),
             $step->getPosition(),
-            $step->getStepInstruction(),
             $step->getKindStep(),
             $step->getConditions()?->toArray(),
             array_map(FieldDefinition::of(...), $stepFields),
@@ -78,9 +82,8 @@ final readonly class StepDefinition
 
         return new self(
             (string) ($data['uuid'] ?? ''),
-            (string) ($data['title'] ?? ''),
+            new StepText((string) ($data['title'] ?? ''), (string) ($data['instruction'] ?? '')),
             (int) ($data['position'] ?? 0),
-            (string) ($data['instruction'] ?? ''),
             isset($data['kindStep']) && \is_string($data['kindStep']) ? $data['kindStep'] : null,
             $conditions,
             $fields,

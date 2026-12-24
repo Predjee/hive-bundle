@@ -11,20 +11,40 @@ namespace Yiggle\Hive\Invoicing\Application\Layout\View;
  */
 final readonly class InvoiceSellerView
 {
+    public ?string $address;
+
+    public ?string $postalCode;
+
+    public ?string $city;
+
+    public string $countryName;
+
+    public ?string $iban;
+
+    public ?string $bic;
+
+    public ?string $accountNumber;
+
+    public ?string $bankCode;
+
+    public ?string $bankName;
+
     public function __construct(
         public ?string $companyName,
-        public ?string $address,
-        public ?string $postalCode,
-        public ?string $city,
-        public string $countryName,
+        InvoiceAddressView $address,
         public ?string $taxNumber,
         public ?string $chamberOfCommerceNumber,
-        public ?string $iban,
         public ?string $email,
-        public ?string $bic = null,
-        public ?string $accountNumber = null,
-        public ?string $bankCode = null,
-        public ?string $bankName = null,
+        InvoiceBankView $bank = new InvoiceBankView(),
     ) {
+        $this->address = $address->street;
+        $this->postalCode = $address->postalCode;
+        $this->city = $address->city;
+        $this->countryName = $address->countryName ?? '';
+        $this->iban = $bank->iban;
+        $this->bic = $bank->bic;
+        $this->accountNumber = $bank->accountNumber;
+        $this->bankCode = $bank->bankCode;
+        $this->bankName = $bank->bankName;
     }
 }

@@ -49,12 +49,6 @@ parameters:
 			path: src/Form/Application/Admin/FormStructureRules.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureSynchronizer\:\:syncFields\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/FormStructureSynchronizer.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -107,12 +101,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Domain/Condition/VisibilityMap.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Definition\\FormDefinition\:\:asForm\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/Definition/FormDefinition.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\FieldType\\RoleAnswers\:\:of\(\)" is 9, keep it under 8$#'

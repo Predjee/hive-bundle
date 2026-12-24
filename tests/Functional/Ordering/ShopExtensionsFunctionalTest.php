@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
@@ -86,13 +87,13 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         ];
         yield 'not a line' => [
             static fn (WorkshopCartLineSource $cart) => $cart->fill([
-                new SourceLine('Fine', unitMinor: 100), [
+                new SourceLine('Fine', price: new SourcePrice(100)), [
                     'label' => 'Free money',
                     'unitMinor' => -5000,
                 ]]),
         ];
         yield 'other currency' => [
-            static fn (WorkshopCartLineSource $cart) => $cart->fill([new SourceLine('Dollars', unitMinor: 100, currency: 'USD')]),
+            static fn (WorkshopCartLineSource $cart) => $cart->fill([new SourceLine('Dollars', price: new SourcePrice(100, currency: 'USD'))]),
         ];
     }
 

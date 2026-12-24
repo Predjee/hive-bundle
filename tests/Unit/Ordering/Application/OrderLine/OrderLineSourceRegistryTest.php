@@ -13,12 +13,13 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 
 final class OrderLineSourceRegistryTest extends TestCase
 {
     public function testOnlyTheSourcesOfTheFormsKindAddLinesOncePerRequest(): void
     {
-        $cart = $this->source([new SourceLine('Workbook', quantity: 2, unitMinor: 1500)]);
+        $cart = $this->source([new SourceLine('Workbook', quantity: 2, price: new SourcePrice(1500))]);
         $registry = $this->registry([
             'cart' => $cart,
             'other' => $this->source([new SourceLine('Other')]),
@@ -68,7 +69,7 @@ final class OrderLineSourceRegistryTest extends TestCase
     {
         yield 'failing' => [[], true];
         yield 'not a line' => [[new SourceLine('Fine'), 'Free money']];
-        yield 'other currency' => [[new SourceLine('Dollars', currency: 'USD')]];
+        yield 'other currency' => [[new SourceLine('Dollars', price: new SourcePrice(currency: 'USD'))]];
     }
 
     /**
@@ -83,6 +84,33 @@ final class OrderLineSourceRegistryTest extends TestCase
     }
 
     /**
+     * @param array<string, mixed> $arguments
+     */
+    #[DataProvider('invalidPrices')]
+    public function testAPriceIsCheckedWhenMade(array $arguments): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new SourcePrice(...$arguments);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function invalidPrices(): iterable
+    {
+        yield 'negative price' => [[
+            'unitMinor' => -1,
+        ]];
+        yield 'huge price' => [[
+            'unitMinor' => SourcePrice::MAX_UNIT_MINOR + 1,
+        ]];
+        yield 'unknown currency' => [[
+            'currency' => 'euro',
+        ]];
+    }
+
+    /**
      * @return iterable<string, array{array<string, mixed>}>
      */
     public static function invalidLines(): iterable
@@ -93,14 +121,6 @@ final class OrderLineSourceRegistryTest extends TestCase
         yield 'control character' => [[
             'label' => "Tab\there",
         ]];
-        yield 'negative price' => [[
-            'label' => 'Gift',
-            'unitMinor' => -1,
-        ]];
-        yield 'huge price' => [[
-            'label' => 'Gold',
-            'unitMinor' => SourceLine::MAX_UNIT_MINOR + 1,
-        ]];
         yield 'no quantity' => [[
             'label' => 'None',
             'quantity' => 0,
@@ -108,10 +128,6 @@ final class OrderLineSourceRegistryTest extends TestCase
         yield 'huge quantity' => [[
             'label' => 'Many',
             'quantity' => SourceLine::MAX_QUANTITY + 1,
-        ]];
-        yield 'unknown currency' => [[
-            'label' => 'Coins',
-            'currency' => 'euro',
         ]];
         yield 'bad item reference' => [[
             'label' => 'Item',

@@ -13,27 +13,53 @@ namespace Yiggle\Hive\Invoicing\Application\Layout\View;
  */
 final readonly class InvoiceView
 {
+    public string $locale;
+
+    public string $defaultLocale;
+
+    public string $title;
+
+    public string $number;
+
+    public string $date;
+
+    public ?string $creditedNumber;
+
     /**
-     * @param list<InvoiceLineView>   $lines
-     * @param list<InvoiceVatRowView> $vatRows
+     * @var list<InvoiceLineView>
+     */
+    public array $lines;
+
+    public string $subtotal;
+
+    /**
+     * @var list<InvoiceVatRowView>
+     */
+    public array $vatRows;
+
+    public string $total;
+
+    /**
      * @param InvoicePaymentView|null $payment null when the invoice asks for nothing: paid before it was issued, or a credit note
      */
     public function __construct(
-        public string $locale,
-        public string $defaultLocale,
-        public string $title,
-        public string $number,
-        public string $date,
-        public ?string $creditedNumber,
+        InvoiceDocumentView $document,
         public InvoiceSellerView $seller,
         public InvoiceBuyerView $buyer,
-        public array $lines,
-        public string $subtotal,
-        public array $vatRows,
-        public string $total,
+        InvoiceAmountsView $amounts,
         public ?InvoicePaymentView $payment,
         public InvoiceTaxView $tax,
     ) {
+        $this->locale = $document->locale;
+        $this->defaultLocale = $document->defaultLocale;
+        $this->title = $document->title;
+        $this->number = $document->number;
+        $this->date = $document->date;
+        $this->creditedNumber = $document->creditedNumber;
+        $this->lines = $amounts->lines;
+        $this->subtotal = $amounts->subtotal;
+        $this->vatRows = $amounts->vatRows;
+        $this->total = $amounts->total;
     }
 
     /**

@@ -12,7 +12,8 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 |-------------|------|
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
-| `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in minor units, tax category, item reference, description, currency, supply kind. |
+| `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, price, item reference, description. |
+| `Ordering\Application\OrderLine\SourcePrice` | Its price: unit price in minor units, tax category, currency, supply kind. |
 | `Form\Domain\Model\FormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 | `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` is admission. |
@@ -23,6 +24,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
@@ -41,10 +43,8 @@ final class CartLineSource implements OrderLineSourceInterface
             $lines[] = new SourceLine(
                 label: $item->product->title,
                 quantity: $item->quantity,
-                unitMinor: $item->product->priceMinor,
-                taxCategory: TaxCategory::Standard,
+                price: new SourcePrice($item->product->priceMinor, TaxCategory::Standard, 'EUR'),
                 itemReference: 'shop:' . $item->product->sku,
-                currency: 'EUR',
             );
         }
 

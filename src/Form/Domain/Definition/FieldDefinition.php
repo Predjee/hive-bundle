@@ -11,23 +11,43 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
  */
 final readonly class FieldDefinition
 {
+    public string $name;
+
+    public string $label;
+
+    public string $type;
+
     /**
-     * @param array<string, mixed>      $config
+     * @var array<string, mixed>
+     */
+    public array $config;
+
+    public bool $required;
+
+    public int $width;
+
+    public bool $includeInAdminMail;
+
+    public bool $includeInCustomerMail;
+
+    /**
      * @param array<string, mixed>|null $conditions
      */
     public function __construct(
         public string $uuid,
-        public string $name,
-        public string $label,
-        public string $type,
-        public array $config,
-        public bool $required,
-        public int $width,
-        public bool $includeInAdminMail,
-        public bool $includeInCustomerMail,
-        public ?string $basePrice,
-        public ?array $conditions,
+        FieldQuestion $question,
+        FieldPlacement $placement = new FieldPlacement(),
+        public ?string $basePrice = null,
+        public ?array $conditions = null,
     ) {
+        $this->name = $question->name;
+        $this->label = $question->label;
+        $this->type = $question->type;
+        $this->config = $question->config;
+        $this->required = $placement->required;
+        $this->width = $placement->width;
+        $this->includeInAdminMail = $placement->includeInAdminMail;
+        $this->includeInCustomerMail = $placement->includeInCustomerMail;
     }
 
     /**
@@ -39,14 +59,8 @@ final readonly class FieldDefinition
 
         return new self(
             $stepField->getUuid(),
-            $field->getName(),
-            $field->getLabel(),
-            $field->getType(),
-            $field->getConfig(),
-            $stepField->isRequired(),
-            $stepField->getWidth(),
-            $stepField->isIncludeInAdminMail(),
-            $stepField->isIncludeInCustomerMail(),
+            new FieldQuestion($field->getName(), $field->getLabel(), $field->getType(), $field->getConfig()),
+            new FieldPlacement($stepField->isRequired(), $stepField->getWidth(), $stepField->isIncludeInAdminMail(), $stepField->isIncludeInCustomerMail()),
             $stepField->getBasePrice(),
             $stepField->getConditions()?->toArray(),
         );
@@ -82,14 +96,8 @@ final readonly class FieldDefinition
 
         return new self(
             (string) ($data['uuid'] ?? ''),
-            (string) ($data['name'] ?? ''),
-            (string) ($data['label'] ?? ''),
-            (string) ($data['type'] ?? ''),
-            \is_array($config) ? self::stringKeys($config) : [],
-            (bool) ($data['required'] ?? false),
-            (int) ($data['width'] ?? 100),
-            (bool) ($data['includeInAdminMail'] ?? true),
-            (bool) ($data['includeInCustomerMail'] ?? true),
+            new FieldQuestion((string) ($data['name'] ?? ''), (string) ($data['label'] ?? ''), (string) ($data['type'] ?? ''), \is_array($config) ? self::stringKeys($config) : []),
+            new FieldPlacement((bool) ($data['required'] ?? false), (int) ($data['width'] ?? 100), (bool) ($data['includeInAdminMail'] ?? true), (bool) ($data['includeInCustomerMail'] ?? true)),
             isset($data['basePrice']) && \is_string($data['basePrice']) ? $data['basePrice'] : null,
             \is_array($conditions) ? self::stringKeys($conditions) : null,
         );

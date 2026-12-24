@@ -137,9 +137,9 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   maps to a `SettingsChoiceCard` with a label, a one-line explanation and an icon of the admin icon set, drawn as
   cards side by side.
 - **`read()`** returns values merged into the form resource; **`write()`** takes them from the raw payload, keeps the
-  stored value for a missing key, and the caller flushes. Throw `InvalidFormDefinition` for a readable 422. Pass
-  `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
-  form: the 422 then carries a `location` and the visual builder links the message to that step or field.
+  stored value for a missing key, and the caller flushes. Throw `InvalidFormDefinition` for a readable 422. Pass a
+  `location` (`FormLocation`: step, field, and row for a field inside a repeatable group) when the problem belongs to
+  one part of the form: the 422 then carries a `location` and the visual builder links the message to that step or field.
 
 **A summary sentence.** A section that is rarely changed can also implement
 `FormSettingsSummaryInterface` ([ADR 017](../../adr/017-admin-follows-editor-tasks.md)). `summary()` returns a

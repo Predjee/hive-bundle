@@ -22,6 +22,21 @@
    `getTrashedAt()`, `isMultiStep()` and `clearSteps()` are gone; the steps are changed through `formSteps()`. The
    Rector set `rector/upgrade-0.9.php` rewrites the getters.
 
+3. **Constructors of value types.** These `@api` types take grouped values. What they expose to read, also in Twig
+   templates, is unchanged, so only code that creates them changes:
+
+   | Type | Before | Now |
+   |---|---|---|
+   | `Ordering\Application\OrderLine\SourceLine` | `unitMinor:`, `taxCategory:`, `currency:`, `supplyKind:` | `price: new SourcePrice($unitMinor, $taxCategory, $currency, $supplyKind)` |
+   | `Form\Application\Validation\InvalidFormDefinition` | `stepId:`, `fieldId:`, `row:` | `location: FormLocation::of($stepId, $fieldId, $row)` |
+   | `Form\Domain\Definition\FieldDefinition` | name, label, type, config, required, width, mail inclusion | `new FieldQuestion(…)`, `new FieldPlacement(…)` |
+   | `Form\Domain\Definition\StepDefinition` | `title`, `instruction` | `new StepText($title, $instruction)` |
+   | `Invoicing\Application\Layout\View\InvoiceView` | locale, title, number, date, lines and totals | `new InvoiceDocumentView(…)`, `new InvoiceAmountsView(…)` |
+   | `InvoiceSellerView`, `InvoiceBuyerView` | address parts, bank details | `new InvoiceAddressView(…)`, `new InvoiceBankView(…)` |
+   | `InvoicePaymentView` | `bankAccount`, `accountHolder`, `transferCode` | `new InvoiceTransferView(…)` |
+
+   `SourceLine::MAX_UNIT_MINOR` is now `SourcePrice::MAX_UNIT_MINOR`.
+
 ## 0.7 to 0.8
 
 ### Steps

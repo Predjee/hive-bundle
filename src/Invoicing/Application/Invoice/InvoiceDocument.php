@@ -6,9 +6,12 @@ namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceAmountsView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceDocumentView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceLineView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceTaxView;
+use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceTransferView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceVatRowView;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoiceView;
 use Yiggle\Hive\Invoicing\Domain\Model\EpcCreditTransfer;
@@ -54,18 +57,22 @@ final readonly class InvoiceDocument
         $seller = $invoice->getSeller();
 
         return new InvoiceView(
-            locale: $locale,
-            defaultLocale: $this->defaultLocale,
-            title: $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
-            number: $invoice->getNumber(),
-            date: $this->date($invoice->getIssueDate(), $locale),
-            creditedNumber: $invoice->getCreditedInvoiceNumber(),
+            document: new InvoiceDocumentView(
+                $locale,
+                $this->defaultLocale,
+                $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
+                $invoice->getNumber(),
+                $this->date($invoice->getIssueDate(), $locale),
+                $invoice->getCreditedInvoiceNumber(),
+            ),
             seller: $this->parties->seller($seller, $locale),
             buyer: $this->parties->buyer($invoice->getCustomer(), $locale),
-            lines: self::lineViews($bodyMode === InvoiceBodyMode::Grouped ? self::grouped($invoice->getLines()) : $invoice->getLines(), $format),
-            subtotal: $format($invoice->getNetMinor()),
-            vatRows: $this->vatRowViews($invoice->getTaxBreakdown(), $format, $locale),
-            total: $format($invoice->getTotalMinor()),
+            amounts: new InvoiceAmountsView(
+                self::lineViews($bodyMode === InvoiceBodyMode::Grouped ? self::grouped($invoice->getLines()) : $invoice->getLines(), $format),
+                $format($invoice->getNetMinor()),
+                $this->vatRowViews($invoice->getTaxBreakdown(), $format, $locale),
+                $format($invoice->getTotalMinor()),
+            ),
             payment: $this->payment($invoice, $locale),
             tax: $this->tax($invoice, $locale),
         );
@@ -144,9 +151,7 @@ final readonly class InvoiceDocument
                 '%date%' => $formattedDueDate,
             ], $locale),
             reference: $reference,
-            bankAccount: $this->bankAccount($seller, $locale),
-            accountHolder: $seller['companyName'],
-            transferCode: EpcCreditTransfer::forInvoice($invoice)?->payload(),
+            transfer: new InvoiceTransferView($this->bankAccount($seller, $locale), $seller['companyName'], EpcCreditTransfer::forInvoice($invoice)?->payload()),
         );
     }
 

@@ -11,15 +11,24 @@ namespace Yiggle\Hive\Invoicing\Application\Layout\View;
  */
 final readonly class InvoiceBuyerView
 {
+    public ?string $street;
+
+    public ?string $postalCode;
+
+    public ?string $city;
+
+    public ?string $countryName;
+
     public function __construct(
         public ?string $name,
         public ?string $companyName,
-        public ?string $street,
-        public ?string $postalCode,
-        public ?string $city,
-        public ?string $countryName,
+        InvoiceAddressView $address,
         public ?string $taxId,
         public ?string $reference,
     ) {
+        $this->street = $address->street;
+        $this->postalCode = $address->postalCode;
+        $this->city = $address->city;
+        $this->countryName = $address->countryName;
     }
 }
