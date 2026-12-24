@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\AxisKey;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -52,15 +53,16 @@ final readonly class VariantGenerator
                 '{max}' => self::MAX_VARIANTS,
             ]);
         }
-        $existing = array_map(static fn (Variant $variant): string => $variant->getAxisKey(), $product->getVariants());
+        $existing = array_fill_keys(array_map(static fn (Variant $variant): string => $variant->getAxisKey(), $product->getVariants()), true);
+        $choices = array_map(static fn (ProductTypeAttribute $axis): array => self::choicesById($axis->getAttribute()), $axes);
         $made = [];
         foreach ($combinations as $combination) {
             $stored = array_map(static fn (array $value): string => $value[0], $combination);
-            if (\in_array(AxisKey::of($product->getProductType(), $stored), $existing, true)) {
+            if (isset($existing[AxisKey::of($product->getProductType(), $stored)])) {
                 continue;
             }
             $variant = $product->addVariant($stored, $this->clock->now());
-            $this->setAxisValues($product, $variant, $axes, $combination);
+            $this->setAxisValues($product, $variant, $axes, $choices, $combination);
             $variant->identify($this->skus->sku($pattern, $product, array_map(static fn (array $value): string => $value[1], $combination)), null);
             $made[] = $variant;
         }
@@ -70,17 +72,31 @@ final readonly class VariantGenerator
     }
 
     /**
-     * @param list<ProductTypeAttribute>       $axes
-     * @param list<array{string, string}>      $combination stored value and code per axis
+     * @param list<ProductTypeAttribute>                $axes
+     * @param list<array<string, AttributeOption>>      $choices     per axis, by id; none for a yes or no axis
+     * @param list<array{string, string}>               $combination stored value and code per axis
      */
-    private function setAxisValues(Product $product, Variant $variant, array $axes, array $combination): void
+    private function setAxisValues(Product $product, Variant $variant, array $axes, array $choices, array $combination): void
     {
         foreach ($axes as $position => $axis) {
             $attribute = $axis->getAttribute();
-            $option = $attribute->getChoices() === [] ? null : array_find($attribute->getChoices(), static fn (AttributeOption $one): bool => $one->getId() === $combination[$position][0]);
+            $option = $choices[$position][$combination[$position][0]] ?? null;
             $value = $option === null ? StoredValue::boolean($combination[$position][0] === '1') : StoredValue::option($option->getId());
             $product->setValue($variant, $attribute, ValueKey::ALL_LOCALES, AttributeValue::of($value), [ValuePart::single($option === null ? StorageKind::Boolean : StorageKind::Option)], static fn (): AttributeOption => $option ?? throw new \LogicException('No choice.'));
         }
+    }
+
+    /**
+     * @return array<string, AttributeOption>
+     */
+    private static function choicesById(Attribute $attribute): array
+    {
+        $byId = [];
+        foreach ($attribute->getChoices() as $choice) {
+            $byId[$choice->getId()] = $choice;
+        }
+
+        return $byId;
     }
 
     /**

@@ -44,10 +44,8 @@ final readonly class AttributeChoicesMapper
             $existing[$choice->getCode()] = $choice;
         }
         $kept = $this->offer($attribute, $rows, $existing, $locale);
-        foreach ($existing as $code => $choice) {
-            if (! \in_array($code, $kept, true)) {
-                $this->withdraw($attribute, $choice);
-            }
+        foreach (array_diff_key($existing, array_flip($kept)) as $choice) {
+            $this->withdraw($attribute, $choice);
         }
         $attribute->orderChoices($kept);
     }
@@ -61,14 +59,16 @@ final readonly class AttributeChoicesMapper
     private function offer(Attribute $attribute, array $rows, array $existing, string $locale): array
     {
         $kept = [];
+        $taken = [];
         foreach ($rows as $row) {
             $current = $existing[(string) SetupFields::text($row->code)] ?? null;
             $labels = SetupFields::label($current?->getLabels() ?? Labels::of([]), $locale, $row->label, 'choices');
             $code = $current === null
-                ? Code::chosen($row->code, $labels, static fn (string $code): bool => isset($existing[$code]) || \in_array($code, $kept, true))
+                ? Code::chosen($row->code, $labels, static fn (string $code): bool => isset($existing[$code]) || isset($taken[$code]))
                 : Code::of($current->getCode());
             $attribute->offerChoice($code, $labels);
             $kept[] = $code->value;
+            $taken[$code->value] = true;
         }
 
         return $kept;

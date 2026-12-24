@@ -27,10 +27,11 @@ final readonly class CategoryTree
         foreach ($categories as $category) {
             $children[$category->getParent()?->getId() ?? ''][] = $category;
         }
+        $expanded = array_fill_keys($expandedIds, true);
         $open = [];
         foreach ($categories as $category) {
-            if (\in_array($category->getId(), $expandedIds, true)) {
-                array_push($open, ...array_filter(explode('/', $category->getParent()?->getPath() ?? '')));
+            if (isset($expanded[$category->getId()])) {
+                $open += array_fill_keys(array_filter(explode('/', $category->getParent()?->getPath() ?? '')), true);
             }
         }
 
@@ -78,7 +79,7 @@ final readonly class CategoryTree
 
     /**
      * @param array<string, list<Category>> $children by parent id, `''` for the top
-     * @param list<string>                  $open
+     * @param array<string, true>           $open the ids of the categories shown open
      *
      * @return list<array<string, mixed>>
      */
@@ -93,7 +94,7 @@ final readonly class CategoryTree
                 'name' => $category->getNames()->in($locale) ?? $category->getNames()->first(),
                 'hasChildren' => isset($children[$category->getId()]),
             ];
-            if (\in_array($category->getId(), $open, true) && $row['hasChildren']) {
+            if (isset($open[$category->getId()]) && $row['hasChildren']) {
                 $row['_embedded'] = [
                     CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $this->level($children, $category->getId(), $locale, $open),
                 ];

@@ -37,10 +37,10 @@ final readonly class VariantWriter
      */
     public function sync(Product $product, array $rows): void
     {
-        $listed = array_map(static fn (VariantChange $row): string => (string) $row->id, $rows);
+        $listed = array_fill_keys(array_map(static fn (VariantChange $row): string => (string) $row->id, $rows), true);
         $existing = [];
         foreach ($product->getVariants() as $variant) {
-            if (\in_array($variant->getId(), $listed, true)) {
+            if (isset($listed[$variant->getId()])) {
                 $existing[$variant->getId()] = $variant;
                 continue;
             }
