@@ -8,9 +8,9 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -51,116 +51,32 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
     #[\Override]
     public function getSuluProperties(): array
     {
+        return FieldSetting::list(
+            FieldSetting::singleSelect('presentation', 'yiggle_hive.form.field.choice.presentation', [
+                'select' => 'Select',
+                'radio' => 'Radio (expanded)',
+            ])->colspan(4),
+            FieldSetting::toggle('multiple', 'yiggle_hive.form.field.choice.multiple')->colspan(4),
+            FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
+            FieldSetting::block('options', 'yiggle_hive.form.field.choice.options_with_price', [
+                'option' => [
+                    'title' => 'yiggle_hive.form.field.choice.option',
+                    'settings' => self::optionSettings(),
+                ],
+            ]),
+        );
+    }
+
+    /**
+     * @return list<FieldSetting>
+     */
+    private static function optionSettings(): array
+    {
         return [
-            [
-                'name' => 'presentation',
-                'type' => 'single_select',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.choice.presentation',
-                ],
-                'colspan' => 4,
-                'params' => [
-                    [
-                        'name' => 'values',
-                        'type' => 'collection',
-                        'value' => [
-                            [
-                                'name' => 'select',
-                                'title' => 'Select',
-                            ],
-                            [
-                                'name' => 'radio',
-                                'title' => 'Radio (expanded)',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            [
-                'name' => 'multiple',
-                'type' => 'checkbox',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.choice.multiple',
-                    'type' => 'toggler',
-                ],
-                'colspan' => 4,
-            ],
-            [
-                'name' => 'receiptLabel',
-                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.receipt.label',
-                ],
-                'colspan' => 4,
-            ],
-            [
-                'name' => 'options',
-                'type' => 'block',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.choice.options_with_price',
-                ],
-                'types' => [
-                    'option' => [
-                        'meta' => [
-                            'title' => 'yiggle_hive.form.field.choice.option',
-                        ],
-                        'properties' => [
-                            [
-                                'name' => 'label',
-                                'type' => 'text_line',
-                                'mandatory' => true,
-                                'colspan' => 4,
-                            ],
-                            [
-                                'name' => 'value',
-                                'type' => 'text_line',
-                                'mandatory' => true,
-                                'colspan' => 4,
-                            ],
-                            [
-                                'name' => 'price',
-                                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                                'type' => AdminFieldTypeInterface::MONEY_TYPE,
-                                'mandatory' => false,
-                                'colspan' => 4,
-                                'meta' => [
-                                    'title' => 'yiggle_hive.form.field.choice.price',
-                                ],
-                                'params' => [
-                                    [
-                                        'name' => 'min',
-                                        'value' => '0',
-                                    ],
-                                    [
-                                        'name' => 'step',
-                                        'value' => '0.01',
-                                    ],
-                                ],
-                            ],
-                            [
-                                'name' => 'capacity',
-                                'type' => 'hive_option_capacity',
-                                'mandatory' => false,
-                                'colspan' => 4,
-                                'meta' => [
-                                    'title' => 'yiggle_hive.form.field.choice.capacity',
-                                ],
-                                'params' => [
-                                    [
-                                        'name' => 'min',
-                                        'value' => '0',
-                                    ],
-                                    [
-                                        'name' => 'step',
-                                        'value' => '1',
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-            ],
+            FieldSetting::textLine('label')->mandatory()->colspan(4),
+            FieldSetting::textLine('value')->mandatory()->colspan(4),
+            FieldSetting::money('price', 'yiggle_hive.form.field.choice.price')->partOf(CoreFieldType::PRICE_PART)->mandatory(false)->colspan(4),
+            FieldSetting::of('hive_option_capacity', 'capacity', 'yiggle_hive.form.field.choice.capacity')->mandatory(false)->colspan(4)->min('0')->step('1'),
         ];
     }
 

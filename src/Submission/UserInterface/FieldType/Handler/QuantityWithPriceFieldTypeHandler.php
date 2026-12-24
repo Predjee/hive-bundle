@@ -9,9 +9,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\QuantityRange;
@@ -55,44 +55,17 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     #[\Override]
     public function getSuluProperties(): array
     {
-        $number = static fn (string $name, string $title, string $min, string $step, int $colspan = 3): array => [
-            'name' => $name,
-            'type' => 'number',
-            'meta' => [
-                'title' => 'yiggle_hive.form.field.quantity_with_price.' . $title,
-            ],
-            'colspan' => $colspan,
-            'params' => [
-                [
-                    'name' => 'min',
-                    'value' => $min,
-                ],
-                [
-                    'name' => 'step',
-                    'value' => $step,
-                ],
-            ],
-        ];
+        $quantity = static fn (string $name, string $title, string $min): FieldSetting => FieldSetting::number($name, 'yiggle_hive.form.field.quantity_with_price.' . $title)
+            ->colspan(3)->min($min)->step('1');
 
-        return [
-            [
-                ...$number('price', 'price', '0', '0.01', 4),
-                'type' => AdminFieldTypeInterface::MONEY_TYPE,
-            ],
-            [
-                'name' => 'receiptLabel',
-                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.receipt.label',
-                ],
-                'colspan' => 8,
-            ],
-            $number('minQuantity', 'min', '0', '1'),
-            $number('maxQuantity', 'max', '1', '1'),
-            $number('step', 'step', '1', '1'),
-            $number('defaultQuantity', 'default', '0', '1'),
-        ];
+        return FieldSetting::list(
+            FieldSetting::money('price', 'yiggle_hive.form.field.quantity_with_price.price')->colspan(4),
+            FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(8),
+            $quantity('minQuantity', 'min', '0'),
+            $quantity('maxQuantity', 'max', '1'),
+            $quantity('step', 'step', '1'),
+            $quantity('defaultQuantity', 'default', '0'),
+        );
     }
 
     #[\Override]

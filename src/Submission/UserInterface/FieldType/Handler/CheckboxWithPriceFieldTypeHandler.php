@@ -8,9 +8,9 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
@@ -38,45 +38,11 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     #[\Override]
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'price',
-                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => AdminFieldTypeInterface::MONEY_TYPE,
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.checkbox_with_price.price',
-                ],
-                'colspan' => 4,
-                'params' => [
-                    [
-                        'name' => 'min',
-                        'value' => '0',
-                    ],
-                    [
-                        'name' => 'step',
-                        'value' => '0.01',
-                    ],
-                ],
-            ],
-            [
-                'name' => 'defaultChecked',
-                'type' => 'checkbox',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.checkbox_with_price.default_checked',
-                    'type' => 'toggler',
-                ],
-                'colspan' => 4,
-            ],
-            [
-                'name' => 'receiptLabel',
-                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.receipt.label',
-                ],
-                'colspan' => 4,
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::money('price', 'yiggle_hive.form.field.checkbox_with_price.price')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
+            FieldSetting::toggle('defaultChecked', 'yiggle_hive.form.field.checkbox_with_price.default_checked')->colspan(4),
+            FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
+        );
     }
 
     #[\Override]

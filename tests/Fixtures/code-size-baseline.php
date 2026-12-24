@@ -452,53 +452,6 @@ return [
             'preview' => 37,
         ],
     ],
-    'Submission/UserInterface/FieldType/Handler/CheckboxWithPriceFieldTypeHandler.php::CheckboxWithPriceFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 42,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/ChoiceWithPriceFieldTypeHandler.php::ChoiceWithPriceFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 114,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/ContentBlockFieldTypeHandler.php::ContentBlockFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 41,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/DateFieldTypeHandler.php::DateFieldTypeHandler' => [
-        'methods' => [
-            'getConstraints' => 43,
-            'getSuluProperties' => 51,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/FileUploadFieldTypeHandler.php::FileUploadFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 79,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/NumberFieldTypeHandler.php::NumberFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 33,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/QuantityWithPriceFieldTypeHandler.php::QuantityWithPriceFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 41,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/RadioWithPriceFieldTypeHandler.php::RadioWithPriceFieldTypeHandler' => [
-        'methods' => [
-            'getSuluProperties' => 56,
-        ],
-    ],
-    'Submission/UserInterface/FieldType/Handler/RepeatableGroupFieldTypeHandler.php::RepeatableGroupFieldTypeHandler' => [
-        'methods' => [
-            'getConstraints' => 32,
-            'getSuluProperties' => 82,
-        ],
-    ],
     'Submission/UserInterface/Flow/FlowFinisher.php::FlowFinisher' => [
         'methods' => [
             'finish' => 45,

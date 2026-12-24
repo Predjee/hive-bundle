@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
@@ -50,43 +52,54 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     #[\Override]
     public function getConstraints(array $config): array
     {
-        $constraints = parent::getConstraints($config);
+        $settings = FieldConfig::of($config);
 
-        $constraints[] = new Assert\Type(\DateTimeInterface::class);
+        return [
+            ...parent::getConstraints($config),
+            new Assert\Type(\DateTimeInterface::class),
+            ...$this->rangeConstraints($settings),
+            ...$this->ageConstraints($settings),
+        ];
+    }
 
-        if (FieldConfig::of($config)->has('min')) {
-            $min = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('min')) ?: null;
-            if ($min) {
-                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
-            }
+    /**
+     * @return list<Constraint>
+     */
+    private function rangeConstraints(FieldConfig $settings): array
+    {
+        $constraints = [];
+        $min = $settings->has('min') ? \DateTimeImmutable::createFromFormat('Y-m-d', $settings->string('min')) : false;
+        if ($min) {
+            $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
+        }
+        $max = $settings->has('max') ? \DateTimeImmutable::createFromFormat('Y-m-d', $settings->string('max')) : false;
+        if ($max) {
+            $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
         }
 
-        if (FieldConfig::of($config)->has('max')) {
-            $max = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('max')) ?: null;
-            if ($max) {
-                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
-            }
-        }
+        return $constraints;
+    }
 
-        // Ages are counted on the day the form is filled in, e.g. a date of birth for children of 4 to 12.
+    /**
+     * Ages are counted on the day the form is filled in, e.g. a date of birth for children of 4 to 12.
+     *
+     * @return list<Constraint>
+     */
+    private function ageConstraints(FieldConfig $settings): array
+    {
+        $constraints = [];
         $today = new \DateTimeImmutable('today');
-        $minAge = $this->years(FieldConfig::of($config)->get('minAge'));
+        $minAge = $this->years($settings->get('minAge'));
         if ($minAge !== null) {
-            $constraints[] = new Assert\LessThanOrEqual(
-                value: $today->modify(\sprintf('-%d years', $minAge)),
-                message: $this->translator->trans('yiggle_hive.form.validation.age.min', [
-                    '%age%' => $minAge,
-                ], 'yiggle_hive'),
-            );
+            $constraints[] = new Assert\LessThanOrEqual(value: $today->modify(\sprintf('-%d years', $minAge)), message: $this->translator->trans('yiggle_hive.form.validation.age.min', [
+                '%age%' => $minAge,
+            ], 'yiggle_hive'));
         }
-        $maxAge = $this->years(FieldConfig::of($config)->get('maxAge'));
+        $maxAge = $this->years($settings->get('maxAge'));
         if ($maxAge !== null) {
-            $constraints[] = new Assert\GreaterThan(
-                value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
-                message: $this->translator->trans('yiggle_hive.form.validation.age.max', [
-                    '%age%' => $maxAge,
-                ], 'yiggle_hive'),
-            );
+            $constraints[] = new Assert\GreaterThan(value: $today->modify(\sprintf('-%d years', $maxAge + 1)), message: $this->translator->trans('yiggle_hive.form.validation.age.max', [
+                '%age%' => $maxAge,
+            ], 'yiggle_hive'));
         }
 
         return $constraints;
@@ -95,54 +108,12 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     #[\Override]
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'min',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.date.min',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'max',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.date.max',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'minAge',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.date.min_age',
-                ],
-                'colspan' => 6,
-                'params' => [[
-                    'name' => 'min',
-                    'value' => '0',
-                ], [
-                    'name' => 'step',
-                    'value' => '1',
-                ]],
-            ],
-            [
-                'name' => 'maxAge',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.date.max_age',
-                ],
-                'colspan' => 6,
-                'params' => [[
-                    'name' => 'min',
-                    'value' => '0',
-                ], [
-                    'name' => 'step',
-                    'value' => '1',
-                ]],
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::textLine('min', 'yiggle_hive.form.field.date.min')->colspan(6),
+            FieldSetting::textLine('max', 'yiggle_hive.form.field.date.max')->colspan(6),
+            FieldSetting::number('minAge', 'yiggle_hive.form.field.date.min_age')->colspan(6)->min('0')->step('1'),
+            FieldSetting::number('maxAge', 'yiggle_hive.form.field.date.max_age')->colspan(6)->min('0')->step('1'),
+        );
     }
 
     #[\Override]

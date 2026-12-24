@@ -8,9 +8,9 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
@@ -50,59 +50,13 @@ final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler impl
     #[\Override]
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'yesLabel',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.radio_with_price.yes_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'noLabel',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.radio_with_price.no_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'receiptLabelYes',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.receipt.radio.yes_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'receiptLabelNo',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.receipt.radio.no_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'price',
-                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => AdminFieldTypeInterface::MONEY_TYPE,
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.radio_with_price.price_cents',
-                ],
-                'colspan' => 6,
-                'params' => [
-                    [
-                        'name' => 'min',
-                        'value' => '0',
-                    ],
-                    [
-                        'name' => 'step',
-                        'value' => '0.01',
-                    ],
-                ],
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::textLine('yesLabel', 'yiggle_hive.form.field.radio_with_price.yes_label')->colspan(6),
+            FieldSetting::textLine('noLabel', 'yiggle_hive.form.field.radio_with_price.no_label')->colspan(6),
+            FieldSetting::textLine('receiptLabelYes', 'yiggle_hive.form.field.receipt.radio.yes_label')->colspan(6),
+            FieldSetting::textLine('receiptLabelNo', 'yiggle_hive.form.field.receipt.radio.no_label')->colspan(6),
+            FieldSetting::money('price', 'yiggle_hive.form.field.radio_with_price.price_cents')->partOf(CoreFieldType::PRICE_PART)->colspan(6),
+        );
     }
 
     #[\Override]

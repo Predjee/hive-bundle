@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
@@ -48,44 +49,12 @@ final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implem
     #[\Override]
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'content',
-                'type' => 'text_editor',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.content_block.content',
-                ],
-                'colspan' => 12,
-            ],
-            [
-                'name' => 'image',
-                'type' => 'single_media_selection',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.content_block.image',
-                ],
-                'colspan' => 6,
-                'params' => [[
-                    'name' => 'types',
-                    'value' => 'image',
-                ]],
-            ],
-            [
-                'name' => 'imageAlt',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.content_block.image_alt',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'showLabel',
-                'type' => 'checkbox',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.content_block.show_label',
-                ],
-                'colspan' => 12,
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::of('text_editor', 'content', 'yiggle_hive.form.field.content_block.content')->colspan(12),
+            FieldSetting::of('single_media_selection', 'image', 'yiggle_hive.form.field.content_block.image')->colspan(6)->param('types', 'image'),
+            FieldSetting::textLine('imageAlt', 'yiggle_hive.form.field.content_block.image_alt')->colspan(6),
+            FieldSetting::checkbox('showLabel', 'yiggle_hive.form.field.content_block.show_label')->colspan(12),
+        );
     }
 
     #[\Override]

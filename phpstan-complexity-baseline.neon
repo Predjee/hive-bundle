@@ -746,12 +746,6 @@ parameters:
 			path: src/Submission/UserInterface/Controller/Website/FormContentController.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\Handler\\DateFieldTypeHandler\:\:getConstraints\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/FieldType/Handler/DateFieldTypeHandler.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\WebsitePartPass\:\:process\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1

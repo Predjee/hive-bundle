@@ -65,6 +65,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   says what to do when it is empty; the screens for variants, changing many products and importing use the Hive
   components; product, category and search pages are styled by the bundle's stylesheet with its colours.
 
+- **Field type settings in a few lines.** `FieldSetting` builds the settings a field type shows in the form builder:
+  `FieldSetting::number('max', 'app.rating.max')->min('2')->colspan(6)`. See
+  [Field types](docs/developer/extending/field-types.md).
+
 ### Fixed
 
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's

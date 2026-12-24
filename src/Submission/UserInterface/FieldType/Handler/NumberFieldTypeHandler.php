@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
@@ -50,36 +51,11 @@ final class NumberFieldTypeHandler extends AbstractFieldTypeHandler implements W
     #[\Override]
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'min',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.number.min',
-                ],
-                'colspan' => 4,
-            ],
-            [
-                'name' => 'max',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.number.max',
-                ],
-                'colspan' => 4,
-            ],
-            [
-                'name' => 'step',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.number.step',
-                ],
-                'colspan' => 4,
-                'params' => [[
-                    'name' => 'step',
-                    'value' => '0.01',
-                ]],
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::number('min', 'yiggle_hive.form.field.number.min')->colspan(4),
+            FieldSetting::number('max', 'yiggle_hive.form.field.number.max')->colspan(4),
+            FieldSetting::number('step', 'yiggle_hive.form.field.number.step')->colspan(4)->step('0.01'),
+        );
     }
 
     #[\Override]

@@ -46,6 +46,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
@@ -66,14 +67,9 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements W
 
     public function getSuluProperties(): array
     {
-        return [
-            [
-                'name' => 'max',
-                'type' => 'number',
-                'meta' => ['title' => 'app.hive.rating.max'],
-                'colspan' => 6,
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::number('max', 'app.hive.rating.max')->min('2')->max('10')->colspan(6),
+        );
     }
 
     public function buildSymfonyOptions(array $config): array
@@ -105,7 +101,9 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements W
 
 - The **key** is stored with every answer. Never change it once forms use it. Two handlers with the same key fail
   the container build.
-- `getSuluProperties()` returns Sulu form properties. Their values arrive as `$config` in `buildSymfonyOptions()`
+- `getSuluProperties()` returns Sulu form properties; `FieldSetting` builds them (`textLine()`, `number()`,
+  `money()`, `toggle()`, `singleSelect()`, `block()` or `of()` for any other Sulu type). Their values arrive as
+  `$config` in `buildSymfonyOptions()`
   and `getConstraints()`, next to the bundle's own settings such as `label`. Treat `$config` as untrusted
   input: it is whatever the editor saved.
 - The bundle sets `label`, `required`, `constraints` and the row width after calling `buildSymfonyOptions()`;

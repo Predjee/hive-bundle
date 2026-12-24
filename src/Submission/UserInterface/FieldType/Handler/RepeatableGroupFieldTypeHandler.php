@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
@@ -48,85 +49,23 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
     #[\Override]
     public function getSuluProperties(): array
     {
-        $types = [];
+        $kinds = [];
         foreach ($this->registry->all() as $key => $handler) {
-            if ($key === self::KEY) {
-                continue;
-            }
-            if (! $handler->isAllowedInsideRepeatableGroup()) {
-                continue;
-            }
-
-            $types[$key] = [
-                'meta' => [
+            if ($key !== self::KEY && $handler->isAllowedInsideRepeatableGroup()) {
+                $kinds[$key] = [
                     'title' => 'yiggle_hive.form.field.type.' . $key,
-                ],
-                'properties' => $handler->getSuluProperties(),
-            ];
+                    'settings' => $handler->getSuluProperties(),
+                ];
+            }
         }
 
-        return [
-            [
-                'name' => 'minRows',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.repeatable_group.min_rows',
-                ],
-                'colspan' => 6,
-                'params' => [
-                    [
-                        'name' => 'min',
-                        'value' => '0',
-                    ],
-                    [
-                        'name' => 'step',
-                        'value' => '1',
-                    ],
-                ],
-            ],
-            [
-                'name' => 'maxRows',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.repeatable_group.max_rows',
-                ],
-                'colspan' => 6,
-                'params' => [
-                    [
-                        'name' => 'min',
-                        'value' => '0',
-                    ],
-                    [
-                        'name' => 'step',
-                        'value' => '1',
-                    ],
-                ],
-            ],
-            [
-                'name' => 'addLabel',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.repeatable_group.add_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'removeLabel',
-                'type' => 'text_line',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.repeatable_group.remove_label',
-                ],
-                'colspan' => 6,
-            ],
-            [
-                'name' => 'rowFields',
-                'type' => 'block',
-                'meta' => [
-                    'title' => 'yiggle_hive.form.field.repeatable_group.row_fields',
-                ],
-                'types' => $types,
-            ],
-        ];
+        return FieldSetting::list(
+            FieldSetting::number('minRows', 'yiggle_hive.form.field.repeatable_group.min_rows')->colspan(6)->min('0')->step('1'),
+            FieldSetting::number('maxRows', 'yiggle_hive.form.field.repeatable_group.max_rows')->colspan(6)->min('0')->step('1'),
+            FieldSetting::textLine('addLabel', 'yiggle_hive.form.field.repeatable_group.add_label')->colspan(6),
+            FieldSetting::textLine('removeLabel', 'yiggle_hive.form.field.repeatable_group.remove_label')->colspan(6),
+            FieldSetting::block('rowFields', 'yiggle_hive.form.field.repeatable_group.row_fields', $kinds),
+        );
     }
 
     #[\Override]
@@ -145,35 +84,18 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
     #[\Override]
     public function getConstraints(array $config): array
     {
-        $constraints = parent::getConstraints($config);
-        $minimum = max(0, FieldConfig::of($config)->int('minRows', 0));
-        $configuredMaximum = FieldConfig::of($config)->int('maxRows', 0);
+        $settings = FieldConfig::of($config);
+        $configuredMaximum = $settings->int('maxRows', 0);
         $globalMaximum = max(1, $this->maxRepeatableRows);
-        $maximum = $configuredMaximum > 0
-            ? min($configuredMaximum, $globalMaximum)
-            : $globalMaximum;
+        $message = fn (string $key): string => $this->translator->trans('yiggle_hive.form.validation.repeatable_group.' . $key, [], 'yiggle_hive');
 
-        $constraints[] = new Assert\Count(
-            min: $minimum,
-            max: $maximum,
-            exactMessage: $this->translator->trans(
-                'yiggle_hive.form.validation.repeatable_group.exact_rows',
-                [],
-                'yiggle_hive'
-            ),
-            minMessage: $this->translator->trans(
-                'yiggle_hive.form.validation.repeatable_group.min_rows',
-                [],
-                'yiggle_hive'
-            ),
-            maxMessage: $this->translator->trans(
-                'yiggle_hive.form.validation.repeatable_group.max_rows',
-                [],
-                'yiggle_hive'
-            ),
-        );
-
-        return $constraints;
+        return [...parent::getConstraints($config), new Assert\Count(
+            min: max(0, $settings->int('minRows', 0)),
+            max: $configuredMaximum > 0 ? min($configuredMaximum, $globalMaximum) : $globalMaximum,
+            exactMessage: $message('exact_rows'),
+            minMessage: $message('min_rows'),
+            maxMessage: $message('max_rows'),
+        )];
     }
 
     #[\Override]
