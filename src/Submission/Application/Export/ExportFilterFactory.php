@@ -113,29 +113,40 @@ final readonly class ExportFilterFactory
         if ($raw === null || $raw === '' || $raw === '[]') {
             return [];
         }
+        $fields = $this->questions->of($form);
 
+        return array_map(static fn (mixed $filter): ExportFieldFilter => self::fieldFilter($fields, $filter), self::decoded($raw));
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private static function decoded(mixed $raw): array
+    {
         $filters = \is_string($raw) ? json_decode($raw, true) : null;
         if (! \is_array($filters) || ! array_is_list($filters)) {
             throw new \InvalidArgumentException('Invalid answer filters.');
         }
 
-        $fields = $this->questions->of($form);
-        $result = [];
-        foreach ($filters as $filter) {
-            $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
-            $operator = \is_array($filter) && \is_string($filter['operator'] ?? null) ? ConditionOperator::tryFrom($filter['operator']) : null;
-            if ($field === null || $operator === null || ! \in_array($operator->value, $field['operators'], true)) {
-                throw new \InvalidArgumentException('Unknown field or operator in the answer filters.');
-            }
+        return $filters;
+    }
 
-            $reference = $field['group'] === null
-                ? new ConditionFieldReference($field['step'], $field['field'])
-                : new ConditionFieldReference(ConditionFieldReference::CURRENT_ROW, $field['field']);
-
-            $result[] = new ExportFieldFilter($field['step'], new ConditionRule($reference, $operator, $filter['value'] ?? null), $field['group']);
+    /**
+     * A filter on a question the form offers, with an operator that question allows; a question inside a repeatable
+     * group is tested per row.
+     *
+     * @param array<string, FilterField> $fields by key
+     */
+    private static function fieldFilter(array $fields, mixed $filter): ExportFieldFilter
+    {
+        $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
+        $operator = \is_array($filter) && \is_string($filter['operator'] ?? null) ? ConditionOperator::tryFrom($filter['operator']) : null;
+        if ($field === null || $operator === null || ! \in_array($operator->value, $field['operators'], true)) {
+            throw new \InvalidArgumentException('Unknown field or operator in the answer filters.');
         }
+        $reference = new ConditionFieldReference($field['group'] === null ? $field['step'] : ConditionFieldReference::CURRENT_ROW, $field['field']);
 
-        return $result;
+        return new ExportFieldFilter($field['step'], new ConditionRule($reference, $operator, $filter['value'] ?? null), $field['group']);
     }
 
     private function date(mixed $value): ?\DateTimeImmutable

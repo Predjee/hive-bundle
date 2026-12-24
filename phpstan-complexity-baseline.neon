@@ -97,12 +97,6 @@ parameters:
 			path: src/Notification/Application/Mail/Admin/ConfirmationSubmissionListColumn.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Composition\\MailAnswers\:\:fields\(\)" is 19, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Notification/Application/Mail/Composition/MailAnswers.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Recipient\\CustomerRecipientResolver\:\:findValueRecursive\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -211,12 +205,6 @@ parameters:
 			path: src/Shared/Infrastructure/Install/HostInstaller.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\UniqueTaggedKeysPass\:\:process\(\)" is 18, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/UniqueTaggedKeysPass.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\Inbox\\InboxAnswerFilters\:\:answersFrom\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -257,12 +245,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Application/Export/ExportAnswerCells.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFilterFactory\:\:fieldFilters\(\)" is 17, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Export/ExportFilterFactory.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportQuestions\:\:of\(\)" is 11, keep it under 8$#'

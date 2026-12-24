@@ -8,6 +8,8 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -35,26 +37,51 @@ final readonly class MailAnswers
     {
         $fields = [];
         foreach ($form->getSteps() as $step) {
-            $stepData = $visibleData[$step->getUuid()] ?? [];
-            if (! \is_array($stepData)) {
-                continue;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $name = $field->getName();
-                if (! ($isAdmin ? $stepField->isIncludeInAdminMail() : $stepField->isIncludeInCustomerMail()) || ! \array_key_exists($name, $stepData)) {
-                    continue;
-                }
-                $fields[] = [
-                    'label' => $field->getLabel() ?: $name,
-                    'value' => $this->variables->displayValue($field, $stepData[$name]),
-                    'width' => $stepField->getWidth() ?: 12,
-                    'files' => $this->fileLinks($field->getType(), $field->getConfig(), $stepData[$name], $submission, $isAdmin),
-                ];
+            $stepData = $visibleData[$step->getUuid()] ?? null;
+            if (\is_array($stepData)) {
+                $fields = [...$fields, ...$this->stepFields($step, $stepData, $submission, $isAdmin)];
             }
         }
 
         return $fields;
+    }
+
+    /**
+     * @param array<mixed> $stepData
+     *
+     * @return list<array{label: string, value: mixed, width: int, files: mixed}>
+     */
+    private function stepFields(Step $step, array $stepData, SubmissionInterface $submission, bool $isAdmin): array
+    {
+        $fields = [];
+        foreach ($step->getStepFields() as $stepField) {
+            $name = $stepField->getField()->getName();
+            if (self::inMail($stepField, $isAdmin) && \array_key_exists($name, $stepData)) {
+                $fields[] = $this->field($stepField, $stepData[$name], $submission, $isAdmin);
+            }
+        }
+
+        return $fields;
+    }
+
+    private static function inMail(StepField $stepField, bool $isAdmin): bool
+    {
+        return $isAdmin ? $stepField->isIncludeInAdminMail() : $stepField->isIncludeInCustomerMail();
+    }
+
+    /**
+     * @return array{label: string, value: mixed, width: int, files: mixed}
+     */
+    private function field(StepField $stepField, mixed $answer, SubmissionInterface $submission, bool $isAdmin): array
+    {
+        $field = $stepField->getField();
+
+        return [
+            'label' => $field->getLabel() ?: $field->getName(),
+            'value' => $this->variables->displayValue($field, $answer),
+            'width' => $stepField->getWidth() ?: 12,
+            'files' => $this->fileLinks($field->getType(), $field->getConfig(), $answer, $submission, $isAdmin),
+        ];
     }
 
     /**
