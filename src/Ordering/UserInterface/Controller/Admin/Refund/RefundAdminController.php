@@ -10,9 +10,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Ordering\Application\Admin\Input\RefundInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\RefundOrderMessage;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
@@ -35,8 +37,6 @@ final class RefundAdminController
 {
     use HandlesSynchronously;
 
-    public const string KEY_PATTERN = '/^[A-Za-z0-9-]{1,64}$/';
-
     public function __construct(
         private readonly GrantedOrders $orders,
         private readonly RefundableLines $lines,
@@ -51,19 +51,12 @@ final class RefundAdminController
     #[Route('/admin/api/hive/submissions/{uuid}/refund', name: 'hive_refund', methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, Request $request): JsonResponse
+    public function __invoke(string $uuid, #[MapRequestPayload] RefundInput $input, Request $request): JsonResponse
     {
         $order = $this->orders->forPaymentEditor($uuid);
-        $payload = $request->toArray();
-        $key = $payload['idempotencyKey'] ?? null;
-        if (! \is_string($key) || preg_match(self::KEY_PATTERN, $key) !== 1) {
-            return AdminAnswers::badRequest('A refund needs an idempotency key of letters, digits and dashes.');
-        }
-        $quantities = RefundQuantities::from($payload['quantities'] ?? null);
-        $releasePlaces = $payload['releasePlaces'] ?? false;
-        if (! \is_bool($releasePlaces)) {
-            return AdminAnswers::badRequest('releasePlaces must be true or false.');
-        }
+        $key = $input->idempotencyKey;
+        $quantities = $input->quantities();
+        $releasePlaces = $input->releasePlaces;
         $selection = $quantities === null ? null : $this->lines->selection($order, $quantities);
         $releasePlaces = $releasePlaces && ($this->reservations?->heldPlaces($order->getSubmission()) ?? 0) > 0;
 

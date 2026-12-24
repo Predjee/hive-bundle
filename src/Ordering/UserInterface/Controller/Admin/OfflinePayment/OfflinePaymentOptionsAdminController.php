@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Ordering\Application\Admin\Input\AdminDay;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
@@ -46,7 +47,7 @@ final readonly class OfflinePaymentOptionsAdminController
                 'id' => $payment->getId(),
                 'kind' => $payment->getKind()->value,
                 'amount' => $payment->getAmountMinor(),
-                'on' => $payment->getReceivedOn()->format(PaymentDay::FORMAT),
+                'on' => $payment->getReceivedOn()->format(AdminDay::FORMAT),
                 'reason' => $payment->getReason(),
             ], Order::of($order)->offlinePayments()->all()),
             'actions' => [
@@ -57,8 +58,8 @@ final readonly class OfflinePaymentOptionsAdminController
             ],
             'currency' => $order->getCurrency(),
             'locale' => $request->getLocale(),
-            'placedOn' => $order->getPlacedAt()->format(PaymentDay::FORMAT),
-            'today' => $this->clock->now()->format(PaymentDay::FORMAT),
+            'placedOn' => $order->getPlacedAt()->format(AdminDay::FORMAT),
+            'today' => $this->clock->now()->format(AdminDay::FORMAT),
             'consequences' => [
                 'invoice' => $this->invoices->sends($order),
             ],

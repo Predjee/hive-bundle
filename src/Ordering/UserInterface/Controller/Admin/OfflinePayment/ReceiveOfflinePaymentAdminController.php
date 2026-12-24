@@ -10,10 +10,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
+use Yiggle\Hive\Ordering\Application\Admin\Input\ReceiveOfflinePaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
@@ -46,25 +48,18 @@ final class ReceiveOfflinePaymentAdminController
 
     #[Route(OfflinePaymentOptionsAdminController::PATH, name: 'hive_offline_payment', methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, Request $request): JsonResponse
+    public function __invoke(string $uuid, #[MapRequestPayload] ReceiveOfflinePaymentInput $input, Request $request): JsonResponse
     {
         $order = $this->orders->forSubmissionEditor($uuid);
-        $payload = $request->toArray();
-        $day = PaymentDay::from($payload, 'receivedOn');
-        $amount = $payload['amount'] ?? null;
-        $sendInvoice = $payload['sendInvoice'] ?? false;
-        if ($day === null || ($amount !== null && ! \is_int($amount)) || ! \is_bool($sendInvoice)) {
-            return AdminAnswers::badRequest('receivedOn must be a date as YYYY-MM-DD, amount an integer in cents or absent, sendInvoice true or false.');
-        }
 
         try {
-            $payment = $this->handleSynchronously(new Envelope(new ReceiveOfflinePaymentMessage($uuid, $day, $amount), [new EnableFlushStamp()]));
+            $payment = $this->handleSynchronously(new Envelope(new ReceiveOfflinePaymentMessage($uuid, $input->day(), $input->amount), [new EnableFlushStamp()]));
         } catch (OfflinePaymentNotPossible $exception) {
             return $this->answers->refused($exception->getMessage(), $request->getLocale());
         }
 
         return new JsonResponse([
-            'message' => implode(' ', $this->messages($order, $payment, $sendInvoice, $request->getLocale())),
+            'message' => implode(' ', $this->messages($order, $payment, $input->sendInvoice, $request->getLocale())),
         ]);
     }
 

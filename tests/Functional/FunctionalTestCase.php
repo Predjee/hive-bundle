@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Shared\RecordingLogger;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
@@ -48,6 +49,23 @@ abstract class FunctionalTestCase extends WebTestCase
         foreach ($this->expectedErrors as $i => $pattern) {
             self::assertMatchesRegularExpression($pattern, $logged[$i]);
         }
+    }
+
+    /**
+     * The admin's answer to input it refused: the property and the message, in English, of the first problem.
+     */
+    protected static function assertInvalid(string $property, string $messageKey): void
+    {
+        $client = static::getClient();
+        \assert($client instanceof KernelBrowser);
+        $body = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $translator = static::getContainer()->get('translator');
+        \assert($translator instanceof TranslatorInterface);
+
+        self::assertIsArray($body);
+        self::assertSame($property, $body['property'] ?? null);
+        self::assertSame($translator->trans($messageKey, [], 'admin', 'en'), $body['message'] ?? null);
+        self::assertSame($body['message'], $body['errors'][0]['message'] ?? null);
     }
 
     protected function tearDown(): void

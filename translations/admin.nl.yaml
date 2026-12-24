@@ -1753,6 +1753,13 @@ yiggle_hive:
       invalid_count: 'Vul een aantal codes in van 1 tot {max}.'
       invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
       invalid_length: 'Kies 9 tot 20 tekens na het begin.'
+  validation:
+    invalid: "Deze waarde is niet geldig."
+    day: "Kies een dag."
+    amount: "Vul een bedrag in."
+    too_long: "Deze tekst is te lang."
+    idempotency_key: "Dit verzoek hoort niet bij een venster. Sluit het venster en probeer het opnieuw."
+    quantities: "Vul per regel een heel getal van nul of meer in."
   webhook:
     settings:
       title: Koppelingen

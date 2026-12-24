@@ -10,9 +10,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Ordering\Application\Admin\Input\PayBackOverpaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\PayBackOverpaymentMessage;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
@@ -40,19 +42,14 @@ final class PayBackOverpaymentAdminController
 
     #[Route(OfflinePaymentOptionsAdminController::PATH . '/pay-back', name: 'hive_offline_payment_pay_back', methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, Request $request): JsonResponse
+    public function __invoke(string $uuid, #[MapRequestPayload] PayBackOverpaymentInput $input, Request $request): JsonResponse
     {
         $order = $this->orders->forSubmissionEditor($uuid);
-        $payload = $request->toArray();
-        $day = PaymentDay::from($payload, 'paidBackOn');
-        $amount = $payload['amount'] ?? null;
-        if ($day === null || ! \is_int($amount)) {
-            return AdminAnswers::badRequest('paidBackOn must be a date as YYYY-MM-DD and amount an integer in cents.');
-        }
+        $amount = (int) $input->amount;
         $locale = $request->getLocale();
 
         try {
-            $this->handleSynchronously(new Envelope(new PayBackOverpaymentMessage($uuid, $amount, $day), [new EnableFlushStamp()]));
+            $this->handleSynchronously(new Envelope(new PayBackOverpaymentMessage($uuid, $amount, $input->day()), [new EnableFlushStamp()]));
         } catch (OfflinePaymentNotPossible $exception) {
             return $this->answers->refused($exception->getMessage(), $locale);
         }

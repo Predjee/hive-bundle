@@ -52,13 +52,6 @@ final readonly class AdminAnswers
         ], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
-    public static function badRequest(string $message): JsonResponse
-    {
-        return new JsonResponse([
-            'message' => $message,
-        ], Response::HTTP_BAD_REQUEST);
-    }
-
     public function amount(int $minor, string $currency, string $locale): string
     {
         return $this->money->format($minor, $currency, $locale);

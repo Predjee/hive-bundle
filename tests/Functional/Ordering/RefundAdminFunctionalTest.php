@@ -161,7 +161,8 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
             'releasePlaces' => 'yes',
         ]);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('releasePlaces', 'yiggle_hive.validation.invalid');
         self::assertSame([], $this->em->getRepository(Refund::class)->findAll());
     }
 
@@ -174,7 +175,8 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
             'idempotencyKey' => 'provider:1',
         ]);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('idempotencyKey', 'yiggle_hive.validation.idempotency_key');
         self::assertSame([], $this->em->getRepository(Refund::class)->findAll());
     }
 

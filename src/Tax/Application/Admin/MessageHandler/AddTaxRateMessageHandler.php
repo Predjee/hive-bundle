@@ -12,12 +12,9 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
-use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
-use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
-use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
@@ -45,11 +42,11 @@ final readonly class AddTaxRateMessageHandler
      */
     public function __invoke(AddTaxRateMessage $message): TaxRateEntry
     {
-        $country = $this->country($message->data['country'] ?? null);
-        $category = $this->category($message->data['category'] ?? null);
-        $rate = TaxRatePercentage::toPpm($message->data['rate'] ?? null)
-            ?? throw InvalidShopSettings::for('rate', self::ERROR . 'tax_rate');
-        $validFrom = $this->validFrom($message->data['validFrom'] ?? null);
+        $input = $message->input;
+        $country = $this->country($input->country);
+        $category = $input->taxCategory();
+        $rate = $input->ratePpm();
+        $validFrom = $this->validFrom($input->day());
 
         $entry = new TaxRateEntry($country, $category, $rate, $validFrom, $message->userId, $this->clock->now());
         $this->entries->add($entry);
@@ -65,36 +62,28 @@ final readonly class AddTaxRateMessageHandler
     /**
      * Another member state only for an EU seller taking over a rate from the official rate check.
      */
-    private function country(mixed $value): string
+    private function country(?string $value): string
     {
         $home = $this->seller->getJurisdiction()->country;
         if ($value === null || $value === '' || $value === $home) {
             return $home;
         }
-        if (! \is_string($value) || ! EuMemberStates::contains($value) || ! EuMemberStates::contains($home)) {
+        if (! EuMemberStates::contains($value) || ! EuMemberStates::contains($home)) {
             throw InvalidShopSettings::for('country', self::ERROR . 'country');
         }
 
         return $value;
     }
 
-    private function category(mixed $value): TaxCategory
+    /**
+     * A rate starts today at the earliest; one already in force is changed by adding a new one.
+     */
+    private function validFrom(\DateTimeImmutable $day): \DateTimeImmutable
     {
-        $category = \is_string($value) ? TaxCategory::tryFrom($value) : null;
-        if ($category === null || ! \in_array($category, SellerTaxRateSchedule::CATEGORIES, true)) {
-            throw InvalidShopSettings::for('category', self::ERROR . 'tax_category');
-        }
-
-        return $category;
-    }
-
-    private function validFrom(mixed $value): \DateTimeImmutable
-    {
-        $date = \is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
-        if ($date === false || $date->format('Y-m-d') !== $value || $date < $this->clock->now()->setTime(0, 0)) {
+        if ($day < $this->clock->now()->setTime(0, 0)) {
             throw InvalidShopSettings::for('validFrom', self::ERROR . 'tax_rate_date');
         }
 
-        return $date;
+        return $day;
     }
 }

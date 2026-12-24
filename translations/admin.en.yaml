@@ -1753,6 +1753,13 @@ yiggle_hive:
       invalid_count: 'Enter a number of codes from 1 to {max}.'
       invalid_prefix: 'The start of the codes can have at most 20 letters, digits or dashes.'
       invalid_length: 'Choose 9 to 20 characters after the start.'
+  validation:
+    invalid: "This value is not valid."
+    day: "Choose a day."
+    amount: "Enter an amount."
+    too_long: "This text is too long."
+    idempotency_key: "This request cannot be matched to a dialog. Close the dialog and try again."
+    quantities: "Enter a whole number of zero or more for each line."
   webhook:
     settings:
       title: Connections

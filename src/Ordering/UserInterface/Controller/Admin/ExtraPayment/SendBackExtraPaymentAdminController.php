@@ -10,9 +10,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Ordering\Application\Admin\Input\SendBackExtraPaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\RefundExtraPaymentMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
@@ -20,7 +22,6 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\Refund\RefundAdminController;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
@@ -46,13 +47,10 @@ final class SendBackExtraPaymentAdminController
     #[Route(ExtraPaymentOptionsAdminController::PATH, name: OrderingAdminKeys::EXTRA_PAYMENT_ROUTE, methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, string $paymentId, Request $request): JsonResponse
+    public function __invoke(string $uuid, string $paymentId, #[MapRequestPayload] SendBackExtraPaymentInput $input, Request $request): JsonResponse
     {
         $this->orders->paymentSubmission($uuid);
-        $key = $request->toArray()['idempotencyKey'] ?? null;
-        if (! \is_string($key) || preg_match(RefundAdminController::KEY_PATTERN, $key) !== 1) {
-            return AdminAnswers::badRequest('A refund needs an idempotency key of letters, digits and dashes.');
-        }
+        $key = $input->idempotencyKey;
         $locale = $request->getLocale();
 
         try {

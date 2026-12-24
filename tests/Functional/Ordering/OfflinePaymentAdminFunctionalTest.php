@@ -106,7 +106,8 @@ final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
             'receivedOn' => '14-12-2026',
         ]);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('receivedOn', 'yiggle_hive.validation.day');
         self::assertSame(OrderState::Placed, $this->order()->getState());
     }
 

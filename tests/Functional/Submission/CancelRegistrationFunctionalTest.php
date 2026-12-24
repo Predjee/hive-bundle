@@ -100,7 +100,8 @@ final class CancelRegistrationFunctionalTest extends FunctionalTestCase
             'releasePlaces' => 'yes',
         ]);
 
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('releasePlaces', 'yiggle_hive.validation.invalid');
         self::assertSame(SubmissionStatus::Completed, $this->submission()->getStatus());
     }
 

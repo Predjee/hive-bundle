@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Shared\UserInterface\Http;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Component\Validator\ConstraintViolation;
+use Symfony\Component\Validator\ConstraintViolationList;
+use Symfony\Component\Validator\Exception\ValidationFailedException;
+use Yiggle\Hive\Shared\UserInterface\Http\AdminValidationFailureListener;
+
+final class AdminValidationFailureListenerTest extends TestCase
+{
+    public function testEveryProblemIsListedAndTheFirstLeads(): void
+    {
+        $event = $this->event('/admin/api/hive/submissions/x/cancel', [
+            $this->violation('yiggle_hive.validation.day', 'receivedOn'),
+            $this->violation('This value should be of type bool.', 'sendInvoice'),
+        ]);
+
+        new AdminValidationFailureListener(new IdentityTranslator())($event);
+
+        self::assertSame(422, $event->getResponse()?->getStatusCode());
+        self::assertSame([
+            'message' => 'yiggle_hive.validation.day',
+            'detail' => 'yiggle_hive.validation.day',
+            'property' => 'receivedOn',
+            'errors' => [
+                [
+                    'property' => 'receivedOn',
+                    'message' => 'yiggle_hive.validation.day',
+                ],
+                [
+                    'property' => 'sendInvoice',
+                    'message' => 'yiggle_hive.validation.invalid',
+                ],
+            ],
+        ], json_decode((string) $event->getResponse()->getContent(), true));
+    }
+
+    public function testOtherPathsKeepSymfonysAnswer(): void
+    {
+        $event = $this->event('/api/orders', [$this->violation('yiggle_hive.validation.day', 'day')]);
+
+        new AdminValidationFailureListener(new IdentityTranslator())($event);
+
+        self::assertNull($event->getResponse());
+    }
+
+    /**
+     * @param list<ConstraintViolation> $violations
+     */
+    private function event(string $path, array $violations): ExceptionEvent
+    {
+        $failure = new ValidationFailedException(null, new ConstraintViolationList($violations));
+
+        return new ExceptionEvent($this->createStub(HttpKernelInterface::class), Request::create($path, 'POST'), HttpKernelInterface::MAIN_REQUEST, new HttpException(422, 'invalid', $failure));
+    }
+
+    private function violation(string $template, string $path): ConstraintViolation
+    {
+        return new ConstraintViolation($template, $template, [], null, $path, null);
+    }
+}

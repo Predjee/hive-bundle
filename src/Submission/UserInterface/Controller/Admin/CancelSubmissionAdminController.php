@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
@@ -21,6 +22,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Mail\RegistrationMailType;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Submission\Application\Admin\Input\CancelSubmissionInput;
 use Yiggle\Hive\Submission\Application\Admin\Message\CancelSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
@@ -69,19 +71,12 @@ final class CancelSubmissionAdminController extends AbstractController
 
     #[Route('/admin/api/hive/submissions/{uuid}/cancel', name: 'hive_submissions_cancel', methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function cancel(string $uuid, Request $request): JsonResponse
+    public function cancel(string $uuid, #[MapRequestPayload] CancelSubmissionInput $input, Request $request): JsonResponse
     {
         if (! $this->granted($uuid)->getStatus()->canBeCancelled()) {
             return $this->alreadyCancelled($request);
         }
-        $releasePlaces = $request->toArray()['releasePlaces'] ?? false;
-        if (! \is_bool($releasePlaces)) {
-            return new JsonResponse([
-                'message' => 'releasePlaces must be true or false.',
-            ], Response::HTTP_BAD_REQUEST);
-        }
-
-        $this->handleSynchronously(new Envelope(new CancelSubmissionMessage($uuid, $releasePlaces), [new EnableFlushStamp()]));
+        $this->handleSynchronously(new Envelope(new CancelSubmissionMessage($uuid, $input->releasePlaces), [new EnableFlushStamp()]));
 
         return new JsonResponse([
             'message' => $this->trans('done', $request),

@@ -10,9 +10,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Ordering\Application\Admin\Input\SettlePaymentDifferenceInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\SettlePaymentDifferenceMessage;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
@@ -41,19 +43,13 @@ final class SettlePaymentDifferenceAdminController
 
     #[Route(OfflinePaymentOptionsAdminController::PATH . '/difference', name: 'hive_offline_payment_difference', methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, Request $request): JsonResponse
+    public function __invoke(string $uuid, #[MapRequestPayload] SettlePaymentDifferenceInput $input, Request $request): JsonResponse
     {
         $order = $this->orders->forSubmissionEditor($uuid);
-        $payload = $request->toArray();
-        $day = PaymentDay::from($payload, 'settledOn');
-        $reason = $payload['reason'] ?? null;
-        if ($day === null || ! \is_string($reason)) {
-            return AdminAnswers::badRequest('settledOn must be a date as YYYY-MM-DD and reason a text.');
-        }
         $locale = $request->getLocale();
 
         try {
-            $payment = $this->handleSynchronously(new Envelope(new SettlePaymentDifferenceMessage($uuid, $reason, $day), [new EnableFlushStamp()]));
+            $payment = $this->handleSynchronously(new Envelope(new SettlePaymentDifferenceMessage($uuid, $input->reason, $input->day()), [new EnableFlushStamp()]));
         } catch (OfflinePaymentNotPossible $exception) {
             return $this->answers->refused($exception->getMessage(), $locale);
         }
