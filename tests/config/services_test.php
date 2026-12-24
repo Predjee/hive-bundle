@@ -71,6 +71,7 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\AdminWriteRequestListener;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RequiresPermissionListener;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
@@ -157,6 +158,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestFormAccess::class);
     $services->alias(FormAccessInterface::class, TestFormAccess::class);
 
+    $services->set(AdminWriteRequestListener::class)->autoconfigure();
     $services->set(RequiresPermissionListener::class)
         ->arg('$securityChecker', service(TestSecurityChecker::class))
         ->tag('kernel.event_listener', [

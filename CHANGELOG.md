@@ -73,6 +73,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- **The admin API refuses a POST a form on another site could send.** A POST to `/admin/api/hive/*` must be JSON or
+  carry `X-Requested-With: XMLHttpRequest`, as Sulu's admin sends it, so CSRF protection no longer depends on the
+  session cookie's SameSite setting. A script of the host that posts form data there adds the header.
+- **The invoice layout preview shows the latest invoice only to who may see invoices**, as every other invoice screen.
 - **A list that failed to load no longer looks empty.** The forms list and the other Sulu lists drawn by the Hive
   table say when the login ended or the load failed, with a button to log in again or reload.
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's

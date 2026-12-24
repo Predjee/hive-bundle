@@ -80,7 +80,9 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
             'http_code' => 200,
         ]));
 
-        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -115,7 +117,9 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
             'http_code' => 500,
         ]));
 
-        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -129,7 +133,9 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm('https://127.0.0.1/hook');
         $this->receiverAnswers(new MockResponse('ok'));
 
-        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -143,10 +149,14 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
 
-        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/other/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/other/test', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->client->request('POST', '/admin/api/hive/forms/missing/webhooks/hook/secret');
+        $this->client->request('POST', '/admin/api/hive/forms/missing/webhooks/hook/secret', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
@@ -154,7 +164,9 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm(self::URL);
 
-        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/secret');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/secret', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         $secret = $this->json()['secret'];

@@ -142,7 +142,9 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
 
     public function testThePreviewMatchesTheFileColumnsToTheCatalogue(): void
     {
-        $this->client->request('POST', '/admin/api/hive/catalog/imports?locale=en', files: [
+        $this->client->request('POST', '/admin/api/hive/catalog/imports?locale=en', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ], files: [
             'file' => $this->upload($this->csv([['SKU', 'Name (EN)', 'colour'], ['TS', 'Tee', 'red']])),
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -171,7 +173,9 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
      */
     private function import(string $csv, bool $trial): array
     {
-        $this->client->request('POST', '/admin/api/hive/catalog/imports?locale=en', files: [
+        $this->client->request('POST', '/admin/api/hive/catalog/imports?locale=en', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ], files: [
             'file' => $this->upload($csv),
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED, (string) $this->client->getResponse()->getContent());

@@ -56,7 +56,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/hive/submissions/unsent/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/unsent/resend-confirmation', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertSame('sent_all', $this->json()['result']);
@@ -75,7 +77,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/hive/submissions/sent/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/sent/resend-confirmation', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertSame('sent_to_customer', $this->json()['result']);
@@ -90,7 +94,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/hive/submissions/open/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/open/resend-confirmation', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('not_finished', $this->json()['result']);

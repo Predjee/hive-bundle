@@ -72,7 +72,9 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $brand->rebrand(BrandColor::fromHex('#ff6600'), null);
         $this->em->flush();
 
-        $this->client->request('POST', '/admin/api/hive/forms/test-mail-form/test-mail');
+        $this->client->request('POST', '/admin/api/hive/forms/test-mail-form/test-mail', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertEmailCount(2);
@@ -95,7 +97,9 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(TestAdminMailRecipient::class, $recipient);
         $recipient->email = null;
 
-        $this->client->request('POST', '/admin/api/hive/forms/test-mail-form/test-mail');
+        $this->client->request('POST', '/admin/api/hive/forms/test-mail-form/test-mail', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertEmailCount(0);

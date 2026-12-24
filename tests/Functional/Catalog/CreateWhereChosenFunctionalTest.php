@@ -65,6 +65,21 @@ final class CreateWhereChosenFunctionalTest extends CatalogFunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
+    public function testAFormOnAnotherSiteCannotAddAChoice(): void
+    {
+        $uri = '/admin/api/hive/catalog/properties/' . $this->colour()->getId() . '/choices?locale=en';
+
+        $this->client->request('POST', $uri, [
+            'label' => 'Mint',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->client->jsonRequest('POST', $uri, [
+            'label' => 'Mint',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+    }
+
     private function colour(): Attribute
     {
         $colour = $this->dispatch($this->createAttribute([

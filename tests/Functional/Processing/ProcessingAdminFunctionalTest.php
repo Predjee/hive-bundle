@@ -55,7 +55,9 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
     public function testUnknownFailedMessageIsNotFound(): void
     {
         $this->expectLoggedErrors('/NotFoundHttpException/');
-        $this->client->request('POST', '/admin/api/hive/processing/failed-messages/unknown/retry');
+        $this->client->request('POST', '/admin/api/hive/processing/failed-messages/unknown/retry', server: [
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ]);
 
         self::assertResponseStatusCodeSame(404);
     }
