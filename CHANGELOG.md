@@ -7,6 +7,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-24
+
 ### Added
 
 - **Hive mails on their own transport.** `yiggle_hive.mail.transport` names a transport under
