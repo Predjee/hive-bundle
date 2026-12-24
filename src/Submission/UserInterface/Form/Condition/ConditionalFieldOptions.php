@@ -57,17 +57,10 @@ final readonly class ConditionalFieldOptions
         $fieldOptions['constraints'] = [
             ...(\is_array($fieldOptions['constraints'] ?? null) ? $fieldOptions['constraints'] : []),
             new Callback(function (mixed $value, ExecutionContextInterface $context) use ($config, $answers): void {
-                $hidden = $this->evaluator->hiddenOptionValues($config, $answers());
-                $chosen = \is_array($value) ? $value : [$value];
-
-                foreach ($chosen as $item) {
-                    if (\is_scalar($item) && \in_array((string) $item, $hidden, true)) {
-                        $context->buildViolation('yiggle_hive.submission.validation.option_unavailable')
-                            ->setTranslationDomain('yiggle_hive')
-                            ->addViolation();
-
-                        return;
-                    }
+                if (self::choosesAny($value, $this->evaluator->hiddenOptionValues($config, $answers()))) {
+                    $context->buildViolation('yiggle_hive.submission.validation.option_unavailable')
+                        ->setTranslationDomain('yiggle_hive')
+                        ->addViolation();
                 }
             }),
         ];
@@ -87,5 +80,20 @@ final readonly class ConditionalFieldOptions
         }
 
         return $fieldOptions;
+    }
+
+    /**
+     * @param list<string> $values
+     */
+    private static function choosesAny(mixed $chosen, array $values): bool
+    {
+        $isAmong = array_fill_keys($values, true);
+        foreach (\is_array($chosen) ? $chosen : [$chosen] as $item) {
+            if (\is_scalar($item) && isset($isAmong[(string) $item])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

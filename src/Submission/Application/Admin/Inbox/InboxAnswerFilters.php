@@ -54,18 +54,33 @@ final readonly class InboxAnswerFilters
         $answers = [];
         foreach ($chosen as $key => $values) {
             $question = $questions[$key] ?? throw new \InvalidArgumentException('Unknown question in the answer filter.');
-            $offered = array_column($question['options'], 'value');
-            $picked = [];
-            foreach (\is_array($values) ? $values : [$values] as $value) {
-                \is_string($value) && \in_array($value, $offered, true) || throw new \InvalidArgumentException('Unknown option in the answer filter.');
-                $picked[$value] = true;
-            }
+            $picked = self::picked($question['options'], \is_array($values) ? $values : [$values]);
             if ($picked !== []) {
-                $answers[(string) $key] = array_map(strval(...), array_keys($picked));
+                $answers[(string) $key] = $picked;
             }
         }
 
         return $answers;
+    }
+
+    /**
+     * @param list<array{value: string, label: string}> $options
+     * @param array<mixed>                                $values
+     *
+     * @return list<string> each chosen value once
+     */
+    private static function picked(array $options, array $values): array
+    {
+        $offered = array_fill_keys(array_column($options, 'value'), true);
+        $picked = [];
+        foreach ($values as $value) {
+            if (! \is_string($value) || ! isset($offered[$value])) {
+                throw new \InvalidArgumentException('Unknown option in the answer filter.');
+            }
+            $picked[$value] = true;
+        }
+
+        return array_map(strval(...), array_keys($picked));
     }
 
     /**

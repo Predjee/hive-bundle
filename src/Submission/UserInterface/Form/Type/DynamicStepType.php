@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormConfigInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
@@ -223,19 +224,27 @@ final class DynamicStepType extends AbstractType
             if (\is_string($value) && $config->getOption('trim', false)) {
                 $value = trim($value);
             }
-            try {
-                foreach (array_reverse($config->getViewTransformers()) as $transformer) {
-                    $value = $transformer->reverseTransform($value);
-                }
-                foreach (array_reverse($config->getModelTransformers()) as $transformer) {
-                    $value = $transformer->reverseTransform($value);
-                }
-                $answers[$name] = $value;
-            } catch (TransformationFailedException) {
-                $answers[$name] = null;
-            }
+            $answers[$name] = self::reverseTransformed($config, $value);
         }
 
         return $answers;
+    }
+
+    /**
+     * The value as the field's model holds it; null for a value its transformers refuse.
+     *
+     * @param FormConfigInterface<mixed> $config
+     */
+    private static function reverseTransformed(FormConfigInterface $config, mixed $value): mixed
+    {
+        try {
+            foreach ([...array_reverse($config->getViewTransformers()), ...array_reverse($config->getModelTransformers())] as $transformer) {
+                $value = $transformer->reverseTransform($value);
+            }
+
+            return $value;
+        } catch (TransformationFailedException) {
+            return null;
+        }
     }
 }

@@ -105,7 +105,14 @@ final class TaxRateFinding
      */
     public function sameAs(self $other): bool
     {
-        return [$this->country, $this->category, $this->kind, $this->appliesOn->format('Y-m-d'), $this->officialRates, $this->shopRateBasisPoints]
-            === [$other->country, $other->category, $other->kind, $other->appliesOn->format('Y-m-d'), $other->officialRates, $other->shopRateBasisPoints];
+        return $this->identity() === $other->identity();
+    }
+
+    /**
+     * What makes two findings the same, as one key.
+     */
+    public function identity(): string
+    {
+        return (string) json_encode([$this->country, $this->category, $this->kind, $this->appliesOn->format('Y-m-d'), $this->officialRates, $this->shopRateBasisPoints], \JSON_THROW_ON_ERROR);
     }
 }

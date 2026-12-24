@@ -109,18 +109,6 @@ parameters:
 			path: src/Shared/Infrastructure/Install/HostInstaller.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Admin\\Inbox\\InboxAnswerFilters\:\:answersFrom\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Admin/Inbox/InboxAnswerFilters.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\SubmissionExportFilter\:\:matchingRows\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Export/SubmissionExportFilter.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Summary\\AnswerSummaryBuilder\:\:entry\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -137,27 +125,3 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Infrastructure/Security/ReturnUrlService.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Condition\\ConditionalFieldOptions\:\:withOptionRules\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Condition/ConditionalFieldOptions.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Flow\\SubmissionFlowType\:\:isLastVisibleStep\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Flow/SubmissionFlowType.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\DynamicStepType\:\:normalizedAnswers\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Type/DynamicStepType.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Doctrine\\TaxRateFindingRepository\:\:replaceAll\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Infrastructure/Doctrine/TaxRateFindingRepository.php

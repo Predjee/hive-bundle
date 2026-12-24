@@ -45,17 +45,29 @@ final class TaxRateFindingRepository extends ServiceEntityRepository implements 
     {
         $manager = $this->getEntityManager();
         $manager->wrapInTransaction(function () use ($manager, $findings): void {
-            $existing = $this->findAll();
-            foreach ($existing as $finding) {
-                if (! array_any($findings, $finding->sameAs(...))) {
-                    $manager->remove($finding);
-                }
+            $existing = self::byIdentity($this->findAll());
+            $wanted = self::byIdentity($findings);
+            foreach (array_diff_key($existing, $wanted) as $gone) {
+                $manager->remove($gone);
             }
-            foreach ($findings as $finding) {
-                if (! array_any($existing, $finding->sameAs(...))) {
-                    $manager->persist($finding);
-                }
+            foreach (array_diff_key($wanted, $existing) as $new) {
+                $manager->persist($new);
             }
         });
+    }
+
+    /**
+     * @param iterable<TaxRateFinding> $findings
+     *
+     * @return array<string, TaxRateFinding>
+     */
+    private static function byIdentity(iterable $findings): array
+    {
+        $byIdentity = [];
+        foreach ($findings as $finding) {
+            $byIdentity[$finding->identity()] ??= $finding;
+        }
+
+        return $byIdentity;
     }
 }

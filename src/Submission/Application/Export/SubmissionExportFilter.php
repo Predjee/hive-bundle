@@ -41,22 +41,51 @@ final readonly class SubmissionExportFilter
     {
         $allowed = null;
         foreach ($this->fields as $field) {
-            $set = new ConditionSet('all', [$field->rule]);
-            if (! $field->isRowFilter()) {
-                if (! $evaluator->isSatisfied($set, $data)) {
-                    return false;
-                }
-                continue;
+            $matching = $this->matching($evaluator, $field, $data);
+            if ($matching === false) {
+                return false;
             }
-
-            $matching = self::matchingRowsOf($evaluator, $set, $data, $data[$field->stepUuid][$field->group] ?? []);
-            $allowed = $allowed === null ? $matching : array_values(array_intersect($allowed, $matching));
+            $allowed = self::narrowed($allowed, $matching);
             if ($allowed === []) {
                 return false;
             }
         }
 
         return $allowed;
+    }
+
+    /**
+     * The rows both let through; null lets every row through.
+     *
+     * @param list<int>|null $allowed
+     * @param list<int>|null $matching
+     *
+     * @return list<int>|null
+     */
+    private static function narrowed(?array $allowed, ?array $matching): ?array
+    {
+        if ($allowed === null || $matching === null) {
+            return $allowed ?? $matching;
+        }
+
+        return array_values(array_intersect($allowed, $matching));
+    }
+
+    /**
+     * The rows a row filter lets through; for a filter on the whole submission null when it passes, false when not.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return list<int>|false|null
+     */
+    private function matching(ConditionEvaluatorInterface $evaluator, ExportFieldFilter $field, array $data): array|false|null
+    {
+        $set = new ConditionSet('all', [$field->rule]);
+        if (! $field->isRowFilter()) {
+            return $evaluator->isSatisfied($set, $data) ? null : false;
+        }
+
+        return self::matchingRowsOf($evaluator, $set, $data, $data[$field->stepUuid][$field->group] ?? []);
     }
 
     /**

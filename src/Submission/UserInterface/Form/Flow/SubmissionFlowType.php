@@ -203,19 +203,12 @@ final class SubmissionFlowType extends AbstractFlowType
             return true;
         }
 
-        $earlierStepUuids = array_map(static fn (Step $step): string => $step->getUuid(), \array_slice($steps, 0, $current));
+        $earlier = array_fill_keys(array_map(static fn (Step $step): string => $step->getUuid(), \array_slice($steps, 0, $current)), true);
         $visibility = $this->visibility($steps[0]->getForm(), $storage->load());
-
         foreach ($later as $step) {
             $conditions = $step->getConditions();
-            if ($conditions === null || $visibility->isStepVisible($step->getUuid())) {
+            if ($conditions === null || $visibility->isStepVisible($step->getUuid()) || ! self::onlyAsks($conditions, $earlier)) {
                 return false;
-            }
-
-            foreach ($conditions->rules as $rule) {
-                if (! \in_array($rule->field->stepUuid, $earlierStepUuids, true)) {
-                    return false;
-                }
             }
         }
 
@@ -246,5 +239,21 @@ final class SubmissionFlowType extends AbstractFlowType
     {
         $visibility = $this->visibility($hiveForm, $storage->load());
         return array_any(\array_slice($cursor->getSteps(), 0, $cursor->getStepIndex()), fn (string $stepUuid): bool => $visibility->isStepVisible($stepUuid));
+    }
+
+    /**
+     * Whether the conditions only read answers of these steps, so no answer still to come can make them true.
+     *
+     * @param array<string, true> $steps by uuid
+     */
+    private static function onlyAsks(ConditionSet $conditions, array $steps): bool
+    {
+        foreach ($conditions->rules as $rule) {
+            if (! isset($steps[$rule->field->stepUuid])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
