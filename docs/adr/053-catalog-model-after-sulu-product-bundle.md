@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-12-23). Amends [ADR 023](023-one-package-with-catalog-and-shop.md) §3 and §5; its other decisions stay.
+The roles *SEO title* and *SEO description* are replaced by SEO on the record in
+[ADR 058](058-product-preview-and-seo-on-the-record.md) (2026-12-24).
 
 ## Context
 

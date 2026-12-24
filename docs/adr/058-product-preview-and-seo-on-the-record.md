@@ -2,8 +2,8 @@
 
 ## Status
 
-Proposed (2026-12-24). Would amend [ADR 053](053-catalog-model-after-sulu-product-bundle.md) (the roles *SEO title*
-and *SEO description* of a product type) once accepted.
+Accepted (2026-12-24). Amends [ADR 053](053-catalog-model-after-sulu-product-bundle.md): the roles *SEO title* and *SEO
+description* of a product type are replaced by SEO on the record.
 
 ## Context
 
