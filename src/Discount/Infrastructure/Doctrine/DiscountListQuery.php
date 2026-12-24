@@ -6,13 +6,19 @@ namespace Yiggle\Hive\Discount\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Yiggle\Hive\Discount\Application\Admin\DiscountListCriteria;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListQueryInterface;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Discount\Domain\Model\DiscountCodeUses;
+use Yiggle\Hive\Discount\Domain\Model\DiscountStanding;
+use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
- * Pages over two tables without a UNION, which DQL lacks: reads only the keys of both, merges them and loads one page.
- * The generated codes of a series are never read here.
+ * Pages over two tables without a UNION, which DQL lacks: reads only the keys of both with what decides where they
+ * stand, merges them and loads one page. The generated codes of a series are only counted here.
+ *
+ * @phpstan-type Key array{uuid: string, createdAt: \DateTimeImmutable, class: class-string<DiscountCode>|class-string<DiscountCodeSeries>, standing: DiscountStanding}
  *
  * @internal
  */
@@ -20,16 +26,21 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private DiscountCodeRepositoryInterface $codes,
     ) {
     }
 
     #[\Override]
-    public function findPage(int $page, int $limit, ?string $search, array $deniedForms = []): array
+    public function findPage(int $page, int $limit, DiscountListCriteria $criteria): array
     {
         $keys = [
-            ...$this->keys($this->codes($search, $deniedForms), 'd', DiscountCode::class),
-            ...$this->keys($this->series($search, $deniedForms), 's', DiscountCodeSeries::class),
+            ...$this->codeKeys($criteria),
+            ...$this->seriesKeys($criteria),
         ];
+        $standings = array_count_values(array_map(static fn (array $key): string => $key['standing']->value, $keys));
+        if ($criteria->standing !== null) {
+            $keys = array_values(array_filter($keys, static fn (array $key): bool => $key['standing'] === $criteria->standing));
+        }
         usort($keys, static fn (array $a, array $b): int => [$b['createdAt'], $b['uuid']] <=> [$a['createdAt'], $a['uuid']]);
         $pageKeys = \array_slice($keys, ($page - 1) * $limit, $limit);
 
@@ -39,6 +50,7 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
         return [
             'items' => $items,
             'total' => \count($keys),
+            'standings' => $standings,
         ];
     }
 
@@ -86,18 +98,49 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
     }
 
     /**
-     * @param 'd'|'s'                                                $alias
-     * @param class-string<DiscountCode>|class-string<DiscountCodeSeries> $class
-     *
-     * @return list<array{uuid: string, createdAt: \DateTimeImmutable, class: class-string<DiscountCode>|class-string<DiscountCodeSeries>}>
+     * @return list<Key>
      */
-    private function keys(QueryBuilder $qb, string $alias, string $class): array
+    private function codeKeys(DiscountListCriteria $criteria): array
     {
-        /** @var list<array{uuid: string, createdAt: \DateTimeImmutable}> $rows */
-        $rows = $qb->select($alias . '.uuid AS uuid', $alias . '.createdAt AS createdAt')->getQuery()->getArrayResult();
+        /** @var list<array{uuid: string, createdAt: \DateTimeImmutable, active: bool, validFrom: ?\DateTimeImmutable, validUntil: ?\DateTimeImmutable, maxUses: ?int, uses: int}> $rows */
+        $rows = $this->codes($criteria->search, $criteria->deniedForms)
+            ->select('d.uuid AS uuid', 'd.createdAt AS createdAt', 'd.active AS active', 'd.validFrom AS validFrom', 'd.validUntil AS validUntil', 'd.usage.maxUses AS maxUses', 'd.usage.uses AS uses')
+            ->getQuery()
+            ->getArrayResult();
 
-        return array_map(static fn (array $row): array => $row + [
-            'class' => $class,
+        return array_map(static fn (array $row): array => [
+            'uuid' => $row['uuid'],
+            'createdAt' => $row['createdAt'],
+            'class' => DiscountCode::class,
+            'standing' => DiscountStanding::of($row['active'], $row['validFrom'], $row['validUntil'], DiscountCodeUses::leftOf($row['maxUses'], $row['uses']), $criteria->now),
+        ], $rows);
+    }
+
+    /**
+     * A series has a use left while one of its codes is unused.
+     *
+     * @return list<Key>
+     */
+    private function seriesKeys(DiscountListCriteria $criteria): array
+    {
+        /** @var list<array{uuid: string, createdAt: \DateTimeImmutable, active: bool, validFrom: ?\DateTimeImmutable, validUntil: ?\DateTimeImmutable}> $rows */
+        $rows = $this->series($criteria->search, $criteria->deniedForms)
+            ->select('s.uuid AS uuid', 's.createdAt AS createdAt', 's.active AS active', 's.validFrom AS validFrom', 's.validUntil AS validUntil')
+            ->getQuery()
+            ->getArrayResult();
+        $usage = $rows === [] ? [] : $this->codes->usageBySeries(array_column($rows, 'uuid'));
+
+        return array_map(static fn (array $row): array => [
+            'uuid' => $row['uuid'],
+            'createdAt' => $row['createdAt'],
+            'class' => DiscountCodeSeries::class,
+            'standing' => DiscountStanding::of(
+                $row['active'],
+                $row['validFrom'],
+                $row['validUntil'],
+                ($usage[$row['uuid']]['used'] ?? 0) < ($usage[$row['uuid']]['total'] ?? 0),
+                $criteria->now,
+            ),
         ], $rows);
     }
 

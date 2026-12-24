@@ -1702,7 +1702,6 @@ yiggle_hive:
       empty: 'Nog geen kortingscodes'
       empty_next: 'Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
       add_first: 'Kortingscode toevoegen'
-      name: 'Code of naam'
       kind: Soort
       kind_question: 'Wat voor korting wil je toevoegen?'
       kind_code: 'Eén code voor iedereen'
@@ -1740,6 +1739,34 @@ yiggle_hive:
       invalid_max_uses: 'Vul een aantal van 1 of meer in, of laat het leeg.'
       invalid_date: 'Een van de datums is niet geldig.'
       until_before_from: 'De einddatum ligt voor de begindatum.'
+      list: 'Kortingscodes en reeksen'
+      search: Zoeken
+      search_placeholder: 'Code of naam'
+      chips: Toon
+      pane: Kortingscode
+      pick_one: 'Kies links een code of reeks om te zien hoe hij wordt gebruikt.'
+      show_all: 'Alle kortingscodes tonen'
+      empty_search: 'Geen code of reeks past bij “{search}”.'
+      empty_chip:
+        all: 'Hier staan geen kortingscodes.'
+        usable: 'Geen code is nu te gebruiken.'
+        scheduled: 'Geen code wacht om te beginnen.'
+        ended: 'Geen code is afgelopen.'
+        off: 'Geen code staat uit.'
+      chip:
+        all: Alle
+        usable: 'Te gebruiken'
+        scheduled: 'Nog niet begonnen'
+        ended: 'Verlopen of op'
+        off: 'Uitgezet'
+      edit: Bewerken
+      open: Openen
+      delete:
+        title: 'Deze korting verwijderen?'
+        consequence: '{name} kan niet meer worden gebruikt. Inschrijvingen die hem al gebruikten, houden hun korting.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: Verwijderen
+        error: 'De korting kon niet worden verwijderd. Probeer het opnieuw.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
     discount_series:
       codes_empty: 'Nog geen codes in deze reeks'
@@ -1967,6 +1994,11 @@ yiggle_hive:
       search_resource: 'Facturen en creditnota''s'
       issued: Verstuurd
       credited: Gecrediteerd
+    discount:
+      usable: 'Te gebruiken'
+      scheduled: 'Nog niet begonnen'
+      ended: 'Verlopen of op'
+      off: Uitgezet
     refund:
       pending: 'Wordt terugbetaald'
       completed: Terugbetaald
@@ -1990,7 +2022,7 @@ yiggle_hive:
       form_edit_insights_activity: 'Wie dit formulier wijzigde en wanneer.'
       form_edit_insights_reference: 'De pagina''s waarop dit formulier staat. Een formulier dat nog op een pagina staat, kun je niet zomaar verwijderen.'
       form_edit_permissions: 'Welke rollen dit formulier mogen zien en wijzigen. Zonder instellingen hier gelden de algemene rechten van de rollen.'
-      discount_codes_list: 'Alle kortingscodes en reeksen persoonlijke codes. Een code werkt alleen op formulieren waar kortingscodes aan staan.'
+      discount_codes_list: 'Alle kortingscodes en reeksen persoonlijke codes, naast de gekozen code: wat hij geeft, tot wanneer, hoe vaak hij is gebruikt en of hij nu te gebruiken is. Een code werkt alleen op formulieren waar kortingscodes aan staan.'
       discount_kind: 'Kies één code die iedereen mag gebruiken, of een reeks persoonlijke codes die elk één keer werken.'
       discount_open: 'Opent de code of reeks die je koos.'
       discount_code_add_details: 'Eén code voor iedereen: de korting, hoe lang hij geldig is, hoe vaak hij gebruikt mag worden en op welke formulieren.'

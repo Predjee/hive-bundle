@@ -1,0 +1,57 @@
+@import '../../shared/ui/tokens.scss';
+
+.detail {
+    display: grid;
+    gap: $space-l;
+    padding: $space-l;
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-s $space-m;
+}
+
+.name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-s;
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: $space-m;
+    margin: 0;
+}
+
+.fact {
+    min-width: 0;
+
+    dt {
+        color: $color-muted;
+        font-size: $font-size-small;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}

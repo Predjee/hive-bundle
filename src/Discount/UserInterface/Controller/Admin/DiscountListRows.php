@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Discount\Application\Admin\DiscountListView;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Discount\Domain\Model\DiscountStanding;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 
@@ -29,11 +31,27 @@ final readonly class DiscountListRows
     }
 
     /**
+     * Every view chip with its count; all is the sum of where each discount stands.
+     *
+     * @param array<string, int> $standings by standing
+     *
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    public function counts(array $standings, string $locale): array
+    {
+        return array_map(fn (DiscountListView $view): array => [
+            'key' => $view->value,
+            'label' => $this->trans($view->label(), $locale),
+            'count' => $view === DiscountListView::All ? array_sum($standings) : $standings[$view->value] ?? 0,
+        ], DiscountListView::cases());
+    }
+
+    /**
      * @param list<DiscountCode|DiscountCodeSeries> $items
      *
      * @return list<array<string, mixed>>
      */
-    public function of(array $items, string $locale): array
+    public function of(array $items, \DateTimeImmutable $now, string $locale): array
     {
         $seriesUuids = array_values(array_map(
             static fn (DiscountCodeSeries $series): string => $series->getUuid(),
@@ -43,8 +61,8 @@ final readonly class DiscountListRows
 
         return array_map(
             fn (DiscountCode|DiscountCodeSeries $item): array => $item instanceof DiscountCode
-                ? $this->codeRow($item, $locale)
-                : $this->seriesRow($item, $usage[$item->getUuid()] ?? null, $locale),
+                ? $this->codeRow($item, $now, $locale)
+                : $this->seriesRow($item, $usage[$item->getUuid()] ?? null, $now, $locale),
             $items,
         );
     }
@@ -52,7 +70,7 @@ final readonly class DiscountListRows
     /**
      * @return array<string, mixed>
      */
-    private function codeRow(DiscountCode $code, string $locale): array
+    private function codeRow(DiscountCode $code, \DateTimeImmutable $now, string $locale): array
     {
         return [
             'id' => $code->getUuid(),
@@ -69,6 +87,8 @@ final readonly class DiscountListRows
                 ], 'admin', $locale),
             'forms' => $this->forms($code->getForms(), $locale),
             'active' => $code->isActive(),
+            'validFrom' => $code->getValidFrom()?->format(\DATE_ATOM),
+            'standing' => DiscountStanding::of($code->isActive(), $code->getValidFrom(), $code->getValidUntil(), $code->usage()->hasUsesLeft(), $now)->value,
         ];
     }
 
@@ -77,7 +97,7 @@ final readonly class DiscountListRows
      *
      * @return array<string, mixed>
      */
-    private function seriesRow(DiscountCodeSeries $series, ?array $usage, string $locale): array
+    private function seriesRow(DiscountCodeSeries $series, ?array $usage, \DateTimeImmutable $now, string $locale): array
     {
         $total = $usage['total'] ?? 0;
         $used = $usage['used'] ?? 0;
@@ -96,6 +116,8 @@ final readonly class DiscountListRows
             ], 'admin', $locale),
             'forms' => $this->forms($series->getForms(), $locale),
             'active' => $series->isActive(),
+            'validFrom' => $series->getValidFrom()?->format(\DATE_ATOM),
+            'standing' => DiscountStanding::of($series->isActive(), $series->getValidFrom(), $series->getValidUntil(), $used < $total, $now)->value,
         ];
     }
 

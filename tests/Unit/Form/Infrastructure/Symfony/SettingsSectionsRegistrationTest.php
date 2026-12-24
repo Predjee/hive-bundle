@@ -16,7 +16,6 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeSeriesAddForm;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeSeriesForm;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
-use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountsList;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\FormListColumnInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
@@ -122,7 +121,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         $builder = $this->hostContainer($commerce);
 
         self::assertSame(
-            self::sorted($commerce ? [...self::CORE_LISTS, DiscountSeriesCodesList::class, DiscountsList::class] : self::CORE_LISTS),
+            self::sorted($commerce ? [...self::CORE_LISTS, DiscountSeriesCodesList::class] : self::CORE_LISTS),
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
         );
         self::assertSame(

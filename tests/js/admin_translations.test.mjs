@@ -69,6 +69,14 @@ const BUILT = {
     [...matches('assets/admin/invoicing/invoices/invoiceListState.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
     (chip) => `yiggle_hive.commerce.invoices.empty_chip.${chip}`,
   ),
+  "assets/admin/discount/codes/DiscountList.js|`empty_chip.${KNOWN_CHIPS.includes(store.chip) ? store.chip : 'all'}`": each(
+    [...matches('assets/admin/discount/codes/discountListState.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
+    (chip) => `yiggle_hive.commerce.discount_codes.empty_chip.${chip}`,
+  ),
+  'assets/admin/discount/codes/DiscountDetail.js|key': each(
+    [...read('assets/admin/discount/codes/discountListState.js').matchAll(/^ {4}\['([a-z_]+)'/gm)].map((match) => match[1]),
+    (key) => `yiggle_hive.commerce.discount_codes.${key}`,
+  ),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
     ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
     'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',

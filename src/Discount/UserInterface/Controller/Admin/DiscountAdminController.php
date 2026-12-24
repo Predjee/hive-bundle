@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
+use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,7 +19,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Application\Admin\DiscountCodeNotFound;
 use Yiggle\Hive\Discount\Application\Admin\DiscountCodeSeriesNotFound;
+use Yiggle\Hive\Discount\Application\Admin\DiscountListCriteria;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListQueryInterface;
+use Yiggle\Hive\Discount\Application\Admin\DiscountListView;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
@@ -28,8 +31,9 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * @internal The one admin list of single discount codes and code series. Each kind keeps its own endpoints
- *           for its details; this one lists both, tells the admin which kind an id is, and removes either. Guarded
+ * @internal The one admin list of single discount codes and code series, a page of the chosen view with the count
+ *           of every view. Each kind keeps its own endpoints for its details; this one lists both, tells the admin
+ *           which kind an id is, and removes either. Guarded
  *           like the others: payment view or edit, and the same permission on every form a discount is limited to.
  */
 final class DiscountAdminController extends AbstractController
@@ -46,6 +50,7 @@ final class DiscountAdminController extends AbstractController
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly DiscountFormAccess $formAccess,
+        private readonly ClockInterface $clock,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -57,15 +62,23 @@ final class DiscountAdminController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
-        $result = $this->discounts->findPage($page, $limit, $search !== '' ? $search : null, $this->formAccess->deniedForms(PermissionTypes::VIEW));
+        $view = DiscountListView::fromQuery($request->query->getString('chip'));
+        $now = $this->clock->now();
+        $result = $this->discounts->findPage($page, $limit, new DiscountListCriteria(
+            $now,
+            $search !== '' ? $search : null,
+            $this->formAccess->deniedForms(PermissionTypes::VIEW),
+            $view->standing(),
+        ));
         return new JsonResponse([
             '_embedded' => [
-                DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS => $this->rows->of($result['items'], $request->getLocale()),
+                DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS => $this->rows->of($result['items'], $now, $request->getLocale()),
             ],
             'total' => $result['total'],
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
+            'counts' => $this->rows->counts($result['standings'], $request->getLocale()),
         ]);
     }
 

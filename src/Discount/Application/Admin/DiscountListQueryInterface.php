@@ -14,11 +14,11 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 interface DiscountListQueryInterface
 {
     /**
-     * @param list<string> $deniedForms leaves out discounts limited to one of these forms
+     * The page within the criteria, and how many discounts within the search stand where.
      *
-     * @return array{items: list<DiscountCode|DiscountCodeSeries>, total: int}
+     * @return array{items: list<DiscountCode|DiscountCodeSeries>, total: int, standings: array<string, int>}
      */
-    public function findPage(int $page, int $limit, ?string $search, array $deniedForms = []): array;
+    public function findPage(int $page, int $limit, DiscountListCriteria $criteria): array;
 
     public function find(string $uuid): DiscountCode|DiscountCodeSeries|null;
 }

@@ -154,7 +154,7 @@ final class ContextAdminsTest extends TestCase
             self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$edit . '.details']->getType());
         }
         self::assertSame(
-            ['sulu_admin.save', 'sulu_admin.delete', DiscountAdminKeys::DOWNLOAD_CODES_ACTION],
+            ['sulu_admin.save', DiscountAdminKeys::DOWNLOAD_CODES_ACTION, 'sulu_admin.delete'],
             $this->toolbarActions($views[DiscountAdminKeys::SERIES_EDIT_VIEW . '.details']),
         );
         self::assertSame(HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[DiscountAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
@@ -225,7 +225,9 @@ final class ContextAdminsTest extends TestCase
     {
         $views = $this->views($this->denying(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
         self::assertArrayNotHasKey(PaymentAdminKeys::PAYMENT_VIEW, $views);
-        self::assertSame([], $this->toolbarActions($views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]));
+        self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW_TYPE, $views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]->getType());
+        self::assertFalse($views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]->getOption('editable'));
+        self::assertTrue($this->views()[DiscountAdminKeys::DISCOUNT_LIST_VIEW]->getOption('editable'));
         self::assertSame([], $this->toolbarActions($views[DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details']));
     }
 
@@ -271,7 +273,6 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::LIST_VIEW,
             ProcessingAdminKeys::VIEW . '.failed',
             ProcessingAdminKeys::VIEW . '.unconfirmed',
-            DiscountAdminKeys::DISCOUNT_LIST_VIEW,
             DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes',
         ];
         $views = $this->views();

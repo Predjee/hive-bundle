@@ -36,11 +36,13 @@
    | `InvoicePaymentView` | `bankAccount`, `accountHolder`, `transferCode` | `new InvoiceTransferView(…)` |
 
    `SourceLine::MAX_UNIT_MINOR` is now `SourcePrice::MAX_UNIT_MINOR`.
-4. **Admin lists that became workspaces.** *Sales > Invoices* is a Hive workspace instead of a Sulu list. Sulu's list
-   metadata `hive_invoices_list` and the view `yiggle_hive.invoice` (`/invoices/:id`) are gone; a host that changed
-   that list's columns drops the change, and a link to one invoice goes to `yiggle_hive.invoices` with the attribute
-   `invoice`. The invoice list endpoint takes the view as `?chip=` (`open`, `overdue`, `paid`, `credited`,
-   `credit_notes`) instead of `filter[kind]` and `filter[status]`.
+4. **Admin lists that became workspaces.** *Sales > Invoices* and *Sales > Discount codes* are Hive workspaces
+   instead of Sulu lists. Sulu's list metadata `hive_invoices_list` and `hive_discounts_list` and the view
+   `yiggle_hive.invoice` (`/invoices/:id`) are gone; a host that changed those lists' columns drops the change. A link
+   to one invoice goes to `yiggle_hive.invoices` with the attribute `invoice`, to one discount to
+   `yiggle_hive.discount_codes_list` with the attribute `discount`. The invoice list endpoint takes the view as
+   `?chip=` (`open`, `overdue`, `paid`, `credited`, `credit_notes`) instead of `filter[kind]` and `filter[status]`;
+   the discount list takes `?chip=` (`usable`, `scheduled`, `ended`, `off`).
 
 ## 0.7 to 0.8
 

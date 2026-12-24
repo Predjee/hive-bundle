@@ -33,24 +33,17 @@ final readonly class DiscountViews
         $this->addSeriesCodes($viewCollection, $canEdit);
     }
 
+    /**
+     * The codes and series beside the chosen one; adding asks which kind, *Edit* opens the chosen one's details.
+     */
     private function addList(ViewCollection $viewCollection, bool $canEdit): void
     {
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(DiscountAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
-                ->setResourceKey(DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS)
-                ->setListKey(DiscountAdminKeys::LIST_KEY_DISCOUNTS)
-                ->setTitle('yiggle_hive.commerce.discount_codes.title')
-                ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions(new EmptyListState(
-                    'yiggle_hive.commerce.discount_codes.empty',
-                    'yiggle_hive.commerce.discount_codes.empty_next',
-                    $canEdit ? 'yiggle_hive.commerce.discount_codes.add_first' : null,
-                )->adapterOptions())
-                ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.delete')] : [])
-                ->setAddView(DiscountAdminKeys::DISCOUNT_KIND_VIEW)
-                ->setEditView(DiscountAdminKeys::DISCOUNT_OPEN_VIEW)
-                ->disableColumnOptions()
+                ->createViewBuilder(DiscountAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes', DiscountAdminKeys::DISCOUNT_LIST_VIEW_TYPE)
+                ->setOption('kindView', DiscountAdminKeys::DISCOUNT_KIND_VIEW)
+                ->setOption('openView', DiscountAdminKeys::DISCOUNT_OPEN_VIEW)
+                ->setOption('editable', $canEdit)
         );
     }
 
@@ -138,7 +131,7 @@ final readonly class DiscountViews
             return $actions;
         }
 
-        return [...$actions, ...($canEdit ? [new ToolbarAction('sulu_admin.delete')] : []), new ToolbarAction(DiscountAdminKeys::DOWNLOAD_CODES_ACTION)];
+        return [...$actions, new ToolbarAction(DiscountAdminKeys::DOWNLOAD_CODES_ACTION), ...($canEdit ? [new ToolbarAction('sulu_admin.delete')] : [])];
     }
 
     private function addSeriesCodes(ViewCollection $viewCollection, bool $canEdit): void

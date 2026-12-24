@@ -96,6 +96,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   chips for what is waiting for payment, overdue, paid or credited and for credit notes, each with a count, a filter
   on form and date, and the search. An invoice no longer opens on a page of its own; a link to `/invoices/<id>` opens
   the list. See [Invoices](docs/user/invoices.md).
+- **Discount codes are a workspace.** *Sales > Discount codes* shows the chosen code or series beside the list: what
+  it gives, until when, how often it was used and whether it can be used now, with *Edit* and *Delete*. Chips show
+  what can be used, has not started, has expired or is used up, or is switched off, each with a count. A series'
+  toolbar has *Download codes* before *Delete*. See [Payments](docs/user/payments.md#discount-codes).
 - **A form saves the same way on every tab.** *Steps & fields* saves in the save bar with *Undo changes*, like
   *Settings*, *Emails* and *Payment*. *Preview* and *Delete* are on each of these tabs.
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and

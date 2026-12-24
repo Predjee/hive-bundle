@@ -1702,7 +1702,6 @@ yiggle_hive:
       empty: 'No discount codes yet'
       empty_next: 'Give visitors a discount with one code for everyone, or with a personal code per person for a mailing.'
       add_first: 'Add a discount code'
-      name: 'Code or name'
       kind: Kind
       kind_question: 'What kind of discount do you want to add?'
       kind_code: 'One code for everyone'
@@ -1740,6 +1739,34 @@ yiggle_hive:
       invalid_max_uses: 'Enter a number of uses of 1 or more, or leave it empty.'
       invalid_date: 'One of the dates is not valid.'
       until_before_from: 'The end date is before the start date.'
+      list: 'Discount codes and series'
+      search: Search
+      search_placeholder: 'Code or name'
+      chips: Show
+      pane: 'Discount code'
+      pick_one: 'Choose a code or series on the left to see how it is used.'
+      show_all: 'Show all discount codes'
+      empty_search: 'No code or series matches “{search}”.'
+      empty_chip:
+        all: 'No discount codes here.'
+        usable: 'No code can be used right now.'
+        scheduled: 'No code is waiting to start.'
+        ended: 'No code has ended.'
+        off: 'No code is switched off.'
+      chip:
+        all: All
+        usable: 'Can be used'
+        scheduled: 'Not started yet'
+        ended: 'Expired or used up'
+        off: 'Switched off'
+      edit: Edit
+      open: Open
+      delete:
+        title: 'Delete this discount?'
+        consequence: '{name} can no longer be used. Registrations that already used it keep their discount.'
+        irreversible: 'This cannot be undone.'
+        confirm: Delete
+        error: 'The discount could not be deleted. Please try again.'
     discount_codes_enabled: 'Show a discount code field on the last step'
     discount_series:
       codes_empty: 'No codes in this series yet'
@@ -1967,6 +1994,11 @@ yiggle_hive:
       search_resource: 'Invoices and credit notes'
       issued: Issued
       credited: Credited
+    discount:
+      usable: 'Can be used'
+      scheduled: 'Not started yet'
+      ended: 'Expired or used up'
+      off: 'Switched off'
     refund:
       pending: 'Being refunded'
       completed: Refunded
@@ -1990,7 +2022,7 @@ yiggle_hive:
       form_edit_insights_activity: 'Who changed this form and when.'
       form_edit_insights_reference: 'The pages that show this form. A form still on a page cannot simply be deleted.'
       form_edit_permissions: 'Which roles may see and change this form. Without settings here, the roles'' general permissions apply.'
-      discount_codes_list: 'Every discount code and series of personal codes. A code works only on forms with discount codes switched on.'
+      discount_codes_list: 'Every discount code and series of personal codes, beside the one you choose: what it gives, until when, how often it was used and whether it can be used now. A code works only on forms with discount codes switched on.'
       discount_kind: 'Choose one code that everyone may use, or a series of personal codes that each work once.'
       discount_open: 'Opens the code or series you chose.'
       discount_code_add_details: 'One code for everyone: the discount, how long it is valid, how often it may be used and on which forms.'

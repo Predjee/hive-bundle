@@ -88,6 +88,35 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
         self::assertSame(['EVERYWHERE'], self::column($this->list(''), 'name'));
     }
 
+    public function testCountsWhereEachDiscountStandsAndListsOneViewAtATime(): void
+    {
+        $this->createDiscounts();
+        $this->em->persist(new DiscountCode('code-off')->changeCode('OFF')->changeValue(500)->deactivate());
+        $this->em->persist(new DiscountCode('code-past')->changeCode('PAST')->changeValue(500)->changeValidity(null, new \DateTimeImmutable('-1 day')));
+        $this->em->persist(new DiscountCode('code-later')->changeCode('LATER')->changeValue(500)->changeValidity(new \DateTimeImmutable('+1 day'), null));
+        $this->em->flush();
+
+        $counts = $this->list('')['counts'];
+        self::assertIsArray($counts);
+        self::assertSame(
+            [
+                'all' => 8,
+                'usable' => 5,
+                'scheduled' => 1,
+                'ended' => 1,
+                'off' => 1,
+            ],
+            array_column($counts, 'count', 'key'),
+        );
+
+        self::assertSame(['PAST'], self::column($this->list('', chip: 'ended'), 'name'));
+        self::assertSame(['LATER'], self::column($this->list('', chip: 'scheduled'), 'name'));
+        $off = $this->list('', chip: 'off');
+        self::assertSame(['OFF'], self::column($off, 'name'));
+        self::assertSame(['off'], self::column($off, 'standing'));
+        self::assertSame(1, $off['total']);
+    }
+
     private function createDiscounts(): void
     {
         $this->client->disableReboot();
@@ -110,12 +139,13 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private function list(string $search, int $page = 1, int $limit = 20): array
+    private function list(string $search, int $page = 1, int $limit = 20, string $chip = 'all'): array
     {
         $this->request('GET', '/admin/api/hive/discounts?' . http_build_query([
             'search' => $search,
             'page' => $page,
             'limit' => $limit,
+            'chip' => $chip,
         ]));
         self::assertResponseIsSuccessful();
 

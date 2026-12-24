@@ -26,6 +26,12 @@ const TONES = {
     overdue: 'danger',
     paid: 'success',
   },
+  discount: {
+    usable: 'success',
+    scheduled: 'neutral',
+    ended: 'neutral',
+    off: 'warning',
+  },
   refund: {
     pending: 'warning',
     completed: 'success',

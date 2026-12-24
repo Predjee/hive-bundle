@@ -30,6 +30,7 @@ test('the states of today and the coming money screens all have a badge', () => 
     payment: ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded', 'charged_back'],
     order: ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded', 'charged_back'],
     invoice: ['issued', 'credited', 'open', 'overdue', 'paid'],
+    discount: ['usable', 'scheduled', 'ended', 'off'],
     refund: ['pending', 'completed', 'failed'],
   });
 });

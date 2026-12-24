@@ -15,6 +15,8 @@ final class DiscountAdminKeys
 
     public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
 
+    public const string DISCOUNT_LIST_VIEW_TYPE = 'yiggle_hive.discounts_workspace';
+
     public const string DISCOUNT_ADD_VIEW = 'yiggle_hive.discount_code_add';
 
     public const string DISCOUNT_EDIT_VIEW = 'yiggle_hive.discount_code_edit';
@@ -25,8 +27,6 @@ final class DiscountAdminKeys
      * Single codes and code series in one list.
      */
     public const string RESOURCE_KEY_DISCOUNTS = 'hive_discounts';
-
-    public const string LIST_KEY_DISCOUNTS = 'hive_discounts_list';
 
     public const string DISCOUNT_KIND_VIEW = 'yiggle_hive.discount_kind';
 

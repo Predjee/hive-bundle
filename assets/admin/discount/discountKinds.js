@@ -1,4 +1,4 @@
-// The values are the server's `kind` of a row (DiscountAdminController).
+// The values are the server's `kind` of a row (DiscountListRows).
 export const DISCOUNT_KINDS = ['code', 'series'];
 
 /**

@@ -63,7 +63,15 @@ final class DiscountCodeUses
 
     public function hasUsesLeft(): bool
     {
-        return $this->maxUses === null || $this->uses < $this->maxUses;
+        return self::leftOf($this->maxUses, $this->uses);
+    }
+
+    /**
+     * For a list that reads the columns without loading the code.
+     */
+    public static function leftOf(?int $maxUses, int $uses): bool
+    {
+        return $maxUses === null || $uses < $maxUses;
     }
 
     /**
