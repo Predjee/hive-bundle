@@ -1,7 +1,6 @@
 import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Card, FieldLabel, Hint, Note, SectionHeader } from '../../shared/ui';
 import { loadJob } from '../bulk/bulkRequests';
@@ -11,6 +10,7 @@ import ImportMapping from './ImportMapping';
 import { mappedCount, remap } from './transferModel';
 import { startImport, uploadImport } from './transferRequests';
 import styles from './ImportView.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.catalog.transfer.${key}`, parameters);
@@ -96,7 +96,7 @@ class ImportView extends React.Component {
   }
 }
 
-export default withToolbar(observer(ImportView), function () {
+export default withHelp(observer(ImportView), function () {
   return {
     backButton: { onClick: () => this.props.router.navigate(this.props.route.options.listView, { locale: this.locale() }) },
     items: [],

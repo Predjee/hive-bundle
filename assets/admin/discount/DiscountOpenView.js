@@ -1,11 +1,11 @@
 import React from 'react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { ResourceRequester } from 'sulu-admin-bundle/services';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Note } from '../shared/ui';
 import classes from './DiscountOpenView.scss';
 import { viewOfKind } from './discountKinds';
+import { withHelp } from '../shared/help';
 
 const h = React.createElement;
 
@@ -27,7 +27,7 @@ class DiscountOpenView extends React.Component {
   }
 }
 
-export default withToolbar(DiscountOpenView, function () {
+export default withHelp(DiscountOpenView, function () {
   const { route, router } = this.props;
 
   return {

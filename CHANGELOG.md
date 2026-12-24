@@ -85,6 +85,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Changed
 
+- **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
+  what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
+  actions, delete, help.
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and
   retention of a form from `getSubmissionSettings()` instead of ten methods of its own. See [UPGRADE.md](UPGRADE.md).
 - **Admin input that does not fit answers with every problem at once.** The money dialogs, the tax rates, the inbox

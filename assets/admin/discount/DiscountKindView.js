@@ -1,9 +1,9 @@
 import React from 'react';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Card, ChoiceCards } from '../shared/ui';
 import styles from './DiscountKindView.scss';
 import { DISCOUNT_KINDS, viewOfKind } from './discountKinds';
+import { withHelp } from '../shared/help';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.commerce.discount_codes.${key}`);
@@ -31,7 +31,7 @@ class DiscountKindView extends React.Component {
   }
 }
 
-export default withToolbar(DiscountKindView, function () {
+export default withHelp(DiscountKindView, function () {
   const { route, router } = this.props;
 
   return {

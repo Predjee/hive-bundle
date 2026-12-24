@@ -1,7 +1,6 @@
 import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
 import { ConsequenceDialog, classNames } from '../../shared/ui';
@@ -14,6 +13,7 @@ import { exportList } from './inboxExport';
 import { removeSubmission } from './inboxRequests';
 import { debounce, moveSelection, replaceRow, rowTitle, selectionFromAttribute } from './inboxState';
 import styles from './InboxView.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, parameters);
@@ -234,7 +234,7 @@ class InboxView extends React.Component {
   }
 }
 
-export default withToolbar(observer(InboxView), function () {
+export default withHelp(observer(InboxView), function () {
   const items = [];
   if (this.options.exportable) {
     items.push({ type: 'button', label: t('download_list'), icon: 'su-download', loading: this.exporting, disabled: this.exporting, onClick: () => this.set({ exportOpen: true }) });

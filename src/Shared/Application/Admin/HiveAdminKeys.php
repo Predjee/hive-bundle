@@ -21,6 +21,11 @@ final class HiveAdminKeys
      */
     public const string NAVIGATION_SETTINGS = 'yiggle_hive.navigation.settings';
 
+    /**
+     * Every view Yiggle Hive registers is named with it.
+     */
+    public const string VIEW_PREFIX = 'yiggle_hive.';
+
     public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
     private function __construct()

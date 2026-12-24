@@ -8,6 +8,7 @@ export { HELP_ACTION, helpToolbarItem, helpViewOfRoute } from './helpToolbarItem
 
 export { default as HelpPanel } from './HelpPanel';
 export { helpPanel, toggleHelp } from './helpPanelState';
+export { default as withHelp } from './withHelp';
 
 export function registerHelp() {
   formToolbarActionRegistry.add(HELP_ACTION, HelpToolbarAction);

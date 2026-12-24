@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { factsOf, helpUrl, helpViewOf, outlineOf, topicsOf } from '../../assets/admin/shared/help/helpModel.js';
+import { factsOf, helpUrl, helpViewOf, introOf, outlineOf, topicsOf } from '../../assets/admin/shared/help/helpModel.js';
 
 test('the help of a screen is asked with the id it was opened for', () => {
   assert.equal(helpUrl('yiggle_hive.form_edit.details', { id: 'a b' }), '/admin/api/hive/help/yiggle_hive.form_edit.details?id=a%20b');
@@ -37,4 +37,10 @@ test('topics need a title and steps', () => {
 test('a view that draws its own toolbar finds its help in the route options', () => {
   assert.equal(helpViewOf([{ type: 'sulu_admin.save' }, { type: 'yiggle_hive.help', options: { view: 'v' } }], 'yiggle_hive.help'), 'v');
   assert.equal(helpViewOf(undefined, 'yiggle_hive.help'), null);
+});
+
+test('a screen says what it is for when the route names an intro', () => {
+  assert.equal(introOf({ intro: 'yiggle_hive.help.views.forms_list' }), 'yiggle_hive.help.views.forms_list');
+  assert.equal(introOf({ intro: '' }), null);
+  assert.equal(introOf({}), null);
 });

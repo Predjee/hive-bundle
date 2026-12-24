@@ -61,7 +61,7 @@ final class HelpAdminTest extends TestCase
             new InvoicingAdmin($factory, $security),
             new ProcessingAdmin($factory, $security),
             new BrandAdmin($factory, $security),
-            new HelpAdmin(HelpProviders::all($this)),
+            new HelpAdmin(),
         ];
         usort($admins, static fn (Admin $a, Admin $b): int => $b::getPriority() <=> $a::getPriority());
         $collection = new ViewCollection();

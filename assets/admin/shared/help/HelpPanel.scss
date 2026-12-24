@@ -105,3 +105,9 @@
 .steps li + li {
     margin-top: $space-s;
 }
+
+.intro {
+    margin: 0 0 $space-l;
+    color: $color-ink;
+    line-height: 1.55;
+}

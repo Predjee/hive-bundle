@@ -2,7 +2,7 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { Form, memoryFormStoreFactory, withToolbar } from 'sulu-admin-bundle/containers';
+import { Form, memoryFormStoreFactory } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Card, Note, SectionHeader } from '../../shared/ui';
 import JobProgress from '../jobs/JobProgress';
@@ -10,6 +10,7 @@ import { isFinished } from '../jobs/jobState';
 import { decodeScope } from './bulkScope';
 import { countProducts, loadJob, startBulkEdit } from './bulkRequests';
 import styles from './BulkEditView.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.catalog.bulk.${key}`, parameters);
@@ -79,7 +80,7 @@ class BulkEditView extends React.Component {
   }
 }
 
-export default withToolbar(observer(BulkEditView), function () {
+export default withHelp(observer(BulkEditView), function () {
   const running = this.job !== null && !isFinished(this.job);
 
   return {

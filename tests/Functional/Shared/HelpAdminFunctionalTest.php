@@ -18,6 +18,26 @@ final class HelpAdminFunctionalTest extends FunctionalTestCase
 {
     private const string URI = '/admin/api/hive/help/';
 
+    public function testAScreenWithoutFactsStillSaysWhatItIsFor(): void
+    {
+        $this->send('yiggle_hive.forms_list');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([
+            'intro' => 'yiggle_hive.help.views.forms_list',
+            'topics' => [],
+            'facts' => [],
+        ], $this->json());
+    }
+
+    public function testOnlyAHiveScreenHasHelp(): void
+    {
+        $this->expectLoggedErrors('/NotFoundHttpException/');
+        $this->send('sulu_page.page_edit_form');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
     public function testAFormSaysWhichMainColourItFollowsAndLeadsToTheHouseStyle(): void
     {
         $form = $this->persistForm('follows');

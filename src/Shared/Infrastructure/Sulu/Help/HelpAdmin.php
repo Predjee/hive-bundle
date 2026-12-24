@@ -7,22 +7,19 @@ namespace Yiggle\Hive\Shared\Infrastructure\Sulu\Help;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
-use Yiggle\Hive\Shared\Application\Admin\Help\HelpFacts;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\HiveViews;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\ToolbarOrder;
 
 /**
- * Hangs the Help button on screens the other admins registered, so their admin classes stay as they are. Runs after
- * them; a screen the user may not open is not registered, and gets no button.
+ * Hangs the Help button on every Hive screen and puts each screen's toolbar in the one order of `ToolbarOrder`, so
+ * the other admin classes stay as they are. Runs after them; a screen the user may not open is not registered, and
+ * gets no button.
  *
  * @internal
  */
 final class HelpAdmin extends Admin
 {
-    public const string TOOLBAR_ACTION = 'yiggle_hive.help';
-
-    public function __construct(
-        private readonly HelpFacts $help,
-    ) {
-    }
+    public const string TOOLBAR_ACTION = ToolbarOrder::HELP_ACTION;
 
     #[\Override]
     public static function getPriority(): int
@@ -33,18 +30,15 @@ final class HelpAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        foreach (array_keys($this->help->views()) as $name) {
-            if (! $viewCollection->has($name)) {
-                continue;
-            }
-            $builder = $viewCollection->get($name);
+        foreach (HiveViews::in($viewCollection) as $name => $builder) {
             $actions = $builder->getView()->getOption('toolbarActions');
-            $builder->setOption('toolbarActions', [
-                ...\is_array($actions) ? $actions : [],
-                new ToolbarAction(self::TOOLBAR_ACTION, [
-                    'view' => $name,
-                ]),
-            ]);
+            $actions = array_values(array_filter(
+                \is_array($actions) ? $actions : [],
+                static fn (mixed $action): bool => ! $action instanceof ToolbarAction || $action->getType() !== self::TOOLBAR_ACTION,
+            ));
+            $builder->setOption('toolbarActions', ToolbarOrder::sorted([...$actions, new ToolbarAction(self::TOOLBAR_ACTION, [
+                'view' => $name,
+            ])]));
         }
     }
 }

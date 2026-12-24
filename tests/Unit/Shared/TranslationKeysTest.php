@@ -20,6 +20,7 @@ final class TranslationKeysTest extends TestCase
      */
     private const array BUILT_AT_RUNTIME = [
         '/^sulu_activity\./',
+        '/^yiggle_hive\.help\.views\./',
         '/^yiggle_hive\.form\.mail_variables\.group_/',
         '/^yiggle_hive\.form\.condition\.send_/',
         '/^yiggle_hive\.form\.builder\.problems\.[a-z_]+_in_group$/',

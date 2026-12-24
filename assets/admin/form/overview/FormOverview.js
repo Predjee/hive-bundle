@@ -2,7 +2,6 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
@@ -18,6 +17,7 @@ import {
   warningsOf,
 } from './overviewModel';
 import classes from './FormOverview.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.overview.${key}`, parameters);
@@ -205,6 +205,6 @@ class FormOverview extends React.Component {
   }
 }
 
-export default withToolbar(observer(FormOverview), function () {
+export default withHelp(observer(FormOverview), function () {
   return { items: [] };
 });

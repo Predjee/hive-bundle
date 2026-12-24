@@ -2,11 +2,11 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Note } from '../../shared/ui';
 import { deliveryNote, documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, loadInvoiceSummary, submissionTarget } from './invoiceViewRequests';
 import styles from './InvoiceView.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.commerce.invoices.view.${key}`, parameters);
@@ -55,7 +55,7 @@ class InvoiceView extends React.Component {
   }
 }
 
-export default withToolbar(observer(InvoiceView), function () {
+export default withHelp(observer(InvoiceView), function () {
   const target = submissionTarget(this.summary);
 
   return {

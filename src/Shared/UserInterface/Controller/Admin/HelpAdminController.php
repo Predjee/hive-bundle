@@ -14,6 +14,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpFact;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpFacts;
+use Yiggle\Hive\Shared\Application\Admin\Help\HelpIntro;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpLink;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpSubject;
 use Yiggle\Hive\Shared\Application\Admin\Help\HelpTopic;
@@ -38,13 +39,17 @@ final readonly class HelpAdminController
     ], methods: ['GET'])]
     public function __invoke(string $view, Request $request): JsonResponse
     {
-        $help = $this->help->views()[$view] ?? throw new NotFoundHttpException();
-        $this->securityChecker->hasPermission($help->securityContext, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        HelpIntro::isHive($view) || throw new NotFoundHttpException();
+        $help = $this->help->views()[$view] ?? null;
+        if ($help !== null) {
+            $this->securityChecker->hasPermission($help->securityContext, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        }
         $id = $request->query->get('id');
 
         return new JsonResponse([
-            'topics' => array_map(self::topic(...), $help->topics),
-            'facts' => array_map($this->fact(...), $this->help->facts($view, new HelpSubject(\is_string($id) && $id !== '' ? $id : null))),
+            'intro' => HelpIntro::keyOf($view),
+            'topics' => array_map(self::topic(...), $help === null ? [] : $help->topics),
+            'facts' => $help === null ? [] : array_map($this->fact(...), $this->help->facts($view, new HelpSubject(\is_string($id) && $id !== '' ? $id : null))),
         ]);
     }
 

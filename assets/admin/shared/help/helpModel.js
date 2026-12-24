@@ -28,6 +28,11 @@ export function factsOf(answer) {
     }));
 }
 
+/** What the screen is for: a translation key, or null when the route gave none. */
+export function introOf(answer) {
+  return typeof answer?.intro === 'string' && answer.intro !== '' ? answer.intro : null;
+}
+
 export function topicsOf(answer) {
   return (Array.isArray(answer?.topics) ? answer.topics : [])
     .filter((topic) => typeof topic?.title === 'string' && Array.isArray(topic.steps));

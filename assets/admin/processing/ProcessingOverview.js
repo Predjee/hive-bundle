@@ -2,11 +2,11 @@ import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, Card, Icon, VisuallyHidden } from '../shared/ui';
 import classes from './ProcessingOverview.scss';
+import { withHelp } from '../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
@@ -205,7 +205,7 @@ class ProcessingOverview extends React.Component {
   }
 }
 
-export default withToolbar(observer(ProcessingOverview), function () {
+export default withHelp(observer(ProcessingOverview), function () {
   return {
     items: [
       {

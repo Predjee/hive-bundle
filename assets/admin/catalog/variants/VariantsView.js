@@ -7,6 +7,7 @@ import { Badge, Button, Card, FieldLabel, Hint, Note, PillChoices, SectionHeader
 import { axisLabel, generationCount, inAxisOrder } from './variantsModel';
 import { changeVariants, generateVariants, loadVariants } from './variantsRequests';
 import styles from './VariantsView.scss';
+import { withHelp } from '../../shared/help';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.catalog.variants.${key}`, parameters);
@@ -97,4 +98,4 @@ class VariantsView extends React.Component {
   }
 }
 
-export default observer(VariantsView);
+export default withHelp(observer(VariantsView), () => ({ items: [] }));

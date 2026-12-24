@@ -3,7 +3,7 @@ import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Note } from '../ui';
 import { closeHelp, helpPanel } from './helpPanelState';
-import { factsOf, helpUrl, topicsOf } from './helpModel';
+import { factsOf, helpUrl, introOf, topicsOf } from './helpModel';
 import HelpFacts from './HelpFacts';
 import styles from './HelpPanel.scss';
 
@@ -44,6 +44,7 @@ class HelpPanel extends React.Component {
       h('div', { className: styles.header },
         h('h2', { id: TITLE_ID, ref: this.title, tabIndex: -1, className: styles.title }, t('title')),
         h(Button, { small: true, variant: 'ghost', icon: 'x', onClick: closeHelp }, t('close'))),
+      answer && introOf(answer) ? h('p', { className: styles.intro }, translate(introOf(answer))) : null,
       outline?.length > 0
         ? h('section', { className: styles.part },
           h('h3', { className: styles.heading }, t('on_this_screen')),
