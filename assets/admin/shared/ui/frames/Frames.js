@@ -4,8 +4,8 @@ import styles from './Frames.scss';
 
 const h = React.createElement;
 
-// The four screen types of ADR 055. A view draws its content into a frame; margins, columns and the save bar's
-// place are the frame's.
+// The four screen types every Hive view is one of. A view draws its content into a frame; margins, columns and the
+// save bar's place are the frame's.
 
 /** The page itself: one per screen, around its frame, so every screen reads the same. */
 export const Page = React.forwardRef(function Page({ children, className, ...attributes }, ref) {

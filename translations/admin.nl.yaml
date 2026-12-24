@@ -869,7 +869,7 @@ yiggle_hive:
       reset: 'Antwoorden wissen'
   catalog:
     navigation:
-      setup: 'Catalogusinrichting'
+      setup: 'Producttypen en eigenschappen'
       catalog: Catalogus
       categories: 'Categorieën'
       products: 'Producten'

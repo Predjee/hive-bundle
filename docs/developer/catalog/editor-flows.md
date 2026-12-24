@@ -14,7 +14,7 @@ per product type. Every write goes as a message over `sulu_message_bus` and is v
 |------|--------|-------------------------------|-----|
 | *Catalogue > Products* | Product list, product form | `yiggle.hive.catalog.products` | editors |
 | *Catalogue > Categories* | Category tree | `yiggle.hive.catalog.categories` | editors |
-| *Hive settings > Catalogue setup* | Tabs *Product types*, *Properties*, *Property tabs* | `yiggle.hive.catalog.setup` | administrators |
+| *Catalogue > Product types and properties* | Tabs *Product types*, *Properties*, *Property tabs* | `yiggle.hive.catalog.setup` | administrators |
 
 ## 1. Set up a product type
 

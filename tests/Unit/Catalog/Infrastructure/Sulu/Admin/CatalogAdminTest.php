@@ -41,13 +41,17 @@ final class CatalogAdminTest extends TestCase
         self::assertFalse($this->navigation([])->has(CatalogAdminKeys::NAVIGATION_CATALOG));
     }
 
-    public function testTheSetupRightAddsTheCatalogueToTheHiveSettings(): void
+    public function testProductTypesAndPropertiesComeLastInTheCatalogue(): void
     {
-        $settings = $this->navigation([CatalogAdminKeys::SETUP_SECURITY_CONTEXT])->get(HiveAdminKeys::NAVIGATION_SETTINGS);
-        $without = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT])->get(HiveAdminKeys::NAVIGATION_SETTINGS);
+        $navigation = $this->navigation([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, CatalogAdminKeys::SETUP_SECURITY_CONTEXT]);
+        $children = $navigation->get(CatalogAdminKeys::NAVIGATION_CATALOG)->getChildren();
+        usort($children, static fn (NavigationItem $a, NavigationItem $b): int => $a->getPosition() <=> $b->getPosition());
 
-        self::assertSame([CatalogAdminKeys::NAVIGATION_SETUP], array_map(static fn (NavigationItem $item): string => $item->getName(), $settings->getChildren()));
-        self::assertSame([], $without->getChildren());
+        self::assertSame(
+            [CatalogAdminKeys::NAVIGATION_PRODUCTS, CatalogAdminKeys::NAVIGATION_CATEGORIES, CatalogAdminKeys::NAVIGATION_SETUP],
+            array_map(static fn (NavigationItem $item): string => $item->getName(), $children),
+        );
+        self::assertSame([], $navigation->get(HiveAdminKeys::NAVIGATION_SETTINGS)->getChildren(), 'The setup is no Hive setting.');
     }
 
     /**

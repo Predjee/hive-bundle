@@ -45,7 +45,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
  */
 final class ContextAdminsTest extends TestCase
 {
-    public function testFormsOpenTheListSalesHoldsTheMoneyScreensAndHiveSettingsTheConfiguration(): void
+    public function testFormsOpenTheListSalesHoldsTheMoneyScreensHiveSettingsTheConfigurationAndSettingsProcessing(): void
     {
         $menu = $this->navigation(new TestSecurityChecker());
 
@@ -57,10 +57,10 @@ final class ContextAdminsTest extends TestCase
             $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertSame(
-            [BrandAdminKeys::VIEW, InvoicingAdminKeys::LAYOUT_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
+            [OrderingAdminKeys::SHOP_SETTINGS_VIEW, BrandAdminKeys::VIEW, InvoicingAdminKeys::LAYOUT_VIEW],
             $this->childViews($menu, HiveAdminKeys::NAVIGATION_SETTINGS),
         );
-        self::assertSame([], $menu->get(Admin::SETTINGS_NAVIGATION_ITEM)->getChildren(), 'Sulu\'s own Settings stay Sulu\'s.');
+        self::assertSame([ProcessingAdminKeys::VIEW], $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM), 'Processing is for technical roles, with Sulu\'s own tools.');
     }
 
     public function testFormTabsOfOtherContextsKeepFormsActive(): void
@@ -101,7 +101,7 @@ final class ContextAdminsTest extends TestCase
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
     {
-        self::assertNotContains(ProcessingAdminKeys::VIEW, $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), HiveAdminKeys::NAVIGATION_SETTINGS));
+        self::assertNotContains(ProcessingAdminKeys::VIEW, $this->childViews($this->navigation($this->denying(ProcessingAdminKeys::SECURITY_CONTEXT)), Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
@@ -175,7 +175,7 @@ final class ContextAdminsTest extends TestCase
         $menu = $this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT));
 
         self::assertFalse($menu->has(FormAdminKeys::NAVIGATION_FORMS));
-        self::assertContains(ProcessingAdminKeys::VIEW, $this->childViews($menu, HiveAdminKeys::NAVIGATION_SETTINGS));
+        self::assertContains(ProcessingAdminKeys::VIEW, $this->childViews($menu, Admin::SETTINGS_NAVIGATION_ITEM));
     }
 
     public function testAnExistingFormOpensOnTheOverviewAndTabsFollowTheWork(): void

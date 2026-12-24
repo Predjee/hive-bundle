@@ -24,15 +24,25 @@ final class NavigationPositions
 
     public const int DISCOUNT_CODES = 20;
 
+    public const int CATALOG_PRODUCTS = 10;
+
+    public const int CATALOG_CATEGORIES = 20;
+
+    /**
+     * Product types and properties set up the catalogue, so they sit in it, after the daily work.
+     */
+    public const int CATALOG_SETUP = 30;
+
+    public const int SHOP_SETTINGS = 10;
+
+    public const int HOUSE_STYLE = 20;
+
     public const int INVOICE_LAYOUT = 30;
 
-    public const int SHOP_SETTINGS = 40;
-
-    public const int HOUSE_STYLE = 5;
-
-    public const int CATALOG_SETUP = 50;
-
-    public const int PROCESSING = 95;
+    /**
+     * Under Sulu's Settings, with the other technical tools.
+     */
+    public const int PROCESSING = 100;
 
     private function __construct()
     {

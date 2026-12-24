@@ -40,26 +40,25 @@ final class CatalogAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if ($this->can(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $setup = new NavigationItem(CatalogAdminKeys::NAVIGATION_SETUP);
-            $setup->setPosition(NavigationPositions::CATALOG_SETUP);
-            $setup->setView(CatalogAdminKeys::SETUP_VIEW);
-            $setup->setChildViews(CatalogSetupViews::names());
-            $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($setup);
-        }
-
         if ($this->can(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $products = new NavigationItem(CatalogAdminKeys::NAVIGATION_PRODUCTS);
-            $products->setPosition(10);
+            $products->setPosition(NavigationPositions::CATALOG_PRODUCTS);
             $products->setView(CatalogAdminKeys::PRODUCTS_LIST_VIEW);
             $products->setChildViews(ProductViews::names());
             CatalogNavigation::in($navigationItemCollection)->addChild($products);
         }
         if ($this->can(CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $categories = new NavigationItem(CatalogAdminKeys::NAVIGATION_CATEGORIES);
-            $categories->setPosition(20);
+            $categories->setPosition(NavigationPositions::CATALOG_CATEGORIES);
             $categories->setView(CatalogAdminKeys::CATEGORIES_LIST_VIEW);
             CatalogNavigation::in($navigationItemCollection)->addChild($categories);
+        }
+        if ($this->can(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $setup = new NavigationItem(CatalogAdminKeys::NAVIGATION_SETUP);
+            $setup->setPosition(NavigationPositions::CATALOG_SETUP);
+            $setup->setView(CatalogAdminKeys::SETUP_VIEW);
+            $setup->setChildViews(CatalogSetupViews::names());
+            CatalogNavigation::in($navigationItemCollection)->addChild($setup);
         }
     }
 

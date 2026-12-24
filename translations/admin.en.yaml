@@ -869,7 +869,7 @@ yiggle_hive:
       reset: 'Clear answers'
   catalog:
     navigation:
-      setup: 'Catalogue setup'
+      setup: 'Product types and properties'
       catalog: Catalogue
       categories: 'Categories'
       products: 'Products'

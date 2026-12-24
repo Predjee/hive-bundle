@@ -15,7 +15,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A daily mail count.** *Mails in the last 24 hours* in `yiggle:hive:check` and on *Processing* counts the
   recipients of the mails Yiggle Hive sent. With `yiggle_hive.mail.daily_limit` set to your mail host's limit, it
   warns from 80 % and reports an error at the limit. See [Mail limits of your host](docs/user/operating.md#mail-limits-of-your-host).
-- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Hive settings > Catalogue setup*
+- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Catalogue > Product types and properties*
   sets up tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more)
   and product types with their required properties and the properties variants vary in, labelled per language. A
   developer adds a kind of property or measurement in PHP with `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See
@@ -78,8 +78,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   when the schema was created without the release migration. `sulu:build` no longer fails on the catalogue's search
   schema before its tables exist.
 - **The setup check covers the catalogue's search index**: missing, or empty while there are products.
-- **One menu for the Hive settings.** House style, processing, catalogue setup, shop settings and invoice layout
-  are under *Hive settings* instead of Sulu's *Settings* and *Sales*.
+- **The menu follows the work.** Shop settings, house style and invoice layout are under *Hive settings* instead of
+  Sulu's *Settings* and *Sales*; the catalogue's product types and properties are under *Catalogue*; *Processing*,
+  for technical roles, stays under Sulu's *Settings*.
 - **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the
   website's search keeps page numbers, search text and filter values within what visitors can choose.
 
