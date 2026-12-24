@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Domain\Model;
 
+use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 
@@ -36,27 +37,61 @@ final readonly class AnswerKeys
         foreach ($definition->steps as $step) {
             $answers = \is_array($data[$step->uuid] ?? null) ? $data[$step->uuid] : [];
             foreach ($step->fields as $field) {
-                if ($field->type !== CoreFieldType::REPEATABLE_GROUP) {
-                    if ($isChoice($field->type)) {
-                        array_push($keys, ...self::keysOf(self::question($step->uuid, null, $field->name), $answers[$field->name] ?? null));
-                    }
-                    continue;
-                }
-
-                $rows = \is_array($answers[$field->name] ?? null) ? $answers[$field->name] : [];
-                foreach (\is_array($field->config['rowFields'] ?? null) ? $field->config['rowFields'] : [] as $rowField) {
-                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || ! \is_string($rowField['type'] ?? null) || ! $isChoice($rowField['type'])) {
-                        continue;
-                    }
-                    $question = self::question($step->uuid, $field->name, $rowField['name']);
-                    foreach ($rows as $row) {
-                        array_push($keys, ...self::keysOf($question, \is_array($row) ? $row[$rowField['name']] ?? null : null));
-                    }
-                }
+                $keys = [...$keys, ...self::fieldKeys($step->uuid, $field, $answers[$field->name] ?? null, $isChoice)];
             }
         }
 
         return self::fromKeys($keys);
+    }
+
+    /**
+     * @param \Closure(string): bool $isChoice
+     *
+     * @return list<string>
+     */
+    private static function fieldKeys(string $stepUuid, FieldDefinition $field, mixed $answer, \Closure $isChoice): array
+    {
+        if ($field->type === CoreFieldType::REPEATABLE_GROUP) {
+            return self::groupKeys($stepUuid, $field, \is_array($answer) ? $answer : [], $isChoice);
+        }
+
+        return $isChoice($field->type) ? self::keysOf(self::question($stepUuid, null, $field->name), $answer) : [];
+    }
+
+    /**
+     * @param array<mixed>           $rows
+     * @param \Closure(string): bool $isChoice
+     *
+     * @return list<string>
+     */
+    private static function groupKeys(string $stepUuid, FieldDefinition $group, array $rows, \Closure $isChoice): array
+    {
+        $keys = [];
+        foreach (self::choiceRowFields($group, $isChoice) as $name) {
+            $question = self::question($stepUuid, $group->name, $name);
+            foreach ($rows as $row) {
+                $keys = [...$keys, ...self::keysOf($question, \is_array($row) ? $row[$name] ?? null : null)];
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @param \Closure(string): bool $isChoice
+     *
+     * @return list<string> the names of the group's row fields that are choice questions
+     */
+    private static function choiceRowFields(FieldDefinition $group, \Closure $isChoice): array
+    {
+        $names = [];
+        foreach (\is_array($group->config['rowFields'] ?? null) ? $group->config['rowFields'] : [] as $rowField) {
+            if (\is_array($rowField) && \is_string($rowField['name'] ?? null) && \is_string($rowField['type'] ?? null) && $isChoice($rowField['type'])) {
+                $names[] = $rowField['name'];
+            }
+        }
+
+        return $names;
     }
 
     public static function none(): self
@@ -96,12 +131,22 @@ final readonly class AnswerKeys
     {
         $keys = [];
         foreach (\is_array($answer) ? $answer : [$answer] as $value) {
-            if (\is_scalar($value) && $value !== '') {
-                $keys[] = self::key($question, \is_bool($value) ? ($value ? '1' : '0') : (string) $value);
+            $text = self::text($value);
+            if ($text !== null) {
+                $keys[] = self::key($question, $text);
             }
         }
 
         return $keys;
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        if (! \is_scalar($value) || $value === '') {
+            return null;
+        }
+
+        return (string) (\is_bool($value) ? (int) $value : $value);
     }
 
     private static function key(string $question, string $value): string
