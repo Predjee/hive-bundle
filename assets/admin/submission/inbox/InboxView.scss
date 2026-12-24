@@ -1,20 +1,5 @@
 @import '../../shared/ui/tokens.scss';
 
-.inbox {
-    display: grid;
-    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
-    gap: $space-l;
-    align-items: start;
-    color: $color-ink;
-    font-family: $font-family;
-    font-size: $font-size-body;
-    -webkit-font-smoothing: antialiased;
-}
-
-.narrow {
-    display: block;
-}
-
 .list {
     display: flex;
     flex-direction: column;

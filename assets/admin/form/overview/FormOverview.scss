@@ -1,17 +1,5 @@
 @import '../../shared/ui/tokens.scss';
 
-.page {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: $space-l;
-    align-items: start;
-    padding-bottom: $space-xl;
-}
-
-.wide {
-    grid-column: 1 / -1;
-}
-
 .column {
     display: flex;
     flex-direction: column;

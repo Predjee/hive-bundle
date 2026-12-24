@@ -5,7 +5,7 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, Button, Card, EmptyState, Icon, SectionHeader } from '../../shared/ui';
+import { Badge, Button, Card, DashboardFrame, EmptyState, FullWidth, Icon, SectionHeader } from '../../shared/ui';
 import {
   SUBMISSIONS_VIEW,
   TAB_VIEWS,
@@ -110,7 +110,7 @@ class FormOverview extends React.Component {
   }
 
   renderWarnings(warnings) {
-    return h('section', { 'aria-labelledby': 'hive-overview-warnings', className: classes.wide },
+    return h(FullWidth, null, h('section', { 'aria-labelledby': 'hive-overview-warnings' },
       h(Card, null,
         h(SectionHeader, { id: 'hive-overview-warnings', title: t('warnings_title') }),
         warnings.length === 0
@@ -118,7 +118,7 @@ class FormOverview extends React.Component {
           : h('ul', { className: classes.warnings }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, className: classes.warning },
             h(Icon, { name: 'alert' }),
             h('span', { className: classes.warningText }, translate(warning.key, warning.parameters)),
-            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
+            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null))))));
   }
 
   renderRegistrations(registrations) {
@@ -155,7 +155,7 @@ class FormOverview extends React.Component {
       return null;
     }
 
-    return h('section', { 'aria-labelledby': 'hive-overview-settings', className: classes.wide },
+    return h(FullWidth, null, h('section', { 'aria-labelledby': 'hive-overview-settings' },
       h(Card, null,
         h(SectionHeader, { id: 'hive-overview-settings', title: t('settings_title') }),
         groups.map((group) => h('div', { key: group.tab },
@@ -168,17 +168,17 @@ class FormOverview extends React.Component {
             return h('li', { key: entry.section, className: rowClass(index) },
               h('p', { className: classes.text }, sentence),
               canChange ? h(LinkButton, { label: t('change'), description: sentence, onClick: () => this.open(view, entry.section) }) : null);
-          }))))));
+          })))))));
   }
 
   renderEmpty() {
-    return h('section', { className: classes.wide },
+    return h(FullWidth, null, h('section', null,
       h(Card, null,
         h(EmptyState, {
           title: t('empty_title'),
           text: t('empty_text'),
           action: reachable(TAB_VIEWS.steps) ? h(Button, { variant: 'primary', icon: 'plus', onClick: () => this.open(TAB_VIEWS.steps) }, t('add_first')) : null,
-        })));
+        }))));
   }
 
   render() {
@@ -193,7 +193,7 @@ class FormOverview extends React.Component {
     // The empty state already says what to do first, so the "no steps" warning would only repeat it.
     const warnings = warningsOf(data).filter((warning) => !(empty && warning.view === TAB_VIEWS.steps));
 
-    return h('div', { className: classes.page, 'data-hive-screen': 'overview' },
+    return h(DashboardFrame, { 'data-hive-screen': 'overview' },
       empty ? this.renderEmpty() : null,
       this.renderWarnings(warnings),
       // Status and registrations share one column beside the latest submissions, so neither leaves a gap below it.

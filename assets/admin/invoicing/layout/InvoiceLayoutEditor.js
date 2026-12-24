@@ -2,15 +2,16 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { withHelp } from '../../shared/help';
-import { Note, VisuallyHidden } from '../../shared/ui';
+import SaveBar from '../../shared/settings/SaveBar';
+import { saveState } from '../../shared/settings/documentModel';
+import { BuilderFrame, Note, VisuallyHidden } from '../../shared/ui';
 import { t } from './editorText';
 import InvoicePage from './InvoicePage';
 import InvoiceLayoutStore, { VERSIONS_TITLE_ID } from './InvoiceLayoutStore';
 import LayoutPanel from './LayoutPanel';
 import LayoutVersions from './LayoutVersions';
-import { toolbarItems } from './layoutToolbar';
+import { save, toolbarItems } from './layoutToolbar';
 import VersionLine, { formatDate } from './VersionLine';
-import styles from './InvoiceLayoutEditor.scss';
 
 const h = React.createElement;
 
@@ -35,8 +36,8 @@ class InvoiceLayoutEditor extends React.Component {
     const data = store.viewing ? { ...store.data, layout: shown.layout } : store.data;
     const drag = { drag: store.drag, onDragStart: store.startDrag, onDragEnd: store.endDrag };
 
-    return h('div', { className: styles.editor },
-      h(InvoicePage, {
+    return h(BuilderFrame, {
+      canvas: h(InvoicePage, {
         ...drag,
         catalog: store.data,
         definition: shown.definition,
@@ -51,7 +52,7 @@ class InvoiceLayoutEditor extends React.Component {
         onStep: store.step,
         onRemove: store.remove,
       }),
-      h(LayoutPanel, {
+      panel: h(LayoutPanel, {
         tab: store.tab,
         data,
         definition: shown.definition,
@@ -67,7 +68,16 @@ class InvoiceLayoutEditor extends React.Component {
         onSetting: store.changeSetting,
         onDragStart: store.startDrag,
         onDragEnd: store.endDrag,
-      }));
+      }),
+      footer: store.readOnly || store.viewing ? null : h(SaveBar, {
+        state: saveState(store.changed ? 1 : 0),
+        changedCount: store.changed ? 1 : 0,
+        saving: store.saving,
+        justSaved: false,
+        onSave: () => save(store),
+        onUndo: store.undo,
+      }),
+    });
   }
 
   render() {

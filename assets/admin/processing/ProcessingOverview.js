@@ -4,7 +4,7 @@ import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, Card, Icon, VisuallyHidden } from '../shared/ui';
+import { Badge, Card, DashboardFrame, FullWidth, Icon, VisuallyHidden } from '../shared/ui';
 import classes from './ProcessingOverview.scss';
 import { withHelp } from '../shared/help';
 
@@ -171,37 +171,19 @@ class ProcessingOverview extends React.Component {
 
     const overallTone = tone(data.status);
 
-    return h(
-      'div',
-      { className: classes.page, 'data-hive-screen': 'processing' },
-      h(
-        'div',
-        { className: `${classes.banner} ${overallTone.className}`, role: 'status', 'aria-live': 'polite' },
+    return h(DashboardFrame, {
+      'data-hive-screen': 'processing',
+      attention: h('div', { className: `${classes.banner} ${overallTone.className}`, role: 'status', 'aria-live': 'polite' },
         h('span', { className: classes.bannerIcon }, h(Icon, { name: overallTone.icon, size: 22 })),
-        h(
-          'div',
-          null,
+        h('div', null,
           h('h2', { className: classes.bannerTitle }, t(`overall.${data.status}`)),
-          h(
-            'div',
-            { className: classes.bannerMeta },
-            t('checked_at', { time: formatTime(data.checkedAt) }),
-            failed ? ` · ${t('load_error')}` : null
-          )
-        )
-      ),
-      h(
-        'div',
-        { className: classes.grid },
-        data.signals.map((signal) => h(SignalCard, { key: signal.key, signal, data }))
-      ),
-      h(
-        'section',
-        null,
+          h('div', { className: classes.bannerMeta }, t('checked_at', { time: formatTime(data.checkedAt) }), failed ? ` · ${t('load_error')}` : null))),
+    },
+    data.signals.map((signal) => h(SignalCard, { key: signal.key, signal, data })),
+    h(FullWidth, null,
+      h('section', null,
         h('h2', { className: classes.sectionTitle }, t('throughput.title')),
-        h(ThroughputTable, { throughput: data.throughput })
-      )
-    );
+        h(ThroughputTable, { throughput: data.throughput }))));
   }
 }
 

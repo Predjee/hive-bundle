@@ -1,14 +1,5 @@
 @import '../shared/ui/tokens.scss';
 
-.page {
-    display: flex;
-    flex-direction: column;
-    gap: $space-xl;
-    max-width: 1200px;
-    padding-bottom: $space-xl;
-    font-family: $font-family;
-}
-
 .banner {
     display: flex;
     align-items: center;
@@ -72,12 +63,6 @@
     color: $color-muted;
     font-size: $font-size-small;
     font-weight: 700;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: $space-m;
 }
 
 .card {

@@ -3,7 +3,7 @@ import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
-import { ConsequenceDialog, classNames } from '../../shared/ui';
+import { ConsequenceDialog, WorkspaceFrame } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import InboxList from './InboxList';
 import InboxPane from './InboxPane';
@@ -214,9 +214,12 @@ class InboxView extends React.Component {
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,
-      h('div', { className: classNames(styles.inbox, this.narrow && styles.narrow), 'data-hive-screen': 'inbox' },
-        showList ? h(InboxList, { store: this.store, locale: this.locale, onPutOnline: this.putOnline }, this.renderRows()) : null,
-        showPane ? this.renderPane() : null),
+      h(WorkspaceFrame, {
+        'data-hive-screen': 'inbox',
+        narrow: this.narrow,
+        list: showList ? h(InboxList, { store: this.store, locale: this.locale, onPutOnline: this.putOnline }, this.renderRows()) : null,
+        detail: showPane ? this.renderPane() : null,
+      }),
       this.options.exportable
         ? h(ExportDialog, { formId: this.formId, open: this.exportOpen, loading: this.exporting, onCancel: () => this.set({ exportOpen: false }), onConfirm: this.handleExport })
         : null,

@@ -6,7 +6,7 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { FormInspector, conditionDataProviderRegistry, resourceFormStoreFactory, withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { takeOpenRequestAmong } from '../sectionRequest';
-import { classNames } from '../ui';
+import { DocumentFrame } from '../ui';
 import LeaveDialog from './LeaveDialog';
 import LeaveGuard from './LeaveGuard';
 import SaveBar from './SaveBar';
@@ -200,22 +200,23 @@ class SettingsDocument extends React.Component {
     }, extensionOf, evaluate);
     const single = this.sections.length === 1;
 
-    return h('div', { ref: this.root, className: styles.host, 'data-hive-screen': 'settings' },
-      // An index of one entry only takes width: a single-section document uses the whole column.
-      h('div', { className: classNames(styles.document, single && styles.single) },
-        single ? null : h(SettingsIndex, { entries, current: this.scrollSpy.current ?? entries[0]?.id, onJump: this.scrollSpy.jumpTo }),
-        h('div', null,
-          this.sections.map((section, index) => this.renderSection(section, index, notes, conditionData)),
-          this.canSave
-            ? h(SaveBar, {
-              state: saveState(changed.size),
-              changedCount: changed.size,
-              saving: this.formStore.saving,
-              justSaved: this.feedback.justSaved,
-              onSave: this.save,
-              onUndo: this.undo,
-            })
-            : null)),
+    // An index of one entry only takes width: a single-section document uses the whole column.
+    return h(React.Fragment, null,
+      h(DocumentFrame, {
+        ref: this.root,
+        'data-hive-screen': 'settings',
+        index: single ? null : h(SettingsIndex, { entries, current: this.scrollSpy.current ?? entries[0]?.id, onJump: this.scrollSpy.jumpTo }),
+        footer: this.canSave
+          ? h(SaveBar, {
+            state: saveState(changed.size),
+            changedCount: changed.size,
+            saving: this.formStore.saving,
+            justSaved: this.feedback.justSaved,
+            onSave: this.save,
+            onUndo: this.undo,
+          })
+          : null,
+      }, this.sections.map((section, index) => this.renderSection(section, index, notes, conditionData))),
       this.toolbarActions.map((toolbarAction, index) => toolbarAction.getNode(index)),
       h(LeaveDialog, { guard: this.leaveGuard }));
   }

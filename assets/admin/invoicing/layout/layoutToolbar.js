@@ -16,7 +16,7 @@ function refused(store, error) {
   snackbarStore.add({ type: 'error', text: error?.message || t('save_failed') }, 6000);
 }
 
-function save(store) {
+export function save(store) {
   store.set({ saving: true });
   saveInvoiceLayout(store.definition)
     .then((layout) => {
@@ -50,17 +50,9 @@ function preview(store, source) {
     .finally(() => store.set({ previewing: false }));
 }
 
-/** Save, and a preview with the sample or with the latest invoice once one is issued. */
+/** A preview with the sample or with the latest invoice once one is issued; saving is the save bar's. */
 export function toolbarItems(store) {
   return [
-    {
-      type: 'button',
-      label: translate('sulu_admin.save'),
-      icon: 'su-save',
-      loading: store.saving,
-      disabled: store.readOnly || !store.changed || store.saving,
-      onClick: () => save(store),
-    },
     {
       type: 'dropdown',
       label: t('preview'),

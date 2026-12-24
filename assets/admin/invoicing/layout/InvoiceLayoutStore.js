@@ -124,6 +124,9 @@ export default class InvoiceLayoutStore {
 
   changeSetting = (at, name, value) => this.set({ definition: changeSetting(this.definition, at, name, value) });
 
+  /** Back to the layout as it was last saved. */
+  undo = () => this.set({ definition: this.data.layout.definition, violations: {}, selected: null });
+
   changeStyle = (name, value) => this.set({ definition: changeStyle(this.definition, name, value) });
 
   changeBodyMode = (bodyMode) => this.set({ definition: changeBodyMode(this.definition, bodyMode) });
