@@ -52,7 +52,7 @@ final readonly class CatalogSetupViews
         $delete = self::actions($canDelete, 'sulu_admin.delete');
         $edit = [...self::actions($canEdit, 'sulu_admin.save'), ...$delete];
         foreach (self::LISTS as $list => [$resourceKey, $path, $title]) {
-            $this->list($views, $list, $resourceKey, $path, $title, $canAdd, $canDelete);
+            $this->list($views, $list, $resourceKey, $path, $title, $canAdd);
             $this->form($views, $list, $resourceKey, '/catalog/' . $path . '/:locale/add', $save);
             $this->form($views, $list, $resourceKey, '/catalog/' . $path . '/:locale/:id', $edit);
         }
@@ -67,9 +67,9 @@ final readonly class CatalogSetupViews
     }
 
     /**
-     * One of the setup's lists as a workspace; its `kind` tells the admin how to describe a row.
+     * One of the setup's lists; a row opens its document, and `kind` tells the admin how to describe a row.
      */
-    private function list(ViewCollection $views, string $list, string $resourceKey, string $path, string $title, bool $canAdd, bool $canDelete): void
+    private function list(ViewCollection $views, string $list, string $resourceKey, string $path, string $title, bool $canAdd): void
     {
         $locales = $this->locales->all();
         $views->add($this->views->createViewBuilder($list, '/' . $path . '/:locale', CatalogAdminKeys::SETUP_LIST_VIEW_TYPE)
@@ -79,7 +79,6 @@ final readonly class CatalogSetupViews
             ->setOption('locales', $locales)
             ->setOption('addView', $canAdd ? $list . '.add' : null)
             ->setOption('editView', $list . '.edit')
-            ->setOption('deletable', $canDelete)
             ->setAttributeDefault('locale', $locales[0])
             ->setParent(CatalogAdminKeys::SETUP_VIEW));
     }

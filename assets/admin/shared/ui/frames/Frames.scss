@@ -39,6 +39,11 @@
     top: $space-l;
 }
 
+/* List: records the editor manages; a row opens its record. */
+.list {
+    max-width: 960px;
+}
+
 /* Workspace: the list, and the chosen record beside it. */
 .workspace {
     display: grid;

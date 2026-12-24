@@ -9,3 +9,4 @@ export { default as WorkspaceSelection } from './WorkspaceSelection';
 export { ALL_VIEW, emptyStateOf, nextAfterRemoval } from './workspaceState';
 export { FilterGroup, FilterPeriod, FilterPills, FilterPopover } from './WorkspaceFilter';
 export { default as RecordSummary } from './RecordSummary';
+export { default as OpeningSelection } from './OpeningSelection';

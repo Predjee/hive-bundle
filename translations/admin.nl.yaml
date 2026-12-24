@@ -880,11 +880,7 @@ yiggle_hive:
       add_first: 'Eerste categorie toevoegen'
       empty_search: 'Geen categorie past bij “{search}”.'
       show_all: 'Alle categorieën tonen'
-      pane: Categorie
-      pick_one: 'Kies links een categorie om te zien waar die staat.'
       subcategory_count: '{count, plural, one {# subcategorie} other {# subcategorieën}}'
-      subcategories: Subcategorieën
-      path: 'Staat in'
       add_below: 'Eronder toevoegen'
       move: Verplaatsen
       move_title: '{name} verplaatsen'
@@ -892,11 +888,6 @@ yiggle_hive:
       move_choose: 'Kies waar hij heen gaat'
       top_level: 'Het bovenste niveau'
       move_failed: 'De categorie kon niet worden verplaatst. Probeer het opnieuw.'
-      delete:
-        title: 'Deze categorie verwijderen?'
-        consequence: '{name} gaat naar de prullenbak, met zijn subcategorieën. De producten blijven, zonder deze categorie.'
-        irreversible: 'Je kunt hem terugzetten vanuit de prullenbak.'
-        error: 'De categorie kon niet worden verwijderd. Probeer het opnieuw.'
     basics:
       general: 'Algemeen'
       name: 'Naam'
@@ -1052,15 +1043,6 @@ yiggle_hive:
       badge_incomplete: 'Onvolledig: {filled} van {required}'
       variant_count: '{count, plural, one {# variant} other {# varianten}}'
       no_name: 'Geen naam in deze taal'
-      pane: Product
-      pick_one: 'Kies links een product om het in één oogopslag te zien.'
-      edit: Bewerken
-      delete:
-        title: 'Dit product verwijderen?'
-        consequence: '{name} en zijn varianten gaan naar de prullenbak, in elke taal.'
-        irreversible: 'Je kunt het terugzetten vanuit de prullenbak.'
-        confirm: Verwijderen
-        error: 'Het product kon niet worden verwijderd. Probeer het opnieuw.'
     setup:
       page: 'Op de productpagina'
       product_types: 'Producttypes'
@@ -1094,17 +1076,10 @@ yiggle_hive:
       varies_in: 'Varieert in'
       varies_in_info: 'De eigenschappen waarin de varianten van een product verschillen, hoogstens drie. Elk wordt per variant ingevuld.'
       column:
-        label: 'Naam'
-        properties_count: 'Eigenschappen'
-        kind: 'Soort'
-        tab: 'Tabblad'
         translatable: 'Per taal'
         filterable: 'Filterbaar'
-        varies_in: 'Varieert in'
       search: Zoeken
       search_placeholder: 'Naam'
-      pane: 'Inrichting'
-      pick_one: 'Kies er links een om het in één oogopslag te zien.'
       empty_search: 'Niets past bij “{search}”.'
       show_all: 'Alles tonen'
       properties_count_text: '{count, plural, one {# eigenschap} other {# eigenschappen}}'
@@ -1117,11 +1092,6 @@ yiggle_hive:
         'product-types': 'Nog geen producttypen. Voeg er een toe om je catalogus te beginnen.'
         properties: 'Nog geen eigenschappen.'
         tabs: 'Nog geen tabbladen.'
-      delete:
-        title: 'Dit verwijderen?'
-        consequence: '{name} wordt verwijderd.'
-        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
-        error: 'Het kon niet worden verwijderd; misschien wordt het nog gebruikt. Pas eerst aan of verwijder wat het gebruikt.'
     mode:
       shared: 'Gelijk voor alle varianten'
       per_variant: 'Per variant'

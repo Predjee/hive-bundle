@@ -83,16 +83,7 @@ const BUILT = {
     [...matches('assets/admin/catalog/products/productListState.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
     (chip) => `yiggle_hive.catalog.product.empty_chip.${chip}`,
   ),
-  'assets/admin/catalog/products/ProductDetail.js|key': each(
-    ['sku', 'model_number', 'product_type', 'variants', 'completeness', 'incomplete_in'],
-    (key) => `yiggle_hive.catalog.product.${key}`,
-  ),
-  'assets/admin/catalog/setup/SetupDetail.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
   'assets/admin/catalog/setup/SetupView.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
-  'assets/admin/catalog/setup/SetupDetail.js|`column.${key}`': each(
-    [...read('assets/admin/catalog/setup/setupKinds.js').matchAll(/\['([a-z_]+)', row\./g)].map((match) => match[1]),
-    (key) => `yiggle_hive.catalog.setup.column.${key}`,
-  ),
   'assets/admin/catalog/setup/SetupView.js|`list.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.list.${kind}`),
   'assets/admin/catalog/setup/SetupView.js|`empty.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.empty.${kind}`),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [

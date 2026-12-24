@@ -27,19 +27,3 @@ export function flagsOf(kind, row) {
 
   return ['translatable', 'filterable'].filter((flag) => row?.[flag] === true);
 }
-
-/** The facts the pane lists, with the label key under `yiggle_hive.catalog.setup.column.`; what is missing is left out. */
-export function factsOf(kind, row, yesNo) {
-  if (!row) {
-    return [];
-  }
-  const facts = {
-    'product-types': [['properties_count', row.properties], ['varies_in', row.variesIn]],
-    properties: [['kind', row.kind], ['tab', row.tab], ['translatable', yesNo(row.translatable)], ['filterable', yesNo(row.filterable)]],
-    tabs: [['properties_count', row.properties]],
-  }[kind] ?? [];
-
-  return facts
-    .map(([key, value]) => [key, Number.isInteger(value) ? String(value) : value])
-    .filter(([, value]) => typeof value === 'string' && value !== '');
-}

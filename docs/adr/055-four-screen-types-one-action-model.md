@@ -24,7 +24,8 @@ view).
 
 1. **Four screen types, a closed set.** Every Hive view is one of:
    - *Workspace*: a list with the selected record beside it, a search, one *Show* menu of views with their counts, filter tokens and a
-     status badge per row (the inbox, `yiggle_hive.inbox`, is the model).
+     status badge per row (the inbox, `yiggle_hive.inbox`, is the model). Since ADR 056 only for records handled one
+     by one; a list of records the editor manages has no pane and a row opens its record (`ListFrame`).
    - *Document*: one record edited in sections, with a side index and one save bar (`yiggle_hive.settings_document`
      is the model, its sections built with `SettingsSectionBuilder`).
    - *Builder*: a canvas with a palette and a side panel (Steps & fields, `yiggle_hive.invoice_layout_editor`).

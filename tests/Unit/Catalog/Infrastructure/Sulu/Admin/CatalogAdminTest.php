@@ -98,6 +98,20 @@ final class CatalogAdminTest extends TestCase
         }
     }
 
+    public function testProductsCategoriesAndTheSetupAreListsWhoseRowsOpenTheRecord(): void
+    {
+        $views = $this->views();
+
+        self::assertSame(CatalogAdminKeys::PRODUCTS_VIEW_TYPE, $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW]->getType());
+        self::assertSame(CatalogAdminKeys::CATEGORIES_VIEW_TYPE, $views[CatalogAdminKeys::CATEGORIES_LIST_VIEW]->getType());
+        foreach ([CatalogAdminKeys::PRODUCT_TYPES_LIST_VIEW, CatalogAdminKeys::PROPERTIES_LIST_VIEW, CatalogAdminKeys::TABS_LIST_VIEW] as $list) {
+            self::assertSame(CatalogAdminKeys::SETUP_LIST_VIEW_TYPE, $views[$list]->getType(), $list);
+            self::assertSame($list . '.edit', $views[$list]->getOption('editView'), $list);
+        }
+        $category = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::CATEGORIES_LIST_VIEW . '.edit.details']->getOption('toolbarActions'));
+        self::assertSame(['sulu_admin.save', CatalogAdminKeys::CATEGORY_ADD_BELOW_TOOLBAR_ACTION, CatalogAdminKeys::CATEGORY_MOVE_TOOLBAR_ACTION, 'sulu_admin.delete'], $category, 'A category is moved and gets a category below it from its own page.');
+    }
+
     public function testProductsCategoriesAndSetupHaveTheirOwnRights(): void
     {
         $contexts = $this->admin([])->getSecurityContexts()['Sulu'][HiveAdminKeys::SECURITY_GROUP];

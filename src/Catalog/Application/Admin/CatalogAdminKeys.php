@@ -41,6 +41,10 @@ final class CatalogAdminKeys
 
     public const string COPY_LANGUAGE_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy_language';
 
+    public const string CATEGORY_MOVE_TOOLBAR_ACTION = 'yiggle_hive.catalog_category_move';
+
+    public const string CATEGORY_ADD_BELOW_TOOLBAR_ACTION = 'yiggle_hive.catalog_category_add_below';
+
     public const string RESOURCE_KEY_PRODUCTS = 'hive_catalog_products';
 
     public const string FORM_PRODUCT_ADD = 'hive_catalog_product_add';

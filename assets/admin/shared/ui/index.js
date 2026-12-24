@@ -11,7 +11,7 @@ export { default as Dialog } from './Dialog';
 export { default as EmptyState } from './EmptyState';
 export { FieldLabel, Hint, TextArea, TextInput } from './Field';
 export { default as FilterTokens } from './FilterTokens';
-export { BuilderFrame, DashboardFrame, DocumentFrame, FullWidth, Page, WorkspaceFrame } from './frames/Frames';
+export { BuilderFrame, DashboardFrame, DocumentFrame, FullWidth, ListFrame, Page, WorkspaceFrame } from './frames/Frames';
 export { default as Icon } from './Icon';
 export { default as MenuGroup } from './MenuGroup';
 export { default as MoneyInput } from './MoneyInput';

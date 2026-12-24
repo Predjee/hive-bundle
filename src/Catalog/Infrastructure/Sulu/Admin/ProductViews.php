@@ -17,7 +17,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
- * *Catalogue > Products*: the workspace, the add form and a product with its details and variants, per locale.
+ * *Catalogue > Products*: the list, the add form and a product with its details and variants, per locale.
  *
  * @internal
  */
@@ -58,7 +58,7 @@ final readonly class ProductViews
         // The product's form depends on its type and on the tabs other slices add, so Sulu renders it; it saves in the
         // save bar like every Hive document.
         $save = $canEdit ? [new ToolbarAction(HiveAdminKeys::SAVE_BAR_ACTION)] : [];
-        $this->workspace($views, $locales, $canAdd, $canEdit, $canDelete);
+        $this->list($views, $locales, $canAdd, $canEdit);
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {
             $this->manyAtOnce($views);
@@ -70,11 +70,11 @@ final readonly class ProductViews
     }
 
     /**
-     * The products beside the chosen one; a view's option names each action the editor may take, or is null.
+     * The products; a row opens the product. A view's option names each action the editor may take, or is null.
      *
      * @param list<string> $locales
      */
-    private function workspace(ViewCollection $views, array $locales, bool $canAdd, bool $canEdit, bool $canDelete): void
+    private function list(ViewCollection $views, array $locales, bool $canAdd, bool $canEdit): void
     {
         $views->add($this->views->createViewBuilder(CatalogAdminKeys::PRODUCTS_LIST_VIEW, '/catalog/products/:locale', CatalogAdminKeys::PRODUCTS_VIEW_TYPE)
             ->setOption('locales', $locales)
@@ -82,7 +82,6 @@ final readonly class ProductViews
             ->setOption('editView', self::EDIT)
             ->setOption('bulkEditView', $canEdit ? self::BULK_EDIT : null)
             ->setOption('importView', $canEdit ? self::IMPORT : null)
-            ->setOption('deletable', $canDelete)
             ->setAttributeDefault('locale', $locales[0]));
     }
 

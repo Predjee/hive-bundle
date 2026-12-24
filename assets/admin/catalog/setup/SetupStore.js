@@ -19,8 +19,4 @@ export default class SetupStore extends WorkspaceListStore {
   rowsOf(data) {
     return data._embedded?.[this.kind.resourceKey] ?? [];
   }
-
-  remove(id) {
-    return fetch(`${this.kind.endpoint}/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then(listJson);
-  }
 }

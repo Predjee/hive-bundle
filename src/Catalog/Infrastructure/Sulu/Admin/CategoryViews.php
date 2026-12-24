@@ -12,7 +12,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 
 /**
- * *Catalogue > Categories*: the tree as a workspace, adding under a category, moving one, and its form.
+ * *Catalogue > Categories*: the tree as a list, and a category's document with adding below it and moving it.
  *
  * @internal
  */
@@ -36,10 +36,16 @@ final readonly class CategoryViews
             ->setOption('locales', $locales)
             ->setOption('addView', $canAdd ? self::ADD : null)
             ->setOption('editView', self::EDIT)
-            ->setOption('movable', $canEdit)
-            ->setOption('deletable', $canDelete)
             ->setAttributeDefault('locale', $locales[0]));
-        $this->forms($views, $locales, self::action($canAdd, 'sulu_admin.save'), [...self::action($canEdit, 'sulu_admin.save'), ...self::action($canDelete, 'sulu_admin.delete')]);
+        $this->forms($views, $locales, self::action($canAdd, 'sulu_admin.save'), [
+            ...self::action($canEdit, 'sulu_admin.save'),
+            ...($canAdd ? [
+                new ToolbarAction(CatalogAdminKeys::CATEGORY_ADD_BELOW_TOOLBAR_ACTION, [
+                    'addView' => self::ADD,
+                ])] : []),
+            ...self::action($canEdit, CatalogAdminKeys::CATEGORY_MOVE_TOOLBAR_ACTION),
+            ...self::action($canDelete, 'sulu_admin.delete'),
+        ]);
         if ($this->activity !== null) {
             $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)->setParent(self::EDIT));
         }

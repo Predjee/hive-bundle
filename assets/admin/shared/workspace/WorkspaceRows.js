@@ -1,14 +1,16 @@
 import React from 'react';
 import { observer } from 'mobx-react';
+import { classNames } from '../ui';
 import styles from './Workspace.scss';
 
 const h = React.createElement;
 
 /**
  * The rows of a workspace as one listbox: arrow keys, Home, End and Enter move through them (`WorkspaceSelection`).
- * `renderRow(row, { optionId, active, onSelect })` draws one row, usually a `WorkspaceRow`.
+ * `renderRow(row, { optionId, active, onSelect })` draws one row, usually a `WorkspaceRow`. A list whose rows `opens`
+ * their record takes an `OpeningSelection` and scrolls with the page.
  */
-function WorkspaceRows({ selection, rows, label, loading, hasPane, renderRow }) {
+function WorkspaceRows({ selection, rows, label, loading, hasPane = false, opens = false, renderRow }) {
   const ids = rows.map((row) => row.id);
   const activeId = selection.activeId;
 
@@ -20,7 +22,7 @@ function WorkspaceRows({ selection, rows, label, loading, hasPane, renderRow }) 
     'aria-controls': hasPane ? selection.paneId : undefined,
     'aria-activedescendant': activeId ? selection.optionId(activeId) : undefined,
     'aria-busy': loading ? 'true' : undefined,
-    className: styles.rows,
+    className: classNames(styles.rows, opens && styles.opens),
     onKeyDown: (event) => selection.handleListKeyDown(event, ids),
   }, rows.map((row) => renderRow(row, {
     optionId: selection.optionId(row.id),

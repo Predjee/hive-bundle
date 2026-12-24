@@ -30,8 +30,8 @@ website in that language. A value missing in a language is never taken from anot
 ## Find products
 
 The list shows each product with its picture, name, article number, type and number of variants; a product that is
-switched off or incomplete says so in a badge. Choose one to see it beside the list, with **Edit** to open its form and
-**Delete**. The arrow keys move through the list, and the chosen product stays in the address.
+switched off or incomplete says so in a badge. Click a product, or move to it with the arrow keys and press Enter, to
+open it; *Delete* is on the product.
 
 - **Search** finds a product by name or article number, and by the texts of every property when the search index is
   on.

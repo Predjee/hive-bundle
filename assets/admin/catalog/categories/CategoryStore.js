@@ -18,14 +18,4 @@ export default class CategoryStore extends WorkspaceListStore {
   rowsOf(data) {
     return data._embedded?.hive_catalog_categories ?? [];
   }
-
-  move(id, destination) {
-    const query = new URLSearchParams({ action: 'move', destination, locale: this.locale });
-
-    return fetch(`${ENDPOINT}/${encodeURIComponent(id)}?${query}`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(listJson);
-  }
-
-  remove(id) {
-    return fetch(`${ENDPOINT}/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then(listJson);
-  }
 }

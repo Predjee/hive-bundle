@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TOP, destinationsOf, subtreeOf } from '../../assets/admin/catalog/categories/categoryOutline.js';
-import { factsOf, flagsOf, summaryOf } from '../../assets/admin/catalog/setup/setupKinds.js';
+import { flagsOf, summaryOf } from '../../assets/admin/catalog/setup/setupKinds.js';
 
 const ROWS = [
   { id: 'clothing', path: 'Clothing', depth: 0, parentId: null },
@@ -30,5 +30,4 @@ test('each setup list tells its rows in its own words', () => {
   assert.equal(summaryOf('tabs', { properties: 0 }, t), 'properties_count_text {"count":0}');
   assert.deepEqual(flagsOf('properties', { translatable: true, filterable: false }), ['translatable']);
   assert.deepEqual(flagsOf('tabs', { translatable: true }), []);
-  assert.deepEqual(factsOf('properties', { kind: 'Choice', tab: '', translatable: false }, (value) => (value ? 'Yes' : 'No')), [['kind', 'Choice'], ['translatable', 'No'], ['filterable', 'No']]);
 });

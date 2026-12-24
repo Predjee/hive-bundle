@@ -880,11 +880,7 @@ yiggle_hive:
       add_first: 'Add the first category'
       empty_search: 'No category matches “{search}”.'
       show_all: 'Show all categories'
-      pane: Category
-      pick_one: 'Choose a category on the left to see where it sits.'
       subcategory_count: '{count, plural, one {# subcategory} other {# subcategories}}'
-      subcategories: Subcategories
-      path: 'Sits in'
       add_below: 'Add below'
       move: Move
       move_title: 'Move {name}'
@@ -892,11 +888,6 @@ yiggle_hive:
       move_choose: 'Choose where it goes'
       top_level: 'The top level'
       move_failed: 'The category could not be moved. Please try again.'
-      delete:
-        title: 'Delete this category?'
-        consequence: '{name} goes to the trash, with its subcategories. Its products stay, without this category.'
-        irreversible: 'You can restore it from the trash.'
-        error: 'The category could not be deleted. Please try again.'
     basics:
       general: 'General'
       name: 'Name'
@@ -1052,15 +1043,6 @@ yiggle_hive:
       badge_incomplete: 'Incomplete: {filled} of {required}'
       variant_count: '{count, plural, one {# variant} other {# variants}}'
       no_name: 'No name in this language'
-      pane: Product
-      pick_one: 'Choose a product on the left to see it at a glance.'
-      edit: Edit
-      delete:
-        title: 'Delete this product?'
-        consequence: '{name} and its variants go to the trash, in every language.'
-        irreversible: 'You can restore it from the trash.'
-        confirm: Delete
-        error: 'The product could not be deleted. Please try again.'
     setup:
       page: 'On the product page'
       product_types: 'Product types'
@@ -1094,17 +1076,10 @@ yiggle_hive:
       varies_in: 'Varies in'
       varies_in_info: 'The properties the variants of a product differ in, at most three. Each is set per variant.'
       column:
-        label: 'Name'
-        properties_count: 'Properties'
-        kind: 'Kind'
-        tab: 'Tab'
         translatable: 'Per language'
         filterable: 'Filterable'
-        varies_in: 'Varies in'
       search: Search
       search_placeholder: 'Name'
-      pane: 'Setup'
-      pick_one: 'Choose one on the left to see it at a glance.'
       empty_search: 'Nothing matches “{search}”.'
       show_all: 'Show all'
       properties_count_text: '{count, plural, one {# property} other {# properties}}'
@@ -1117,11 +1092,6 @@ yiggle_hive:
         'product-types': 'No product types yet. Add one to start your catalogue.'
         properties: 'No properties yet.'
         tabs: 'No property tabs yet.'
-      delete:
-        title: 'Delete this?'
-        consequence: '{name} is deleted.'
-        irreversible: 'This cannot be undone.'
-        error: 'It could not be deleted; it may still be in use. Change or remove what uses it first.'
     mode:
       shared: 'Same for all variants'
       per_variant: 'Per variant'

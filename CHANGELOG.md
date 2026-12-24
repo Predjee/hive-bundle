@@ -28,8 +28,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   it, and the form marks missing required fields. Developers read a product or variant for the website as a
   `ProductView` from `ProductViewProviderInterface`, with missing translations taken from the language and then the
   site's default.
-- **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language, listed with the chosen
-  category beside it; a category moves with its subtree to the top or under another one, lists its products in a drag
+- **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language, a click opens a category;
+  a category moves with its subtree to the top or under another one, gets a category below it from its own page, lists its products in a drag
   order, and goes only once emptied. Products choose their categories. See
   [Categories](docs/user/catalog/categories.md).
 - **Products on the website.** In a Sulu site, active and complete products and their categories get pages per
@@ -44,7 +44,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Product pages with labels, a picture and search engine texts.** A product type names which property is the
   product's picture and which give its title and description for search engines; the page shows labels instead of
   codes and sets the page title and meta description.
-- **Products as a workspace.** *Catalogue > Products* lists the products beside the chosen one, with *Show* (*Active*,
+- **Products in one list.** *Catalogue > Products* lists the products, a click opens one, with *Show* (*Active*,
   *Switched off*, *Incomplete*, each with a count), a filter on product type, category (with its subcategories) and
   every filterable property with choices, and badges for a product that is switched off or incomplete.
 - **Change many products at once.** *Products › Change products* sets or empties any property, activates or
@@ -91,8 +91,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
-- **The catalogue setup as workspaces.** Product types, properties and property tabs each list beside the chosen
-  one, with what it holds (a type's properties and what it varies in, a property's kind, tab and flags).
+- **The catalogue setup in lists.** Product types, properties and property tabs each list what they hold (a type's
+  properties and what it varies in, a property's kind, tab and flags); a click opens one.
 - **The catalogue saves in the save bar.** A product, a category, a product type, a property and a property tab save
   in the save bar under the form, with *Undo changes*, instead of with *Save* in the toolbar. Every Hive document has
   a way back to its list and, where the record has more languages, the language choice in the toolbar.

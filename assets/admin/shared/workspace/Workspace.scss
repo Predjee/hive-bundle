@@ -33,6 +33,12 @@
     border-radius: $radius-field;
 }
 
+/* A list whose rows open their record scrolls with the page, not inside its card. */
+.rows.opens {
+    max-height: none;
+    min-height: 0;
+}
+
 .more {
     align-self: center;
 }

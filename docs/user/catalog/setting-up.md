@@ -5,8 +5,8 @@
 
 Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)). Everything
 below is under *Catalogue > Product types and properties* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
-*Product types and properties* has a tab each for product types, properties and property tabs: a list with the chosen
-one beside it, with **Edit** and **Delete**, and **Add** in the toolbar. A property shows *Per language* and
+*Product types and properties* has a tab each for product types, properties and property tabs: a list whose rows open
+the item, and **Add** in the toolbar. A property shows *Per language* and
 *Filterable* when it is. Labels are kept per language: switch the language at the top right to fill in another one.
 
 ## 1. Tabs
