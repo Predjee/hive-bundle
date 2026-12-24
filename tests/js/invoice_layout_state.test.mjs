@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  addBlock, canRemove, changeSetting, isChanged, missingRequiredBlocks,
+  addBlock, canRemove, changeSetting, isChanged, layoutViolations, missingRequiredBlocks,
   moveBlock, moveWithinZone, paletteBlocks, placementViolation, previewChoices, removeBlock, textIn, violationsByPath, withText,
 } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
 
@@ -94,14 +94,18 @@ test('texts are kept per language and a plain text belongs to the default langua
 });
 
 test('the server reasons are found by their place', () => {
-  const violations = violationsByPath([
-    { path: 'zones.body.0.settings.size', message: 'Not allowed' },
-    { path: 'brand.accent', message: 'Too light' },
-  ]);
+  const violations = violationsByPath(layoutViolations({
+    errors: [
+      { property: 'definition.zones.body.0.settings.size', message: 'Not allowed' },
+      { property: 'definition.brand.accent', message: 'Too light' },
+      { property: 'source', message: 'Choose a source' },
+    ],
+  }));
 
   assert.equal(violations['brand.accent'], 'Too light');
   assert.equal(placementViolation(violations, { zone: 'body', index: 0 }), 'Not allowed');
   assert.equal(placementViolation(violations, { zone: 'body', index: 1 }), null);
+  assert.equal(Object.keys(violations).length, 2, 'a reason outside the definition has no place in it');
 });
 
 test('a layout counts as changed when its definition changes', () => {

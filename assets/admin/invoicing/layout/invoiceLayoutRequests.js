@@ -1,3 +1,5 @@
+import { layoutViolations } from './invoiceLayoutState';
+
 const ENDPOINT = '/admin/api/hive/invoice-layout';
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
@@ -6,7 +8,7 @@ const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpReques
 const json = (response) =>
   response.json().catch(() => ({})).then((data) => {
     if (!response.ok) {
-      throw Object.assign(new Error(data?.message || ''), { violations: Array.isArray(data?.violations) ? data.violations : [] });
+      throw Object.assign(new Error(data?.message || ''), { violations: layoutViolations(data) });
     }
 
     return data;

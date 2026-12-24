@@ -287,7 +287,10 @@ sequenceDiagram
     B-->>C: HandledStamp result
 ```
 
-Invalid input throws `InvalidFormDefinition`, which the controller turns into a 422.
+Admin input is mapped to a request DTO with `#[MapRequestPayload]` and checked by its constraints. A rule that needs
+stored data is checked while handling the message, which throws a `RejectedInputInterface` (such as
+`InvalidFormDefinition`). Both answer the same 422 from `AdminValidationFailureListener`: the first problem as
+`message`, `detail` and `property`, and every problem under `errors`.
 
 ## Admin permissions
 

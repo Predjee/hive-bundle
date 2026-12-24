@@ -56,18 +56,4 @@ final readonly class AdminAnswers
     {
         return $this->money->format($minor, $currency, $locale);
     }
-
-    /**
-     * The settings screen points the editor to the property that is wrong.
-     */
-    public function invalidSetting(string $reason, string $property, string $locale): JsonResponse
-    {
-        $message = $this->trans($reason, [], $locale);
-
-        return new JsonResponse([
-            'message' => $message,
-            'detail' => $message,
-            'property' => $property,
-        ], Response::HTTP_UNPROCESSABLE_ENTITY);
-    }
 }

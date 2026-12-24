@@ -118,9 +118,9 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
             'definition' => $definition,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        $paths = array_column($this->json()['violations'], 'path');
-        self::assertContains('blocks.hive.lines', $paths);
-        self::assertContains('zones.notes.' . (\count($definition['zones']['notes']) - 1), $paths);
+        $paths = array_column($this->json()['errors'], 'property');
+        self::assertContains('definition.blocks.hive.lines', $paths);
+        self::assertContains('definition.zones.notes.' . (\count($definition['zones']['notes']) - 1), $paths);
         self::assertNull($this->layout()?->getCurrentVersion());
     }
 
@@ -133,14 +133,14 @@ final class InvoiceLayoutAdminFunctionalTest extends FunctionalTestCase
             'definition' => $this->definition(),
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame(['brand.accent'], array_column($this->json()['violations'], 'path'));
+        self::assertSame(['definition.brand.accent'], array_column($this->json()['errors'], 'property'));
 
         $this->houseStyle(new BrandOverrides(logo: BrandLogo::fromMedia(FakeInvoiceLogoSource::TEXT_FILE)));
         $this->send('PUT', self::URI, [
             'definition' => $this->definition(),
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame(['style.logo'], array_column($this->json()['violations'], 'path'));
+        self::assertSame(['definition.style.logo'], array_column($this->json()['errors'], 'property'));
         self::assertNull($this->layout()?->getCurrentVersion());
     }
 

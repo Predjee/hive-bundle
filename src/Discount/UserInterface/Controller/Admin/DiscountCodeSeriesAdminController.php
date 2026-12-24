@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Application\Admin\DiscountCodeSeriesNotFound;
-use Yiggle\Hive\Discount\Application\Admin\InvalidDiscountCode;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
 use Yiggle\Hive\Discount\Application\Admin\Message\CreateDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\ModifyDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeSeriesMessage;
@@ -90,23 +90,21 @@ final class DiscountCodeSeriesAdminController extends AbstractController
 
     #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_create', methods: ['POST'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function create(Request $request): JsonResponse
+    public function create(#[MapRequestPayload] DiscountCodeSeriesInput $input, Request $request): JsonResponse
     {
-        $payload = $request->toArray();
-        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
-        $series = $this->write(new CreateDiscountCodeSeriesMessage($payload));
+        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
+        $series = $this->write(new CreateDiscountCodeSeriesMessage($input));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()), Response::HTTP_CREATED);
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_update', methods: ['PUT'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] DiscountCodeSeriesInput $input, Request $request): JsonResponse
     {
         $this->find($id, PermissionTypes::EDIT);
-        $payload = $request->toArray();
-        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
-        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $payload));
+        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
+        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $input));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()));
     }
@@ -161,8 +159,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
             $series = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
         } catch (DiscountCodeSeriesNotFound) {
             throw new NotFoundHttpException();
-        } catch (InvalidDiscountCode $exception) {
-            throw new BadRequestHttpException($this->translator->trans($exception->getMessage(), $exception->parameters, 'admin'));
         }
         if (! $series instanceof DiscountCodeSeries) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the series.', $message::class));

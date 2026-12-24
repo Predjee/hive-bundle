@@ -26,7 +26,7 @@ final readonly class ModifyDiscountCodeMessageHandler
     public function __invoke(ModifyDiscountCodeMessage $message): DiscountCode
     {
         $code = $this->codes->findByUuid($message->uuid) ?? throw DiscountCodeNotFound::withUuid($message->uuid);
-        $this->mapper->apply($code, $message->data);
+        $this->mapper->apply($code, $message->input);
 
         return $code;
     }

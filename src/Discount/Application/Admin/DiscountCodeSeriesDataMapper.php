@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
 use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 
@@ -13,8 +14,6 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
  */
 final readonly class DiscountCodeSeriesDataMapper
 {
-    private const int MAX_NAME_LENGTH = 120;
-
     public function __construct(
         #[Autowire(param: 'yiggle_hive.commerce.discount_codes.max_codes_per_run')]
         private int $maxCodesPerRun = 10000,
@@ -22,18 +21,12 @@ final readonly class DiscountCodeSeriesDataMapper
     }
 
     /**
-     * @param array<string, mixed> $data
      * @throws InvalidDiscountCode
      */
-    public function apply(DiscountCodeSeries $series, array $data): void
+    public function apply(DiscountCodeSeries $series, DiscountCodeSeriesInput $input): void
     {
-        $name = trim(\is_string($data['name'] ?? null) ? $data['name'] : '');
-        if ($name === '' || mb_strlen($name) > self::MAX_NAME_LENGTH) {
-            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_name');
-        }
-
-        $terms = DiscountTerms::fromAdmin($data);
-        $series->rename($name)
+        $terms = DiscountTerms::fromInput($input);
+        $series->rename(trim($input->name ?? ''))
             ->changeType($terms->type)
             ->changeValue($terms->value)
             ->changeValidity($terms->validFrom, $terms->validUntil)
@@ -45,37 +38,29 @@ final readonly class DiscountCodeSeriesDataMapper
     /**
      * Chosen once when the series is created.
      *
-     * @param array<string, mixed> $data
      * @throws InvalidDiscountCode
      */
-    public function applyCodeFormat(DiscountCodeSeries $series, array $data): void
+    public function applyCodeFormat(DiscountCodeSeries $series, DiscountCodeSeriesInput $input): void
     {
-        $length = is_numeric($data['codeLength'] ?? null) ? (int) $data['codeLength'] : DiscountCodeGenerator::DEFAULT_LENGTH;
-        if ($length < DiscountCodeGenerator::MIN_LENGTH || $length > DiscountCodeGenerator::MAX_LENGTH) {
-            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_length');
-        }
-
         try {
-            $series->changeCodeFormat(\is_string($data['prefix'] ?? null) ? $data['prefix'] : '', $length);
+            $series->changeCodeFormat($input->prefix ?? '', $input->codeLength ?? DiscountCodeGenerator::DEFAULT_LENGTH);
         } catch (\InvalidArgumentException) {
-            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_prefix');
+            throw InvalidDiscountCode::at('prefix', 'yiggle_hive.commerce.discount_series.invalid_prefix');
         }
     }
 
     /**
-     * Required when creating a series, optional when adding to one.
+     * Required when creating a series, optional when adding to one; the most a run may issue is configured.
      *
      * @throws InvalidDiscountCode
      */
-    public function count(mixed $value, bool $required): int
+    public function count(string $property, ?int $count, bool $required): int
     {
-        if (! $required && ($value === null || $value === '' || $value === 0 || $value === '0')) {
+        if (! $required && ($count ?? 0) === 0) {
             return 0;
         }
-
-        $count = is_numeric($value) && (float) $value === floor((float) $value) ? (int) $value : 0;
-        if ($count < 1 || $count > $this->maxCodesPerRun) {
-            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_count', [
+        if ($count === null || $count < 1 || $count > $this->maxCodesPerRun) {
+            throw InvalidDiscountCode::at($property, 'yiggle_hive.commerce.discount_series.invalid_count', [
                 '{max}' => $this->maxCodesPerRun,
             ]);
         }

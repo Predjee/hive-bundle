@@ -87,9 +87,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and
   retention of a form from `getSubmissionSettings()` instead of ten methods of its own. See [UPGRADE.md](UPGRADE.md).
-- **Admin input that does not fit answers with every problem at once.** The money dialogs, the tax rates and the
-  inbox actions check their input before acting and answer 422 with a readable message per field under `errors`,
-  instead of 400 with a technical sentence.
+- **Admin input that does not fit answers with every problem at once.** The money dialogs, the tax rates, the inbox
+  actions and the discount codes and series check their input before acting and answer 422 with a readable message
+  per field under `errors`, instead of 400 with a technical sentence. The shop settings, house style, invoice layout
+  and form answer in the same shape. Code that handles admin input refuses it for a rule that needs stored data by
+  throwing a `RejectedInputInterface`; `InvalidFormDefinition` is one.
 - **Value types take grouped values.** `SourceLine` takes a `SourcePrice`, `InvalidFormDefinition` a `FormLocation`,
   and the form definitions and invoice views take their parts as small value objects. Reading them, also in invoice
   templates, is unchanged. See [UPGRADE.md](UPGRADE.md).

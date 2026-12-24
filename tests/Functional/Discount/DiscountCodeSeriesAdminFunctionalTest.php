@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Discount;
 
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
@@ -154,15 +153,12 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
 
     public function testTooManyCodesAreRefusedAndNothingIsWritten(): void
     {
-        $this->client->catchExceptions(false);
-        try {
-            $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
-                'count' => 10001,
-            ]);
-            self::fail('More codes than the limit must be refused.');
-        } catch (BadRequestHttpException $exception) {
-            self::assertSame('Enter a number of codes from 1 to 10000.', $exception->getMessage());
-        }
+        $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
+            'count' => 10001,
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('count', $this->json()['property']);
+        self::assertSame('Enter a number of codes from 1 to 10000.', $this->json()['message']);
 
         $this->em->clear();
         self::assertSame([], $this->em->getRepository(DiscountCodeSeries::class)->findAll());
@@ -171,13 +167,13 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
 
     public function testShortCodesAreRefused(): void
     {
-        $this->client->catchExceptions(false);
-        $this->expectException(BadRequestHttpException::class);
-
         $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
             'count' => 1,
             'codeLength' => 8,
         ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('codeLength', 'yiggle_hive.commerce.discount_series.invalid_length');
     }
 
     /**

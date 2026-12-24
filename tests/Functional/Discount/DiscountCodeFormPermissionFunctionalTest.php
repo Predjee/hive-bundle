@@ -43,7 +43,11 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         $this->createCodes();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request($method, $path);
+        $this->request($method, $path, $method === 'PUT' ? [
+            'name' => 'Members',
+            'code' => 'FORM-A',
+            'value' => 10,
+        ] : []);
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }

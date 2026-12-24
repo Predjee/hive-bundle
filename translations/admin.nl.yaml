@@ -1717,6 +1717,7 @@ yiggle_hive:
       invalid_code: 'Gebruik 3 tot 64 letters, cijfers, - of _ voor de code.'
       duplicate_code: 'Deze code bestaat al.'
       invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
+      invalid_max_uses: 'Vul een aantal van 1 of meer in, of laat het leeg.'
       invalid_date: 'Een van de datums is niet geldig.'
       until_before_from: 'De einddatum ligt voor de begindatum.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'

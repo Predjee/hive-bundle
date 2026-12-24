@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Application\Admin\Message;
 
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeInput;
+
 /**
  * The handler returns the code.
  *
@@ -11,12 +13,9 @@ namespace Yiggle\Hive\Discount\Application\Admin\Message;
  */
 final readonly class ModifyDiscountCodeMessage
 {
-    /**
-     * @param array<string, mixed> $data
-     */
     public function __construct(
         public string $uuid,
-        public array $data,
+        public DiscountCodeInput $input,
     ) {
     }
 }

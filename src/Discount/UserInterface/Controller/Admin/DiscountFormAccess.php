@@ -38,17 +38,4 @@ final readonly class DiscountFormAccess
             $this->formAccess->isGranted($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, $permission) || throw new AccessDeniedHttpException();
         }
     }
-
-    /**
-     * Unvalidated: the data mapper validates them afterwards.
-     *
-     * @param array<mixed> $payload
-     * @return list<string>
-     */
-    public static function payloadForms(array $payload): array
-    {
-        $forms = $payload['forms'] ?? null;
-
-        return \is_array($forms) ? array_values(array_filter($forms, \is_string(...))) : [];
-    }
 }

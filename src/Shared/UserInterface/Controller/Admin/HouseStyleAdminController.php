@@ -9,17 +9,14 @@ use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushS
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleFields;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStylePreview;
-use Yiggle\Hive\Shared\Application\Admin\Brand\InvalidHouseStyle;
 use Yiggle\Hive\Shared\Application\Admin\Brand\Message\ModifyHouseStyleMessage;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
@@ -41,7 +38,6 @@ final class HouseStyleAdminController
         private readonly HouseStyleRepositoryInterface $houseStyle,
         private readonly HouseStyleFields $fields,
         private readonly HouseStylePreview $preview,
-        private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -63,17 +59,7 @@ final class HouseStyleAdminController
     {
         self::assertKnown($id);
 
-        try {
-            $houseStyle = $this->handleSynchronously(new Envelope(new ModifyHouseStyleMessage($request->toArray()), [new EnableFlushStamp()]));
-        } catch (InvalidHouseStyle $exception) {
-            $message = $this->translator->trans($exception->getMessage(), [], 'admin', $request->getLocale());
-
-            return new JsonResponse([
-                'message' => $message,
-                'detail' => $message,
-                'property' => $exception->property,
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        $houseStyle = $this->handleSynchronously(new Envelope(new ModifyHouseStyleMessage($request->toArray()), [new EnableFlushStamp()]));
         if (! $houseStyle instanceof HouseStyle) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the house style.', ModifyHouseStyleMessage::class));
         }

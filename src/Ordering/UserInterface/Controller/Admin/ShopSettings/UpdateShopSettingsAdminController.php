@@ -15,9 +15,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ModifyShopSettingsMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
@@ -31,7 +29,6 @@ final class UpdateShopSettingsAdminController
 
     public function __construct(
         private readonly ShopSettingsDocument $document,
-        private readonly AdminAnswers $answers,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -44,11 +41,7 @@ final class UpdateShopSettingsAdminController
     {
         ShopSettingsId::assertKnown($id);
 
-        try {
-            $settings = $this->handleSynchronously(new Envelope(new ModifyShopSettingsMessage($request->toArray()), [new EnableFlushStamp()]));
-        } catch (InvalidShopSettings $exception) {
-            return $this->answers->invalidSetting($exception->getMessage(), $exception->property, $request->getLocale());
-        }
+        $settings = $this->handleSynchronously(new Envelope(new ModifyShopSettingsMessage($request->toArray()), [new EnableFlushStamp()]));
         if (! $settings instanceof ShopSettings) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the settings.', ModifyShopSettingsMessage::class));
         }

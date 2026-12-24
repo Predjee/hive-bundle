@@ -154,6 +154,15 @@ export function withText(value, locale, defaultLocale, text) {
   return texts;
 }
 
+const DEFINITION = 'definition.';
+
+/** The reasons of a refused request, each at its place in the definition the editor sent. */
+export function layoutViolations(answer) {
+  return (Array.isArray(answer?.errors) ? answer.errors : [])
+    .filter((error) => typeof error?.property === 'string' && error.property.startsWith(DEFINITION))
+    .map((error) => ({ path: error.property.slice(DEFINITION.length), message: error.message }));
+}
+
 /** The server's reasons by their place in the definition, e.g. `zones.body.0` or `brand.accent`. */
 export function violationsByPath(violations) {
   return Object.fromEntries((violations ?? []).map((violation) => [violation.path, violation.message]));

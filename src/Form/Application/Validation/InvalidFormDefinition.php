@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Validation;
 
+use Yiggle\Hive\Shared\Application\Admin\Input\InputError;
+use Yiggle\Hive\Shared\Application\Admin\Input\RejectedInputInterface;
+
 /**
  * Throw it from `FormSettingsSectionInterface::write()` to answer with a readable 422. The optional step id, step field
  * id and row field position let the visual builder point the editor to it.
  *
  * @api
  */
-final class InvalidFormDefinition extends \InvalidArgumentException
+final class InvalidFormDefinition extends \InvalidArgumentException implements RejectedInputInterface
 {
     public function __construct(
         string $message = '',
@@ -48,5 +51,14 @@ final class InvalidFormDefinition extends \InvalidArgumentException
     public function location(): ?array
     {
         return $this->location?->toArray();
+    }
+
+    /**
+     * A setting's message is a translation key; a problem in the steps reads as it is.
+     */
+    #[\Override]
+    public function errors(): array
+    {
+        return [new InputError($this->property ?? '', $this->getMessage(), location: $this->location?->toArray() ?? [])];
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Application\Admin\Message;
 
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
+
 /**
  * The handler returns the new series.
  *
@@ -11,11 +13,8 @@ namespace Yiggle\Hive\Discount\Application\Admin\Message;
  */
 final readonly class CreateDiscountCodeSeriesMessage
 {
-    /**
-     * @param array<string, mixed> $data
-     */
     public function __construct(
-        public array $data,
+        public DiscountCodeSeriesInput $input,
     ) {
     }
 }

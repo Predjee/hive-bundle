@@ -13,19 +13,21 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutInput;
+use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutPreviewInput;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutEditorData;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutPreview;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoicePreviewSource;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\NoInvoiceToPreview;
+use Yiggle\Hive\Invoicing\Application\Admin\Layout\RejectedInvoiceLayout;
 use Yiggle\Hive\Invoicing\Application\Admin\Message\SaveInvoiceLayoutMessage;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvalidInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutViolation;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -40,8 +42,6 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 final class InvoiceLayoutAdminController extends AbstractController
 {
     use HandlesSynchronously;
-
-    private const string DEFINITION = 'definition';
 
     public function __construct(
         private readonly InvoiceLayoutEditorData $editorData,
@@ -67,18 +67,16 @@ final class InvoiceLayoutAdminController extends AbstractController
 
     #[Route('/admin/api/hive/invoice-layout', name: 'hive_invoice_layout_update', methods: ['PUT'])]
     #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(Request $request): JsonResponse
+    public function update(#[MapRequestPayload] InvoiceLayoutInput $input): JsonResponse
     {
-
-        $data = $request->toArray();
         $user = $this->tokenStorage?->getToken()?->getUser();
         try {
             $version = $this->handleSynchronously(new Envelope(new SaveInvoiceLayoutMessage(
-                self::definitionOf($data),
+                $input->definition,
                 $user instanceof UserInterface ? $user->getId() : null,
             ), [new EnableFlushStamp()]));
         } catch (InvalidInvoiceLayout $invalid) {
-            return $this->invalid($invalid, $request);
+            throw RejectedInvoiceLayout::of($invalid);
         }
         if (! $version instanceof InvoiceLayoutVersion) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the version.', SaveInvoiceLayoutMessage::class));
@@ -89,53 +87,16 @@ final class InvoiceLayoutAdminController extends AbstractController
 
     #[Route('/admin/api/hive/invoice-layout/preview', name: 'hive_invoice_layout_preview', methods: ['POST'])]
     #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function preview(Request $request): Response
+    public function preview(#[MapRequestPayload] InvoiceLayoutPreviewInput $input, Request $request): Response
     {
-
-        $data = $request->toArray();
-        $locale = \is_string($data['locale'] ?? null) && $data['locale'] !== '' ? $data['locale'] : $request->getLocale();
-        $source = \is_string($data['source'] ?? null) ? InvoicePreviewSource::tryFrom($data['source']) : null;
         try {
-            $rendered = $this->preview->render(
-                self::definitionOf($data),
-                $source ?? InvoicePreviewSource::Sample,
-                $locale,
-            );
+            $rendered = $this->preview->render($input->definition, $input->source, $input->locale($request->getLocale()));
         } catch (InvalidInvoiceLayout $invalid) {
-            return $this->invalid($invalid, $request);
+            throw RejectedInvoiceLayout::of($invalid);
         } catch (NoInvoiceToPreview) {
             return NoInvoiceToPreviewResponse::in($this->translator, $request->getLocale());
         }
 
         return InvoiceResponse::inline($rendered);
-    }
-
-    /**
-     * @param array<mixed> $data
-     *
-     * @return array<mixed>
-     */
-    private static function definitionOf(array $data): array
-    {
-        return \is_array($data[self::DEFINITION] ?? null) ? $data[self::DEFINITION] : [];
-    }
-
-    /**
-     * Every reason at once, each with its place in the definition, so the editor shows it next to its field.
-     */
-    private function invalid(InvalidInvoiceLayout $invalid, Request $request): JsonResponse
-    {
-        $violations = array_map(
-            fn (InvoiceLayoutViolation $violation): array => [
-                'path' => $violation->path,
-                'message' => $this->translator->trans($violation->message, [], 'admin', $request->getLocale()),
-            ],
-            $invalid->violations,
-        );
-
-        return new JsonResponse([
-            'message' => $violations[0]['message'],
-            'violations' => $violations,
-        ], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 }

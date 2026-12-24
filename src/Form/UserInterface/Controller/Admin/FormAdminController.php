@@ -31,7 +31,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
-use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
@@ -89,11 +88,7 @@ final class FormAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function postAction(Request $request, #[MapRequestPayload] FormAggregateInput $input): JsonResponse
     {
-        try {
-            $form = $this->write(new CreateFormMessage($input, $request->toArray(), $request->query->getString('kind', DefaultFormKind::KEY)));
-        } catch (InvalidFormDefinition $exception) {
-            return $this->invalid($request, $exception);
-        }
+        $form = $this->write(new CreateFormMessage($input, $request->toArray(), $request->query->getString('kind', DefaultFormKind::KEY)));
 
         return $this->json($this->resource($form), 201);
     }
@@ -126,8 +121,6 @@ final class FormAdminController extends AbstractController
             ], 404);
         } catch (FormRevisionConflict) {
             return $this->conflict($request);
-        } catch (InvalidFormDefinition $exception) {
-            return $this->invalid($request, $exception);
         }
 
         return $this->json($this->resource($form));
@@ -184,22 +177,6 @@ final class FormAdminController extends AbstractController
         }
 
         return $form;
-    }
-
-    private function invalid(Request $request, InvalidFormDefinition $exception): JsonResponse
-    {
-        $message = $exception->property === null
-            ? $exception->getMessage()
-            : $this->translator->trans($exception->getMessage(), [], 'admin', $request->getLocale());
-
-        // Sulu's form view shows `detail` in its toolbar error; `message` is the error of every admin endpoint. The visual
-        // builder uses `location` to point to the step or field, `property` names the form setting.
-        return $this->json(array_filter([
-            'message' => $message,
-            'detail' => $message,
-            'location' => $exception->location(),
-            'property' => $exception->property,
-        ], static fn (mixed $value): bool => $value !== null), 422);
     }
 
     /**

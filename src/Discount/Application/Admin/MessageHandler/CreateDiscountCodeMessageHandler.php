@@ -27,7 +27,7 @@ final readonly class CreateDiscountCodeMessageHandler
     public function __invoke(CreateDiscountCodeMessage $message): DiscountCode
     {
         $code = new DiscountCode();
-        $this->mapper->apply($code, $message->data);
+        $this->mapper->apply($code, $message->input);
         $this->codes->add($code);
 
         return $code;

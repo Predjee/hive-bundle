@@ -9,7 +9,6 @@ use Doctrine\ORM\Events;
 use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
@@ -119,15 +118,12 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
     public function testInvalidDiscountCodeIsRejectedAndNotWritten(): void
     {
-        $this->client->catchExceptions(false);
-        try {
-            $this->send('POST', '/admin/api/hive/discount-codes', [
-                'code' => 'x',
-                'value' => '10',
-            ]);
-            self::fail('An invalid code must be rejected.');
-        } catch (BadRequestHttpException) {
-        }
+        $this->send('POST', '/admin/api/hive/discount-codes', [
+            'code' => 'x',
+            'value' => '10',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertInvalid('code', 'yiggle_hive.commerce.discount_codes.invalid_code');
 
         $this->em->clear();
         self::assertSame([], $this->em->getRepository(DiscountCode::class)->findAll());
