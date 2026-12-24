@@ -16,7 +16,8 @@ description* of a product type are replaced by SEO on the record.
   structured data, and no way to keep a page out of search engines or the sitemap. A variant's page
   (`?variant=<id>`) is a second URL for the same product.
 - The URL part of a product follows its name in each language and cannot be changed; a category's can.
-- 0.9.0 is released with the roles, so replacing them is a break from that release (ADR 030, ADR 038).
+- The roles came with the catalogue in 0.9, which is not released yet: replacing them is a draft change (ADR 038),
+  without an upgrade step or a data migration.
 
 ## Decision
 
@@ -34,8 +35,7 @@ description* of a product type are replaced by SEO on the record.
    first text property (the product's *Description* when it has one), the URL part to the name.
 3. **The roles go.** `AttributeRole::SeoTitle` and `AttributeRole::SeoDescription`, the fields `role_seo_title` and
    `role_seo_description` of the product type and its section *On the product page* for them are removed; the role
-   *Picture* stays. The 0.10 release migration copies, per product and language, the text of a property that had one
-   of these roles into the new SEO row, then removes the role rows. `ProductView::seoTitle()` and `seoDescription()`
+   *Picture* stays. No release had them, so nothing is copied; the release migration of 0.9 creates the SEO columns. `ProductView::seoTitle()` and `seoDescription()`
    keep their names and read the SEO row with its fallback, so templates do not change.
 4. **The page head is written for the editor.** A partial `catalog/_seo.html.twig`, rendered in the pages' `meta`
    block, prints the title and description, `robots` `noindex` when chosen, a canonical link (a variant's page points
@@ -53,8 +53,7 @@ description* of a product type are replaced by SEO on the record.
 product. Every product and category page has the head search engines and social networks read, without the editor
 knowing it exists. The setup loses two roles that only site builders understood.
 
-*Negative.* A break from 0.9.0: hosts that set the roles in code or read `role_seo_*` follow an UPGRADE.md step, and
-the 0.10 migration moves data. The preview depends on Sulu's preview bundle and renders the website in the admin, so
+*Negative.* The preview depends on Sulu's preview bundle and renders the website in the admin, so
 a host's page template must render without a live request context it does not get in a preview.
 
 ## Alternatives considered
@@ -78,5 +77,5 @@ Infrastructure: Sulu preview, sitemap, routes, migration; UserInterface: templat
   was dispatched.
 - A functional test asserts the head of a product, a variant and a category page (canonical, `hreflang`, `noindex`,
   JSON-LD).
-- `MySqlMigrationTest` covers the copy from the roles into the SEO rows.
+- `MySqlMigrationTest` covers the SEO columns of the release migration.
 - Code review for the rest: no SEO text as a property or role.
