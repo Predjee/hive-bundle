@@ -87,14 +87,14 @@ final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler imp
         $settings = FieldConfig::of($config);
         $configuredMaximum = $settings->int('maxRows', 0);
         $globalMaximum = max(1, $this->maxRepeatableRows);
-        $message = fn (string $key): string => $this->translator->trans('yiggle_hive.form.validation.repeatable_group.' . $key, [], 'yiggle_hive');
+        $message = fn (string $key): string => $this->translator->trans($key, [], 'yiggle_hive');
 
         return [...parent::getConstraints($config), new Assert\Count(
             min: max(0, $settings->int('minRows', 0)),
             max: $configuredMaximum > 0 ? min($configuredMaximum, $globalMaximum) : $globalMaximum,
-            exactMessage: $message('exact_rows'),
-            minMessage: $message('min_rows'),
-            maxMessage: $message('max_rows'),
+            exactMessage: $message('yiggle_hive.form.validation.repeatable_group.exact_rows'),
+            minMessage: $message('yiggle_hive.form.validation.repeatable_group.min_rows'),
+            maxMessage: $message('yiggle_hive.form.validation.repeatable_group.max_rows'),
         )];
     }
 
