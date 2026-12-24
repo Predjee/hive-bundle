@@ -53,13 +53,21 @@ const BUILT = {
   'assets/admin/form/builder/BuilderDialogs.js|texts.mails': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_mails`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.prefill': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_prefill`),
   'assets/admin/form/overview/FormOverview.js|`yiggle_hive.submission.filter.status.${item.status}`': each(enumValues('src/Submission/Domain/Model/SubmissionStatus.php'), (status) => `yiggle_hive.submission.filter.status.${status}`),
-  'assets/admin/invoicing/view/InvoiceView.js|`e_invoice_gap.${gap}`': each(
+  'assets/admin/invoicing/invoices/InvoiceDetail.js|`e_invoice_gap.${gap}`': each(
     enumValues('src/Invoicing/Domain/EInvoice/EInvoiceGap.php').filter((gap) => gap !== 'buyer_is_consumer'),
     (gap) => `yiggle_hive.commerce.invoices.view.e_invoice_gap.${gap}`,
   ),
-  'assets/admin/invoicing/view/InvoiceView.js|delivery.key': each(
+  'assets/admin/invoicing/invoices/InvoiceDetail.js|delivery.key': each(
     enumValues('src/Invoicing/Domain/EInvoice/EInvoiceDeliveryStatus.php'),
     (status) => `yiggle_hive.commerce.invoices.view.e_invoice_delivery.${status}`,
+  ),
+  'assets/admin/invoicing/invoices/InvoiceFacts.js|key': each(
+    matches('assets/admin/invoicing/invoices/InvoiceFacts.js', /^ {2}\['([a-z_.]+)'/gm),
+    (key) => `yiggle_hive.commerce.invoices.${key}`,
+  ),
+  "assets/admin/invoicing/invoices/InvoiceList.js|`empty_chip.${KNOWN_CHIPS.includes(store.chip) ? store.chip : 'all'}`": each(
+    [...matches('assets/admin/invoicing/invoices/invoiceListState.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
+    (chip) => `yiggle_hive.commerce.invoices.empty_chip.${chip}`,
   ),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
     ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),

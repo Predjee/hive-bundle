@@ -30,4 +30,19 @@ interface InvoiceListQueryInterface
      * @return array{rows: list<array{invoice: InvoiceInterface, form: string, credited: bool}>, total: int}
      */
     public function page(InvoiceListCriteria $criteria, array $openIds, array $overdueIds, int $page, int $limit): array;
+
+    /**
+     * @param list<string> $openIds
+     * @param list<string> $overdueIds
+     */
+    public function count(InvoiceListCriteria $criteria, array $openIds, array $overdueIds): int;
+
+    /**
+     * The forms with an invoice, by title, to filter on; forms the editor may not see are left out.
+     *
+     * @param list<string> $deniedForms
+     *
+     * @return list<array{id: string, title: string}>
+     */
+    public function forms(array $deniedForms): array;
 }

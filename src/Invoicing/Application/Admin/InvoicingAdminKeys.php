@@ -16,13 +16,9 @@ final class InvoicingAdminKeys
      */
     public const string SECURITY_CONTEXT = 'yiggle.hive.invoices';
 
-    public const string LIST_KEY = 'hive_invoices_list';
-
     public const string LIST_VIEW = 'yiggle_hive.invoices';
 
-    public const string INVOICE_VIEW = 'yiggle_hive.invoice';
-
-    public const string INVOICE_VIEW_TYPE = 'yiggle_hive.invoice_view';
+    public const string LIST_VIEW_TYPE = 'yiggle_hive.invoices_workspace';
 
     public const string NAVIGATION_INVOICES = 'yiggle_hive.commerce.navigation.invoices';
 

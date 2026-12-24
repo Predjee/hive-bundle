@@ -75,8 +75,8 @@ page the customer can print or save.
 
 A business customer also gets the invoice as an e-invoice: a Peppol BIS file (UBL) their accounting package reads
 without typing. It goes along with the mail that links the invoice, and a credit note's with the mail that links the
-credit note. In *Sales > Invoices* the invoice's view has **Download e-invoice**; when an invoice cannot be one, the
-view says what is missing, such as the customer's address or your Peppol ID.
+credit note. In *Sales > Invoices* the chosen invoice has **Download e-invoice**; when an invoice cannot be one, it
+says what is missing, such as the customer's address or your Peppol ID.
 
 To give a Dutch business customer's chamber of commerce number, add a text field to the form and set *Used for* to
 **Chamber of commerce number (Dutch businesses)**. It is only asked of the customers you ask it of; without it the VAT
@@ -126,7 +126,7 @@ Each invoice shows its e-invoice status in *Sales > Invoices*:
 | Sent | Handed to the Peppol network; delivery not confirmed yet. |
 | Delivered | The customer's provider took it. |
 | By mail | The customer is not on Peppol, or the invoice lacks something; a mail carries the e-invoice. |
-| Failed | Peppol refused it. The view shows the reason; a mail carries the e-invoice. |
+| Failed | Peppol refused it. The chosen invoice shows the reason; a mail carries the e-invoice. |
 
 Hive only sends. Invoices you receive keep going to your accounting package. Each sent document counts towards your
 access point's plan.
@@ -144,12 +144,20 @@ amount. **Download** saves the file; it needs permission to view the form's subm
 
 ## Finding an invoice
 
-*Sales > Invoices* lists every invoice and credit note, newest first: number, kind, date, customer, form, amount,
-what is still open, due date and status (*Paid*, *Open*, *Overdue*, *Credited*). Filter by kind, status and date, and
-search by number or customer. Seeing the list, and opening or downloading any invoice, also from a submission, needs
-the *Invoices* permission (`yiggle.hive.invoices`); invoices of a form whose submissions you may not view are left
-out. A row opens the invoice as it was issued, with **Download** and
-**Open submission** in the toolbar. An issued invoice never changes: a correction is a refund with a credit note.
+*Sales > Invoices* lists every invoice and credit note, newest first, with its number, customer, form, date, amount
+and where it stands. Choose one to see it beside the list as it was issued, with what is still open, the due date and
+its e-invoice status, and **Download**, **Download e-invoice** and **Open submission** above it. The arrow keys move
+through the list; the chosen invoice stays in the address, so Back and a shared link open it again.
+
+- The chips across the top show *All*, *Waiting for payment*, *Overdue*, *Paid*, *Credited* and *Credit notes*, each
+  with how many there are.
+- **Search** finds an invoice by number or customer.
+- **Filter** narrows the list to one or more forms and to a date range; each filter shows as a token under the
+  search, with a cross to remove it.
+
+Seeing the list, and opening or downloading any invoice, also from a submission, needs the *Invoices* permission
+(`yiggle.hive.invoices`); invoices of a form whose submissions you may not view are left out. An issued invoice never
+changes: a correction is a refund with a credit note.
 
 You can also type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
 You see it when you may view the form's submissions.

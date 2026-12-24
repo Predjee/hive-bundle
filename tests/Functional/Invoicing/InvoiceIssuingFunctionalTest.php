@@ -109,22 +109,18 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $rows = $this->invoiceList([]);
         self::assertSame([$creditNote->getNumber(), $invoice->getNumber()], array_column($rows, 'number'));
         self::assertSame('Credited', $rows[1]['status']);
+        self::assertSame('credited', $rows[1]['statusKey']);
         self::assertNull($rows[0]['status'], 'A credit note has no status of its own.');
+        self::assertSame('credit_note', $rows[0]['kindKey']);
 
         self::assertSame([$creditNote->getNumber()], array_column($this->invoiceList([
-            'filter' => [
-                'kind' => 'credit_note',
-            ],
+            'chip' => 'credit_notes',
         ]), 'number'));
         self::assertSame([$invoice->getNumber()], array_column($this->invoiceList([
-            'filter' => [
-                'status' => 'credited',
-            ],
+            'chip' => 'credited',
         ]), 'number'));
         self::assertSame([], $this->invoiceList([
-            'filter' => [
-                'status' => 'paid,open,overdue',
-            ],
+            'chip' => 'open',
         ]));
         self::assertSame([$invoice->getNumber()], array_column($this->invoiceList([
             'search' => $invoice->getNumber(),
@@ -134,6 +130,44 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
                 'issuedAt' => [
                     'to' => '2000-01-01',
                 ],
+            ],
+        ]));
+    }
+
+    public function testTheInvoiceListCountsEveryViewWithinTheSearchAndNamesTheFormsToFilterOn(): void
+    {
+        $this->createOpenPayment(InvoiceMode::OnPayment);
+        $provider = $this->provider();
+        $provider->status = PaymentStatus::Completed;
+        $this->webhook();
+        $provider->status = PaymentStatus::Refunded;
+        $this->webhook();
+        [$invoice] = $this->invoices();
+
+        $data = $this->invoiceListData([]);
+        self::assertSame(
+            [
+                'all' => 2,
+                'open' => 0,
+                'overdue' => 0,
+                'paid' => 0,
+                'credited' => 1,
+                'credit_notes' => 1,
+            ],
+            array_column($data['counts'], 'count', 'key'),
+        );
+        self::assertSame('Credit notes', array_column($data['counts'], 'label', 'key')['credit_notes']);
+        self::assertCount(1, $data['forms']);
+
+        $counts = array_column($this->invoiceListData([
+            'search' => $invoice->getNumber(),
+        ])['counts'], 'count', 'key');
+        self::assertSame(1, $counts['all']);
+        self::assertSame(0, $counts['credit_notes']);
+
+        self::assertSame([], $this->invoiceList([
+            'filter' => [
+                'form' => ['another-form'],
             ],
         ]));
     }
@@ -194,12 +228,22 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
      */
     private function invoiceList(array $query): array
     {
+        return $this->invoiceListData($query)['_embedded']['hive_invoices'];
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     *
+     * @return array<string, mixed>
+     */
+    private function invoiceListData(array $query): array
+    {
         $this->client->request('GET', '/admin/api/hive/invoices?' . http_build_query($query));
         self::assertResponseIsSuccessful();
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
 
-        return $data['_embedded']['hive_invoices'];
+        return $data;
     }
 
     public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void

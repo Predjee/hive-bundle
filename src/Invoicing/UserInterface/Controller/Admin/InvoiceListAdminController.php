@@ -12,13 +12,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceList;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListCriteria;
+use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListView;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * The invoices and credit notes in Sulu's list shape. Needs the invoices permission; invoices of a form whose
- * submissions the editor may not see are left out.
+ * The invoices and credit notes of the invoice workspace, a page of the chosen view with the count of every view and
+ * the forms to filter on. Needs the invoices permission; invoices of a form whose submissions the editor may not see
+ * are left out.
  *
  * @internal
  */
@@ -42,12 +44,10 @@ final readonly class InvoiceListAdminController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $filter = $request->query->all('filter');
-        $criteria = InvoiceListCriteria::fromQuery(
-            $filter,
-            $request->query->getString('search'),
-            $this->formAccess->deniedFormUuids(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW),
-        );
-        $result = $this->invoices->page($criteria, $page, $limit, $request->getLocale());
+        $denied = $this->formAccess->deniedFormUuids(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $criteria = InvoiceListCriteria::fromQuery($filter, $request->query->getString('search'), $denied);
+        $view = InvoiceListView::fromQuery($request->query->getString('chip'));
+        $result = $this->invoices->page($criteria, $view, $page, $limit, $request->getLocale());
 
         return new JsonResponse([
             '_embedded' => [
@@ -57,6 +57,8 @@ final readonly class InvoiceListAdminController
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
+            'counts' => $result['counts'],
+            'forms' => $this->invoices->forms($denied),
         ]);
     }
 }

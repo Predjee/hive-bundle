@@ -1428,7 +1428,6 @@ yiggle_hive:
         load_failed: 'This invoice could not be loaded. You may lack the permission to view the submissions of its form.'
       empty: 'No invoices yet'
       empty_next: 'Invoices appear here once a form sends them. Set that on a form''s Payment tab.'
-      number: Number
       issued_at: Date
       customer: Customer
       form: Form
@@ -1436,11 +1435,9 @@ yiggle_hive:
       amount_open: Open
       due_date: 'Due date'
       kind:
-        title: Kind
         invoice: Invoice
         credit_note: 'Credit note'
       status:
-        title: Status
         paid: Paid
         open: Open
         overdue: Overdue
@@ -1458,6 +1455,38 @@ yiggle_hive:
       blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} on_placement {Invoice when the order is placed} other {No invoice}}'
+      list: 'Invoices and credit notes'
+      search: Search
+      search_placeholder: 'Number or customer'
+      chips: 'Show'
+      pane: Invoice
+      pick_one: 'Choose an invoice on the left to see it as it was sent.'
+      show_all: 'Show all invoices'
+      empty_search: 'No invoice or credit note matches “{search}”.'
+      empty_filters: 'No invoice or credit note matches these filters.'
+      empty_chip:
+        all: 'No invoices here.'
+        open: 'No invoice is waiting for payment.'
+        overdue: 'No invoice is overdue.'
+        paid: 'No paid invoices here.'
+        credited: 'No credited invoices here.'
+        credit_notes: 'No credit notes yet.'
+      chip:
+        all: All
+        open: 'Waiting for payment'
+        overdue: Overdue
+        paid: Paid
+        credited: Credited
+        credit_notes: 'Credit notes'
+      filter:
+        title: 'Filter invoices'
+        active: 'Active filters'
+        form: Form
+        issued: Date
+        form_token: 'Form: {forms}'
+        period_between: 'Dated {from} – {to}'
+        period_from: 'Dated from {from}'
+        period_until: 'Dated until {to}'
     invoice_reminders:
       title: 'Payment reminders'
       info: 'When an invoice is not fully paid by its due date, the customer gets a reminder on the days you choose. Reminders stop once the money is in or the order is cancelled. Hive never adds interest or collection costs; mention them in your text if they apply.'
@@ -1932,6 +1961,9 @@ yiggle_hive:
       refunded: Refunded
       charged_back: 'Charged back'
     invoice:
+      open: 'Waiting for payment'
+      overdue: Overdue
+      paid: Paid
       search_resource: 'Invoices and credit notes'
       issued: Issued
       credited: Credited
@@ -1970,8 +2002,7 @@ yiggle_hive:
       shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered. Invoices and receipts take these details.'
       shop_settings_activity: 'Who changed the shop settings and when.'
       house_style_details: 'The colours, fonts, corners and logo of your forms, mails and invoices. An empty field keeps the look your website sets.'
-      invoices: 'Every invoice and credit note, newest first. Open one to download it or to go to the registration it belongs to.'
-      invoice: 'One invoice as the customer received it. An issued invoice never changes; a correction is a credit note.'
+      invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the registration it belongs to.'
       invoice_layout: 'How your invoices look: drag blocks onto the page and preview them. A saved layout applies to the next invoice.'
       processing_overview: 'Whether the background work runs: the queue, failed messages, confirmations not sent and invoices missed. Each card says what to do.'
       processing_failed: 'Messages that failed after every retry. Fix the cause, then retry them.'

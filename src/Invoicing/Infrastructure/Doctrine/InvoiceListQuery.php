@@ -53,11 +53,8 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
     #[\Override]
     public function page(InvoiceListCriteria $criteria, array $openIds, array $overdueIds, int $page, int $limit): array
     {
-        $query = $this->withStatuses($this->filtered($criteria), $criteria->statuses, $openIds, $overdueIds);
-        $total = (int) (clone $query)->select('COUNT(invoice.id)')->getQuery()->getSingleScalarResult();
-
         /** @var list<array{0: Invoice, formTitle: string|null}> $rows */
-        $rows = $query
+        $rows = $this->withStatuses($this->filtered($criteria), $criteria->statuses, $openIds, $overdueIds)
             ->select('invoice', 'form.title AS formTitle')
             ->orderBy('invoice.issuedAt', 'DESC')
             ->addOrderBy('invoice.number', 'DESC')
@@ -73,8 +70,35 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
                 'form' => $row['formTitle'] ?? '',
                 'credited' => \in_array($row[0]->getNumber(), $credited, true),
             ], $rows),
-            'total' => $total,
+            'total' => $this->count($criteria, $openIds, $overdueIds),
         ];
+    }
+
+    #[\Override]
+    public function count(InvoiceListCriteria $criteria, array $openIds, array $overdueIds): int
+    {
+        return (int) $this->withStatuses($this->filtered($criteria), $criteria->statuses, $openIds, $overdueIds)
+            ->select('COUNT(invoice.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    #[\Override]
+    public function forms(array $deniedForms): array
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('DISTINCT form.uuid AS id', 'form.title AS title')
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->join('o.submission', 'submission')
+            ->join('submission.form', 'form')
+            ->orderBy('form.title', 'ASC');
+        if ($deniedForms !== []) {
+            $query->andWhere('form.uuid NOT IN (:denied)')->setParameter('denied', $deniedForms);
+        }
+
+        /** @var list<array{id: string, title: string}> */
+        return $query->getQuery()->getArrayResult();
     }
 
     private function filtered(InvoiceListCriteria $criteria): QueryBuilder

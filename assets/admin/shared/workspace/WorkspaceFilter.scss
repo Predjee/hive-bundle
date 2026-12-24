@@ -77,6 +77,10 @@
     grid-template-columns: 1fr 1fr;
     gap: $space-s;
     margin-top: -$space-s;
+
+    .group & {
+        margin-top: 0;
+    }
 }
 
 .date {

@@ -160,7 +160,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Search/',
         ...($invoices ? [] : [
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Admin/',
-            __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceSection.php',
             __DIR__ . '/../../src/Invoicing/Infrastructure/Sulu/Settings/InvoiceRemindersSection.php',
         ]),

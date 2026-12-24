@@ -6,13 +6,19 @@ import styles from './WorkspaceFilter.scss';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.workspace.filter.${key}`, parameters);
 
+/** A titled group of filter controls. */
+export function FilterGroup({ legend, children }) {
+  return h('fieldset', { className: styles.group },
+    h('legend', { className: styles.legend }, legend),
+    children);
+}
+
 /**
  * Native inputs, so arrow keys, space and screen readers work as in any radio group or checkbox list; a tick marks
  * chosen ones besides colour.
  */
 export function FilterPills({ legend, type, name, options, isChecked, onToggle }) {
-  return h('fieldset', { className: styles.group },
-    h('legend', { className: styles.legend }, legend),
+  return h(FilterGroup, { legend },
     h('div', { className: styles.pills },
       options.map((option) => {
         const checked = isChecked(option.value);

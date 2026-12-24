@@ -137,10 +137,8 @@ final class ContextAdminsTest extends TestCase
 
         self::assertNotContains(InvoicingAdminKeys::LIST_VIEW, $this->childViews($this->navigation($denied), PaymentAdminKeys::NAVIGATION_SALES));
         self::assertArrayNotHasKey(InvoicingAdminKeys::LIST_VIEW, $this->views($denied));
-        self::assertSame(InvoicingAdminKeys::LIST_KEY, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getOption('listKey'));
-        self::assertSame(InvoicingAdminKeys::INVOICE_VIEW, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getOption('editView'));
-        self::assertSame(InvoicingAdminKeys::INVOICE_VIEW_TYPE, $this->views()[InvoicingAdminKeys::INVOICE_VIEW]->getType());
-        self::assertArrayNotHasKey(InvoicingAdminKeys::INVOICE_VIEW, $this->views($denied));
+        self::assertSame(InvoicingAdminKeys::LIST_VIEW_TYPE, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getType());
+        self::assertSame(SubmissionAdminKeys::INBOX_VIEW, $this->views()[InvoicingAdminKeys::LIST_VIEW]->getOption('inboxView'));
     }
 
     public function testDiscountDetailsAreSettingsDocumentsAndAddViewsOpenTheEditView(): void

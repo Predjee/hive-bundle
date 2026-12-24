@@ -31,7 +31,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAppearanceSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
-use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Metadata\InvoicesList;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
@@ -115,9 +114,6 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
         self::assertNotContains(InvoiceSection::class, $sections($this->hostContainer(true)));
         self::assertContains(InvoiceSection::class, $sections($this->hostContainer(true, invoices: true)));
-        $lists = static fn (ContainerBuilder $builder): array => array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG));
-        self::assertNotContains(InvoicesList::class, $lists($this->hostContainer(true)));
-        self::assertContains(InvoicesList::class, $lists($this->hostContainer(true, invoices: true)));
     }
 
     #[DataProvider('commerceStates')]

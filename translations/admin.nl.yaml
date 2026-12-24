@@ -1428,7 +1428,6 @@ yiggle_hive:
         load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de aanmeldingen van het formulier niet bekijken.'
       empty: 'Nog geen facturen'
       empty_next: 'Facturen staan hier zodra een formulier ze verstuurt. Dat stel je in op het tabblad Betaling van een formulier.'
-      number: Nummer
       issued_at: Datum
       customer: Klant
       form: Formulier
@@ -1436,11 +1435,9 @@ yiggle_hive:
       amount_open: Open
       due_date: Vervaldatum
       kind:
-        title: Soort
         invoice: Factuur
         credit_note: Creditnota
       status:
-        title: Status
         paid: Betaald
         open: Open
         overdue: 'Te laat'
@@ -1458,6 +1455,38 @@ yiggle_hive:
       blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} on_placement {Factuur bij de bestelling} other {Geen factuur}}'
+      list: 'Facturen en creditnota''s'
+      search: Zoeken
+      search_placeholder: 'Nummer of klant'
+      chips: Toon
+      pane: Factuur
+      pick_one: 'Kies links een factuur om hem te zien zoals hij is verstuurd.'
+      show_all: 'Alle facturen tonen'
+      empty_search: 'Geen factuur of creditnota past bij “{search}”.'
+      empty_filters: 'Geen factuur of creditnota past bij deze filters.'
+      empty_chip:
+        all: 'Hier staan geen facturen.'
+        open: 'Geen factuur wacht op betaling.'
+        overdue: 'Geen factuur is te laat betaald.'
+        paid: 'Hier staan geen betaalde facturen.'
+        credited: 'Hier staan geen gecrediteerde facturen.'
+        credit_notes: 'Nog geen creditnota''s.'
+      chip:
+        all: Alle
+        open: 'Wacht op betaling'
+        overdue: 'Te laat'
+        paid: Betaald
+        credited: Gecrediteerd
+        credit_notes: 'Creditnota''s'
+      filter:
+        title: 'Facturen filteren'
+        active: 'Actieve filters'
+        form: Formulier
+        issued: Datum
+        form_token: 'Formulier: {forms}'
+        period_between: 'Gedateerd {from} – {to}'
+        period_from: 'Gedateerd vanaf {from}'
+        period_until: 'Gedateerd tot en met {to}'
     invoice_reminders:
       title: 'Betaalherinneringen'
       info: 'Is een factuur op de vervaldatum nog niet helemaal betaald, dan krijgt de klant een herinnering op de dagen die je kiest. De herinneringen stoppen zodra het geld binnen is of de bestelling geannuleerd is. Hive rekent nooit rente of incassokosten; noem ze in je tekst als ze van toepassing zijn.'
@@ -1932,6 +1961,9 @@ yiggle_hive:
       refunded: Terugbetaald
       charged_back: Teruggeboekt
     invoice:
+      open: 'Wacht op betaling'
+      overdue: 'Te laat'
+      paid: Betaald
       search_resource: 'Facturen en creditnota''s'
       issued: Verstuurd
       credited: Gecrediteerd
@@ -1970,8 +2002,7 @@ yiggle_hive:
       shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden. Facturen en bonnen nemen deze gegevens over.'
       shop_settings_activity: 'Wie de winkelinstellingen wijzigde en wanneer.'
       house_style_details: 'De kleuren, lettertypes, hoeken en het logo van je formulieren, mails en facturen. Een leeg veld houdt de stijl van je website aan.'
-      invoices: 'Alle facturen en creditnota''s, nieuwste eerst. Open er een om hem te downloaden of naar de inschrijving te gaan.'
-      invoice: 'Eén factuur zoals de klant hem kreeg. Een verstuurde factuur verandert nooit; een correctie is een creditnota.'
+      invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inschrijving waar hij bij hoort.'
       invoice_layout: 'Hoe je facturen eruitzien: sleep blokken op de pagina en bekijk een voorbeeld. Een opgeslagen opmaak geldt voor de volgende factuur.'
       processing_overview: 'Of het werk op de achtergrond loopt: de wachtrij, mislukte berichten, niet verstuurde bevestigingen en gemiste facturen. Elke kaart zegt wat je moet doen.'
       processing_failed: 'Berichten die na elke nieuwe poging mislukten. Los de oorzaak op en probeer ze opnieuw.'

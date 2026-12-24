@@ -1,21 +1,22 @@
 const ENDPOINT = '/admin/api/hive/invoices';
 
+const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+
+function json(response) {
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
+
+  return response.json();
+}
+
+export const loadInvoices = (query) => fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+
 export const documentUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}/document`;
 
 export const downloadUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}`;
 
-export function loadInvoiceSummary(id) {
-  return fetch(`${ENDPOINT}/${encodeURIComponent(id)}/summary`, {
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-  }).then((response) => {
-    if (!response.ok) {
-      throw new Error(String(response.status));
-    }
-
-    return response.json();
-  });
-}
+export const loadInvoiceSummary = (id) => fetch(`${ENDPOINT}/${encodeURIComponent(id)}/summary`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
 /** The inbox opens on the form, with the submission selected. */
 export function submissionTarget(summary) {

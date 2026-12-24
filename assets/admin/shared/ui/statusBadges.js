@@ -22,6 +22,9 @@ const TONES = {
   invoice: {
     issued: 'success',
     credited: 'neutral',
+    open: 'warning',
+    overdue: 'danger',
+    paid: 'success',
   },
   refund: {
     pending: 'warning',

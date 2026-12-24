@@ -16,7 +16,6 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -61,19 +60,7 @@ final class InvoicingAdmin extends Admin
         if ($this->canForm() && $this->can(InvoicingAdminKeys::SECURITY_CONTEXT)) {
             $viewCollection->add(
                 $this->viewBuilderFactory
-                    ->createListViewBuilder(InvoicingAdminKeys::LIST_VIEW, '/invoices')
-                    ->setResourceKey(InvoicingAdminKeys::RESOURCE_KEY_INVOICES)
-                    ->setListKey(InvoicingAdminKeys::LIST_KEY)
-                    ->setTitle('yiggle_hive.commerce.invoices.title')
-                    ->addListAdapters([EmptyListState::ADAPTER])
-                    ->addAdapterOptions(new EmptyListState('yiggle_hive.commerce.invoices.empty', 'yiggle_hive.commerce.invoices.empty_next')->adapterOptions())
-                    ->setEditView(InvoicingAdminKeys::INVOICE_VIEW)
-                    ->disableColumnOptions()
-            );
-            $viewCollection->add(
-                $this->viewBuilderFactory
-                    ->createViewBuilder(InvoicingAdminKeys::INVOICE_VIEW, '/invoices/:id', InvoicingAdminKeys::INVOICE_VIEW_TYPE)
-                    ->setOption('listView', InvoicingAdminKeys::LIST_VIEW)
+                    ->createViewBuilder(InvoicingAdminKeys::LIST_VIEW, '/invoices', InvoicingAdminKeys::LIST_VIEW_TYPE)
                     ->setOption('inboxView', SubmissionAdminKeys::INBOX_VIEW)
             );
         }

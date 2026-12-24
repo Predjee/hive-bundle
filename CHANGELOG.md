@@ -92,6 +92,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Screens share one frame.** Settings pages, the inbox, the form overview, *Processing* and the invoice layout lay
   out in the same page frames, so margins and columns match. The invoice layout saves in the save bar under the
   editor, with *Undo changes*, like the settings pages, instead of in the toolbar.
+- **Invoices are a workspace.** *Sales > Invoices* shows the chosen invoice beside the list, as the inbox does, with
+  chips for what is waiting for payment, overdue, paid or credited and for credit notes, each with a count, a filter
+  on form and date, and the search. An invoice no longer opens on a page of its own; a link to `/invoices/<id>` opens
+  the list. See [Invoices](docs/user/invoices.md).
 - **A form saves the same way on every tab.** *Steps & fields* saves in the save bar with *Undo changes*, like
   *Settings*, *Emails* and *Payment*. *Preview* and *Delete* are on each of these tabs.
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and

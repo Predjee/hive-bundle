@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Invoicing\Application\Admin\InvoiceList;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 
 /**
- * What the editor narrowed the invoice list to. Sulu sends `filter[kind]=invoice,credit_note`,
- * `filter[status]=open,overdue`, `filter[form]=<uuid>,…` and `filter[issuedAt][from|to]=Y-m-d`.
+ * What the editor narrowed the invoice list to: the filters `filter[form][]=<uuid>` and
+ * `filter[issuedAt][from|to]=Y-m-d`, the search, and the kinds and statuses of the view chip (`in()`).
  *
  * @internal
  */
@@ -39,13 +39,16 @@ final readonly class InvoiceListCriteria
         $period = \is_array($filter['issuedAt'] ?? null) ? $filter['issuedAt'] : [];
 
         return new self(
-            array_values(array_filter(array_map(InvoiceType::tryFrom(...), self::values($filter['kind'] ?? null)))),
-            array_values(array_filter(array_map(InvoiceListStatus::tryFrom(...), self::values($filter['status'] ?? null)))),
-            self::values($filter['form'] ?? null),
-            new IssuedBetween(self::day($period['from'] ?? null), self::day($period['to'] ?? null)?->modify('+1 day')),
-            trim($search) === '' ? null : trim($search),
-            $deniedForms,
+            forms: self::values($filter['form'] ?? null),
+            issued: new IssuedBetween(self::day($period['from'] ?? null), self::day($period['to'] ?? null)?->modify('+1 day')),
+            search: trim($search) === '' ? null : trim($search),
+            deniedForms: $deniedForms,
         );
+    }
+
+    public function in(InvoiceListView $view): self
+    {
+        return new self($view->kinds(), $view->statuses(), $this->forms, $this->issued, $this->search, $this->deniedForms);
     }
 
     /**
