@@ -183,7 +183,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['Harbour', 'Rose'], $this->names($this->search(new CatalogQuery('en', filters: new CatalogFilterSelection(availableOnly: true), sort: new CatalogSort(CatalogSort::NAME)))->productIds));
         $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?available=1');
         self::assertSelectorExists('input[name="available"][checked]');
-        self::assertSame(['Harbour', 'Rose'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSame(['Harbour', 'Rose'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
         $views = self::getContainer()->get(ProductViewProviderInterface::class);
         self::assertInstanceOf(ProductViewProviderInterface::class, $views);
         self::assertSame([false, true], [$views->product($this->products['Sunset'], 'en')?->isAvailable(), $views->product($this->products['Rose'], 'en')?->isAvailable()]);
@@ -251,13 +251,13 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
 
         $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?filter[colour][]=blue');
         self::assertResponseIsSuccessful();
-        self::assertSame(['Harbour'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSame(['Harbour'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
         self::assertSelectorExists('input[name="filter[colour][]"][value="blue"][checked]');
         self::assertSelectorExists('input[name="range[paper][min]"]');
 
         $this->client->request('GET', '/_hive/catalog/search?q=rose');
         self::assertResponseIsSuccessful();
-        self::assertSame(['Rose'], $this->client->getCrawler()->filter('.hive-catalog-search__products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSame(['Rose'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
     }
 
     private function search(CatalogQuery $query): CatalogResult

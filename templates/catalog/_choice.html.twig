@@ -1,0 +1,10 @@
+{#- One property the variants differ in, with a link per value to the variant that has it. Takes `axis` (`label` and
+    `options` with `text`, `variantId`, `selected` and `available`). -#}
+<fieldset class="{{ hive_class('catalog_choice') }}">
+    <legend class="{{ hive_class('catalog_choice_label') }}">{{ axis.label }}</legend>
+    <ul class="{{ hive_class('catalog_choice_options') }}">
+        {% for option in axis.options %}
+            <li><a class="{{ hive_class('catalog_chip', [option.selected ? 'is-selected', option.available ? '' : 'is-sold-out']|filter(class => class)|join(' ')) }}" href="?variant={{ option.variantId|url_encode }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.text }}{% if not option.available %}<span class="hive-sr-only">, {{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</a></li>
+        {% endfor %}
+    </ul>
+</fieldset>

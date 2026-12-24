@@ -90,7 +90,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   it is empty; the screens for variants, changing many products and importing use Hive components. On the website the
   product, category and search pages are drawn in the house style of *Hive settings*: a product page with its
   pictures, its availability and a choice per property its variants differ in; category and search pages with cards,
-  filters beside them on a wide screen, and paging. A host overrides a page or one of its parts.
+  filters beside them on a wide screen, and paging. Every element takes classes from `yiggle_hive.theme.classes`,
+  as the forms' do (`catalog_card`, `catalog_button`, …), and a host overrides a page, a block or one part.
 - **Field type settings in a few lines.** `FieldSetting` builds the settings a field type shows in the form builder:
   `FieldSetting::number('max', 'app.rating.max')->min('2')->colspan(6)`. See
   [Field types](docs/developer/extending/field-types.md).

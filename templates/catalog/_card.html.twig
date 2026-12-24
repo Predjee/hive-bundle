@@ -1,8 +1,8 @@
 {#- A product in a list: its picture, its name and, when nothing is left, *Sold out*. Takes `product` (a ProductView). -#}
 {% set url = hive_product_url(product.id) %}
 {% set picture = hive_product_thumbnail(product) %}
-<{{ url ? 'a' : 'div' }} class="hive-catalog-card"{% if url %} href="{{ url }}"{% endif %}>
-    <span class="hive-catalog-card__picture">{% if picture %}<img src="{{ picture }}" alt="" width="260" height="260" loading="lazy" decoding="async">{% endif %}</span>
-    <span class="hive-catalog-card__name">{{ product.name }}</span>
-    {% if not product.available %}<span class="hive-catalog-card__badge">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}
+<{{ url ? 'a' : 'div' }} class="{{ hive_class('catalog_card') }}"{% if url %} href="{{ url }}"{% endif %}>
+    <span class="{{ hive_class('catalog_card_picture') }}">{% if picture %}<img src="{{ picture }}" alt="" width="260" height="260" loading="lazy" decoding="async">{% endif %}</span>
+    <span class="{{ hive_class('catalog_card_name') }}">{{ product.name }}</span>
+    {% if not product.available %}<span class="{{ hive_class('catalog_card_badge') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}
 </{{ url ? 'a' : 'div' }}>

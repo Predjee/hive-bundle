@@ -1574,7 +1574,7 @@
         gap: 16px;
     }
 
-    .hive-catalog-header h1,
+    .hive-catalog-title,
     .hive-catalog-product__name {
         margin: 0;
         font-family: var(--hive-font-heading);
@@ -1798,8 +1798,7 @@
         font-size: 0.875rem;
     }
 
-    .hive-catalog-category__products,
-    .hive-catalog-search__products {
+    .hive-catalog-products {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
         gap: 16px;
@@ -1809,8 +1808,7 @@
     }
 
     @media (min-width: 600px) {
-        .hive-catalog-category__products,
-        .hive-catalog-search__products {
+        .hive-catalog-products {
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 24px;
         }
@@ -1912,14 +1910,14 @@
         border: 0;
     }
 
-    .hive-catalog-filters__filter legend {
+    .hive-catalog-filters__legend {
         margin-bottom: 4px;
         padding: 0;
         font-size: 0.875rem;
         font-weight: 600;
     }
 
-    .hive-catalog-filters label {
+    .hive-catalog-filters__option {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -1927,14 +1925,13 @@
         color: var(--hive-text);
     }
 
-    .hive-catalog-filters input[type="checkbox"] {
+    .hive-catalog-checkbox {
         width: 18px;
         height: 18px;
         accent-color: var(--hive-primary);
     }
 
-    .hive-catalog-filters input[type="number"],
-    .hive-catalog-search__form input[type="search"] {
+    .hive-catalog-input {
         width: 100%;
         min-width: 0;
         min-height: 44px;
@@ -1960,8 +1957,7 @@
         max-width: 640px;
     }
 
-    .hive-catalog-filters button,
-    .hive-catalog-search__form button {
+    .hive-catalog-button {
         min-height: 44px;
         padding: 0 24px;
         border: 0;
@@ -1973,8 +1969,7 @@
         cursor: pointer;
     }
 
-    .hive-catalog-filters button:hover,
-    .hive-catalog-search__form button:hover {
+    .hive-catalog-button:hover {
         background: var(--hive-primary-dark);
     }
 
@@ -1982,10 +1977,8 @@
     .hive-catalog-card:focus-visible,
     .hive-catalog-back a:focus-visible,
     .hive-catalog-paging a:focus-visible,
-    .hive-catalog-filters button:focus-visible,
-    .hive-catalog-search__form button:focus-visible,
-    .hive-catalog-filters input:focus-visible,
-    .hive-catalog-search__form input:focus-visible {
+    .hive-catalog-button:focus-visible,
+    .hive-catalog-input:focus-visible {
         outline: 2px solid var(--hive-primary-dark);
         outline-offset: 2px;
     }

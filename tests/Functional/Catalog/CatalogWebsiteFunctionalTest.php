@@ -115,7 +115,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
         $this->client->request('GET', '/test-catalog/categories/' . $this->prints->getId());
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['Sunset', 'Harbour'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSame(['Sunset', 'Harbour'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
         self::assertSelectorExists('.hive-shell[data-hive-brand="catalog"] .hive-catalog-card', 'In the house style, a card per product.');
         self::assertSelectorTextContains('.hive-catalog-listing__count', '2 products');
         self::assertSelectorNotExists('meta[name="robots"]', 'A category page is for search engines.');

@@ -79,7 +79,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->arrayNode('theme')
-        ->info('Framework-agnostic styling of the form templates; see docs/developer/extending/templates.md.')
+        ->info('Framework-agnostic styling of the form and catalogue templates; see docs/developer/extending/templates.md.')
         ->addDefaultsIfNotSet()
         ->children()
         ->arrayNode('classes')

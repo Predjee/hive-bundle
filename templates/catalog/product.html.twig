@@ -1,18 +1,16 @@
-{#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig; read `product`
-    (a ProductView) and `variant` (one of its shown variants, or null). `images` are the resolved Sulu media of the
-    product's picture, when Sulu's media is installed. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig, or one of its
+    blocks; read `product` (a ProductView) and `variant` (one of its shown variants, or null). `images` are the
+    resolved Sulu media of the product's picture, when Sulu's media is installed. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
 
-{% set shown = variant ?? product %}
+{% block catalog_element 'catalog_product' %}
 
-{#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
-{% block robots %}{% endblock %}
-
-{% block title %}{{ shown.seoTitle }}{% endblock %}
+{% block title %}{{ (variant ?? product).seoTitle }}{% endblock %}
 
 {#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. A variant's page names
     its product's page as the canonical one. -#}
 {% block meta %}
+    {% set shown = variant ?? product %}
     {% set head = hive_catalog_head('product', product.id) %}
     {% set picture = (images|first) ? (images|first).url : null %}
     {% include '@YiggleHive/catalog/_seo.html.twig' with {
@@ -26,46 +24,38 @@
     } only %}
 {% endblock %}
 
-{% block body %}
-{#- Set again here, as a preview renders this block on its own. -#}
-{% set shown = variant ?? product %}
-{% set brand = hive_catalog_brand() %}
-{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
-<div class="hive-shell" data-hive-brand="{{ brand.scope }}">
-<main class="{{ hive_class('page') }} hive-catalog-product">
-    {% set back = hive_product_category(product.id) %}
-    {% if back %}
-        <nav class="hive-catalog-back" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back.url }}">{{ back.name }}</a></nav>
-    {% endif %}
+{% block catalog_content %}
+    {% set shown = variant ?? product %}
+    {% block back %}
+        {% set back = hive_product_category(product.id) %}
+        {% if back %}
+            <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back.url }}">{{ back.name }}</a></nav>
+        {% endif %}
+    {% endblock %}
     {% include '@YiggleHive/catalog/_gallery.html.twig' with { images: images, name: product.name } only %}
-    <div class="hive-catalog-product__info">
-        <h1 class="hive-catalog-product__name">{{ product.name }}</h1>
-        {% if shown.sku %}<p class="hive-catalog-product__sku">{{ 'yiggle_hive.catalog.article_number'|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
+    <div class="{{ hive_class('catalog_info') }}">
+        <h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>
+        {% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ 'yiggle_hive.catalog.article_number'|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
         {% if shown.available %}
-            <p class="hive-catalog-product__available">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
+            <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
         {% else %}
-            <p class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
+            <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
         {% endif %}
         {% block selling %}{% endblock %}
-        {% for axis in product.variantChoices(variant) %}
-            <fieldset class="hive-catalog-choice">
-                <legend class="hive-catalog-choice__label">{{ axis.label }}</legend>
-                <ul class="hive-catalog-choice__options">
-                    {% for option in axis.options %}
-                        <li><a class="hive-catalog-chip{{ option.selected ? ' is-selected' }}{{ option.available ? '' : ' is-sold-out' }}" href="?variant={{ option.variantId|url_encode }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.text }}{% if not option.available %}<span class="hive-sr-only">, {{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</a></li>
+        {% block choices %}
+            {% for axis in product.variantChoices(variant) %}
+                {% include '@YiggleHive/catalog/_choice.html.twig' with { axis: axis } only %}
+            {% endfor %}
+        {% endblock %}
+        {% block details %}
+            {% if shown.details is not empty %}
+                <dl class="{{ hive_class('catalog_details') }}">
+                    {% for detail in shown.details %}
+                        <dt>{{ detail.label }}</dt>
+                        <dd>{{ detail.value.text }}</dd>
                     {% endfor %}
-                </ul>
-            </fieldset>
-        {% endfor %}
-        {% if shown.details is not empty %}
-            <dl class="hive-catalog-product__values">
-                {% for detail in shown.details %}
-                    <dt>{{ detail.label }}</dt>
-                    <dd>{{ detail.value.text }}</dd>
-                {% endfor %}
-            </dl>
-        {% endif %}
+                </dl>
+            {% endif %}
+        {% endblock %}
     </div>
-</main>
-</div>
 {% endblock %}

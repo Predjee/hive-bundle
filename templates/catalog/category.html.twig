@@ -1,11 +1,9 @@
-{#- A category's page. Override it as templates/bundles/YiggleHiveBundle/catalog/category.html.twig; read `category`
-    (a CategoryPage: its name, its shown products in order or as filtered, its subcategories and, with a search
-    index, its filter block). `hive_product_url(id)` and
-    `hive_category_url(id)` give their pages. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{#- A category's page. Override it as templates/bundles/YiggleHiveBundle/catalog/category.html.twig, or one of its
+    blocks; read `category` (a CategoryPage: its name, its shown products in order or as filtered, its subcategories
+    and, with a search index, its filter block). `hive_product_url(id)` and `hive_category_url(id)` give their pages. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
 
-{#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
-{% block robots %}{% endblock %}
+{% block catalog_element 'catalog_category' %}
 
 {% block title %}{{ hive_category_search(category.id).title ?? category.name }}{% endblock %}
 
@@ -22,38 +20,24 @@
     } only %}
 {% endblock %}
 
-{% block body %}
-{% set brand = hive_catalog_brand() %}
-{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
-<div class="hive-shell" data-hive-brand="{{ brand.scope }}">
-<main class="{{ hive_class('page') }} hive-catalog-category">
-    <header class="hive-catalog-header">
-        <h1>{{ category.name }}</h1>
-        {% if category.children is not empty %}
-            <ul class="hive-catalog-category__children">
-                {% for id, name in category.children %}
-                    {% set url = hive_category_url(id) %}
-                    <li>{% if url %}<a class="hive-catalog-chip" href="{{ url }}">{{ name }}</a>{% else %}<span class="hive-catalog-chip">{{ name }}</span>{% endif %}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-    </header>
-    <div class="hive-catalog-listing{{ category.filters is empty ? ' is-unfiltered' }}">
-        {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: category.filters } %}
-        <div class="hive-catalog-listing__results">
-            {% if category.products is empty %}
-                <p class="hive-catalog-empty">{{ 'yiggle_hive.catalog.no_products'|trans({}, 'yiggle_hive') }}</p>
-            {% else %}
-                <p class="hive-catalog-listing__count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': category.total }, 'yiggle_hive') }}</p>
-                <ul class="hive-catalog-category__products">
-                    {% for product in category.products %}
-                        <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product } only %}</li>
+{% block catalog_content %}
+    <header class="{{ hive_class('catalog_header') }}">
+        <h1 class="{{ hive_class('catalog_title') }}">{{ category.name }}</h1>
+        {% block children %}
+            {% if category.children is not empty %}
+                <ul class="{{ hive_class('catalog_children') }}">
+                    {% for id, name in category.children %}
+                        {% set url = hive_category_url(id) %}
+                        <li>{% if url %}<a class="{{ hive_class('catalog_chip') }}" href="{{ url }}">{{ name }}</a>{% else %}<span class="{{ hive_class('catalog_chip') }}">{{ name }}</span>{% endif %}</li>
                     {% endfor %}
                 </ul>
-                {% include '@YiggleHive/catalog/_paging.html.twig' with { total: category.total } only %}
             {% endif %}
-        </div>
-    </div>
-</main>
-</div>
+        {% endblock %}
+    </header>
+    {% include '@YiggleHive/catalog/_listing.html.twig' with {
+        products: category.products,
+        total: category.total,
+        filters: category.filters,
+        empty: 'yiggle_hive.catalog.no_products'|trans({}, 'yiggle_hive'),
+    } only %}
 {% endblock %}

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\UserInterface\Twig;
+
+use Yiggle\Hive\Shared\Application\Theme\ThemeHooksInterface;
+
+/**
+ * The element keys of the catalogue's pages; the shell and the page itself use the forms' `shell` and `page`.
+ *
+ * @internal
+ */
+final readonly class CatalogThemeHooks implements ThemeHooksInterface
+{
+    /**
+     * Part of the documented markup contract.
+     */
+    private const array HOOKS = [
+        'catalog_product' => 'hive-catalog-product',
+        'catalog_category' => 'hive-catalog-category',
+        'catalog_search' => 'hive-catalog-search',
+        'catalog_back' => 'hive-catalog-back',
+        'catalog_header' => 'hive-catalog-header',
+        'catalog_title' => 'hive-catalog-title',
+        'catalog_children' => 'hive-catalog-category__children',
+        'catalog_chip' => 'hive-catalog-chip',
+        'catalog_gallery' => 'hive-catalog-gallery',
+        'catalog_gallery_image' => 'hive-catalog-gallery__image',
+        'catalog_info' => 'hive-catalog-product__info',
+        'catalog_name' => 'hive-catalog-product__name',
+        'catalog_sku' => 'hive-catalog-product__sku',
+        'catalog_available' => 'hive-catalog-product__available',
+        'catalog_sold_out' => 'hive-catalog-product__sold-out',
+        'catalog_choice' => 'hive-catalog-choice',
+        'catalog_choice_label' => 'hive-catalog-choice__label',
+        'catalog_choice_options' => 'hive-catalog-choice__options',
+        'catalog_details' => 'hive-catalog-product__values',
+        'catalog_listing' => 'hive-catalog-listing',
+        'catalog_results' => 'hive-catalog-listing__results',
+        'catalog_count' => 'hive-catalog-listing__count',
+        'catalog_empty' => 'hive-catalog-empty',
+        'catalog_products' => 'hive-catalog-products',
+        'catalog_card' => 'hive-catalog-card',
+        'catalog_card_picture' => 'hive-catalog-card__picture',
+        'catalog_card_name' => 'hive-catalog-card__name',
+        'catalog_card_badge' => 'hive-catalog-card__badge',
+        'catalog_paging' => 'hive-catalog-paging',
+        'catalog_search_form' => 'hive-catalog-search__form',
+        'catalog_filters' => 'hive-catalog-filters',
+        'catalog_filter' => 'hive-catalog-filters__filter',
+        'catalog_filter_legend' => 'hive-catalog-filters__legend',
+        'catalog_filter_option' => 'hive-catalog-filters__option',
+        'catalog_checkbox' => 'hive-catalog-checkbox',
+        'catalog_input' => 'hive-catalog-input',
+        'catalog_button' => 'hive-catalog-button',
+    ];
+
+    #[\Override]
+    public function hooks(): array
+    {
+        return self::HOOKS;
+    }
+}

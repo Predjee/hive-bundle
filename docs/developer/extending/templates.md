@@ -1,7 +1,7 @@
 # Templates and styling
 
 > **Who is this for:** developers who make the form match their site's design system or change its markup.
-> **What you will know:** the class map, which templates and blocks to override, the Twig functions, and the markup the JavaScript relies on.
+> **What you will know:** the class map of the forms and the catalogue, which templates and blocks to override, the Twig functions, and the markup the JavaScript relies on.
 
 The bundle does not depend on a CSS framework. Templates render semantic HTML with stable `hive-*` hook classes; how it looks is up to the host:
 
@@ -41,9 +41,11 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
-| `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `variant` one of its shown variants or null (`?variant=<id>`), `images` the resolved Sulu media of its picture; blocks `meta` (in the page head when your page template has that block) and `selling` (for the Shop); extends `theme.page_template`. Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so an override keeps the page in `body` and sets there what that block uses |
-| `catalog/category.html.twig` | A category's page: `category` is a `CategoryPage` with its name, its shown products in order and its subcategories; extends `theme.page_template` |
-| `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
+| `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `variant` one of its shown variants or null (`?variant=<id>`), `images` the resolved Sulu media of its picture. Blocks `meta` (in the page head when your page template has that block), `back`, `choices`, `details` and `selling` (for the Shop). Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so what an override reads is set inside `catalog_content` |
+| `catalog/category.html.twig`, `catalog/search.html.twig` | A category's page (`category` is a `CategoryPage` with its name, its shown products in order and its subcategories; block `children`) and the search page (`search` is a `CatalogSearchPage`) |
+| `catalog/_page.html.twig` | The frame of every catalogue page: the brand's stylesheet, the shell and the page; extends `theme.page_template`. A page names its element in block `catalog_element` and fills `catalog_content` |
+| `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value |
+| `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
@@ -263,6 +265,50 @@ stay auto-escaped.
 | `page_amount` | `hive-page-amount` |
 | `alert_error` | `hive-alert hive-alert-error` |
 | `preview_banner` | `hive-preview-banner` |
+
+### Catalogue
+
+The catalogue's pages use `shell` and `page` from the table above and these keys of their own:
+
+| Element | Hook classes |
+|---|---|
+| `catalog_product` | `hive-catalog-product` |
+| `catalog_category` | `hive-catalog-category` |
+| `catalog_search` | `hive-catalog-search` |
+| `catalog_back` | `hive-catalog-back` |
+| `catalog_header` | `hive-catalog-header` |
+| `catalog_title` | `hive-catalog-title` |
+| `catalog_children` | `hive-catalog-category__children` |
+| `catalog_chip` | `hive-catalog-chip` |
+| `catalog_gallery` | `hive-catalog-gallery` |
+| `catalog_gallery_image` | `hive-catalog-gallery__image` |
+| `catalog_info` | `hive-catalog-product__info` |
+| `catalog_name` | `hive-catalog-product__name` |
+| `catalog_sku` | `hive-catalog-product__sku` |
+| `catalog_available` | `hive-catalog-product__available` |
+| `catalog_sold_out` | `hive-catalog-product__sold-out` |
+| `catalog_choice` | `hive-catalog-choice` |
+| `catalog_choice_label` | `hive-catalog-choice__label` |
+| `catalog_choice_options` | `hive-catalog-choice__options` |
+| `catalog_details` | `hive-catalog-product__values` |
+| `catalog_listing` | `hive-catalog-listing` |
+| `catalog_results` | `hive-catalog-listing__results` |
+| `catalog_count` | `hive-catalog-listing__count` |
+| `catalog_empty` | `hive-catalog-empty` |
+| `catalog_products` | `hive-catalog-products` |
+| `catalog_card` | `hive-catalog-card` |
+| `catalog_card_picture` | `hive-catalog-card__picture` |
+| `catalog_card_name` | `hive-catalog-card__name` |
+| `catalog_card_badge` | `hive-catalog-card__badge` |
+| `catalog_paging` | `hive-catalog-paging` |
+| `catalog_search_form` | `hive-catalog-search__form` |
+| `catalog_filters` | `hive-catalog-filters` |
+| `catalog_filter` | `hive-catalog-filters__filter` |
+| `catalog_filter_legend` | `hive-catalog-filters__legend` |
+| `catalog_filter_option` | `hive-catalog-filters__option` |
+| `catalog_checkbox` | `hive-catalog-checkbox` |
+| `catalog_input` | `hive-catalog-input` |
+| `catalog_button` | `hive-catalog-button` |
 
 Before you upgrade, compare your overrides with the bundle's templates: overrides are copies and drift over releases.
 
