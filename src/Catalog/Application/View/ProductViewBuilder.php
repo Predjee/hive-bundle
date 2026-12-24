@@ -14,7 +14,9 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
+use Yiggle\Hive\Catalog\Domain\Model\SearchAppearance;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
 
 /**
  * @internal
@@ -27,16 +29,25 @@ final readonly class ProductViewBuilder
         private CompletenessCalculator $completeness,
         private LocaleChain $chain,
         private Availability $availability,
+        private ProductSeoRepositoryInterface $seo,
     ) {
     }
 
     public function build(Product $product, ?Variant $variant, string $locale): ProductView
     {
-        return $this->view($product, $variant, $locale, $this->availability->of($product));
+        $seo = $this->seo->get($product, $locale);
+
+        return $this->view($product, $variant, $locale, [
+            ...$this->availability->of($product),
+            'search' => $seo?->getAppearance(),
+            'slug' => $seo?->getSlug(),
+        ]);
     }
 
     /**
-     * @param array{product: bool, variants: array<string, bool>} $available
+     * Variants share their product's search engine texts and address.
+     *
+     * @param array{product: bool, variants: array<string, bool>, search: ?SearchAppearance, slug: ?string} $available
      */
     private function view(Product $product, ?Variant $variant, string $locale, array $available): ProductView
     {
@@ -56,7 +67,7 @@ final readonly class ProductViewBuilder
             $this->completeness->score($product, $variant, $locale),
             $presented,
             $variant === null ? array_map(fn (Variant $one): ProductView => $this->view($product, $one, $locale, $available), $product->getVariants()) : [],
-            $variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true),
+            new ProductListing($variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true), $available['search'], $available['slug']),
         );
     }
 

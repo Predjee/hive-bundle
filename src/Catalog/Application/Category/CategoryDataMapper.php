@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
+use Yiggle\Hive\Catalog\Domain\Model\SearchAppearance;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
 /**
@@ -43,6 +44,7 @@ final readonly class CategoryDataMapper
     public function apply(Category $category, CategoryInput $input, string $locale): void
     {
         $category->rename(SetupFields::label($category->getNames(), $locale, $input->name, 'name'), $this->slugs($input, $locale, $category->getSlugs()));
+        $category->describeForSearch($locale, SearchAppearance::of($input->seoTitle, $input->seoDescription, $input->seoNoIndex, $input->seoHideInSitemap));
         if ($input->position !== null) {
             $category->moveTo($input->position);
         }

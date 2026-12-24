@@ -15,6 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class CategoryInput
 {
     /**
+     * The page sends every field and Sulu leaves an emptied one out, so a missing search engine text is empty.
+     *
      * @param list<string>|null $products ids in order; null keeps the order there is
      */
     public function __construct(
@@ -24,6 +26,10 @@ final readonly class CategoryInput
         public ?string $externalId = null,
         #[Assert\All([new Assert\Type('string')])]
         public ?array $products = null,
+        public ?string $seoTitle = null,
+        public ?string $seoDescription = null,
+        public bool $seoNoIndex = false,
+        public bool $seoHideInSitemap = false,
     ) {
     }
 }

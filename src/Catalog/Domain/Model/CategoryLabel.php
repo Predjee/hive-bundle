@@ -16,6 +16,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'hive_catalog_category_slug', columns: ['locale', 'slug'])]
 final class CategoryLabel implements LabelRow
 {
+    #[ORM\Embedded(class: SearchAppearance::class, columnPrefix: false)]
+    private SearchAppearance $appearance;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'labels')]
@@ -29,6 +32,17 @@ final class CategoryLabel implements LabelRow
         #[ORM\Column(length: Labels::MAX_LENGTH)]
         private string $slug,
     ) {
+        $this->appearance = SearchAppearance::none();
+    }
+
+    public function describe(SearchAppearance $appearance): void
+    {
+        $this->appearance = $appearance;
+    }
+
+    public function getAppearance(): SearchAppearance
+    {
+        return $this->appearance;
     }
 
     #[\Override]

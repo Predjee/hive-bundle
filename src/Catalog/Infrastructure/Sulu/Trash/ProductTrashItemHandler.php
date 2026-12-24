@@ -13,9 +13,9 @@ use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
+use Yiggle\Hive\Catalog\Application\Product\ProductSideRecords;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
-use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * A removed product with its variants, values in every language and categories; restored with the same ids, so pages
@@ -30,7 +30,7 @@ final readonly class ProductTrashItemHandler implements StoreTrashItemHandlerInt
         private ProductSnapshots $snapshots,
         private ProductRestore $restore,
         private CatalogActivities $activities,
-        private StockRepositoryInterface $stock,
+        private ProductSideRecords $sideRecords,
     ) {
     }
 
@@ -47,7 +47,7 @@ final readonly class ProductTrashItemHandler implements StoreTrashItemHandlerInt
 
         return $this->trashItems->create(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $resource->getId(), $title, [
             ...$this->snapshots->take($resource),
-            ProductRestore::STOCK => $this->stock->ofProduct($resource->getId()),
+            ...$this->sideRecords->take($resource),
         ], null, [], CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, null, null);
     }
 

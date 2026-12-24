@@ -59,6 +59,10 @@ final readonly class DoctrineCategoryPreview implements CategoryPreviewInterface
             \is_string($form['name'] ?? null) ? $form['name'] : null,
             \is_string($form['slug'] ?? null) ? $form['slug'] : null,
             products: \is_array($products) ? array_values(array_filter($products, is_string(...))) : null,
+            seoTitle: \is_string($form['seoTitle'] ?? null) ? $form['seoTitle'] : null,
+            seoDescription: \is_string($form['seoDescription'] ?? null) ? $form['seoDescription'] : null,
+            seoNoIndex: ($form['seoNoIndex'] ?? false) === true,
+            seoHideInSitemap: ($form['seoHideInSitemap'] ?? false) === true,
         );
     }
 }

@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Catalog\Application\Transfer;
 use Yiggle\Hive\Catalog\Application\Job\CatalogJobWorkerInterface;
 use Yiggle\Hive\Catalog\Application\Job\ItemRefused;
 use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Product\ProductSearchTexts;
 use Yiggle\Hive\Catalog\Application\Stock\StockWriter;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
@@ -38,6 +40,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
         private ImportTargets $targets,
         private ImportWriter $writer,
         private StockWriter $stock,
+        private ProductSearchTexts $searchTexts,
     ) {
     }
 
@@ -76,9 +79,14 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
             $identity['enabled'] = CellCodec::bool($cells[TransferColumn::ENABLED], true);
         }
         $categories = ($cells[TransferColumn::CATEGORIES] ?? '') === '' ? null : $this->targets->categoryIds($cells[TransferColumn::CATEGORIES]);
-        $written = $this->writer->product($product, $type, ImportPayloads::of($cells, $columns, $type, $type->productLevel(), $job->getLocale(), $identity), $categories);
-        if ($written !== null) {
-            $this->count($written, null, $cells);
+        $payloads = ImportPayloads::of($cells, $columns, $type, $type->productLevel(), $job->getLocale(), $identity);
+        $written = $this->writer->product($product, $type, $payloads, $categories);
+        if ($written === null) {
+            return;
+        }
+        $this->count($written, null, $cells);
+        foreach ($payloads as $locale => $payload) {
+            $this->searchTexts->apply($written, ProductChange::of($payload, (string) $locale));
         }
     }
 

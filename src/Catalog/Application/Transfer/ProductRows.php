@@ -92,7 +92,9 @@ final readonly class ProductRows
     {
         $cells = [];
         foreach ($columns as $key => $column) {
-            $cells[] = $column->property === null ? ($identity[$key] ?? '') : CellCodec::toCell($column, $form($column->locale ?? $mainLocale)[$column->field] ?? null);
+            $cells[] = $column->property === null && $column->field === ''
+                ? ($identity[$key] ?? '')
+                : CellCodec::toCell($column, $form($column->locale ?? $mainLocale)[$column->field] ?? null);
         }
 
         return $cells;

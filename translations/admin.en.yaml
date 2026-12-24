@@ -948,6 +948,8 @@ yiggle_hive:
         parent: 'Product (for a variant)'
         enabled: 'Active'
         stock: 'In stock'
+        seo_title: 'Title for search engines'
+        seo_description: 'Description for search engines'
         categories: 'Categories'
       error:
         too_many_rows: 'A file holds at most {max} rows; split it.'
@@ -986,8 +988,6 @@ yiggle_hive:
       add_value: Add
     role:
       image: 'Picture'
-      seo_title: 'Title for search engines'
-      seo_description: 'Description for search engines'
     create:
       varies_in: 'Its variants differ in'
       varies_in_help: 'Tick what sets one variant apart from another, such as size. Leave it empty for a product without variants. You can change it while the type has no products.'

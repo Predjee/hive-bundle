@@ -186,7 +186,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['Harbour', 'Rose'], $this->client->getCrawler()->filter('.hive-catalog-category__products li')->each(static fn ($item): string => trim($item->text())));
         $views = self::getContainer()->get(ProductViewProviderInterface::class);
         self::assertInstanceOf(ProductViewProviderInterface::class, $views);
-        self::assertSame([false, true], [$views->product($this->products['Sunset'], 'en')?->available, $views->product($this->products['Rose'], 'en')?->available]);
+        self::assertSame([false, true], [$views->product($this->products['Sunset'], 'en')?->isAvailable(), $views->product($this->products['Rose'], 'en')?->isAvailable()]);
         $this->client->request('GET', '/test-catalog/products/' . $this->products['Sunset']);
         self::assertSelectorTextContains('.hive-catalog-product__sold-out', 'Sold out');
         $this->client->request('GET', '/test-catalog/products/' . $this->products['Rose']);

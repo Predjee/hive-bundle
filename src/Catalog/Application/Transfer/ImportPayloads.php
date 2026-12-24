@@ -45,13 +45,43 @@ final class ImportPayloads
         ];
         foreach ($cells as $key => $cell) {
             $column = $columns[$key] ?? null;
-            if ($column?->property === null || ! self::fits($links[$column->property] ?? null, $level, $column, $cell)) {
-                continue;
+            if ($column !== null && self::takes($column, $links, $level, $cell)) {
+                $fields[$column->locale ?? $mainLocale][$column->field] = self::value($column, $cell);
             }
-            $fields[$column->locale ?? $mainLocale][$column->field] = CellCodec::toForm($column, $cell);
         }
 
         return array_map(static fn (array $form): array => ProductFormData::input($form + $identity), $fields);
+    }
+
+    /**
+     * @param array<string, ProductTypeAttribute> $links
+     *
+     * @throws ItemRefused
+     */
+    private static function takes(TransferColumn $column, array $links, ProductLevel $level, string $cell): bool
+    {
+        if (self::ownField($column)) {
+            return $level !== ProductLevel::Variant;
+        }
+
+        return $column->property !== null && self::fits($links[$column->property] ?? null, $level, $column, $cell);
+    }
+
+    /**
+     * A product's own field per language, such as its search engine title, takes the text; an empty cell empties it.
+     */
+    private static function value(TransferColumn $column, string $cell): mixed
+    {
+        if (self::ownField($column)) {
+            return trim($cell) === '' ? null : $cell;
+        }
+
+        return CellCodec::toForm($column, $cell);
+    }
+
+    private static function ownField(TransferColumn $column): bool
+    {
+        return $column->property === null && $column->field !== '';
     }
 
     /**

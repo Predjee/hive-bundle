@@ -16,11 +16,11 @@ use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
  */
 final readonly class ProductView
 {
+    private const string DESCRIPTION = 'description';
+
     /**
      * @param array<string, ViewedValue>    $values   by property code, in the product type's order
      * @param list<ProductView>             $variants  a product's variants; a variant has none
-     * @param bool                          $available whether it can be ordered: its stock is not counted or something
-     *                                                 is left; a product with variants while one of them can
      */
     public function __construct(
         public ProductIdentity $identity,
@@ -28,7 +28,7 @@ final readonly class ProductView
         public CompletenessScore $completeness,
         private array $values,
         public array $variants = [],
-        public bool $available = true,
+        public ProductListing $listing = new ProductListing(),
     ) {
     }
 
@@ -88,14 +88,25 @@ final readonly class ProductView
         return \is_array($raw) ? array_values(array_filter($raw, is_int(...))) : [];
     }
 
-    public function seoTitle(): string
+    /**
+     * Whether it can be ordered, see ProductListing.
+     */
+    public function isAvailable(): bool
     {
-        return $this->withRole(AttributeRole::SeoTitle)->text ?: $this->name();
+        return $this->listing->available;
     }
 
+    public function seoTitle(): string
+    {
+        return $this->listing->search->title ?? $this->name();
+    }
+
+    /**
+     * Its own, else the text of its property `description` when it has one.
+     */
     public function seoDescription(): string
     {
-        return $this->withRole(AttributeRole::SeoDescription)->text;
+        return $this->listing->search->description ?? (isset($this->values[self::DESCRIPTION]) ? $this->values[self::DESCRIPTION]->value->text : '');
     }
 
     /**

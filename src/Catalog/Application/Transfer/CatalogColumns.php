@@ -20,6 +20,14 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
  */
 final readonly class CatalogColumns
 {
+    /**
+     * The search engine texts of a product, a column per language: column key => the product form's field.
+     */
+    private const array SEARCH = [
+        'seo_title' => 'seoTitle',
+        'seo_description' => 'seoDescription',
+    ];
+
     public function __construct(
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
@@ -40,12 +48,31 @@ final readonly class CatalogColumns
             $columns[$key] = new TransferColumn($key, $this->translator->trans('yiggle_hive.catalog.transfer.column.' . $key, [], 'admin', $userLocale));
         }
         $locales = array_values(array_intersect($this->locales->all(), $locales ?? $this->locales->all()));
+        $columns += $this->searchColumns($userLocale, $locales);
         foreach ($this->attributes->all() as $attribute) {
             if (! $this->types->has($attribute->getType())) {
                 continue;
             }
             foreach ($this->propertyColumns($attribute, $userLocale, $locales) as $column) {
                 $columns[$column->key] = $column;
+            }
+        }
+
+        return $columns;
+    }
+
+    /**
+     * @param list<string> $locales
+     *
+     * @return array<string, TransferColumn>
+     */
+    private function searchColumns(string $userLocale, array $locales): array
+    {
+        $columns = [];
+        foreach (self::SEARCH as $key => $field) {
+            $label = $this->translator->trans('yiggle_hive.catalog.transfer.column.' . $key, [], 'admin', $userLocale);
+            foreach ($locales as $locale) {
+                $columns[$key . '@' . $locale] = new TransferColumn($key . '@' . $locale, $label . ' (' . strtoupper($locale) . ')', field: $field, locale: $locale);
             }
         }
 

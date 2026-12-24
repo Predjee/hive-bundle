@@ -167,6 +167,22 @@ final class Category
         return $this->externalId;
     }
 
+    /**
+     * In a language the category is named in; another language is refused, as it has no page there.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function describeForSearch(string $locale, SearchAppearance $appearance): void
+    {
+        $row = array_find($this->labels->toArray(), static fn (CategoryLabel $row): bool => $row->getLocale() === $locale) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.error.label_required');
+        $row->describe($appearance);
+    }
+
+    public function searchAppearanceIn(string $locale): SearchAppearance
+    {
+        return array_find($this->labels->toArray(), static fn (CategoryLabel $row): bool => $row->getLocale() === $locale)?->getAppearance() ?? SearchAppearance::none();
+    }
+
     public function getNames(): Labels
     {
         return LabelRows::labels($this->labels);

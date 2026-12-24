@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\SetStockMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
+use Yiggle\Hive\Catalog\Application\Product\ProductSideRecords;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
@@ -109,7 +110,7 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(ProductSnapshots::class, $snapshots);
         $snapshot = json_decode((string) json_encode([
             ...$snapshots->take($shirt),
-            ProductRestore::STOCK => $this->repository()->ofProduct($shirt->getId()),
+            ProductSideRecords::STOCK => $this->repository()->ofProduct($shirt->getId()),
         ]), true);
         self::assertIsArray($snapshot);
         $this->dispatch(new RemoveProductMessage($shirt->getId()));

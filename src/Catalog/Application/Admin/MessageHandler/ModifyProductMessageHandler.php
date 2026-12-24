@@ -10,6 +10,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
+use Yiggle\Hive\Catalog\Application\Product\ProductSearchTexts;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
 use Yiggle\Hive\Catalog\Application\Stock\ProductStock;
 use Yiggle\Hive\Catalog\Domain\Event\ProductChangedEvent;
@@ -30,6 +31,7 @@ final readonly class ModifyProductMessageHandler
         private ProductRepositoryInterface $products,
         private ProductWriter $writer,
         private ProductStock $stock,
+        private ProductSearchTexts $searchTexts,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -40,6 +42,7 @@ final readonly class ModifyProductMessageHandler
         $product = $this->products->get($message->id) ?? throw CatalogItemNotFound::of('product', $message->id);
         $this->writer->apply($product, $message->change);
         $this->stock->apply($product, $message->change);
+        $this->searchTexts->apply($product, $message->change);
         foreach ($this->tabs as $tab) {
             $tab->write($product->getId(), $message->form, $message->change->locale);
         }

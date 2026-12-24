@@ -63,6 +63,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(CatalogActivityLogInterface::class, RecordingCatalogActivityLog::class);
     $services->set(ProductSnapshots::class)->autowire()->public();
     $services->set(ProductRestore::class)->autowire()->public();
+    $services->set(\Yiggle\Hive\Catalog\Application\Product\ProductSideRecords::class)->autowire()->public();
     $services->set(CatalogActivities::class)->autowire()->public();
     $services->set(ProductTitle::class)->autowire()->public();
     $services->set(CatalogFilters::class)->autowire()->public();
@@ -70,6 +71,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class)->public();
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class)->public();
     $services->alias(StockInterface::class, CatalogStock::class)->public();
+    $services->alias(\Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface::class, \Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductSeoRepository::class);
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class)->public();
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class)->public();
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class)->public();

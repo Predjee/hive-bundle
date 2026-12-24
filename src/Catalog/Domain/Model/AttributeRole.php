@@ -14,10 +14,6 @@ enum AttributeRole: string
 {
     case Image = 'image';
 
-    case SeoTitle = 'seo_title';
-
-    case SeoDescription = 'seo_description';
-
     /**
      * The kinds of property that can carry the role.
      *
@@ -27,8 +23,6 @@ enum AttributeRole: string
     {
         return match ($this) {
             self::Image => ['media'],
-            self::SeoTitle => ['text'],
-            self::SeoDescription => ['text', 'long_text'],
         };
     }
 

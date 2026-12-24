@@ -948,6 +948,8 @@ yiggle_hive:
         parent: 'Product (bij een variant)'
         enabled: 'Actief'
         stock: 'Op voorraad'
+        seo_title: 'Titel voor zoekmachines'
+        seo_description: 'Omschrijving voor zoekmachines'
         categories: 'Categorieën'
       error:
         too_many_rows: 'Een bestand heeft hoogstens {max} rijen; splits het.'
@@ -986,8 +988,6 @@ yiggle_hive:
       add_value: Toevoegen
     role:
       image: 'Afbeelding'
-      seo_title: 'Titel voor zoekmachines'
-      seo_description: 'Omschrijving voor zoekmachines'
     create:
       varies_in: 'De varianten verschillen in'
       varies_in_help: 'Vink aan wat de ene variant van de andere onderscheidt, zoals maat. Laat het leeg voor een product zonder varianten. Je kunt het wijzigen zolang het type geen producten heeft.'

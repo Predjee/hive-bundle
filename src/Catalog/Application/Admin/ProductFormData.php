@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Catalog\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Product\ProductSearchTexts;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -31,6 +33,7 @@ final readonly class ProductFormData
         private ProductValues $values,
         private Placements $placements,
         private StockRepositoryInterface $stock,
+        private ProductSearchTexts $searchTexts,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -52,7 +55,7 @@ final readonly class ProductFormData
             $data += $tab->read($product->getId(), $locale);
         }
 
-        return $data + [
+        return $data + $this->searchTexts->formOf($product, $locale) + [
             'id' => $product->getId(),
             'productType' => $product->getProductType()->getId(),
             'hasVariants' => $product->getProductType()->hasVariants(),
@@ -98,8 +101,8 @@ final readonly class ProductFormData
     }
 
     /**
-     * The product page as saved: Sulu leaves an emptied number out, so a count missing from the page or a variant row
-     * is empty, which stops counting it. Imports and bulk changes use `input()`, where a missing count is kept.
+     * The product page as saved: Sulu leaves an emptied field out, so a count or search engine text missing from the
+     * page or a variant row is empty. Imports and bulk changes use `input()`, where a missing count is kept.
      *
      * @param array<string, mixed> $payload
      *
@@ -109,7 +112,7 @@ final readonly class ProductFormData
     {
         $input = self::input($payload) + [
             'stock' => null,
-        ];
+        ] + array_fill_keys(ProductChange::SEARCH_FIELDS, null);
         if (\is_array($input['variants'] ?? null)) {
             $input['variants'] = array_map(static fn (mixed $row): mixed => \is_array($row) ? $row + [
                 'stock' => null,

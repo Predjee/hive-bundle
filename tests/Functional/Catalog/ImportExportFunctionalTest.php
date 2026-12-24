@@ -104,6 +104,17 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame($before, $this->export());
     }
 
+    public function testSearchEngineTextsTravelPerLanguageOnTheProductsRow(): void
+    {
+        $job = $this->import($this->csv([['sku', 'seo_title@en', 'seo_title@nl'], ['TS', 'Classic tee – buy online', 'Klassiek shirt']]), trial: false);
+        self::assertSame([1, 0], [$job['changed'], $job['refused']], (string) json_encode($job['refusals']));
+
+        $cells = array_map(fn (array $row): array => array_combine($this->export()[0], $row), \array_slice($this->export(), 1));
+        self::assertSame(['Classic tee – buy online', '', ''], array_column($cells, 'seo_title@en'), 'Variants share their product\'s texts.');
+        self::assertSame('Klassiek shirt', $cells[0]['seo_title@nl']);
+        self::assertSame('', $cells[0]['seo_description@en']);
+    }
+
     public function testAFileOfArticleNumbersAndCountsChangesOnlyTheStock(): void
     {
         $before = $this->export();

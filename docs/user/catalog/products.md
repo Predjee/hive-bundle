@@ -25,6 +25,14 @@ Beside the product's page the admin shows the product as the website shows it, a
 save. Nothing is stored until **Save**. The preview also shows a product that is switched off or not complete yet.
 Sulu's preview toolbar opens it in a window and shows it on a phone or tablet screen.
 
+## Search engines
+
+The section *Search engines* on the product's page holds, per language, the title and description search engines
+show, the product's own URL part, and whether search engines may index it and find it in the sitemap. An empty
+title or description uses the product's name and description; an empty URL part follows the name. Variants share
+their product's texts. Import and export carry them as `seo_title@en`, `seo_description@nl` and so on. A duplicate
+starts without them.
+
 ## Add what is missing where you choose it
 
 A field that chooses from the catalogue also adds what is missing. Type in **Categories** and choose *New category

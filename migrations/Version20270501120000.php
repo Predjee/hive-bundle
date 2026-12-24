@@ -67,6 +67,23 @@ final class Version20270501120000 extends AbstractMigration
             'length' => 15,
         ]];
 
+    /**
+     * How search engines see a product or category in one language.
+     */
+    private const array SEARCH_APPEARANCE = [
+        'seo_title' => [
+            Types::STRING, [
+                'length' => 255,
+                'notnull' => false,
+            ]],
+        'seo_description' => [
+            Types::TEXT, [
+                'notnull' => false,
+            ]],
+        'no_index' => [Types::BOOLEAN, []],
+        'hide_in_sitemap' => [Types::BOOLEAN, []],
+    ];
+
     private const array LABEL = [
         Types::STRING, [
             'length' => 255,
@@ -470,6 +487,7 @@ final class Version20270501120000 extends AbstractMigration
                 'locale' => self::LOCALE,
                 'name' => self::LABEL,
                 'slug' => self::LABEL,
+                ...self::SEARCH_APPEARANCE,
             ],
             'primary' => ['category_id', 'locale'],
             'indexes' => [
@@ -478,6 +496,25 @@ final class Version20270501120000 extends AbstractMigration
             ],
             'foreignKeys' => [
                 'FK_E5F6762612469DE2' => ['category_id', 'hive_catalog_categories', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_catalog_product_seo' => [
+            'columns' => [
+                'product_id' => self::UUID,
+                'locale' => self::LOCALE,
+                ...self::SEARCH_APPEARANCE,
+                'slug' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['product_id', 'locale'],
+            'indexes' => [
+                'IDX_ACBD2B3E4584665A' => ['product_id'],
+            ],
+            'foreignKeys' => [
+                'FK_ACBD2B3E4584665A' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
             ],
         ],
         'hive_catalog_product_categories' => [

@@ -54,6 +54,26 @@ final readonly class ProductChange
         return ChangeFields::flag($this->fields, 'enabled');
     }
 
+    public const array SEARCH_FIELDS = ['seoTitle', 'seoDescription', 'seoSlug', 'seoNoIndex', 'seoHideInSitemap'];
+
+    /**
+     * Whether the change speaks about search engines at all; a field left out keeps what it was.
+     */
+    public function hasSearchFields(): bool
+    {
+        return array_any(self::SEARCH_FIELDS, $this->has(...));
+    }
+
+    public function text(string $field): ?string
+    {
+        return ChangeFields::text($this->fields, $field);
+    }
+
+    public function flag(string $field): ?bool
+    {
+        return ChangeFields::flag($this->fields, $field);
+    }
+
     /**
      * The count of a product without variants; check `has('stock')` first, as null stops counting.
      *
