@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Catalog\Domain\AttributeType;
 final readonly class AttributeSettings
 {
     /**
-     * @param array<string, scalar|list<scalar>|null> $settings
+     * @param array<string, scalar|list<scalar>> $settings without empty values
      */
     private function __construct(
         private array $settings,
@@ -29,7 +29,14 @@ final readonly class AttributeSettings
      */
     public static function of(array $settings): self
     {
-        return new self(array_filter($settings, static fn (mixed $value): bool => $value !== null && $value !== ''));
+        $filled = [];
+        foreach ($settings as $key => $value) {
+            if ($value !== null && $value !== '') {
+                $filled[$key] = $value;
+            }
+        }
+
+        return new self($filled);
     }
 
     public function string(string $key, string $default = ''): string
@@ -68,7 +75,6 @@ final readonly class AttributeSettings
      */
     public function toArray(): array
     {
-        /** @var array<string, scalar|list<scalar>> */
         return $this->settings;
     }
 }

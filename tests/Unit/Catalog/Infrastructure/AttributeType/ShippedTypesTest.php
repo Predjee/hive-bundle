@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Catalog\Application\Measurement\MeasurementRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeTypeInterface;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
 use Yiggle\Hive\Catalog\Infrastructure\AttributeType\ChoicesType;
@@ -40,7 +41,7 @@ final class ShippedTypesTest extends TestCase
         self::assertSame(1_250_000, $value->first()?->asInteger());
         self::assertSame('1.25', $type->normalise($value, $settings));
         self::assertSame('1,25 kg', $type->present($value, new PresentationContext($settings, 'nl'))->text);
-        $this->assertRefused(static fn () => $type->denormalise('1.255', $settings), 'too_many_decimals');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('1.255', $settings), 'too_many_decimals');
     }
 
     public function testADecimalRespectsItsBounds(): void
@@ -53,7 +54,7 @@ final class ShippedTypesTest extends TestCase
         ]);
 
         self::assertSame('9.5', $type->normalise($type->denormalise(9.5, $settings), $settings));
-        $this->assertRefused(static fn () => $type->denormalise('10.5', $settings), 'out_of_bounds');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('10.5', $settings), 'out_of_bounds');
     }
 
     public function testARangeMayStayOpenButNotRunBackwards(): void
@@ -74,7 +75,7 @@ final class ShippedTypesTest extends TestCase
         ])), new PresentationContext(AttributeSettings::of([
             'suffix' => 'years',
         ]), 'en'))->text);
-        $this->assertRefused(static fn () => $type->denormalise([
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise([
             'from' => 8,
             'to' => 4,
         ], $settings), 'from_above_to');
@@ -95,7 +96,7 @@ final class ShippedTypesTest extends TestCase
         $type = new LinkType();
 
         self::assertSame('https://example.com/size-guide', $type->denormalise('https://example.com/size-guide', AttributeSettings::none())->first()?->asString());
-        $this->assertRefused(static fn () => $type->denormalise('javascript:alert(1)', AttributeSettings::none()), 'invalid_link');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('javascript:alert(1)', AttributeSettings::none()), 'invalid_link');
     }
 
     public function testTextKeepsToItsLength(): void
@@ -106,7 +107,7 @@ final class ShippedTypesTest extends TestCase
         ]);
 
         self::assertSame('a b', $type->normalise($type->denormalise("  a\nb ", $settings), $settings));
-        $this->assertRefused(static fn () => $type->denormalise('abcdef', $settings), 'text_too_long');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('abcdef', $settings), 'text_too_long');
     }
 
     public function testADateStaysBetweenItsBounds(): void
@@ -117,8 +118,8 @@ final class ShippedTypesTest extends TestCase
         ]);
 
         self::assertSame('2026-03-01', $type->normalise($type->denormalise('2026-03-01', $settings), $settings));
-        $this->assertRefused(static fn () => $type->denormalise('2025-12-31', $settings), 'out_of_bounds');
-        $this->assertRefused(static fn () => $type->denormalise('2026-02-30', $settings), 'not_a_date');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('2025-12-31', $settings), 'out_of_bounds');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise('2026-02-30', $settings), 'not_a_date');
     }
 
     public function testSeveralChoicesKeepTheirOrderAndLimit(): void
@@ -129,7 +130,7 @@ final class ShippedTypesTest extends TestCase
         ]);
 
         self::assertSame(['b', 'a'], $type->normalise($type->denormalise(['b', 'a', 'b'], $settings), $settings));
-        $this->assertRefused(static fn () => $type->denormalise(['a', 'b', 'c'], $settings), 'too_many_values');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise(['a', 'b', 'c'], $settings), 'too_many_values');
     }
 
     public function testLinkedProductsFollowTheAllowedTargets(): void
@@ -142,7 +143,7 @@ final class ShippedTypesTest extends TestCase
 
         self::assertSame([$product], $type->normalise($type->denormalise(['product:' . $product], $settings), $settings), 'The admin selection reads bare ids.');
         self::assertSame([$product], $type->normalise($type->denormalise([$product], $settings), $settings));
-        $this->assertRefused(static fn () => $type->denormalise(['variant:01990000-0000-7000-8000-00000000000b'], $settings), 'invalid_reference');
+        $this->assertRefused(static fn (): AttributeValue => $type->denormalise(['variant:01990000-0000-7000-8000-00000000000b'], $settings), 'invalid_reference');
     }
 
     public function testOnlyTheRightTypesCanBeAxes(): void

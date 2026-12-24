@@ -12,10 +12,12 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
+use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
 
 final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
@@ -28,7 +30,7 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
             'categories' => [$category],
         ]);
         self::assertResponseIsSuccessful();
-        $variantIds = array_map(static fn ($variant): string => $variant->getId(), $product->getVariants());
+        $variantIds = array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants());
         $snapshots = self::getContainer()->get(ProductSnapshots::class);
         self::assertInstanceOf(ProductSnapshots::class, $snapshots);
         $this->em->clear();
@@ -48,8 +50,8 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(ProductViewProviderInterface::class, $views);
         $view = $views->product($product->getId(), 'nl');
         self::assertSame(['Klassiek', 'Zacht katoen'], [$view?->name(), $view?->value('description')->text]);
-        self::assertSame($variantIds, array_map(static fn ($variant): ?string => $variant->identity->variantId, $view->variants ?? []));
-        self::assertSame(['S', 'M'], array_map(static fn ($variant): string => $variant->variantLabel(), $view->variants ?? []), 'A variant is told apart by its axis values.');
+        self::assertSame($variantIds, array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $view->variants ?? []));
+        self::assertSame(['S', 'M'], array_map(static fn (ProductView $variant): string => $variant->variantLabel(), $view->variants ?? []), 'A variant is told apart by its axis values.');
         $this->client->request('GET', '/admin/api/hive/catalog/products/' . $product->getId() . '?locale=en');
         self::assertSame([$category], json_decode((string) $this->client->getResponse()->getContent(), true)['categories'] ?? null);
     }

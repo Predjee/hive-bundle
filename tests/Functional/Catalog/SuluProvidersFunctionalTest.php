@@ -89,7 +89,7 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
 
         $urls = $sitemap->build(1, 'https', 'example.com');
 
-        self::assertSame(['https://example.com/products/' . $this->shown], array_map(static fn ($url): string => $url->getLoc(), $urls));
+        self::assertSame(['https://example.com/products/' . $this->shown], array_map(static fn (\Sulu\Bundle\WebsiteBundle\Sitemap\SitemapUrl $url): string => $url->getLoc(), $urls));
     }
 
     public function testSuluLearnsWhatAProductPointsTo(): void

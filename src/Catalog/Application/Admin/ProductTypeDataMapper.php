@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Code;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 
@@ -92,7 +93,7 @@ final readonly class ProductTypeDataMapper
      */
     private function varyIn(ProductType $productType, array $axes): void
     {
-        $current = array_map(static fn ($link): Attribute => $link->getAttribute(), $productType->getAxes());
+        $current = array_map(static fn (ProductTypeAttribute $link): Attribute => $link->getAttribute(), $productType->getAxes());
         if ($current !== $axes && $this->usage->productsOf($productType) > 0) {
             throw CatalogRuleViolation::at('axes', 'yiggle_hive.catalog.error.axes_fixed');
         }

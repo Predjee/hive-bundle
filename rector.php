@@ -23,6 +23,10 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->skip([
         // Keep defensive casts on values coming from JSON config / database.
         \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
+        // A controller fixture whose empty method only carries the attribute under test.
+        \Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector::class => [
+            __DIR__ . '/tests/Unit/Shared/Infrastructure/Sulu/Admin/RequiresPermissionListenerTest.php',
+        ],
         __DIR__ . '/vendor',
         __DIR__ . '/var',
     ]);

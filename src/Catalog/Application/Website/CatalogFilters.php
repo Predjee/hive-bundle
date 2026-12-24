@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 
 /**
@@ -128,7 +129,7 @@ final readonly class CatalogFilters
     {
         $attribute = array_find($this->attributes->all(), static fn (Attribute $one): bool => $one->getCode()->value === $code);
 
-        return $attribute === null ? [] : array_map(static fn ($choice): string => $choice->getCode(), $attribute->getChoices());
+        return $attribute === null ? [] : array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $attribute->getChoices());
     }
 
     private function kind(Attribute $attribute): FilterKind

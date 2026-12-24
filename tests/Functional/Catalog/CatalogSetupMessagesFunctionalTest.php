@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Measurement\MeasurementRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
@@ -74,7 +75,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('t_shirt', $type->getCode()->value);
         self::assertSame(['name', 'description', 'colour'], array_map(static fn (ProductTypeAttribute $link): string => $link->getAttribute()->getCode()->value, $type->getAttributes()));
         self::assertSame(AttributeMode::PerVariant, $type->getAxes()[0]->getMode());
-        self::assertSame(['red', 'blue'], array_map(static fn ($choice): string => $choice->getCode(), $type->getAxes()[0]->getAttribute()->getChoices()));
+        self::assertSame(['red', 'blue'], array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $type->getAxes()[0]->getAttribute()->getChoices()));
         self::assertSame('Specifications', $type->getAxes()[0]->getAttribute()->getGroup()->getLabels()->in('en'));
     }
 

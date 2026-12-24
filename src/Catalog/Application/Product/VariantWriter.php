@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Sku;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
@@ -66,7 +67,7 @@ final readonly class VariantWriter
     public function put(Product $product, ?Variant $variant, VariantChange $change, ?string $newId = null): Variant
     {
         $values = $change->values;
-        $complete = array_all($product->getProductType()->getAxes(), static fn ($axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
+        $complete = array_all($product->getProductType()->getAxes(), static fn (ProductTypeAttribute $axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
         if ($variant === null) {
             $variant = $product->addVariant($this->axisValues($product, $values), $this->clock->now(), $newId);
         } elseif ($complete) {

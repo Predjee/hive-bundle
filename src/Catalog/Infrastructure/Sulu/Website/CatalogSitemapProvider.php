@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
+use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
 /**
@@ -54,7 +55,7 @@ final class CatalogSitemapProvider extends AbstractSitemapProvider
     {
         $items = [
             ...array_map(static fn (array $row): array => [CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $row['id']], $this->shown->find($locale, null, false, [], null, 0)),
-            ...array_map(static fn ($category): array => [CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $category->getId()], $this->categories->all()),
+            ...array_map(static fn (Category $category): array => [CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $category->getId()], $this->categories->all()),
         ];
         $urls = [];
         foreach ($items as [$key, $id]) {

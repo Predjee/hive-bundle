@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
 /**
@@ -40,7 +41,7 @@ final readonly class ProductViewBuilder
         }
 
         return new ProductView(
-            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled(), array_map(static fn ($axis): string => $axis->getAttribute()->getCode()->value, $product->getProductType()->getAxes())),
+            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled(), array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getCode()->value, $product->getProductType()->getAxes())),
             $locale,
             $this->completeness->score($product, $variant, $locale),
             $presented,
