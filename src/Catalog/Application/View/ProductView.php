@@ -144,6 +144,16 @@ final readonly class ProductView
     }
 
     /**
+     * Per property its variants vary in, the values a visitor chooses from; `$current` is the variant shown now.
+     *
+     * @return list<array{code: string, label: string, options: list<array{text: string, variantId: ?string, selected: bool, available: bool}>}>
+     */
+    public function variantChoices(?self $current = null): array
+    {
+        return VariantChoices::of($this, $current);
+    }
+
+    /**
      * What tells a variant apart for a visitor: its axis values, "Red · XS"; empty for a product.
      */
     public function variantLabel(): string

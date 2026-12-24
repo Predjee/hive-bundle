@@ -16,10 +16,15 @@ enum BrandChannel: string
     case Invoice = 'invoice';
 
     /**
-     * An invoice belongs to the shop, not to a form.
+     * The catalogue's and the shop's website pages.
+     */
+    case Shop = 'shop';
+
+    /**
+     * Invoices and the shop's pages belong to the shop, not to a form.
      */
     public function readsTheForm(): bool
     {
-        return $this !== self::Invoice;
+        return $this !== self::Invoice && $this !== self::Shop;
     }
 }

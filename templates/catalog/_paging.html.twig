@@ -1,0 +1,11 @@
+{#- Links to the other pages of a product list, keeping its filters. Takes `total`, the number of products found. -#}
+{% set size = constant('Yiggle\\Hive\\Catalog\\Application\\Website\\CategoryPages::PAGE_SIZE') %}
+{% set pages = (total / size)|round(0, 'ceil') %}
+{% if pages > 1 %}
+    {% set current = max(1, min(pages, app.request.query.getInt('page', 1))) %}
+    <nav class="hive-catalog-paging" aria-label="{{ 'yiggle_hive.catalog.pages'|trans({}, 'yiggle_hive') }}">
+        {% if current > 1 %}<a rel="prev" href="?{{ app.request.query.all|merge({ page: current - 1 })|url_encode }}">{{ 'yiggle_hive.catalog.previous'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+        <span>{{ 'yiggle_hive.catalog.page_of'|trans({ '{page}': current, '{pages}': pages }, 'yiggle_hive') }}</span>
+        {% if current < pages %}<a rel="next" href="?{{ app.request.query.all|merge({ page: current + 1 })|url_encode }}">{{ 'yiggle_hive.catalog.next'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+    </nav>
+{% endif %}

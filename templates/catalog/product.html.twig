@@ -5,6 +5,9 @@
 
 {% set shown = variant ?? product %}
 
+{#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
+{% block robots %}{% endblock %}
+
 {% block title %}{{ shown.seoTitle }}{% endblock %}
 
 {#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. A variant's page names
@@ -26,30 +29,43 @@
 {% block body %}
 {#- Set again here, as a preview renders this block on its own. -#}
 {% set shown = variant ?? product %}
+{% set brand = hive_catalog_brand() %}
+{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<div class="hive-shell" data-hive-brand="{{ brand.scope }}">
 <main class="{{ hive_class('page') }} hive-catalog-product">
-    <div class="hive-catalog-product__media">
-        {% for image in images %}
-            <img class="hive-catalog-product__image" src="{{ image.thumbnails['sulu-400x400']|default(image.url) }}" alt="{{ image.title|default(product.name) }}" loading="{{ loop.first ? 'eager' : 'lazy' }}">
-        {% endfor %}
-    </div>
+    {% set back = hive_product_category(product.id) %}
+    {% if back %}
+        <nav class="hive-catalog-back" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back.url }}">{{ back.name }}</a></nav>
+    {% endif %}
+    {% include '@YiggleHive/catalog/_gallery.html.twig' with { images: images, name: product.name } only %}
     <div class="hive-catalog-product__info">
         <h1 class="hive-catalog-product__name">{{ product.name }}</h1>
-        {% if shown.sku %}<p class="hive-catalog-product__sku">{{ shown.sku }}</p>{% endif %}
-        {% if not shown.available %}<p class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>{% endif %}
-        {% block selling %}{% endblock %}
-        {% if product.shownVariants is not empty %}
-            <ul class="hive-catalog-product__variants">
-                {% for option in product.shownVariants %}
-                    <li><a href="?variant={{ option.identity.variantId|url_encode }}"{% if variant and option.identity.variantId == variant.identity.variantId %} aria-current="true"{% endif %}>{{ option.variantLabel ?: option.sku }}</a>{% if not option.available %} <span class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</li>
-                {% endfor %}
-            </ul>
+        {% if shown.sku %}<p class="hive-catalog-product__sku">{{ 'yiggle_hive.catalog.article_number'|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
+        {% if shown.available %}
+            <p class="hive-catalog-product__available">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
+        {% else %}
+            <p class="hive-catalog-product__sold-out">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
         {% endif %}
-        <dl class="hive-catalog-product__values">
-            {% for detail in shown.details %}
-                <dt>{{ detail.label }}</dt>
-                <dd>{{ detail.value.text }}</dd>
-            {% endfor %}
-        </dl>
+        {% block selling %}{% endblock %}
+        {% for axis in product.variantChoices(variant) %}
+            <fieldset class="hive-catalog-choice">
+                <legend class="hive-catalog-choice__label">{{ axis.label }}</legend>
+                <ul class="hive-catalog-choice__options">
+                    {% for option in axis.options %}
+                        <li><a class="hive-catalog-chip{{ option.selected ? ' is-selected' }}{{ option.available ? '' : ' is-sold-out' }}" href="?variant={{ option.variantId|url_encode }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.text }}{% if not option.available %}<span class="hive-sr-only">, {{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</a></li>
+                    {% endfor %}
+                </ul>
+            </fieldset>
+        {% endfor %}
+        {% if shown.details is not empty %}
+            <dl class="hive-catalog-product__values">
+                {% for detail in shown.details %}
+                    <dt>{{ detail.label }}</dt>
+                    <dd>{{ detail.value.text }}</dd>
+                {% endfor %}
+            </dl>
+        {% endif %}
     </div>
 </main>
+</div>
 {% endblock %}

@@ -1,0 +1,7 @@
+{#- A product's pictures: the first large, the others in a row that scrolls on a narrow screen. Takes `images`
+    (resolved Sulu media) and `name` for their text. -#}
+<div class="hive-catalog-gallery{{ images is empty ? ' is-empty' }}">
+    {% for image in images %}
+        <img class="hive-catalog-gallery__image" src="{{ image.thumbnails['sulu-400x400']|default(image.url) }}" alt="{{ image.title|default(name) }}" width="400" height="400" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">
+    {% endfor %}
+</div>

@@ -1,7 +1,7 @@
 {#- The filter block of a product list: `filters` (CatalogFilter) and the `q` to keep. A plain GET form, so it works
     without JavaScript. -#}
 {% if filters is not empty %}
-<form class="hive-catalog-filters" method="get">
+<form class="hive-catalog-filters" method="get" aria-label="{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}">
     {% if q is defined and q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
     {% for filter in filters %}
         <fieldset class="hive-catalog-filters__filter">

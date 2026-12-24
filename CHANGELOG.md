@@ -86,10 +86,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `CatalogSetupRemovedEvent` tell a host or another slice what an editor changed in the catalogue. See [Reference](docs/developer/reference.md#events).
 - **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
   if wanted, variants of another under a new article number; *Copy language* fills one language from another.
-- **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and says what to do when it
-  is empty; the screens for variants, changing many products and importing use the Hive
-  components; product, category and search pages are styled by the bundle's stylesheet with its colours.
-
+- **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and says what to do when
+  it is empty; the screens for variants, changing many products and importing use Hive components. On the website the
+  product, category and search pages are drawn in the house style of *Hive settings*: a product page with its
+  pictures, its availability and a choice per property its variants differ in; category and search pages with cards,
+  filters beside them on a wide screen, and paging. A host overrides a page or one of its parts.
 - **Field type settings in a few lines.** `FieldSetting` builds the settings a field type shows in the form builder:
   `FieldSetting::number('max', 'app.rating.max')->min('2')->colspan(6)`. See
   [Field types](docs/developer/extending/field-types.md).

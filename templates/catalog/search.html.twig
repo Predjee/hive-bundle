@@ -2,20 +2,39 @@
     `search` (a CatalogSearchPage). -#}
 {% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 
+{#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
+{% block robots %}{% endblock %}
+
 {% block title %}{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}{% endblock %}
 
 {% block body %}
+{% set brand = hive_catalog_brand() %}
+{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<div class="hive-shell" data-hive-brand="{{ brand.scope }}">
 <main class="{{ hive_class('page') }} hive-catalog-search">
-    <form method="get" role="search">
-        <input type="search" name="q" value="{{ search.text }}" aria-label="{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}">
-        <button type="submit">{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}</button>
-    </form>
-    {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: search.filters, q: search.text } %}
-    <ul class="hive-catalog-search__products">
-        {% for product in search.products %}
-            {% set url = hive_product_url(product.id) %}
-            <li>{% if url %}<a href="{{ url }}">{{ product.name }}</a>{% else %}{{ product.name }}{% endif %}</li>
-        {% endfor %}
-    </ul>
+    <header class="hive-catalog-header">
+        <h1>{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}</h1>
+        <form class="hive-catalog-search__form" method="get" role="search">
+            <input type="search" name="q" value="{{ search.text }}" aria-label="{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}" placeholder="{{ 'yiggle_hive.catalog.search_placeholder'|trans({}, 'yiggle_hive') }}">
+            <button type="submit">{{ 'yiggle_hive.catalog.search_button'|trans({}, 'yiggle_hive') }}</button>
+        </form>
+    </header>
+    <div class="hive-catalog-listing{{ search.filters is empty ? ' is-unfiltered' }}">
+        {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: search.filters, q: search.text } %}
+        <div class="hive-catalog-listing__results">
+            {% if search.products is empty %}
+                <p class="hive-catalog-empty">{{ search.text ? 'yiggle_hive.catalog.nothing_found'|trans({ '{text}': search.text }, 'yiggle_hive') : 'yiggle_hive.catalog.search_hint'|trans({}, 'yiggle_hive') }}</p>
+            {% else %}
+                <p class="hive-catalog-listing__count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': search.total }, 'yiggle_hive') }}</p>
+                <ul class="hive-catalog-search__products">
+                    {% for product in search.products %}
+                        <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product } only %}</li>
+                    {% endfor %}
+                </ul>
+                {% include '@YiggleHive/catalog/_paging.html.twig' with { total: search.total } only %}
+            {% endif %}
+        </div>
+    </div>
 </main>
+</div>
 {% endblock %}
