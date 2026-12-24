@@ -122,20 +122,47 @@ final readonly class InvoiceLayoutDefinition
 
                 continue;
             }
-            foreach ($placements as $index => $placement) {
-                $block = \is_array($placement) ? ($placement['block'] ?? null) : null;
-                $settings = \is_array($placement) ? ($placement['settings'] ?? []) : null;
-                if (! \is_string($block) || $block === '' || ! \is_array($settings) || ($settings !== [] && array_is_list($settings))) {
-                    $violations[] = new InvoiceLayoutViolation(\sprintf('zones.%s.%d', $zone->value, $index), InvoiceLayoutViolation::DEFINITION);
-
-                    continue;
-                }
-                /** @var array<string, mixed> $settings */
-                $byZone[$zone->value][] = new InvoiceBlockPlacement($block, $settings);
-            }
+            $byZone[$zone->value] = self::placementsFrom($zone, $placements, $violations);
         }
 
         return self::inZoneOrder($byZone);
+    }
+
+    /**
+     * A block key with settings by name; null for anything else.
+     */
+    private static function placement(mixed $placement): ?InvoiceBlockPlacement
+    {
+        $block = \is_array($placement) ? ($placement['block'] ?? null) : null;
+        $settings = \is_array($placement) ? ($placement['settings'] ?? []) : null;
+        if (! \is_string($block) || $block === '' || ! \is_array($settings) || ($settings !== [] && array_is_list($settings))) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $settings */
+        return new InvoiceBlockPlacement($block, $settings);
+    }
+
+    /**
+     * @param list<mixed>                  $placements
+     * @param list<InvoiceLayoutViolation> $violations
+     *
+     * @return list<InvoiceBlockPlacement>
+     */
+    private static function placementsFrom(InvoiceZone $zone, array $placements, array &$violations): array
+    {
+        $valid = [];
+        foreach ($placements as $index => $placement) {
+            $block = self::placement($placement);
+            if ($block === null) {
+                $violations[] = new InvoiceLayoutViolation(\sprintf('zones.%s.%d', $zone->value, $index), InvoiceLayoutViolation::DEFINITION);
+
+                continue;
+            }
+            $valid[] = $block;
+        }
+
+        return $valid;
     }
 
     /**

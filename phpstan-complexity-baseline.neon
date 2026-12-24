@@ -43,12 +43,6 @@ parameters:
 			path: src/Form/Domain/FieldType/RoleAnswers.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Model\\FieldConfig\:\:options\(\)" is 19, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Domain/Model/FieldConfig.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Domain\\Webhook\\Webhook\:\:fromArray\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -95,12 +89,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Invoicing/Application/Invoice/MissedInvoices.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Invoicing\\Domain\\Model\\Layout\\InvoiceLayoutDefinition\:\:zonesFrom\(\)" is 20, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Invoicing/Domain/Model/Layout/InvoiceLayoutDefinition.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Notification\\Application\\Mail\\Admin\\ConfirmationSubmissionListColumn\:\:firstEmailAnswer\(\)" is 10, keep it under 8$#'

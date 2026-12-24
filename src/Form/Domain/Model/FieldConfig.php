@@ -102,22 +102,42 @@ final readonly class FieldConfig
     {
         $options = [];
         foreach (\is_array($this->values['options'] ?? null) ? $this->values['options'] : [] as $option) {
-            if (\is_array($option) && isset($option['label'], $option['value']) && \is_scalar($option['label']) && \is_scalar($option['value'])) {
-                $options[] = [
-                    'label' => (string) $option['label'],
-                    'value' => (string) $option['value'],
-                    'price' => $option['price'] ?? null,
-                    'capacity' => $option['capacity'] ?? null,
-                    'conditions' => $option['conditions'] ?? null,
-                    'priceMinor' => \is_int($option['priceMinor'] ?? null) && $option['priceMinor'] >= 0 ? $option['priceMinor'] : null,
-                    'taxCategory' => \is_string($option['taxCategory'] ?? null) ? $option['taxCategory'] : null,
-                    'supplyKind' => \is_string($option['supplyKind'] ?? null) ? $option['supplyKind'] : null,
-                    'itemReference' => \is_string($option['itemReference'] ?? null) ? $option['itemReference'] : null,
-                ];
+            if (\is_array($option) && \is_scalar($option['label'] ?? null) && \is_scalar($option['value'] ?? null)) {
+                $options[] = self::option($option);
             }
         }
 
         return $options;
+    }
+
+    /**
+     * @param array<mixed> $option with a scalar label and value
+     *
+     * @return Option
+     */
+    private static function option(array $option): array
+    {
+        $priceMinor = $option['priceMinor'] ?? null;
+
+        return [
+            'label' => (string) $option['label'],
+            'value' => (string) $option['value'],
+            'price' => $option['price'] ?? null,
+            'capacity' => $option['capacity'] ?? null,
+            'conditions' => $option['conditions'] ?? null,
+            'priceMinor' => \is_int($priceMinor) && $priceMinor >= 0 ? $priceMinor : null,
+            'taxCategory' => self::text($option, 'taxCategory'),
+            'supplyKind' => self::text($option, 'supplyKind'),
+            'itemReference' => self::text($option, 'itemReference'),
+        ];
+    }
+
+    /**
+     * @param array<mixed> $values
+     */
+    private static function text(array $values, string $key): ?string
+    {
+        return \is_string($values[$key] ?? null) ? $values[$key] : null;
     }
 
     /**
