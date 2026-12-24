@@ -33,10 +33,7 @@ final readonly class ShopSetupIssue
     private function __construct(
         public string $type,
         public array $settings = [],
-        public ?TaxCategory $category = null,
-        public ?string $rate = null,
-        public ?string $otherRate = null,
-        public ?\DateTimeImmutable $date = null,
+        public ?ShopSetupRate $rate = null,
         public ?int $count = null,
     ) {
     }
@@ -51,22 +48,22 @@ final readonly class ShopSetupIssue
 
     public static function rateMissing(TaxCategory $category): self
     {
-        return new self(self::RATE_MISSING, category: $category);
+        return new self(self::RATE_MISSING, rate: new ShopSetupRate($category));
     }
 
     public static function rateOverridden(TaxCategory $category, string $yours, string $bundled): self
     {
-        return new self(self::RATE_OVERRIDDEN, category: $category, rate: $yours, otherRate: $bundled);
+        return new self(self::RATE_OVERRIDDEN, rate: new ShopSetupRate($category, $yours, $bundled));
     }
 
     public static function rateChangeOverridden(TaxCategory $category, string $yours, string $bundled, \DateTimeImmutable $since): self
     {
-        return new self(self::RATE_CHANGE_OVERRIDDEN, category: $category, rate: $yours, otherRate: $bundled, date: $since);
+        return new self(self::RATE_CHANGE_OVERRIDDEN, rate: new ShopSetupRate($category, $yours, $bundled, $since));
     }
 
     public static function rateChangeComing(TaxCategory $category, string $from, string $to, \DateTimeImmutable $since): self
     {
-        return new self(self::RATE_CHANGE_COMING, category: $category, rate: $to, otherRate: $from, date: $since);
+        return new self(self::RATE_CHANGE_COMING, rate: new ShopSetupRate($category, $to, $from, $since));
     }
 
     public static function vatNumbersUnchecked(): self

@@ -163,7 +163,7 @@ final readonly class OrderRefunds
         }
         $this->sync($order);
         $known = $this->refunds->forOrder($order);
-        if (! $order->getState()->hasRefundableMoney() || RefundCalculator::leftMinor($order, $known) <= 0 || RefundCalculator::unreportedMinor($order, $known, $refundedAtProviderMinor) <= 0) {
+        if (! $order->getState()->hasRefundableMoney() || RefundCalculator::leftMinor($order, $known) <= 0 || ProviderRefundPlan::unreportedMinor($order, $known, $refundedAtProviderMinor) <= 0) {
             return null;
         }
 
@@ -171,7 +171,7 @@ final readonly class OrderRefunds
         $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId() . ($refundedAtProviderMinor === null ? '' : ':' . $refundedAtProviderMinor);
         try {
             $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
-                $plan = RefundCalculator::planAmount($order, $earlier, RefundCalculator::unreportedMinor($order, $earlier, $refundedAtProviderMinor));
+                $plan = ProviderRefundPlan::of($order, $earlier, ProviderRefundPlan::unreportedMinor($order, $earlier, $refundedAtProviderMinor));
 
                 return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now());
             });

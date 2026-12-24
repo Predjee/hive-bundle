@@ -6,16 +6,12 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
-use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
-use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
  * With the customer tax profile its VAT was decided on and the billing details its invoice is made out to. Forms
@@ -27,12 +23,8 @@ final readonly class OrderBook implements StoredReceiptsInterface
 {
     public function __construct(
         private OrderStoreInterface $orders,
-        private FormSales $sales,
-        private ConditionEvaluatorInterface $conditions,
         private OrdersOfSubmissionsInterface $ordersOfSubmissions,
-        private PaymentMethodChoice $paymentMethods,
-        private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
-        private BillingDetailsReader $billing = new BillingDetailsReader(),
+        private OrderBuyerReader $buyers,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -48,11 +40,8 @@ final readonly class OrderBook implements StoredReceiptsInterface
         if ($lines === []) {
             return;
         }
-        $form = $submission->getForm();
-        $data = $this->conditions->visibleFields($form, $submission->getData())->filter($submission->getData());
-        $customer = $this->customers->read($form, $this->sales->of($form), $data);
-        $billing = $this->billing->read($form, $data, $customer->business);
-        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer, billing: $billing, paymentMethod: $this->paymentMethods->chosen($form, $submission->getData()));
+        $buyer = $this->buyers->read($submission);
+        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $buyer->customer, billing: $buyer->billing, paymentMethod: $buyer->paymentMethod);
         if ($order->getTotal()->minor !== $receipt->getTotalMinor()) {
             throw new \LogicException(\sprintf('The order lines add up to %d, the receipt to %d.', $order->getTotal()->minor, $receipt->getTotalMinor()));
         }

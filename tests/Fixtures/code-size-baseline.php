@@ -110,78 +110,8 @@ return [
     'Notification/UserInterface/Mail/Controller/Admin/TestMailController.php::TestMailController' => [
         'constructor' => 7,
     ],
-    'Ordering/Application/Admin/MessageHandler/ModifyShopSettingsMessageHandler.php::ModifyShopSettingsMessageHandler' => [
-        'methods' => [
-            '__invoke' => 31,
-        ],
-    ],
-    'Ordering/Application/Admin/Shop/ShopSetupCheck.php::ShopSetupCheck' => [
-        'methods' => [
-            'issues' => 34,
-            'rateIssues' => 46,
-        ],
-    ],
-    'Ordering/Application/Admin/Shop/ShopSetupIssue.php::ShopSetupIssue' => [
-        'constructor' => 7,
-    ],
-    'Ordering/Application/Order/OrderBook.php::OrderBook' => [
-        'constructor' => 8,
-    ],
-    'Ordering/Application/Order/OrderLineFactory.php::OrderLineFactory' => [
-        'methods' => [
-            'linesOf' => 36,
-        ],
-    ],
     'Ordering/Application/OrderLine/SourceLine.php::SourceLine' => [
-        'methods' => [
-            '__construct' => 31,
-        ],
         'constructor' => 8,
-    ],
-    'Ordering/Application/Refund/RefundCalculator.php::RefundCalculator' => [
-        'methods' => [
-            'plan' => 41,
-            'planAmount' => 38,
-        ],
-    ],
-    // Approved: one getter per method of the @api OrderInterface.
-    'Ordering/Domain/Model/OrderLine.php::OrderLine' => [
-        'methods' => [
-            '__construct' => 50,
-        ],
-    ],
-    'Ordering/Domain/Model/Refund.php::Refund' => [
-        'methods' => [
-            '__construct' => 37,
-        ],
-    ],
-    'Ordering/Infrastructure/Sulu/Metadata/ShopSettingsForm.php::ShopSettingsForm' => [
-        'methods' => [
-            'build' => 117,
-        ],
-    ],
-    'Ordering/Infrastructure/Sulu/Overview/ShopSetupWarnings.php::ShopSetupWarnings' => [
-        'constructor' => 8,
-    ],
-    'Ordering/UserInterface/Controller/Admin/ExtraPaymentAdminController.php::ExtraPaymentAdminController' => [
-        'methods' => [
-            'sendBack' => 34,
-        ],
-    ],
-    'Ordering/UserInterface/Controller/Admin/OfflinePaymentAdminController.php::OfflinePaymentAdminController' => [
-        'methods' => [
-            'receive' => 35,
-        ],
-        'constructor' => 8,
-    ],
-    'Ordering/UserInterface/Controller/Admin/RefundAdminController.php::RefundAdminController' => [
-        'methods' => [
-            'refund' => 39,
-        ],
-        'constructor' => 7,
-    ],
-    'Ordering/UserInterface/Controller/Admin/ShopSettingsAdminController.php::ShopSettingsAdminController' => [
-        'constructor' => 9,
     ],
     'Payment/Application/PaymentInitiator.php::PaymentInitiator' => [
         'methods' => [

@@ -72,11 +72,23 @@ final class Refund implements RefundInterface
         ])]
         private bool $releasesPlaces = false,
     ) {
-        if ($amountMinor <= 0) {
-            throw new \InvalidArgumentException('A refund needs a positive amount.');
-        }
         if ($sequence < 1) {
             throw new \InvalidArgumentException('A refund sequence starts at one.');
+        }
+        self::assertAmount($order, $payment, $amountMinor, $lines);
+        $this->id = Uuid::v7()->toRfc4122();
+        $this->currency = $order->getCurrency();
+    }
+
+    /**
+     * Lines add up to the amount; without lines it sends back an extra payment in full.
+     *
+     * @param list<RefundLine> $lines
+     */
+    private static function assertAmount(Order $order, SubmissionPayment $payment, int $amountMinor, array $lines): void
+    {
+        if ($amountMinor <= 0) {
+            throw new \InvalidArgumentException('A refund needs a positive amount.');
         }
         if ($lines !== [] && array_sum(array_column($lines, 'grossMinor')) !== $amountMinor) {
             throw new \InvalidArgumentException('The refund lines must add up to the refund amount.');
@@ -84,8 +96,6 @@ final class Refund implements RefundInterface
         if ($lines === [] && ($order->keeps($payment) || $amountMinor !== $payment->getAmountMinor())) {
             throw new \InvalidArgumentException('A refund without lines sends back an extra payment in full.');
         }
-        $this->id = Uuid::v7()->toRfc4122();
-        $this->currency = $order->getCurrency();
     }
 
     /**

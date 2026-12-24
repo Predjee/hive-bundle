@@ -6,12 +6,15 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Refund;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Application\Refund\ProviderRefundPlan;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Application\Refund\RefundPlan;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -76,7 +79,7 @@ final class RefundCalculatorTest extends TestCase
     {
         $submission = new Submission(new Form('odd-form'), 'odd');
         $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
-        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
+        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Seat'), new OrderLineAmounts(3, 1000, true, 826, 174, 1000))], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
@@ -166,7 +169,7 @@ final class RefundCalculatorTest extends TestCase
     {
         [$order] = RefundFixtures::paidOrder();
 
-        $plan = RefundCalculator::planAmount($order, [], 1400);
+        $plan = ProviderRefundPlan::of($order, [], 1400);
 
         self::assertSame(1400, $plan->amount->minor);
         self::assertSame(1400, array_sum(array_column($plan->lines, 'grossMinor')));
@@ -178,7 +181,7 @@ final class RefundCalculatorTest extends TestCase
     public function testAnAmountThenTheRestAddUpToWhatWasPaid(): void
     {
         [$order, $payment] = RefundFixtures::paidOrder();
-        $first = $this->refund($order, $payment, 1, RefundCalculator::planAmount($order, [], 500));
+        $first = $this->refund($order, $payment, 1, ProviderRefundPlan::of($order, [], 500));
 
         $rest = RefundCalculator::plan($order, [$first], null);
 
@@ -194,7 +197,7 @@ final class RefundCalculatorTest extends TestCase
     {
         [$order] = RefundFixtures::paidOrder();
 
-        $plan = RefundCalculator::planAmount($order, [], 2800);
+        $plan = ProviderRefundPlan::of($order, [], 2800);
 
         self::assertSame(2800, $plan->amount->minor);
         self::assertTrue($plan->completesOrder);

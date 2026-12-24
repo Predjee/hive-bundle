@@ -12,7 +12,9 @@ use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -127,7 +129,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         self::assertNotNull($submission);
         $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat');
         $this->em->persist(new Order($submission, 'EUR', [
-            new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 625, true, 1033, 217, 1250, $tax),
+            new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 625, true, 1033, 217, 1250), $tax),
         ], new \DateTimeImmutable('2026-02-10 10:01')));
         $this->em->persist(new FormPaymentSettings(Form::of($submission->getForm()), new PaymentSettings(PaymentMode::Online, 'mollie', 'EUR', '99.00')));
         $this->em->flush();

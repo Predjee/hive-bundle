@@ -10,7 +10,9 @@ use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -77,7 +79,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(Form::class, $form);
         $this->submission($form, self::ANSWERS);
         $this->em->persist(new Order($this->submission($form, self::ANSWERS), 'EUR', [
-            new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1500, true, 1500, 0, 1500),
+            new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1500, true, 1500, 0, 1500)),
         ], new \DateTimeImmutable()));
         $this->em->flush();
 

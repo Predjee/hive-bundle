@@ -59,18 +59,27 @@ final readonly class ModifyShopSettingsMessageHandler
 
         $settings->touch($this->clock->now());
         $this->activityLog->record(OrderingActivity::shopSettingsModified($settings, $changes));
-
-        $sensitive = array_values(array_intersect(self::SENSITIVE, array_keys($changes)));
-        $recipients = array_values(array_unique(array_filter(
-            [$before['invoiceEmail'], $settings->invoicing()->invoiceEmail()],
-            static fn (mixed $email): bool => \is_string($email) && $email !== '',
-        )));
-        $this->alert->sensitiveSettingsChanged($sensitive, $recipients);
+        $this->alertSensitive($changes, $before['invoiceEmail'] ?? null, $settings);
         if (! $wasComplete && ShopSettingsSummaries::missingDetails($settings) === []) {
             $this->events->dispatch(new BusinessDetailsCompletedEvent());
         }
 
         return $settings;
+    }
+
+    /**
+     * Both the old and the new invoice address hear of it, so a takeover of the address does not go unnoticed.
+     *
+     * @param array<string, mixed> $changes
+     */
+    private function alertSensitive(array $changes, mixed $oldInvoiceEmail, ShopSettings $settings): void
+    {
+        $sensitive = array_values(array_intersect(self::SENSITIVE, array_keys($changes)));
+        $recipients = array_values(array_unique(array_filter(
+            [$oldInvoiceEmail, $settings->invoicing()->invoiceEmail()],
+            static fn (mixed $email): bool => \is_string($email) && $email !== '',
+        )));
+        $this->alert->sensitiveSettingsChanged($sensitive, $recipients);
     }
 
     /**

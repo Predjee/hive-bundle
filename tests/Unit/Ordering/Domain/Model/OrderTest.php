@@ -7,7 +7,10 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Domain\Model;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineOrigin;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -101,8 +104,8 @@ final class OrderTest extends TestCase
     private function order(): Order
     {
         return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
-            new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 500, true, 1000, 0, 1000),
-            new OrderLine(1, OrderLineKind::Discount, 'Discount', 1, -250, true, -250, 0, -250, sourceOption: 'CODE'),
+            new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 500, true, 1000, 0, 1000)),
+            new OrderLine(1, OrderLineKind::Discount, new OrderLineText('Discount'), new OrderLineAmounts(1, -250, true, -250, 0, -250), origin: new OrderLineOrigin(sourceOption: 'CODE')),
         ], new \DateTimeImmutable());
     }
 
@@ -282,7 +285,7 @@ final class OrderTest extends TestCase
     private function placedOn(string $at): Order
     {
         return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
-            new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 500, true, 1000, 0, 1000),
+            new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 500, true, 1000, 0, 1000)),
         ], new \DateTimeImmutable($at), paymentMethod: OrderPaymentMethod::Offline);
     }
 }

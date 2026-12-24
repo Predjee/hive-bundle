@@ -7,7 +7,10 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineOrigin;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 
 /**
  * Recalculates nothing, so the order equals what the customer saw to the cent. A receipt line under several tax
@@ -50,28 +53,29 @@ final class OrderLineFactory
         }
 
         $kind = $line->isDiscount() ? OrderLineKind::Discount : OrderLineKind::Item;
+        $text = new OrderLineText($line->label, $line->description, $line->groupKey, $line->groupTitle, $line->itemTitle);
+        $origin = new OrderLineOrigin($line->sourceField, $line->sourceKey, $line->discountCode ?? $line->sourceOption, $line->itemReference);
         $single = \count($pieces) === 1;
 
-        return array_map(static fn (array $piece): OrderLine => new OrderLine(
-            position: $position,
-            kind: $kind,
-            label: $line->label,
+        return array_map(
+            static fn (array $piece): OrderLine => new OrderLine($position, $kind, $text, self::amounts($line, $piece[1], $piece[2], $single), $piece[0], $origin),
+            $pieces,
+        );
+    }
+
+    /**
+     * A line split over tax decisions shows each part as one piece at its own gross amount.
+     */
+    private static function amounts(ReceiptLine $line, int $grossMinor, int $taxMinor, bool $single): OrderLineAmounts
+    {
+        return new OrderLineAmounts(
             quantity: $single ? $line->quantity : 1,
-            unitPriceMinor: $single ? $line->unitPriceMinor() : $piece[1],
+            unitPriceMinor: $single ? $line->unitPriceMinor() : $grossMinor,
             unitPriceIncludesTax: $single ? $line->unitIncludesVat : true,
-            netMinor: $piece[1] - $piece[2],
-            taxMinor: $piece[2],
-            grossMinor: $piece[1],
-            tax: $piece[0],
-            description: $line->description,
-            groupKey: $line->groupKey,
-            groupTitle: $line->groupTitle,
-            itemTitle: $line->itemTitle,
-            sourceField: $line->sourceField,
-            sourceKey: $line->sourceKey,
-            sourceOption: $line->discountCode ?? $line->sourceOption,
-            itemReference: $line->itemReference,
-        ), $pieces);
+            netMinor: $grossMinor - $taxMinor,
+            taxMinor: $taxMinor,
+            grossMinor: $grossMinor,
+        );
     }
 
     /**

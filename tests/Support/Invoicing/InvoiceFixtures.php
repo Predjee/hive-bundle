@@ -21,7 +21,9 @@ use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\CreditorReference;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
@@ -65,13 +67,13 @@ final class InvoiceFixtures
         $reduced = new TaxDecision(TaxCategory::Reduced, $scheme === TaxScheme::ReverseCharge ? 0 : 90000, TaxJurisdiction::country('NL'), $scheme);
         $lines = $scheme === TaxScheme::ReverseCharge
             ? [
-                new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 826, false, 1652, 0, 1652, $standard),
-                new OrderLine(1, OrderLineKind::Item, 'Book', 1, 917, false, 917, 0, 917, $reduced),
+                new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 826, false, 1652, 0, 1652), $standard),
+                new OrderLine(1, OrderLineKind::Item, new OrderLineText('Book'), new OrderLineAmounts(1, 917, false, 917, 0, 917), $reduced),
             ]
             : [
-                new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 1000, true, 1653, 347, 2000, $standard),
-                new OrderLine(1, OrderLineKind::Item, 'Book', 1, 1000, true, 917, 83, 1000, $reduced),
-                new OrderLine(2, OrderLineKind::Discount, 'Discount', 1, -200, true, -165, -35, -200, $standard),
+                new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 1000, true, 1653, 347, 2000), $standard),
+                new OrderLine(1, OrderLineKind::Item, new OrderLineText('Book'), new OrderLineAmounts(1, 1000, true, 917, 83, 1000), $reduced),
+                new OrderLine(2, OrderLineKind::Discount, new OrderLineText('Discount'), new OrderLineAmounts(1, -200, true, -165, -35, -200), $standard),
             ];
 
         return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing, paymentMethod: $paymentMethod);

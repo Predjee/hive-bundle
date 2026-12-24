@@ -18,7 +18,9 @@ use Yiggle\Hive\Ordering\Domain\Event\ExtraPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
@@ -199,7 +201,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment(PaymentStatus::Open);
         $orders = new InMemoryOrders();
-        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1000, true, 1000, 0, 1000))], new \DateTimeImmutable());
         $orders->add($order);
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Completed;
@@ -258,7 +260,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment(PaymentStatus::Open);
         $orders = new InMemoryOrders();
-        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1000, true, 1000, 0, 1000))], new \DateTimeImmutable());
         $orders->add($order);
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Failed;
@@ -304,7 +306,7 @@ final class PaymentStatusProcessorTest extends TestCase
 
     private function orderOf(SubmissionPayment $payment): Order
     {
-        return new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        return new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1000, true, 1000, 0, 1000))], new \DateTimeImmutable());
     }
 
     /**

@@ -32,10 +32,6 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValu
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ExtraPaymentAdminController;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminController;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
-use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettingsAdminController;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
@@ -125,7 +121,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(DiscountCodeSeriesAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(ShopSettingsAdminController::class)
+    $services->load('Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
         ->tag('controller.service_arguments');
@@ -141,12 +137,6 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(InvoiceLogoSourceInterface::class, FakeInvoiceLogoSource::class);
     $services->set(FixedInvoiceTextLocales::class);
     $services->alias(InvoiceTextLocalesInterface::class, FixedInvoiceTextLocales::class);
-    $services->set(RefundAdminController::class)
-        ->tag('controller.service_arguments');
-    $services->set(OfflinePaymentAdminController::class)
-        ->tag('controller.service_arguments');
-    $services->set(ExtraPaymentAdminController::class)
-        ->tag('controller.service_arguments');
 
     $services->set(ShopSettingsForm::class)
         ->tag(AdminFormInterface::TAG);

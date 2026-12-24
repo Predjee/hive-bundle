@@ -43,23 +43,10 @@ final class RefundCalculator
             throw RefundNotPossible::because(RefundNotPossible::NOTHING_SELECTED);
         }
 
-        $completes = true;
-        foreach ($items as $id => $item) {
-            $completes = $completes && ($refunded[$id] ?? 0) === $item['line']->getQuantity();
-        }
-        $earlierGross = self::earlierSum($earlier, 'grossMinor');
-        $left = $order->getTotal()->minor - $earlierGross;
+        $completes = array_all($items, static fn (array $item, int $id): bool => ($refunded[$id] ?? 0) === $item['line']->getQuantity());
+        $left = self::leftMinor($order, $earlier);
         if ($completes) {
-            // Earlier refunds of an amount took money but no units, so the last refund takes what is open per line.
-            $open = self::openAmounts($items, $earlier);
-            foreach ($lines as $index => $line) {
-                $lines[$index]['grossMinor'] = $open[$line['line']]['grossMinor'];
-                $lines[$index]['taxMinor'] = $open[$line['line']]['taxMinor'];
-            }
-            $last = array_key_last($lines);
-            $lines[$last]['grossMinor'] += $left - array_sum(array_column($lines, 'grossMinor'));
-            $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxMinor(), $order->getLines()));
-            $lines[$last]['taxMinor'] += $tax - self::earlierSum($earlier, 'taxMinor') - array_sum(array_column($lines, 'taxMinor'));
+            $lines = self::takeWhatIsOpen($order, $lines, $items, $earlier);
         }
 
         $amount = array_sum(array_column($lines, 'grossMinor'));
@@ -71,50 +58,27 @@ final class RefundCalculator
     }
 
     /**
-     * Such as a partial refund made at the provider. Spread over the items in proportion to what is left of each, VAT
-     * lowered the same way; no unit goes back, so the lines carry quantity 0. An amount that covers what is left
-     * refunds everything.
+     * Earlier refunds of an amount took money but no units, so the last refund takes what is open per line; the last
+     * line takes the rounding rest, so the order is refunded to the cent.
      *
-     * @param list<RefundInterface> $earlier the order's earlier refunds; failed ones and those of extra payments are ignored
-     * @throws RefundNotPossible
+     * @param non-empty-list<array{line: int, quantity: int, grossMinor: int, taxMinor: int}> $lines
+     * @param array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}> $items
+     * @param list<RefundInterface> $earlier
+     * @return non-empty-list<array{line: int, quantity: int, grossMinor: int, taxMinor: int}>
      */
-    public static function planAmount(OrderInterface $order, array $earlier, int $amountMinor): RefundPlan
+    private static function takeWhatIsOpen(OrderInterface $order, array $lines, array $items, array $earlier): array
     {
-        if (! $order->getState()->hasRefundableMoney()) {
-            throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
+        $open = self::openAmounts($items, $earlier);
+        foreach ($lines as $index => $line) {
+            $lines[$index]['grossMinor'] = $open[$line['line']]['grossMinor'];
+            $lines[$index]['taxMinor'] = $open[$line['line']]['taxMinor'];
         }
-        $left = self::leftMinor($order, $earlier);
-        if ($amountMinor <= 0 || $left <= 0) {
-            throw RefundNotPossible::because(RefundNotPossible::NOTHING_SELECTED);
-        }
-        if ($amountMinor >= $left) {
-            return self::plan($order, $earlier, null);
-        }
+        $last = array_key_last($lines);
+        $lines[$last]['grossMinor'] += self::leftMinor($order, $earlier) - array_sum(array_column($lines, 'grossMinor'));
+        $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxMinor(), $order->getLines()));
+        $lines[$last]['taxMinor'] += $tax - self::earlierSum($earlier, 'taxMinor') - array_sum(array_column($lines, 'taxMinor'));
 
-        $open = array_filter(self::openAmounts(PaidItems::of($order), $earlier), static fn (array $item): bool => $item['grossMinor'] > 0);
-        if ($open === []) {
-            throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
-        }
-
-        $base = array_sum(array_column($open, 'grossMinor'));
-        $last = array_key_last($open);
-        $lines = [];
-        $assigned = 0;
-        foreach ($open as $id => $item) {
-            $gross = $id === $last ? $amountMinor - $assigned : PaidItems::proportion($amountMinor, $item['grossMinor'], $base);
-            $assigned += $gross;
-            if ($gross === 0) {
-                continue;
-            }
-            $lines[] = [
-                'line' => $id,
-                'quantity' => 0,
-                'grossMinor' => $gross,
-                'taxMinor' => PaidItems::proportion($item['taxMinor'], $gross, $item['grossMinor']),
-            ];
-        }
-
-        return new RefundPlan(new Money($amountMinor, $order->getCurrency()), $lines, false);
+        return $lines;
     }
 
     /**
@@ -125,19 +89,6 @@ final class RefundCalculator
     public static function leftMinor(OrderInterface $order, array $earlier): int
     {
         return $order->getTotal()->minor - self::earlierSum($earlier, 'grossMinor');
-    }
-
-    /**
-     * What a provider refunded that no refund of the bundle covers yet.
-     *
-     * @param list<RefundInterface> $earlier
-     * @param int|null              $refundedAtProviderMinor the provider's running total for the payment; null for all of it
-     */
-    public static function unreportedMinor(OrderInterface $order, array $earlier, ?int $refundedAtProviderMinor): int
-    {
-        $left = self::leftMinor($order, $earlier);
-
-        return $refundedAtProviderMinor === null ? $left : $refundedAtProviderMinor - ($order->getTotal()->minor - $left);
     }
 
     /**
@@ -196,7 +147,7 @@ final class RefundCalculator
      * @param list<RefundInterface> $earlier
      * @return array<int, array{grossMinor: int, taxMinor: int}>
      */
-    private static function openAmounts(array $items, array $earlier): array
+    public static function openAmounts(array $items, array $earlier): array
     {
         $open = array_map(static fn (array $item): array => [
             'grossMinor' => $item['grossMinor'],

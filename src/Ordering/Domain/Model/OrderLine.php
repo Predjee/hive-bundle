@@ -61,44 +61,14 @@ final class OrderLine implements OrderLineInterface
         private int $position,
         #[ORM\Column(name: 'kind', length: 20, enumType: OrderLineKind::class)]
         private OrderLineKind $kind,
-        #[ORM\Column(name: 'label', type: 'text')]
-        private string $label,
-        #[ORM\Column(name: 'quantity', type: 'integer')]
-        private int $quantity,
-        #[ORM\Column(name: 'unit_price_cents', type: 'integer')]
-        private int $unitPriceMinor,
-        #[ORM\Column(name: 'unit_price_includes_tax', type: 'boolean')]
-        private bool $unitPriceIncludesTax,
-        #[ORM\Column(name: 'net_cents', type: 'integer')]
-        private int $netMinor,
-        #[ORM\Column(name: 'tax_cents', type: 'integer')]
-        private int $taxMinor,
-        #[ORM\Column(name: 'gross_cents', type: 'integer')]
-        private int $grossMinor,
+        #[ORM\Embedded(class: OrderLineText::class, columnPrefix: false)]
+        private OrderLineText $text,
+        #[ORM\Embedded(class: OrderLineAmounts::class, columnPrefix: false)]
+        private OrderLineAmounts $amounts,
         ?TaxDecision $tax = null,
-        #[ORM\Column(name: 'description', type: 'text', nullable: true)]
-        private ?string $description = null,
-        #[ORM\Column(name: 'group_key', type: 'string', length: 255, nullable: true)]
-        private ?string $groupKey = null,
-        #[ORM\Column(name: 'group_title', type: 'text', nullable: true)]
-        private ?string $groupTitle = null,
-        #[ORM\Column(name: 'item_title', type: 'string', length: 255, nullable: true)]
-        private ?string $itemTitle = null,
-        #[ORM\Column(name: 'source_field', type: 'string', length: 36, nullable: true)]
-        private ?string $sourceField = null,
-        #[ORM\Column(name: 'source_key', type: 'string', length: 255, nullable: true)]
-        private ?string $sourceKey = null,
-        #[ORM\Column(name: 'source_option', type: 'string', length: 255, nullable: true)]
-        private ?string $sourceOption = null,
-        #[ORM\Column(name: 'item_reference', type: 'string', length: 255, nullable: true)]
-        private ?string $itemReference = null,
+        #[ORM\Embedded(class: OrderLineOrigin::class, columnPrefix: false)]
+        private OrderLineOrigin $origin = new OrderLineOrigin(),
     ) {
-        if ($netMinor + $taxMinor !== $grossMinor) {
-            throw new \InvalidArgumentException('An order line\'s net and tax must add up to its gross amount.');
-        }
-        if ($quantity < 1) {
-            throw new \InvalidArgumentException('An order line needs a quantity of at least one.');
-        }
         $this->taxCategory = $tax?->category;
         $this->taxRatePpm = $tax?->ratePpm;
         $this->taxJurisdiction = $tax?->jurisdiction->code();
@@ -151,42 +121,42 @@ final class OrderLine implements OrderLineInterface
 
     public function getLabel(): string
     {
-        return $this->label;
+        return $this->text->label;
     }
 
     public function getDescription(): ?string
     {
-        return $this->description;
+        return $this->text->description;
     }
 
     public function getGroupKey(): ?string
     {
-        return $this->groupKey;
+        return $this->text->groupKey;
     }
 
     public function getGroupTitle(): ?string
     {
-        return $this->groupTitle;
+        return $this->text->groupTitle;
     }
 
     public function getItemTitle(): ?string
     {
-        return $this->itemTitle;
+        return $this->text->itemTitle;
     }
 
     public function getQuantity(): int
     {
-        return $this->quantity;
+        return $this->amounts->quantity;
     }
 
     public function getUnitPriceMinor(): int
     {
-        return $this->unitPriceMinor;
+        return $this->amounts->unitPriceMinor;
     }
 
     public function isUnitPriceIncludingTax(): bool
     {
-        return $this->unitPriceIncludesTax;
+        return $this->amounts->unitPriceIncludesTax;
     }
 
     public function getDiscountShareMinor(): int
@@ -196,22 +166,22 @@ final class OrderLine implements OrderLineInterface
 
     public function getNetMinor(): int
     {
-        return $this->netMinor;
+        return $this->amounts->netMinor;
     }
 
     public function getTaxMinor(): int
     {
-        return $this->taxMinor;
+        return $this->amounts->taxMinor;
     }
 
     public function getGrossMinor(): int
     {
-        return $this->grossMinor;
+        return $this->amounts->grossMinor;
     }
 
     public function getGross(): Money
     {
-        return new Money($this->grossMinor, $this->order->getCurrency());
+        return new Money($this->amounts->grossMinor, $this->order->getCurrency());
     }
 
     public function getTaxDecision(): ?TaxDecision
@@ -225,21 +195,21 @@ final class OrderLine implements OrderLineInterface
 
     public function getSourceField(): ?string
     {
-        return $this->sourceField;
+        return $this->origin->sourceField;
     }
 
     public function getSourceKey(): ?string
     {
-        return $this->sourceKey;
+        return $this->origin->sourceKey;
     }
 
     public function getSourceOption(): ?string
     {
-        return $this->sourceOption;
+        return $this->origin->sourceOption;
     }
 
     public function getItemReference(): ?string
     {
-        return $this->itemReference;
+        return $this->origin->itemReference;
     }
 }

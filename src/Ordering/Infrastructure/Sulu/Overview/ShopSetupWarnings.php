@@ -11,14 +11,9 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\FormShopSetup;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
-use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
-use Yiggle\Hive\Payment\Application\FormCharges;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Tax\Application\FormSales;
-use Yiggle\Hive\Tax\Application\FormTaxCategories;
 
 /**
  * Only for who may see the shop settings.
@@ -30,14 +25,9 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     private const string PREFIX = 'yiggle_hive.form.overview.warnings.shop.';
 
     public function __construct(
-        private ShopSetupCheck $check,
-        private FormTaxCategories $taxCategories,
-        private FormSales $sales,
-        private FormCharges $charges,
-        private FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private FormShopSetup $setup,
         private SecurityCheckerInterface $securityChecker,
         private RequestStack $requestStack,
-        private ?OrderDocumentsInterface $documents = null,
     ) {
     }
 
@@ -47,12 +37,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
         if (! $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];
         }
-        if (! $this->charges->costsMoney($form)) {
-            return [];
-        }
-        $settings = $this->paymentSettings->settingsFor($form);
-
-        return array_map($this->warning(...), $this->check->issues($settings, $this->sales->of($form), $this->taxCategories->of($form), $this->documents?->sendsInvoices($form) === true));
+        return array_map($this->warning(...), $this->setup->issues($form));
     }
 
     private function warning(ShopSetupIssue $issue): OverviewWarning
@@ -66,10 +51,10 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
                 'count' => $issue->count ?? 0,
             ],
             default => array_filter([
-                'category' => $issue->category?->value,
-                'rate' => $issue->rate,
-                'other' => $issue->otherRate,
-                'date' => $issue->date === null ? null : $this->date($issue->date),
+                'category' => $issue->rate?->category->value,
+                'rate' => $issue->rate?->rate,
+                'other' => $issue->rate?->otherRate,
+                'date' => $issue->rate?->date === null ? null : $this->date($issue->rate->date),
             ], static fn (?string $value): bool => $value !== null),
         };
 

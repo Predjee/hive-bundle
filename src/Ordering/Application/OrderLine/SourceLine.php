@@ -34,23 +34,14 @@ final readonly class SourceLine
         public ?string $currency = null,
         public ?SupplyKind $supplyKind = null,
     ) {
-        foreach ([
-            'label' => $label,
-            'item reference' => $itemReference ?? 'x',
-        ] as $name => $text) {
-            if (trim($text) === '' || \strlen($text) > self::MAX_LENGTH || preg_match('/[\x00-\x1F\x7F]/', $text) === 1) {
-                throw new \InvalidArgumentException(\sprintf('A line\'s %s has 1 to %d printable characters.', $name, self::MAX_LENGTH));
-            }
+        self::assertText($label, 'label');
+        if ($itemReference !== null) {
+            self::assertText($itemReference, 'item reference');
         }
         if ($description !== null && (\strlen($description) > self::MAX_DESCRIPTION_LENGTH || preg_match('/[\x00-\x09\x0B-\x1F\x7F]/', $description) === 1)) {
             throw new \InvalidArgumentException(\sprintf('A line\'s description has at most %d printable characters or line breaks.', self::MAX_DESCRIPTION_LENGTH));
         }
-        if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
-            throw new \InvalidArgumentException(\sprintf('A line\'s quantity is 1 to %d.', self::MAX_QUANTITY));
-        }
-        if ($unitMinor < 0 || $unitMinor > self::MAX_UNIT_MINOR) {
-            throw new \InvalidArgumentException(\sprintf('A line\'s unit price is 0 to %d cents.', self::MAX_UNIT_MINOR));
-        }
+        self::assertAmounts($quantity, $unitMinor);
         if ($currency !== null && preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             throw new \InvalidArgumentException('A line\'s currency is a three-letter ISO 4217 code.');
         }
@@ -59,5 +50,22 @@ final readonly class SourceLine
     public function totalMinor(): int
     {
         return $this->quantity * $this->unitMinor;
+    }
+
+    private static function assertText(string $text, string $name): void
+    {
+        if (trim($text) === '' || \strlen($text) > self::MAX_LENGTH || preg_match('/[\x00-\x1F\x7F]/', $text) === 1) {
+            throw new \InvalidArgumentException(\sprintf('A line\'s %s has 1 to %d printable characters.', $name, self::MAX_LENGTH));
+        }
+    }
+
+    private static function assertAmounts(int $quantity, int $unitMinor): void
+    {
+        if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
+            throw new \InvalidArgumentException(\sprintf('A line\'s quantity is 1 to %d.', self::MAX_QUANTITY));
+        }
+        if ($unitMinor < 0 || $unitMinor > self::MAX_UNIT_MINOR) {
+            throw new \InvalidArgumentException(\sprintf('A line\'s unit price is 0 to %d cents.', self::MAX_UNIT_MINOR));
+        }
     }
 }

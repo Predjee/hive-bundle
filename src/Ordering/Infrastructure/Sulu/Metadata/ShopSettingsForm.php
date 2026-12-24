@@ -14,6 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
@@ -52,6 +53,25 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $business = $form->section(ShopSettingsSummaries::BUSINESS)
             ->title(self::LABEL . 'business.title')
             ->help(self::LABEL . 'business.info');
+        self::address($business);
+        $this->payment($business);
+
+        $vat = $form->section(ShopSettingsSummaries::TAX)
+            ->title(self::LABEL . 'tax.title')
+            ->help(self::LABEL . 'tax.info');
+        self::charges($vat);
+        self::customers($vat);
+        self::euVat($vat);
+
+        if ($this->invoices) {
+            self::invoices($form->section(ShopSettingsSummaries::INVOICES)
+                ->title(self::LABEL . 'invoices.title')
+                ->help(self::LABEL . 'invoices.info'));
+        }
+    }
+
+    private static function address(SettingsSectionBuilder $business): void
+    {
         $business->text('companyName', self::LABEL . 'business.company_name')->colspan(12);
         $business->text('address', self::LABEL . 'business.address')->colspan(12);
         $business->text('postalCode', self::LABEL . 'business.postal_code')->colspan(4);
@@ -66,6 +86,13 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.vat_number_info')
             ->visibleIf(self::CHARGED);
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
+    }
+
+    /**
+     * Where the money goes, and with invoices on, the payment term and e-invoice address.
+     */
+    private function payment(SettingsSectionBuilder $business): void
+    {
         $business->text('bankAccount', self::LABEL . 'business.bank_account')->colspan(6)
             ->help(self::LABEL . 'business.bank_account_info');
         $business->text('bic', self::LABEL . 'business.bic')->colspan(6)
@@ -86,10 +113,10 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ->help(self::LABEL . 'business.electronic_address_info')
                 ->visibleIf(\sprintf('buyers != "%s" || %s == true', Buyers::Consumers->value, ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES));
         }
+    }
 
-        $vat = $form->section(ShopSettingsSummaries::TAX)
-            ->title(self::LABEL . 'tax.title')
-            ->help(self::LABEL . 'tax.info');
+    private static function charges(SettingsSectionBuilder $vat): void
+    {
         $vat->singleSelect('taxStatus', self::LABEL . 'tax.charges')->required()
             ->help(self::LABEL . 'tax.charges_info')
             ->defaultValue(ShopSettingsDataMapper::TAX_CHARGED)
@@ -100,9 +127,13 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ShopSettingsDataMapper::TAX_CHARGED => self::LABEL . 'tax.charged',
                 ShopSettingsDataMapper::TAX_NOT_CHARGED => self::LABEL . 'tax.not_charged',
             ]);
-        $charged = self::CHARGED;
         $vat->field('taxRates', 'hive_tax_rates')
-            ->visibleIf($charged);
+            ->visibleIf(self::CHARGED);
+    }
+
+    private static function customers(SettingsSectionBuilder $vat): void
+    {
+        $charged = self::CHARGED;
         $vat->singleSelect('buyers', self::CUSTOMERS . 'buyers')->required()->colspan(6)
             ->visibleIf($charged)
             ->defaultValue(Buyers::Consumers->value)
@@ -119,6 +150,14 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 SalesRegion::HomeCountry->value => self::CUSTOMERS . 'region_home_country',
                 SalesRegion::Abroad->value => self::CUSTOMERS . 'region_abroad',
             ]);
+    }
+
+    /**
+     * Only for a seller in the EU, and the threshold questions only while it sells abroad.
+     */
+    private static function euVat(SettingsSectionBuilder $vat): void
+    {
+        $charged = self::CHARGED;
         $abroad = \sprintf('%s && %s && (salesRegion == "%s" || %s == true)', $charged, self::EU_VAT, SalesRegion::Abroad->value, ShopSettingsDataMapper::FORMS_SELL_ABROAD);
         $vat->singleSelect('euThreshold', self::LABEL . 'vat.eu_threshold')
             ->help(self::LABEL . 'vat.eu_threshold_info')
@@ -140,14 +179,10 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 Buyers::Consumers->value,
                 ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES,
             ));
+    }
 
-        if (! $this->invoices) {
-            return;
-        }
-
-        $invoices = $form->section(ShopSettingsSummaries::INVOICES)
-            ->title(self::LABEL . 'invoices.title')
-            ->help(self::LABEL . 'invoices.info');
+    private static function invoices(SettingsSectionBuilder $invoices): void
+    {
         $invoices->text('invoicePrefix', self::LABEL . 'invoices.prefix')->colspan(4)
             ->help(self::LABEL . 'invoices.prefix_info');
         $invoices->switch('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
