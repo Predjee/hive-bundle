@@ -106,6 +106,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   could not be loaded.
 - **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be
   used*, …) in one *Show* menu with the counts next to the search instead of a block of chips, so the list starts higher.
+- **Settings show only real changes.** A settings page no longer says a part changed when a field only filled in its
+  default on opening. Dashboard cards in one row are equally tall.
 - **Screens share one frame.** Settings pages, the inbox, the form overview, *Processing* and the invoice layout lay
   out in the same page frames, so margins and columns match. The invoice layout saves in the save bar under the
   editor, with *Undo changes*, like the settings pages, instead of in the toolbar.

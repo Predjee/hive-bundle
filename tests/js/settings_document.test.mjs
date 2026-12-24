@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  attentionSections, changedSections, currentSection, emptySections, errorSections, fieldNotes, indexEntries, isReadOnly, isVisible, liveSummaries, requestedSectionId, saveState, sectionId, serverErrorTarget, shownErrors, valueNames,
+  attentionSections, currentSection, emptySections, errorSections, fieldNotes, indexEntries, isReadOnly, isVisible, liveSummaries, requestedSectionId, saveState, sectionId, serverErrorTarget, shownErrors, valueNames,
 } from '../../assets/admin/shared/settings/documentModel.js';
+import { changedSections } from '../../assets/admin/shared/settings/documentChanges.js';
 import { choicesOf, isSwitch, suluEntryOf, switchValue, toSchemaOptions } from '../../assets/admin/shared/settings/fieldModel.js';
 
 const sections = [
@@ -247,4 +248,12 @@ test('errors show for fields the editor left, and all of them after a save attem
   assert.deepEqual(Object.keys(shownErrors(errors, { finished: ['code', 'note'] })), ['code']);
   assert.deepEqual(Object.keys(shownErrors(errors, { showAll: true })), ['code', 'value']);
   assert.deepEqual(shownErrors(null, { showAll: true }), {});
+});
+
+test('a field filling an empty value with its own default on load is no change', () => {
+  const sections = [{ key: 'invoices', fields: [{ name: 'scheme', type: 'single_select', options: { default_value: 'rf' } }] }];
+
+  assert.deepEqual([...changedSections(sections, { scheme: null }, { scheme: 'rf' })], []);
+  assert.deepEqual([...changedSections(sections, { scheme: null }, { scheme: 'ogm' })], ['section-invoices']);
+  assert.deepEqual([...changedSections(sections, { scheme: 'ogm' }, { scheme: 'rf' })], ['section-invoices'], 'Choosing the default over another choice is a change.');
 });

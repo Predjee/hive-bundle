@@ -52,12 +52,12 @@
     align-items: start;
 }
 
-/* Dashboard: what needs attention across the top, then cards. */
+/* Dashboard: what needs attention across the top, then cards, each as tall as the tallest in its row. */
 .dashboard {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: $space-l;
-    align-items: start;
+    align-items: stretch;
     max-width: 1320px;
 }
 

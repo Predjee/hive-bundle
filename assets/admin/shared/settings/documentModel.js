@@ -15,17 +15,6 @@ export function valueNames(section) {
   return (section?.fields ?? []).filter((field) => !DISPLAY_TYPES.includes(field.type)).map((field) => field.name);
 }
 
-export function changedSections(sections, saved, current) {
-  const changed = new Set();
-  sections.forEach((section, index) => {
-    if (valueNames(section).some((name) => !same(saved?.[name], current?.[name]))) {
-      changed.add(sectionId(section, index));
-    }
-  });
-
-  return changed;
-}
-
 /** From Sulu's form store errors keyed by field name. */
 export function errorSections(sections, errors) {
   const failing = new Set();

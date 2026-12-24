@@ -2,8 +2,9 @@
 // summary, and the notes under fields. Free of React and Sulu, so node tests cover it.
 
 import {
-  attentionSections, changedSections, emptySections, errorSections, fieldNotes, indexEntries, liveSummaries, serverErrorTarget,
+  attentionSections, emptySections, errorSections, fieldNotes, indexEntries, liveSummaries, serverErrorTarget,
 } from './documentModel.js';
+import { changedSections } from './documentChanges.js';
 
 /**
  * `data` is the form's data, `conditionData` the same with what condition providers add; `serverErrorField` names the
