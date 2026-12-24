@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-24). Amends [ADR 017](017-admin-follows-editor-tasks.md) (navigation), [ADR 022](022-admin-workspaces-over-records.md)
+Accepted (2026-12-24). [ADR 056](056-the-admin-follows-the-task-not-the-model.md) narrows the
+workspace to lists whose records are handled one by one. Amends [ADR 017](017-admin-follows-editor-tasks.md) (navigation), [ADR 022](022-admin-workspaces-over-records.md)
 (workspaces also for records the editor works in daily) and [ADR 052](052-help-lives-in-the-admin.md) (help on every
 view).
 
