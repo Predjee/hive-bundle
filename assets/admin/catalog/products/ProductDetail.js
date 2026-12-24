@@ -3,7 +3,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { Button } from '../../shared/ui';
 import ProductBadges from './ProductBadges';
 import ProductPicture from './ProductPicture';
-import styles from './Products.scss';
+import { RecordSummary } from '../../shared/workspace';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.catalog.product.${key}`, parameters);
@@ -18,18 +18,16 @@ function factsOf(row) {
   ].filter(([, value]) => typeof value === 'string' && value !== '');
 }
 
-/** The chosen product at a glance, with *Edit* to its form and *Delete*. A product not loaded in the list shows only the actions. */
+/** The chosen product at a glance, with *Edit* to its form and *Delete*. */
 export default function ProductDetail({ row, deletable, onEdit, onDelete }) {
-  return h('div', { className: styles.detail },
-    h('header', { className: styles.head },
-      h(ProductPicture, { src: row?.image, large: true }),
-      h('div', { className: styles.name },
-        h('h2', { className: styles.title }, row?.name || t('no_name')),
-        row ? h(ProductBadges, { row }) : null),
-      h('div', { className: styles.actions },
-        h(Button, { variant: 'primary', small: true, icon: 'pen', onClick: onEdit }, t('edit')),
-        deletable ? h(Button, { variant: 'ghost', small: true, icon: 'trash', onClick: onDelete }, translate('sulu_admin.delete')) : null)),
-    row ? h('dl', { className: styles.facts }, factsOf(row).map(([key, value]) => h('div', { key, className: styles.fact },
-      h('dt', null, t(key)),
-      h('dd', null, value)))) : null);
+  return h(RecordSummary, {
+    leading: h(ProductPicture, { src: row?.image, large: true }),
+    title: row?.name || t('no_name'),
+    badges: row ? h(ProductBadges, { row }) : null,
+    actions: [
+      h(Button, { key: 'edit', variant: 'primary', small: true, icon: 'pen', onClick: onEdit }, t('edit')),
+      deletable ? h(Button, { key: 'delete', variant: 'ghost', small: true, icon: 'trash', onClick: onDelete }, translate('sulu_admin.delete')) : null,
+    ],
+    facts: row ? factsOf(row).map(([key, value]) => [t(key), value]) : [],
+  });
 }

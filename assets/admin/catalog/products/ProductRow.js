@@ -19,7 +19,7 @@ export default function ProductRow({ row, optionId, active, onSelect }) {
     title: row.name || translate('yiggle_hive.catalog.product.no_name'),
     sub: rowSummary(row, variantsText),
     // On a line of their own, so a long name is not cut for them.
-    detail: h(ProductBadges, { row, start: true }),
+    detail: h(ProductBadges, { row }),
   });
 }
 

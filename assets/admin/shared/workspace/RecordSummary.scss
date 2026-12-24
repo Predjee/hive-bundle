@@ -1,24 +1,31 @@
-@import '../../shared/ui/tokens.scss';
+@import '../ui/tokens.scss';
 
-.detail {
+.summary {
     display: grid;
     gap: $space-l;
     padding: $space-l;
+
+    p {
+        margin: 0;
+    }
+
+    ul {
+        margin: $space-xs 0 0;
+        padding-left: $space-l;
+    }
 }
 
 .head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: $space-s $space-m;
 }
 
 .name {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $space-s;
+    display: grid;
+    flex: 1 1 200px;
+    gap: $space-xs;
     min-width: 0;
 }
 
@@ -28,9 +35,16 @@
     overflow-wrap: anywhere;
 }
 
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
+}
+
 .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: $space-s;
 }
 

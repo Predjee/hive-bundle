@@ -61,8 +61,8 @@ const BUILT = {
     enumValues('src/Invoicing/Domain/EInvoice/EInvoiceDeliveryStatus.php'),
     (status) => `yiggle_hive.commerce.invoices.view.e_invoice_delivery.${status}`,
   ),
-  'assets/admin/invoicing/invoices/InvoiceFacts.js|key': each(
-    matches('assets/admin/invoicing/invoices/InvoiceFacts.js', /^ {2}\['([a-z_.]+)'/gm),
+  'assets/admin/invoicing/invoices/invoiceFacts.js|key': each(
+    matches('assets/admin/invoicing/invoices/invoiceFacts.js', /^ {2}\['([a-z_.]+)'/gm),
     (key) => `yiggle_hive.commerce.invoices.${key}`,
   ),
   "assets/admin/invoicing/invoices/InvoiceList.js|`empty_chip.${KNOWN_CHIPS.includes(store.chip) ? store.chip : 'all'}`": each(
