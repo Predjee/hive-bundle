@@ -73,6 +73,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- **A list that failed to load no longer looks empty.** The forms list and the other Sulu lists drawn by the Hive
+  table say when the login ended or the load failed, with a button to log in again or reload.
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's
   migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
   one that ran as done.
