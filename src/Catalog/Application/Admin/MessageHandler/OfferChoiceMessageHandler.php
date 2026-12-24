@@ -9,9 +9,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\AttributeChoicesMapper;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
-use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupChanged;
 use Yiggle\Hive\Catalog\Application\Admin\Message\OfferChoiceMessage;
 use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
+use Yiggle\Hive\Catalog\Domain\Event\CatalogSetupChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Code;
@@ -48,7 +48,7 @@ final readonly class OfferChoiceMessageHandler
         $taken = array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $attribute->getChoices());
         $choice = $attribute->offerChoice(Code::chosen(null, $labels, static fn (string $code): bool => \in_array($code, $taken, true)), $labels);
 
-        $this->events->dispatch(new CatalogSetupChanged(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $attribute->getId(), $attribute->getLabels(), $message->locale));
+        $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $attribute->getId(), $attribute->getLabels()->shownIn($message->locale), $message->locale));
 
         return $choice;
     }

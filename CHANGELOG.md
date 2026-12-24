@@ -15,14 +15,16 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A daily mail count.** *Mails in the last 24 hours* in `yiggle:hive:check` and on *Processing* counts the
   recipients of the mails Yiggle Hive sent. With `yiggle_hive.mail.daily_limit` set to your mail host's limit, it
   warns from 80 % and reports an error at the limit. See [Mail limits of your host](docs/user/operating.md#mail-limits-of-your-host).
-- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Catalogue > Setup*
-  sets up tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more)
-  and product types with their required properties and the properties variants vary in, labelled per language. A
-  developer adds a kind of property or measurement in PHP with `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See
-  [Setting up the catalogue](docs/user/catalog/setting-up.md).
-- **Products and variants.** *Catalogue > Products* adds products of a product type with a form built from that type,
-  per language, and their variants with their own article numbers and values; a value set per variant may fall back
-  to the product's. A slice or host adds a section to every product with `ProductTabInterface`. See
+- **A product catalogue: what products have.** With `yiggle_hive.catalog.enabled`, *Catalogue > Setup* lists the
+  tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more) and product
+  types with their required properties and the properties variants vary in, labelled per language; a click opens one.
+  Adding products does not need the setup first. A developer adds a kind of property or measurement in PHP with
+  `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See [Setting up the catalogue](docs/user/catalog/setting-up.md).
+- **Products and variants on one page.** *Catalogue > Products* adds products of a product type with a form built
+  from that type, per language. The details, the variants (made by ticking values per axis, with their own article
+  numbers and values, a value set per variant falling back to the product's) and the sections other slices add are
+  one page with one save bar. Choosing a category, a choice or a product type creates a missing one by typing its
+  name, within the right to create it. A slice or host adds a section with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
 - **Completeness per language.** The product list shows how complete each product is in its language and filters on
   it, and the form marks missing required fields. Developers read a product or variant for the website as a
@@ -37,7 +39,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   page templates and smart content *Products* by category and product type; saving clears their cached pages.
 - **Catalogue search and filters.** With a SEAL engine (Loupe on shared hosting), category pages filter on the
   properties visitors may filter on, `/_hive/catalog/search` finds products in the visitor's language, and the admin
-  product list searches every text. Products are indexed through Messenger on save; see
+  product list searches every text. Products are indexed through Messenger on save, the index has a fixed schema so
+  setup changes never need it built again, and `yiggle:hive:check` says when it is missing or empty. Page numbers,
+  search text and filter values stay within what visitors can choose. See
   [Search and filters](docs/user/catalog/search.md).
 - **Make variants at once.** *Make variants* on a product makes every missing combination of the chosen values with
   article numbers from a pattern, and activates, deactivates or deletes several variants together.
@@ -48,19 +52,30 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   *Switched off*, *Incomplete*, each with a count), a filter on product type, category (with its subcategories) and
   every filterable property with choices, and badges for a product that is switched off or incomplete.
 - **Change many products at once.** *Products › Change products* sets or empties any property, activates or
-  deactivates, and adds to or takes out of categories, for everything the list shows, in the
-  background with a report of what was refused. Hosts add their own changes with `BulkOperationInterface`
-  ([Bulk operations](docs/developer/extending/bulk-operations.md)). Its background work needs one more routing line
+  deactivates, and adds or takes out categories, for at most 20,000 products the list shows, in the background,
+  reporting what was refused. Hosts add their own changes with `BulkOperationInterface`
+  ([Bulk operations](docs/developer/extending/bulk-operations.md)). The background work needs one more routing line
   (see the installation's Messenger step).
-- **Import and export products.** *Products › Export* downloads what the list shows as CSV, with a column per
-  property, part and language derived from the catalogue's setup; *Import* reads such a file, matches its columns,
-  checks every row first and then makes or changes products and variants, reporting each row it cannot import. Hosts
-  add file formats with `CatalogFormatInterface` ([Catalogue file formats](docs/developer/extending/catalog-formats.md)).
+- **Import and export products.** *Products › Export* downloads what the list shows as CSV, a column per property,
+  part and language derived from the catalogue's setup; *Import* reads a file of at most 10,000 rows, matches its
+  columns, checks every row first and then makes or changes products and variants, reporting each row it cannot
+  import. Hosts add file formats with `CatalogFormatInterface`
+  ([Catalogue file formats](docs/developer/extending/catalog-formats.md)).
 - **Trash and activity log for the catalogue.** A deleted product or category goes to Sulu's trash and is restored
   with the same ids, variants, values and categories; editors' changes to products, categories and the setup are in
   Sulu's activity log, with an *Activity* tab on products and categories.
 - **Products on pages and in the sitemap.** Products appear in the text editor's links, as teasers and in the
   sitemap, and Sulu's *References* list the products that use a media item, page or other product.
+- **Stock per product or variant.** The catalogue counts how many units of a product without variants, or of each
+  variant, are on hand; an item without a count is always available. Editors fill it in on the product page; the
+  product list marks *Sold out* and *Low* (from the product type's *Running low at*) and shows what is sold out.
+  Import and export carry a `stock` column, and *Change products* sets, adds and takes stock. On the website a
+  product or variant with nothing left says *Sold out*, and category pages and the search can leave it out.
+  `StockInterface` reads and takes stock, a host can replace it to keep stock elsewhere, and `StockChangedEvent`
+  tells what changed. See [Catalog model](docs/developer/catalog/model.md#stock).
+- **Catalogue events for hosts.** `ProductCreatedEvent`, `ProductChangedEvent`, `ProductRemovedEvent`,
+  `CategoryCreatedEvent`, `CategoryChangedEvent`, `CategoryRemovedEvent`, `CatalogSetupChangedEvent` and
+  `CatalogSetupRemovedEvent` tell a host or another slice what an editor changed in the catalogue. See [Reference](docs/developer/reference.md#events).
 - **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
   if wanted, variants of another under a new article number; *Copy language* fills one language from another.
 - **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and says what to do when it
@@ -82,16 +97,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's
   migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
   one that ran as done.
-- **The catalogue works after Sulu's own build.** The tab *General* and the property *Name* are made on first use
-  when the schema was created without the release migration. `sulu:build` no longer fails on the catalogue's search
-  schema before its tables exist.
-- **The setup check covers the catalogue's search index**: missing, or empty while there are products.
 - **The menu follows the work.** Shop settings, house style and invoice layout are under *Hive settings* instead of
-  Sulu's *Settings* and *Sales*; the catalogue's product types and properties are under *Catalogue*; *Processing*,
-  for technical roles, stays under Sulu's *Settings*.
-- **Catalogue limits against overload.** An import takes at most 10,000 rows and a change at most 20,000 products; the
-  website's search keeps page numbers, search text and filter values within what visitors can choose.
-
+  Sulu's *Settings* and *Sales*; *Processing*, for technical roles, stays under Sulu's *Settings*.
 ### Changed
 
 - **Help says what matters.** The help of discount codes says how many can be used now, the help of the products
@@ -100,28 +107,6 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
-- **The catalogue setup steps back.** *Catalogue > Setup* (product types, properties, property tabs) is for shaping
-  and tidying; adding products does not need it, and its help says so.
-- **Stock per product or variant.** The catalogue counts how many units of a product without variants, or of each
-  variant, are on hand; an item without a count is always available. Editors fill it in on the product page; the
-  product list marks *Sold out* and *Low* (from the product type's *Running low at*) and shows *Sold out* products.
-  Import and export carry a `stock` column, and *Change products* sets, adds and takes stock. On the website a
-  product or variant with nothing left says *Sold out*, and category pages and the search can leave out what is
-  sold out. `StockInterface` reads and takes stock, a host
-  can replace it to keep stock elsewhere, and `StockChangedEvent` tells what changed. See
-  [Catalog model](docs/developer/catalog/model.md#stock).
-- **Catalogue events for hosts.** `ProductCreatedEvent`, `ProductChangedEvent`, `ProductRemovedEvent`,
-  `CategoryCreatedEvent`, `CategoryChangedEvent` and `CategoryRemovedEvent` tell a host or another slice what an editor
-  changed in the catalogue. See [Reference](docs/developer/reference.md#events).
-- **A product is one page.** Its details, its variants and what other slices add are sections of one page with one
-  save bar. Variants are made on that page by ticking values per axis, and a missing value is added there.
-- **Add what is missing where you choose it.** On a product, *Categories* creates a category, a choice property
-  creates a choice, and *Add product* creates a product type, by typing its name, within the right to create it.
-- **The catalogue setup in lists.** Product types, properties and property tabs each list what they hold (a type's
-  properties and what it varies in, a property's kind, tab and flags); a click opens one.
-- **The catalogue saves in the save bar.** A product, a category, a product type, a property and a property tab save
-  in the save bar under the form, with *Undo changes*, instead of with *Save* in the toolbar. Every Hive document has
-  a way back to its list and, where the record has more languages, the language choice in the toolbar.
 - **A list says why it is empty.** When the login has ended, a Hive list asks to log in again instead of saying it
   could not be loaded.
 - **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be

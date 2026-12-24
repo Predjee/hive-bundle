@@ -63,7 +63,7 @@ final class HiveScreensTest extends TestCase
             $admin->configureViews($collection);
         }
 
-        return array_map(static fn ($builder): View => $builder->getView(), array_values($collection->all()));
+        return array_map(static fn (\Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface $builder): View => $builder->getView(), array_values($collection->all()));
     }
 
     private static function translator(): Translator

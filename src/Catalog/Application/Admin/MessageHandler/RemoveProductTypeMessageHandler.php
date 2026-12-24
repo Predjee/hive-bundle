@@ -9,8 +9,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
-use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupRemoved;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
+use Yiggle\Hive\Catalog\Domain\Event\CatalogSetupRemovedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 
@@ -39,6 +39,6 @@ final readonly class RemoveProductTypeMessageHandler
             ]);
         }
         $this->productTypes->remove($productType);
-        $this->events->dispatch(new CatalogSetupRemoved(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $productType->getId(), $productType->getLabels()->first()));
+        $this->events->dispatch(new CatalogSetupRemovedEvent(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $productType->getId(), $productType->getLabels()->first()));
     }
 }

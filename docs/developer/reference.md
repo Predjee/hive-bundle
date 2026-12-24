@@ -36,6 +36,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Catalog\Domain\Event\CategoryCreatedEvent` | Once per category, in the transaction that saves it | `categoryId`, `locale` |
 | `Catalog\Domain\Event\CategoryChangedEvent` | When a category is renamed, reordered or moved, in the same transaction | `categoryId`, `locale` |
 | `Catalog\Domain\Event\CategoryRemovedEvent` | When a category goes to the trash, in the same transaction | `categoryId`, `name` |
+| `Catalog\Domain\Event\CatalogSetupChangedEvent` | When a product type, property or tab is made or changed, in the same transaction | `resourceKey`, `id`, `name` (in `locale`), `locale`, `created` |
+| `Catalog\Domain\Event\CatalogSetupRemovedEvent` | When a product type, property or tab is removed, in the same transaction | `resourceKey`, `id`, `name` |
 | `Catalog\Domain\Event\StockChangedEvent` | When the count of a product without variants or of a variant is set, added to or taken from, in the same transaction | `productId`, `itemId`, `onHand` and `previous` (`null` when not counted) |
 
 ## Messages

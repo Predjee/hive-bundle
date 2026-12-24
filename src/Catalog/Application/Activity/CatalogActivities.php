@@ -53,13 +53,13 @@ final readonly class CatalogActivities
     /**
      * A product type, property or tab, under its resource key.
      */
-    public function setup(string $event, string $resourceKey, string $id, Labels $labels, string $locale): void
+    public function setup(string $event, string $resourceKey, string $id, string $name): void
     {
-        $this->log->record(new CatalogActivity($event, $resourceKey, $id, self::label($labels, $locale), CatalogAdminKeys::SETUP_SECURITY_CONTEXT));
+        $this->log->record(new CatalogActivity($event, $resourceKey, $id, $name, CatalogAdminKeys::SETUP_SECURITY_CONTEXT));
     }
 
     public static function label(Labels $labels, string $locale): string
     {
-        return $labels->in($locale) ?? $labels->first();
+        return $labels->shownIn($locale);
     }
 }

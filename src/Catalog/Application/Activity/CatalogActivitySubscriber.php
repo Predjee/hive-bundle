@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Catalog\Application\Activity;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
-use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupChanged;
-use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupRemoved;
+use Yiggle\Hive\Catalog\Domain\Event\CatalogSetupChangedEvent;
+use Yiggle\Hive\Catalog\Domain\Event\CatalogSetupRemovedEvent;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryCreatedEvent;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryRemovedEvent;
@@ -70,13 +70,13 @@ final readonly class CatalogActivitySubscriber
     }
 
     #[AsEventListener]
-    public function onSetupChanged(CatalogSetupChanged $event): void
+    public function onSetupChanged(CatalogSetupChangedEvent $event): void
     {
-        $this->activities->setup($event->created ? CatalogActivity::CREATED : CatalogActivity::MODIFIED, $event->resourceKey, $event->id, $event->labels, $event->locale);
+        $this->activities->setup($event->created ? CatalogActivity::CREATED : CatalogActivity::MODIFIED, $event->resourceKey, $event->id, $event->name);
     }
 
     #[AsEventListener]
-    public function onSetupRemoved(CatalogSetupRemoved $event): void
+    public function onSetupRemoved(CatalogSetupRemovedEvent $event): void
     {
         $this->activities->removed($event->resourceKey, $event->id, $event->name, CatalogAdminKeys::SETUP_SECURITY_CONTEXT);
     }

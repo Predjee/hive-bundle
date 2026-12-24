@@ -8,10 +8,10 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
-use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupChanged;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
+use Yiggle\Hive\Catalog\Domain\Event\CatalogSetupChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -36,7 +36,7 @@ final readonly class SearchSlots
      * @throws CatalogRuleViolation
      */
     #[AsEventListener]
-    public function onSetupChanged(CatalogSetupChanged $event): void
+    public function onSetupChanged(CatalogSetupChangedEvent $event): void
     {
         $attribute = $event->resourceKey === CatalogAdminKeys::RESOURCE_KEY_PROPERTIES ? $this->attributes->get($event->id) : null;
         if ($attribute === null) {

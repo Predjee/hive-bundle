@@ -26,7 +26,7 @@ final class CreateWhereChosenFunctionalTest extends CatalogFunctionalTestCase
         $this->em->clear();
         $stored = $this->em->find(Attribute::class, $colour->getId());
         self::assertInstanceOf(Attribute::class, $stored);
-        self::assertSame(['Red', 'Mint'], array_map(static fn ($choice): ?string => $choice->getLabels()->in('en'), $stored->getChoices()));
+        self::assertSame(['Red', 'Mint'], array_map(static fn (\Yiggle\Hive\Catalog\Domain\Model\AttributeOption $choice): ?string => $choice->getLabels()->in('en'), $stored->getChoices()));
     }
 
     public function testAnEmptyNameIsRefusedAsOnThePropertysOwnScreen(): void

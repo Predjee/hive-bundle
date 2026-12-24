@@ -97,6 +97,14 @@ final readonly class Labels
         return array_keys($this->texts);
     }
 
+    /**
+     * The label in this language, else the first one, so a record is always named.
+     */
+    public function shownIn(string $locale): string
+    {
+        return $this->in($locale) ?? $this->first();
+    }
+
     public function first(): string
     {
         return (string) (array_values($this->texts)[0] ?? '');

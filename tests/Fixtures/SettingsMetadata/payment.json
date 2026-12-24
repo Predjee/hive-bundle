@@ -196,7 +196,7 @@
                 "name": "currency",
                 "kind": "field",
                 "label": "yiggle_hive.commerce.currency",
-                "description": null,
+                "description": "yiggle_hive.commerce.currency_info",
                 "colspan": 4,
                 "visibleCondition": "(pricedFields == true || fixedAmount > 0)",
                 "disabledCondition": null,

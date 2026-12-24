@@ -34,15 +34,15 @@ final class StockTest extends TestCase
         $small = $shirt->addVariant([self::firstChoice($type)], new \DateTimeImmutable());
 
         self::assertSame($small->getId(), Stock::count($shirt, $small, 1)->getItemId());
-        $this->assertRefused(static fn () => Stock::count($shirt, null, 1));
-        $this->assertRefused(static fn () => Stock::count($other, $small, 1));
+        $this->assertRefused(static fn (): \Yiggle\Hive\Catalog\Domain\Model\Stock => Stock::count($shirt, null, 1));
+        $this->assertRefused(static fn (): \Yiggle\Hive\Catalog\Domain\Model\Stock => Stock::count($other, $small, 1));
     }
 
     public function testACountIsNeverBelowZero(): void
     {
         $poster = Product::create(self::type('poster'), new \DateTimeImmutable());
 
-        $this->assertRefused(static fn () => Stock::count($poster, null, -1));
+        $this->assertRefused(static fn (): \Yiggle\Hive\Catalog\Domain\Model\Stock => Stock::count($poster, null, -1));
         $this->assertRefused(static fn () => Stock::count($poster, null, 2)->recount(-1));
     }
 
