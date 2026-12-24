@@ -25,7 +25,7 @@ per product type. Every write goes as a message over `sulu_message_bus` and is v
 2. On the product: type *Summer* in *Categories* and choose *New category "Summer"*.
 3. In *Variants*: tick *S*, *M*, *L* (or add a missing size there), *Make 3 variants*. Save.
 
-*Setup* is not opened. Walked through on hive-sandbox at YH-1166d (EN).
+*Setup* is not opened.
 
 ## 1. Set up a product type
 
