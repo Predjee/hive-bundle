@@ -19,8 +19,8 @@ final readonly class FormCapacities
 
     /**
      * @param OptionCounts $options places per option value, for choice fields with a capacity on at least one option
-     * @param array<string, array<string, array{string, string}>> $rowFields group and row field per key of an option
-     *                                                                         field inside a repeatable group
+     * @param array<string, array<string, array{string, string}|null>> $rowFields group and row field per key of an option
+     *                                                                              field inside a repeatable group
      * @param array{string, string}|null $placeRows step uuid and name of the group whose rows are the places
      */
     private function __construct(
@@ -37,41 +37,17 @@ final readonly class FormCapacities
         $options = [];
         $rowFields = [];
         $placeRows = null;
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $config = $field->getConfig();
-                foreach (self::capacities($config) as $value => $places) {
-                    $options[$step->getUuid()][$field->getName()][$value] = $places;
-                }
-                $rows = \is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [];
-                if ($rows !== [] && $field->getName() === $placeGroup) {
-                    $placeRows = [$step->getUuid(), $field->getName()];
-                }
-                self::addRowFields($options, $rowFields, $step->getUuid(), $field->getName(), $rows);
+        foreach (CapacityFields::of($form) as [$stepUuid, $field]) {
+            foreach (CapacityFields::optionFields($field->getName(), $field->getConfig()) as $key => [$places, $row]) {
+                $options[$stepUuid][$key] = $places;
+                $rowFields[$stepUuid][$key] = $row;
+            }
+            if ($field->getName() === $placeGroup && CapacityFields::rowFieldsOf($field->getConfig()) !== []) {
+                $placeRows = [$stepUuid, $field->getName()];
             }
         }
 
         return new self($form, $options, $rowFields, $placeRows);
-    }
-
-    /**
-     * @param OptionCounts $options
-     * @param array<string, array<string, array{string, string}>> $rowFields
-     * @param array<mixed> $rows the row fields of a repeatable group
-     */
-    private static function addRowFields(array &$options, array &$rowFields, string $stepUuid, string $group, array $rows): void
-    {
-        foreach ($rows as $rowField) {
-            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || $rowField['name'] === '') {
-                continue;
-            }
-            $key = self::rowField($group, $rowField['name']);
-            foreach (self::capacities($rowField) as $value => $places) {
-                $options[$stepUuid][$key][$value] = $places;
-                $rowFields[$stepUuid][$key] = [$group, $rowField['name']];
-            }
-        }
     }
 
     public static function rowField(string $group, string $field): string
@@ -133,22 +109,44 @@ final readonly class FormCapacities
     {
         $counts = [];
         foreach ($submissions as $answers) {
-            foreach ($this->options as $stepUuid => $fields) {
-                $stepAnswers = $answers[$stepUuid] ?? null;
-                if (! \is_array($stepAnswers)) {
-                    continue;
-                }
-                foreach ($fields as $key => $places) {
-                    foreach ($this->chosen($stepAnswers, (string) $stepUuid, (string) $key) as $value) {
-                        if (isset($places[$value])) {
-                            $counts[$stepUuid][$key][$value] = ($counts[$stepUuid][$key][$value] ?? 0) + 1;
-                        }
-                    }
-                }
+            foreach ($this->chosenOptions($answers) as [$stepUuid, $key, $value]) {
+                $counts[$stepUuid][$key][$value] = ($counts[$stepUuid][$key][$value] ?? 0) + 1;
             }
         }
 
         return $counts;
+    }
+
+    /**
+     * @param array<string, mixed> $answers answers per step
+     *
+     * @return iterable<array{string, string, string}> step uuid, field key and value of each chosen option with places
+     */
+    private function chosenOptions(array $answers): iterable
+    {
+        foreach ($this->options as $stepUuid => $fields) {
+            $stepAnswers = $answers[$stepUuid] ?? null;
+            if (\is_array($stepAnswers)) {
+                yield from $this->chosenInStep($stepAnswers, (string) $stepUuid, $fields);
+            }
+        }
+    }
+
+    /**
+     * @param array<mixed>                     $stepAnswers
+     * @param array<string, array<string, int>> $fields places per option value, by field key
+     *
+     * @return iterable<array{string, string, string}>
+     */
+    private function chosenInStep(array $stepAnswers, string $stepUuid, array $fields): iterable
+    {
+        foreach ($fields as $key => $places) {
+            foreach ($this->chosen($stepAnswers, $stepUuid, (string) $key) as $value) {
+                if (isset($places[$value])) {
+                    yield [$stepUuid, (string) $key, $value];
+                }
+            }
+        }
     }
 
     /**
@@ -163,23 +161,6 @@ final readonly class FormCapacities
                 }
             }
         }
-    }
-
-    /**
-     * @param array<mixed> $config
-     *
-     * @return array<string, int> places per option value
-     */
-    private static function capacities(array $config): array
-    {
-        $places = [];
-        foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-            if (\is_array($option) && \is_scalar($option['value'] ?? null) && is_numeric($option['capacity'] ?? null) && (int) $option['capacity'] >= 0) {
-                $places[(string) $option['value']] = (int) $option['capacity'];
-            }
-        }
-
-        return $places;
     }
 
     /**
