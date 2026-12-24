@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Activity;
 
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
-use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
-use Yiggle\Hive\Catalog\Application\Product\ProductValues;
-use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -21,25 +19,14 @@ final readonly class CatalogActivities
 {
     public function __construct(
         private CatalogActivityLogInterface $log,
-        private ProductValues $values,
-        private ContentLocalesInterface $locales,
+        private ProductTitle $titles,
     ) {
     }
 
     public function product(string $event, Product $product, string $locale): void
     {
-        $title = $this->title($product, $locale);
+        $title = $this->titles->of($product, $locale);
         $this->log->record(new CatalogActivity($event, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $product->getId(), $title, CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT));
-    }
-
-    /**
-     * Its name, in the site's first language unless another is given; else its article number.
-     */
-    public function title(Product $product, ?string $locale = null): string
-    {
-        $name = $this->values->normalised($product, null, $locale ?? $this->locales->all()[0])[Attribute::NAME] ?? null;
-
-        return \is_string($name) && $name !== '' ? $name : ($product->getSku() ?? $product->getId());
     }
 
     /**

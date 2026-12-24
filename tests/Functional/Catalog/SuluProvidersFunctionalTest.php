@@ -10,13 +10,13 @@ use Sulu\Component\Localization\Localization;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Sulu\Component\Webspace\PortalInformation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
@@ -101,7 +101,7 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
 
             return new Reference();
         });
-        $handler = new ProductReferences($references, $this->service(DoctrineProductReferenceRows::class), $this->service(ProductRepositoryInterface::class), $this->service(CatalogActivities::class), $this->service(ContentLocalesInterface::class));
+        $handler = new ProductReferences($references, $this->service(DoctrineProductReferenceRows::class), $this->service(ProductRepositoryInterface::class), $this->service(ProductTitle::class), $this->service(ContentLocalesInterface::class));
 
         $handler(new ProductsChanged([$this->shown]));
 

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\AttributeGroupDataMapper;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupChanged;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
@@ -20,9 +20,9 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 final readonly class CreateAttributeGroupMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private AttributeGroupRepositoryInterface $attributeGroups,
         private AttributeGroupDataMapper $mapper,
-        private CatalogActivities $activities,
     ) {
     }
 
@@ -31,7 +31,7 @@ final readonly class CreateAttributeGroupMessageHandler
         $entity = $this->mapper->create($message->input, $message->locale);
         $this->attributeGroups->add($entity);
 
-        $this->activities->setup(CatalogActivity::CREATED, CatalogAdminKeys::RESOURCE_KEY_TABS, $entity->getId(), $entity->getLabels(), $message->locale);
+        $this->events->dispatch(new CatalogSetupChanged(CatalogAdminKeys::RESOURCE_KEY_TABS, $entity->getId(), $entity->getLabels(), $message->locale, true));
         return $entity;
     }
 }

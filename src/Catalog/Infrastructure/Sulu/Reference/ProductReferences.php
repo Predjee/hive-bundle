@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Reference;
 
 use Sulu\Bundle\ReferenceBundle\Domain\Repository\ReferenceRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
+use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\AttributeType\MediaType;
@@ -36,7 +36,7 @@ final readonly class ProductReferences
         private ReferenceRepositoryInterface $references,
         private DoctrineProductReferenceRows $rows,
         private ProductRepositoryInterface $products,
-        private CatalogActivities $titles,
+        private ProductTitle $titles,
         private ContentLocalesInterface $locales,
     ) {
     }
@@ -59,7 +59,7 @@ final readonly class ProductReferences
         if ($product === null) {
             return;
         }
-        $title = $this->titles->title($product);
+        $title = $this->titles->of($product);
         foreach ($this->rows->of($productId) as $row) {
             $key = self::RESOURCE_KEYS[$row['kind']] ?? null;
             if ($key === null) {

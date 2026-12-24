@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\AttributeDataMapper;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
+use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupChanged;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -21,9 +21,9 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 final readonly class ModifyAttributeMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private AttributeRepositoryInterface $attributes,
         private AttributeDataMapper $mapper,
-        private CatalogActivities $activities,
     ) {
     }
 
@@ -32,7 +32,7 @@ final readonly class ModifyAttributeMessageHandler
         $entity = $this->attributes->get($message->id) ?? throw CatalogItemNotFound::of('property', $message->id);
         $this->mapper->apply($entity, $message->input, $message->behaviour, $message->locale);
 
-        $this->activities->setup(CatalogActivity::MODIFIED, CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels(), $message->locale);
+        $this->events->dispatch(new CatalogSetupChanged(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels(), $message->locale));
         return $entity;
     }
 }

@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
+use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
@@ -55,6 +56,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProductSnapshots::class)->autowire()->public();
     $services->set(ProductRestore::class)->autowire()->public();
     $services->set(CatalogActivities::class)->autowire()->public();
+    $services->set(ProductTitle::class)->autowire()->public();
     $services->set(CatalogFilters::class)->autowire()->public();
     $services->set(DoctrineProductReferenceRows::class)->autowire()->public();
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class)->public();

@@ -23,11 +23,16 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
     }
 
     /**
-     * Variants and values in one query each, so a product with many variants loads in a fixed number of queries.
+     * Variants and values in one query each, so a product with many variants loads in a fixed number of queries. A
+     * product added in this transaction and not yet flushed is found as well.
      */
     #[\Override]
     public function get(string $id): ?Product
     {
+        $added = $this->getEntityManager()->getUnitOfWork()->tryGetById($id, Product::class);
+        if ($added instanceof Product && $this->getEntityManager()->getUnitOfWork()->isScheduledForInsert($added)) {
+            return $added;
+        }
         $product = $this->createQueryBuilder('product')
             ->leftJoin('product.variants', 'variant')
             ->addSelect('variant')

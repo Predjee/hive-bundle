@@ -96,6 +96,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   actions, delete, help.
 - **The catalogue setup steps back.** *Catalogue > Setup* (product types, properties, property tabs) is for shaping
   and tidying; adding products does not need it, and its help says so.
+- **Catalogue events for hosts.** `ProductCreatedEvent`, `ProductChangedEvent`, `ProductRemovedEvent`,
+  `CategoryCreatedEvent`, `CategoryChangedEvent` and `CategoryRemovedEvent` tell a host or another slice what an editor
+  changed in the catalogue. See [Reference](docs/developer/reference.md#events).
 - **A product is one page.** Its details, its variants and what other slices add are sections of one page with one
   save bar. Variants are made on that page by ticking values per axis, and a missing value is added there.
 - **Add what is missing where you choose it.** On a product, *Categories* creates a category, a choice property

@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
+use Yiggle\Hive\Catalog\Domain\Event\ProductCreatedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
@@ -22,11 +21,10 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 final readonly class CreateProductMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private ProductRepositoryInterface $products,
         private ProductTypeRepositoryInterface $productTypes,
         private ProductWriter $writer,
-        private WebsitePublicationInterface $website,
-        private CatalogActivities $activities,
     ) {
     }
 
@@ -35,9 +33,8 @@ final readonly class CreateProductMessageHandler
         $productType = $this->productTypes->get($message->productTypeId) ?? throw CatalogItemNotFound::of('product type', $message->productTypeId);
         $product = $this->writer->create($productType, $message->change);
         $this->products->add($product);
-        $this->website->productChanged($product);
 
-        $this->activities->product(CatalogActivity::CREATED, $product, $message->change->locale);
+        $this->events->dispatch(new ProductCreatedEvent($product->getId(), $message->change->locale));
         return $product;
     }
 }

@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogUsageInterface;
+use Yiggle\Hive\Catalog\Application\Admin\Event\CatalogSetupRemoved;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -22,9 +23,9 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 final readonly class RemoveAttributeMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private AttributeRepositoryInterface $attributes,
         private CatalogUsageInterface $usage,
-        private CatalogActivities $activities,
     ) {
     }
 
@@ -41,6 +42,6 @@ final readonly class RemoveAttributeMessageHandler
             ]);
         }
         $this->attributes->remove($attribute);
-        $this->activities->removed(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $attribute->getId(), $attribute->getLabels()->first(), CatalogAdminKeys::SETUP_SECURITY_CONTEXT);
+        $this->events->dispatch(new CatalogSetupRemoved(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $attribute->getId(), $attribute->getLabels()->first()));
     }
 }

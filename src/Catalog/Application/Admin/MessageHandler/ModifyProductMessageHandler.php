@@ -6,13 +6,12 @@ namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
+use Yiggle\Hive\Catalog\Domain\Event\ProductChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
@@ -26,10 +25,9 @@ final readonly class ModifyProductMessageHandler
      * @param iterable<ProductTabInterface> $tabs
      */
     public function __construct(
+        private EventDispatcherInterface $events,
         private ProductRepositoryInterface $products,
         private ProductWriter $writer,
-        private WebsitePublicationInterface $website,
-        private CatalogActivities $activities,
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $tabs = [],
     ) {
@@ -42,9 +40,7 @@ final readonly class ModifyProductMessageHandler
         foreach ($this->tabs as $tab) {
             $tab->write($product->getId(), $message->form, $message->change->locale);
         }
-        $this->website->productChanged($product);
-
-        $this->activities->product(CatalogActivity::MODIFIED, $product, $message->change->locale);
+        $this->events->dispatch(new ProductChangedEvent($product->getId(), $message->change->locale));
         return $product;
     }
 }

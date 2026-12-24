@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivity;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\CategoryDataMapper;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
+use Yiggle\Hive\Catalog\Domain\Event\CategoryCreatedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -20,10 +19,9 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 final readonly class CreateCategoryMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private CategoryRepositoryInterface $categories,
         private CategoryDataMapper $mapper,
-        private WebsitePublicationInterface $website,
-        private CatalogActivities $activities,
     ) {
     }
 
@@ -31,9 +29,7 @@ final readonly class CreateCategoryMessageHandler
     {
         $category = $this->mapper->create($message->input, $message->locale, $message->parentId);
         $this->categories->add($category);
-        $this->website->categoryChanged($category);
-
-        $this->activities->category(CatalogActivity::CREATED, $category, $message->locale);
+        $this->events->dispatch(new CategoryCreatedEvent($category->getId(), $message->locale));
         return $category;
     }
 }

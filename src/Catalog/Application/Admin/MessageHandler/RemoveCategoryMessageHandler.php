@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogActivities;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Activity\CatalogTrashInterface;
-use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
+use Yiggle\Hive\Catalog\Domain\Event\CategoryRemovedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -24,10 +23,9 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 final readonly class RemoveCategoryMessageHandler
 {
     public function __construct(
+        private EventDispatcherInterface $events,
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
-        private WebsitePublicationInterface $website,
-        private CatalogActivities $activities,
         private CatalogTrashInterface $trash,
     ) {
     }
@@ -43,7 +41,6 @@ final readonly class RemoveCategoryMessageHandler
         }
         $this->trash->category($category);
         $this->categories->remove($category);
-        $this->activities->removed(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $category->getId(), $category->getNames()->first(), CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT);
-        $this->website->categoryRemoved($message->id);
+        $this->events->dispatch(new CategoryRemovedEvent($message->id, $category->getNames()->first()));
     }
 }

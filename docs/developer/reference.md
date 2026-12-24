@@ -30,6 +30,12 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Invoicing\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\InvoiceOverdueEvent` | Once per invoice, by the daily check at 06:00, when its due date passed in the shop's time zone and money is open; after it is stored as told | `invoice` |
 | `Ordering\Domain\Event\BusinessDetailsCompletedEvent` | When a save of the shop settings completes the business details an invoice needs; before they are stored | none |
+| `Catalog\Domain\Event\ProductCreatedEvent` | Once per product made in the admin, a copy included; in the transaction that saves it, so a listener that throws undoes the change | `productId`, `locale` |
+| `Catalog\Domain\Event\ProductChangedEvent` | When an editor changes a product, its variants or a language of it, in the same transaction; not for imports and *Change products*, which act on many at once | `productId`, `locale` (`null` for every language) |
+| `Catalog\Domain\Event\ProductRemovedEvent` | When a product goes to the trash, in the same transaction | `productId`, `name` |
+| `Catalog\Domain\Event\CategoryCreatedEvent` | Once per category, in the transaction that saves it | `categoryId`, `locale` |
+| `Catalog\Domain\Event\CategoryChangedEvent` | When a category is renamed, reordered or moved, in the same transaction | `categoryId`, `locale` |
+| `Catalog\Domain\Event\CategoryRemovedEvent` | When a category goes to the trash, in the same transaction | `categoryId`, `name` |
 
 ## Messages
 
