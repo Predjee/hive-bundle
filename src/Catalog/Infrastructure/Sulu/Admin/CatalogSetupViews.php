@@ -98,14 +98,6 @@ final readonly class CatalogSetupViews
             ->addLocales($this->locales->all())
             ->setBackView($list)
             ->setTitleProperty('label'));
-        $details = $this->views->createFormViewBuilder($view . '.details', '/details')
-            ->setResourceKey($resourceKey)
-            ->setFormKey($resourceKey)
-            ->setTabTitle('sulu_admin.details')
-            ->addToolbarActions($actions);
-        if (str_ends_with($view, '.add')) {
-            $details->setEditView($list . '.edit');
-        }
-        $views->add($details->setParent($view));
+        $views->add(CatalogDocument::of($this->views, $view, $resourceKey, $actions, str_ends_with($view, '.add') ? $list . '.edit' : null));
     }
 }

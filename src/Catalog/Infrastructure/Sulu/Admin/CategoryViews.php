@@ -68,16 +68,8 @@ final readonly class CategoryViews
                 ->addLocales($locales)
                 ->setBackView(CatalogAdminKeys::CATEGORIES_LIST_VIEW)
                 ->setTitleProperty('name'));
-            $details = $this->views->createFormViewBuilder($view . '.details', '/details')
-                ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)
-                ->setFormKey(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)
-                ->setTabTitle('sulu_admin.details')
-                ->addRouterAttributesToFormRequest(['parentId'])
-                ->addToolbarActions($view === self::ADD ? $addActions : $editActions);
-            if ($view === self::ADD) {
-                $details->setEditView(self::EDIT);
-            }
-            $views->add($details->setParent($view));
+            $views->add(CatalogDocument::of($this->views, $view, CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $view === self::ADD ? $addActions : $editActions, $view === self::ADD ? self::EDIT : null)
+                ->setOption('routerAttributesToFormRequest', ['parentId']));
         }
     }
 

@@ -31,7 +31,9 @@ view).
      `yiggle_hive.processing_overview`).
    Each type has one page frame in `assets/admin/shared/ui`; a view renders inside its frame and nothing else draws
    page margins, widths or the save bar. A Sulu list or form stays only where Sulu owns the data or a host extends
-   it (activity, references, permissions).
+   it (activity, references, permissions, Sulu's selection fields). A Sulu form whose fields depend on the record
+   (a product, after its type) or whose tabs other slices add (`ProductTabInterface`) stays Sulu's form and saves in
+   the Hive save bar (`yiggle_hive.save_bar`), like *Steps & fields*.
 2. **One action model.** A document or builder saves in its save bar, never in the toolbar. The toolbar holds only
    actions on the whole record, in this order: preview, the record's own actions (send a test, duplicate, copy a
    language, download), delete, help. Help is last and present on every Hive view.

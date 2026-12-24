@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
  * *Catalogue > Products*: the workspace, the add form and a product with its details and variants, per locale.
@@ -54,7 +55,9 @@ final readonly class ProductViews
     {
         $locales = $this->locales->all();
         $delete = $canDelete ? [new ToolbarAction('sulu_admin.delete')] : [];
-        $save = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
+        // The product's form depends on its type and on the tabs other slices add, so Sulu renders it; it saves in the
+        // save bar like every Hive document.
+        $save = $canEdit ? [new ToolbarAction(HiveAdminKeys::SAVE_BAR_ACTION)] : [];
         $this->workspace($views, $locales, $canAdd, $canEdit, $canDelete);
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {
@@ -110,13 +113,8 @@ final readonly class ProductViews
                 ->setBackView(CatalogAdminKeys::PRODUCTS_LIST_VIEW)
                 ->setTitleProperty(ProductFormData::field(Attribute::NAME)));
         }
-        $views->add($this->views->createFormViewBuilder(self::ADD . '.details', '/details')
-            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
-            ->setFormKey(CatalogAdminKeys::FORM_PRODUCT_ADD)
-            ->setTabTitle('sulu_admin.details')
-            ->addToolbarActions($canAdd ? [new ToolbarAction('sulu_admin.save')] : [])
-            ->setEditView(self::EDIT)
-            ->setParent(self::ADD));
+        $views->add(CatalogDocument::of($this->views, self::ADD, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $canAdd ? [new ToolbarAction('sulu_admin.save')] : [], self::EDIT)
+            ->setOption('formKey', CatalogAdminKeys::FORM_PRODUCT_ADD));
     }
 
     /**

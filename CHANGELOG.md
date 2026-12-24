@@ -90,6 +90,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **The catalogue saves in the save bar.** A product, a category, a product type, a property and a property tab save
+  in the save bar under the form, with *Undo changes*, instead of with *Save* in the toolbar. Every Hive document has
+  a way back to its list and, where the record has more languages, the language choice in the toolbar.
 - **A list says why it is empty.** When the login has ended, a Hive list asks to log in again instead of saying it
   could not be loaded.
 - **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be

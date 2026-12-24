@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Sulu\Admin;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
+use Sulu\Bundle\AdminBundle\Admin\View\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
@@ -60,14 +62,8 @@ final class CatalogAdminTest extends TestCase
      */
     public function testNoScreenIsShadowedByAnotherRoute(): void
     {
-        $locales = $this->createStub(ContentLocalesInterface::class);
-        $locales->method('all')->willReturn(['en']);
-        $factory = new ViewBuilderFactory();
-        $collection = new ViewCollection();
-        new CatalogAdmin($this->security([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, CatalogAdminKeys::SETUP_SECURITY_CONTEXT]), new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales))->configureViews($collection);
         $paths = [];
-        foreach ($collection->all() as $builder) {
-            $view = $builder->getView();
+        foreach ($this->views() as $view) {
             if ($view->getParent() === null) {
                 $paths[$view->getName()] = $view->getPath();
             }
@@ -85,6 +81,21 @@ final class CatalogAdminTest extends TestCase
         }
 
         self::assertSame([], $shadowed);
+    }
+
+    public function testEveryCatalogueRecordSavesInItsSaveBar(): void
+    {
+        $views = $this->views();
+        $documents = array_filter($views, static fn (View $view): bool => $view->getType() === HiveAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE);
+
+        self::assertCount(9, $documents, 'Product add, category add and edit, and add and edit of the three setup lists.');
+        self::assertSame(CatalogAdminKeys::FORM_PRODUCT_ADD, $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('formKey'));
+        self::assertSame(CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit', $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('editView'));
+        foreach (['details', 'variants'] as $tab) {
+            $actions = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.' . $tab]->getOption('toolbarActions'));
+            self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $actions, $tab);
+            self::assertNotContains('sulu_admin.save', $actions, $tab);
+        }
     }
 
     public function testProductsCategoriesAndSetupHaveTheirOwnRights(): void
@@ -122,6 +133,26 @@ final class CatalogAdminTest extends TestCase
         );
 
         return $security;
+    }
+
+    /**
+     * Every catalogue view of an editor with every right, by name.
+     *
+     * @return array<string, View>
+     */
+    private function views(): array
+    {
+        $locales = $this->createStub(ContentLocalesInterface::class);
+        $locales->method('all')->willReturn(['en']);
+        $factory = new ViewBuilderFactory();
+        $collection = new ViewCollection();
+        new CatalogAdmin($this->security([CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, CatalogAdminKeys::SETUP_SECURITY_CONTEXT]), new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales))->configureViews($collection);
+        $views = [];
+        foreach ($collection->all() as $builder) {
+            $views[$builder->getName()] = $builder->getView();
+        }
+
+        return $views;
     }
 
     /**

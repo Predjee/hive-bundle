@@ -9,8 +9,9 @@ their product type; set those up first, see [Setting up the catalogue](setting-u
 ## Add a product
 
 1. *Products > Add*: choose the product type, fill in the name and, for a product without variants, the article
-   number. Save.
-2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save.
+   number. **Save** in the bar under the form.
+2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save in the
+   same bar; *Undo changes* brings back what was saved.
    - A product without variants needs an article number; a product with variants may have a model number.
    - *Active* decides whether the product may be shown on the website.
 
