@@ -1,11 +1,16 @@
 # Setting up the catalogue
 
-> **Who is this for:** administrators preparing what products have, before editors add them.
+> **Who is this for:** administrators who want to shape what products have, or tidy it up.
 > **What you will know:** how to make tabs, properties and product types, and what each choice means.
 
-Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)). Everything
-below is under *Catalogue > Product types and properties* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
-*Product types and properties* has a tab each for product types, properties and property tabs: a list whose rows open
+Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)).
+
+You rarely need this page to start: adding a product creates its product type when you type a new one, and a new
+category or a new choice of a property is added straight from the product. Come here to give a type its properties,
+to set what its variants differ in, to rename, to order or to remove.
+
+Everything below is under *Catalogue > Setup* and needs the permission *Catalogue setup* (`yiggle.hive.catalog.setup`).
+*Setup* has a tab each for product types, properties and property tabs: a list whose rows open
 the item, and **Add** in the toolbar. A property shows *Per language* and
 *Filterable* when it is. Labels are kept per language: switch the language at the top right to fill in another one.
 

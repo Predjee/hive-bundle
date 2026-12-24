@@ -33,3 +33,21 @@ export const loadCategoryOptions = (locale) => get('categories?outline=1', local
 
 export const loadProductTypeOptions = (locale) => get('product-types?limit=100', locale)
   .then((data) => (data._embedded?.hive_catalog_product_types ?? []).map((row) => ({ value: row.id, label: row.label })));
+
+/** The properties variants can differ in (choices and yes-or-no), as pill choices. */
+export const loadVaryingProperties = (locale) => get('properties?limit=100', locale)
+  .then((data) => (data._embedded?.hive_catalog_properties ?? []).filter((row) => row.canVary).map((row) => ({ value: row.id, label: row.label })));
+
+/** A new type's axes: each becomes a property set per variant, and what the variants differ in. */
+export function varyTypeIn(typeId, propertyIds, locale) {
+  return fetch(`${API}/product-types/${encodeURIComponent(typeId)}?locale=${encodeURIComponent(locale)}`, {
+    credentials: 'same-origin', headers: HEADERS,
+  }).then(listJson).then((type) => {
+    const others = (type.attributes ?? []).filter((row) => !propertyIds.includes(row.attribute) && row.mode !== 'per_variant');
+    const axes = propertyIds.map((attribute) => ({ type: 'attribute', attribute, mode: 'per_variant', required: true }));
+
+    return fetch(`${API}/product-types/${encodeURIComponent(typeId)}?locale=${encodeURIComponent(locale)}`, {
+      method: 'PUT', credentials: 'same-origin', headers: HEADERS, body: JSON.stringify({ ...type, attributes: [...others, ...axes], axes: propertyIds }),
+    }).then(listJson);
+  });
+}

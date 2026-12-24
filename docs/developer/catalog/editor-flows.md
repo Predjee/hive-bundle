@@ -3,8 +3,8 @@
 > **Who is this for:** developers building the catalogue admin, and reviewers checking a screen against its task.
 > **What you will know:** the tasks editors do in the catalogue, in order, with the screens each one touches.
 
-Screens follow [ADR 022](../../adr/022-admin-workspaces-over-records.md) (a workspace per task inside Sulu's shell) and
-the admin rules of the bundle: plain words, no codes as labels, no JSON, every choice a dropdown where possible.
+Screens follow [ADR 056](../../adr/056-the-admin-follows-the-task-not-the-model.md) (the interface follows the task,
+the code carries the model; lists open records; a field creates what is missing) and the admin rules of the bundle: plain words, no codes as labels, no JSON, every choice a dropdown where possible.
 Settings forms are built in PHP ([ADR 016](../../adr/016-settings-sections-in-php.md)); the product form is generated
 per product type. Every write goes as a message over `sulu_message_bus` and is validated on the server.
 
@@ -14,7 +14,18 @@ per product type. Every write goes as a message over `sulu_message_bus` and is v
 |------|--------|-------------------------------|-----|
 | *Catalogue > Products* | Product list, product form | `yiggle.hive.catalog.products` | editors |
 | *Catalogue > Categories* | Category tree | `yiggle.hive.catalog.categories` | editors |
-| *Catalogue > Product types and properties* | Tabs *Product types*, *Properties*, *Property tabs* | `yiggle.hive.catalog.setup` | administrators |
+| *Catalogue > Setup* | Tabs *Product types*, *Properties*, *Property tabs* | `yiggle.hive.catalog.setup` | administrators |
+
+## 0. The reference task
+
+*Sell a T-shirt in three sizes (S, M, L) in a new category "Summer".* It takes the product's pages and nothing else:
+
+1. *Products > Add*: type *T-shirt* in *Product type* and choose *New product type "T-shirt"* if it does not exist;
+   tick *Size* under *Its variants differ in*, fill in the name. Save.
+2. On the product: type *Summer* in *Categories* and choose *New category "Summer"*.
+3. In *Variants*: tick *S*, *M*, *L* (or add a missing size there), *Make 3 variants*. Save.
+
+*Setup* is not opened. Walked through on hive-sandbox at YH-1166d (EN).
 
 ## 1. Set up a product type
 
@@ -39,7 +50,7 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 1. *Products > Add* asks the product type first (skipped when there is one).
 2. The form has one tab per property tab of the type, one field per property, in order; required fields are marked.
-   *Name* comes first. A product type with axes shows a *Variants* tab and an optional *Model number*; without axes,
+   *Name* comes first. A product type with axes shows a *Variants* section and an optional *Model number*; without axes,
    the product has a required *Article number*.
 3. Save. The header shows completeness per locale: "Complete in English: 8 of 10".
 
@@ -55,10 +66,9 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 *The editor creates the sizes and colours.*
 
-1. *Variants > Generate*: per axis, tick the values (*Red*, *Blue*; *S*, *M*, *L*). The dialog says "6 variants will be
-   made" and skips combinations that exist.
-2. The variant list shows one row per combination: axis values, article number (required), active, complete. Bulk actions:
-   *Activate*, *Deactivate*, *Delete*.
+1. In the product's *Variants* section: per axis, tick the values (*Red*, *Blue*; *S*, *M*, *L*), or add a missing one
+   (*XXL*). The section says "6 new" and skips combinations that exist; *Make 6 variants* makes them.
+2. The variant list below shows one block per combination: axis values, article number (required), active.
 3. Opening a variant shows its per-variant fields to fill in; *Same for all variants* fields are read-only with
    "Set on the product"; *Per variant, product gives the default* fields show the product's value with "From the
    product" until changed, and *Use the product's value* undoes a change.

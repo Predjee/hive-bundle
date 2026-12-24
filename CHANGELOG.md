@@ -15,7 +15,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A daily mail count.** *Mails in the last 24 hours* in `yiggle:hive:check` and on *Processing* counts the
   recipients of the mails Yiggle Hive sent. With `yiggle_hive.mail.daily_limit` set to your mail host's limit, it
   warns from 80 % and reports an error at the limit. See [Mail limits of your host](docs/user/operating.md#mail-limits-of-your-host).
-- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Catalogue > Product types and properties*
+- **A product catalogue, first part: what products have.** With `yiggle_hive.catalog.enabled`, *Catalogue > Setup*
   sets up tabs, properties of fifteen kinds (text, numbers, measurements, choices, media, linked products and more)
   and product types with their required properties and the properties variants vary in, labelled per language. A
   developer adds a kind of property or measurement in PHP with `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See
@@ -91,6 +91,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **The catalogue setup steps back.** *Catalogue > Setup* (product types, properties, property tabs) is for shaping
+  and tidying; adding products does not need it, and its help says so.
 - **A product is one page.** Its details, its variants and what other slices add are sections of one page with one
   save bar. Variants are made on that page by ticking values per axis, and a missing value is added there.
 - **Add what is missing where you choose it.** On a product, *Categories* creates a category, a choice property

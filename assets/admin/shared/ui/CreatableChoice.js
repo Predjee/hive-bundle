@@ -95,6 +95,10 @@ export default function CreatableChoice({ id, label, options, value, multiple = 
     onChange(withChosen(value, next, multiple));
     setText('');
     combobox.setActive(0);
+    // One choice is made once chosen; several stay open for the next.
+    if (!multiple) {
+      combobox.setOpen(false);
+    }
   };
   const pick = (item) => {
     if (item.kind === 'option') {

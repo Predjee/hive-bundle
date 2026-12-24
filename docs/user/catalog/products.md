@@ -9,7 +9,8 @@ their product type; set those up first, see [Setting up the catalogue](setting-u
 ## Add a product
 
 1. *Products > Add*: choose the product type (type a name that does not exist yet to create it as *New product
-   type*), fill in the name and, for a product without variants, the article
+   type*, then tick what its variants differ in, such as *Size*, or nothing for a product without variants), fill in
+   the name and, for a product without variants, the article
    number. **Save** in the bar under the form.
 2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save in the
    same bar; *Undo changes* brings back what was saved.
@@ -22,7 +23,7 @@ A field that chooses from the catalogue also adds what is missing. Type in **Cat
 "Summer"* to create it at the top level and put the product in it; type in a choice property such as *Colour* and
 choose *Add "Mint"* to give the property that choice. Only what you may create is offered: a category needs the
 categories permission, a choice or product type the catalogue setup permission. Move, rename or order what you added
-later under *Categories* or *Product types and properties*.
+later under *Categories* or *Setup*.
 
 ## Fill in another language
 

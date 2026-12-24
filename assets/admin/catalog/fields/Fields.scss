@@ -1,0 +1,11 @@
+@import '../../shared/ui/tokens.scss';
+
+.axes {
+    display: grid;
+    gap: $space-s;
+    margin-top: $space-s;
+    padding: $space-m;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-canvas;
+}
