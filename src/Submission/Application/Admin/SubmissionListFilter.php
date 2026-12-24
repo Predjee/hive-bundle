@@ -44,30 +44,71 @@ final readonly class SubmissionListFilter
      */
     public function and(self $other): self
     {
-        $statuses = match (true) {
-            $this->statuses === [] => $other->statuses,
-            $other->statuses === [] => $this->statuses,
-            default => array_values(array_filter($this->statuses, static fn (SubmissionStatus $status): bool => \in_array($status, $other->statuses, true))),
-        };
-        $answers = $this->answers;
-        foreach ($other->answers as $question => $values) {
-            $answers[$question] = isset($answers[$question]) ? array_values(array_intersect($answers[$question], $values)) : $values;
-        }
-        $conflicting = ($this->statuses !== [] && $other->statuses !== [] && $statuses === [])
-            || ($this->handled !== null && $other->handled !== null && $this->handled !== $other->handled)
-            || \in_array([], $answers, true);
-        if ($conflicting) {
+        $statuses = $this->statusesWith($other);
+        $answers = $this->answersWith($other);
+        if ($this->conflictsWith($other, $statuses, $answers)) {
             return self::nothing();
         }
 
+        /** @var array<string, non-empty-list<string>> $answers no question is left without an answer it allows */
         return new self(
             $statuses,
             $this->period->and($other->period),
             $this->handled ?? $other->handled,
-            $this->uuids === null || $other->uuids === null ? $this->uuids ?? $other->uuids : array_values(array_intersect($this->uuids, $other->uuids)),
+            $this->uuidsWith($other),
             $answers,
             array_values(array_unique([...$this->stillToDo, ...$other->stillToDo])),
         );
+    }
+
+    /**
+     * @return list<SubmissionStatus> the statuses both allow; no list allows all
+     */
+    private function statusesWith(self $other): array
+    {
+        return match (true) {
+            $this->statuses === [] => $other->statuses,
+            $other->statuses === [] => $this->statuses,
+            default => array_values(array_filter($this->statuses, static fn (SubmissionStatus $status): bool => \in_array($status, $other->statuses, true))),
+        };
+    }
+
+    /**
+     * @return array<string, list<string>> per question, the answers both allow
+     */
+    private function answersWith(self $other): array
+    {
+        $answers = $this->answers;
+        foreach ($other->answers as $question => $values) {
+            $answers[$question] = isset($answers[$question]) ? array_values(array_intersect($answers[$question], $values)) : $values;
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function uuidsWith(self $other): ?array
+    {
+        if ($this->uuids === null || $other->uuids === null) {
+            return $this->uuids ?? $other->uuids;
+        }
+
+        return array_values(array_intersect($this->uuids, $other->uuids));
+    }
+
+    /**
+     * Two filters that each allow something, but nothing in common.
+     *
+     * @param list<SubmissionStatus>       $statuses
+     * @param array<string, list<string>> $answers
+     */
+    private function conflictsWith(self $other, array $statuses, array $answers): bool
+    {
+        return ($this->statuses !== [] && $other->statuses !== [] && $statuses === [])
+            || ($this->handled !== null && $other->handled !== null && $this->handled !== $other->handled)
+            || \in_array([], $answers, true);
     }
 
     /**

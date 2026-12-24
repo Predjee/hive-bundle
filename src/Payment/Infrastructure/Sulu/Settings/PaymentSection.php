@@ -139,25 +139,42 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     public function write(FormInterface $form, array $payload): void
     {
         $current = $this->settings->settingsFor($form);
-        $mode = \is_string($payload['paymentMode'] ?? null) ? PaymentMode::tryFrom($payload['paymentMode']) : null;
-        $currency = $payload['currency'] ?? null;
-        $provider = \array_key_exists('paymentProvider', $payload) ? $payload['paymentProvider'] : $current->getPaymentProvider();
-        $fixedAmount = \array_key_exists('fixedAmount', $payload) ? $payload['fixedAmount'] : $current->getFixedAmount();
-        $showReceipt = $payload['showReceipt'] ?? null;
-        $businessTransfer = $payload['businessTransfer'] ?? null;
-
         try {
-            $settings = FixedAmountTaxFields::write($current, $payload)
-                ->withPaymentMode($mode ?? $current->getPaymentMode())
-                ->withPaymentProvider(\is_string($provider) ? $provider : null)
-                ->withCurrency(\is_string($currency) && preg_match(self::CURRENCY, $currency) === 1 ? $currency : $current->getCurrency())
-                ->withFixedAmount(\is_scalar($fixedAmount) ? (string) $fixedAmount : null)
-                ->withShowReceipt(\is_bool($showReceipt) ? $showReceipt : $current->getShowReceipt())
-                ->withBusinessTransferAllowed(\is_bool($businessTransfer) ? $businessTransfer : $current->isBusinessTransferAllowed());
+            $settings = self::changed($current, $payload);
         } catch (\InvalidArgumentException $exception) {
             throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }
 
         $this->settings->save($form, $settings);
+    }
+
+    /**
+     * What the payload sets, each value only when it is usable; a provider or fixed amount the payload leaves out is
+     * kept, one it sends empty is cleared.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private static function changed(PaymentSettings $current, array $payload): PaymentSettings
+    {
+        $mode = \is_string($payload['paymentMode'] ?? null) ? PaymentMode::tryFrom($payload['paymentMode']) : null;
+        $currency = $payload['currency'] ?? null;
+        $provider = \array_key_exists('paymentProvider', $payload) ? $payload['paymentProvider'] : $current->getPaymentProvider();
+        $fixedAmount = \array_key_exists('fixedAmount', $payload) ? $payload['fixedAmount'] : $current->getFixedAmount();
+
+        return FixedAmountTaxFields::write($current, $payload)
+            ->withPaymentMode($mode ?? $current->getPaymentMode())
+            ->withPaymentProvider(\is_string($provider) ? $provider : null)
+            ->withCurrency(\is_string($currency) && preg_match(self::CURRENCY, $currency) === 1 ? $currency : $current->getCurrency())
+            ->withFixedAmount(\is_scalar($fixedAmount) ? (string) $fixedAmount : null)
+            ->withShowReceipt(self::flag($payload, 'showReceipt', $current->getShowReceipt()))
+            ->withBusinessTransferAllowed(self::flag($payload, 'businessTransfer', $current->isBusinessTransferAllowed()));
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private static function flag(array $payload, string $key, bool $current): bool
+    {
+        return \is_bool($payload[$key] ?? null) ? $payload[$key] : $current;
     }
 }

@@ -48,19 +48,15 @@ final readonly class OptionPlaces
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                $config = $field->getConfig();
-                $options = $this->usage($places, $waiting, $form->getUuid(), $step->getUuid(), $field->getName(), $config);
-                if ($options !== []) {
-                    $usage['fields'][$stepField->getUuid()] = $options;
-                }
-                $rows = $this->rowUsage($places, $waiting, $form->getUuid(), $step->getUuid(), $field->getName(), $config);
-                if ($rows !== []) {
-                    $usage['rows'][$stepField->getUuid()] = $rows;
-                }
+                $usage['fields'][$stepField->getUuid()] = $this->usage($places, $waiting, $form->getUuid(), $step->getUuid(), $field->getName(), $field->getConfig());
+                $usage['rows'][$stepField->getUuid()] = $this->rowUsage($places, $waiting, $form->getUuid(), $step->getUuid(), $field->getName(), $field->getConfig());
             }
         }
 
-        return $usage;
+        return [
+            'fields' => array_filter($usage['fields']),
+            'rows' => array_filter($usage['rows']),
+        ];
     }
 
     /**

@@ -105,16 +105,7 @@ final readonly class OrderRefunds
             throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
         }
         $provider = $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
-
-        $refund = $this->refunds->reserve($order, $idempotencyKey, function (array $earlier) use ($order, $payment, $idempotencyKey): Refund {
-            foreach ($earlier as $made) {
-                if ($made->getPayment()->getId() === $payment->getId() && $made->getStatus() !== RefundStatus::Failed) {
-                    throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
-                }
-            }
-
-            return Refund::ofExtraPayment(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $idempotencyKey, $this->clock->now());
-        });
+        $refund = $this->refunds->reserve($order, $idempotencyKey, fn (array $earlier): Refund => $this->extraRefund($order, $payment, $idempotencyKey, $earlier));
         if ($refund->getProviderReference() === null && ! $refund->getStatus()->isFinal()) {
             $this->send($refund, $provider);
         }
@@ -123,25 +114,33 @@ final readonly class OrderRefunds
     }
 
     /**
+     * An extra payment is refunded once, unless an earlier refund of it failed.
+     *
+     * @param list<RefundInterface> $earlier
+     */
+    private function extraRefund(OrderInterface $order, SubmissionPaymentInterface $payment, string $idempotencyKey, array $earlier): Refund
+    {
+        foreach ($earlier as $made) {
+            if ($made->getPayment()->getId() === $payment->getId() && $made->getStatus() !== RefundStatus::Failed) {
+                throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
+            }
+        }
+
+        return Refund::ofExtraPayment(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $idempotencyKey, $this->clock->now());
+    }
+
+    /**
      * Sends again the ones the provider never received.
      */
     public function sync(OrderInterface $order): void
     {
         foreach ($this->refunds->forOrder($order) as $refund) {
-            if ($refund->getStatus()->isFinal()) {
-                continue;
-            }
-            $provider = $this->refundingProvider($refund->getPayment());
+            $provider = $refund->getStatus()->isFinal() ? null : $this->refundingProvider($refund->getPayment());
             if ($provider === null) {
                 continue;
             }
             try {
-                $reference = $refund->getProviderReference();
-                if ($reference === null) {
-                    $this->send($refund, $provider);
-                } else {
-                    $this->settlement->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
-                }
+                $this->refresh($refund, $provider);
             } catch (\Throwable $exception) {
                 $this->logger->warning('Yiggle Hive: the status of refund {refund} could not be refreshed.', [
                     'refund' => $refund->getId(),
@@ -149,6 +148,20 @@ final readonly class OrderRefunds
                 ]);
             }
         }
+    }
+
+    /**
+     * A refund the provider never received is sent again; one it has is settled with the status it reports.
+     */
+    private function refresh(RefundInterface $refund, RefundingPaymentProviderInterface $provider): void
+    {
+        $reference = $refund->getProviderReference();
+        if ($reference === null) {
+            $this->send($refund, $provider);
+
+            return;
+        }
+        $this->settlement->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
     }
 
     /**

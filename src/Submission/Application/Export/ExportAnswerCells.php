@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
@@ -67,23 +68,25 @@ final readonly class ExportAnswerCells
      */
     public function of(ExportQuestions $questions, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
     {
-        $answers = [];
-        foreach (Answers::of($submission->getDefinition(), $data, $this->fieldTypes->takesAnswers(...)) as $answer) {
-            $answers[$answer->field->uuid] = $answer;
-        }
+        $answers = $this->answersByField($submission, $data);
 
+        // Only a group answer with prices reads the currency; a submission without payment has none.
+        $currency = null;
         $cells = [];
         $groupRows = [];
         foreach ($questions->all() as [, $column]) {
             $answer = $answers[$column->uuid] ?? null;
             if ($answer === null || ! $visibility->isVisible($answer->stepUuid, $answer->field->name)) {
                 $cells = [...$cells, ...$this->fieldCells->hidden($column, $costsMoney)];
-            } elseif (ExportFieldCells::isGroupAnswer($answer)) {
-                $currency = Currency::of($receipt?->getCurrency() ?? $submission->getCurrency());
-                $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $answer->value, $receipt === null ? null : self::group($receipt, $answer->field->name), $currency));
-            } else {
-                $cells = [...$cells, ...$this->fieldCells->answer($column, $answer, $submission)];
+                continue;
             }
+            if (! ExportFieldCells::isGroupAnswer($answer)) {
+                $cells = [...$cells, ...$this->fieldCells->answer($column, $answer, $submission)];
+                continue;
+            }
+            $prices = $receipt === null ? null : self::group($receipt, $answer->field->name);
+            $currency ??= Currency::of($receipt?->getCurrency() ?? $submission->getCurrency());
+            $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $answer->value, $prices, $currency));
         }
 
         return [$cells, $groupRows];
@@ -98,5 +101,20 @@ final readonly class ExportAnswerCells
         }
 
         return null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, Answer> by field uuid
+     */
+    private function answersByField(SubmissionInterface $submission, array $data): array
+    {
+        $answers = [];
+        foreach (Answers::of($submission->getDefinition(), $data, $this->fieldTypes->takesAnswers(...)) as $answer) {
+            $answers[$answer->field->uuid] = $answer;
+        }
+
+        return $answers;
     }
 }
