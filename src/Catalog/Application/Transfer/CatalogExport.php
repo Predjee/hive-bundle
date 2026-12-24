@@ -43,11 +43,8 @@ final readonly class CatalogExport
     {
         yield array_keys($columns);
         foreach (array_chunk($productIds, self::CHUNK) as $chunk) {
-            foreach ($chunk as $id) {
-                $product = $this->products->get($id);
-                if ($product !== null) {
-                    yield from $this->rows->of($product, $columns, $locales);
-                }
+            foreach ($this->products->ofIds($chunk) as $product) {
+                yield from $this->rows->of($product, $columns, $locales);
             }
             $this->products->forget();
         }

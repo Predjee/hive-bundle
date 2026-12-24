@@ -225,6 +225,29 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
         self::assertLessThanOrEqual(12, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
     }
 
+    public function testManyProductsLoadInTheOrderAskedInTwoQueries(): void
+    {
+        $first = $this->create();
+        $second = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([
+            'values' => [
+                'name' => 'Second shirt',
+            ],
+            'variants' => [$this->variant('s', 'SECOND-S')],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $second);
+        $this->em->clear();
+
+        $repository = self::getContainer()->get(ProductRepositoryInterface::class);
+        self::assertInstanceOf(ProductRepositoryInterface::class, $repository);
+        QueryCounter::reset();
+        $products = $repository->ofIds([$second->getId(), 'gone', $first->getId()]);
+
+        self::assertSame([$second->getId(), $first->getId()], array_map(static fn (Product $product): string => $product->getId(), $products));
+        self::assertSame(2, QueryCounter::count());
+        self::assertCount(3, $products[1]->getVariants());
+        self::assertSame(2, QueryCounter::count(), 'Variants and values come with the products.');
+    }
+
     private function create(): Product
     {
         $product = $this->dispatch(new CreateProductMessage($this->type->getId(), ProductChange::of([

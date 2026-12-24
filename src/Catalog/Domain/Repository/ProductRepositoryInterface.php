@@ -16,6 +16,16 @@ interface ProductRepositoryInterface
      */
     public function get(string $id): ?Product;
 
+    /**
+     * Many products at once, with their variants and values, in the order of the ids; ids without a product are left
+     * out.
+     *
+     * @param list<string> $ids
+     *
+     * @return list<Product>
+     */
+    public function ofIds(array $ids): array;
+
     public function add(Product $product): void;
 
     /**

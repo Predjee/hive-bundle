@@ -56,6 +56,36 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
     }
 
     #[\Override]
+    public function ofIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        /** @var list<Product> $found */
+        $found = $this->createQueryBuilder('product')
+            ->leftJoin('product.variants', 'variant')
+            ->addSelect('variant')
+            ->where('product.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+        $this->getEntityManager()->createQueryBuilder()
+            ->select('product', 'row')
+            ->from(Product::class, 'product')
+            ->leftJoin('product.values', 'row')
+            ->where('product.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getResult();
+        $byId = [];
+        foreach ($found as $product) {
+            $byId[$product->getId()] = $product;
+        }
+
+        return array_values(array_filter(array_map(static fn (string $id): ?Product => $byId[$id] ?? null, $ids)));
+    }
+
+    #[\Override]
     public function add(Product $product): void
     {
         $this->getEntityManager()->persist($product);

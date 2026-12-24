@@ -65,9 +65,8 @@ final readonly class CatalogReindexProvider implements StaticReindexProviderInte
      */
     private function batch(array $productIds): \Generator
     {
-        foreach ($productIds as $id) {
-            $product = $this->products->get($id);
-            yield from $product instanceof Product ? $this->documentsOf($product) : [];
+        foreach ($this->products->ofIds($productIds) as $product) {
+            yield from $this->documentsOf($product);
         }
     }
 
