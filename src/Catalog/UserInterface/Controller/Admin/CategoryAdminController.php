@@ -38,6 +38,7 @@ final class CategoryAdminController extends AbstractController
         private readonly CategoryRepositoryInterface $categories,
         private readonly Placements $placements,
         private readonly CategoryTree $tree,
+        private readonly CategoryOutline $outline,
         private readonly CatalogAdminWriter $writer,
     ) {
     }
@@ -46,6 +47,16 @@ final class CategoryAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function list(Request $request): JsonResponse
     {
+        if ($request->query->getBoolean('outline')) {
+            $rows = $this->outline->rows($this->categories->all(), ContentLocale::of($request), $request->query->getString('search'));
+
+            return new JsonResponse([
+                '_embedded' => [
+                    CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $rows,
+                ],
+                'total' => \count($rows),
+            ]);
+        }
         $ids = AdminListResponse::ids($request);
         $rows = $ids !== null ? $this->tree->chosen($this->categories->all(), ContentLocale::of($request), $ids) : $this->tree->rows(
             $this->categories->all(),

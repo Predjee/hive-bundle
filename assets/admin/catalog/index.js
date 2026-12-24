@@ -4,7 +4,9 @@ import BulkEditView from './bulk/BulkEditView';
 import CompletenessFieldTransformer from './list/CompletenessFieldTransformer';
 import ThumbnailFieldTransformer from './list/ThumbnailFieldTransformer';
 import ImportView from './transfer/ImportView';
+import CategoriesView from './categories/CategoriesView';
 import ProductsView from './products/ProductsView';
+import SetupView from './setup/SetupView';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
 import VariantsView from './variants/VariantsView';
@@ -16,6 +18,8 @@ export function registerCatalog() {
   viewRegistry.add('yiggle_hive.catalog_bulk_edit', BulkEditView);
   viewRegistry.add('yiggle_hive.catalog_import', ImportView);
   viewRegistry.add('yiggle_hive.catalog_products', ProductsView);
+  viewRegistry.add('yiggle_hive.catalog_categories', CategoriesView);
+  viewRegistry.add('yiggle_hive.catalog_setup_list', SetupView);
   formToolbarActionRegistry.add('yiggle_hive.catalog_copy', CopyProductToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_copy_language', CopyLanguageToolbarAction);
 }

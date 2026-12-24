@@ -873,6 +873,30 @@ yiggle_hive:
       products: 'Producten'
       products_info: 'Sleep om de volgorde te wijzigen waarin deze categorie haar producten toont.'
       choose: 'Kies categorieën'
+      search: Zoeken
+      search_placeholder: 'Naam van een categorie'
+      empty: 'Nog geen categorieën'
+      empty_next: 'Categorieën groeperen producten op de website, als menu of als pagina per categorie.'
+      add_first: 'Eerste categorie toevoegen'
+      empty_search: 'Geen categorie past bij “{search}”.'
+      show_all: 'Alle categorieën tonen'
+      pane: Categorie
+      pick_one: 'Kies links een categorie om te zien waar die staat.'
+      subcategory_count: '{count, plural, one {# subcategorie} other {# subcategorieën}}'
+      subcategories: Subcategorieën
+      path: 'Staat in'
+      add_below: 'Eronder toevoegen'
+      move: Verplaatsen
+      move_title: '{name} verplaatsen'
+      move_to: 'Verplaatsen naar'
+      move_choose: 'Kies waar hij heen gaat'
+      top_level: 'Het bovenste niveau'
+      move_failed: 'De categorie kon niet worden verplaatst. Probeer het opnieuw.'
+      delete:
+        title: 'Deze categorie verwijderen?'
+        consequence: '{name} gaat naar de prullenbak, met zijn subcategorieën. De producten blijven, zonder deze categorie.'
+        irreversible: 'Je kunt hem terugzetten vanuit de prullenbak.'
+        error: 'De categorie kon niet worden verwijderd. Probeer het opnieuw.'
     basics:
       general: 'Algemeen'
       name: 'Naam'
@@ -1075,8 +1099,29 @@ yiggle_hive:
         kind: 'Soort'
         tab: 'Tabblad'
         translatable: 'Per taal'
-        filterable: 'Filter'
+        filterable: 'Filterbaar'
         varies_in: 'Varieert in'
+      search: Zoeken
+      search_placeholder: 'Naam'
+      pane: 'Inrichting'
+      pick_one: 'Kies er links een om het in één oogopslag te zien.'
+      empty_search: 'Niets past bij “{search}”.'
+      show_all: 'Alles tonen'
+      properties_count_text: '{count, plural, one {# eigenschap} other {# eigenschappen}}'
+      varies_in_text: 'varieert in {properties}'
+      list:
+        'product-types': 'Producttypen'
+        properties: 'Eigenschappen'
+        tabs: 'Tabbladen'
+      empty:
+        'product-types': 'Nog geen producttypen. Voeg er een toe om je catalogus te beginnen.'
+        properties: 'Nog geen eigenschappen.'
+        tabs: 'Nog geen tabbladen.'
+      delete:
+        title: 'Dit verwijderen?'
+        consequence: '{name} wordt verwijderd.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        error: 'Het kon niet worden verwijderd; misschien wordt het nog gebruikt. Pas eerst aan of verwijder wat het gebruikt.'
     mode:
       shared: 'Gelijk voor alle varianten'
       per_variant: 'Per variant'

@@ -873,6 +873,30 @@ yiggle_hive:
       products: 'Products'
       products_info: 'Drag to change the order this category lists its products in.'
       choose: 'Choose categories'
+      search: Search
+      search_placeholder: 'Name of a category'
+      empty: 'No categories yet'
+      empty_next: 'Categories group products on the website, as a menu or a page per category.'
+      add_first: 'Add the first category'
+      empty_search: 'No category matches “{search}”.'
+      show_all: 'Show all categories'
+      pane: Category
+      pick_one: 'Choose a category on the left to see where it sits.'
+      subcategory_count: '{count, plural, one {# subcategory} other {# subcategories}}'
+      subcategories: Subcategories
+      path: 'Sits in'
+      add_below: 'Add below'
+      move: Move
+      move_title: 'Move {name}'
+      move_to: 'Move it to'
+      move_choose: 'Choose where it goes'
+      top_level: 'The top level'
+      move_failed: 'The category could not be moved. Please try again.'
+      delete:
+        title: 'Delete this category?'
+        consequence: '{name} goes to the trash, with its subcategories. Its products stay, without this category.'
+        irreversible: 'You can restore it from the trash.'
+        error: 'The category could not be deleted. Please try again.'
     basics:
       general: 'General'
       name: 'Name'
@@ -1075,8 +1099,29 @@ yiggle_hive:
         kind: 'Kind'
         tab: 'Tab'
         translatable: 'Per language'
-        filterable: 'Filter'
+        filterable: 'Filterable'
         varies_in: 'Varies in'
+      search: Search
+      search_placeholder: 'Name'
+      pane: 'Setup'
+      pick_one: 'Choose one on the left to see it at a glance.'
+      empty_search: 'Nothing matches “{search}”.'
+      show_all: 'Show all'
+      properties_count_text: '{count, plural, one {# property} other {# properties}}'
+      varies_in_text: 'varies in {properties}'
+      list:
+        'product-types': 'Product types'
+        properties: 'Properties'
+        tabs: 'Property tabs'
+      empty:
+        'product-types': 'No product types yet. Add one to start your catalogue.'
+        properties: 'No properties yet.'
+        tabs: 'No property tabs yet.'
+      delete:
+        title: 'Delete this?'
+        consequence: '{name} is deleted.'
+        irreversible: 'This cannot be undone.'
+        error: 'It could not be deleted; it may still be in use. Change or remove what uses it first.'
     mode:
       shared: 'Same for all variants'
       per_variant: 'Per variant'

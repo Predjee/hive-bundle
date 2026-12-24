@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { SETUP_KINDS } from '../../assets/admin/catalog/setup/setupKinds.js';
 import { DISCOUNT_KINDS } from '../../assets/admin/discount/discountKinds.js';
 import { FIELD_TYPE_CATEGORIES } from '../../assets/admin/form/builder/builderState.js';
 import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
@@ -19,6 +20,7 @@ const matches = (path, pattern) => [...new Set([...read(path).matchAll(pattern)]
 const enumValues = (path) => matches(path, /case \w+ = '([^']+)';/g);
 const constants = (path) => matches(path, /const string \w+ = '([^']+)';/g);
 const each = (values, key) => values.map(key);
+const SETUP_KIND_NAMES = Object.keys(SETUP_KINDS);
 
 const operators = enumValues('src/Form/Domain/Condition/ConditionOperator.php');
 const mailTypes = [...enumValues('src/Form/Domain/Mail/RegistrationMailType.php'), ...enumValues('src/Payment/Domain/Mail/StatusMailType.php')];
@@ -85,6 +87,14 @@ const BUILT = {
     ['sku', 'model_number', 'product_type', 'variants', 'completeness', 'incomplete_in'],
     (key) => `yiggle_hive.catalog.product.${key}`,
   ),
+  'assets/admin/catalog/setup/SetupDetail.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
+  'assets/admin/catalog/setup/SetupView.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
+  'assets/admin/catalog/setup/SetupDetail.js|`column.${key}`': each(
+    [...read('assets/admin/catalog/setup/setupKinds.js').matchAll(/\['([a-z_]+)', row\./g)].map((match) => match[1]),
+    (key) => `yiggle_hive.catalog.setup.column.${key}`,
+  ),
+  'assets/admin/catalog/setup/SetupView.js|`list.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.list.${kind}`),
+  'assets/admin/catalog/setup/SetupView.js|`empty.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.empty.${kind}`),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [
     ...each(PREVIEW_SOURCES, (source) => `yiggle_hive.commerce.invoice_layout.editor.preview_${source}`),
     'yiggle_hive.commerce.invoice_layout.editor.preview_latest_unavailable',

@@ -48,12 +48,11 @@ final readonly class CatalogSetupViews
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
     {
         $views->add($this->views->createViewBuilder(CatalogAdminKeys::SETUP_VIEW, '/catalog-setup', 'sulu_admin.tabs'));
-        $add = self::actions($canAdd, 'sulu_admin.add');
         $save = self::actions($canAdd, 'sulu_admin.save');
         $delete = self::actions($canDelete, 'sulu_admin.delete');
         $edit = [...self::actions($canEdit, 'sulu_admin.save'), ...$delete];
         foreach (self::LISTS as $list => [$resourceKey, $path, $title]) {
-            $this->list($views, $list, $resourceKey, $path, $title, [...$add, ...$delete]);
+            $this->list($views, $list, $resourceKey, $path, $title, $canAdd, $canDelete);
             $this->form($views, $list, $resourceKey, '/catalog/' . $path . '/:locale/add', $save);
             $this->form($views, $list, $resourceKey, '/catalog/' . $path . '/:locale/:id', $edit);
         }
@@ -68,22 +67,20 @@ final readonly class CatalogSetupViews
     }
 
     /**
-     * @param list<ToolbarAction> $actions
+     * One of the setup's lists as a workspace; its `kind` tells the admin how to describe a row.
      */
-    private function list(ViewCollection $views, string $list, string $resourceKey, string $path, string $title, array $actions): void
+    private function list(ViewCollection $views, string $list, string $resourceKey, string $path, string $title, bool $canAdd, bool $canDelete): void
     {
         $locales = $this->locales->all();
-        $views->add($this->views->createListViewBuilder($list, '/' . $path . '/:locale')
-            ->setResourceKey($resourceKey)
-            ->setListKey($resourceKey)
-            ->setTabTitle($title)
-            ->addListAdapters(['table'])
-            ->addLocales($locales)
-            ->setDefaultLocale($locales[0])
-            ->addToolbarActions($actions)
-            ->setAddView($list . '.add')
-            ->setEditView($list . '.edit')
-            ->disableColumnOptions()
+        $views->add($this->views->createViewBuilder($list, '/' . $path . '/:locale', CatalogAdminKeys::SETUP_LIST_VIEW_TYPE)
+            ->setOption('tabTitle', $title)
+            ->setOption('resourceKey', $resourceKey)
+            ->setOption('kind', $path)
+            ->setOption('locales', $locales)
+            ->setOption('addView', $canAdd ? $list . '.add' : null)
+            ->setOption('editView', $list . '.edit')
+            ->setOption('deletable', $canDelete)
+            ->setAttributeDefault('locale', $locales[0])
             ->setParent(CatalogAdminKeys::SETUP_VIEW));
     }
 

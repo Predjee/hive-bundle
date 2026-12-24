@@ -12,7 +12,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 
 /**
- * *Catalogue > Categories*: the tree, adding under a category, moving one, and its form.
+ * *Catalogue > Categories*: the tree as a workspace, adding under a category, moving one, and its form.
  *
  * @internal
  */
@@ -32,20 +32,13 @@ final readonly class CategoryViews
     public function add(ViewCollection $views, bool $canAdd, bool $canEdit, bool $canDelete): void
     {
         $locales = $this->locales->all();
-        $views->add($this->views->createListViewBuilder(CatalogAdminKeys::CATEGORIES_LIST_VIEW, '/catalog/categories/:locale')
-            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)
-            ->setListKey(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)
-            ->setTitle('yiggle_hive.catalog.category.categories')
-            ->addListAdapters(['tree_table'])
-            ->addLocales($locales)
-            ->setDefaultLocale($locales[0])
-            ->addToolbarActions([
-                ...self::action($canAdd, 'sulu_admin.add'),
-                ...self::action($canEdit, 'sulu_admin.move'),
-                ...self::action($canDelete, 'sulu_admin.delete'),
-            ])
-            ->setAddView(self::ADD)
-            ->setEditView(self::EDIT));
+        $views->add($this->views->createViewBuilder(CatalogAdminKeys::CATEGORIES_LIST_VIEW, '/catalog/categories/:locale', CatalogAdminKeys::CATEGORIES_VIEW_TYPE)
+            ->setOption('locales', $locales)
+            ->setOption('addView', $canAdd ? self::ADD : null)
+            ->setOption('editView', self::EDIT)
+            ->setOption('movable', $canEdit)
+            ->setOption('deletable', $canDelete)
+            ->setAttributeDefault('locale', $locales[0]));
         $this->forms($views, $locales, self::action($canAdd, 'sulu_admin.save'), [...self::action($canEdit, 'sulu_admin.save'), ...self::action($canDelete, 'sulu_admin.delete')]);
         if ($this->activity !== null) {
             $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_CATEGORIES)->setParent(self::EDIT));

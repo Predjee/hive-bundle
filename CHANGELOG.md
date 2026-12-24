@@ -28,8 +28,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   it, and the form marks missing required fields. Developers read a product or variant for the website as a
   `ProductView` from `ProductViewProviderInterface`, with missing translations taken from the language and then the
   site's default.
-- **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language; a category moves with its
-  subtree, lists its products in a drag order, and goes only once emptied. Products choose their categories. See
+- **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language, listed with the chosen
+  category beside it; a category moves with its subtree to the top or under another one, lists its products in a drag
+  order, and goes only once emptied. Products choose their categories. See
   [Categories](docs/user/catalog/categories.md).
 - **Products on the website.** In a Sulu site, active and complete products and their categories get pages per
   language (`/products/…`, `/categories/…`) with templates a host overrides, a product selection property type for
@@ -90,6 +91,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **The catalogue setup as workspaces.** Product types, properties and property tabs each list beside the chosen
+  one, with what it holds (a type's properties and what it varies in, a property's kind, tab and flags).
 - **The catalogue saves in the save bar.** A product, a category, a product type, a property and a property tab save
   in the save bar under the form, with *Undo changes*, instead of with *Save* in the toolbar. Every Hive document has
   a way back to its list and, where the record has more languages, the language choice in the toolbar.

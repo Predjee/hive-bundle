@@ -84,6 +84,27 @@ final class CategoriesFunctionalTest extends CatalogFunctionalTestCase
         $this->assertRefused('POST', '/' . $clothing['id'] . '?action=move&destination=' . $shirts['id'], 'A category cannot move under itself.');
     }
 
+    public function testTheWorkspaceGetsEveryCategoryAsOneOutlineAndSearchesThePaths(): void
+    {
+        $clothing = $this->post([
+            'name' => 'Clothing',
+        ]);
+        $shirts = $this->post([
+            'name' => 'Shirts',
+        ], $clothing['id']);
+        $books = $this->post([
+            'name' => 'Books',
+        ]);
+
+        $outline = $this->send('GET', '?outline=1')['_embedded']['hive_catalog_categories'];
+        self::assertSame(['Books', 'Clothing', 'Clothing › Shirts'], array_column($outline, 'path'), 'Siblings by position, then name; a child right under its parent.');
+        self::assertSame([0, 0, 1], array_column($outline, 'depth'));
+        self::assertSame([null, null, $clothing['id']], array_column($outline, 'parentId'));
+        self::assertSame([0, 1, 0], array_column($outline, 'children'));
+        self::assertNotContains($books['id'], array_column($this->send('GET', '?outline=1&search=clothing')['_embedded']['hive_catalog_categories'], 'id'));
+        self::assertSame([$clothing['id'], $shirts['id']], array_column($this->send('GET', '?outline=1&search=clothing')['_embedded']['hive_catalog_categories'], 'id'));
+    }
+
     public function testASelectionFieldGetsOnlyItsChosenCategoriesWithTheirPath(): void
     {
         $clothing = $this->post([

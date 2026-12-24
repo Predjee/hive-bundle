@@ -6,14 +6,15 @@ const h = React.createElement;
 
 /**
  * One record in a workspace listbox: an optional `leading` mark (an avatar), its title, a line under it and a muted
- * `detail` (a date), and on the right an `amount` over a `badge`.
+ * `detail` (a date), and on the right an `amount` over a `badge`. `depth` indents a row of a tree under its parent.
  */
-export default function WorkspaceRow({ id, optionId, active, onSelect, leading = null, title, sub = null, detail = null, amount = null, badge = null }) {
+export default function WorkspaceRow({ id, optionId, active, onSelect, leading = null, title, sub = null, detail = null, amount = null, badge = null, depth = 0 }) {
   return h('li', {
     id: optionId,
     role: 'option',
     'aria-selected': active ? 'true' : 'false',
     className: classNames(styles.row, !leading && styles.plain),
+    style: { '--hive-depth': depth },
     onClick: () => onSelect(id),
   },
   leading,

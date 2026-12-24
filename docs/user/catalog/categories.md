@@ -7,10 +7,14 @@
 
 ## The tree
 
-- **Add** a category at the top, or select one and add under it. Give it a name per language; its URL part is made
+The list shows every category, each a step in under its parent, with how many subcategories it has; **Search**
+finds a category by name and then shows its whole path. Choose one to see where it sits, with **Edit**, **Add
+below**, **Move** and **Delete** beside the list.
+
+- **Add** in the toolbar adds a category at the top; **Add below** adds one under the chosen category. Give it a name per language; its URL part is made
   from the name, and you can change it.
-- **Move** a selected category, with everything below it, under another one or to the top. A category cannot move
-  under itself, and the tree goes at most six levels deep.
+- **Move** asks where the chosen category goes, with everything below it: the top level or another category. Its own
+  branch is not offered, and the tree goes at most six levels deep.
 - **Position** orders categories among their siblings; equal positions follow the name.
 - **Delete** a category once it has no subcategories and no products: move or remove those first.
 
