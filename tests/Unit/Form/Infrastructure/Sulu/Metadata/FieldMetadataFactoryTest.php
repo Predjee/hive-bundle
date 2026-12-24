@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\HandlerSettingsMetadata;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 
 final class FieldMetadataFactoryTest extends TestCase
@@ -60,7 +61,7 @@ final class FieldMetadataFactoryTest extends TestCase
             $key => static fn (): FieldTypeHandlerInterface => $handler,
         ]), new ServiceLocator($parts));
         $translator = new IdentityTranslator();
-        $factory = new FieldMetadataFactory($registry, $translator, new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator), new NoPaymentProfile());
+        $factory = new FieldMetadataFactory($registry, $translator, new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator), new HandlerSettingsMetadata($translator, new NoPaymentProfile()));
 
         return array_map(strval(...), array_keys($factory->createFromHandler($key, $handler, 'en')->getItems()));
     }

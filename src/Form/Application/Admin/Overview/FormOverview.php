@@ -39,6 +39,23 @@ final readonly class FormOverview
      */
     public function of(FormInterface $form): array
     {
+        $summaries = $this->sections->summaries($form);
+
+        return [
+            'status' => $form->isPublished() ? 'online' : 'draft',
+            'openUntil' => $form->getAvailabilitySettings()->getOpenUntil()?->format(\DATE_ATOM),
+            'hasSteps' => $form->formSteps()->ordered() !== [],
+            'blocks' => (object) $this->blocks($form),
+            'warnings' => $this->warnings($form, $summaries),
+            'summaries' => (object) $this->summariesByTab($summaries),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function blocks(FormInterface $form): array
+    {
         $blocks = [];
         foreach ($this->blocks as $block) {
             $data = $block->read($form);
@@ -47,27 +64,30 @@ final readonly class FormOverview
             }
         }
 
+        return $blocks;
+    }
+
+    /**
+     * Those of other contexts first, then the settings sections that need attention.
+     *
+     * @param array<string, SettingsSummary> $summaries
+     * @return list<array<string, mixed>>
+     */
+    private function warnings(FormInterface $form, array $summaries): array
+    {
         $warnings = [];
         foreach ($this->warnings as $contributor) {
             foreach ($contributor->warnings($form) as $warning) {
                 $warnings[] = $warning->toArray();
             }
         }
-        $summaries = $this->sections->summaries($form);
         foreach ($summaries as $sectionKey => $summary) {
             if ($summary->attention !== null) {
                 $warnings[] = new OverviewWarning($summary->attention, $this->sections->tabOf($sectionKey), $sectionKey, $summary->parameters)->toArray();
             }
         }
 
-        return [
-            'status' => $form->isPublished() ? 'online' : 'draft',
-            'openUntil' => $form->getAvailabilitySettings()->getOpenUntil()?->format(\DATE_ATOM),
-            'hasSteps' => $form->formSteps()->ordered() !== [],
-            'blocks' => (object) $blocks,
-            'warnings' => $warnings,
-            'summaries' => (object) $this->summariesByTab($summaries),
-        ];
+        return $warnings;
     }
 
     /**

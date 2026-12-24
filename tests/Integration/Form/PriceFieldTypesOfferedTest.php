@@ -16,6 +16,8 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldTypePalette;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\HandlerSettingsMetadata;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
@@ -73,10 +75,14 @@ final class PriceFieldTypesOfferedTest extends IntegrationTestCase
         $forms->method('findByUuid')->willReturn($form);
         $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
         $visitor = new FieldMetadataVisitor(
-            $registry,
-            new FieldMetadataFactory($registry, $translator, $conditionFields, $payments),
             $translator,
             $conditionFields,
+            new FieldTypePalette(
+                $registry,
+                new FieldMetadataFactory($registry, $translator, $conditionFields, new HandlerSettingsMetadata($translator, $payments)),
+                $conditionFields,
+                payments: $payments,
+            ),
             forms: $forms,
             payments: $payments,
         );
@@ -94,7 +100,7 @@ final class PriceFieldTypesOfferedTest extends IntegrationTestCase
         $offered = [];
         foreach ($fields->getTypes() as $key => $type) {
             foreach ($type->getTags() as $tag) {
-                if ($tag->getName() === FieldMetadataVisitor::PRESENTATION_TAG) {
+                if ($tag->getName() === FieldTypePalette::PRESENTATION_TAG) {
                     $offered[$key] = (string) $tag->getAttribute('offered');
                 }
             }

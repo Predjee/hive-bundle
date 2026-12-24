@@ -108,6 +108,15 @@ final class OptionSourceRegistry implements ResetInterface
             return [];
         }
 
+        return $this->checked($key, $options);
+    }
+
+    /**
+     * @param list<SourceOption> $options
+     * @return list<SourceOption>
+     */
+    private function checked(string $key, array $options): array
+    {
         $seen = [];
         foreach ($options as $option) {
             // The interface promises SourceOptions, but a source is host code and PHP does not check list contents.

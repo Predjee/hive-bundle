@@ -17,6 +17,8 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldTypePalette;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\HandlerSettingsMetadata;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
@@ -51,7 +53,7 @@ final class FieldMetadataVisitorTest extends TestCase
         self::assertInstanceOf(FieldMetadata::class, $fields);
 
         $presentation = static fn (string $key): array => $fields->getTypes()[$key]
-            ->findTag(FieldMetadataVisitor::PRESENTATION_TAG)?->getAttributes() ?? [];
+            ->findTag(FieldTypePalette::PRESENTATION_TAG)?->getAttributes() ?? [];
 
         self::assertSame([
             'icon' => 'su-envelope',
@@ -60,7 +62,7 @@ final class FieldMetadataVisitorTest extends TestCase
             'offered' => 'true',
         ], $presentation(EmailFieldTypeHandler::KEY));
         self::assertSame([
-            'icon' => FieldMetadataVisitor::DEFAULT_ICON,
+            'icon' => FieldTypePalette::DEFAULT_ICON,
             'category' => 'advanced',
             'priced' => 'true',
             'offered' => 'true',
@@ -118,14 +120,17 @@ final class FieldMetadataVisitorTest extends TestCase
         $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
 
         return new FieldMetadataVisitor(
-            $registry,
-            new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
             $translator,
             $conditionFields,
+            new FieldTypePalette(
+                $registry,
+                new FieldMetadataFactory($registry, $translator, $conditionFields, new HandlerSettingsMetadata($translator, new NoPaymentProfile())),
+                $conditionFields,
+                prices: FieldPrices::calculator([
+                    RatingFieldTypeHandler::KEY => new RatingFieldTypeHandler(),
+                ]),
+            ),
             forms: $forms,
-            prices: FieldPrices::calculator([
-                RatingFieldTypeHandler::KEY => new RatingFieldTypeHandler(),
-            ]),
         );
     }
 }

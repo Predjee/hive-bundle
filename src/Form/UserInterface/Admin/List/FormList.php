@@ -55,10 +55,7 @@ final readonly class FormList
         // Trashed forms stay in the table until the trash item is removed.
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
         $listBuilder->where($fieldDescriptors['kind'], $kind);
-        $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        if ($editable) {
-            $denied = array_values(array_unique([...$denied, ...$this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]));
-        }
+        $denied = $this->deniedUuids($editable);
         if ($denied !== []) {
             $listBuilder->notIn($id, $denied);
         }
@@ -73,6 +70,19 @@ final readonly class FormList
         );
 
         return $representation->toArray();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function deniedUuids(bool $editable): array
+    {
+        $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        if (! $editable) {
+            return $denied;
+        }
+
+        return array_values(array_unique([...$denied, ...$this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]));
     }
 
     /**

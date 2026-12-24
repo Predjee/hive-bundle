@@ -26,93 +26,14 @@ return [
             'configureViews' => 65,
         ],
     ],
-    'Form/Application/Admin/FormStructureSynchronizer.php::FormStructureSynchronizer' => [
-        'methods' => [
-            'syncFields' => 36,
-        ],
-    ],
-    'Form/Application/Admin/Overview/FormOverview.php::FormOverview' => [
-        'methods' => [
-            'of' => 32,
-        ],
-    ],
-    'Form/Application/Admin/StepFieldInput.php::StepFieldInput' => [
-        'constructor' => 10,
-    ],
-    'Form/Application/Condition/ConditionEvaluator.php::ConditionEvaluator' => [
-        'methods' => [
-            'matches' => 32,
-            'sanitizeRows' => 33,
-        ],
-    ],
-    'Form/Application/OptionSource/OptionSourceRegistry.php::OptionSourceRegistry' => [
-        'methods' => [
-            'load' => 32,
-        ],
-    ],
-    'Form/Application/Validation/FormDefinitionValidator.php::FormDefinitionValidator' => [
-        'methods' => [
-            'validate' => 31,
-        ],
-    ],
     'Form/Application/Validation/InvalidFormDefinition.php::InvalidFormDefinition' => [
         'constructor' => 7,
     ],
     'Form/Domain/Definition/FieldDefinition.php::FieldDefinition' => [
         'constructor' => 11,
     ],
-    'Form/Domain/Definition/FormDefinition.php::FormDefinition' => [
-        'methods' => [
-            'asForm' => 41,
-        ],
-    ],
     'Form/Domain/Definition/StepDefinition.php::StepDefinition' => [
         'constructor' => 7,
-    ],
-    // Approved: one getter per method of the @api FormInterface.
-    'Form/Domain/Receipt/Receipt.php::Receipt' => [
-        'methods' => [
-            'getGroupedLines' => 38,
-        ],
-    ],
-    'Form/Infrastructure/Console/ValidateFormsCommand.php::ValidateFormsCommand' => [
-        'methods' => [
-            'execute' => 35,
-        ],
-    ],
-    'Form/Infrastructure/Maker/MakeFieldType.php::MakeFieldType' => [
-        'methods' => [
-            'generate' => 50,
-        ],
-    ],
-    'Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php::FieldMetadataFactory' => [
-        'methods' => [
-            'createFromHandler' => 41,
-            'mapPropertyToMetadata' => 52,
-        ],
-        'constructor' => 7,
-    ],
-    'Form/Infrastructure/Sulu/Metadata/FieldMetadataVisitor.php::FieldMetadataVisitor' => [
-        'methods' => [
-            'visitFormMetadata' => 52,
-        ],
-        'constructor' => 8,
-    ],
-    'Form/Infrastructure/Sulu/Reference/FormReferences.php::FormReferences' => [
-        'methods' => [
-            'referencingResources' => 31,
-        ],
-    ],
-    'Form/UserInterface/Admin/List/FormList.php::FormList' => [
-        'methods' => [
-            'page' => 32,
-        ],
-    ],
-    'Form/UserInterface/Admin/Resource/FormResource.php::FormResource' => [
-        'constructor' => 8,
-    ],
-    'Form/UserInterface/Admin/Resource/StepFieldResource.php::StepFieldResource' => [
-        'constructor' => 10,
     ],
     'Invoicing/Application/Invoice/InvoiceIssuer.php::InvoiceIssuer' => [
         'constructor' => 8,

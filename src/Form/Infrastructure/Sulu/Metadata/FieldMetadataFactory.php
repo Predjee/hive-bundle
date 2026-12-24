@@ -6,21 +6,10 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
-use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
-use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
-use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 
 /**
  * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
@@ -40,35 +29,28 @@ use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
  */
 final readonly class FieldMetadataFactory
 {
-    private FieldSettingsMetadata $settings;
+    private PropertyFieldMetadata $properties;
 
     public function __construct(
         private FieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
-        private FormPaymentProfileInterface $payments,
-        TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
-        private PriceCalculatorInterface $prices = new NullPriceCalculator(),
-        private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
+        private HandlerSettingsMetadata $settings,
     ) {
-        $this->settings = new FieldSettingsMetadata($translator, $taxRates);
+        $this->properties = new PropertyFieldMetadata($translator);
     }
 
     public function createFromHandler(string $key, FieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
     {
         $fieldType = new FormMetadata();
         $fieldType->setKey($key);
-
         $fieldType->setTitle(
             $this->translator->trans('yiggle_hive.form.field.type.' . $key, [], 'admin', $locale),
             $locale
         );
 
-        $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
-
-        // Row fields are stored inside their group, not as fields of their own, so only the form's fields take sources.
-        $sources = $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels() : [];
-        $priced = $this->prices->pricesFieldType($key);
+        $this->settings->addCommon($fieldType, $handler, $locale);
+        $sources = $this->settings->optionSources($handler, $prefillable);
         foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
             if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
                 $this->settings->addOptionSource($fieldType, $sources, $locale);
@@ -76,22 +58,7 @@ final readonly class FieldMetadataFactory
             }
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
-
-        if ($priced && $this->payments->chargesTax()) {
-            $this->settings->addVat($fieldType, $locale);
-        }
-
-        $roles = array_values(array_filter(
-            $handler->getFieldRoles(),
-            fn (FieldRole $role): bool => (! $role->isForPayments() || $this->payments->offersPayments()) && (! $role->isForTax() || $this->payments->chargesTax()),
-        ));
-        if ($prefillable && $roles !== []) {
-            $this->settings->addRole($fieldType, $roles, $locale);
-        }
-
-        if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
-            $this->settings->addPrefill($fieldType, $locale, ! $handler instanceof FixedValueFieldTypeInterface);
-        }
+        $this->settings->addAfterProperties($fieldType, $key, $handler, $locale, $prefillable);
 
         return $fieldType;
     }
@@ -106,50 +73,50 @@ final readonly class FieldMetadataFactory
             return;
         }
 
-        $field = new FieldMetadata((string) $name);
-        $field->setType($config['type'] ?? 'text_line');
-        $field->setColSpan((int) ($config['colspan'] ?? 12));
-
-        $labelKey = $config['meta']['title'] ?? ('yiggle_hive.form.field.' . $name);
-        $label = $this->translator->trans($labelKey, [], 'admin', $locale);
-        if ($field->getType() === 'checkbox') {
-            $field->addOption(FieldSettingsMetadata::inlineLabel($label, $locale));
-        } else {
-            $field->setLabel($label, $locale);
-        }
-
-        if (isset($config['visibleCondition'])) {
-            $field->setVisibleCondition((string) $config['visibleCondition']);
-        }
-        if (isset($config['disabledCondition'])) {
-            $field->setDisabledCondition((string) $config['disabledCondition']);
-        }
-        if (isset($config['params'])) {
-            $this->applyParams($field, $config['params'], $locale);
-        }
-
+        $field = $this->properties->of((string) $name, $config, $locale);
         if ($field->getType() === 'block' && isset($config['types'])) {
-            if (! empty($config['types'])) {
-                $firstTypeKey = array_key_first($config['types']);
-                $field->setDefaultType((string) $firstTypeKey);
-            }
-            foreach ($config['types'] as $typeName => $typeConfig) {
-                if ($this->registry->has((string) $typeName)) {
-                    $type = $this->createFromHandler((string) $typeName, $this->registry->get((string) $typeName), $locale, $name !== 'rowFields');
-                    if ($name === 'rowFields') {
-                        $type->addItem($this->conditionFields->createConditionField('row', $locale));
-                    }
-                } else {
-                    $type = $this->createCustomType((string) $typeName, $typeConfig, $locale);
-                    if ($name === 'options') {
-                        $type->addItem($this->conditionFields->createConditionField('option', $locale));
-                    }
-                }
-                $field->addType($type);
-            }
+            $this->addBlockTypes($field, (string) $name, $config['types'], $locale);
         }
 
         $parent->addItem($field);
+    }
+
+    /**
+     * A registered field type inside a block is built as a field of its own; rows and options get a condition.
+     *
+     * @param array<string, array{meta?: SuluPropertyMeta, properties?: list<mixed>}> $types
+     */
+    private function addBlockTypes(FieldMetadata $field, string $name, array $types, string $locale): void
+    {
+        if ($types !== []) {
+            $field->setDefaultType((string) array_key_first($types));
+        }
+
+        foreach ($types as $typeName => $typeConfig) {
+            $field->addType($this->blockType($name, (string) $typeName, $typeConfig, $locale));
+        }
+    }
+
+    /**
+     * @param array{meta?: SuluPropertyMeta, properties?: list<mixed>} $config
+     */
+    private function blockType(string $block, string $typeName, array $config, string $locale): FormMetadata
+    {
+        if (! $this->registry->has($typeName)) {
+            $type = $this->createCustomType($typeName, $config, $locale);
+            if ($block === 'options') {
+                $type->addItem($this->conditionFields->createConditionField('option', $locale));
+            }
+
+            return $type;
+        }
+
+        $type = $this->createFromHandler($typeName, $this->registry->get($typeName), $locale, $block !== 'rowFields');
+        if ($block === 'rowFields') {
+            $type->addItem($this->conditionFields->createConditionField('row', $locale));
+        }
+
+        return $type;
     }
 
     /**
@@ -194,39 +161,5 @@ final readonly class FieldMetadataFactory
         }
 
         return $subType;
-    }
-
-    /**
-     * @param list<SuluParam> $params
-     */
-    private function applyParams(FieldMetadata $field, array $params, string $locale): void
-    {
-        foreach ($params as $param) {
-            if ($param['name'] === '') {
-                continue;
-            }
-            $option = new OptionMetadata();
-            $option->setName((string) $param['name']);
-            $type = (string) ($param['type'] ?? 'string');
-            $option->setType($type);
-            $value = $param['value'] ?? null;
-
-            if ($type === 'collection') {
-                foreach ((array) $value as $row) {
-                    if (! isset($row['name'])) {
-                        continue;
-                    }
-                    $vo = new OptionMetadata();
-                    $vo->setName((string) $row['name']);
-                    if (isset($row['title'])) {
-                        $vo->setTitle($this->translator->trans((string) $row['title'], [], 'admin', $locale), $locale);
-                    }
-                    $option->addValueOption($vo);
-                }
-            } else {
-                $option->setValue(is_scalar($value) ? (string) $value : json_encode($value));
-            }
-            $field->addOption($option);
-        }
     }
 }

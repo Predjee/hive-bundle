@@ -139,42 +139,54 @@ final readonly class FormStructureSynchronizer
             if (isset($keptFields[$sfUuid])) {
                 $sfUuid = $this->ensureUuid(null);
             }
-
-            $sf = $existingFields[$sfUuid] ?? null;
-
-            if ($sf === null) {
-                $field = new Field();
-                $sf = new StepField($step, $field, $sfUuid);
-                $step->addStepField($sf);
-            } else {
-                $sf->moveTo($step);
-                $field = $sf->getField();
-            }
+            $sf = $this->stepFieldFor($step, $sfUuid, $existingFields);
 
             try {
-                $this->applyField($field, $fieldInput);
-                $sf->showWhen($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
+                $this->applyField($sf->getField(), $fieldInput);
+                $sf->showWhen($this->conditions->parse($fieldInput->conditions, $fieldInput->displayName()));
             } catch (InvalidFormDefinition $exception) {
                 throw $exception->at($step->getUuid(), $fieldInput->id);
             }
-
             $sf->placeAt($index);
-            $sf->resize($fieldInput->width);
-            $sf->makeRequired($fieldInput->required);
-            $sf->includeInAdminMail($fieldInput->includeInAdminMail ?? false);
-            $sf->includeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
+            self::applySettings($sf, $fieldInput->settings);
 
             $keptFields[$sfUuid] = true;
         }
     }
 
+    /**
+     * @param array<string, StepField> $existingFields
+     */
+    private function stepFieldFor(Step $step, string $uuid, array $existingFields): StepField
+    {
+        $stepField = $existingFields[$uuid] ?? null;
+        if ($stepField !== null) {
+            $stepField->moveTo($step);
+
+            return $stepField;
+        }
+
+        $stepField = new StepField($step, new Field(), $uuid);
+        $step->addStepField($stepField);
+
+        return $stepField;
+    }
+
     private function applyField(Field $field, StepFieldInput $input): void
     {
-        $field->rename($input->name);
-        $field->relabel($input->label);
-        $field->changeType($input->type);
-        $field->configure($this->conditions->configWithConditions($input->getExtraData(), $input->label ?: $input->name));
+        $field->rename($input->field->name);
+        $field->relabel($input->field->label);
+        $field->changeType($input->field->type);
+        $field->configure($this->conditions->configWithConditions($input->field->rawConfig, $input->displayName()));
 
         $this->optionSources->applyTo($field);
+    }
+
+    private static function applySettings(StepField $stepField, StepFieldSettingsInput $settings): void
+    {
+        $stepField->resize($settings->width);
+        $stepField->makeRequired($settings->required);
+        $stepField->includeInAdminMail($settings->includeInAdminMail ?? false);
+        $stepField->includeInCustomerMail($settings->includeInCustomerMail ?? false);
     }
 }

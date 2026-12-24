@@ -101,19 +101,19 @@ final readonly class FormStructureRules
     private function assertFieldNames(StepInput $stepInput): void
     {
         $fieldInputs = array_values($stepInput->fields);
-        $problem = $this->nameProblem(array_map(static fn (StepFieldInput $input): string => $input->name, $fieldInputs), $stepInput->title);
+        $problem = $this->nameProblem(array_map(static fn (StepFieldInput $input): string => $input->field->name, $fieldInputs), $stepInput->title);
         if ($problem !== null) {
             throw new InvalidFormDefinition($problem[1], stepId: $stepInput->id, fieldId: $fieldInputs[$problem[0]]->id);
         }
 
         foreach ($fieldInputs as $fieldInput) {
-            $rows = $fieldInput->getExtraData()['rowFields'] ?? null;
+            $rows = $fieldInput->field->rawConfig['rowFields'] ?? null;
             if (! \is_array($rows)) {
                 continue;
             }
             $problem = $this->nameProblem(
                 array_map(static fn (mixed $row): string => \is_array($row) && \is_scalar($row['name'] ?? null) ? (string) $row['name'] : '', array_values($rows)),
-                $fieldInput->label ?: $fieldInput->name,
+                $fieldInput->displayName(),
             );
             if ($problem !== null) {
                 throw new InvalidFormDefinition($problem[1], stepId: $stepInput->id, fieldId: $fieldInput->id, row: $problem[0]);
@@ -152,7 +152,7 @@ final readonly class FormStructureRules
         $seen = [];
         foreach ($stepInputs as $stepInput) {
             foreach ($stepInput->fields as $fieldInput) {
-                $param = $fieldInput->getExtraData()['prefillParam'] ?? null;
+                $param = $fieldInput->field->rawConfig['prefillParam'] ?? null;
                 if (! \is_string($param) || trim($param) === '') {
                     continue;
                 }

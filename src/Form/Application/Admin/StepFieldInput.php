@@ -4,40 +4,27 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\Hive\Shared\Domain\Types;
-
 /**
- * @phpstan-import-type Config from Types
- *
  * @internal
  */
 final readonly class StepFieldInput
 {
     /**
-     * @param Config $rawConfig
+     * @param array<string, mixed>|null $conditions
      */
     public function __construct(
-        public string $type,
-        public string $name,
-        public string $label,
+        public FieldInput $field,
         public ?string $id = null,
-        public int $width = 100,
-        public bool $required = false,
-        public ?bool $includeInAdminMail = null,
-        public ?bool $includeInCustomerMail = null,
-        public array $rawConfig = [],
-        /**
-         * @var array<string, mixed>|null
-         */
+        public StepFieldSettingsInput $settings = new StepFieldSettingsInput(),
         public ?array $conditions = null,
     ) {
     }
 
     /**
-     * @return Config
+     * The label, or the name while the editor has not labelled it.
      */
-    public function getExtraData(): array
+    public function displayName(): string
     {
-        return $this->rawConfig;
+        return $this->field->label ?: $this->field->name;
     }
 }

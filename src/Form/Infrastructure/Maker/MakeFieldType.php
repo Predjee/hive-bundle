@@ -10,6 +10,7 @@ use Symfony\Bundle\MakerBundle\Generator;
 use Symfony\Bundle\MakerBundle\InputConfiguration;
 use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
 use Symfony\Bundle\MakerBundle\Str;
+use Symfony\Bundle\MakerBundle\Util\ClassNameDetails;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -55,6 +56,24 @@ final class MakeFieldType extends AbstractMaker
             'key' => $key,
         ]);
 
+        $this->generateTest($generator, $handler, $key);
+        $snippets = $this->translations($generator, $key, $label);
+
+        $generator->writeChanges();
+        $this->writeSuccessMessage($io);
+        foreach ($snippets as $path => $snippet) {
+            $io->text(\sprintf('Add the field type label to <info>%s</info>:', $path));
+            $io->writeln($snippet);
+        }
+
+        $io->text([
+            'Next: build the Symfony form options in <info>buildSymfonyOptions()</info> and the admin settings in <info>getSuluProperties()</info>.',
+            'Rebuild nothing: the admin picks up the new type from its metadata.',
+        ]);
+    }
+
+    private function generateTest(Generator $generator, ClassNameDetails $handler, string $key): void
+    {
         $test = $generator->createClassNameDetails($handler->getShortName() . 'Test', 'Tests\\HiveForm\\FieldType\\');
         $generator->generateFile(
             'tests/HiveForm/FieldType/' . $test->getShortName() . '.php',
@@ -67,13 +86,18 @@ final class MakeFieldType extends AbstractMaker
                 'key' => $key,
             ],
         );
+    }
 
+    /**
+     * A host's existing translation file is never overwritten; its snippet is shown instead.
+     *
+     * @return array<string, string> the snippets to add by hand, by path
+     */
+    private function translations(Generator $generator, string $key, string $label): array
+    {
         $snippets = [];
-        foreach ([
-            'en' => $label,
-            'nl' => $label,
-        ] as $locale => $title) {
-            $snippet = \sprintf("yiggle_hive:\n  form:\n    field:\n      type:\n        %s: \"%s\"\n", $key, $title);
+        foreach (['en', 'nl'] as $locale) {
+            $snippet = \sprintf("yiggle_hive:\n  form:\n    field:\n      type:\n        %s: \"%s\"\n", $key, $label);
             $path = \sprintf('translations/admin.%s.yaml', $locale);
             if (is_file($generator->getRootDirectory() . '/' . $path)) {
                 $snippets[$path] = $snippet;
@@ -82,16 +106,6 @@ final class MakeFieldType extends AbstractMaker
             }
         }
 
-        $generator->writeChanges();
-        $this->writeSuccessMessage($io);
-
-        foreach ($snippets as $path => $snippet) {
-            $io->text(\sprintf('Add the field type label to <info>%s</info>:', $path));
-            $io->writeln($snippet);
-        }
-        $io->text([
-            'Next: build the Symfony form options in <info>buildSymfonyOptions()</info> and the admin settings in <info>getSuluProperties()</info>.',
-            'Rebuild nothing: the admin picks up the new type from its metadata.',
-        ]);
+        return $snippets;
     }
 }

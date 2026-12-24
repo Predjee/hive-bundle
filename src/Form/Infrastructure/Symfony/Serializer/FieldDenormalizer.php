@@ -18,6 +18,12 @@ final class FieldDenormalizer implements DenormalizerInterface, DenormalizerAwar
 
     public const string CONTEXT_ALREADY_CALLED = 'yiggle_hive_field_denormalizer_called';
 
+    private const array STEP_FIELD_KEYS = ['id', 'conditions'];
+
+    private const array FIELD_KEYS = ['type', 'name', 'label'];
+
+    private const array SETTINGS_KEYS = ['width', 'required', 'includeInAdminMail', 'includeInCustomerMail'];
+
     #[\Override]
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
@@ -27,12 +33,24 @@ final class FieldDenormalizer implements DenormalizerInterface, DenormalizerAwar
             throw new \InvalidArgumentException('Field data must be an array.');
         }
 
-        $baseKeys = ['id', 'type', 'name', 'label', 'width', 'required', 'includeInAdminMail', 'includeInCustomerMail', 'conditions'];
+        $field = self::only($data, self::FIELD_KEYS);
+        $field['rawConfig'] = array_diff_key($data, array_flip([...self::STEP_FIELD_KEYS, ...self::FIELD_KEYS, ...self::SETTINGS_KEYS]));
 
-        $normalizedData = array_intersect_key($data, array_flip($baseKeys));
-        $normalizedData['rawConfig'] = array_diff_key($data, array_flip($baseKeys));
+        return $this->denormalizer->denormalize([
+            ...self::only($data, self::STEP_FIELD_KEYS),
+            'field' => $field,
+            'settings' => self::only($data, self::SETTINGS_KEYS),
+        ], $type, $format, $context);
+    }
 
-        return $this->denormalizer->denormalize($normalizedData, $type, $format, $context);
+    /**
+     * @param array<mixed> $data
+     * @param list<string> $keys
+     * @return array<mixed>
+     */
+    private static function only(array $data, array $keys): array
+    {
+        return array_intersect_key($data, array_flip($keys));
     }
 
     #[\Override]

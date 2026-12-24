@@ -31,8 +31,7 @@ final readonly class FormReferences implements FormReferencesInterface
             return [];
         }
 
-        $resources = [];
-        $rows = $this->references->findFlatBy(
+        return self::perResource($this->references->findFlatBy(
             [
                 'resourceKey' => FormAdminKeys::RESOURCE_KEY,
                 'resourceId' => $formId,
@@ -40,8 +39,16 @@ final readonly class FormReferences implements FormReferencesInterface
             [],
             ['referenceResourceKey', 'referenceResourceId', 'referenceTitle'],
             true,
-        );
+        ));
+    }
 
+    /**
+     * @param iterable<array<string, mixed>> $rows
+     * @return list<array{id: string, resourceKey: string, title: string}>
+     */
+    private static function perResource(iterable $rows): array
+    {
+        $resources = [];
         foreach ($rows as $row) {
             if (! isset($row['referenceResourceKey'], $row['referenceResourceId'], $row['referenceTitle'])) {
                 continue;

@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
+
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * One property a field type declares, without the types of a block.
+ *
+ * @phpstan-import-type SuluParam from FieldMetadataFactory
+ * @phpstan-import-type SuluPropertyConfig from FieldMetadataFactory
+ *
+ * @internal
+ */
+final readonly class PropertyFieldMetadata
+{
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    /**
+     * @param SuluPropertyConfig $config
+     */
+    public function of(string $name, array $config, string $locale): FieldMetadata
+    {
+        $field = new FieldMetadata($name);
+        $field->setType($config['type'] ?? 'text_line');
+        $field->setColSpan((int) ($config['colspan'] ?? 12));
+
+        $label = $this->translator->trans($config['meta']['title'] ?? ('yiggle_hive.form.field.' . $name), [], 'admin', $locale);
+        if ($field->getType() === 'checkbox') {
+            $field->addOption(FieldSettingsMetadata::inlineLabel($label, $locale));
+        } else {
+            $field->setLabel($label, $locale);
+        }
+
+        if (isset($config['visibleCondition'])) {
+            $field->setVisibleCondition((string) $config['visibleCondition']);
+        }
+        if (isset($config['disabledCondition'])) {
+            $field->setDisabledCondition((string) $config['disabledCondition']);
+        }
+        foreach ($config['params'] ?? [] as $param) {
+            if ($param['name'] !== '') {
+                $field->addOption($this->option($param, $locale));
+            }
+        }
+
+        return $field;
+    }
+
+    /**
+     * @param SuluParam $param
+     */
+    private function option(array $param, string $locale): OptionMetadata
+    {
+        $option = new OptionMetadata();
+        $option->setName((string) $param['name']);
+        $type = (string) ($param['type'] ?? 'string');
+        $option->setType($type);
+        $value = $param['value'] ?? null;
+        if ($type !== 'collection') {
+            $option->setValue(\is_scalar($value) ? (string) $value : json_encode($value));
+
+            return $option;
+        }
+
+        foreach ((array) $value as $row) {
+            if (! isset($row['name'])) {
+                continue;
+            }
+            $valueOption = new OptionMetadata();
+            $valueOption->setName((string) $row['name']);
+            if (isset($row['title'])) {
+                $valueOption->setTitle($this->translator->trans((string) $row['title'], [], 'admin', $locale), $locale);
+            }
+            $option->addValueOption($valueOption);
+        }
+
+        return $option;
+    }
+}

@@ -36,6 +36,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormResource;
+use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormSettingsResource;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
@@ -168,7 +169,7 @@ final class FormAdminController extends AbstractController
      */
     private function resource(FormInterface $form): FormResource
     {
-        return FormResource::fromEntity($form, $this->sections->read($form), $this->sections->readOnly(), $this->sections->hidden(), $this->sections->summaries($form));
+        return FormResource::fromEntity($form, FormSettingsResource::of($this->sections, $form));
     }
 
     private function write(CreateFormMessage|ModifyFormMessage $message): FormInterface

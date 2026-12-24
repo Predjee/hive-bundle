@@ -19,6 +19,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldTypePalette;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\HandlerSettingsMetadata;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
@@ -112,26 +114,30 @@ final class FieldTypeMetadataTranslationsTest extends IntegrationTestCase
         $registry = self::service(FieldTypeRegistryInterface::class);
         $translator = StrictTranslator::ofBundle();
         $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
+        $settings = new HandlerSettingsMetadata(
+            $translator,
+            $payments,
+            // Every category has a rate, so the second reduced rate is offered too.
+            new class() implements TaxRatePercentagesInterface {
+                public function current(): array
+                {
+                    return array_fill_keys(array_map(static fn (TaxCategory $category): string => $category->value, TaxCategory::cases()), '10');
+                }
+            },
+            self::service(PriceCalculatorInterface::class),
+            self::service(OptionSourceRegistry::class),
+        );
+
         return new FieldMetadataVisitor(
-            $registry,
-            new FieldMetadataFactory(
-                $registry,
-                $translator,
-                $conditionFields,
-                $payments,
-                // Every category has a rate, so the second reduced rate is offered too.
-                new class() implements TaxRatePercentagesInterface {
-                    public function current(): array
-                    {
-                        return array_fill_keys(array_map(static fn (TaxCategory $category): string => $category->value, TaxCategory::cases()), '10');
-                    }
-                },
-                self::service(PriceCalculatorInterface::class),
-                self::service(OptionSourceRegistry::class),
-            ),
             $translator,
             $conditionFields,
-            prices: self::service(PriceCalculatorInterface::class),
+            new FieldTypePalette(
+                $registry,
+                new FieldMetadataFactory($registry, $translator, $conditionFields, $settings),
+                $conditionFields,
+                prices: self::service(PriceCalculatorInterface::class),
+                payments: $payments,
+            ),
             payments: $payments,
         );
 

@@ -97,30 +97,50 @@ final readonly class FormDefinition
         $live->isPublished() ? $form->publish() : $form->unpublish();
 
         foreach ($this->steps as $stepDefinition) {
-            $step = new Step($stepDefinition->uuid, $stepDefinition->kindStep);
-            $step->retitle($stepDefinition->title)
-                ->placeAt($stepDefinition->position)
-                ->instruct($stepDefinition->instruction)
-                ->showWhen($stepDefinition->conditions !== null ? ConditionSet::fromArray($stepDefinition->conditions) : null);
-            foreach ($stepDefinition->fields as $position => $fieldDefinition) {
-                $field = new Field();
-                $field->rename($fieldDefinition->name)
-                    ->relabel($fieldDefinition->label)
-                    ->changeType($fieldDefinition->type)
-                    ->configure($fieldDefinition->config);
-                $stepField = new StepField($step, $field, $fieldDefinition->uuid);
-                $stepField->placeAt($position)
-                    ->makeRequired($fieldDefinition->required)
-                    ->resize($fieldDefinition->width)
-                    ->includeInAdminMail($fieldDefinition->includeInAdminMail)
-                    ->includeInCustomerMail($fieldDefinition->includeInCustomerMail)
-                    ->chargeBasePrice($fieldDefinition->basePrice)
-                    ->showWhen($fieldDefinition->conditions !== null ? ConditionSet::fromArray($fieldDefinition->conditions) : null);
-                $step->addStepField($stepField);
-            }
-            $form->formSteps()->add($step);
+            $form->formSteps()->add(self::stepOf($stepDefinition));
         }
 
         return $form;
+    }
+
+    private static function stepOf(StepDefinition $definition): Step
+    {
+        $step = new Step($definition->uuid, $definition->kindStep);
+        $step->retitle($definition->title)
+            ->placeAt($definition->position)
+            ->instruct($definition->instruction)
+            ->showWhen(self::conditions($definition->conditions));
+        foreach ($definition->fields as $position => $fieldDefinition) {
+            $step->addStepField(self::stepFieldOf($step, $position, $fieldDefinition));
+        }
+
+        return $step;
+    }
+
+    private static function stepFieldOf(Step $step, int $position, FieldDefinition $definition): StepField
+    {
+        $field = new Field();
+        $field->rename($definition->name)
+            ->relabel($definition->label)
+            ->changeType($definition->type)
+            ->configure($definition->config);
+        $stepField = new StepField($step, $field, $definition->uuid);
+        $stepField->placeAt($position)
+            ->makeRequired($definition->required)
+            ->resize($definition->width)
+            ->includeInAdminMail($definition->includeInAdminMail)
+            ->includeInCustomerMail($definition->includeInCustomerMail)
+            ->chargeBasePrice($definition->basePrice)
+            ->showWhen(self::conditions($definition->conditions));
+
+        return $stepField;
+    }
+
+    /**
+     * @param array<string, mixed>|null $data
+     */
+    private static function conditions(?array $data): ?ConditionSet
+    {
+        return $data !== null ? ConditionSet::fromArray($data) : null;
     }
 }

@@ -39,8 +39,22 @@ final readonly class FormDefinitionValidator
     public function validate(FormInterface $form): array
     {
         $fields = $this->fieldIndex($form);
-        $problems = $this->scanSteps($form, $fields);
+        $problems = [...$this->scanSteps($form, $fields), ...$this->mailProblems($form, $fields)];
+        foreach ($this->checks as $check) {
+            $problems = [...$problems, ...$check->problems($form)];
+        }
 
+        return $problems;
+    }
+
+    /**
+     * @param array<string, array<string, array{options: list<string>|null}>> $fields
+     *
+     * @return list<string>
+     */
+    private function mailProblems(FormInterface $form, array $fields): array
+    {
+        $problems = [];
         foreach ($form->getMailSettings()->adminMail()->receivers() as $index => $receiver) {
             $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
             if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
@@ -59,10 +73,6 @@ final readonly class FormDefinitionValidator
 
         if (! $form->getMailSettings()->customerMail()->isDisabled() && ($form->getMailSettings()->customerMail()->toField() ?? '') === '') {
             $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
-        }
-
-        foreach ($this->checks as $check) {
-            $problems = [...$problems, ...$check->problems($form)];
         }
 
         return $problems;

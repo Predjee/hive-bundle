@@ -7,69 +7,44 @@ namespace Yiggle\Hive\Form\UserInterface\Admin\Resource;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
+ * The field type's settings sit next to the step field's own keys, as the builder edits them.
+ *
  * @internal
  */
 final readonly class StepFieldResource implements \JsonSerializable
 {
     /**
-     * @var mixed[]
+     * @param array<string, mixed> $values
      */
-    private array $dynamicData;
-
-    /**
-     * @param array<string, mixed>|null $conditions
-     */
-    public function __construct(
-        public string $id,
-        public string $type,
-        public string $name,
-        public string $label,
-        public int $width,
-        public bool $required,
-        public bool $includeInAdminMail,
-        public bool $includeInCustomerMail,
-        public ?array $conditions = null,
-        mixed ...$extra,
+    private function __construct(
+        private array $values,
     ) {
-        $this->dynamicData = $extra;
     }
 
     public static function fromEntity(StepField $stepField): self
     {
         $field = $stepField->getField();
-        $config = $field->getConfig();
 
-        return new self(
-            $stepField->getUuid(),
-            $field->getType(),
-            $field->getName(),
-            $field->getLabel(),
-            $stepField->getWidth(),
-            $stepField->isRequired(),
-            $stepField->isIncludeInAdminMail(),
-            $stepField->isIncludeInCustomerMail(),
-            $stepField->getConditions()?->toArray(),
-            ...$config
-        );
+        return new self([
+            'id' => $stepField->getUuid(),
+            'type' => $field->getType(),
+            'name' => $field->getName(),
+            'label' => $field->getLabel(),
+            'width' => $stepField->getWidth(),
+            'required' => $stepField->isRequired(),
+            'includeInAdminMail' => $stepField->isIncludeInAdminMail(),
+            'includeInCustomerMail' => $stepField->isIncludeInCustomerMail(),
+            ...$field->getConfig(),
+            'conditions' => $stepField->getConditions()?->toArray(),
+        ]);
     }
 
     /**
-     * @return mixed[]
+     * @return array<string, mixed>
      */
     #[\Override]
     public function jsonSerialize(): array
     {
-        return [
-            'id' => $this->id,
-            'type' => $this->type,
-            'name' => $this->name,
-            'label' => $this->label,
-            'width' => $this->width,
-            'required' => $this->required,
-            'includeInAdminMail' => $this->includeInAdminMail,
-            'includeInCustomerMail' => $this->includeInCustomerMail,
-            ...$this->dynamicData,
-            'conditions' => $this->conditions,
-        ];
+        return $this->values;
     }
 }

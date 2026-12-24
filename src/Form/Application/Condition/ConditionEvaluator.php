@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Form\Application\Condition;
 
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
@@ -19,6 +18,11 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
  */
 final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
 {
+    public function __construct(
+        private ConditionRuleMatcher $rules = new ConditionRuleMatcher(),
+    ) {
+    }
+
     public function isSatisfied(ConditionSet $conditions, array $answers): bool
     {
         foreach ($conditions->rules as $rule) {
@@ -26,7 +30,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
                 return false;
             }
         }
-        $matches = array_map(fn (ConditionRule $rule): bool => $this->matches($rule, $answers[$rule->field->stepUuid][$rule->field->fieldName]), $conditions->rules);
+        $matches = array_map(fn (ConditionRule $rule): bool => $this->rules->matches($rule, $answers[$rule->field->stepUuid][$rule->field->fieldName]), $conditions->rules);
 
         return $conditions->match === 'all' ? ! \in_array(false, $matches, true) : \in_array(true, $matches, true);
     }
@@ -134,34 +138,57 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
     {
         $result = [];
         foreach ($rows as $key => $row) {
-            if (! \is_array($row)) {
-                continue;
+            if (\is_array($row)) {
+                $result[$key] = $this->sanitizeRow($rowFields, $row, $answers);
             }
-
-            $rowAnswers = [];
-            $clean = [];
-            foreach ($rowFields as $rowField) {
-                if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
-                    continue;
-                }
-
-                $name = $rowField['name'];
-                $context = $this->rowContext($answers, $rowAnswers);
-                $conditions = $this->conditionsFrom($rowField['conditions'] ?? null);
-                if ($conditions !== null && ! $this->isSatisfied($conditions, $context)) {
-                    continue;
-                }
-
-                $rowAnswers[$name] = $this->sanitize($rowField, $row[$name] ?? null, $context);
-                if (\array_key_exists($name, $row)) {
-                    $clean[$name] = $rowAnswers[$name];
-                }
-            }
-
-            $result[$key] = $clean;
         }
 
         return $result;
+    }
+
+    /**
+     * Only the visible row fields the row answered.
+     *
+     * @param array<mixed> $rowFields
+     * @param array<mixed> $row
+     * @param array<string, array<string, mixed>> $answers
+     * @return array<string, mixed>
+     */
+    private function sanitizeRow(array $rowFields, array $row, array $answers): array
+    {
+        $rowAnswers = [];
+        foreach (self::namedRowFields($rowFields) as $name => $rowField) {
+            $context = $this->rowContext($answers, $rowAnswers);
+            if ($this->isShown($rowField, $context)) {
+                $rowAnswers[$name] = $this->sanitize($rowField, $row[$name] ?? null, $context);
+            }
+        }
+
+        return array_intersect_key($rowAnswers, $row);
+    }
+
+    /**
+     * @param array<mixed> $rowFields
+     * @return \Generator<string, array<mixed>>
+     */
+    private static function namedRowFields(array $rowFields): \Generator
+    {
+        foreach ($rowFields as $rowField) {
+            if (\is_array($rowField) && \is_string($rowField['name'] ?? null)) {
+                yield $rowField['name'] => $rowField;
+            }
+        }
+    }
+
+    /**
+     * @param array<mixed> $rowField
+     * @param array<string, array<string, mixed>> $context
+     */
+    private function isShown(array $rowField, array $context): bool
+    {
+        $conditions = $this->conditionsFrom($rowField['conditions'] ?? null);
+
+        return $conditions === null || $this->isSatisfied($conditions, $context);
     }
 
     /**
@@ -188,65 +215,5 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         } catch (\InvalidArgumentException) {
             return null;
         }
-    }
-
-    private function matches(ConditionRule $rule, mixed $answer): bool
-    {
-        if ($answer instanceof \DateTimeInterface) {
-            $answer = $answer->format('Y-m-d');
-        }
-        if (! \is_scalar($answer) && ! \is_array($answer) && $answer !== null) {
-            return false;
-        }
-        if ($rule->operator === ConditionOperator::IsFilled || $rule->operator === ConditionOperator::IsEmpty) {
-            $empty = $answer === null || $answer === false || $answer === [] || (\is_string($answer) && trim($answer) === '');
-
-            return $rule->operator === ConditionOperator::IsEmpty ? $empty : ! $empty;
-        }
-        if (\is_float($answer) && ! is_finite($answer)) {
-            return false;
-        }
-        if (\is_array($answer) && (! array_is_list($answer) || ! array_all($answer, static fn (mixed $value): bool => \is_scalar($value) && (! \is_float($value) || is_finite($value))))) {
-            return false;
-        }
-
-        return match ($rule->operator) {
-            ConditionOperator::Is => $this->contains($answer, [$rule->value]),
-            ConditionOperator::IsNot => ! $this->contains($answer, [$rule->value]),
-            ConditionOperator::IsOneOf => $this->contains($answer, $rule->value),
-            ConditionOperator::IsNoneOf => ! $this->contains($answer, $rule->value),
-            ConditionOperator::IsChecked => \in_array($answer, [true, 1, '1', 'true', 'on'], true),
-            ConditionOperator::IsNotChecked => \in_array($answer, [null, false, 0, '0', '', 'false', 'off'], true),
-            ConditionOperator::GreaterThan => $this->isNumeric($answer) && $answer > $rule->value,
-            ConditionOperator::LessThan => $this->isNumeric($answer) && $answer < $rule->value,
-            ConditionOperator::Contains => \is_string($answer) && \is_string($rule->value) && mb_stripos($answer, trim($rule->value)) !== false,
-        };
-    }
-
-    /**
-     * @param list<mixed> $expected
-     */
-    private function contains(mixed $answer, array $expected): bool
-    {
-        $values = \is_array($answer) ? $answer : [$answer];
-        foreach ($values as $value) {
-            foreach ($expected as $candidate) {
-                if (\is_scalar($value) && \is_scalar($candidate) && $this->scalarString($value) === $this->scalarString($candidate)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private function scalarString(string|int|float|bool $value): string
-    {
-        return \is_bool($value) ? ($value ? '1' : '0') : (string) $value;
-    }
-
-    private function isNumeric(mixed $value): bool
-    {
-        return (\is_int($value) || \is_float($value) || \is_string($value)) && is_numeric($value) && is_finite((float) $value);
     }
 }

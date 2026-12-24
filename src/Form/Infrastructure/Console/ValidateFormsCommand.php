@@ -11,6 +11,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
@@ -45,19 +46,7 @@ final class ValidateFormsCommand extends Command
             return \is_string($uuid) ? Command::FAILURE : Command::SUCCESS;
         }
 
-        $invalid = 0;
-        foreach ($forms as $form) {
-            $problems = $this->validator->validate($form);
-            if ($problems === []) {
-                $io->writeln(\sprintf('<info>✔</info> %s <comment>(%s)</comment>', $form->getTitle(), $form->getUuid()));
-                continue;
-            }
-
-            ++$invalid;
-            $io->section(\sprintf('%s (%s)', $form->getTitle(), $form->getUuid()));
-            $io->listing($problems);
-        }
-
+        $invalid = \count(array_filter($forms, fn (FormInterface $form): bool => ! $this->report($io, $form)));
         if ($invalid > 0) {
             $io->error(\sprintf('%d of %d forms have problems.', $invalid, \count($forms)));
 
@@ -67,5 +56,23 @@ final class ValidateFormsCommand extends Command
         $io->success(\sprintf('All %d forms are valid.', \count($forms)));
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * @return bool whether the form is valid
+     */
+    private function report(SymfonyStyle $io, FormInterface $form): bool
+    {
+        $problems = $this->validator->validate($form);
+        if ($problems === []) {
+            $io->writeln(\sprintf('<info>✔</info> %s <comment>(%s)</comment>', $form->getTitle(), $form->getUuid()));
+
+            return true;
+        }
+
+        $io->section(\sprintf('%s (%s)', $form->getTitle(), $form->getUuid()));
+        $io->listing($problems);
+
+        return false;
     }
 }

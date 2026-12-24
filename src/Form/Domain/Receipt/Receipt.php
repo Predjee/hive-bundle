@@ -126,30 +126,7 @@ final readonly class Receipt implements ReceiptInterface
                 continue;
             }
 
-            $groups[$gk] ??= new ReceiptGroup(
-                key: $gk,
-                title: $line->groupTitle ?? $gk,
-                items: [],
-            );
-
-            $it = $line->itemTitle ?? '-';
-            $existingItems = $groups[$gk]->items;
-            $itemIndex = array_find_key($existingItems, fn ($item): bool => $item->title === $it);
-
-            if ($itemIndex === null) {
-                $existingItems[] = new ReceiptGroupItem(title: $it, lines: [$line]);
-            } else {
-                $existingItems[$itemIndex] = new ReceiptGroupItem(
-                    title: $it,
-                    lines: [...$existingItems[$itemIndex]->lines, $line],
-                );
-            }
-
-            $groups[$gk] = new ReceiptGroup(
-                key: $groups[$gk]->key,
-                title: $groups[$gk]->title,
-                items: $existingItems,
-            );
+            $groups[$gk] = ($groups[$gk] ?? new ReceiptGroup($gk, $line->groupTitle ?? $gk, []))->withLine($line);
         }
 
         return array_values($groups);

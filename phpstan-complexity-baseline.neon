@@ -43,7 +43,7 @@ parameters:
 			path: src/Form/Application/Admin/AdminConditionParser.php
 
 		-
-			message: '#^Class cognitive complexity is 79, keep it under 50$#'
+			message: '#^Class cognitive complexity is 77, keep it under 50$#'
 			identifier: complexity.classLike
 			count: 1
 			path: src/Form/Application/Admin/FormStructureRules.php
@@ -55,7 +55,7 @@ parameters:
 			path: src/Form/Application/Admin/FormStructureRules.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldNames\(\)" is 12, keep it under 8$#'
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\FormStructureRules\:\:assertFieldNames\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Application/Admin/FormStructureRules.php
@@ -79,34 +79,10 @@ parameters:
 			path: src/Form/Application/Admin/FormStructureSynchronizer.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Overview\\FormOverview\:\:of\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Admin/Overview/FormOverview.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Admin\\Settings\\FormSettingsSections\:\:write\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Application/Admin/Settings/FormSettingsSections.php
-
-		-
-			message: '#^Class cognitive complexity is 87, keep it under 50$#'
-			identifier: complexity.classLike
-			count: 1
-			path: src/Form/Application/Condition/ConditionEvaluator.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:matches\(\)" is 20, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Condition/ConditionEvaluator.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:sanitizeRows\(\)" is 16, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Condition/ConditionEvaluator.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Condition\\ConditionEvaluator\:\:visibleFields\(\)" is 9, keep it under 8$#'
@@ -140,12 +116,6 @@ parameters:
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:rowProblems\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Application/Validation/FormDefinitionValidator.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionValidator\:\:validate\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Application/Validation/FormDefinitionValidator.php
@@ -187,58 +157,22 @@ parameters:
 			path: src/Form/Domain/Webhook/Webhook.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Console\\ValidateFormsCommand\:\:execute\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Console/ValidateFormsCommand.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Admin\\PlaceUnitValuesProvider\:\:groups\(\)" is 11, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Infrastructure/Sulu/Admin/PlaceUnitValuesProvider.php
 
 		-
-			message: '#^Class cognitive complexity is 73, keep it under 50$#'
-			identifier: complexity.classLike
-			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:applyParams\(\)" is 20, keep it under 8$#'
+			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:createFromHandler\(\)" is 15, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:mapPropertyToMetadata\(\)" is 24, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
+			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataFactory\:\:withoutAbsentParts\(\)" is 13, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataFactory.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\Metadata\\FieldMetadataVisitor\:\:declaresPricePart\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Form/Infrastructure/Sulu/Metadata/FieldMetadataVisitor.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Shared\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\AdminMetadataKeysPass\:\:process\(\)" is 13, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/AdminMetadataKeysPass.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Form\\Infrastructure\\Symfony\\DependencyInjection\\Compiler\\SettingsSectionKeysPass\:\:process\(\)" is 13, keep it under 8$#'

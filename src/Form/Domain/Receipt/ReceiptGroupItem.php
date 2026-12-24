@@ -17,4 +17,9 @@ final readonly class ReceiptGroupItem
         public array $lines,
     ) {
     }
+
+    public function withLine(ReceiptLine $line): self
+    {
+        return new self($this->title, [...$this->lines, $line]);
+    }
 }
