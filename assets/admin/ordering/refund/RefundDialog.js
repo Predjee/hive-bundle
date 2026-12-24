@@ -23,6 +23,30 @@ const t = (key, parameters) => translate(`yiggle_hive.commerce.refund.dialog.${k
 
 const PREVIEW_DELAY = 200;
 
+function LineQuantity({ name, line, selection, disabled, onChange }) {
+  const id = `${name}-line-${line.key}`;
+
+  return h('li', { className: classes.line },
+    h('div', null,
+      h('label', { htmlFor: id, className: classes.lineLabel }, line.label),
+      h('span', { id: `${id}-left`, className: classes.left }, t('left', { left: line.left, quantity: line.quantity })),
+    ),
+    h(TextInput, {
+      id,
+      type: 'number',
+      className: classes.quantity,
+      inputMode: 'numeric',
+      min: 0,
+      max: line.left,
+      step: 1,
+      value: selection.quantities[line.key] ?? 0,
+      disabled,
+      'aria-describedby': `${id}-left`,
+      onChange: (event) => onChange(withQuantity(selection, line, event.target.value)),
+    }),
+  );
+}
+
 function Selection({ name, lines, selection, disabled, onChange }) {
   return h(React.Fragment, null,
     h(PillChoices, {
@@ -34,56 +58,14 @@ function Selection({ name, lines, selection, disabled, onChange }) {
       onChange: (mode) => onChange({ ...selection, mode }),
     }),
     selection.mode === Mode.PART
-      ? h('ul', { className: classes.lines },
-        ...lines.map((line) => {
-          const id = `${name}-line-${line.key}`;
-
-          return h('li', { key: line.key, className: classes.line },
-            h('div', null,
-              h('label', { htmlFor: id, className: classes.lineLabel }, line.label),
-              h('span', { id: `${id}-left`, className: classes.left }, t('left', { left: line.left, quantity: line.quantity })),
-            ),
-            h(TextInput, {
-              id,
-              type: 'number',
-              className: classes.quantity,
-              inputMode: 'numeric',
-              min: 0,
-              max: line.left,
-              step: 1,
-              value: selection.quantities[line.key] ?? 0,
-              disabled,
-              'aria-describedby': `${id}-left`,
-              onChange: (event) => onChange(withQuantity(selection, line, event.target.value)),
-            }),
-          );
-        }),
-      )
+      ? h('ul', { className: classes.lines }, ...lines.map((line) => h(LineQuantity, { key: line.key, name, line, selection, disabled, onChange })))
       : null,
   );
 }
 
-let dialogs = 0;
-
-/**
- * The amount is the one the server works out for the selection. Only the selection and one idempotency key per dialog
- * are posted.
- */
-export default function RefundDialog({ endpoint, onClose, onDone }) {
-  const [name] = useState(() => {
-    dialogs += 1;
-    return `hive-refund-${dialogs}`;
-  });
-  const [key] = useState(() => newIdempotencyKey());
-  const latest = useMemo(createLatest, []);
+function useRefundOptions(endpoint) {
   const [options, setOptions] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [selection, setSelection] = useState(initialSelection);
-  const [preview, setPreview] = useState({ state: 'idle', data: null, message: null });
-  const [attempted, setAttempted] = useState(false);
-  const [errorText, setErrorText] = useState(t('error'));
-  const [releasePlaces, setReleasePlaces] = useState(false);
-
   useEffect(() => {
     let current = true;
     loadRefundOptions(endpoint).then(
@@ -96,11 +78,13 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     };
   }, [endpoint]);
 
-  const lines = useMemo(() => refundableLines(options), [options]);
-  const quantities = useMemo(() => selectedQuantities(selection, lines), [selection, lines]);
-  const query = previewQuery(quantities);
-  const selected = options !== null && hasSelection(selection, lines);
+  return { options, loadFailed };
+}
 
+/** Asks the server for the amount a little after the selection settles; only the latest answer counts. */
+function usePreview(endpoint, query, selected) {
+  const latest = useMemo(createLatest, []);
+  const [preview, setPreview] = useState({ state: 'idle', data: null, message: null });
   useEffect(() => {
     if (!selected) {
       latest.next();
@@ -119,6 +103,55 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     return () => clearTimeout(timer);
   }, [endpoint, query, selected]);
 
+  return preview;
+}
+
+function RefundChoices({ name, lines, selection, setSelection, places, releasePlaces, setReleasePlaces, attempted, selected, preview }) {
+  return h(React.Fragment, null,
+    // A retry after a failure must post what the first attempt posted, under the same key.
+    h('fieldset', { disabled: attempted, className: classes.choices },
+      h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
+      places > 0
+        ? h('div', { className: classes.places },
+          h(SwitchRow, { id: `${name}-places`, label: t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
+        )
+        : null,
+    ),
+    !selected ? h('p', { role: 'status', className: classes.status }, translate('yiggle_hive.commerce.refund.errors.nothing_selected')) : null,
+    preview.state === 'failed' ? h('p', { role: 'alert', className: classes.problem }, preview.message) : null,
+  );
+}
+
+function consequencesOf(options, preview, releasing, places) {
+  return [
+    preview.state === 'ready' && preview.data !== null ? preview.data.sentence : t('calculating'),
+    ...(options?.consequences?.creditNote ? [t('credit_note')] : []),
+    ...(options?.consequences?.mail ? [t('mail')] : []),
+    ...(releasing ? [t('places_released', { count: places })] : []),
+  ];
+}
+
+let dialogs = 0;
+
+/**
+ * The amount is the one the server works out for the selection. Only the selection and one idempotency key per dialog
+ * are posted.
+ */
+export default function RefundDialog({ endpoint, onClose, onDone }) {
+  const [name] = useState(() => {
+    dialogs += 1;
+    return `hive-refund-${dialogs}`;
+  });
+  const [key] = useState(() => newIdempotencyKey());
+  const { options, loadFailed } = useRefundOptions(endpoint);
+  const [selection, setSelection] = useState(initialSelection);
+  const [attempted, setAttempted] = useState(false);
+  const [errorText, setErrorText] = useState(t('error'));
+  const [releasePlaces, setReleasePlaces] = useState(false);
+  const lines = useMemo(() => refundableLines(options), [options]);
+  const quantities = useMemo(() => selectedQuantities(selection, lines), [selection, lines]);
+  const selected = options !== null && hasSelection(selection, lines);
+  const preview = usePreview(endpoint, previewQuery(quantities), selected);
   const ready = preview.state === 'ready' && preview.data !== null;
   const places = Number.isInteger(options?.places) ? options.places : 0;
   const releasing = releasePlaces && places > 0;
@@ -134,34 +167,12 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
       },
     );
   };
-
-  let body;
-  if (loadFailed) {
-    body = h('p', { role: 'alert', className: classes.problem }, t('load_error'));
-  } else if (options === null) {
-    body = h('p', { role: 'status', className: classes.status }, t('calculating'));
-  } else {
-    body = h(React.Fragment, null,
-      // A retry after a failure must post what the first attempt posted, under the same key.
-      h('fieldset', { disabled: attempted, className: classes.choices },
-        h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
-        places > 0
-          ? h('div', { className: classes.places },
-            h(SwitchRow, { id: `${name}-places`, label: t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
-          )
-          : null,
-      ),
-      !selected ? h('p', { role: 'status', className: classes.status }, translate('yiggle_hive.commerce.refund.errors.nothing_selected')) : null,
-      preview.state === 'failed' ? h('p', { role: 'alert', className: classes.problem }, preview.message) : null,
-    );
-  }
-
-  const consequences = [
-    ready ? preview.data.sentence : t('calculating'),
-    ...(options?.consequences?.creditNote ? [t('credit_note')] : []),
-    ...(options?.consequences?.mail ? [t('mail')] : []),
-    ...(releasing ? [t('places_released', { count: places })] : []),
-  ];
+  const consequences = consequencesOf(options, preview, releasing, places);
+  const body = loadFailed
+    ? h('p', { role: 'alert', className: classes.problem }, t('load_error'))
+    : options === null
+      ? h('p', { role: 'status', className: classes.status }, t('calculating'))
+      : h(RefundChoices, { name, lines, selection, setSelection, places, releasePlaces, setReleasePlaces, attempted, selected, preview });
 
   return h(ConsequenceDialog, {
     open: true,

@@ -86,7 +86,7 @@ const BUILT = {
   ),
   'assets/admin/shared/settings/SettingsIndex.js|MARKS[entry.mark]': each(matches('assets/admin/shared/settings/SettingsIndex.js', /\w+: '(mark_[a-z_]+)'/g), (mark) => `yiggle_hive.settings.${mark}`),
   'assets/admin/submission/ExportDialog.js|`format_${value}`': each(['xlsx', 'csv'], (format) => `yiggle_hive.submission.export.format_${format}`),
-  'assets/admin/submission/ExportDialog.js|`operator.${operator}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
+  'assets/admin/submission/ExportFilterRules.js|`operator.${operator}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
   'assets/admin/submission/inbox/FilterPanel.js|`when_${value}`': each(['any', 'today', 'week', 'period'], (when) => `yiggle_hive.submission.inbox.filter.when_${when}`),
   'assets/admin/submission/inbox/FilterPanel.js|`handled_choice_${value}`': each(['either', 'yes', 'no'], (choice) => `yiggle_hive.submission.inbox.filter.handled_choice_${choice}`),
   'assets/admin/submission/inbox/InboxEmpty.js|`empty.chip.${KNOWN_CHIPS.includes(store.chip) ? store.chip : \'other\'}`': each(

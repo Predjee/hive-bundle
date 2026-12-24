@@ -1,20 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { VALUE_INPUT } from '../form/conditionSources';
-import { Button, Dialog, FieldLabel, PillChoices, Select, SentenceRow, TextInput } from '../shared/ui';
+import { Button, Dialog, FieldLabel, PillChoices, TextInput } from '../shared/ui';
+import ExportFilterRules from './ExportFilterRules';
+import { emptyFilter, exportQuery, isComplete } from './exportQuery';
 import classes from './ExportDialog.scss';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
-const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
 const ID = 'hive-export';
-
-// Long labels, such as a full question, would stretch the dropdown beyond the screen.
-const short = (label) => (label.length > 70 ? `${label.slice(0, 69)}…` : label);
-
-const emptyFilter = () => ({ key: null, operator: null, value: null });
 
 function TextField({ id, label, type, value, invalid = false, error = null, onChange }) {
   return h('div', null,
@@ -30,68 +25,10 @@ function TextField({ id, label, type, value, invalid = false, error = null, onCh
     error ? h('p', { id: `${id}-error`, className: classes.error }, error) : null);
 }
 
-// The same value kinds rule as the builder.
-function ValueInput({ id, field, filter, onChange }) {
-  const input = VALUE_INPUT[filter.operator];
-  if (!field || !input) {
-    return null;
-  }
-
-  const options = field.options.map((option) => ({
-    value: option.value,
-    label: short(option.label || (field.values === 'yes_no' ? tc(option.value === '1' ? 'yes' : 'no') : option.value)),
-  }));
-
-  if (options.length > 0 && input === 'multiple') {
-    return h(PillChoices, {
-      name: id,
-      legend: tc('part_value'),
-      hideLegend: true,
-      multiple: true,
-      value: Array.isArray(filter.value) ? filter.value : [],
-      choices: options,
-      onChange,
-    });
-  }
-  if (options.length > 0) {
-    return h(Select, { shape: 'pill', 'aria-label': tc('part_value'), placeholder: tc('choose_value'), value: filter.value, items: options, onChange });
-  }
-
-  const type = field.values === 'number' ? 'number' : field.values === 'date' ? 'date' : 'text';
-  const toValue = (value) =>
-    input === 'multiple' ? String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean) : value;
-
-  return h(TextInput, {
-    type,
-    pill: true,
-    className: classes.value,
-    'aria-label': tc('part_value'),
-    placeholder: tc(input === 'multiple' ? 'choose_values' : 'choose_value'),
-    value: Array.isArray(filter.value) ? filter.value.join(', ') : filter.value ?? '',
-    onChange: (event) => onChange(toValue(event.target.value)),
-  });
-}
-
-const isComplete = (filter) => {
-  if (!filter.key || !filter.operator) {
-    return false;
-  }
-  const input = VALUE_INPUT[filter.operator];
-
-  return !input || (Array.isArray(filter.value) ? filter.value.length > 0 : filter.value !== null && filter.value !== '');
-};
-
-export default function ExportDialog({ formId, open, loading, onCancel, onConfirm }) {
+/** The format and statuses start at what the server offers for this form. */
+function useExportOptions(formId, open, onLoaded) {
   const [options, setOptions] = useState(null);
   const [error, setError] = useState(null);
-  const [format, setFormat] = useState('xlsx');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [statuses, setStatuses] = useState([]);
-  const [minTotal, setMinTotal] = useState('');
-  const [maxTotal, setMaxTotal] = useState('');
-  const [filters, setFilters] = useState([]);
-
   useEffect(() => {
     if (!open || options) {
       return;
@@ -100,127 +37,84 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((data) => {
         setOptions(data);
-        setFormat(data.formats[0]);
-        setStatuses(data.defaultStatuses);
+        onLoaded(data);
       })
       .catch((e) => setError(`${t('options_error')} (${e.message})`));
   }, [open, options, formId]);
 
-  const fieldsByKey = useMemo(() => new Map((options?.fields ?? []).map((field) => [field.key, field])), [options]);
-  const steps = useMemo(() => {
-    const groups = [];
-    (options?.fields ?? []).forEach((field) => {
-      const last = groups[groups.length - 1];
-      if (last && last.step === field.step) {
-        last.fields.push(field);
-      } else {
-        groups.push({ step: field.step, title: field.stepTitle, fields: [field] });
-      }
-    });
+  return { options, error };
+}
 
-    return groups;
-  }, [options]);
+function useExportSettings() {
+  const [format, setFormat] = useState('xlsx');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [statuses, setStatuses] = useState([]);
+  const [minTotal, setMinTotal] = useState('');
+  const [maxTotal, setMaxTotal] = useState('');
+  const [filters, setFilters] = useState([]);
 
-  const changeFilter = (index, changes) => setFilters(filters.map((filter, i) => (i === index ? { ...filter, ...changes } : filter)));
-  const handleField = (index, key) => {
-    const field = fieldsByKey.get(key);
-    changeFilter(index, { key, operator: field?.operators[0] ?? null, value: null });
+  return {
+    values: { format, from, to, statuses, minTotal, maxTotal, filters },
+    set: { format: setFormat, from: setFrom, to: setTo, statuses: setStatuses, minTotal: setMinTotal, maxTotal: setMaxTotal, filters: setFilters },
   };
-  const handleOperator = (index, operator) => {
-    const filter = filters[index];
-    const keepValue = VALUE_INPUT[operator] && VALUE_INPUT[operator] === VALUE_INPUT[filter.operator];
-    changeFilter(index, { operator, value: keepValue ? filter.value : null });
-  };
+}
 
-  const complete = filters.every(isComplete);
+function ExportSettings({ options, values, set, periodValid }) {
+  return h('div', { className: classes.body },
+    h(PillChoices, {
+      name: `${ID}-format`,
+      legend: t('format'),
+      value: values.format,
+      choices: options.formats.map((value) => ({ value, label: t(`format_${value}`) })),
+      onChange: set.format,
+    }),
+    h('div', null,
+      h(PillChoices, {
+        name: `${ID}-status`,
+        legend: t('status'),
+        multiple: true,
+        value: values.statuses,
+        choices: options.statuses.map((status) => ({ value: status.value, label: status.label })),
+        onChange: set.statuses,
+      }),
+      values.statuses.length === 0 ? h('p', { className: classes.hint }, t('all_statuses')) : null),
+    h('div', { className: classes.pair },
+      h(TextField, { id: `${ID}-from`, label: t('from'), type: 'date', value: values.from, onChange: set.from }),
+      h(TextField, { id: `${ID}-to`, label: t('to'), type: 'date', value: values.to, invalid: !periodValid, error: periodValid ? null : t('period_invalid'), onChange: set.to })),
+    options.hasPayment
+      ? h('div', { className: classes.pair },
+        h(TextField, { id: `${ID}-min`, label: t('min_total'), type: 'number', value: values.minTotal, onChange: set.minTotal }),
+        h(TextField, { id: `${ID}-max`, label: t('max_total'), type: 'number', value: values.maxTotal, onChange: set.maxTotal }))
+      : null,
+    h('fieldset', { className: classes.group, 'aria-describedby': `${ID}-answers-hint` },
+      h(FieldLabel, { as: 'legend' }, t('answers')),
+      h('p', { id: `${ID}-answers-hint`, className: `${classes.hint} ${classes.answersHint}` }, t('answers_hint')),
+      values.filters.length > 0 ? h(ExportFilterRules, { idPrefix: ID, fields: options.fields ?? [], filters: values.filters, onChange: set.filters }) : null,
+      h(Button, { variant: 'ghost', small: true, icon: 'plus', onClick: () => set.filters([...values.filters, emptyFilter()]) }, t('add_filter'))));
+}
+
+export default function ExportDialog({ formId, open, loading, onCancel, onConfirm }) {
+  const { values, set } = useExportSettings();
+  const { options, error } = useExportOptions(formId, open, (data) => {
+    set.format(data.formats[0]);
+    set.statuses(data.defaultStatuses);
+  });
   // ISO dates compare as text; an end before the start would export nothing.
-  const periodValid = from === '' || to === '' || from <= to;
-
-  const handleConfirm = () => {
-    const query = new URLSearchParams();
-    statuses.forEach((status) => query.append('statuses[]', status));
-    if (statuses.length === 0) {
-      query.append('statuses', '');
-    }
-    [['from', from], ['to', to], ['minTotal', minTotal], ['maxTotal', maxTotal]].forEach(([name, value]) => {
-      if (value !== '' && value !== null && value !== undefined) {
-        query.append(name, value);
-      }
-    });
-    if (filters.length > 0) {
-      query.append('filters', JSON.stringify(filters.map(({ key, operator, value }) => ({ key, operator, value: VALUE_INPUT[operator] ? value : null }))));
-    }
-    onConfirm(format, query.toString());
-  };
-
-  const fieldItems = steps.map((step, stepIndex) => ({
-    label: `${tc('step')} ${stepIndex + 1}${step.title ? `: ${step.title}` : ''}`,
-    options: step.fields.map((option) => ({ value: option.key, label: short(option.label) })),
-  }));
-
-  const renderFilter = (filter, index) => {
-    const field = fieldsByKey.get(filter.key);
-
-    return h('li', { key: index, className: classes.rule },
-      h(SentenceRow, null,
-        h(Select, { shape: 'pill', 'aria-label': tc('part_field'), placeholder: tc('choose_field'), value: filter.key, items: fieldItems, onChange: (key) => handleField(index, key) }),
-        h(Select, {
-          shape: 'pill',
-          'aria-label': tc('part_operator'),
-          placeholder: tc('choose_operator'),
-          disabled: !field,
-          value: filter.operator,
-          items: (field?.operators ?? []).map((operator) => ({ value: operator, label: tc(`operator.${operator}`) })),
-          onChange: (operator) => handleOperator(index, operator),
-        }),
-        h(ValueInput, { id: `${ID}-filter-${index}`, field, filter, onChange: (value) => changeFilter(index, { value }) }),
-        h('span', { className: classes.remove },
-          h(Button, { variant: 'ghost', small: true, iconOnly: true, icon: 'trash', onClick: () => setFilters(filters.filter((_, i) => i !== index)) }, tc('remove_rule')))));
-  };
-
+  const periodValid = values.from === '' || values.to === '' || values.from <= values.to;
   const body = !options
     ? (error ? h('p', { role: 'alert', className: classes.error }, error) : h(Loader))
-    : h('div', { className: classes.body },
-      h(PillChoices, {
-        name: `${ID}-format`,
-        legend: t('format'),
-        value: format,
-        choices: options.formats.map((value) => ({ value, label: t(`format_${value}`) })),
-        onChange: setFormat,
-      }),
-      h('div', null,
-        h(PillChoices, {
-          name: `${ID}-status`,
-          legend: t('status'),
-          multiple: true,
-          value: statuses,
-          choices: options.statuses.map((status) => ({ value: status.value, label: status.label })),
-          onChange: setStatuses,
-        }),
-        statuses.length === 0 ? h('p', { className: classes.hint }, t('all_statuses')) : null),
-      h('div', { className: classes.pair },
-        h(TextField, { id: `${ID}-from`, label: t('from'), type: 'date', value: from, onChange: setFrom }),
-        h(TextField, { id: `${ID}-to`, label: t('to'), type: 'date', value: to, invalid: !periodValid, error: periodValid ? null : t('period_invalid'), onChange: setTo })),
-      options.hasPayment
-        ? h('div', { className: classes.pair },
-          h(TextField, { id: `${ID}-min`, label: t('min_total'), type: 'number', value: minTotal, onChange: setMinTotal }),
-          h(TextField, { id: `${ID}-max`, label: t('max_total'), type: 'number', value: maxTotal, onChange: setMaxTotal }))
-        : null,
-      h('fieldset', { className: classes.group, 'aria-describedby': `${ID}-answers-hint` },
-        h(FieldLabel, { as: 'legend' }, t('answers')),
-        h('p', { id: `${ID}-answers-hint`, className: `${classes.hint} ${classes.answersHint}` }, t('answers_hint')),
-        filters.length > 0 ? h('ul', { className: classes.rules }, filters.map(renderFilter)) : null,
-        h(Button, { variant: 'ghost', small: true, icon: 'plus', onClick: () => setFilters([...filters, emptyFilter()]) }, t('add_filter'))));
+    : h(ExportSettings, { options, values, set, periodValid });
 
   return h(
     Dialog,
     {
       cancelText: translate('sulu_admin.cancel'),
-      confirmDisabled: !options || !complete || !periodValid,
+      confirmDisabled: !options || !values.filters.every(isComplete) || !periodValid,
       confirmLoading: loading,
       confirmText: t('download'),
       onCancel,
-      onConfirm: handleConfirm,
+      onConfirm: () => onConfirm(values.format, exportQuery(values)),
       open,
       size: 'large',
       title: t('dialog_title'),
