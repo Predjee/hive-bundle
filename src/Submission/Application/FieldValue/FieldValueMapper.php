@@ -12,11 +12,16 @@ use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
+ * An answer as people read it: option labels for option values, yes or no for a checkbox, file names for uploads and
+ * labelled cells for the rows of a repeatable field.
+ *
  * @internal
  */
 final readonly class FieldValueMapper
 {
     private const string DOMAIN = 'yiggle_hive';
+
+    private const int FULL_WIDTH = 12;
 
     public function __construct(
         private FieldTypeRegistryInterface $fieldTypes,
@@ -31,10 +36,7 @@ final readonly class FieldValueMapper
             return $display->displayValue($config, $value);
         }
 
-        $options = is_array($config['options'] ?? null) ? $config['options'] : [];
-        $rowFields = $config['rowFields'] ?? [];
-
-        return $this->resolve($value, $config, $options, $rowFields);
+        return $this->readable($value, $config, \is_array($config['options'] ?? null) ? $config['options'] : [], self::rowsOf($config));
     }
 
     /**
@@ -43,23 +45,16 @@ final readonly class FieldValueMapper
     public function mapAnswer(Answer $answer): mixed
     {
         $config = $answer->field->config;
-        $options = \is_array($config['options'] ?? null) ? array_values($config['options']) : [];
-        $rowFields = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-            if (\is_array($rowField)) {
-                $rowFields[] = $rowField;
-            }
-        }
 
         return $this->mapFromConfig($answer->value, [
             ...$config,
             'type' => $answer->field->type,
-        ], $options, $rowFields);
+        ], \is_array($config['options'] ?? null) ? array_values($config['options']) : [], self::rowsOf($config));
     }
 
     /**
-     * @param array<string, mixed> $config
-     * @param array<int, mixed> $options
+     * @param array<string, mixed>             $config
+     * @param array<int, mixed>                $options
      * @param array<int, array<string, mixed>> $rowFields
      */
     public function mapFromConfig(mixed $value, array $config, array $options = [], array $rowFields = []): mixed
@@ -69,43 +64,163 @@ final readonly class FieldValueMapper
             return $display->displayValue($config, $value);
         }
 
-        return $this->resolve($value, $config, $options, $rowFields);
+        return $this->readable($value, $config, $options, $rowFields);
     }
 
     /**
-     * @param array<string, mixed> $config
-     * @param array<int, mixed> $options
+     * @param array<string, mixed>             $config
+     * @param array<int, mixed>                $options
      * @param array<int, array<string, mixed>> $rowFields
      */
-    private function resolve(mixed $value, array $config, array $options, array $rowFields): mixed
+    private function readable(mixed $value, array $config, array $options, array $rowFields): mixed
     {
         if ($value === null || $value === '') {
             return $value;
         }
-
         if (FileReference::isList($value)) {
             return array_map(static fn (FileReference $file): string => $file->name, FileReference::listFrom($value));
         }
+        if (! \is_array($value)) {
+            return self::scalar($value, $config, OptionLabels::of($options));
+        }
+        if ($rowFields !== []) {
+            return $this->rows($value, $rowFields);
+        }
 
-        if (! empty($rowFields) && is_array($value)) {
-            if (array_is_list($value)) {
-                return array_map(
-                    fn ($entry) => is_array($entry) ? $this->mapEntry($rowFields, $entry) : $entry,
-                    $value
-                );
+        return array_is_list($value) && ($value === [] || ! \is_array($value[0])) ? self::list($value, OptionLabels::of($options)) : $value;
+    }
+
+    /**
+     * @param array<mixed>                     $value
+     * @param array<int, array<string, mixed>> $rowFields
+     *
+     * @return array<mixed>
+     */
+    private function rows(array $value, array $rowFields): array
+    {
+        if (! array_is_list($value)) {
+            return $this->row($rowFields, $value);
+        }
+
+        return array_map(fn (mixed $entry): mixed => \is_array($entry) ? $this->row($rowFields, $entry) : $entry, $value);
+    }
+
+    /**
+     * The row's fields in the order of the question, then what the row holds beyond them.
+     *
+     * @param array<int, array<string, mixed>> $rowFields
+     * @param array<mixed>                     $entry
+     *
+     * @return list<array{label: string, value: mixed, width: int}>
+     */
+    private function row(array $rowFields, array $entry): array
+    {
+        $cells = [];
+        foreach ($rowFields as $rowField) {
+            $name = $rowField['name'] ?? null;
+            if (\is_string($name) && \array_key_exists($name, $entry)) {
+                $cells[] = [
+                    'label' => (string) ($rowField['label'] ?? $name),
+                    'value' => $this->rowValue($rowField, $entry[$name]),
+                    'width' => (int) ($rowField['width'] ?? self::FULL_WIDTH),
+                ];
+                unset($entry[$name]);
             }
-            return $this->mapEntry($rowFields, $value);
+        }
+        foreach ($entry as $key => $rest) {
+            $cells[] = [
+                'label' => ucfirst((string) $key),
+                'value' => \is_array($rest) ? self::flatten($rest) : $rest,
+                'width' => self::FULL_WIDTH,
+            ];
         }
 
-        if (is_array($value) && array_is_list($value) && (empty($value) || ! is_array($value[0]))) {
-            return $this->mapList($value, $options);
+        return $cells;
+    }
+
+    /**
+     * @param array<string, mixed> $rowField
+     */
+    private function rowValue(array $rowField, mixed $value): mixed
+    {
+        $display = $this->displayType($rowField['type'] ?? null);
+
+        return match (true) {
+            $display !== null => $display->displayValue($rowField, $value),
+            \is_array($value) => self::flatten($value),
+            $value === null || $value === '' => $value,
+            default => self::scalar($value, $rowField, OptionLabels::of(\is_array($rowField['options'] ?? null) ? $rowField['options'] : [])),
+        };
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private static function scalar(mixed $value, array $config, OptionLabels $options): mixed
+    {
+        $label = \is_scalar($value) ? $options->labelOf((string) $value) : null;
+        if ($label !== null) {
+            return $label;
+        }
+        if (! \is_bool($value) && ! \in_array($value, ['1', '0', 1, 0], true)) {
+            return $value;
         }
 
-        if (! is_array($value)) {
-            return $this->mapScalar($value, $config, $options);
+        return self::yesOrNo(\in_array($value, [true, '1', 1], true), $config);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private static function yesOrNo(bool $yes, array $config): string|TranslatableMessage
+    {
+        $label = $yes
+            ? $config['receiptLabelYes'] ?? $config['yesLabel'] ?? null
+            : $config['receiptLabelNo'] ?? $config['noLabel'] ?? null;
+        if (\is_scalar($label) && (bool) $label) {
+            return (string) $label;
         }
 
-        return $value;
+        return new TranslatableMessage($yes ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], self::DOMAIN);
+    }
+
+    /**
+     * @param list<mixed> $values
+     */
+    private static function list(array $values, OptionLabels $options): string
+    {
+        if ($options->isEmpty()) {
+            return implode(', ', array_filter($values, is_scalar(...)));
+        }
+
+        return implode(', ', array_map(static fn (mixed $value): mixed => \is_scalar($value) ? $options->labelOf((string) $value) ?? $value : $value, $values));
+    }
+
+    /**
+     * @param array<mixed> $value
+     */
+    private static function flatten(array $value): string
+    {
+        $scalars = array_filter($value, is_scalar(...));
+
+        return \count($scalars) === \count($value) ? implode(', ', $scalars) : (string) json_encode($value);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function rowsOf(array $config): array
+    {
+        $rows = [];
+        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
+            if (\is_array($row)) {
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
     }
 
     private function displayType(mixed $type): ?AnswerDisplayInterface
@@ -116,126 +231,5 @@ final readonly class FieldValueMapper
         $handler = $this->fieldTypes->get($type);
 
         return $handler instanceof AnswerDisplayInterface ? $handler : null;
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @param array<int, mixed> $options
-     */
-    private function mapScalar(mixed $value, array $config, array $options): mixed
-    {
-        if ($value === null || $value === '') {
-            return $value;
-        }
-
-        foreach ($options as $option) {
-            if (is_array($option) && (string) ($option['value'] ?? '') === (string) $value) {
-                return (string) ($option['label'] ?? $value);
-            }
-        }
-
-        if (is_bool($value) || $value === '1' || $value === '0' || $value === 1 || $value === 0) {
-            $isTruthy = $value === true || $value === '1' || $value === 1;
-
-            $yesLabel = $config['receiptLabelYes'] ?? $config['yesLabel'] ?? null;
-            $noLabel = $config['receiptLabelNo'] ?? $config['noLabel'] ?? null;
-
-            if ($isTruthy && $yesLabel) {
-                return (string) $yesLabel;
-            }
-            if (! $isTruthy && $noLabel) {
-                return (string) $noLabel;
-            }
-
-            return new TranslatableMessage($isTruthy ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], self::DOMAIN);
-        }
-
-        return $value;
-    }
-
-    /**
-     * @param array<int, mixed> $value
-     * @param array<int, mixed> $options
-     */
-    private function mapList(array $value, array $options): string
-    {
-        if (empty($options)) {
-            return implode(', ', array_filter($value, is_scalar(...)));
-        }
-
-        $optionMap = [];
-        foreach ($options as $option) {
-            if (is_array($option)) {
-                $optionValue = $option['value'] ?? null;
-                if ($optionValue !== null) {
-                    $optionMap[(string) $optionValue] = $option['label'] ?? $optionValue;
-                }
-            }
-        }
-
-        return implode(', ', array_map(
-            fn ($v) => is_scalar($v) ? ($optionMap[(string) $v] ?? $v) : $v,
-            $value
-        ));
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $rowFields
-     * @param array<string, mixed> $entry
-     * @return array<int, array{label: string, value: mixed, width: int}>
-     */
-    private function mapEntry(array $rowFields, array $entry): array
-    {
-        $mapped = [];
-        $processedKeys = [];
-        foreach ($rowFields as $fieldConfig) {
-            $name = $fieldConfig['name'] ?? null;
-            if (is_string($name) && array_key_exists($name, $entry)) {
-                $mapped[] = [
-                    'label' => (string) ($fieldConfig['label'] ?? $name),
-                    'value' => $this->mapRowValue($fieldConfig, $entry[$name]),
-                    'width' => (int) ($fieldConfig['width'] ?? 12),
-                ];
-                $processedKeys[] = $name;
-            }
-        }
-
-        foreach (array_filter($entry, static fn (int|string $key): bool => ! in_array($key, $processedKeys, true), \ARRAY_FILTER_USE_KEY) as $key => $value) {
-            $mapped[] = [
-                'label' => ucfirst((string) $key),
-                'value' => is_array($value) ? $this->renderValueSafe($value) : $value,
-                'width' => 12,
-            ];
-        }
-
-        return $mapped;
-    }
-
-    /**
-     * @param array<string, mixed> $fieldConfig
-     */
-    private function mapRowValue(array $fieldConfig, mixed $rawValue): mixed
-    {
-        $display = $this->displayType($fieldConfig['type'] ?? null);
-
-        return match (true) {
-            $display !== null => $display->displayValue($fieldConfig, $rawValue),
-            is_array($rawValue) => $this->renderValueSafe($rawValue),
-            default => $this->mapScalar($rawValue, $fieldConfig, is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : []),
-        };
-    }
-
-    private function renderValueSafe(mixed $value): string
-    {
-        if (! is_array($value)) {
-            return (string) $value;
-        }
-
-        $scalars = array_filter($value, is_scalar(...));
-        if (count($scalars) === count($value)) {
-            return implode(', ', $scalars);
-        }
-
-        return (string) json_encode($value);
     }
 }
