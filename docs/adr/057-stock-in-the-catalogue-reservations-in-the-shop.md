@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed (2026-12-24). Would amend [ADR 023](023-one-package-with-catalog-and-shop.md) §6 (stock) once accepted.
+Accepted (2026-12-24). Amends [ADR 023](023-one-package-with-catalog-and-shop.md) §6: stock is the catalogue's, the
+shop reserves against it.
 
 ## Context
 
