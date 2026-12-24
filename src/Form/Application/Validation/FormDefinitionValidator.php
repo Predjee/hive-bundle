@@ -7,9 +7,11 @@ namespace Yiggle\Hive\Form\Application\Validation;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
@@ -38,41 +40,10 @@ final readonly class FormDefinitionValidator
      */
     public function validate(FormInterface $form): array
     {
-        $fields = $this->fieldIndex($form);
-        $problems = [...$this->scanSteps($form, $fields), ...$this->mailProblems($form, $fields)];
+        $references = $this->referenceCheck($form);
+        $problems = [...$this->scanSteps($form, $references), ...FormMailProblems::of($form, $references)];
         foreach ($this->checks as $check) {
             $problems = [...$problems, ...$check->problems($form)];
-        }
-
-        return $problems;
-    }
-
-    /**
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
-     *
-     * @return list<string>
-     */
-    private function mailProblems(FormInterface $form, array $fields): array
-    {
-        $problems = [];
-        foreach ($form->getMailSettings()->adminMail()->receivers() as $index => $receiver) {
-            $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
-            if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
-                $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
-            }
-            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($receiver['conditions'] ?? null), $receiverLabel)];
-        }
-
-        foreach ($form->getMailSettings()->customerMail()->textBlocks() as $index => $block) {
-            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($block['conditions'] ?? null), \sprintf('extra customer text %d', $index + 1))];
-        }
-
-        if ($form->getMailSettings()->adminMail()->mode()->mailsTheOrganisation() && $form->getMailSettings()->adminMail()->receivers() === []) {
-            $problems[] = 'The mail to us is enabled, but there are no receivers.';
-        }
-
-        if (! $form->getMailSettings()->customerMail()->isDisabled() && ($form->getMailSettings()->customerMail()->toField() ?? '') === '') {
-            $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
         }
 
         return $problems;
@@ -85,27 +56,24 @@ final readonly class FormDefinitionValidator
      */
     public function stepProblems(FormInterface $form): array
     {
-        return $this->scanSteps($form, $this->fieldIndex($form));
+        return $this->scanSteps($form, $this->referenceCheck($form));
     }
 
     /**
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
-     *
      * @return list<string>
      */
-    private function scanSteps(FormInterface $form, array $fields): array
+    private function scanSteps(FormInterface $form, ConditionReferenceCheck $references): array
     {
         $problems = [];
         $roles = [];
-
         foreach ($form->formSteps()->ordered() as $step) {
             $stepLabel = \sprintf('step "%s"', $step->getTitle());
-            $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems($step->getConditions(), $stepLabel)];
+            $problems = [...$problems, ...$references->problems($step->getConditions(), $stepLabel)];
             if ($step->getStepFields() === []) {
                 $problems[] = \sprintf('%s has no fields.', ucfirst($stepLabel));
             }
             foreach ($step->getStepFields() as $stepField) {
-                $problems = [...$problems, ...$this->fieldProblems($stepField, $stepLabel, $fields, $roles)];
+                $problems = [...$problems, ...$this->fieldProblems($stepField, $stepLabel, $references, $roles)];
             }
         }
 
@@ -113,65 +81,53 @@ final readonly class FormDefinitionValidator
     }
 
     /**
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
      * @param array<string, string> $roles labels of the fields that already hold a role, by role
      *
      * @return list<string>
      */
-    private function fieldProblems(StepField $stepField, string $stepLabel, array $fields, array &$roles): array
+    private function fieldProblems(StepField $stepField, string $stepLabel, ConditionReferenceCheck $references, array &$roles): array
     {
         $field = $stepField->getField();
         $label = \sprintf('field "%s" in %s', $field->getLabel() ?: $field->getName(), $stepLabel);
         if (! $this->fieldTypes->has($field->getType())) {
             return [\sprintf('%s has the unknown type "%s".', ucfirst($label), $field->getType())];
         }
+        $type = $this->fieldTypes->get($field->getType());
 
-        $config = $field->getConfig();
-        $problems = trim($field->getLabel()) === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [];
-        $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
-        $source = $field->getOptionSource();
-        if ($source !== null && ! $this->optionSources->has($source)) {
-            $problems[] = \sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label));
-        }
-        $problems = [...$problems, ...new ConditionReferenceCheck($fields)->visibility($stepField->getConditions(), $stepField->isRequired(), $label)];
-
-        foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-            if (\is_array($option)) {
-                $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
-                $problems = [...$problems, ...new ConditionReferenceCheck($fields)->problems(ConditionReferenceCheck::conditions($option['conditions'] ?? null), $optionLabel)];
-            }
-        }
-
-        return [...$problems, ...$this->rowProblems($field->getType(), $config, $fields, $label)];
+        return [
+            ...trim($field->getLabel()) === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [],
+            ...self::roleProblems($field->getConfig()['role'] ?? null, $type, $label, $roles),
+            ...$this->optionSourceProblems($field, $label),
+            ...$references->visibility($stepField->getConditions(), $stepField->isRequired(), $label),
+            ...self::optionProblems($field, $label, $references),
+            ...FormRowProblems::of($field, $type instanceof RowContainerFieldTypeInterface, $label, $references),
+        ];
     }
 
     /**
-     * @param array<string, mixed> $config
-     * @param array<string, array<string, array{options: list<string>|null}>> $fields
      * @return list<string>
      */
-    private function rowProblems(string $type, array $config, array $fields, string $label): array
+    private function optionSourceProblems(Field $field, string $label): array
     {
-        $rowNames = [];
-        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
-            if (\is_array($row) && \is_string($row['name'] ?? null)) {
-                $rowNames[$row['name']] = $row;
-            }
-        }
-        $problems = $this->fieldTypes->get($type) instanceof RowContainerFieldTypeInterface && $rowNames === [] ? [\sprintf('%s has no fields to repeat.', ucfirst($label))] : [];
+        $source = $field->getOptionSource();
 
-        foreach ($rowNames as $rowName => $row) {
-            $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
-            if (($row['role'] ?? '') !== '') {
-                $problems[] = \sprintf('%s is used for business or tax details, which a field inside a group cannot be.', ucfirst($rowLabel));
+        return $source !== null && ! $this->optionSources->has($source)
+            ? [\sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label))]
+            : [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function optionProblems(Field $field, string $label, ConditionReferenceCheck $references): array
+    {
+        $options = $field->getConfig()['options'] ?? null;
+        $problems = [];
+        foreach (\is_array($options) ? $options : [] as $option) {
+            if (\is_array($option)) {
+                $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
+                $problems = [...$problems, ...$references->problems(ConditionReferenceCheck::conditions($option['conditions'] ?? null), $optionLabel)];
             }
-            if (! \is_string($row['label'] ?? null) || trim($row['label']) === '') {
-                $problems[] = \sprintf('%s has no label.', ucfirst($rowLabel));
-            }
-            $problems = [
-                ...$problems,
-                ...new ConditionReferenceCheck($fields)->visibility(ConditionReferenceCheck::conditions($row['conditions'] ?? null), ($row['required'] ?? false) === true, $rowLabel, array_keys($rowNames)),
-            ];
         }
 
         return $problems;
@@ -179,16 +135,16 @@ final readonly class FormDefinitionValidator
 
     /**
      * @param array<string, string> $roles labels of the fields that already hold a role, by role
+     *
      * @return list<string>
      */
-    private function roleProblems(mixed $value, string $type, string $label, array &$roles): array
+    private static function roleProblems(mixed $value, FieldTypeHandlerInterface $type, string $label, array &$roles): array
     {
         if ($value === null || $value === '') {
             return [];
         }
-
         $role = FieldRole::fromConfig($value);
-        if ($role === null || ! \in_array($role, $this->fieldTypes->get($type)->getFieldRoles(), true)) {
+        if ($role === null || ! \in_array($role, $type->getFieldRoles(), true)) {
             return [\sprintf('%s is used for details this kind of field cannot hold.', ucfirst($label))];
         }
         if (isset($roles[$role->value])) {
@@ -200,35 +156,51 @@ final readonly class FormDefinitionValidator
     }
 
     /**
-     * Option values per field, or null for fields without a fixed list of options.
-     *
-     * @return array<string, array<string, array{options: list<string>|null}>>
+     * Conditions are checked against the option values per field, or null for fields without a fixed list.
      */
-    private function fieldIndex(FormInterface $form): array
+    private function referenceCheck(FormInterface $form): ConditionReferenceCheck
     {
         $index = [];
         foreach ($form->formSteps()->ordered() as $step) {
             foreach ($step->getStepFields() as $stepField) {
-                $config = $stepField->getField()->getConfig();
-                $options = null;
-                $handler = $this->fieldTypes->has($stepField->getField()->getType()) ? $this->fieldTypes->get($stepField->getField()->getType()) : null;
-                if ($handler instanceof FixedOptionsFieldTypeInterface) {
-                    $options = $handler->getFixedOptionValues();
-                }
-                if (\is_array($config['options'] ?? null)) {
-                    $options = [];
-                    foreach ($config['options'] as $option) {
-                        if (\is_array($option) && \is_scalar($option['value'] ?? null)) {
-                            $options[] = (string) $option['value'];
-                        }
-                    }
-                }
-                $index[$step->getUuid()][$stepField->getField()->getName()] = [
-                    'options' => $options,
+                $field = $stepField->getField();
+                $index[$step->getUuid()][$field->getName()] = [
+                    'options' => $this->optionValues($field),
                 ];
             }
         }
 
-        return $index;
+        return new ConditionReferenceCheck($index);
+    }
+
+    /**
+     * @return list<string>|null the values the editor listed, else the type's fixed ones, else null
+     */
+    private function optionValues(Field $field): ?array
+    {
+        $options = $field->getConfig()['options'] ?? null;
+        if (\is_array($options)) {
+            return self::listedValues($options);
+        }
+        $type = $this->fieldTypes->has($field->getType()) ? $this->fieldTypes->get($field->getType()) : null;
+
+        return $type instanceof FixedOptionsFieldTypeInterface ? $type->getFixedOptionValues() : null;
+    }
+
+    /**
+     * @param array<mixed> $options
+     *
+     * @return list<string>
+     */
+    private static function listedValues(array $options): array
+    {
+        $values = [];
+        foreach ($options as $option) {
+            if (\is_array($option) && \is_scalar($option['value'] ?? null)) {
+                $values[] = (string) $option['value'];
+            }
+        }
+
+        return $values;
     }
 }
