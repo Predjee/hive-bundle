@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
@@ -28,6 +29,7 @@ final readonly class CatalogFilters
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
         private StockRepositoryInterface $stock,
+        private ProductTypeRepositoryInterface $productTypes,
         private TranslatorInterface $translator,
     ) {
     }
@@ -68,22 +70,14 @@ final readonly class CatalogFilters
     }
 
     /**
+     * Only what the products found can be filtered on: choices some of them have, and numbers their types hold. A
+     * property the visitor chose in keeps all its choices, so a second one can be added.
+     *
      * @return list<CatalogFilter>
      */
     public function block(CatalogQuery $query, CatalogResult $result): array
     {
-        $filters = [];
-        foreach ($this->attributes->all() as $attribute) {
-            $kind = $this->kind($attribute);
-            $label = $attribute->getLabels()->in($query->locale) ?? $attribute->getLabels()->first();
-            $code = $attribute->getCode()->value;
-            if ($kind === FilterKind::Range) {
-                $filters[] = new CatalogFilter($code, $label, CatalogFilter::RANGE, min: self::bound($query->filters->ranges[$code]['min'] ?? null), max: self::bound($query->filters->ranges[$code]['max'] ?? null));
-            }
-            if ($kind === FilterKind::Choice && $attribute->getChoices() !== []) {
-                $filters[] = new CatalogFilter($code, $label, CatalogFilter::CHOICE, $this->choices($attribute, $query, $result));
-            }
-        }
+        $filters = array_values(array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $this->attributes->all())));
         if ($this->stock->anyCounted()) {
             $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.available_only', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
                 'yes' => [
@@ -103,16 +97,40 @@ final readonly class CatalogFilters
     private function choices(Attribute $attribute, CatalogQuery $query, CatalogResult $result): array
     {
         $code = $attribute->getCode()->value;
+        $chosen = ($query->filters->choices[$code] ?? []) !== [];
         $choices = [];
         foreach ($attribute->getChoices() as $choice) {
-            $choices[$choice->getCode()] = [
-                'label' => $choice->getLabels()->in($query->locale) ?? $choice->getLabels()->first(),
-                'count' => $result->facets[$code][$choice->getCode()] ?? 0,
-                'selected' => \in_array($choice->getCode(), $query->filters->choices[$code] ?? [], true),
-            ];
+            $count = $result->facets[$code][$choice->getCode()] ?? 0;
+            if ($count > 0 || $chosen) {
+                $choices[$choice->getCode()] = [
+                    'label' => $choice->getLabels()->in($query->locale) ?? $choice->getLabels()->first(),
+                    'count' => $count,
+                    'selected' => \in_array($choice->getCode(), $query->filters->choices[$code] ?? [], true),
+                ];
+            }
         }
 
         return $choices;
+    }
+
+    private function filterOf(Attribute $attribute, CatalogQuery $query, CatalogResult $result): ?CatalogFilter
+    {
+        $kind = $this->kind($attribute);
+        $label = $attribute->getLabels()->in($query->locale) ?? $attribute->getLabels()->first();
+        $code = $attribute->getCode()->value;
+        if ($kind === FilterKind::Range) {
+            return isset($query->filters->ranges[$code]) || $this->heldByFound($attribute, $result)
+                ? new CatalogFilter($code, $label, CatalogFilter::RANGE, min: self::bound($query->filters->ranges[$code]['min'] ?? null), max: self::bound($query->filters->ranges[$code]['max'] ?? null))
+                : null;
+        }
+        $choices = $kind === FilterKind::Choice ? $this->choices($attribute, $query, $result) : [];
+
+        return $choices === [] ? null : new CatalogFilter($code, $label, CatalogFilter::CHOICE, $choices);
+    }
+
+    private function heldByFound(Attribute $attribute, CatalogResult $result): bool
+    {
+        return array_any(array_keys($result->productTypes), fn (string $id): bool => $this->productTypes->get($id)?->find($attribute) !== null);
     }
 
     /**

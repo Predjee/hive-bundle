@@ -47,13 +47,16 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         if ($query->filters->facets !== []) {
             $search->addFacet(Facet::count(CatalogIndexFields::VALUES));
         }
+        $search->addFacet(Facet::count(CatalogIndexFields::PRODUCT_TYPE));
         $result = $search->getResult();
         $ids = [];
         foreach ($result as $document) {
             $ids[] = (string) $document[CatalogIndexFields::PRODUCT];
         }
 
-        return new CatalogResult($ids, $result->total(), self::facets($result->facets(), $query->filters->facets));
+        $types = $result->facets()[CatalogIndexFields::PRODUCT_TYPE]['count'] ?? [];
+
+        return new CatalogResult($ids, $result->total(), self::facets($result->facets(), $query->filters->facets), \is_array($types) ? array_map(intval(...), $types) : []);
     }
 
     private function filter(SearchBuilder $search, CatalogQuery $query): void

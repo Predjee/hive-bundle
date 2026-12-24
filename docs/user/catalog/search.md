@@ -43,8 +43,9 @@ Every save of a product, its variants, its categories or its completeness queues
 
 ## What visitors and editors get
 
-- **Category pages** filter on every property marked *Visitors can filter on it*: choices and yes-or-no with their
-  counts, numbers and measurements from – to.
+- **Category pages** filter on the properties marked *Visitors can filter on it* that their products have: choices and
+  yes-or-no that some product shows, with their counts, and numbers and measurements from – to of the product types
+  shown.
 - **Only what is available**: once the catalogue counts stock, category pages and the search offer a checkbox that
   leaves out what is sold out (`?available=1`). A product with variants stays while one active variant can be
   ordered. Product pages say *Sold out* for a product or variant with nothing left; the count itself is not shown.

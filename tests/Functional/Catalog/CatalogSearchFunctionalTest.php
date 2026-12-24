@@ -193,6 +193,48 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorNotExists('.hive-catalog-product__sold-out', 'The count itself is never printed.');
     }
 
+    public function testACategoryOnlyOffersFiltersItsProductsHave(): void
+    {
+        $size = $this->property([
+            'label' => 'Size',
+            'type' => 'choice',
+            'filterable' => true,
+            'choices' => [[
+                'label' => 'S',
+            ]],
+        ]);
+        $width = $this->property([
+            'label' => 'Width',
+            'type' => 'whole_number',
+            'filterable' => true,
+        ]);
+        $shirt = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Shirt',
+            'attributes' => [[
+                'attribute' => $size->getId(),
+            ], [
+                'attribute' => $width->getId(),
+            ]],
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $shirt);
+        $this->product($shirt, 'Tee', [
+            'size' => $size->getChoices()[0]->getId(),
+            'width' => 50,
+        ]);
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Prints',
+            'products' => array_values($this->products),
+        ]), 'en'));
+        self::assertInstanceOf(Category::class, $category);
+
+        $this->client->request('GET', '/test-catalog/categories/' . $category->getId());
+
+        self::assertSelectorExists('input[name="filter[colour][]"]');
+        self::assertSelectorExists('input[name="range[paper][min]"]');
+        self::assertSelectorNotExists('input[name="filter[size][]"]', 'No poster has a size.');
+        self::assertSelectorNotExists('input[name="range[width][min]"]', 'No poster type holds a width.');
+    }
+
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void
     {
         self::assertSame([$this->products['Harbour']], $this->search(new CatalogQuery('nl', text: 'boten'))->productIds);

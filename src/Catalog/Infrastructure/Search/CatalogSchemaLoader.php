@@ -36,7 +36,7 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
             CatalogIndexFields::ID => new Field\IdentifierField(CatalogIndexFields::ID),
             CatalogIndexFields::PRODUCT => new Field\TextField(CatalogIndexFields::PRODUCT, searchable: false, filterable: true),
             CatalogIndexFields::LOCALE => new Field\TextField(CatalogIndexFields::LOCALE, searchable: false, filterable: true),
-            CatalogIndexFields::PRODUCT_TYPE => new Field\TextField(CatalogIndexFields::PRODUCT_TYPE, searchable: false, filterable: true),
+            CatalogIndexFields::PRODUCT_TYPE => new Field\TextField(CatalogIndexFields::PRODUCT_TYPE, searchable: false, filterable: true, facet: true),
             CatalogIndexFields::CATEGORIES => new Field\TextField(CatalogIndexFields::CATEGORIES, multiple: true, searchable: false, filterable: true),
             CatalogIndexFields::NAME => new Field\TextField(CatalogIndexFields::NAME, sortable: true),
             CatalogIndexFields::TEXT => new Field\TextField(CatalogIndexFields::TEXT, multiple: true),

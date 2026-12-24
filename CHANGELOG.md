@@ -44,7 +44,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   language (`/products/…`, `/categories/…`) with templates a host overrides, a product selection property type for
   page templates and smart content *Products* by category and product type; saving clears their cached pages.
 - **Catalogue search and filters.** With a SEAL engine (Loupe on shared hosting), category pages filter on the
-  properties visitors may filter on, `/_hive/catalog/search` finds products in the visitor's language, and the admin
+  properties visitors may filter on that their products have, `/_hive/catalog/search` finds products in the visitor's language, and the admin
   product list searches every text. Products are indexed through Messenger on save, the index has a fixed schema so
   setup changes never need it built again, and `yiggle:hive:check` says when it is missing or empty. Page numbers,
   search text and filter values stay within what visitors can choose. See
