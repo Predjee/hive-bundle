@@ -20,6 +20,7 @@ reopen settled questions without new arguments.
 | [054](054-bulk-edit-and-import-export-in-the-catalogue.md) | Ship bulk editing and import/export in the catalogue as background jobs with extension points | Accepted | `Catalog` |
 | [056](056-the-admin-follows-the-task-not-the-model.md) | Let the admin follow the editor's task, and let the code carry the model | Accepted | `Catalog`, `Shared` |
 | [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted | `Catalog`, `Shop` |
+| [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Proposed | `Catalog` |
 | [055](055-four-screen-types-one-action-model.md) | Build every Yiggle Hive screen from four screen types with one action model | Accepted | `Shared`, `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`, `Catalog`, `Processing` |
 | [052](052-help-lives-in-the-admin.md) | Build each screen's help from its own metadata and from facts the contexts report | Accepted | `Shared`, admin screens |
 | [051](051-invoices-take-the-house-style-when-issued.md) | Take the house style into a new layout version when an invoice is issued | Accepted | `Invoicing`, `Shared` |
