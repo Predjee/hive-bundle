@@ -10,6 +10,8 @@ Amended (2026-12-14): offline payments, extra payments and missed invoices, see
 Amended (2026-12-21): invoice layout, e-invoices and pay on invoice, see
 [Amendment](#amendment-invoice-layout-e-invoices-and-pay-on-invoice).
 Amended (2026-12-23): the catalogue, see [Amendment](#amendment-the-catalogue).
+Amended (2026-12-24): the whole bundle reviewed before 1.0, see
+[Amendment](#amendment-the-whole-bundle-before-10).
 The own fixed-window counters (`AttemptLimiter`) are superseded by [ADR 044](044-rate-limits-use-symfony-rate-limiter.md)
 (2026-12-14).
 
@@ -282,6 +284,33 @@ Accepted risks:
   collection; the picture was chosen by an editor of that product.
 - **An import or bulk change acts with the starting editor's rights**, checked once when it starts.
 
+### Amendment: the whole bundle before 1.0
+
+An attacker's review of every surface against OWASP ASVS 4 level 2 (website, admin API, background work, outbound
+calls) added two rules:
+
+- **The admin API refuses what another site could send.** It takes no form tokens, so a POST to `/admin/api/hive/*`
+  must be JSON or carry `X-Requested-With: XMLHttpRequest`. A form on another site can send neither, and a script there
+  cannot add them without a CORS preflight the admin never answers. CSRF protection therefore holds when a host sets
+  the session cookie to `SameSite=None` or an attacker controls a sibling subdomain. PUT, PATCH and DELETE cannot be
+  sent by a form at all.
+- **A permission on settings does not open the records behind them.** A screen that shows real records as an example,
+  such as the invoice layout preview on the latest invoice, checks the records' own permission as well as the
+  setting's.
+
+Reviewed and kept as they are: object permissions per form on every route that takes a submission, order, invoice or
+payment id; signed, expiring links for invoices, payment retries, form previews and return pages; payment and
+e-invoice webhooks that act only on what the provider or access point confirms; webhooks over HTTPS to public
+addresses only, also after DNS and on redirects; exports with formula cells written as text; uploads typed by content
+and served as attachments with `nosniff`; import files under random names outside the web root; visitor search
+bounded to known choices and reachable pages; no inline script or handler in the bundle's templates.
+
+Accepted risks:
+
+- **An import token is not bound to the editor who uploaded the file.** Another editor with the import permission
+  could use it within a day, and only by knowing its random UUID.
+- **A permission check runs per request, not per item of a background job**, as in the catalogue amendment.
+
 ## Consequences
 
 *Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or
@@ -356,5 +385,7 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
     Turbo frame, the payment return page and the receipt preview, and fails on a medium or high alert. The CSP and
     anti-clickjacking headers are left to the host ([ADR 020](020-frontend-contract.md)).
   - Disclosure: `SECURITY.md`.
-- Code review for the rest: CSRF and auto-escaping are framework defaults a test cannot meaningfully lock, and a new
-  admin controller must implement `SecuredControllerInterface`, which reviewers check against this ADR.
+- Admin API: `tests/Unit/Shared/AdminRoutePermissionTest.php` fails on an admin route without
+  `#[RequiresPermission]` that is not listed with a reason; `tests/Functional/Catalog/CreateWhereChosenFunctionalTest.php`
+  shows a POST another site could send refused.
+- Code review for the rest: auto-escaping is a framework default a test cannot meaningfully lock.
