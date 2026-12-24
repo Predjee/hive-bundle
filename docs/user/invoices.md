@@ -149,8 +149,8 @@ and where it stands. Choose one to see it beside the list as it was issued, with
 its e-invoice status, and **Download**, **Download e-invoice** and **Open submission** above it. The arrow keys move
 through the list; the chosen invoice stays in the address, so Back and a shared link open it again.
 
-- The chips across the top show *All*, *Waiting for payment*, *Overdue*, *Paid*, *Credited* and *Credit notes*, each
-  with how many there are.
+- **Show** chooses *All*, *Waiting for payment*, *Overdue*, *Paid*, *Credited* or *Credit notes*, each with how many
+  there are.
 - **Search** finds an invoice by number or customer.
 - **Filter** narrows the list to one or more forms and to a date range; each filter shows as a token under the
   search, with a cross to remove it.

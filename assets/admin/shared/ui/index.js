@@ -26,7 +26,7 @@ export { default as SentenceRow } from './SentenceRow';
 export { default as StatusBadge } from './StatusBadge';
 export { default as Switch } from './Switch';
 export { default as SwitchRow } from './SwitchRow';
-export { default as ViewChips } from './ViewChips';
+export { default as ViewMenu } from './ViewMenu';
 export { default as VisuallyHidden } from './VisuallyHidden';
 export { buttonAttributes } from './buttonAttributes';
 export { classNames } from './components';

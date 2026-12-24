@@ -69,15 +69,12 @@
     padding: $space-m $space-l 0;
 }
 
-.find {
+.controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: $space-s;
-
-    > [role="search"] {
-        flex: 1;
-        min-width: 0;
-    }
 }
 
 .row {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-    buttonClasses, classNames, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex,
+    buttonClasses, classNames, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex, viewMenuLabel,
 } from '../../assets/admin/shared/ui/components.js';
 import { ICONS } from '../../assets/admin/shared/ui/icons.js';
 import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared/ui/selectOptions.js';
@@ -93,4 +93,11 @@ test('a select keeps the type of its values and shows the placeholder without a 
     assert.equal(keyOfValue(entries, null), '');
     assert.equal(valueOfKey(entries, '1'), true);
     assert.equal(valueOfKey(entries, ''), undefined);
+});
+
+test('the view menu button names the active view with its count', () => {
+    assert.equal(viewMenuLabel('Show', { label: 'To do', count: 4 }), 'Show: To do · 4');
+    assert.equal(viewMenuLabel('Show', { label: 'All', count: 1200 }), 'Show: All · 999+');
+    assert.equal(viewMenuLabel('Show', { label: 'Archive' }), 'Show: Archive');
+    assert.equal(viewMenuLabel('Show', undefined), 'Show');
 });

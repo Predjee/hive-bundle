@@ -82,3 +82,13 @@ export function menuFocusIndex(key, current, count) {
 
   return (current + (key === 'ArrowDown' ? 1 : -1) + count) % count;
 }
+
+/** "Show: To do · 4", the button that opens the menu of views. */
+export function viewMenuLabel(label, view) {
+  if (!view) {
+    return label;
+  }
+  const count = countText(view.count);
+
+  return count === null ? `${label}: ${view.label}` : `${label}: ${view.label} · ${count}`;
+}

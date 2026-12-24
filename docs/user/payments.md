@@ -140,8 +140,8 @@ country and what is sold allows one. To also check it in the EU VAT register, tu
 Manage codes under *Sales > Discount codes*. The list holds single codes and series of codes together,
 newest first; searching for a code also finds the series it belongs to. Choose one to see beside the list what it
 gives, from and until when, how often it was used, which forms it is for and whether it can be used now, with
-**Edit** to change it and **Delete**. The chips across the top show *All*, *Can be used*, *Not started yet*, *Expired
-or used up* and *Switched off*, each with how many there are. **Add** first asks *One code for everyone* or
+**Edit** to change it and **Delete**. **Show** chooses *All*, *Can be used*, *Not started yet*, *Expired or used
+up* or *Switched off*, each with how many there are. **Add** first asks *One code for everyone* or
 *A personal code per person* (a series, below). A single code has an amount or percentage (two cards to choose from),
 from/until, a maximum number of uses and optionally only certain forms; the form picker only offers forms you may
 edit. Switch on **Show a discount code field** on the form's *Payment* tab to add

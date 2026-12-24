@@ -35,7 +35,7 @@ next to the reference at the top of the right side.
 
   Each active filter shows as a token under the search; its **×** removes it, and *Clear filters* in the panel
   removes them all. *Escape* closes the panel.
-- **Views** above the list show how many people each one holds; one of them is always picked, following the search
+- **Show** under the search picks a view and says how many people each one holds; one is always picked, following the search
   and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions, and
   money paid in cash or by transfer that has not come in), *Cancelled* and, with payments, *Awaiting payment*, *Not
   yet paid* (paid in cash or by transfer, see [Payments](payments.md#payments-in-cash-or-by-transfer)), *Overdue*

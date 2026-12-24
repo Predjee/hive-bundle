@@ -89,6 +89,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be
+  used*, …) in one *Show* menu with the counts next to the search instead of a block of chips, so the list starts higher.
 - **Screens share one frame.** Settings pages, the inbox, the form overview, *Processing* and the invoice layout lay
   out in the same page frames, so margins and columns match. The invoice layout saves in the save bar under the
   editor, with *Undo changes*, like the settings pages, instead of in the toolbar.
@@ -97,8 +99,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   on form and date, and the search. An invoice no longer opens on a page of its own; a link to `/invoices/<id>` opens
   the list. See [Invoices](docs/user/invoices.md).
 - **Discount codes are a workspace.** *Sales > Discount codes* shows the chosen code or series beside the list: what
-  it gives, until when, how often it was used and whether it can be used now, with *Edit* and *Delete*. Chips show
-  what can be used, has not started, has expired or is used up, or is switched off, each with a count. A series'
+  it gives, until when, how often it was used and whether it can be used now, with *Edit* and *Delete*. *Show*
+  chooses what can be used, has not started, has expired or is used up, or is switched off, each with a count. A series'
   toolbar has *Download codes* before *Delete*. See [Payments](docs/user/payments.md#discount-codes).
 - **A form saves the same way on every tab.** *Steps & fields* saves in the save bar with *Undo changes*, like
   *Settings*, *Emails* and *Payment*. *Preview* and *Delete* are on each of these tabs.

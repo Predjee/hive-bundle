@@ -112,7 +112,7 @@ export function replaceRow(rows, row) {
   return rows.map((current) => (current.id === row.id ? { ...current, ...row } : current));
 }
 
-/** The view chips as `ViewChips` takes them, from the counts the server sends. */
+/** The views as `ViewMenu` takes them, from the counts the server sends. */
 export function viewsOf(counts) {
   return counts.map((count) => ({ id: count.key, label: count.label, count: count.count }));
 }

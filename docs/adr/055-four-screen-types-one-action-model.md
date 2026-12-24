@@ -22,7 +22,7 @@ view).
 ## Decision
 
 1. **Four screen types, a closed set.** Every Hive view is one of:
-   - *Workspace*: a list with the selected record beside it, a search, view chips with counts, filter tokens and a
+   - *Workspace*: a list with the selected record beside it, a search, one *Show* menu of views with their counts, filter tokens and a
      status badge per row (the inbox, `yiggle_hive.inbox`, is the model).
    - *Document*: one record edited in sections, with a side index and one save bar (`yiggle_hive.settings_document`
      is the model, its sections built with `SettingsSectionBuilder`).

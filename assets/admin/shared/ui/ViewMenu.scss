@@ -1,0 +1,39 @@
+@import './tokens.scss';
+
+.item {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    gap: $space-s;
+    align-items: center;
+    width: 100%;
+}
+
+.mark {
+    display: inline-flex;
+}
+
+.label {
+    overflow-wrap: anywhere;
+}
+
+.count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: $radius-pill;
+    background: $color-sunk;
+    color: $color-ink;
+    font-size: $font-size-small;
+    font-variant-numeric: tabular-nums;
+}
+
+.empty {
+    color: $color-muted;
+
+    .count {
+        background: transparent;
+        color: $color-muted;
+    }
+}

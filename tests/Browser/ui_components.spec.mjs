@@ -35,7 +35,7 @@ import Note from '/ui/Note.js';
 import Popover from '/ui/Popover.js';
 import SearchField from '/ui/SearchField.js';
 import Switch from '/ui/Switch.js';
-import ViewChips from '/ui/ViewChips.js';
+import ViewMenu from '/ui/ViewMenu.js';
 
 const h = React.createElement;
 
@@ -54,7 +54,7 @@ function Fixture() {
       h(Button, null, 'Export'), ' ',
       h(Button, { variant: 'ghost', small: true }, 'Cancel'), ' ',
       h(Button, { variant: 'ghost', icon: 'more', iconOnly: true }, 'More actions')),
-    h(ViewChips, { label: 'Views', active: view, onSelect: setView, views: [
+    h(ViewMenu, { label: 'Views', active: view, onSelect: setView, views: [
       { id: 'todo', label: 'To do', count: 4 },
       { id: 'all', label: 'All', count: 1200 },
       { id: 'archive', label: 'Archive' },
@@ -143,13 +143,15 @@ test('the base components pass axe, closed and with the popover open', async ({ 
   await expectAccessible(page, 'main', 'popover open');
 });
 
-test('a view chip says which view is active', async ({ page }) => {
-  const views = page.getByRole('group', { name: 'Views' });
+test('the view menu names the active view and switches to another', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: 'Views: To do · 4' });
 
-  await expect(views.getByRole('button', { name: 'To do 4' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(views.getByRole('button', { name: 'All 999+' })).toHaveAttribute('aria-pressed', 'false');
-  await views.getByRole('button', { name: 'Archive' }).click();
-  await expect(views.getByRole('button', { name: 'Archive' })).toHaveAttribute('aria-pressed', 'true');
+  await trigger.click();
+  const menu = page.getByRole('dialog', { name: 'Views: To do · 4' });
+  await expect(menu.getByRole('button', { name: 'To do 4' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.getByRole('button', { name: 'All 999+' })).toHaveAttribute('aria-pressed', 'false');
+  await menu.getByRole('button', { name: 'Archive' }).click();
+  await expect(page.getByRole('button', { name: 'Views: Archive' })).toBeVisible();
 });
 
 test('the popover closes on Escape and outside click, and focus returns on Escape', async ({ page }) => {
