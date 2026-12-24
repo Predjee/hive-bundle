@@ -1,3 +1,5 @@
+import { listJson } from '../../shared/workspace/listResponse.js';
+
 const ENDPOINT = '/admin/api/hive/invoices';
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
@@ -10,7 +12,7 @@ function json(response) {
   return response.json();
 }
 
-export const loadInvoices = (query) => fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadInvoices = (query) => fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson);
 
 export const documentUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}/document`;
 

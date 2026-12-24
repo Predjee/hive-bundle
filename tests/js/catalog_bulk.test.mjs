@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countQuery, decodeScope, encodeScope, scopeFromList } from '../../assets/admin/catalog/bulk/bulkScope.js';
+import { countQuery, decodeScope, encodeScope } from '../../assets/admin/catalog/bulk/bulkScope.js';
 import { isFinished, progressOf } from '../../assets/admin/catalog/jobs/jobState.js';
-
-test('ticked products win over the list filters', () => {
-  assert.deepEqual(scopeFromList([3, 'a'], { productType: ['t'] }, 'red'), { ids: ['3', 'a'], filter: {}, search: null });
-});
-
-test('without ticked products the search and the set filters are taken', () => {
-  assert.deepEqual(scopeFromList([], { productType: ['t'], enabled: undefined, category: '' }, '  red '), { ids: [], filter: { productType: ['t'] }, search: 'red' });
-});
 
 test('a scope survives the router and a broken one is empty', () => {
   const scope = { ids: [], filter: { enabled: ['no'] }, search: 'mug' };

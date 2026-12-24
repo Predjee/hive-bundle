@@ -35,13 +35,7 @@ final class CatalogAdminKeys
 
     public const string BULK_EDIT_VIEW_TYPE = 'yiggle_hive.catalog_bulk_edit';
 
-    public const string BULK_EDIT_TOOLBAR_ACTION = 'yiggle_hive.catalog_bulk_edit';
-
     public const string IMPORT_VIEW_TYPE = 'yiggle_hive.catalog_import';
-
-    public const string IMPORT_TOOLBAR_ACTION = 'yiggle_hive.catalog_import';
-
-    public const string EXPORT_TOOLBAR_ACTION = 'yiggle_hive.catalog_export';
 
     public const string COPY_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy';
 
@@ -61,6 +55,8 @@ final class CatalogAdminKeys
     public const string PRODUCT_SELECTION = 'hive_catalog_product_selection';
 
     public const string PRODUCTS_LIST_VIEW = 'yiggle_hive.catalog.products';
+
+    public const string PRODUCTS_VIEW_TYPE = 'yiggle_hive.catalog_products';
 
     public const string NAVIGATION_PRODUCTS = 'yiggle_hive.catalog.navigation.products';
 

@@ -24,9 +24,9 @@ const ALLOWLIST = {
     'admin/invoicing/layout/layoutToolbar.js': [
         'tab.location.href = url;',
     ],
-    // The bundle's own export endpoint; the query is built with URLSearchParams from the list's filters.
-    'admin/catalog/transfer/ExportToolbarAction.js': [
-        'window.location.assign(exportUrl(countQuery(scope, this.list.locale.get())));',
+    // The bundle's own export endpoint; the query is built with URLSearchParams from the workspace's filters.
+    'admin/catalog/products/ProductsView.js': [
+        'exportShown = () => window.location.assign(exportUrl(countQuery(this.scope, this.locale)));',
     ],
     // The preview link is signed by the bundle's own admin API, for its own website route.
     'admin/form/FormPreviewToolbarAction.js': [

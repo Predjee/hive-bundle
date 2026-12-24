@@ -108,6 +108,57 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
         ]));
     }
 
+    public function testTheWorkspaceListsOneViewAndCountsEveryViewWithinTheFilter(): void
+    {
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en&chip=disabled');
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        self::assertSame(['MUG'], array_column($data['_embedded']['hive_catalog_products'], 'sku'));
+        self::assertSame(
+            [
+                'all' => 4,
+                'enabled' => 3,
+                'disabled' => 1,
+                'incomplete' => 0,
+            ],
+            array_column($data['counts'], 'count', 'key'),
+        );
+        self::assertSame('Switched off', array_column($data['counts'], 'label', 'key')['disabled']);
+
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en&' . http_build_query([
+            'filter' => [
+                'productType' => [$this->poster->getId()],
+            ],
+        ]));
+        self::assertSame(3, array_column($this->json()['counts'], 'count', 'key')['all']);
+
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=nl');
+        self::assertSame('All', array_column($this->json()['counts'], 'label', 'key')['all'], 'The views are named in the admin\'s language, not the content\'s.');
+    }
+
+    public function testTheWorkspaceFilterOffersTypesCategoriesAndPropertiesWithChoices(): void
+    {
+        $posters = $this->category([
+            'name' => 'Posters',
+        ], $this->category([
+            'name' => 'Wall art',
+        ]));
+        $this->client->request('GET', '/admin/api/hive/catalog/product-filters?locale=en');
+        self::assertResponseIsSuccessful();
+        $groups = array_column($this->json(), null, 'key');
+
+        self::assertSame(['productType', 'category', 'property_colour', 'property_paper'], array_keys($groups));
+        self::assertContains([
+            'value' => $this->poster->getId(),
+            'label' => 'Poster',
+        ], $groups['productType']['options']);
+        self::assertContains([
+            'value' => $posters,
+            'label' => 'Wall art › Posters',
+        ], $groups['category']['options']);
+        self::assertSame(['Red', 'Blue'], array_column($groups['property_colour']['options'], 'label'));
+    }
+
     public function testTheListOffersTheCatalogueAsFilters(): void
     {
         $posters = $this->category([

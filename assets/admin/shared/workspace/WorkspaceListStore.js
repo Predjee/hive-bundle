@@ -1,4 +1,5 @@
 import { action, extendObservable, observable } from 'mobx';
+import { failureOf } from './listResponse';
 import { ALL_VIEW, appendPage, debounce, listQuery, replaceRow } from './workspaceState';
 
 const PAGE_SIZE = 30;
@@ -21,7 +22,7 @@ export default class WorkspaceListStore {
       chip: ALL_VIEW,
       search: '',
       loading: false,
-      failed: false,
+      failure: null,
     }, { rows: observable.ref, counts: observable.ref });
 
     this.set = action((values) => Object.assign(this, values));
@@ -30,6 +31,11 @@ export default class WorkspaceListStore {
 
   get filtering() {
     return false;
+  }
+
+  /** `'session'` or `'load'` while the list could not be loaded, else null. */
+  get failed() {
+    return this.failure !== null;
   }
 
   get trimmedSearch() {
@@ -48,7 +54,7 @@ export default class WorkspaceListStore {
 
   load(page) {
     const request = ++this.request;
-    this.set({ loading: true, failed: false });
+    this.set({ loading: true, failure: null });
 
     this.fetchPage(this.query(page, PAGE_SIZE))
       .then((data) => {
@@ -65,7 +71,7 @@ export default class WorkspaceListStore {
           loading: false,
         });
       })
-      .catch(() => request === this.request && this.set({ loading: false, failed: true }));
+      .catch((error) => request === this.request && this.set({ loading: false, failure: failureOf(error) }));
   }
 
   chooseChip = (key) => {

@@ -49,7 +49,7 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 1. The locale switcher in the toolbar changes to *Dutch*. Only translatable properties are editable; the others show
    their value with "Same in every language".
-2. *Products* filtered on *Not complete in Dutch* lists the work; each row says what is missing.
+2. *Products* in Dutch with *Show > Incomplete* lists the work; each row's badge says how much is missing.
 
 ## 4. Make variants
 
@@ -67,10 +67,10 @@ Refusals say what to do: a property in use cannot change kind ("Used by 120 prod
 
 *Before a launch, the editor checks what is missing.*
 
-1. *Products* has filters *Product type*, *Active*, *Complete*, *Category* (with its subcategories) and each
-   filterable property with choices.
-2. The *Complete* column shows the score in the list's locale; *Not complete in* lists the other locales that miss
-   something.
+1. *Products* shows *All*, *Active*, *Switched off* and *Incomplete* with their counts, and filters on *Product type*,
+   *Category* (with its subcategories) and each filterable property with choices.
+2. An incomplete product's badge shows the score in the list's locale; the chosen product lists the other locales that
+   miss something.
 3. The product form marks each missing required field.
 
 ## 6. Organise categories

@@ -1,0 +1,91 @@
+@import '../../shared/ui/tokens.scss';
+
+.picture {
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid $color-line;
+    border-radius: $radius-field;
+    object-fit: cover;
+}
+
+.none {
+    border-color: transparent;
+    background: $color-sunk;
+}
+
+.large {
+    width: 72px;
+    height: 72px;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $space-xs;
+}
+
+.start {
+    justify-content: flex-start;
+    margin-top: 2px;
+}
+
+.detail {
+    display: grid;
+    gap: $space-l;
+    padding: $space-l;
+}
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-m;
+}
+
+.name {
+    display: grid;
+    flex: 1 1 200px;
+    gap: $space-xs;
+    min-width: 0;
+
+    .badges {
+        justify-content: flex-start;
+    }
+}
+
+.title {
+    margin: 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: $space-m;
+    margin: 0;
+}
+
+.fact {
+    min-width: 0;
+
+    dt {
+        color: $color-muted;
+        font-size: $font-size-small;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}

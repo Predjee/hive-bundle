@@ -1006,6 +1006,37 @@ yiggle_hive:
       linked_products: 'Linked products'
       choose_products: 'Choose products'
       setup: 'Catalogue'
+      search: Search
+      search_placeholder: 'Name or article number'
+      show: Show
+      filter_title: 'Filter products'
+      filter_active: 'Active filters'
+      empty_search: 'No product matches “{search}”.'
+      empty_filters: 'No product matches these filters.'
+      show_all: 'Show all products'
+      empty_chip:
+        all: 'No products here.'
+        enabled: 'No product is active.'
+        disabled: 'No product is switched off.'
+        incomplete: 'Every product is complete in this language.'
+      view:
+        all: All
+        enabled: Active
+        disabled: 'Switched off'
+        incomplete: 'Incomplete'
+      badge_disabled: 'Switched off'
+      badge_incomplete: 'Incomplete: {filled} of {required}'
+      variant_count: '{count, plural, one {# variant} other {# variants}}'
+      no_name: 'No name in this language'
+      pane: Product
+      pick_one: 'Choose a product on the left to see it at a glance.'
+      edit: Edit
+      delete:
+        title: 'Delete this product?'
+        consequence: '{name} and its variants go to the trash, in every language.'
+        irreversible: 'You can restore it from the trash.'
+        confirm: Delete
+        error: 'The product could not be deleted. Please try again.'
     setup:
       page: 'On the product page'
       product_types: 'Product types'
@@ -1963,8 +1994,11 @@ yiggle_hive:
       clear: 'Clear filters'
       done: Done
     load_more: 'Load more'
-    load_error: 'The list could not be loaded. Reload the page to try again.'
     back_to_list: 'Back to list'
+    load_error: 'The list could not be loaded. Reload the page to try again.'
+    session_ended: 'Your login has ended, so the list could not be loaded. Log in again to go on.'
+    log_in_again: 'Log in again'
+    reload: 'Reload'
   ui:
     clear_search: 'Clear search'
     copy: 'Copy {value}'

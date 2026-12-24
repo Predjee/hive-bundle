@@ -43,10 +43,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Product pages with labels, a picture and search engine texts.** A product type names which property is the
   product's picture and which give its title and description for search engines; the page shows labels instead of
   codes and sets the page title and meta description.
-- **Product list filters.** *Products* filters on product type, active, complete, category (with its subcategories)
-  and every filterable property with choices, and shows the languages a product is not complete in.
+- **Products as a workspace.** *Catalogue > Products* lists the products beside the chosen one, with *Show* (*Active*,
+  *Switched off*, *Incomplete*, each with a count), a filter on product type, category (with its subcategories) and
+  every filterable property with choices, and badges for a product that is switched off or incomplete.
 - **Change many products at once.** *Products › Change products* sets or empties any property, activates or
-  deactivates, and adds to or takes out of categories, for the ticked products or everything the list finds, in the
+  deactivates, and adds to or takes out of categories, for everything the list shows, in the
   background with a report of what was refused. Hosts add their own changes with `BulkOperationInterface`
   ([Bulk operations](docs/developer/extending/bulk-operations.md)). Its background work needs one more routing line
   (see the installation's Messenger step).
@@ -61,8 +62,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   sitemap, and Sulu's *References* list the products that use a media item, page or other product.
 - **Duplicate a product and copy a language.** *Duplicate* makes a new product with the values, categories and,
   if wanted, variants of another under a new article number; *Copy language* fills one language from another.
-- **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and a completeness badge and
-  says what to do when it is empty; the screens for variants, changing many products and importing use the Hive
+- **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and says what to do when it
+  is empty; the screens for variants, changing many products and importing use the Hive
   components; product, category and search pages are styled by the bundle's stylesheet with its colours.
 
 - **Field type settings in a few lines.** `FieldSetting` builds the settings a field type shows in the form builder:
@@ -89,6 +90,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Help on every screen.** Every Yiggle Hive screen has *Help* as the last toolbar button; its panel starts with
   what the screen is for. The toolbar of each screen follows one order: save and add, preview, the record's own
   actions, delete, help.
+- **A list says why it is empty.** When the login has ended, a Hive list asks to log in again instead of saying it
+  could not be loaded.
 - **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be
   used*, …) in one *Show* menu with the counts next to the search instead of a block of chips, so the list starts higher.
 - **Screens share one frame.** Settings pages, the inbox, the form overview, *Processing* and the invoice layout lay

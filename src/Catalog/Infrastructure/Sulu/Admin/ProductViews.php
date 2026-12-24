@@ -14,10 +14,9 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
- * *Catalogue > Products*: the list, the add form and a product with its details and variants, per locale.
+ * *Catalogue > Products*: the workspace, the add form and a product with its details and variants, per locale.
  *
  * @internal
  */
@@ -56,19 +55,7 @@ final readonly class ProductViews
         $locales = $this->locales->all();
         $delete = $canDelete ? [new ToolbarAction('sulu_admin.delete')] : [];
         $save = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
-        $views->add($this->views->createListViewBuilder(CatalogAdminKeys::PRODUCTS_LIST_VIEW, '/catalog/products/:locale')
-            ->setResourceKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
-            ->setListKey(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)
-            ->setTitle('yiggle_hive.catalog.product.products')
-            ->addListAdapters([EmptyListState::ADAPTER])
-            ->addAdapterOptions(new EmptyListState('yiggle_hive.catalog.product.empty', 'yiggle_hive.catalog.product.empty_next', $canAdd ? 'yiggle_hive.catalog.product.add_first' : null)->adapterOptions())
-            ->addLocales($locales)
-            ->setDefaultLocale($locales[0])
-            ->addToolbarActions([...($canAdd ? [new ToolbarAction('sulu_admin.add')] : []), ...$this->listActions($canEdit), ...$delete])
-            ->setAddView(self::ADD)
-            ->setEditView(self::EDIT)
-            ->setOption('bulkEditView', self::BULK_EDIT)
-            ->setOption('importView', self::IMPORT));
+        $this->workspace($views, $locales, $canAdd, $canEdit, $canDelete);
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {
             $this->manyAtOnce($views);
@@ -77,6 +64,23 @@ final readonly class ProductViews
         if ($this->activity !== null) {
             $views->add($this->activity->createActivityListViewBuilder(self::EDIT . '.activity', '/activities', CatalogAdminKeys::RESOURCE_KEY_PRODUCTS)->setParent(self::EDIT));
         }
+    }
+
+    /**
+     * The products beside the chosen one; a view's option names each action the editor may take, or is null.
+     *
+     * @param list<string> $locales
+     */
+    private function workspace(ViewCollection $views, array $locales, bool $canAdd, bool $canEdit, bool $canDelete): void
+    {
+        $views->add($this->views->createViewBuilder(CatalogAdminKeys::PRODUCTS_LIST_VIEW, '/catalog/products/:locale', CatalogAdminKeys::PRODUCTS_VIEW_TYPE)
+            ->setOption('locales', $locales)
+            ->setOption('addView', $canAdd ? self::ADD : null)
+            ->setOption('editView', self::EDIT)
+            ->setOption('bulkEditView', $canEdit ? self::BULK_EDIT : null)
+            ->setOption('importView', $canEdit ? self::IMPORT : null)
+            ->setOption('deletable', $canDelete)
+            ->setAttributeDefault('locale', $locales[0]));
     }
 
     /**
@@ -89,16 +93,6 @@ final readonly class ProductViews
             ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
         $views->add($this->views->createViewBuilder(self::IMPORT, '/catalog/import-products/:locale', CatalogAdminKeys::IMPORT_VIEW_TYPE)
             ->setOption('listView', CatalogAdminKeys::PRODUCTS_LIST_VIEW));
-    }
-
-    /**
-     * @return list<ToolbarAction>
-     */
-    private function listActions(bool $canEdit): array
-    {
-        $export = [new ToolbarAction(CatalogAdminKeys::EXPORT_TOOLBAR_ACTION)];
-
-        return $canEdit ? [new ToolbarAction(CatalogAdminKeys::BULK_EDIT_TOOLBAR_ACTION), new ToolbarAction(CatalogAdminKeys::IMPORT_TOOLBAR_ACTION), ...$export] : $export;
     }
 
     /**

@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
+use Yiggle\Hive\Catalog\Application\Admin\ProductListView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 
 /**
- * The product list as Sulu's list asks for it: a page with its search and filters, or the products a selection
- * field holds; each row with what its columns show.
+ * The product list as the workspace and Sulu's selection field ask for it: a page of a view with its search and
+ * filters and the count of every view, or the products a selection field holds; each row with what it shows.
  *
  * @internal
  */
@@ -26,26 +28,27 @@ final readonly class ProductListRows
         private ProductListSearch $list,
         private ProductTypeRepositoryInterface $productTypes,
         private CatalogImagesInterface $images,
+        private TranslatorInterface $translator,
     ) {
     }
 
     /**
-     * @return array{rows: list<array<string, mixed>>, total: int, page: int, limit: int}
+     * @return array{rows: list<array<string, mixed>>, total: int, page: int, limit: int, counts: list<array{key: string, label: string, count: int}>}
      */
     public function of(Request $request): array
     {
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
+        $search = $search === '' ? null : $search;
         $locale = ContentLocale::of($request);
         $ids = AdminListResponse::ids($request);
+        $filter = ProductListFilter::fromList($request->query->all('filter'));
+        $view = ProductListView::fromQuery($request->query->getString('chip'));
         $result = $ids === null
-            ? $this->list->page($locale, $page, $limit, $search === '' ? null : $search, ProductListFilter::fromList($request->query->all('filter')))
+            ? $this->list->page($locale, $page, $limit, $search, $view->narrow($filter))
             : $this->list->chosen($locale, $ids);
-        $types = [];
-        foreach ($this->productTypes->all() as $type) {
-            $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
-        }
+        $types = $this->typeLabels($locale);
 
         return [
             'rows' => array_map(fn (array $row): array => [
@@ -57,6 +60,36 @@ final readonly class ProductListRows
             'total' => $result['total'],
             'page' => $page,
             'limit' => $limit,
+            'counts' => $ids === null ? $this->counts($locale, $search, $filter, $request->getLocale()) : [],
         ];
+    }
+
+    /**
+     * @return array<string, string> by product type id
+     */
+    private function typeLabels(string $locale): array
+    {
+        $types = [];
+        foreach ($this->productTypes->all() as $type) {
+            $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
+        }
+
+        return $types;
+    }
+
+    /**
+     * Every view with how many products it holds within the search and the filter, named in the admin's language.
+     *
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    private function counts(string $locale, ?string $search, ProductListFilter $filter, string $adminLocale): array
+    {
+        $counts = $this->list->counts($locale, $search, $filter);
+
+        return array_map(fn (ProductListView $view): array => [
+            'key' => $view->value,
+            'label' => $this->translator->trans($view->label(), [], 'admin', $adminLocale),
+            'count' => $counts[$view->value],
+        ], ProductListView::cases());
     }
 }

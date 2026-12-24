@@ -122,3 +122,14 @@ test('after a removal the next row is chosen, or the one before at the end', () 
 test('the counts become view chips', () => {
   assert.deepEqual(viewsOf([{ key: 'all', label: 'All', count: 3 }]), [{ id: 'all', label: 'All', count: 3 }]);
 });
+
+test('an ended login is told apart from any other failure', async () => {
+  const { ListRequestError, failureOf, listJson } = await import('../../assets/admin/shared/workspace/listResponse.js');
+  const answer = (status, body) => ({ ok: status < 400, status, json: () => Promise.resolve(body) });
+
+  assert.equal(failureOf(new ListRequestError(401)), 'session');
+  assert.equal(failureOf(new ListRequestError(500)), 'load');
+  assert.equal(failureOf(new TypeError('Failed to fetch')), 'load');
+  await assert.rejects(listJson(answer(401, { message: 'Unauthorized' })), (error) => error.status === 401 && error.message === 'Unauthorized');
+  assert.deepEqual(await listJson(answer(200, { total: 1 })), { total: 1 });
+});

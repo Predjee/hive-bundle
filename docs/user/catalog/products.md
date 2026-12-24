@@ -22,22 +22,29 @@ the others show the same value in every language. A language you have not filled
 ## Complete or not
 
 A product is complete in a language when every required property has a value in that language; a product with
-variants also needs one active, complete variant. The list shows "8 of 10" per product in the list's language and
-filters on *Complete* or *Not complete*; the form marks each missing field. Only complete products will show on the
+variants also needs one active, complete variant. In the list's language a product that misses something carries the
+badge *Incomplete: 8 of 10*, and **Show > Incomplete** lists only those; the form marks each missing field. Only complete products will show on the
 website in that language. A value missing in a language is never taken from another language for completeness.
 
 ## Find products
 
-The filter button above the list narrows it by **product type**, **active**, **complete**, **category** (a category
-also finds the products in its subcategories) and every property marked *Use as filter* that has choices, such as
-*Colour*. Pick several values of one filter to see products with any of them; several filters together show only
-products that match all of them. The column **Not complete in** lists the languages a product still misses
-something in.
+The list shows each product with its picture, name, article number, type and number of variants; a product that is
+switched off or incomplete says so in a badge. Choose one to see it beside the list, with **Edit** to open its form and
+**Delete**. The arrow keys move through the list, and the chosen product stays in the address.
+
+- **Search** finds a product by name or article number, and by the texts of every property when the search index is
+  on.
+- **Show** picks *All*, *Active*, *Switched off* or *Incomplete*, each with how many products there are.
+- **Filter** narrows the list by **product type**, **category** (a category also finds the products in its
+  subcategories) and every property marked *Use as filter* that has choices, such as *Colour*. Pick several values of
+  one filter to see products with any of them; several filters together show only products that match all of them.
+  Each filter shows as a token under the search.
+- The language at the top right is the language the names, completeness and search use.
 
 ## Change many products at once
 
-Tick products in the list, or leave them all unticked to use the list's search and filters, and choose **Change
-products**. Pick what to change:
+Search, filter and pick the view until the list shows the products to change, then choose **Change products**: it
+reaches every product the list shows, over all its pages. Pick what to change:
 
 - **Set a value**: choose a property, then fill in its value as in the product form. A translated property is set
   in the list's language.

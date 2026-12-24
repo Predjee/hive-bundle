@@ -1,17 +1,5 @@
 // Free of React so they can be tested on their own.
 
-/** What the list hands to *Change products*: the ticked products, or else the list's search and filters. */
-export function scopeFromList(selectionIds, filter, search) {
-  const ids = (selectionIds ?? []).map(String);
-  if (ids.length > 0) {
-    return { ids, filter: {}, search: null };
-  }
-
-  const kept = Object.fromEntries(Object.entries(filter ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== ''));
-
-  return { ids: [], filter: kept, search: search && String(search).trim() !== '' ? String(search).trim() : null };
-}
-
 /** Router attributes carry the scope as one string, so a reload keeps it. */
 export const encodeScope = (scope) => JSON.stringify(scope);
 

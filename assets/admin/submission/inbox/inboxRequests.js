@@ -1,4 +1,5 @@
 import { parseFilenameFromContentDisposition } from '../../shared/download';
+import { listJson } from '../../shared/workspace/listResponse';
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
 
@@ -12,7 +13,7 @@ const json = (response) =>
   });
 
 export const loadList = (formId, query) =>
-  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson);
 
 /** The server's message for an error when it sends one. */
 export const loadFilterQuestions = (formId) =>

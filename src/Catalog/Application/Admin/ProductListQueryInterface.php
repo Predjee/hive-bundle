@@ -21,6 +21,13 @@ interface ProductListQueryInterface
     public function page(string $locale, int $page, int $limit, ?string $search, ProductListFilter $filter, ?array $ids = null): array;
 
     /**
+     * How many products the page would list over all its pages.
+     *
+     * @param list<string>|null $ids
+     */
+    public function count(string $locale, ?string $search, ProductListFilter $filter, ?array $ids = null): int;
+
+    /**
      * Every product the page would list over all its pages, newest first.
      *
      * @param list<string>|null $ids

@@ -20,7 +20,7 @@ export default function WorkspaceRow({ id, optionId, active, onSelect, leading =
   h('span', { className: styles.main },
     h('span', { className: styles.title }, title),
     sub ? h('span', { className: styles.sub }, sub) : null,
-    detail ? h('span', { className: styles.sub }, detail) : null),
+    detail ? h('span', { className: styles.detail }, detail) : null),
   h('span', { className: styles.meta },
     amount ? h('span', { className: styles.amount }, amount) : null,
     badge));

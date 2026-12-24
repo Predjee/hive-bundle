@@ -30,12 +30,23 @@ final readonly class ProductListSearch
      */
     public function page(string $locale, int $page, int $limit, ?string $search, ProductListFilter $filter): array
     {
-        if ($search === null || ! $this->search->available()) {
-            return $this->list->page($locale, $page, $limit, $search, $filter);
-        }
-        $found = $this->search->search(new CatalogQuery($locale, $search, filters: new CatalogFilterSelection(shownOnly: false), paging: new CatalogPaging(self::MAX_FOUND)));
+        return $this->list->page($locale, $page, $limit, $search, $filter, $this->found($locale, $search));
+    }
 
-        return $this->list->page($locale, $page, $limit, $search, $filter, $found->productIds);
+    /**
+     * How many products each view holds within the search and the filter; the index is searched once.
+     *
+     * @return array<string, int> by view
+     */
+    public function counts(string $locale, ?string $search, ProductListFilter $filter): array
+    {
+        $found = $this->found($locale, $search);
+        $counts = [];
+        foreach (ProductListView::cases() as $view) {
+            $counts[$view->value] = $this->list->count($locale, $search, $view->narrow($filter), $found);
+        }
+
+        return $counts;
     }
 
     /**
@@ -43,12 +54,7 @@ final readonly class ProductListSearch
      */
     public function ids(string $locale, ?string $search, ProductListFilter $filter): array
     {
-        if ($search === null || ! $this->search->available()) {
-            return $this->list->ids($locale, $search, $filter);
-        }
-        $found = $this->search->search(new CatalogQuery($locale, $search, filters: new CatalogFilterSelection(shownOnly: false), paging: new CatalogPaging(self::MAX_FOUND)));
-
-        return $this->list->ids($locale, $search, $filter, $found->productIds);
+        return $this->list->ids($locale, $search, $filter, $this->found($locale, $search));
     }
 
     /**
@@ -67,5 +73,19 @@ final readonly class ProductListSearch
             'items' => $items,
             'total' => \count($items),
         ];
+    }
+
+    /**
+     * The products the index finds for the search, or null to search the database (no search, or no index).
+     *
+     * @return list<string>|null
+     */
+    private function found(string $locale, ?string $search): ?array
+    {
+        if ($search === null || ! $this->search->available()) {
+            return null;
+        }
+
+        return $this->search->search(new CatalogQuery($locale, $search, filters: new CatalogFilterSelection(shownOnly: false), paging: new CatalogPaging(self::MAX_FOUND)))->productIds;
     }
 }

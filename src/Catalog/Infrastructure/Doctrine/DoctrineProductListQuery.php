@@ -46,8 +46,14 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
 
         return [
             'items' => $this->rows($rows),
-            'total' => (int) $this->query($locale, $search, $filter, $ids)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult(),
+            'total' => $this->count($locale, $search, $filter, $ids),
         ];
+    }
+
+    #[\Override]
+    public function count(string $locale, ?string $search, ProductListFilter $filter, ?array $ids = null): int
+    {
+        return (int) $this->query($locale, $search, $filter, $ids)->select('COUNT(product.id)')->getQuery()->getSingleScalarResult();
     }
 
     #[\Override]

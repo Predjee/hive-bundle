@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Card, SearchField, ViewMenu } from '../ui';
+import WorkspaceFailure from './WorkspaceFailure';
 import { hasMore, viewsOf } from './workspaceState';
 import styles from './Workspace.scss';
 
@@ -21,9 +22,7 @@ function WorkspaceList({ store, label, search, chipsLabel, filterControl = null,
       h(ViewMenu, { label: chipsLabel, views: viewsOf(store.counts), active: store.chip, onSelect: store.chooseChip }),
       filterControl),
     tokens,
-    store.failed
-      ? h('p', { role: 'alert', className: styles.error }, translate('yiggle_hive.workspace.load_error'))
-      : (!waiting && empty) || children,
+    store.failed ? h(WorkspaceFailure, { failure: store.failure }) : (!waiting && empty) || children,
     waiting ? h(Loader) : null,
     hasMore(store.rows, store.total) && !store.failed
       ? h('div', { className: styles.more }, h(Button, { variant: 'ghost', small: true, disabled: store.loading, onClick: () => store.load(store.page + 1) }, translate('yiggle_hive.workspace.load_more')))

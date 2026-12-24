@@ -1006,6 +1006,37 @@ yiggle_hive:
       linked_products: 'Gekoppelde producten'
       choose_products: 'Kies producten'
       setup: 'Catalogus'
+      search: Zoeken
+      search_placeholder: 'Naam of artikelnummer'
+      show: Toon
+      filter_title: 'Producten filteren'
+      filter_active: 'Actieve filters'
+      empty_search: 'Geen product past bij “{search}”.'
+      empty_filters: 'Geen product past bij deze filters.'
+      show_all: 'Alle producten tonen'
+      empty_chip:
+        all: 'Hier staan geen producten.'
+        enabled: 'Geen product staat aan.'
+        disabled: 'Geen product staat uit.'
+        incomplete: 'Elk product is compleet in deze taal.'
+      view:
+        all: Alle
+        enabled: Actief
+        disabled: 'Uitgezet'
+        incomplete: 'Onvolledig'
+      badge_disabled: 'Uitgezet'
+      badge_incomplete: 'Onvolledig: {filled} van {required}'
+      variant_count: '{count, plural, one {# variant} other {# varianten}}'
+      no_name: 'Geen naam in deze taal'
+      pane: Product
+      pick_one: 'Kies links een product om het in één oogopslag te zien.'
+      edit: Bewerken
+      delete:
+        title: 'Dit product verwijderen?'
+        consequence: '{name} en zijn varianten gaan naar de prullenbak, in elke taal.'
+        irreversible: 'Je kunt het terugzetten vanuit de prullenbak.'
+        confirm: Verwijderen
+        error: 'Het product kon niet worden verwijderd. Probeer het opnieuw.'
     setup:
       page: 'Op de productpagina'
       product_types: 'Producttypes'
@@ -1963,8 +1994,11 @@ yiggle_hive:
       clear: 'Filters wissen'
       done: Klaar
     load_more: 'Meer laden'
-    load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
     back_to_list: 'Terug naar lijst'
+    load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+    session_ended: 'Je bent uitgelogd, daardoor kon de lijst niet worden geladen. Log opnieuw in om verder te gaan.'
+    log_in_again: 'Opnieuw inloggen'
+    reload: 'Opnieuw laden'
   ui:
     clear_search: 'Zoekopdracht wissen'
     copy: '{value} kopiëren'

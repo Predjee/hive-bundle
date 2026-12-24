@@ -41,6 +41,14 @@ final readonly class ProductListFilter
     }
 
     /**
+     * The same filter, also narrowed to where the products stand; null keeps what the filter already says.
+     */
+    public function standing(?bool $enabled, ?bool $complete): self
+    {
+        return new self($this->productTypeIds, $enabled ?? $this->enabled, $complete ?? $this->complete, $this->categoryIds, $this->choices);
+    }
+
+    /**
      * From Sulu's list request: `filter[productType]=a,b`, `filter[enabled]=yes`, `filter[property_colour]=…`.
      *
      * @param array<array-key, mixed> $filter

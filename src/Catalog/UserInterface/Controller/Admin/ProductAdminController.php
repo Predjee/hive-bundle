@@ -57,6 +57,7 @@ final class ProductAdminController extends AbstractController
             'page' => $list['page'],
             'pages' => max(1, (int) ceil($list['total'] / $list['limit'])),
             'limit' => $list['limit'],
+            'counts' => $list['counts'],
         ]);
     }
 
