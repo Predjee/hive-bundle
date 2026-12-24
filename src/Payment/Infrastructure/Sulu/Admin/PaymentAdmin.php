@@ -83,7 +83,11 @@ final class PaymentAdmin extends Admin
                 ->setOption('tabOrder', FormAdminKeys::TAB_PAYMENT)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
                 ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
-                ->setOption('toolbarActions', [new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_hive.form_preview')])
+                ->setOption('toolbarActions', [
+                    new ToolbarAction('sulu_admin.save'),
+                    new ToolbarAction('yiggle_hive.form_preview'),
+                    ...($this->canForm(PermissionTypes::DELETE) ? [new ToolbarAction('sulu_admin.delete')] : []),
+                ])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }

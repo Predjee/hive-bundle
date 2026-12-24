@@ -26,6 +26,11 @@ final class HiveAdminKeys
      */
     public const string VIEW_PREFIX = 'yiggle_hive.';
 
+    /**
+     * Sulu's Save as the save bar under a form Sulu renders, so it saves like every Hive document.
+     */
+    public const string SAVE_BAR_ACTION = 'yiggle_hive.save_bar';
+
     public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
     private function __construct()

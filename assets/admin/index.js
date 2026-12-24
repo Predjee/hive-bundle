@@ -1,4 +1,5 @@
 import { fieldRegistry, listAdapterRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
+import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import { registerCatalog } from './catalog';
 import { registerDiscount } from './discount';
 import { registerForm } from './form';
@@ -11,6 +12,7 @@ import { registerPayment } from './payment';
 import { registerProcessing } from './processing';
 import BrandPreviewField from './shared/brand/BrandPreviewField';
 import EmptyStateTableAdapter from './shared/EmptyStateTableAdapter';
+import SaveBarToolbarAction from './shared/settings/SaveBarToolbarAction';
 import SettingsDocument from './shared/settings/SettingsDocument';
 import ViewLinkField from './shared/ViewLinkField';
 import { registerSubmission } from './submission';
@@ -19,6 +21,7 @@ import { registerTax } from './tax';
 fieldRegistry.add('hive_view_link', ViewLinkField);
 fieldRegistry.add('hive_brand_preview', BrandPreviewField);
 viewRegistry.add('yiggle_hive.settings_document', SettingsDocument);
+formToolbarActionRegistry.add('yiggle_hive.save_bar', SaveBarToolbarAction);
 listAdapterRegistry.add('hive_table', EmptyStateTableAdapter);
 
 registerForm();

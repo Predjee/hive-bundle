@@ -92,6 +92,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Screens share one frame.** Settings pages, the inbox, the form overview, *Processing* and the invoice layout lay
   out in the same page frames, so margins and columns match. The invoice layout saves in the save bar under the
   editor, with *Undo changes*, like the settings pages, instead of in the toolbar.
+- **A form saves the same way on every tab.** *Steps & fields* saves in the save bar with *Undo changes*, like
+  *Settings*, *Emails* and *Payment*. *Preview* and *Delete* are on each of these tabs.
 - **A form's submission settings are one value.** `FormInterface` reads the language, captcha, summary, follow-up and
   retention of a form from `getSubmissionSettings()` instead of ten methods of its own. See [UPGRADE.md](UPGRADE.md).
 - **Admin input that does not fit answers with every problem at once.** The money dialogs, the tax rates, the inbox

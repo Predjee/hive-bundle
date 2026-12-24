@@ -83,7 +83,8 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
                 ->setTabTitle('yiggle_hive.form.tabs.steps')
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
                 ->addToolbarActions([...$this->permissions->actions([
-                    PermissionTypes::EDIT => 'sulu_admin.save',
+                    PermissionTypes::EDIT => HiveAdminKeys::SAVE_BAR_ACTION,
+                    PermissionTypes::DELETE => 'sulu_admin.delete',
                 ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
@@ -103,9 +104,11 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
                     ...$this->permissions->actions([
                         PermissionTypes::EDIT => 'sulu_admin.save',
                     ]),
+                    new ToolbarAction('yiggle_hive.form_preview'),
                     new ToolbarAction('yiggle_hive.mail_preview'),
                     ...$this->permissions->actions([
                         PermissionTypes::ADD => 'yiggle_hive.test_mail',
+                        PermissionTypes::DELETE => 'sulu_admin.delete',
                     ]),
                 ])
                 ->setOption('routerAttributesToFormRequest', ['id'])

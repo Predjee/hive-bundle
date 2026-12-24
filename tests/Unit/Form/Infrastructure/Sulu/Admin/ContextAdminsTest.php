@@ -246,12 +246,20 @@ final class ContextAdminsTest extends TestCase
         self::assertNotContains('yiggle_hive.export', $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.details']));
     }
 
+    public function testStepsAndFieldsSaveInTheSaveBarLikeEveryOtherTab(): void
+    {
+        $steps = $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.steps']);
+
+        self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $steps);
+        self::assertNotContains('sulu_admin.save', $steps);
+    }
+
     public function testAViewOnlyEditorIsOfferedNoActionThatWouldFail(): void
     {
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT));
 
         self::assertSame(['sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
-        self::assertSame(['yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
+        self::assertSame(['sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
         self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
 
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
