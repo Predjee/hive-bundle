@@ -30,17 +30,29 @@ final readonly class ExportQuestions
     public static function of(array $definitions, \Closure $takesAnswer): self
     {
         $questions = [];
-        foreach ($definitions as $definition) {
-            foreach ($definition->steps as $step) {
-                foreach ($step->fields as $field) {
-                    if (! isset($questions[$field->uuid]) && $takesAnswer($field->type)) {
-                        $questions[$field->uuid] = [$step->uuid, $field];
-                    }
-                }
+        foreach (self::fields($definitions) as [$stepUuid, $field]) {
+            if (! isset($questions[$field->uuid]) && $takesAnswer($field->type)) {
+                $questions[$field->uuid] = [$stepUuid, $field];
             }
         }
 
         return new self(array_values($questions));
+    }
+
+    /**
+     * @param iterable<FormDefinition> $definitions
+     *
+     * @return iterable<array{string, FieldDefinition}> each field of each definition with its step's uuid
+     */
+    private static function fields(iterable $definitions): iterable
+    {
+        foreach ($definitions as $definition) {
+            foreach ($definition->steps as $step) {
+                foreach ($step->fields as $field) {
+                    yield [$step->uuid, $field];
+                }
+            }
+        }
     }
 
     /**

@@ -36,10 +36,7 @@ final readonly class UploadReceiver
     public function receive(array $files, mixed $uploads, UploadLimits $limits): array
     {
         $errors = [];
-        foreach (\is_array($uploads) ? $uploads : [$uploads] as $upload) {
-            if (! $upload instanceof UploadedFile) {
-                continue;
-            }
+        foreach (self::uploaded($uploads) as $upload) {
             if (\count($files) >= $limits->maxFiles) {
                 $errors[] = $this->tooMany($limits);
                 break;
@@ -51,13 +48,20 @@ final readonly class UploadReceiver
             }
             $files[] = $this->store($upload);
         }
-
         if (\count($files) > $limits->maxFiles) {
             $errors[] = $this->tooMany($limits);
             $files = \array_slice($files, 0, $limits->maxFiles);
         }
 
         return [$files, $errors];
+    }
+
+    /**
+     * @return list<UploadedFile>
+     */
+    private static function uploaded(mixed $uploads): array
+    {
+        return array_values(array_filter(\is_array($uploads) ? $uploads : [$uploads], static fn (mixed $upload): bool => $upload instanceof UploadedFile));
     }
 
     /**
@@ -71,22 +75,43 @@ final readonly class UploadReceiver
         foreach (FileReference::listFrom($form->getData()) as $file) {
             $previous[$file->id] = $file;
         }
-
-        $remove = array_map(strval(...), \is_array($data['remove'] ?? null) ? $data['remove'] : []);
         $kept = [];
-        foreach (\is_array($data['kept'] ?? null) ? $data['kept'] : [] as $id) {
-            $id = (string) $id;
-            if (preg_match(FileReference::ID_PATTERN, $id) !== 1 || \in_array($id, $remove, true) || isset($kept[$id])) {
-                continue;
-            }
-
-            $file = $previous[$id] ?? $this->ownership->get($id);
-            if ($file !== null && $this->storage->hasTemporary($id)) {
-                $kept[$id] = $file;
+        foreach (self::keptIds($data) as $id) {
+            $file = $this->keptFile($id, $previous);
+            if ($file !== null) {
+                $kept[] = $file;
             }
         }
 
-        return array_values($kept);
+        return $kept;
+    }
+
+    /**
+     * @param array<mixed> $data
+     *
+     * @return list<string> the ids the visitor kept and did not remove, each once
+     */
+    private static function keptIds(array $data): array
+    {
+        $removed = array_map(strval(...), \is_array($data['remove'] ?? null) ? $data['remove'] : []);
+        $kept = array_map(strval(...), \is_array($data['kept'] ?? null) ? $data['kept'] : []);
+
+        return array_values(array_diff(array_unique($kept), $removed));
+    }
+
+    /**
+     * A file the visitor still owns and the storage still holds; a valid id only.
+     *
+     * @param array<string, FileReference> $previous the field's files before this request, by id
+     */
+    private function keptFile(string $id, array $previous): ?FileReference
+    {
+        if (preg_match(FileReference::ID_PATTERN, $id) !== 1) {
+            return null;
+        }
+        $file = $previous[$id] ?? $this->ownership->get($id);
+
+        return $file !== null && $this->storage->hasTemporary($id) ? $file : null;
     }
 
     private function tooMany(UploadLimits $limits): string

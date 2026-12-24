@@ -104,19 +104,35 @@ final readonly class ExportFieldCells
     public function groupRows(FieldDefinition $column, FieldDefinition $answered, array $rows, ?ReceiptGroup $prices, Currency $currency): array
     {
         $label = self::label($column);
+        $rowFields = self::rowFields($column);
         $answeredRowFields = array_column(self::rowFields($answered), null, 'name');
         $cells = [];
         foreach (array_values($rows) as $index => $row) {
-            foreach (self::rowFields($column) as $rowField) {
-                $seen = $answeredRowFields[$rowField['name']] ?? $rowField;
-                $options = \is_array($seen['options'] ?? null) ? $seen['options'] : [];
-                $cells[$index][self::columnName($label, $rowField['label'] ?? $rowField['name'])] = $this->text(
-                    $this->fieldValueMapper->mapFromConfig(\is_array($row) ? $row[$rowField['name']] ?? null : null, $seen, $options),
-                );
-            }
+            $cells[$index] = $this->rowCells($label, $rowFields, $answeredRowFields, \is_array($row) ? $row : []);
             if ($prices !== null) {
                 $cells[$index][$this->rowPriceColumn($label)] = new ExportAmount($prices->itemTotalMinor('# ' . ($index + 1)), $currency);
             }
+        }
+
+        return $cells;
+    }
+
+    /**
+     * Each row field read as the person saw it when they answered.
+     *
+     * @param list<array<string, mixed>>          $rowFields         the column's
+     * @param array<array-key, array<string, mixed>> $answeredRowFields as answered, by name
+     * @param array<mixed>                        $row
+     *
+     * @return array<string, mixed>
+     */
+    private function rowCells(string $label, array $rowFields, array $answeredRowFields, array $row): array
+    {
+        $cells = [];
+        foreach ($rowFields as $rowField) {
+            $seen = $answeredRowFields[$rowField['name']] ?? $rowField;
+            $options = \is_array($seen['options'] ?? null) ? $seen['options'] : [];
+            $cells[self::columnName($label, $rowField['label'] ?? $rowField['name'])] = $this->text($this->fieldValueMapper->mapFromConfig($row[$rowField['name']] ?? null, $seen, $options));
         }
 
         return $cells;

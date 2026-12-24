@@ -26,25 +26,33 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     public function save(object|array $data): void
     {
         $existing = $this->load();
-        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('hive_flow') ?? [];
-
-        if (is_array($existing) && is_array($data)) {
-            $merged = $existing;
-
-            foreach ($data as $key => $value) {
-                if ($key === 'currentStep') {
-                    $merged[$key] = $value;
-                    continue;
-                }
-
-                if (! array_key_exists($key, $merged) || ! $this->isEmptyStepData($value) || array_key_exists($key, $postedSteps)) {
-                    $merged[$key] = $value;
-                }
-            }
-            $data = $merged;
+        if (\is_array($existing) && \is_array($data)) {
+            $data = $this->merged($existing, $data, $this->requestStack->getCurrentRequest()?->request->all('hive_flow') ?? []);
         }
 
         $this->requestStack->getSession()->set($this->key, $data);
+    }
+
+    /**
+     * A step's stored answers survive an empty save of it, unless the step was posted, so emptying it on purpose
+     * sticks.
+     *
+     * @param array<mixed> $existing
+     * @param array<mixed> $data
+     * @param array<mixed> $postedSteps
+     *
+     * @return array<mixed>
+     */
+    private function merged(array $existing, array $data, array $postedSteps): array
+    {
+        $merged = $existing;
+        foreach ($data as $key => $value) {
+            if ($key === 'currentStep' || ! \array_key_exists($key, $merged) || ! $this->isEmptyStepData($value) || \array_key_exists($key, $postedSteps)) {
+                $merged[$key] = $value;
+            }
+        }
+
+        return $merged;
     }
 
     /**

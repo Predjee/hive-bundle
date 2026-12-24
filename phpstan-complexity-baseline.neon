@@ -97,12 +97,6 @@ parameters:
 			path: src/Payment/Infrastructure/Sulu/Settings/PaymentSection.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\PendingReceipt\:\:price\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Pricing/Application/PendingReceipt.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\UserInterface\\Form\\ReceiptTriggerTypeExtension\:\:fieldConfigs\(\)" is 9, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -151,22 +145,10 @@ parameters:
 			path: src/Submission/Application/Admin/SubmissionListFilter.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportFieldCells\:\:groupRows\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Export/ExportFieldCells.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportAnswerCells\:\:of\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/Application/Export/ExportAnswerCells.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\ExportQuestions\:\:of\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/Application/Export/ExportQuestions.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\Application\\Export\\SubmissionExportFilter\:\:matchingRows\(\)" is 10, keep it under 8$#'
@@ -199,34 +181,16 @@ parameters:
 			path: src/Submission/UserInterface/Form/Condition/ConditionalFieldOptions.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Flow\\MergingSessionDataStorage\:\:save\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Flow/MergingSessionDataStorage.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Flow\\SubmissionFlowType\:\:isLastVisibleStep\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/UserInterface/Form/Flow/SubmissionFlowType.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\UploadReceiver\:\:receive\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Type/UploadReceiver.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\DynamicStepType\:\:normalizedAnswers\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Submission/UserInterface/Form/Type/DynamicStepType.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\UploadReceiver\:\:keptFiles\(\)" is 11, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Submission/UserInterface/Form/Type/UploadReceiver.php
 
 		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Doctrine\\TaxRateFindingRepository\:\:replaceAll\(\)" is 10, keep it under 8$#'

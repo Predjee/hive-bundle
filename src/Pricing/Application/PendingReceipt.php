@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Types;
 use Yiggle\Hive\Tax\Application\Regime\TaxLine;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuote;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
@@ -56,32 +57,47 @@ final class PendingReceipt
      */
     public function price(TaxQuoter $taxes, \Closure $customer): ReceiptLines
     {
-        $taxLines = [];
-        foreach ($this->lines as $index => $line) {
-            if ($line instanceof TaxedLine && $taxes->chargesTax()) {
-                $taxLines[] = new TaxLine(self::key($index), $line->category, $line->supplyKind, $line->minor, $line->includesTax);
-            }
+        // Asking whether tax is charged reads the settings, so only a receipt with taxed lines asks.
+        $taxLines = $this->taxLines();
+        if ($taxLines !== [] && ! $taxes->chargesTax()) {
+            $taxLines = [];
         }
         $profile = $taxLines === [] ? null : $customer();
         $quote = $profile === null ? null : $taxes->quote($profile, $taxLines);
-
         $receipt = new ReceiptLines(BuyerKind::fromBusiness($profile->business ?? false));
         foreach ($this->lines as $index => $line) {
-            if ($line instanceof ReceiptLine) {
-                $receipt->add($line);
-
-                continue;
-            }
-            if ($quote === null) {
-                $receipt->add(($line->line)(new PricedAmount($line->minor, [], $line->includesTax)));
-
-                continue;
-            }
-            $part = VatPart::forLine($quote->decisionFor(self::key($index)), $line->minor, $line->includesTax);
-            $receipt->add(($line->line)(new PricedAmount($part->grossMinor, [$part], $line->includesTax)));
+            $receipt->add($line instanceof ReceiptLine ? $line : self::priced($line, self::key($index), $quote));
         }
 
         return $receipt;
+    }
+
+    /**
+     * @return list<TaxLine>
+     */
+    private function taxLines(): array
+    {
+        $taxLines = [];
+        foreach ($this->lines as $index => $line) {
+            if ($line instanceof TaxedLine) {
+                $taxLines[] = new TaxLine(self::key($index), $line->category, $line->supplyKind, $line->minor, $line->includesTax);
+            }
+        }
+
+        return $taxLines;
+    }
+
+    /**
+     * Its amount as entered without a tax quote, else with the tax the quote decided for it.
+     */
+    private static function priced(TaxedLine $line, string $key, ?TaxQuote $quote): ReceiptLine
+    {
+        if ($quote === null) {
+            return ($line->line)(new PricedAmount($line->minor, [], $line->includesTax));
+        }
+        $part = VatPart::forLine($quote->decisionFor($key), $line->minor, $line->includesTax);
+
+        return ($line->line)(new PricedAmount($part->grossMinor, [$part], $line->includesTax));
     }
 
     private static function key(int $index): string
