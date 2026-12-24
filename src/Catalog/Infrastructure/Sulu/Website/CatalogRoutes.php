@@ -37,12 +37,28 @@ final readonly class CatalogRoutes
             return;
         }
         $address = $this->free($resourceKey, $resourceId, $locale, $address);
+        $this->forgetOldAddress($resourceKey, $resourceId, $locale, $address);
         if ($route === null) {
             $this->routes->add(new Route($resourceKey, $resourceId, $locale, $address));
 
             return;
         }
         $route->setSlug($address);
+    }
+
+    /**
+     * An item that gets an address back it had before no longer redirects from it to itself.
+     */
+    private function forgetOldAddress(string $resourceKey, string $resourceId, string $locale, string $address): void
+    {
+        foreach ($this->routes->findBy([
+            'resourceKey' => Route::HISTORY_RESOURCE_KEY,
+            'resourceId' => $resourceKey . '::' . $resourceId,
+            'locale' => $locale,
+            'slug' => $address,
+        ]) as $history) {
+            $this->routes->remove($history);
+        }
     }
 
     public function removeAll(string $resourceKey, string $resourceId): void

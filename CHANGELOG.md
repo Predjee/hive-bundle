@@ -54,7 +54,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Product pages with labels, a picture and search engine texts.** A product type names which property is the
   product's picture; each product and category has, per language, its own title and description for search engines,
   URL part, and whether it is indexed and in the sitemap, falling back to its name and description. The page shows
-  labels instead of codes and sets the page title and meta description.
+  labels instead of codes and its head carries the title, description, canonical address, language links, Open
+  Graph tags and the product as schema.org data; a changed URL part leaves the old address redirecting.
 - **Products in one list.** *Catalogue > Products* lists the products, a click opens one, with *Show* (*Active*,
   *Switched off*, *Incomplete*, each with a count), a filter on product type, category (with its subcategories) and
   every filterable property with choices, and badges for a product that is switched off or incomplete.

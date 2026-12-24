@@ -51,6 +51,12 @@ final class DoctrineProductSeoRepository extends ServiceEntityRepository impleme
         $this->getEntityManager()->persist($seo);
     }
 
+    #[\Override]
+    public function outOfSitemap(string $locale): array
+    {
+        return array_values(array_map(strval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn('SELECT product_id FROM hive_catalog_product_seo WHERE locale = ? AND (no_index = 1 OR hide_in_sitemap = 1)', [$locale])));
+    }
+
     /**
      * @return list<ProductSeo>
      */

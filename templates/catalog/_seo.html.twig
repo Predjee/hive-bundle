@@ -1,0 +1,15 @@
+{#- The head of a catalogue page for search engines and social networks. Takes `seo_type` (`product` or `website`),
+    `seo_title`, `seo_description`, `seo_no_index`, `seo_head` (from hive_catalog_head: this page's address and its
+    address per language), `seo_image` (an address or null) and, for a product, `seo_json_ld`. -#}
+{% if seo_description %}<meta name="description" content="{{ seo_description }}">{% endif %}
+{% if seo_no_index %}<meta name="robots" content="noindex">{% endif %}
+{% if seo_head.url %}<link rel="canonical" href="{{ seo_head.url }}">{% endif %}
+{% for locale, url in seo_head.alternates %}<link rel="alternate" hreflang="{{ locale|replace({'_': '-'}) }}" href="{{ url }}">
+{% endfor %}
+<meta property="og:type" content="{{ seo_type }}">
+<meta property="og:title" content="{{ seo_title }}">
+{% if seo_description %}<meta property="og:description" content="{{ seo_description }}">{% endif %}
+{% if seo_head.url %}<meta property="og:url" content="{{ seo_head.url }}">{% endif %}
+{% if seo_image %}<meta property="og:image" content="{{ seo_image }}">{% endif %}
+<meta name="twitter:card" content="{{ seo_image ? 'summary_large_image' : 'summary' }}">
+{{ seo_json_ld|default('') }}

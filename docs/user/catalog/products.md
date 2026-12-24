@@ -31,7 +31,7 @@ The section *Search engines* on the product's page holds, per language, the titl
 show, the product's own URL part, and whether search engines may index it and find it in the sitemap. An empty
 title or description uses the product's name and description; an empty URL part follows the name. Variants share
 their product's texts. Import and export carry them as `seo_title@en`, `seo_description@nl` and so on. A duplicate
-starts without them.
+starts without them. A new URL part moves the page; its old address keeps redirecting to it.
 
 ## Add what is missing where you choose it
 

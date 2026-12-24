@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
+use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
@@ -25,6 +26,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductReferenceRows;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductLinkProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductTeaserProvider;
@@ -85,11 +87,15 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
         $portal->method('getLocalization')->willReturn(new Localization('en'));
         $webspaces = $this->createStub(WebspaceManagerInterface::class);
         $webspaces->method('findPortalInformationsByHostIncludingSubdomains')->willReturn([$portal]);
-        $sitemap = new CatalogSitemapProvider($webspaces, $this->service(ShownProductsQueryInterface::class), $this->service(CategoryRepositoryInterface::class), $this->urls(), 'test');
+        $sitemap = new CatalogSitemapProvider($webspaces, $this->service(ShownProductsQueryInterface::class), $this->service(CategoryRepositoryInterface::class), $this->urls(), $this->service(ProductSeoRepositoryInterface::class), 'test');
+        $locs = static fn (array $urls): array => array_map(static fn (\Sulu\Bundle\WebsiteBundle\Sitemap\SitemapUrl $url): string => $url->getLoc(), $urls);
 
-        $urls = $sitemap->build(1, 'https', 'example.com');
+        self::assertSame(['https://example.com/products/' . $this->shown], $locs($sitemap->build(1, 'https', 'example.com')));
 
-        self::assertSame(['https://example.com/products/' . $this->shown], array_map(static fn (\Sulu\Bundle\WebsiteBundle\Sitemap\SitemapUrl $url): string => $url->getLoc(), $urls));
+        $this->dispatch(new ModifyProductMessage($this->shown, ProductChange::of([
+            'seoHideInSitemap' => true,
+        ], 'en')));
+        self::assertSame([], $locs($sitemap->build(1, 'https', 'example.com')), 'Left out of the sitemap, as the editor chose.');
     }
 
     public function testSuluLearnsWhatAProductPointsTo(): void

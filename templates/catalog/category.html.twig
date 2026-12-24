@@ -4,7 +4,20 @@
     `hive_category_url(id)` give their pages. -#}
 {% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 
-{% block title %}{{ category.name }}{% endblock %}
+{% block title %}{{ hive_category_search(category.id).title ?? category.name }}{% endblock %}
+
+{#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. -#}
+{% block meta %}
+    {% set search = hive_category_search(category.id) %}
+    {% include '@YiggleHive/catalog/_seo.html.twig' with {
+        seo_type: 'website',
+        seo_title: search.title ?? category.name,
+        seo_description: search.description,
+        seo_no_index: search.noIndex,
+        seo_head: hive_catalog_head('category', category.id),
+        seo_image: null,
+    } only %}
+{% endblock %}
 
 {% block body %}
 <main class="{{ hive_class('page') }} hive-catalog-category">

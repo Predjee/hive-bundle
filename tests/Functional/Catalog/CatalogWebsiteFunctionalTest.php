@@ -88,6 +88,24 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('A poster of a sunset.', $this->client->getCrawler()->filter('meta[name="description"]')->attr('content'));
     }
 
+    public function testTheHeadTellsSearchEnginesAndSocialNetworksAboutTheProductSafely(): void
+    {
+        $product = $this->product('Sunset </script><script>alert(1)</script>', 'A sunset over the sea');
+        $this->dispatch(new ModifyProductMessage($product, ProductChange::of([
+            'seoNoIndex' => true,
+        ], 'en')));
+
+        $this->client->request('GET', '/test-catalog/products/' . $product);
+        $html = (string) $this->client->getResponse()->getContent();
+
+        self::assertSelectorExists('meta[name="robots"][content="noindex"]');
+        self::assertSame('product', $this->client->getCrawler()->filter('meta[property="og:type"]')->attr('content'));
+        self::assertStringContainsString('"@type":"Product"', $html);
+        self::assertStringContainsString('"availability":"https://schema.org/InStock"', $html);
+        self::assertStringNotContainsString('<script>alert(1)</script>', $html, 'A name cannot close the data script.');
+        self::assertCount(1, $this->client->getCrawler()->filter('script[type="application/ld+json"]'));
+    }
+
     public function testACategoryPageListsItsShownProductsInOrder(): void
     {
         $this->product('Sunset', 'A sunset');

@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Slug;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
 
 /**
  * A product's address is `/products/<its name>` and a category's `/categories/<its ancestors' and its own URL
@@ -31,6 +32,7 @@ final readonly class SuluWebsitePublication implements WebsitePublicationInterfa
         private ProductValues $values,
         private CategoryRepositoryInterface $categories,
         private ContentLocalesInterface $locales,
+        private ProductSeoRepositoryInterface $seo,
         private ?CacheManagerInterface $cacheManager = null,
     ) {
     }
@@ -38,9 +40,12 @@ final readonly class SuluWebsitePublication implements WebsitePublicationInterfa
     #[\Override]
     public function productChanged(Product $product): void
     {
+        $own = $this->seo->ofProduct($product);
         foreach ($this->locales->all() as $locale) {
             $name = $this->values->normalised($product, null, $locale)['name'] ?? null;
-            $this->routes->set(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $product->getId(), $locale, \is_string($name) && $name !== '' ? self::PRODUCT_PREFIX . Slug::of($name) : null);
+            $part = ($own[$locale] ?? null)?->getSlug() ?? (\is_string($name) && $name !== '' ? Slug::of($name) : null);
+            // A product without a name in the language has no page there, also with a URL part of its own.
+            $this->routes->set(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $product->getId(), $locale, \is_string($name) && $name !== '' && $part !== null && $part !== '' ? self::PRODUCT_PREFIX . $part : null);
         }
         $this->cacheManager?->invalidateReference(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $product->getId());
     }

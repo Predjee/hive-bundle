@@ -7,9 +7,20 @@
 
 {% block title %}{{ shown.seoTitle }}{% endblock %}
 
-{#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. -#}
+{#- Shown where the page template has a `meta` block in its head, as the bundle's own page has. A variant's page names
+    its product's page as the canonical one. -#}
 {% block meta %}
-    {% if shown.seoDescription %}<meta name="description" content="{{ shown.seoDescription }}">{% endif %}
+    {% set head = hive_catalog_head('product', product.id) %}
+    {% set picture = (images|first) ? (images|first).url : null %}
+    {% include '@YiggleHive/catalog/_seo.html.twig' with {
+        seo_type: 'product',
+        seo_title: shown.seoTitle,
+        seo_description: shown.seoDescription,
+        seo_no_index: product.listing.search.noIndex,
+        seo_head: head,
+        seo_image: picture,
+        seo_json_ld: hive_product_json_ld(shown, head.url, picture),
+    } only %}
 {% endblock %}
 
 {% block body %}

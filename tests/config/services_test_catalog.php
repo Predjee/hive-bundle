@@ -71,7 +71,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class)->public();
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class)->public();
     $services->alias(StockInterface::class, CatalogStock::class)->public();
-    $services->alias(\Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface::class, \Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductSeoRepository::class);
+    $services->alias(\Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface::class, \Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductSeoRepository::class)->public();
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class)->public();
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class)->public();
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class)->public();

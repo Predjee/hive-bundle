@@ -52,7 +52,9 @@ Every save of a product, its variants, its categories or its completeness queues
 - **Product search** at `/_hive/catalog/search?q=…` finds texts in the visitor's language, with the same filters.
 - **The admin product list** searches the texts of every property in the list's language.
 
-Only active products complete in a language are found on the website; the admin finds all products.
+Only active products complete in a language are found on the website; the admin finds all products. The sitemap
+leaves out a product or category marked *Hide from search engines* or *Leave out of the sitemap*, and a page tells
+search engines its canonical address, its other languages and, for a product, its schema.org data.
 
 `bin/console yiggle:hive:check` tells whether the index exists and holds the products; a site that had products
 before its search engine, or lost the index, runs `bin/console cmsig:seal:reindex --index=hive_catalog` once.

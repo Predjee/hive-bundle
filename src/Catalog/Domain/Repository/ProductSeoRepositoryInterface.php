@@ -20,4 +20,9 @@ interface ProductSeoRepositoryInterface
     public function ofProduct(Product $product): array;
 
     public function add(ProductSeo $seo): void;
+
+    /**
+     * @return list<string> ids of the products kept out of the sitemap in this language: not indexed or hidden
+     */
+    public function outOfSitemap(string $locale): array;
 }
