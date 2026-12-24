@@ -38,7 +38,7 @@ final readonly class EuVatRules
 
     public function decide(EuVatQuestion $question): TaxDecision
     {
-        $seller = $question->sellerCountry;
+        $seller = $question->seller->country;
         if ($question->category === TaxCategory::Exempt) {
             return $this->decision($question, 0, $seller, TaxScheme::Exempt);
         }
@@ -48,38 +48,53 @@ final readonly class EuVatRules
             return $this->atRateOf($seller, $question, TaxScheme::Origin);
         }
         $customerInEu = EuMemberStates::contains($customer) && EuMemberStates::contains($seller);
-        $validBusiness = $question->business && $question->validVatNumber;
 
         return match ($question->supplyKind) {
             SupplyKind::Admission, SupplyKind::GoodsCollected => $this->atRateOf($seller, $question, TaxScheme::Origin),
-            SupplyKind::Service => match (true) {
-                ! $question->business => $this->atRateOf($seller, $question, TaxScheme::Origin),
-                ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::ZeroRated),
-                $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
-                default => $this->atRateOf($seller, $question, TaxScheme::Origin),
-            },
-            SupplyKind::GoodsSent, SupplyKind::Digital, SupplyKind::VirtualEvent => match (true) {
-                ! $customerInEu => $this->outsideEu($customer, $question),
-                $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
-                $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Origin),
-                default => $this->atRateOf($customer, $question, TaxScheme::Destination)
-                    ?? $this->fallBackToSeller($customer, $question),
-            },
+            SupplyKind::Service => $this->service($question, $customer, $customerInEu),
+            SupplyKind::GoodsSent, SupplyKind::Digital, SupplyKind::VirtualEvent => $this->distanceSale($question, $customer, $customerInEu),
+        };
+    }
+
+    /**
+     * Taxed where the seller is, unless a business abroad accounts for it.
+     */
+    private function service(EuVatQuestion $question, string $customer, bool $customerInEu): TaxDecision
+    {
+        return match (true) {
+            ! $question->customer->business => $this->atRateOf($question->seller->country, $question, TaxScheme::Origin),
+            ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::ZeroRated),
+            $question->customer->validVatNumber => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
+            default => $this->atRateOf($question->seller->country, $question, TaxScheme::Origin),
+        };
+    }
+
+    /**
+     * Below the EU threshold goods sent and digital services stay taxed where the seller is; a virtual event never.
+     */
+    private function distanceSale(EuVatQuestion $question, string $customer, bool $customerInEu): TaxDecision
+    {
+        return match (true) {
+            ! $customerInEu => $this->outsideEu($customer, $question),
+            $question->customer->business && $question->customer->validVatNumber => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
+            $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->seller->aboveEuThreshold => $this->atRateOf($question->seller->country, $question, TaxScheme::Origin),
+            default => $this->atRateOf($customer, $question, TaxScheme::Destination)
+                ?? $this->fallBackToSeller($customer, $question),
         };
     }
 
     private function customerCountry(EuVatQuestion $question): string
     {
-        $country = $question->customerCountry;
+        $country = $question->customer->country;
         if ($country === null) {
-            return $question->sellerCountry;
+            return $question->seller->country;
         }
         if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
             $this->logger->warning('Unknown customer country {country}; the seller\'s VAT rate applies.', [
                 'country' => $country,
             ]);
 
-            return $question->sellerCountry;
+            return $question->seller->country;
         }
 
         return $country;
@@ -120,11 +135,11 @@ final readonly class EuVatRules
     private function outsideEu(string $customer, EuVatQuestion $question): TaxDecision
     {
         $registered = \in_array($question->supplyKind, SupplyKind::taxedWhereRegisteredOutsideEu(), true)
-            && \in_array($customer, $question->sellerRegisteredOutsideEu, true);
+            && \in_array($customer, $question->seller->registeredOutsideEu, true);
         if (! $registered) {
             return $question->supplyKind === SupplyKind::GoodsSent
                 ? $this->decision($question, 0, $customer, TaxScheme::ZeroRated)
-                : $this->atRateOf($question->sellerCountry, $question, TaxScheme::Origin);
+                : $this->atRateOf($question->seller->country, $question, TaxScheme::Origin);
         }
 
         $decision = $this->atRateOf($customer, $question, TaxScheme::Destination);
@@ -150,7 +165,7 @@ final readonly class EuVatRules
             'date' => $question->date->format('Y-m-d'),
         ]);
 
-        return $this->atRateOf($question->sellerCountry, $question, TaxScheme::Origin);
+        return $this->atRateOf($question->seller->country, $question, TaxScheme::Origin);
     }
 
     private function decision(EuVatQuestion $question, int $ratePpm, string $country, TaxScheme $scheme): TaxDecision

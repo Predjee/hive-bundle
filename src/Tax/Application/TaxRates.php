@@ -77,11 +77,14 @@ final class TaxRates implements ResetInterface
      */
     private function schedules(): array
     {
-        if ($this->schedules !== null) {
-            return $this->schedules;
-        }
+        return $this->schedules ??= $this->sorted($this->withEntries($this->bundledSchedules()));
+    }
 
-        $schedules = [];
+    /**
+     * @return array<string, list<ScheduledTaxRate>>
+     */
+    private function bundledSchedules(): array
+    {
         $bundled = $this->bundled === null
             ? [
                 self::BUNDLED_SOURCE => self::read(self::BUNDLED_FILE),
@@ -90,15 +93,27 @@ final class TaxRates implements ResetInterface
             : [
                 self::BUNDLED_SOURCE => $this->bundled,
             ];
+        $schedules = [];
         foreach ($bundled as $source => $countries) {
             foreach ($countries as $country => $categories) {
                 foreach ($categories as $category => $rates) {
-                    foreach ($rates as $rate) {
-                        $schedules[$country . '|' . $category][] = new ScheduledTaxRate($rate['rate'] * 100, new \DateTimeImmutable($rate['since']), $source);
-                    }
+                    $schedules[$country . '|' . $category] = [
+                        ...$schedules[$country . '|' . $category] ?? [],
+                        ...array_map(static fn (array $rate): ScheduledTaxRate => new ScheduledTaxRate($rate['rate'] * 100, new \DateTimeImmutable($rate['since']), $source), $rates),
+                    ];
                 }
             }
         }
+
+        return $schedules;
+    }
+
+    /**
+     * @param array<string, list<ScheduledTaxRate>> $schedules
+     * @return array<string, list<ScheduledTaxRate>>
+     */
+    private function withEntries(array $schedules): array
+    {
         foreach ($this->entries?->findAll() ?? [] as $entry) {
             $schedules[$entry->getCountry() . '|' . $entry->getCategory()->value][] = new ScheduledTaxRate(
                 $entry->getRatePpm(),
@@ -108,11 +123,23 @@ final class TaxRates implements ResetInterface
                 $entry->getId(),
             );
         }
+
+        return $schedules;
+    }
+
+    /**
+     * By start date, an administrator's entry after a bundled one of the same day.
+     *
+     * @param array<string, list<ScheduledTaxRate>> $schedules
+     * @return array<string, list<ScheduledTaxRate>>
+     */
+    private function sorted(array $schedules): array
+    {
         foreach ($schedules as &$rates) {
             usort($rates, static fn (ScheduledTaxRate $a, ScheduledTaxRate $b): int => [$a->since, $a->setByAdministrator] <=> [$b->since, $b->setByAdministrator]);
         }
 
-        return $this->schedules = $schedules;
+        return $schedules;
     }
 
     /**

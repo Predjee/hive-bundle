@@ -46,7 +46,7 @@ final readonly class FieldPriceLines
         }
 
         if ($this->prices->prices($type)) {
-            $this->addAnswer($config, $type, $value, $fallback, $receipt, $currency, $field->getUuid());
+            $this->addAnswer($config, $type, $value, $fallback, $receipt, $currency, new PricePlace($field->getUuid()));
         }
         $this->addBasePrice($stepField, $config, $fallback, $receipt, $currency);
     }
@@ -63,84 +63,61 @@ final readonly class FieldPriceLines
 
         foreach (self::rows($groupValue) as $index => $row) {
             $itemTitle = (string) ($groupConfig['rowLabel'] ?? ('# ' . ($index + 1)));
-
-            foreach ($rowFields as $rowField) {
-                if (! \is_array($rowField)) {
-                    continue;
-                }
-                $type = (string) ($rowField['type'] ?? '');
-                $name = (string) ($rowField['name'] ?? '');
-                $value = $row[$name] ?? null;
-                if ($type === '' || $name === '' || self::isEmpty($value)) {
-                    continue;
-                }
-
-                if ($type === self::REPEATABLE_GROUP) {
-                    $nested = new PriceGroup($group->key . '.' . $name, (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name));
-                    $this->addGroup($nested, $rowField, $value, $receipt, $currency, $sourceField);
-                    continue;
-                }
-                if (! $this->prices->prices($type)) {
-                    continue;
-                }
-
-                $this->addAnswer(
-                    config: $rowField,
-                    type: $type,
-                    value: $value,
-                    fallbackLabel: (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name),
-                    receipt: $receipt,
-                    currency: $currency,
-                    sourceField: $sourceField,
-                    group: $group,
-                    itemTitle: $itemTitle,
-                    sourceKey: $group->key . '.' . $name,
-                );
+            foreach (array_filter($rowFields, \is_array(...)) as $rowField) {
+                $this->addRowField($group, $rowField, $row, $itemTitle, $receipt, $currency, new PricePlace($sourceField));
             }
+        }
+    }
+
+    /**
+     * A group inside a row adds its own rows under its own key.
+     *
+     * @param array<mixed> $rowField
+     * @param array<mixed> $row
+     */
+    private function addRowField(PriceGroup $group, array $rowField, array $row, string $itemTitle, PendingReceipt $receipt, Currency $currency, PricePlace $place): void
+    {
+        $type = (string) ($rowField['type'] ?? '');
+        $name = (string) ($rowField['name'] ?? '');
+        $value = $row[$name] ?? null;
+        $label = (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name);
+        if ($type === '' || $name === '' || self::isEmpty($value)) {
+            return;
+        }
+        if ($type === self::REPEATABLE_GROUP) {
+            $this->addGroup(new PriceGroup($group->key . '.' . $name, $label), $rowField, $value, $receipt, $currency, $place->sourceField);
+
+            return;
+        }
+        if ($this->prices->prices($type)) {
+            $this->addAnswer($rowField, $type, $value, $label, $receipt, $currency, $place->inRow($group, $itemTitle, $name));
         }
     }
 
     /**
      * @param Config $config
      */
-    private function addAnswer(
-        array $config,
-        string $type,
-        mixed $value,
-        string $fallbackLabel,
-        PendingReceipt $receipt,
-        Currency $currency,
-        string $sourceField,
-        ?PriceGroup $group = null,
-        ?string $itemTitle = null,
-        ?string $sourceKey = null,
-    ): void {
+    private function addAnswer(array $config, string $type, mixed $value, string $fallbackLabel, PendingReceipt $receipt, Currency $currency, PricePlace $place): void
+    {
         $price = $this->prices->of($type);
-        if ($price === null) {
-            return;
-        }
-
         $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallbackLabel);
-        $items = $price->priceItems($config, $value, $currency);
-
-        foreach ($items as $item) {
-            $cents = $item->totalMinor();
-            if ($cents <= 0) {
+        foreach ($price?->priceItems($config, $value, $currency) ?? [] as $item) {
+            if ($item->totalMinor() <= 0) {
                 continue;
             }
-            $receipt->addTaxed($cents, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
+            $receipt->addTaxed($item->totalMinor(), $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                 label: $label,
                 amountMinor: $amount->grossMinor,
                 description: self::description($item->description, $label),
-                groupKey: $group?->key,
-                groupTitle: $group?->title,
-                itemTitle: $itemTitle,
+                groupKey: $place->group?->key,
+                groupTitle: $place->group?->title,
+                itemTitle: $place->itemTitle,
                 vatParts: $amount->vatParts,
                 quantity: $item->quantity,
                 unitMinor: $item->unitMinor,
                 unitIncludesVat: $amount->includesVat,
-                sourceField: $sourceField,
-                sourceKey: $sourceKey,
+                sourceField: $place->sourceField,
+                sourceKey: $place->sourceKey,
                 sourceOption: $item->optionValue,
             ), $item->taxCategory, $item->supplyKind);
         }

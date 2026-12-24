@@ -95,6 +95,17 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
             return 'unknown';
         }
 
+        return $this->answer($result);
+    }
+
+    /**
+     * Only a clear answer counts; a busy member state's register answers with an error instead.
+     *
+     * @param array<mixed> $result
+     * @return 'registered'|'not_registered'|'unknown'
+     */
+    private function answer(array $result): string
+    {
         $error = $result['userError'] ?? null;
         if (($result['valid'] ?? null) === true) {
             return 'registered';

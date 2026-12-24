@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
+use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
 
 /**
  * Total 2055, VAT 255 (210 + 45), subtotal 1800.
@@ -21,7 +22,7 @@ trait VatFormFixture
 {
     private function calculator(?FormPaymentSettingsRepositoryInterface $paymentSettings = null): PriceCalculator
     {
-        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings, taxes: EuVatTaxes::quoter());
+        return PriceCalculators::build(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings, taxes: EuVatTaxes::quoter());
     }
 
     private function form(): Form

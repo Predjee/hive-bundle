@@ -44,6 +44,6 @@ final class FieldPrices
      */
     public static function calculator(array $extra = [], ?ConditionEvaluatorInterface $conditions = null): PriceCalculator
     {
-        return new PriceCalculator(self::registry($extra), $conditions ?? new ConditionEvaluator(), taxes: EuVatTaxes::quoter());
+        return PriceCalculators::build(self::registry($extra), $conditions ?? new ConditionEvaluator(), taxes: EuVatTaxes::quoter());
     }
 }

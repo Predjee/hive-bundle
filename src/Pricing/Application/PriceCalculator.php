@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\FixedAmount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -20,11 +17,6 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
-use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
-use Yiggle\Hive\Tax\Application\FormSales;
-use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
-use Yiggle\Hive\Tax\Application\Sales;
-use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
  * Always worked out on the server.
@@ -37,21 +29,15 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 
     private FieldPriceLines $fieldLines;
 
-    private CustomerTaxProfileReader $customers;
-
     public function __construct(
         private FieldPriceRegistry $prices,
         private ConditionEvaluatorInterface $conditionEvaluator,
-        private DiscountResolver $discounts = new DiscountResolver(),
-        private ?TranslatorInterface $translator = null,
+        private ReceiptTaxes $taxes = new ReceiptTaxes(),
+        private ReceiptDiscount $discount = new ReceiptDiscount(),
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
-        private TaxQuoter $taxes = new TaxQuoter(),
-        ?CustomerTaxProfileReader $customers = null,
         private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
-        private ?FormSales $sales = null,
     ) {
         $this->fieldLines = new FieldPriceLines($prices);
-        $this->customers = $customers ?? new CustomerTaxProfileReader($this->taxes);
     }
 
     #[\Override]
@@ -85,8 +71,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         }
 
         $this->addSourceLines($form, $settings->getCurrency(), $pending);
-        $receipt = $pending->price($this->taxes, fn (): CustomerTaxProfile => $this->customers->read($form, $this->sales?->of($form) ?? new Sales(), $submittedData));
-        $this->addDiscount($form, $submittedData, $receipt);
+        $receipt = $this->taxes->price($pending, $form, $submittedData);
+        $this->discount->addTo($receipt, $form, $submittedData);
 
         return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
     }
@@ -126,23 +112,5 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 ), $line->taxCategory, $line->supplyKind);
             }
         }
-    }
-
-    /**
-     * @param array<string, mixed> $answers
-     */
-    private function addDiscount(FormInterface $form, array $answers, ReceiptLines $receipt): void
-    {
-        $discount = $this->discounts->resolve($form, $answers);
-        $totalMinor = $receipt->totalMinor();
-        $discountMinor = $discount?->amountFor($totalMinor) ?? 0;
-        if ($discount === null || $discountMinor <= 0) {
-            return;
-        }
-
-        $label = $this->translator?->trans('yiggle_hive.commerce.receipt.discount', [
-            '%code%' => $discount->code,
-        ], 'yiggle_hive') ?? 'Discount ' . $discount->code;
-        $receipt->add(new ReceiptLine($label, -$discountMinor, vatParts: DiscountVat::parts($receipt->lines(), $discountMinor, $totalMinor), discountCode: $discount->code));
     }
 }

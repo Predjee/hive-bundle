@@ -51,20 +51,7 @@ final readonly class TedbTaxRateSource implements OfficialTaxRateSourceInterface
      */
     public static function parse(string $xml, string $country): array
     {
-        $document = new \DOMDocument();
-        $previous = libxml_use_internal_errors(true);
-        try {
-            // No network access and no entity expansion while reading what a remote service sent.
-            $loaded = $xml !== '' && $document->loadXML($xml, \LIBXML_NONET | \LIBXML_NOCDATA);
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previous);
-        }
-        if (! $loaded) {
-            throw new OfficialTaxRatesUnavailable(\sprintf('The Taxes in Europe Database answered no XML for %s.', $country));
-        }
-
-        $xpath = new \DOMXPath($document);
+        $xpath = new \DOMXPath(self::document($xml, $country));
         $xpath->registerNamespace('t', self::TYPES);
         $xpath->registerNamespace('s', self::SERVICE);
         $answer = $xpath->query('//s:retrieveVatRatesRespMsg');
@@ -72,15 +59,12 @@ final readonly class TedbTaxRateSource implements OfficialTaxRateSourceInterface
             throw new OfficialTaxRatesUnavailable(\sprintf('The Taxes in Europe Database answered no rates for %s.', $country));
         }
 
-        $rates = [];
-        foreach ($xpath->query('//t:vatRateResults') ?: [] as $result) {
-            $rate = $result instanceof \DOMElement ? self::rate($xpath, $result) : null;
-            if ($rate !== null && $rate->country === $country) {
-                $rates[] = $rate;
-            }
-        }
+        $results = array_filter(iterator_to_array($xpath->query('//t:vatRateResults') ?: []), static fn (mixed $result): bool => $result instanceof \DOMElement);
 
-        return $rates;
+        return array_values(array_filter(
+            array_map(static fn (\DOMElement $result): ?OfficialTaxRate => self::rate($xpath, $result), $results),
+            static fn (?OfficialTaxRate $rate): bool => $rate?->country === $country,
+        ));
     }
 
     private function ask(string $country, \DateTimeImmutable $from, \DateTimeImmutable $to): string
@@ -121,6 +105,28 @@ final readonly class TedbTaxRateSource implements OfficialTaxRateSourceInterface
             $from->format('Y-m-d'),
             $to->format('Y-m-d'),
         );
+    }
+
+    /**
+     * No network access and no entity expansion while reading what a remote service sent.
+     *
+     * @throws OfficialTaxRatesUnavailable
+     */
+    private static function document(string $xml, string $country): \DOMDocument
+    {
+        $document = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $loaded = $xml !== '' && $document->loadXML($xml, \LIBXML_NONET | \LIBXML_NOCDATA);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        if (! $loaded) {
+            throw new OfficialTaxRatesUnavailable(\sprintf('The Taxes in Europe Database answered no XML for %s.', $country));
+        }
+
+        return $document;
     }
 
     private static function rate(\DOMXPath $xpath, \DOMElement $result): ?OfficialTaxRate

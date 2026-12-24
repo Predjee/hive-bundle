@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
@@ -46,22 +47,31 @@ final class ReceiptPreviewController extends AbstractController
         }
 
         $savedArray = $request->getSession()->get(SubmissionFlowSession::answersKey($form->getUuid()));
-        $postData = $request->request->all('hive_flow');
-        // Locked and hidden fields are disabled, so the browser does not post them.
-        foreach ($this->prefill->enforced($request, $form) as $stepUuid => $values) {
-            $posted = $postData[$stepUuid] ?? [];
-            $postData[$stepUuid] = array_replace(\is_array($posted) ? $posted : [], $values);
-        }
-
         $receipt = $this->receiptResolver->fromSessionWithPost(
             form: $form,
             savedArray: is_array($savedArray) ? $savedArray : null,
-            postData: $this->discountCodes->withoutRejectedCodes($form, $postData),
+            postData: $this->discountCodes->withoutRejectedCodes($form, $this->postedAnswers($request, $form)),
         );
 
         return $this->render('@YiggleHive/pricing/streams/receipt/update.stream.html.twig', [
             'receipt' => $receipt,
             'hiveForm' => $form,
         ], new TurboStreamResponse());
+    }
+
+    /**
+     * Locked and hidden fields are disabled, so the browser does not post them.
+     *
+     * @return array<mixed>
+     */
+    private function postedAnswers(Request $request, FormInterface $form): array
+    {
+        $postData = $request->request->all('hive_flow');
+        foreach ($this->prefill->enforced($request, $form) as $stepUuid => $values) {
+            $posted = $postData[$stepUuid] ?? [];
+            $postData[$stepUuid] = array_replace(\is_array($posted) ? $posted : [], $values);
+        }
+
+        return $postData;
     }
 }

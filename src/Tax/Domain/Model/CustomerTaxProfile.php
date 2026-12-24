@@ -36,11 +36,21 @@ final readonly class CustomerTaxProfile
         #[ORM\Column(name: 'postal_code', type: 'string', length: 20, nullable: true)]
         public ?string $postalCode = null,
     ) {
+        self::assertAddress($country, $subdivision, $postalCode);
+        self::assertTaxId($taxId, $taxIdCheck);
+    }
+
+    private static function assertAddress(?string $country, ?string $subdivision, ?string $postalCode): void
+    {
         if ($country !== null) {
             new TaxAddress($country, $subdivision, $postalCode);
         } elseif ($subdivision !== null || $postalCode !== null) {
             throw new \InvalidArgumentException('A subdivision or postal code needs the country it lies in.');
         }
+    }
+
+    private static function assertTaxId(?string $taxId, TaxIdCheck $taxIdCheck): void
+    {
         if ($taxId !== null && ($taxId === '' || \strlen($taxId) > self::MAX_TAX_ID_LENGTH)) {
             throw new \InvalidArgumentException('A tax id holds 1 to 20 characters.');
         }

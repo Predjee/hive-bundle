@@ -296,12 +296,6 @@ parameters:
 			path: src/Payment/Infrastructure/Sulu/Settings/PaymentSection.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\FieldPriceLines\:\:addGroup\(\)" is 18, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Pricing/Application/FieldPriceLines.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Pricing\\Application\\PendingReceipt\:\:price\(\)" is 11, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -578,37 +572,7 @@ parameters:
 			path: src/Tax/Application/Admin/SellerTaxRateSchedule.php
 
 		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\FormSales\:\:kinds\(\)" is 18, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Application/FormSales.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\Regime\\EuVat\\EuVatRules\:\:decide\(\)" is 10, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Application/Regime/EuVat/EuVatRules.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Application\\TaxRates\:\:schedules\(\)" is 14, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Application/TaxRates.php
-
-		-
 			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Doctrine\\TaxRateFindingRepository\:\:replaceAll\(\)" is 10, keep it under 8$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: src/Tax/Infrastructure/Doctrine/TaxRateFindingRepository.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\Infrastructure\\Tedb\\TedbTaxRateSource\:\:parse\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/Infrastructure/Tedb/TedbTaxRateSource.php
-
-		-
-			message: '#^Cognitive complexity for "Yiggle\\Hive\\Tax\\UserInterface\\Form\\TaxIdStepTypeExtension\:\:buildForm\(\)" is 12, keep it under 8$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: src/Tax/UserInterface/Form/TaxIdStepTypeExtension.php

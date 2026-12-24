@@ -18,11 +18,11 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
-use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 use Yiggle\Hive\Tests\Support\Tax\VatFormFixture;
 
@@ -72,7 +72,7 @@ final class BuyerKindTest extends TestCase
         $step->addStepField(new StepField($step, $company));
 
         $paymentSettings = InMemoryFormPaymentSettings::with($form, new PaymentSettings()->withOwnCustomers($buyers, SalesRegion::HomeCountry));
-        $calculator = new PriceCalculator(
+        $calculator = PriceCalculators::build(
             new FieldPriceRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: $paymentSettings,

@@ -57,14 +57,10 @@ final readonly class EuVatRegime implements TaxRegimeInterface
         foreach ($transaction->lines as $line) {
             $decisions[$line->key] = $this->rules->decide(new EuVatQuestion(
                 category: $line->category,
-                sellerCountry: $transaction->seller->country,
+                seller: new EuVatSeller($transaction->seller->country, $aboveThreshold, $registeredOutsideEu),
                 date: $transaction->date,
-                customerCountry: $customer->country,
-                business: $customer->business,
-                validVatNumber: self::hasValidVatNumber($customer),
+                customer: new EuVatCustomer($customer->country, $customer->business, self::hasValidVatNumber($customer)),
                 supplyKind: $line->supplyKind,
-                sellerAboveEuThreshold: $aboveThreshold,
-                sellerRegisteredOutsideEu: $registeredOutsideEu,
             ));
         }
 

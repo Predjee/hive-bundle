@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Official;
 
 use Psr\Clock\ClockInterface;
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Tax\Application\TaxRates;
-use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
 
 /**
  * A source that fails leaves the findings as they were; nothing it reads is ever charged.
@@ -24,10 +21,8 @@ final readonly class TaxRateCheck
         private OfficialTaxRateSourceInterface $source,
         private OfficialRateComparison $comparison,
         private TaxRates $rates,
-        private TaxRateFindingRepositoryInterface $findings,
-        private TaxRateCheckLog $log,
+        private TaxRateCheckOutcome $outcome,
         private ClockInterface $clock,
-        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -41,11 +36,7 @@ final readonly class TaxRateCheck
         try {
             $official = $this->source->rates(EuMemberStates::CODES, $today, $today->modify(\sprintf('+%d days', self::DAYS_AHEAD)));
         } catch (OfficialTaxRatesUnavailable $exception) {
-            $this->logger->error('Official VAT rates could not be read; findings stay as they were: {reason}', [
-                'reason' => $exception->getMessage(),
-                'exception' => $exception,
-            ]);
-            $this->log->failed($now);
+            $this->outcome->failed($now, $exception);
 
             return null;
         }
@@ -53,11 +44,7 @@ final readonly class TaxRateCheck
         // A long-running worker would otherwise compare with the rates it read at start.
         $this->rates->reset();
         $findings = $this->comparison->findings($official, $now);
-        $this->findings->replaceAll($findings);
-        $this->log->succeeded($now);
-        $this->logger->info('Official VAT rates checked: {count} findings.', [
-            'count' => \count($findings),
-        ]);
+        $this->outcome->succeeded($now, $findings);
 
         return \count($findings);
     }

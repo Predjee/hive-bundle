@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application;
 
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
@@ -54,17 +55,7 @@ final readonly class FormSales
         $kinds = [];
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $kinds = [...$kinds, ...self::fromConfig($field->getConfig())];
-                $source = $field->getOptionSource();
-                if ($source === null) {
-                    continue;
-                }
-                foreach ($this->optionSources->options($source) as $option) {
-                    if ($option->supplyKind !== null) {
-                        $kinds[] = $option->supplyKind;
-                    }
-                }
+                $kinds = [...$kinds, ...$this->fieldKinds($stepField->getField())];
             }
         }
 
@@ -76,6 +67,24 @@ final readonly class FormSales
         }
 
         return $sold;
+    }
+
+    /**
+     * What the field's own settings sell, and what the options of its source sell.
+     *
+     * @return list<SupplyKind>
+     */
+    private function fieldKinds(Field $field): array
+    {
+        $kinds = self::fromConfig($field->getConfig());
+        $source = $field->getOptionSource();
+        foreach ($source === null ? [] : $this->optionSources->options($source) as $option) {
+            if ($option->supplyKind !== null) {
+                $kinds[] = $option->supplyKind;
+            }
+        }
+
+        return $kinds;
     }
 
     /**

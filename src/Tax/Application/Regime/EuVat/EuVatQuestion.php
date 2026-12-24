@@ -8,26 +8,18 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * A null customer country means the customer buys in the seller's country. `sellerAboveEuThreshold` is the answer to
- * the EU threshold of EUR 10,000 a year in goods sent and digital services to consumers abroad, or an OSS registration.
+ * What decides the VAT on one line: what is sold, by whom, to whom and when.
  *
  * @internal
  */
 final readonly class EuVatQuestion
 {
-    /**
-     * @param list<string> $sellerRegisteredOutsideEu
-     */
     public function __construct(
         public TaxCategory $category,
-        public string $sellerCountry,
+        public EuVatSeller $seller,
         public \DateTimeImmutable $date,
-        public ?string $customerCountry = null,
-        public bool $business = false,
-        public bool $validVatNumber = false,
+        public EuVatCustomer $customer = new EuVatCustomer(),
         public SupplyKind $supplyKind = SupplyKind::Admission,
-        public bool $sellerAboveEuThreshold = false,
-        public array $sellerRegisteredOutsideEu = [],
     ) {
     }
 }

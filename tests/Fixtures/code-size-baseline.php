@@ -92,20 +92,6 @@ return [
     'Ordering/Application/OrderLine/SourceLine.php::SourceLine' => [
         'constructor' => 8,
     ],
-    'Pricing/Application/FieldPriceLines.php::FieldPriceLines' => [
-        'methods' => [
-            'addAnswer' => 42,
-            'addGroup' => 45,
-        ],
-    ],
-    'Pricing/Application/PriceCalculator.php::PriceCalculator' => [
-        'constructor' => 9,
-    ],
-    'Pricing/UserInterface/Controller/Website/ReceiptPreviewController.php::ReceiptPreviewController' => [
-        'methods' => [
-            '__invoke' => 31,
-        ],
-    ],
     'Processing/Application/Queue/FailedMessage.php::FailedMessage' => [
         'constructor' => 8,
     ],
@@ -133,47 +119,6 @@ return [
     'Shared/Infrastructure/Sulu/Metadata/SettingsMetadataFactory.php::SettingsMetadataFactory' => [
         'methods' => [
             'field' => 34,
-        ],
-    ],
-    'Tax/Application/FormSales.php::FormSales' => [
-        'methods' => [
-            'kinds' => 32,
-        ],
-    ],
-    'Tax/Application/Official/TaxRateCheck.php::TaxRateCheck' => [
-        'constructor' => 7,
-    ],
-    'Tax/Application/Regime/EuVat/EuVatQuestion.php::EuVatQuestion' => [
-        'constructor' => 9,
-    ],
-    'Tax/Application/Regime/EuVat/EuVatRules.php::EuVatRules' => [
-        'methods' => [
-            'decide' => 31,
-        ],
-    ],
-    'Tax/Application/TaxRates.php::TaxRates' => [
-        'methods' => [
-            'schedules' => 39,
-        ],
-    ],
-    'Tax/Domain/Model/CustomerTaxProfile.php::CustomerTaxProfile' => [
-        'methods' => [
-            '__construct' => 32,
-        ],
-    ],
-    'Tax/Infrastructure/EuVat/Vies/ViesVatNumberRegistry.php::ViesVatNumberRegistry' => [
-        'methods' => [
-            'ask' => 34,
-        ],
-    ],
-    'Tax/Infrastructure/Tedb/TedbTaxRateSource.php::TedbTaxRateSource' => [
-        'methods' => [
-            'parse' => 33,
-        ],
-    ],
-    'Tax/UserInterface/Form/TaxIdStepTypeExtension.php::TaxIdStepTypeExtension' => [
-        'methods' => [
-            'buildForm' => 34,
         ],
     ],
 ];

@@ -32,6 +32,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
+use Yiggle\Hive\Tests\Support\Pricing\PriceCalculators;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class OrderLinesTest extends TestCase
@@ -272,7 +273,7 @@ final class OrderLinesTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(
+        return PriceCalculators::build(
             FieldPrices::registry(),
             new ConditionEvaluator(),
             new DiscountResolver(paymentSettings: $this->paymentSettings),
