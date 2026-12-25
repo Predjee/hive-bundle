@@ -15,3 +15,16 @@ export function previewDelay(event) {
 
   return field.tagName === "TEXTAREA" || TYPED_INPUT_TYPES.has(field.type) ? TYPING_PAUSE_MS : 0
 }
+
+// What the visitor answered before the script was there, or what the browser filled in again on the way back.
+export function changedSinceRender(fields) {
+  return Array.from(fields).some((field) => {
+    if (field.tagName === "SELECT") {
+      return Array.from(field.options).some((option) => option.selected !== option.defaultSelected && (option.defaultSelected || field.selectedIndex > 0 || field.multiple))
+    }
+    if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked
+    if (["file", "hidden", "submit", "button"].includes(field.type)) return false
+
+    return field.defaultValue !== undefined && field.value !== field.defaultValue
+  })
+}

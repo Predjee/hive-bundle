@@ -1,10 +1,15 @@
 import { Controller } from "@hotwired/stimulus";
 import { renderStreamMessage } from "@hotwired/turbo";
-import { previewDelay, withoutFiles } from "./receipt_preview.js";
+import { changedSinceRender, previewDelay, withoutFiles } from "./receipt_preview.js";
 
 export default class extends Controller {
   static targets = ["form"]
   static values = { url: String }
+
+  connect() {
+    const formElement = this.hasFormTarget ? this.formTarget : this.element.closest('form');
+    if (formElement && changedSinceRender(formElement.elements)) this.fetchPreview();
+  }
 
   disconnect() {
     clearTimeout(this.timeout);

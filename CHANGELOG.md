@@ -107,6 +107,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- **A choice made while the page is still loading counts in the order summary.** On a slow connection the total stayed
+  as it was until the next change.
 - **The admin API refuses a POST a form on another site could send.** A POST to `/admin/api/hive/*` must be JSON or
   carry `X-Requested-With: XMLHttpRequest`, as Sulu's admin sends it, so CSRF protection no longer depends on the
   session cookie's SameSite setting. A script of the host that posts form data there adds the header.
