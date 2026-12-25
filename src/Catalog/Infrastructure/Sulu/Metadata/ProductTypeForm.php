@@ -47,7 +47,7 @@ final readonly class ProductTypeForm implements AdminFormInterface
             ->help(self::LABEL . 'varies_in_info')->param('max', ProductType::MAX_AXES);
         $page = $form->section('page')->title(self::LABEL . 'page');
         foreach (AttributeRole::cases() as $role) {
-            $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(PropertyValuesProvider::class);
+            $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(RoleValuesProvider::serviceId($role));
         }
         $form->section('stock')->title(self::LABEL . 'stock')
             ->number('lowStockAt', self::LABEL . 'low_stock_at')->colspan(4)->help(self::LABEL . 'low_stock_at_info');

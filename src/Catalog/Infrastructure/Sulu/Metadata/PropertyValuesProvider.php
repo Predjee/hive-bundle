@@ -55,6 +55,18 @@ final readonly class PropertyValuesProvider
     }
 
     /**
+     * Only properties of these kinds.
+     *
+     * @param list<string> $kinds
+     *
+     * @return list<array{name: string, title: string}>
+     */
+    public function ofKinds(array $kinds): array
+    {
+        return $this->values(static fn (Attribute $attribute): bool => \in_array($attribute->getType(), $kinds, true));
+    }
+
+    /**
      * @param \Closure(Attribute): bool        $offered
      * @param (\Closure(Attribute): string)|null $name    the value, the id by default
      *

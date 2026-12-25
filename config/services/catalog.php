@@ -35,6 +35,7 @@ use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
@@ -71,6 +72,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductTeaserProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\RoleValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\TabValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Trash\SuluCatalogTrash;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\CatalogSitemapProvider;
@@ -188,7 +190,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogActivityLogInterface::class, SuluCatalogActivityLog::class);
     $services->alias(CatalogTrashInterface::class, SuluCatalogTrash::class);
     ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
-    $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/');
+    $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/')
+        ->exclude([__DIR__ . '/../../src/Catalog/Infrastructure/Sulu/Metadata/RoleValuesProvider.php']);
+    foreach (AttributeRole::cases() as $role) {
+        $services->set(RoleValuesProvider::serviceId($role), RoleValuesProvider::class)
+            ->arg('$role', $role)
+            ->public();
+    }
     $services->get(CatalogSitemapProvider::class)->tag('sulu.sitemap.provider');
     $services->get(ProductTeaserProvider::class)->tag('sulu.teaser.provider', [
         'alias' => CatalogAdminKeys::RESOURCE_KEY_PRODUCTS,
