@@ -7,6 +7,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **Who sent what.** With `crm.enabled` everybody who completes a form with an email address is a contact in Sulu. The tab *Activity* on the
+  contact shows every form and order, and a submission says how often its sender was here before.
+  `yiggle:hive:link-contacts` does so for what was sent earlier. See [Contacts](docs/user/contacts.md).
+- `PeopleInterface` keeps those contacts in another CRM.
+
 ---
 
 ## [0.12.0] - 2026-12-25

@@ -41,7 +41,14 @@ export function answerRows(answer) {
   return rows;
 }
 
-/** Never a script address, whatever another system answered. */
-export function isOutsideLink(link) {
-  return isText(link?.label) && isText(link?.url) && /^https?:\/\//i.test(link.url);
+/** A web address opens in a new tab, a path in the admin here; anything else, such as a script address, is no link. */
+export function linkAttributes(link) {
+  if (!isText(link?.label) || !isText(link?.url)) {
+    return null;
+  }
+  if (link.url.startsWith('#/')) {
+    return { href: link.url };
+  }
+
+  return /^https?:\/\//i.test(link.url) ? { href: link.url, target: '_blank', rel: 'noopener noreferrer' } : null;
 }

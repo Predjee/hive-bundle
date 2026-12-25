@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Kernel;
+
+use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Yiggle\Hive\Crm\Application\People\PeopleInterface;
+use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\Inbox\ContactDetailContributor;
+use Yiggle\Hive\Tests\Support\Crm\InMemoryPeople;
+
+/**
+ * The shop with contacts, kept outside Sulu.
+ */
+final class CrmTestKernel extends ShopTestKernel
+{
+    #[\Override]
+    public function getCacheDir(): string
+    {
+        return parent::getCacheDir() . '_crm';
+    }
+
+    #[\Override]
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        parent::configureRoutes($routes);
+        $routes->import(\dirname(__DIR__, 2) . '/src/Crm/UserInterface/Controller/Admin/', 'attribute');
+    }
+
+    #[\Override]
+    protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
+    {
+        parent::configureContainer($container, $loader);
+        $container->register(InMemoryPeople::class)->setPublic(true);
+        $container->setAlias(PeopleInterface::class, InMemoryPeople::class);
+        $container->register(ContactDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
+        $container->setAlias('test.link_contacts', LinkContactsCommand::class)->setPublic(true);
+        $container->loadFromExtension($this->configurationKey(), [
+            'crm' => [
+                'enabled' => true,
+            ],
+        ]);
+    }
+}

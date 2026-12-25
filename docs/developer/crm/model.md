@@ -3,7 +3,7 @@
 > **Who is this for:** developers implementing or reviewing the coming CRM (0.13).
 > **What you will know:** what is stored, how people are matched, and how long it stays.
 
-None of this is in the code yet.
+Built so far: contacts with their activity ([ADR 066](../../adr/066-the-crm-uses-sulus-contacts.md)). The rest is still a design.
 
 ```mermaid
 erDiagram

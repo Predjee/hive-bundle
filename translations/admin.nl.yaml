@@ -2318,6 +2318,23 @@ yiggle_hive:
       catalog:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
+  crm:
+    contact:
+      first: '{name} is een contact. Dit is de eerste keer.'
+      once: '{name} was hier één keer eerder.'
+      more: '{name} was hier {count} keer eerder.'
+      open: 'Contact openen'
+    activity:
+      tab: 'Activiteit'
+      list: 'Wat dit contact stuurde'
+      views: 'Wat te tonen'
+      view:
+        all: 'Alles'
+        orders: 'Met een bedrag'
+      pane: 'De gekozen inzending'
+      pick_one: 'Kies er een om hem hier te zien.'
+      empty: 'Nog niets.'
+      empty_next: 'Wat deze persoon met een formulier stuurt of bestelt, komt hier te staan. Hive vindt het via het e-mailadres.'
   shop:
     low_stock:
       subject: 'Bijna op: {name}'

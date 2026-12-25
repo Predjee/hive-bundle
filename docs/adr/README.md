@@ -22,6 +22,7 @@ reopen settled questions without new arguments.
 | [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted, amended by 059 | `Catalog`, `Shop` |
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
+| [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [065](065-hive-sells-the-other-system-is-reached-by-its-api.md) | Hive sells, the other system is reached by its API | Accepted | `Catalog`, `Ordering`, `Shop` |
 | [064](064-ask-hive-first-then-what-is-connected.md) | Ask Hive first, then whatever is connected | Accepted | `Catalog`, `Shop` |
 | [063](063-a-crm-is-told-and-asked.md) | A CRM is told what people did and asked who they are | Proposed | `Submission`, `Shop`, `Shared` |

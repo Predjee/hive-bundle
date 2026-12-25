@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.12 to 0.13
+
+### Steps
+
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
+   `hive_crm_contact_links`, whether the CRM is on or not.
+2. **To see who sent what,** set `crm.enabled: true` and route its message as in [Installation](docs/user/installation.md). Build Sulu's
+   admin again, as for every release.
+
 ## 0.11 to 0.12
 
 ### Steps

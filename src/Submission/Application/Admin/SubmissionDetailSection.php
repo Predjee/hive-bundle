@@ -42,7 +42,7 @@ final readonly class SubmissionDetailSection
     }
 
     /**
-     * @param string $url an address outside the admin, opened in a new tab
+     * @param string $url a web address, opened in a new tab, or a path in the admin that starts with `#/`
      */
     public function withLink(string $url, string $label): self
     {

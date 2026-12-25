@@ -52,6 +52,8 @@ final readonly class InstallQuestions
         $ownShop = isset(end($chosen)->configuration()['shop']) && end($chosen)->key() === OwnChoice::OWN;
         $payments = $ownShop || $io->confirm('Do forms take payments, such as for a course or a ticket?', false);
 
+        $chosen[] = $this->choose($io, InstallBlock::Crm);
+
         return InstallPlan::of($payments, $chosen);
     }
 

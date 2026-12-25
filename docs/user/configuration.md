@@ -236,6 +236,7 @@ before anything is stored.
 | `shop.selling` | `true` | You move to another shop. `false` takes no new orders and shows no prices, while the orders there are can still be sent and refunded; see [Moving to another PIM or shop](../developer/extending/switching.md). |
 | `shop.currency` | `EUR` | You sell in another currency. Every price is in this one; prices entered before a change are kept but no longer used. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
+| `crm.enabled` | `false` | You want to see who sent and bought what. `true` finds or makes a contact in Sulu for everybody who completes a form with an email address; say so in your privacy statement. See [Contacts](contacts.md). |
 | `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the shop settings; it never changes a rate. |

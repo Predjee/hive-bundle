@@ -1,6 +1,7 @@
 import { fieldRegistry, listAdapterRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import { registerCatalog } from './catalog';
+import { registerCrm } from './crm';
 import { registerDiscount } from './discount';
 import { registerForm } from './form';
 import { registerHelp } from './shared/help';
@@ -37,4 +38,5 @@ registerOrdering();
 registerInvoicing();
 registerCatalog();
 registerShop();
+registerCrm();
 registerHelp();

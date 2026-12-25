@@ -55,6 +55,12 @@ final readonly class OwnChoice implements InstallChoiceInterface
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
                 'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
             ]),
+            new self(InstallBlock::Crm, self::NONE, 'No, submissions stand on their own'),
+            new self(InstallBlock::Crm, self::OWN, 'Yes, on the contacts of Sulu', [
+                'crm' => $on,
+            ], [
+                'Say in your privacy statement that you keep who sent what, then bin/console yiggle:hive:link-contacts for what was sent before',
+            ]),
         ];
     }
 

@@ -97,14 +97,14 @@ trait OrdersThroughTheCheckout
      */
     protected function customer(array $more = []): void
     {
-        $this->step('customer', '[next]', [
+        $this->step('customer', '[next]', $more + [
             'first_name' => 'Jan',
             'last_name' => 'Bakker',
             'email' => 'jan@example.test',
             'billing_street' => 'Damrak 1',
             'billing_postal_code' => '1012 AB',
             'billing_city' => 'Amsterdam',
-        ] + $more);
+        ]);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('button[name$="[finish]"]', 'Order and pay');
     }

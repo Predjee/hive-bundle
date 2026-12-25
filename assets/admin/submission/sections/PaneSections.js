@@ -4,7 +4,7 @@ import { Block, Button, StatusBadge } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
 import styles from './PaneSections.scss';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
-import { answerRows, isOutsideLink, renderableSections } from './sectionRules';
+import { answerRows, linkAttributes, renderableSections } from './sectionRules';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
@@ -25,11 +25,12 @@ function AmountRow({ label, detail = null, amount }) {
 
 function Notice({ section, actions }) {
   const tone = NOTICE_TONES.includes(section.tone) ? section.tone : 'info';
+  const link = linkAttributes(section.link);
 
   return h(React.Fragment, null,
     h('p', { role: tone === 'problem' ? 'alert' : 'status', className: `${styles.notice} ${styles[tone]}` },
       section.text,
-      isOutsideLink(section.link) ? h('a', { href: section.link.url, target: '_blank', rel: 'noopener noreferrer', className: styles.noticeLink }, section.link.label) : null,
+      link ? h('a', { ...link, className: styles.noticeLink }, section.link.label) : null,
     ),
     actions,
   );

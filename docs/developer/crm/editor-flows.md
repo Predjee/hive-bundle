@@ -3,7 +3,8 @@
 > **Who is this for:** developers building the CRM screens, and reviewers checking a screen against its task.
 > **What you will know:** what an editor does, in order, and on which screen.
 
-None of this is in the code yet. The rules of the [catalogue's flows](../catalog/editor-flows.md) apply.
+Built so far: contacts with their activity ([ADR 066](../../adr/066-the-crm-uses-sulus-contacts.md)). The rest is still a design.
+The rules of the [catalogue's flows](../catalog/editor-flows.md) apply.
 
 ## 0. The reference task
 

@@ -1,0 +1,43 @@
+# Contacts
+
+> **Who is this for:** editors who want to know who somebody is, and site builders who switch this on.
+> **What you will know:** where to see everything a person sent and bought, how contacts are made, and what happens to the data.
+
+Hive uses the contacts Sulu has under *Contacts > People*. With `crm.enabled` on, everybody who completes a form with an email address is a
+contact there.
+
+## Find out what somebody did
+
+Open *Contacts > People*, search the name or address, and open the person. The tab **Activity** shows every form they sent and every
+order, newest first. Choose one to see it beside the list, with the same buttons as in the inbox.
+
+The other way round, an open submission or order says who it is from and how often they were here before, with *Open the contact*.
+
+You see activity only on forms you may see the submissions of.
+
+## How contacts are made
+
+- When a form is completed; with an online payment, once it is paid.
+- By email address, in capitals or not. Somebody with a second address becomes a second contact.
+- With the first and last name from the form. A contact that exists keeps its name, so a correction of yours stays.
+- Without an email address nobody is linked, as a name does not tell who somebody is.
+
+## What was sent before
+
+```bash
+bin/console yiggle:hive:link-contacts
+```
+
+It finds or makes the contact of every completed submission that has none. You can run it again.
+
+## Personal data
+
+- Say in your privacy statement that you keep who sent what, and why.
+- Activity is read from the submissions themselves. Deleting them, or their retention, removes it.
+- A submission that was made anonymous no longer names its contact.
+- The contact itself stays in Sulu until you delete it there.
+
+## Contacts in another CRM
+
+A developer can keep people somewhere else by implementing `Crm\Application\People\PeopleInterface`
+([Contacts in another CRM](../developer/extending/people-elsewhere.md)).

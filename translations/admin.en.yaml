@@ -2318,6 +2318,23 @@ yiggle_hive:
       catalog:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
+  crm:
+    contact:
+      first: '{name} is a contact. This is the first time.'
+      once: '{name} was here once before.'
+      more: '{name} was here {count} times before.'
+      open: 'Open the contact'
+    activity:
+      tab: 'Activity'
+      list: 'What this contact sent'
+      views: 'What to show'
+      view:
+        all: 'Everything'
+        orders: 'With an amount'
+      pane: 'The chosen one'
+      pick_one: 'Choose one to see it here.'
+      empty: 'Nothing yet.'
+      empty_next: 'What this person sends with a form or orders shows here, found by their email address.'
   shop:
     low_stock:
       subject: 'Running low: {name}'

@@ -15,11 +15,14 @@ enum InstallBlock: string
 
     case Shop = 'shop';
 
+    case Crm = 'crm';
+
     public function question(): string
     {
         return match ($this) {
             self::Pim => 'Where do you keep your products?',
             self::Shop => 'What do you sell them with?',
+            self::Crm => 'Do you want to see who sent what?',
         };
     }
 }
