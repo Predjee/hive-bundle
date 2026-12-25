@@ -77,7 +77,7 @@ final readonly class DiscountListRows
             'kind' => self::KIND_CODE,
             'name' => $code->getCode(),
             'kindLabel' => $this->trans('yiggle_hive.commerce.discount_codes.kind_code', $locale),
-            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue()),
+            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue(), $locale),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->usage()->maxUses() === null
                 ? (string) $code->usage()->uses()
@@ -107,7 +107,7 @@ final readonly class DiscountListRows
             'kind' => self::KIND_SERIES,
             'name' => $series->getName(),
             'kindLabel' => $this->trans('yiggle_hive.commerce.discount_codes.kind_series', $locale),
-            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue()),
+            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue(), $locale),
             'validUntil' => $series->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $this->translator->trans('yiggle_hive.commerce.discount_series.usage_summary', [
                 '{total}' => $total,

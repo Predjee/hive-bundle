@@ -46,7 +46,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
         self::assertSame([
             'id' => $series->getUuid(),
             'name' => 'Members',
-            'discount' => '€ 5,00',
+            'discount' => '€5.00',
             'validUntil' => null,
             'codes' => 3,
             'used' => 1,

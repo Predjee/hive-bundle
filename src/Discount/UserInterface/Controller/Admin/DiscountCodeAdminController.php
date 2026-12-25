@@ -214,7 +214,7 @@ final class DiscountCodeAdminController extends AbstractController
         return [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
-            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue()),
+            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue(), $locale),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->usage()->maxUses() === null
                 ? (string) $code->usage()->uses()

@@ -71,7 +71,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
 
         return new JsonResponse([
             '_embedded' => [
-                DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES => array_map(fn (DiscountCodeSeries $series): array => $this->row($series, $usage[$series->getUuid()] ?? null), $result['items']),
+                DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES => array_map(fn (DiscountCodeSeries $series): array => $this->row($series, $usage[$series->getUuid()] ?? null, $request->getLocale()), $result['items']),
             ],
             'total' => $result['total'],
             'page' => $page,
@@ -194,7 +194,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
      * @param array{total: int, used: int}|null $usage
      * @return array<string, mixed>
      */
-    private function row(DiscountCodeSeries $series, ?array $usage): array
+    private function row(DiscountCodeSeries $series, ?array $usage, string $locale): array
     {
         $total = $usage['total'] ?? 0;
         $used = $usage['used'] ?? 0;
@@ -202,7 +202,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return [
             'id' => $series->getUuid(),
             'name' => $series->getName(),
-            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue()),
+            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue(), $locale),
             'validUntil' => $series->getValidUntil()?->format(\DATE_ATOM),
             'codes' => $total,
             'used' => $used,
