@@ -29,7 +29,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   amount from which it is free, or as pick-up. The checkout offers those that go to the customer's address and asks
   nothing when nothing has to be sent. See [Selling products](docs/user/shop.md#choose-how-goods-are-delivered).
 - **Paying afterwards.** Mollie gets the lines, address and language of an order, so it can offer Klarna, Billie and in3.
-  A form that is paid online can offer everyone, not only businesses, to pay by bank transfer afterwards. A delivery
+  A form that is paid online can offer everyone, not only businesses, to pay by bank transfer afterwards, up to an
+  amount you choose. A delivery
   method can have orders got ready before they are paid, such as for paying when collecting. See
   [Selling products](docs/user/shop.md#let-customers-pay-afterwards).
 - **Discount codes with conditions.** A code can count from an amount, and leave delivery out. The order summary says how

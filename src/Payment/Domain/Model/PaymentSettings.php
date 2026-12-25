@@ -181,7 +181,7 @@ final class PaymentSettings
 
     public function withBusinessTransferAllowed(bool $allowed): self
     {
-        return $this->withTransfer(new TransferOffer($allowed, $this->transfer->toEveryone));
+        return $this->withTransfer(new TransferOffer($allowed, $this->transfer->toEveryone, $this->transfer->upToMinor));
     }
 
     public function withTransfer(TransferOffer $transfer): self

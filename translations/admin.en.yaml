@@ -1494,6 +1494,8 @@ yiggle_hive:
       business_transfer_info: 'A business buyer with a company name and VAT number may choose to pay later, by transfer. You then follow up the payment yourself.'
       consumer_transfer: 'Everyone may, also consumers'
       consumer_transfer_info: 'Offers paying afterwards without a company name and VAT number. You carry the risk that somebody does not pay.'
+      transfer_up_to: 'Up to an order of'
+      transfer_up_to_info: 'A larger order has to be paid online. Empty: no limit.'
     customers:
       title: 'Customers'
       info: 'Who buys and where they live decide the VAT each customer pays. The shop settings answer it for every form; a form can differ.'

@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
  * An offline form's orders are always paid offline; on an online form the visitor may choose transfer only where the
@@ -35,6 +36,17 @@ final readonly class PaymentMethodChoice
     public function offersTransferToEveryone(FormInterface $form): bool
     {
         return $this->offersTransfer($form) && $this->settings->settingsFor($form)->getTransfer()->toEveryone;
+    }
+
+    /**
+     * The largest order it is offered for; null for any.
+     */
+    public function transferLimit(FormInterface $form): ?Money
+    {
+        $settings = $this->settings->settingsFor($form);
+        $limit = $settings->getTransfer()->upToMinor;
+
+        return $limit === null ? null : new Money($limit, $settings->getCurrency());
     }
 
     /**

@@ -214,6 +214,27 @@
                 "types": []
             },
             {
+                "name": "transferUpTo",
+                "kind": "field",
+                "label": "yiggle_hive.commerce.payment.transfer_up_to",
+                "description": "yiggle_hive.commerce.payment.transfer_up_to_info",
+                "colspan": 4,
+                "visibleCondition": "(pricedFields == true || fixedAmount > 0) && paymentMode == \"online\" && businessTransfer == true",
+                "disabledCondition": null,
+                "type": "hive_money",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "currency_field",
+                        "type": "string",
+                        "value": "currency",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "currency",
                 "kind": "field",
                 "label": "yiggle_hive.commerce.currency",

@@ -250,6 +250,10 @@ final class Version20270801120000 extends AbstractMigration
             Types::BOOLEAN, [
                 'default' => false,
             ]],
+        'transfer_up_to_minor' => [
+            Types::INTEGER, [
+                'notnull' => false,
+            ]],
     ];
 
     /**

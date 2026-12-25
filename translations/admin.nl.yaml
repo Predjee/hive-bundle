@@ -1494,6 +1494,8 @@ yiggle_hive:
       business_transfer_info: 'Een zakelijke koper met bedrijfsnaam en btw-nummer mag kiezen om later per overboeking te betalen. Je volgt de betaling dan zelf op.'
       consumer_transfer: 'Iedereen mag dit, ook consumenten'
       consumer_transfer_info: 'Biedt achteraf betalen aan zonder bedrijfsnaam en btw-nummer. Jij loopt het risico dat iemand niet betaalt.'
+      transfer_up_to: 'Tot een bestelling van'
+      transfer_up_to_info: 'Voor een hoger bedrag moet iemand online betalen. Leeg: geen maximum.'
     customers:
       title: 'Klanten'
       info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De winkelinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'

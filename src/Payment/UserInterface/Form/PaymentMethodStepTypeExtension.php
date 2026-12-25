@@ -8,9 +8,12 @@ use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 
 /**
@@ -22,6 +25,7 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
 
     public function __construct(
         private readonly PaymentMethodChoice $methods,
+        private readonly FormLocale $locale,
     ) {
     }
 
@@ -46,7 +50,7 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
         ];
         $builder->add(PaymentMethodChoice::FIELD, ChoiceType::class, [
             'label' => self::LABEL . 'label',
-            'help' => $everyone ? null : self::LABEL . 'help',
+            ...$this->help($step->getForm(), $everyone),
             'translation_domain' => 'yiggle_hive',
             'choices' => $choices,
             'expanded' => true,
@@ -58,5 +62,26 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
             ],
             'constraints' => [new Assert\Choice(choices: array_values($choices))],
         ]);
+    }
+
+    /**
+     * Who may, and up to which amount.
+     *
+     * @return array{help: string|null, help_translation_parameters: array<string, string>}
+     */
+    private function help(FormInterface $form, bool $everyone): array
+    {
+        $limit = $this->methods->transferLimit($form);
+        $help = $everyone ? null : self::LABEL . 'help';
+        if ($limit !== null) {
+            $help = self::LABEL . ($everyone ? 'help_limit' : 'help_business_limit');
+        }
+
+        return [
+            'help' => $help,
+            'help_translation_parameters' => $limit === null ? [] : [
+                '%limit%' => new MoneyFormatter()->format($limit->minor, $limit->currency, $this->locale->of($form)),
+            ],
+        ];
     }
 }

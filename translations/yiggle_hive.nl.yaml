@@ -129,6 +129,9 @@ yiggle_hive:
       offline: 'Per overboeking, na ontvangst van de factuur'
       afterwards: 'Achteraf, per overboeking of contant'
       businesses_only: 'Alleen bedrijven met een bedrijfsnaam en een geldig btw-nummer kunnen per overboeking betalen. Vul ze in of kies voor online betalen.'
+      help_limit: 'Achteraf betalen kan tot %limit%.'
+      help_business_limit: 'Betalen na de factuur is voor bedrijven, tot %limit%: vul je bedrijfsnaam en btw-nummer in.'
+      over_limit: 'Achteraf betalen kan tot %limit%. Kies voor online betalen.'
     receipt:
       discount: 'Korting (%code%)'
     mail:

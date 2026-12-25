@@ -72,7 +72,7 @@ checked for yours, and offer at least one of these:
   itself. You are paid by Mollie. Riverty and Billink, which are paid only once you confirm the parcel, are not supported.
 - **By bank transfer or in cash.** On the checkout's *Payment* tab, switch on *Businesses may pay by bank transfer after the
   invoice*, and below it *Everyone may, also consumers*. You carry the risk. *Mark as paid…* on the order once the money is
-  in. With *Send an invoice?* on *When the order is placed* the customer gets an invoice with a payment term, and
+  in. *Up to an order of* limits that risk: a larger order has to be paid online. With *Send an invoice?* on *When the order is placed* the customer gets an invoice with a payment term, and
   reminders if you want.
 - **When it is collected.** The same, with a pick-up method that has *Get it ready before it is paid*.
 

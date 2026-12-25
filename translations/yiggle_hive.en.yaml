@@ -129,6 +129,9 @@ yiggle_hive:
       offline: 'By bank transfer, after receiving the invoice'
       afterwards: 'Afterwards, by bank transfer or in cash'
       businesses_only: 'Only businesses with a company name and a valid VAT number can pay by bank transfer. Fill them in or choose to pay online.'
+      help_limit: 'You can pay afterwards up to %limit%.'
+      help_business_limit: 'Paying after the invoice is for businesses, up to %limit%: fill in your company name and VAT number.'
+      over_limit: 'You can pay afterwards up to %limit%. Choose to pay online.'
     receipt:
       discount: 'Discount (%code%)'
     mail:

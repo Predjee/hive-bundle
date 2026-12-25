@@ -171,6 +171,7 @@ final class MySqlMigrationTest extends TestCase
                 'sales_region' => null,
                 'business_transfer_allowed' => 0,
                 'consumer_transfer_allowed' => 0,
+                'transfer_up_to_minor' => null,
                 'fixed_prices_exclude_tax' => 0,
             ],
             'hive_discount_codes' => [
