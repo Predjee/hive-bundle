@@ -129,6 +129,7 @@ final class FieldConfigTest extends TestCase
                 'taxCategory' => null,
                 'supplyKind' => null,
                 'itemReference' => null,
+                'soldOut' => false,
             ],
             [
                 'label' => 'Ten km',
@@ -140,6 +141,7 @@ final class FieldConfigTest extends TestCase
                 'taxCategory' => null,
                 'supplyKind' => null,
                 'itemReference' => null,
+                'soldOut' => false,
             ],
         ], $config->options());
     }

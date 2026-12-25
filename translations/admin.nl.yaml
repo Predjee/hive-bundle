@@ -2253,6 +2253,9 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
   shop:
+    option_list:
+      category: 'Winkel: producten in %name%'
+      type: 'Winkel: producten van type %name%'
     checkout:
       navigation: 'Afrekenen'
     price:

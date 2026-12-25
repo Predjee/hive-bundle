@@ -47,9 +47,9 @@ final readonly class HandlerSettingsMetadata
      *
      * @return array<string, string> labels by source key
      */
-    public function optionSources(FieldTypeHandlerInterface $handler, bool $prefillable): array
+    public function optionSources(FieldTypeHandlerInterface $handler, bool $prefillable, string $locale): array
     {
-        return $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels() : [];
+        return $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels($locale) : [];
     }
 
     /**

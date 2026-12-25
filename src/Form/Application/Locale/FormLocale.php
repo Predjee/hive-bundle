@@ -23,9 +23,9 @@ final readonly class FormLocale
     ) {
     }
 
-    public function of(FormInterface $form): string
+    public function of(?FormInterface $form): string
     {
-        return $form->getSubmissionSettings()->getLocale() ?? $this->defaultLocale;
+        return $form?->getSubmissionSettings()->getLocale() ?? $this->defaultLocale;
     }
 
     /**

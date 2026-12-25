@@ -29,6 +29,7 @@ yiggle_hive:
         max: 'Maximum must be less than'
     choice:
       select_option: 'Make your choice...'
+      sold_out: '%option% (sold out)'
     country:
       select: 'Choose a country...'
     receipt:

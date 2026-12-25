@@ -16,5 +16,12 @@ interface TermsRepositoryInterface
      */
     public function ofProduct(string $productId): array;
 
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, Terms> by item, with those added in this request
+     */
+    public function ofProducts(array $productIds): array;
+
     public function add(Terms $terms): void;
 }

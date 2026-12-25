@@ -43,11 +43,52 @@ final readonly class SellableItems
      */
     public function all(array $items, string $locale, ?string $ownOrder = null): array
     {
-        $productIds = array_values(array_unique($items));
+        return $this->sellable($items, $this->views(array_values(array_unique($items)), $locale), $ownOrder);
+    }
+
+    /**
+     * Everything for sale of these products: the product itself, or each of its variants.
+     *
+     * @param list<string> $productIds
+     *
+     * @return array<string, SellableItem> by item id, in the order of the products
+     */
+    public function ofProducts(array $productIds, string $locale): array
+    {
+        $products = $this->views($productIds, $locale);
+        $items = [];
+        foreach ($products as $id => $product) {
+            $itemIds = $product->identity->axes === [] ? [$id] : array_filter(array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $product->shownVariants()));
+            $items += array_fill_keys($itemIds, $id);
+        }
+
+        return $this->sellable($items, $products, null);
+    }
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, ProductView> by product id
+     */
+    private function views(array $productIds, string $locale): array
+    {
         $products = [];
         foreach ($this->products->ofIds($productIds) as $product) {
             $products[$product->getId()] = $this->views->build($product, null, $locale);
         }
+
+        return $products;
+    }
+
+    /**
+     * @param array<string, string>      $items    product id by item id
+     * @param array<string, ProductView> $products by product id
+     *
+     * @return array<string, SellableItem>
+     */
+    private function sellable(array $items, array $products, ?string $ownOrder): array
+    {
+        $productIds = array_values(array_unique($items));
         $histories = $this->prices->histories($productIds);
         $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)), $ownOrder);
 

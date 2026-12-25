@@ -78,7 +78,7 @@ final readonly class FieldSettingsMetadata
     }
 
     /**
-     * @param array<string, string> $sources label translation keys by source key
+     * @param array<string, string> $sources label, or its translation key, by what a field stores
      */
     public function addOptionSource(FormMetadata $typeForm, array $sources, string $locale): void
     {

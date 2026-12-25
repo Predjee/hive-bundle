@@ -14,6 +14,8 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  */
 final readonly class SellableItem
 {
+    private const int MAX_LABEL = 255;
+
     /**
      * @param ProductView $product the product, also of a variant
      * @param ProductView $shown   the variant, else the product
@@ -47,5 +49,13 @@ final readonly class SellableItem
     public function name(): string
     {
         return implode(' · ', array_filter([$this->product->name(), $this->shown->isVariant() ? $this->shown->variantLabel() : '']));
+    }
+
+    /**
+     * Its name as an order line or a choice can hold it: at most 255 bytes, without line breaks.
+     */
+    public function label(): string
+    {
+        return mb_strcut((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $this->name()), 0, self::MAX_LABEL);
     }
 }

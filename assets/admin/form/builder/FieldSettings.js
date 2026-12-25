@@ -31,7 +31,8 @@ function FieldSettings({ field, type, notice = null, backLabel, schema, schemaPa
       h(SectionHeader, { id: `hive-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
       group.name ? nameSetting : null,
       Object.keys(group.schema).length === 0 ? null : h(Renderer, {
-        data,
+        // Conditions of a setting name the field's other settings, and Sulu evaluates them against this.
+        data: { ...data, ...field },
         dataPath,
         errors: error ?? undefined,
         formInspector,

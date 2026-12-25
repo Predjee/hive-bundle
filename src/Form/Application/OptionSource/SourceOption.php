@@ -13,17 +13,19 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  *
  * @api
  */
-final readonly class SourceOption
+final class SourceOption
 {
     public const int MAX_LENGTH = 255;
 
+    public private(set) bool $isSoldOut = false;
+
     public function __construct(
-        public string $value,
-        public string $label,
-        public int $unitMinor = 0,
-        public ?TaxCategory $taxCategory = null,
-        public ?string $itemReference = null,
-        public ?SupplyKind $supplyKind = null,
+        public readonly string $value,
+        public readonly string $label,
+        public readonly int $unitMinor = 0,
+        public readonly ?TaxCategory $taxCategory = null,
+        public readonly ?string $itemReference = null,
+        public readonly ?SupplyKind $supplyKind = null,
     ) {
         foreach ([
             'value' => $value,
@@ -37,5 +39,16 @@ final readonly class SourceOption
         if ($unitMinor < 0) {
             throw new \InvalidArgumentException('An option\'s unit price is at least zero cents.');
         }
+    }
+
+    /**
+     * Shown, but it cannot be chosen.
+     */
+    public function soldOut(): self
+    {
+        $option = clone $this;
+        $option->isSoldOut = true;
+
+        return $option;
     }
 }

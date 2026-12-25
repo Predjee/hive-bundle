@@ -88,15 +88,17 @@ final class FormCapacitiesTest extends TestCase
         $field->configure([
             'optionSource' => 'workshops',
         ]);
-        $field->useSourcedOptions([
-            [
-                'label' => 'Morning',
-                'value' => 'morning',
-                'itemReference' => 'workshop:morning',
-            ],
-            [
-                'label' => 'Evening',
-                'value' => 'evening',
+        $field->useSourcedOptions(static fn (): array => [
+            'options' => [
+                [
+                    'label' => 'Morning',
+                    'value' => 'morning',
+                    'itemReference' => 'workshop:morning',
+                ],
+                [
+                    'label' => 'Evening',
+                    'value' => 'evening',
+                ],
             ],
         ]);
         $form = self::formWith($field);

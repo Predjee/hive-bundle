@@ -76,7 +76,7 @@ final readonly class FormStructureSynchronizer
             $step->placeAt($index);
             $step->instruct($stepInput->stepInstruction);
             $step->showWhen($this->conditions->parse($stepInput->conditions, $stepInput->title));
-            $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
+            $this->syncFields($form, $step, array_values($stepInput->fields), $existingFields, $keptFields);
         } catch (InvalidFormDefinition $exception) {
             throw $exception->at($stepUuid);
         }
@@ -131,7 +131,7 @@ final readonly class FormStructureSynchronizer
      * @param array<string, StepField> $existingFields the step fields of the whole form, by uuid
      * @param array<string, true> $keptFields the uuids used so far in this save
      */
-    private function syncFields(Step $step, array $fieldInputs, array $existingFields, array &$keptFields): void
+    private function syncFields(FormInterface $form, Step $step, array $fieldInputs, array $existingFields, array &$keptFields): void
     {
         foreach ($fieldInputs as $index => $fieldInput) {
             $sfUuid = $this->ensureUuid($fieldInput->id);
@@ -142,7 +142,7 @@ final readonly class FormStructureSynchronizer
             $sf = $this->stepFieldFor($step, $sfUuid, $existingFields);
 
             try {
-                $this->applyField($sf->getField(), $fieldInput);
+                $this->applyField($sf->getField(), $fieldInput, $form);
                 $sf->showWhen($this->conditions->parse($fieldInput->conditions, $fieldInput->displayName()));
             } catch (InvalidFormDefinition $exception) {
                 throw $exception->at($step->getUuid(), $fieldInput->id);
@@ -172,14 +172,14 @@ final readonly class FormStructureSynchronizer
         return $stepField;
     }
 
-    private function applyField(Field $field, StepFieldInput $input): void
+    private function applyField(Field $field, StepFieldInput $input, FormInterface $form): void
     {
         $field->rename($input->field->name);
         $field->relabel($input->field->label);
         $field->changeType($input->field->type);
         $field->configure($this->conditions->configWithConditions($input->field->rawConfig, $input->displayName()));
 
-        $this->optionSources->applyTo($field);
+        $this->optionSources->applyTo($field, $form);
     }
 
     private static function applySettings(StepField $stepField, StepFieldSettingsInput $settings): void

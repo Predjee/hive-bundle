@@ -10,14 +10,12 @@ use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
-use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Cart\CartLineView;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
-use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
-use Yiggle\Hive\Shop\Domain\SaleTerms;
 
 /**
  * What is in the cart, as lines of the order, in the language of the checkout form.
@@ -32,8 +30,7 @@ final readonly class CartLineSource implements OrderLineSourceInterface
     public function __construct(
         private CurrentCartInterface $current,
         private CartReader $carts,
-        private TermsRepositoryInterface $terms,
-        private ShopSettingsRepositoryInterface $settings,
+        private ItemTerms $terms,
         private FormLocale $locale,
     ) {
     }
@@ -41,14 +38,17 @@ final readonly class CartLineSource implements OrderLineSourceInterface
     #[\Override]
     public function lines(FormInterface $form): array
     {
+        $cart = $this->carts->of($this->current->token(), $this->locale->of($form));
+        $terms = $this->terms->of(array_values(array_filter(array_map(static fn (CartLineView $line): ?SellableItem => $line->item, $cart->lines))));
+        $includesTax = $this->terms->pricesIncludeTax();
         $lines = [];
-        $includesTax = $this->settings->find()?->tax()->buyers() !== Buyers::Businesses;
-        foreach ($this->carts->of($this->current->token(), $this->locale->of($form))->lines as $line) {
+        foreach ($cart->lines as $line) {
             if ($line->item !== null && $line->isForSale()) {
+                $sold = $terms[$line->itemId];
                 $lines[] = new SourceLine(
-                    label: self::label($line->name),
+                    label: $line->item->label(),
                     quantity: $line->units,
-                    price: $this->price($line->item, $includesTax),
+                    price: new SourcePrice($line->item->price->minor, $sold->taxCategory, $line->item->price->currency, $sold->supplyKind, $includesTax),
                     itemReference: ShopAvailability::reference($line->itemId)->value,
                     description: $line->item->shown->sku(),
                 );
@@ -56,21 +56,5 @@ final readonly class CartLineSource implements OrderLineSourceInterface
         }
 
         return $lines;
-    }
-
-    private function price(SellableItem $item, bool $includesTax): SourcePrice
-    {
-        $terms = $this->terms->ofProduct($item->product->id());
-        $sold = SaleTerms::of($terms[$item->id] ?? null, $terms[$item->product->id()] ?? null);
-
-        return new SourcePrice($item->price->minor, $sold->taxCategory, $item->price->currency, $sold->supplyKind, $includesTax);
-    }
-
-    /**
-     * What an order line can hold.
-     */
-    private static function label(string $name): string
-    {
-        return mb_strcut((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $name), 0, SourceLine::MAX_LENGTH);
     }
 }

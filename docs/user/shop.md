@@ -61,3 +61,15 @@ meaning when you choose other words. Have your terms and these texts checked for
   paid, or placed to be paid later; after a failed payment everything is still in it.
 
 Orders come in under *Forms*' submissions of the checkout, like any paid form.
+
+## Sell products in another form
+
+A registration can sell a shirt or a lunch without a cart. Add a *Choice with price* field and pick a list under
+*Options from*:
+
+- *Shop: products in …* offers everything in a category and below it.
+- *Shop: products of type …* offers every product of a type.
+
+Each product, or each of its variants, is one choice with the price, VAT and stock from the shop, and always up to date.
+What is sold out stays visible and cannot be chosen. A choice sells one unit; for more, use the cart. A list holds at most
+200 products, so choose a small category. The form's currency has to be the shop's, else the list is empty.

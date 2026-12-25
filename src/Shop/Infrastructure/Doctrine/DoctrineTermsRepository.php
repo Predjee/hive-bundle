@@ -24,11 +24,17 @@ final class DoctrineTermsRepository extends ServiceEntityRepository implements T
     #[\Override]
     public function ofProduct(string $productId): array
     {
+        return $this->ofProducts([$productId]);
+    }
+
+    #[\Override]
+    public function ofProducts(array $productIds): array
+    {
         $terms = [];
         foreach ([...$this->findBy([
-            'productId' => $productId,
+            'productId' => $productIds,
         ]), ...array_values($this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions())] as $row) {
-            if ($row instanceof Terms && $row->getProductId() === $productId) {
+            if ($row instanceof Terms && \in_array($row->getProductId(), $productIds, true)) {
                 $terms[$row->getItemId()] = $row;
             }
         }

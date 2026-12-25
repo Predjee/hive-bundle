@@ -2253,6 +2253,9 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
   shop:
+    option_list:
+      category: 'Shop: products in %name%'
+      type: 'Shop: products of type %name%'
     checkout:
       navigation: 'Checkout'
     price:

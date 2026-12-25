@@ -12,7 +12,9 @@ change. Conditions, the export, mails and the order summary see them like option
 |-------------|------|
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
-| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind. |
+| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it. |
+| `Form\Application\OptionSource\OptionListsInterface` | Implement it instead for a source with many lists, such as one per category. |
+| `Form\Application\OptionSource\OptionRequest` | For which language and form a list is read. |
 | `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
 | `Shared\Domain\Tax\SupplyKind` | What the option sells, which decides whose VAT applies abroad ([tax](tax.md)); `null` uses the field's, else admission. |
 
@@ -58,6 +60,38 @@ final class WorkshopOptionSource implements OptionSourceInterface
 The class is autoconfigured. Two sources with the same key fail the container build. Put the label translation in the
 `admin` domain, in every admin language you support. The *Options from* setting only appears once a source is
 registered.
+
+## Many lists in one source
+
+An `OptionListsInterface` offers every list as a choice of its own under *Options from*. A field stores the source's key
+and the list's, as in `plants:trees`.
+
+```php
+#[AsOptionSource('plants')]
+final class PlantLists implements OptionListsInterface
+{
+    public function lists(string $locale): array
+    {
+        return ['trees' => 'Trees', 'shrubs' => 'Shrubs'];
+    }
+
+    public function options(string $list, OptionRequest $request): array
+    {
+        return $this->options->in($list, $request->locale);
+    }
+
+    public function pricesIncludeTax(): ?bool
+    {
+        return true;
+    }
+}
+```
+
+- `OptionRequest::$locale` is the form's language; `$form` is null while a form is not saved yet.
+- `pricesIncludeTax()` decides for every field that uses the source; `null` leaves it to the field.
+- Return no options for a list that is gone. The form overview then warns, as `lists()` no longer has it.
+
+The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)).
 
 ## What the bundle enforces
 

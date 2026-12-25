@@ -11,6 +11,8 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * A source that fails or returns something other than unique {@see SourceOption}s offers nothing, so a misbehaving
@@ -20,58 +22,96 @@ use Yiggle\Hive\Form\Domain\Model\Field;
  */
 final class OptionSourceRegistry implements ResetInterface
 {
+    private const string LIST_SEPARATOR = ':';
+
     /**
-     * @var array<string, list<SourceOption>>
+     * For questions no language changes the answer to.
+     */
+    private const string ANY_LOCALE = 'en';
+
+    /**
+     * @var array<string, array<string, list<SourceOption>>> by source and what they were read for
      */
     private array $options = [];
 
     /**
-     * @param ServiceProviderInterface<OptionSourceInterface> $sources
+     * @param ServiceProviderInterface<OptionSourceInterface|OptionListsInterface> $sources
      */
     public function __construct(
         #[AutowireLocator(AsOptionSource::TAG, indexAttribute: 'key')]
         private readonly ServiceProviderInterface $sources = new ServiceLocator([]),
         private readonly LoggerInterface $logger = new NullLogger(),
+        private readonly ?OptionRequests $requests = null,
     ) {
     }
 
     public function has(string $key): bool
     {
-        return $this->sources->has($key);
+        [$source, $list] = self::parts($key);
+        if (! $this->sources->has($source)) {
+            return false;
+        }
+        $service = $this->sources->get($source);
+
+        return $service instanceof OptionListsInterface ? isset($service->lists(self::ANY_LOCALE)[$list]) : $list === '';
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string> text or translation key (domain `admin`) by what a field stores
      */
-    public function labels(): array
+    public function labels(string $locale): array
     {
         $labels = [];
-        foreach (array_keys($this->sources->getProvidedServices()) as $key) {
-            $labels[$key] = $this->sources->get($key)->label();
+        foreach (array_keys($this->sources->getProvidedServices()) as $source) {
+            $service = $this->sources->get($source);
+            if ($service instanceof OptionSourceInterface) {
+                $labels[$source] = $service->label();
+
+                continue;
+            }
+            foreach ($service->lists($locale) as $list => $label) {
+                $labels[$source . self::LIST_SEPARATOR . $list] = $label;
+            }
         }
 
         return $labels;
     }
 
     /**
+     * Without a request, as they were read before for any form.
+     *
      * @return list<SourceOption>
      */
-    public function options(string $key): array
+    public function options(string $key, ?OptionRequest $request = null): array
     {
-        return $this->options[$key] ??= $this->load($key);
+        $for = $request === null ? array_key_first($this->options[$key] ?? []) ?? '' : $request->locale . '|' . $request->form?->getUuid();
+
+        return $this->options[$key][$for] ??= $this->load($key, $request ?? new OptionRequest(self::ANY_LOCALE));
     }
 
     /**
-     * In the shape of the editor's own options.
+     * Read when somebody asks for the field's configuration, so loading a form costs nothing.
+     *
+     * @param FormInterface|null $form the form the field is in, while it is not saved there yet
      */
-    public function applyTo(Field $field): void
+    public function applyTo(Field $field, ?FormInterface $form = null): void
     {
         $key = $field->getOptionSource();
-        if ($key === null) {
-            return;
+        if ($key !== null) {
+            $field->useSourcedOptions(fn (): array => $this->config($key, $this->requests?->of($field, $form)));
         }
+    }
 
-        $field->useSourcedOptions(array_map(static fn (SourceOption $option): array => [
+    /**
+     * Options in the shape of the editor's own.
+     *
+     * @return array<string, mixed>
+     */
+    private function config(string $key, ?OptionRequest $request): array
+    {
+        $options = array_map(static fn (SourceOption $option): array => [
+            // The form builder shows options as blocks, and Sulu's block editor breaks on one without a type.
+            'type' => 'option',
             'label' => $option->label,
             'value' => $option->value,
             'price' => \sprintf('%d.%02d', intdiv($option->unitMinor, 100), $option->unitMinor % 100),
@@ -79,7 +119,27 @@ final class OptionSourceRegistry implements ResetInterface
             'taxCategory' => $option->taxCategory?->value,
             'supplyKind' => $option->supplyKind?->value,
             'itemReference' => $option->itemReference,
-        ], $this->options($key)));
+            'soldOut' => $option->isSoldOut,
+        ], $this->options($key, $request));
+        [$source] = self::parts($key);
+        $service = $this->sources->has($source) ? $this->sources->get($source) : null;
+        $includesTax = $service instanceof OptionListsInterface ? $service->pricesIncludeTax() : null;
+
+        return [
+            'options' => $options,
+        ] + ($includesTax === null ? [] : [
+            TaxCategory::PRICES_EXCLUDE_TAX_KEY => ! $includesTax,
+        ]);
+    }
+
+    /**
+     * @return array{string, string} the source and its list, empty for a source with one list
+     */
+    private static function parts(string $key): array
+    {
+        $parts = explode(self::LIST_SEPARATOR, $key, 2);
+
+        return [$parts[0], $parts[1] ?? ''];
     }
 
     #[\Override]
@@ -91,14 +151,16 @@ final class OptionSourceRegistry implements ResetInterface
     /**
      * @return list<SourceOption>
      */
-    private function load(string $key): array
+    private function load(string $key, OptionRequest $request): array
     {
-        if (! $this->sources->has($key)) {
+        [$source, $list] = self::parts($key);
+        if (! $this->sources->has($source)) {
             return [];
         }
 
         try {
-            $options = $this->sources->get($key)->options();
+            $service = $this->sources->get($source);
+            $options = $service instanceof OptionListsInterface ? $service->options($list, $request) : $service->options();
         } catch (\Throwable $exception) {
             $this->logger->error('Option source "{source}" failed; its fields offer no options.', [
                 'source' => $key,

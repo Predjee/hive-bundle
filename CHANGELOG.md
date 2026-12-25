@@ -21,6 +21,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   another delivery address, terms, and *Order and pay* on the last button. Nothing is ordered at a price or number the
   visitor did not see. The cart is emptied when the order is paid, or placed to be paid later. A business abroad and a
   customer outside the EU pay the price without VAT.
+- **Products in any form.** A *Choice with price* field can offer the products of a category or a type, with the price,
+  VAT and stock of the shop. See [Selling products](docs/user/shop.md#sell-products-in-another-form).
+- **Option sources with many lists.** `Form\Application\OptionSource\OptionListsInterface` offers a list per category or
+  the like, in the form's language, and `SourceOption::soldOut()` shows a choice nobody can make. A source is read when
+  its options are needed, no longer each time a form is loaded.
 - **Form kinds can start with fields.** `Form\Application\Kind\FormKindDefaultsInterface` gives a new form its fields
   and the words on its last button.
 - **A delivery address.** Fields can be used for a delivery name, street, postal code, city and country. The VAT on goods
@@ -49,6 +54,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - A sale that takes the last unit clears the product's cached pages, so *Sold out* shows at once.
 - A product section of another slice (`ProductTabInterface`) can have choices that come from a service; the product page
   failed to open with one.
+- The form builder went blank when an editor opened a field that takes its options from an option source.
+- *Prices are entered excluding tax* and the lock on a prefilled answer could not be switched on in the form builder.
 - On a phone, the last step of a form that costs money shows the whole order above the button, not only the folded bar.
 - A required field that shows after a choice carries its asterisk.
 - The two buttons after a failed payment no longer touch.

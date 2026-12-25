@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 final readonly class StepFieldSettingsInput
 {
     public function __construct(
-        public int $width = 100,
+        public int $width = 12,
         public bool $required = false,
         public ?bool $includeInAdminMail = null,
         public ?bool $includeInCustomerMail = null,

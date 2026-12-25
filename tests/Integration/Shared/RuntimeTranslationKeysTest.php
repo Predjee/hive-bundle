@@ -124,6 +124,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         return [
             // The admin JavaScript names the general mail variables the server lists; a paid online form gets them all.
             'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames($this->formPaidOnline())],
+            'yiggle_hive.shop.option_list.' => ['admin', ['category', 'type']],
             'yiggle_hive.form.field.type.' => ['admin', array_values(array_filter(array_map(strval(...), array_keys($fieldTypes->all())), static fn (string $key): bool => ! str_starts_with($key, 'acme_')))],
             'yiggle_hive.form.field.tax.' => ['admin', ['none', ...self::values(TaxCategory::cases())]],
             'yiggle_hive.form.condition.' => ['admin', ['yes', 'no']],

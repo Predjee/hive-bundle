@@ -34,11 +34,11 @@ final class Field
     private array $config = [];
 
     /**
-     * Filled in after loading and never stored.
+     * What its option source sets, read on first use and never stored.
      *
-     * @var list<array<string, mixed>>|null
+     * @var (\Closure(): array<string, mixed>)|array<string, mixed>|null
      */
-    private ?array $sourcedOptions = null;
+    private \Closure|array|null $sourced = null;
 
     public function __construct(?string $uuid = null)
     {
@@ -107,10 +107,14 @@ final class Field
         if ($this->getOptionSource() === null) {
             return $this->config;
         }
+        if ($this->sourced instanceof \Closure) {
+            $this->sourced = ($this->sourced)();
+        }
 
         return [
             ...$this->config,
-            'options' => $this->sourcedOptions ?? [],
+            'options' => [],
+            ...$this->sourced ?? [],
         ];
     }
 
@@ -121,7 +125,7 @@ final class Field
      */
     public function configure(array $config): static
     {
-        $this->sourcedOptions = null;
+        $this->sourced = null;
         $this->config = $config;
         if ($this->getOptionSource() !== null) {
             unset($this->config['options']);
@@ -141,10 +145,10 @@ final class Field
     }
 
     /**
-     * @param list<array<string, mixed>> $options
+     * @param \Closure(): array<string, mixed> $config its `options`, and other settings the source decides
      */
-    public function useSourcedOptions(array $options): void
+    public function useSourcedOptions(\Closure $config): void
     {
-        $this->sourcedOptions = $options;
+        $this->sourced = $config;
     }
 }

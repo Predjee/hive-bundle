@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Model;
 /**
  * Every getter tolerates missing keys and wrong types, as the JSON is edited by people.
  *
- * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null}
+ * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null, soldOut: bool}
  * @internal
  */
 final readonly class FieldConfig
@@ -94,7 +94,7 @@ final readonly class FieldConfig
 
     /**
      * Without entries lacking a label or value. Options from an option source also carry their price in minor units,
-     * tax category, supply kind and item reference.
+     * tax category, supply kind, item reference and whether it is sold out.
      *
      * @return list<Option>
      */
@@ -129,6 +129,7 @@ final readonly class FieldConfig
             'taxCategory' => self::text($option, 'taxCategory'),
             'supplyKind' => self::text($option, 'supplyKind'),
             'itemReference' => self::text($option, 'itemReference'),
+            'soldOut' => ($option['soldOut'] ?? false) === true,
         ];
     }
 

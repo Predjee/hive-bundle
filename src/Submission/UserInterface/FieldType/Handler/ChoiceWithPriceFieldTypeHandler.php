@@ -85,13 +85,20 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
     {
         $settings = FieldConfig::of($config);
         $choices = [];
+        $soldOut = [];
         foreach ($settings->options() as $option) {
-            $choices[(string) $option['label']] = (string) $option['value'];
+            $choices[$option['soldOut'] ? $this->translator->trans('yiggle_hive.form.choice.sold_out', [
+                '%option%' => $option['label'],
+            ], 'yiggle_hive') : $option['label']] = $option['value'];
+            $soldOut[$option['value']] = $option['soldOut'];
         }
 
         return [
             'required' => $settings->bool('required'),
             'choices' => $choices,
+            'choice_attr' => static fn (string $choice): array => $soldOut[$choice] ?? false ? [
+                'disabled' => 'disabled',
+            ] : [],
             'multiple' => $settings->bool('multiple'),
             'expanded' => $settings->string('presentation', 'select') === 'radio',
             'placeholder' => $this->translator->trans(
