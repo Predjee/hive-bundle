@@ -41,4 +41,17 @@ interface StockInterface
      * is.
      */
     public function putBack(string $itemId, int $quantity): void;
+
+    /**
+     * Runs an operation while no other request changes or counts on this item's stock, and tells it how many units are
+     * on hand at that moment; null when its stock is not counted. What the operation takes or puts back is kept only
+     * when it succeeds.
+     *
+     * @template T
+     *
+     * @param callable(?int): T $operation
+     *
+     * @return T
+     */
+    public function exclusively(string $itemId, callable $operation): mixed;
 }

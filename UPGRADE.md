@@ -8,8 +8,9 @@
    the shop's table `hive_shop_prices`, whether the shop is on or not. After switching the shop on, build the search index
    again: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
 2. **Your own stock.** A class that implements `Catalog\Application\Stock\StockInterface` adds
-   `putBack(string $itemId, int $quantity): void`: units that can be sold again, nothing for an item that is not
-   counted. An `AvailabilityInterface` keeps working as it is; implement `ReleasesUnitsInterface` instead when a refund
+   `putBack(string $itemId, int $quantity): void`, units that can be sold again and nothing for an item that is not
+   counted, and `exclusively(string $itemId, callable $operation): mixed`, which runs the operation with the units on
+   hand while no other request touches the item: lock its row, or use Symfony's Lock. An `AvailabilityInterface` keeps working as it is; implement `ReleasesUnitsInterface` instead when a refund
    of one of several units should free only that one.
 3. **Your own `catalog/_filters.html.twig`.** A `CatalogFilter` can have the kind `sort` (a list of `choices` sent as
    `sort`) and a `CatalogRange` has a `step` for its boxes. Both only matter once the shop or your code adds a number.

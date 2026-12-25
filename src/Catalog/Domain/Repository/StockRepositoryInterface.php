@@ -40,6 +40,17 @@ interface StockRepositoryInterface
     public function remove(Stock $stock): void;
 
     /**
+     * In a transaction that keeps the item's row to itself; the operation gets the count as stored at that moment.
+     *
+     * @template T
+     *
+     * @param callable(?int): T $operation
+     *
+     * @return T
+     */
+    public function exclusively(string $itemId, callable $operation): mixed;
+
+    /**
      * Adds or takes units in one statement, so parallel changes never lose one or go below zero. Null when the item's
      * stock is not counted.
      *

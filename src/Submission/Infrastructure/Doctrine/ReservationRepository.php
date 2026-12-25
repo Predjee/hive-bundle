@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
@@ -74,6 +75,34 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
         }
 
         return $waiting;
+    }
+
+    #[\Override]
+    public function lock(Reservation $reservation): void
+    {
+        $this->em->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
+    }
+
+    #[\Override]
+    public function waitingFor(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int
+    {
+        $quantities = $this->em->createQueryBuilder()
+            ->select('r.quantity')
+            ->from(Reservation::class, 'r')
+            ->andWhere('r.itemReference = :item')
+            ->andWhere('r.state = :held')
+            ->andWhere('r.expiresAt > :now')
+            ->andWhere('r.submission <> :submission')
+            ->setParameter('item', $item->value)
+            ->setParameter('held', ReservationState::Held->value)
+            ->setParameter('now', $now)
+            ->setParameter('submission', $exceptSubmissionUuid)
+            ->getQuery()
+            // A locking read, so it sees holds committed after this transaction began.
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getSingleColumnResult();
+
+        return array_sum(array_map(intval(...), $quantities));
     }
 
     #[\Override]

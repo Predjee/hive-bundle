@@ -42,6 +42,12 @@ final class InMemoryCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
+    public function together(callable $operation): mixed
+    {
+        return $operation();
+    }
+
+    #[\Override]
     public function exclusively(FormInterface $form, callable $operation): mixed
     {
         ++$this->exclusiveRuns;

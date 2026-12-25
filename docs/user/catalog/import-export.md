@@ -20,6 +20,8 @@ spreadsheet opens. Each product has a row, followed by a row per variant. The fi
 | `price` | With the shop on: what one unit costs, as `12.50` or `12,50`. Empty on a variant's row: the price on its product's row. Empty on both: not for sale. |
 | a property's code | Its value: `colour`, `size.min` for a part, `name@nl` for the Dutch text of a translated property. |
 
+A property whose code is already one of the names above is `property.` and its code, such as `property.price`.
+
 A choice is written as its code, several values as `red | blue`, yes and no as `1` and `0`. A new property in the
 catalogue is a new column; nothing needs to be set up.
 

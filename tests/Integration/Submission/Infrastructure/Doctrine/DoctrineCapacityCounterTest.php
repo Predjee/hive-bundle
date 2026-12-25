@@ -7,6 +7,9 @@ namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
@@ -54,6 +57,22 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
     public function testCreationTimeHoldsThePlaceWhenNoPaymentStarted(): void
     {
         self::assertSame(1, $this->counter->countRegistrations('form', new \DateTimeImmutable('+1 minute')));
+    }
+
+    public function testAFormWithoutLimitsKeepsNothingWhenAnItemIsRefused(): void
+    {
+        $form = $this->em->find(Form::class, 'form') ?? self::fail();
+        try {
+            new CapacityService($this->counter)->guard($form, [], function () use ($form): never {
+                $this->em->persist(new Submission($form, 'refused'));
+                $this->em->flush();
+
+                throw new CapacityExceeded(CapacityService::OPTION_FULL);
+            });
+            self::fail('The refusal is passed on.');
+        } catch (CapacityExceeded) {
+            self::assertFalse($this->em->getConnection()->fetchOne("SELECT 1 FROM hive_submission WHERE uuid = 'refused'"));
+        }
     }
 
     public function testExcludedSubmissionDoesNotCount(): void

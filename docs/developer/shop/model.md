@@ -12,7 +12,7 @@ This describes the shop as it is designed; of its tables, `hive_shop_prices` is 
 erDiagram
     catalogue_item ||--o{ hive_shop_prices : "costs"
     catalogue_product ||--o| hive_shop_terms : "is sold on"
-    catalogue_item ||--o{ hive_shop_holds : "held"
+    catalogue_item ||--o{ hive_reservations : "held"
     hive_shop_carts ||--o{ hive_shop_cart_lines : "holds"
     catalogue_item ||--o{ hive_shop_cart_lines : "wanted"
     hive_shop_shipping_methods ||--o{ hive_shop_shipping_rates : "costs per zone"
@@ -24,8 +24,8 @@ erDiagram
 | Table | Holds |
 |-------|-------|
 | `hive_shop_prices` | product, item, currency, amount in cents (empty: the price ended), start. The newest row that has started is the price; older rows are the history. Rows are only added. |
-| `hive_shop_terms` | per product, and per variant where it differs: tax category, kind of supply, needs shipping |
-| `hive_shop_holds` | item, submission, units, held until, state |
+| `hive_shop_terms` | per product, and per variant where it differs: tax category and what kind of supply it is; only goods are sent |
+| `hive_reservations` | the forms' own table, with `shop:` and the item's id: submission, units, held until, state, units short |
 | `hive_shop_carts` | hash of a random token, locale, last used |
 | `hive_shop_cart_lines` | cart, item, units; one line per item |
 | `hive_shop_zones`, `hive_shop_shipping_methods`, `hive_shop_shipping_rates` | countries, ways to deliver, price per zone and from which order amount it is free |
@@ -42,6 +42,10 @@ stateDiagram-v2
     Sold --> Returned: refunded and put back
     Free --> Sold: paid after all
 ```
+
+Holds are the reservations forms already have, so the refund dialog, the inbox and retention know them without a second
+mechanism. Holding, selling and putting back run under the item's stock lock (`StockInterface::exclusively()`), in the
+transaction that stores the order.
 
 A cart never holds units: opening carts would empty the shop. Units are held when the order is placed. A payment that
 arrives after its hold expired is honoured even when nothing is left; stock stays at zero and the organisation is told

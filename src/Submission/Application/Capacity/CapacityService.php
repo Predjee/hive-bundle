@@ -206,7 +206,8 @@ final readonly class CapacityService
     public function guard(FormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
     {
         if (! $this->hasLimits($form)) {
-            return $operation();
+            // An order can still hold stock kept elsewhere; when one item is refused, nothing may stay behind.
+            return $this->counter->together($operation);
         }
 
         return $this->counter->exclusively($form, function () use ($form, $answers, $operation, $excludeSubmission): mixed {

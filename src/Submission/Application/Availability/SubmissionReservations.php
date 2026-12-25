@@ -152,6 +152,9 @@ final readonly class SubmissionReservations
             }
         }
 
+        // Always in the same order, so two orders of the same items wait for each other instead of blocking each other.
+        ksort($quantities);
+
         return $quantities;
     }
 

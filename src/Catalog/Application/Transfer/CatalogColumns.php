@@ -29,6 +29,8 @@ final readonly class CatalogColumns
         'seo_description' => 'seoDescription',
     ];
 
+    private const string OWN = 'property.';
+
     public function __construct(
         private AttributeRepositoryInterface $attributes,
         private AttributeTypeRegistry $types,
@@ -58,9 +60,25 @@ final readonly class CatalogColumns
             if (! $this->types->has($attribute->getType())) {
                 continue;
             }
-            foreach ($this->propertyColumns($attribute, $userLocale, $locales) as $column) {
-                $columns[$column->key] = $column;
-            }
+            $columns = self::withProperty($columns, $this->propertyColumns($attribute, $userLocale, $locales));
+        }
+
+        return $columns;
+    }
+
+    /**
+     * A property whose code is another column's name, such as `price` with the shop on, gets `property.` before it.
+     *
+     * @param array<string, TransferColumn> $columns
+     * @param list<TransferColumn>          $added
+     *
+     * @return array<string, TransferColumn>
+     */
+    private static function withProperty(array $columns, array $added): array
+    {
+        foreach ($added as $column) {
+            $key = isset($columns[$column->key]) ? self::OWN . $column->key : $column->key;
+            $columns[$key] = new TransferColumn($key, $column->label, $column->property, $column->field, $column->locale, $column->shape);
         }
 
         return $columns;

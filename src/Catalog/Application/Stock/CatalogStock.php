@@ -41,6 +41,12 @@ final readonly class CatalogStock implements StockInterface
         $this->move($itemId, max(0, $quantity));
     }
 
+    #[\Override]
+    public function exclusively(string $itemId, callable $operation): mixed
+    {
+        return $this->stock->exclusively($itemId, $operation);
+    }
+
     private function move(string $itemId, int $delta): void
     {
         $changed = $this->stock->adjust($itemId, $delta);

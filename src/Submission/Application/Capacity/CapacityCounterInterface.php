@@ -22,6 +22,15 @@ interface CapacityCounterInterface
     public function takenAnswers(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): iterable;
 
     /**
+     * All or nothing, without keeping other requests waiting.
+     *
+     * @template T
+     * @param callable(): T $operation
+     * @return T
+     */
+    public function together(callable $operation): mixed;
+
+    /**
      * No other request can take a place on the same form meanwhile.
      *
      * @template T

@@ -14,7 +14,7 @@ This describes the shop as it is designed; none of it is in the code yet. The re
 | Earlier price | Lowest price of the last 30 days | Laagste prijs van de afgelopen 30 dagen | Shown beside a reduced price; worked out from the price history, never typed. | Shop |
 | For sale | For sale | Te koop | The item is active and has a price. | Shop |
 | Tax category | VAT rate | Btw-tarief | Standard, reduced, second reduced, zero or exempt; set on the product, a variant may differ. | Shop |
-| Needs shipping | Is sent to the customer | Wordt verzonden | Off for a download, a voucher or a course. | Shop |
+| Kind of supply | What is it? | Wat is het? | Goods, a service, a digital product or an event. It decides whose VAT applies, and only goods are sent. | Shop |
 | Stock on hand | In stock | Op voorraad | Units that are there and not yet sold. | Catalogue |
 | Hold | (never shown) | (never shown) | Units set aside for an order that is being paid, until a moment. | Shop |
 | Left | Only 2 left | Nog 2 beschikbaar | On hand minus holds. | Shop |

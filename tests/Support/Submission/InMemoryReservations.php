@@ -62,6 +62,17 @@ final class InMemoryReservations implements ReservationRepositoryInterface
     }
 
     #[\Override]
+    public function lock(Reservation $reservation): void
+    {
+    }
+
+    #[\Override]
+    public function waitingFor(ItemReference $item, string $exceptSubmissionUuid, \DateTimeImmutable $now): int
+    {
+        return array_sum(array_map(static fn (Reservation $reservation): int => $reservation->getItem()->equals($item) && $reservation->isWaitingAt($now) && $reservation->getSubmission()->getUuid() !== $exceptSubmissionUuid ? $reservation->getQuantity() : 0, $this->reservations));
+    }
+
+    #[\Override]
     public function overLimitBySubmission(array $submissionUuids): array
     {
         $overLimit = [];

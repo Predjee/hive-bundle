@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
 /**
  * The shop switched on, with search.
@@ -22,6 +23,7 @@ final class ShopTestKernel extends CatalogSearchTestKernel
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
     {
         parent::configureContainer($container, $loader);
+        $container->setAlias('test.shop_availability', ShopAvailability::class)->setPublic(true);
 
         $container->loadFromExtension($this->configurationKey(), [
             'commerce' => [

@@ -151,6 +151,30 @@ final class Reservation
         }
     }
 
+    /**
+     * Gives back some of its units, those beyond the limit first, as they were never there.
+     *
+     * @return int how many of the units given back had been taken
+     */
+    public function releaseUnits(int $quantity, \DateTimeImmutable $now): int
+    {
+        if ($quantity < 1 || $this->state === ReservationState::Released) {
+            return 0;
+        }
+        $quantity = min($quantity, $this->quantity);
+        $beyond = min($quantity, $this->getOverLimit());
+        $taken = $this->state === ReservationState::Confirmed ? $quantity - $beyond : 0;
+        if ($quantity === $this->quantity) {
+            $this->release($now);
+
+            return $taken;
+        }
+        $this->quantity -= $quantity;
+        $this->overLimit -= $beyond;
+
+        return $taken;
+    }
+
     public function isActiveAt(\DateTimeImmutable $now): bool
     {
         return $this->state === ReservationState::Confirmed || $this->isWaitingAt($now);

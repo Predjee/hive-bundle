@@ -45,6 +45,12 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
 
     // Locking the form row serialises everyone taking a place on that form, on every database Doctrine supports.
     #[\Override]
+    public function together(callable $operation): mixed
+    {
+        return $this->em->wrapInTransaction(static fn (): mixed => $operation());
+    }
+
+    #[\Override]
     public function exclusively(FormInterface $form, callable $operation): mixed
     {
         return $this->em->wrapInTransaction(function () use ($form, $operation): mixed {

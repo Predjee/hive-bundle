@@ -149,6 +149,16 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('', $this->rowsBySku($this->export())['TS-S']['shelf']);
     }
 
+    public function testAPropertyWithTheNameOfAnotherSlicesColumnKeepsAColumnOfItsOwn(): void
+    {
+        $this->dispatch($this->createAttribute([
+            'label' => 'Shelf',
+            'type' => 'text',
+        ], 'en'));
+
+        self::assertSame(['shelf', 'property.shelf'], array_values(array_filter($this->export()[0], static fn (string $column): bool => str_ends_with($column, 'shelf'))));
+    }
+
     public function testAnImportMakesAndChangesProductsAndVariantsAndReportsEachRefusedRow(): void
     {
         $file = $this->csv([

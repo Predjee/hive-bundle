@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\LockMode;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
@@ -81,6 +82,23 @@ final class DoctrineStockRepository extends ServiceEntityRepository implements S
     public function remove(Stock $stock): void
     {
         $this->getEntityManager()->remove($stock);
+    }
+
+    #[\Override]
+    public function exclusively(string $itemId, callable $operation): mixed
+    {
+        return $this->getEntityManager()->getConnection()->transactional(function () use ($itemId, $operation): mixed {
+            // A locking read, so it sees what others committed after this transaction began.
+            $rows = $this->createQueryBuilder('stock')
+                ->select('stock.onHand')
+                ->andWhere('stock.itemId = :item')
+                ->setParameter('item', $itemId)
+                ->getQuery()
+                ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+                ->getSingleColumnResult();
+
+            return $operation($rows === [] ? null : (int) $rows[0]);
+        });
     }
 
     /**

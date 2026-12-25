@@ -34,12 +34,13 @@ Checking the code against the shop's needs shows these gaps:
    | Catalogue | Shop |
    |-----------|------|
    | Name, texts, pictures, properties, variants, categories | Price, earlier price and price history |
-   | Article number, active, complete | Tax category, what kind of supply it is, needs shipping |
+   | Article number, active, complete | Tax category and what kind of supply it is; only goods are sent |
    | Weight and size, as properties | Shipping methods and what they cost |
    | Units on hand | Units on hold, cart, fulfilment |
 
 2. **Stock on hand stays in the catalogue.** Akeneo's reason to keep it out is a second system that is synchronised;
-   there is none here. It is a record of its own, not a property, so it has its own rhythm. Holds are the shop's.
+   there is none here. It is a record of its own, not a property, so it has its own rhythm. Holds are the shop's rules
+   in the table forms already reserve with, so there is one mechanism for units that wait for a payment.
 3. **An item is for sale when it has a price.** There is no second switch beside *Active*: an active product without a
    price is shown and cannot be ordered.
 4. **The catalogue opens up in four places**, each an `@api` extension point that names no shop: fields per variant
