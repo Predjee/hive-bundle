@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { axisText, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
+import { addedColumns, addedValueOf, axisText, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
 
 const form = {
   value_colour: { options: { values: { value: [{ name: 'r', title: 'Red' }, { name: 'b', title: 'Blue' }] } } },
@@ -25,4 +25,20 @@ test('a change touches one variant only', () => {
 
   assert.deepEqual(withChange(variants, 1, 'sku', 'C'), [{ sku: 'A' }, { sku: 'C' }]);
   assert.deepEqual(variants, [{ sku: 'A' }, { sku: 'B' }]);
+});
+
+test('what another slice adds is a column when its value is typed', () => {
+  const added = { price: { type: 'text_line', label: 'Price' }, weight: { type: 'number' }, tax: { type: 'single_select', label: 'Tax' } };
+
+  assert.deepEqual(addedColumns(added, ['price', 'weight', 'tax', 'gone']), [
+    { name: 'price', label: 'Price', type: 'text_line' },
+    { name: 'weight', label: 'weight', type: 'number' },
+  ]);
+  assert.deepEqual(addedColumns({}, []), []);
+});
+
+test('an added field is empty for the value of the product', () => {
+  assert.equal(addedValueOf({ type: 'text_line' }, '  '), null);
+  assert.equal(addedValueOf({ type: 'text_line' }, ' 12,50 '), '12,50');
+  assert.equal(addedValueOf({ type: 'number' }, '3'), 3);
 });

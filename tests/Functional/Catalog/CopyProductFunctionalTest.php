@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 
 final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
 {
@@ -78,6 +79,24 @@ final class CopyProductFunctionalTest extends CatalogFunctionalTestCase
         ], 'en')));
         self::assertInstanceOf(Product::class, $product);
         $this->productId = $product->getId();
+    }
+
+    public function testADuplicateHasWhatOtherSlicesKeepWithEachItem(): void
+    {
+        $this->client->request('GET', '/admin/api/hive/catalog/products/' . $this->productId . '?locale=en');
+        $original = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertIsArray($original);
+        TestItemFields::$shelves = [
+            $this->productId => 'A1',
+            $original['variants'][1]['id'] => 'B2',
+        ];
+
+        $copy = $this->post('/copy', [
+            'sku' => 'TS2',
+            'withVariants' => true,
+        ], Response::HTTP_CREATED);
+
+        self::assertSame(['A1', null, 'B2'], [$copy['testShelf'], ...array_column($copy['variants'], 'testShelf')]);
     }
 
     public function testADuplicateHasTheValuesANewNumberAndNoUniqueValues(): void

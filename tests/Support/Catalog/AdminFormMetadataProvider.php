@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\Hive\Catalog\Application\Admin\ItemFieldsInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductTabInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
@@ -20,10 +21,13 @@ final readonly class AdminFormMetadataProvider implements MetadataProviderInterf
 {
     /**
      * @param iterable<ProductTabInterface> $extensions
+     * @param iterable<ItemFieldsInterface> $itemFields
      */
     public function __construct(
         #[AutowireIterator(ProductTabInterface::TAG)]
         private iterable $extensions = [],
+        #[AutowireIterator(ItemFieldsInterface::TAG)]
+        private iterable $itemFields = [],
     ) {
     }
 
@@ -31,7 +35,7 @@ final readonly class AdminFormMetadataProvider implements MetadataProviderInterf
     {
         $form = new FormMetadata();
         $form->setKey($key);
-        foreach ($this->extensions as $extension) {
+        foreach ([...$this->extensions, ...$this->itemFields] as $extension) {
             if ($extension::key() !== $key) {
                 continue;
             }

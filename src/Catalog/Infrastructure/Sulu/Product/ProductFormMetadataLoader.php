@@ -127,6 +127,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
             $this->field('sku', 'text_line', $variants ? 'model_number' : 'sku', $locale, 6),
             ...($variants ? [] : [$this->stock($locale)]),
             $this->field('enabled', 'checkbox', 'enabled', $locale, $variants ? 6 : 3),
+            ...$this->extensions->itemFields($locale),
             $this->field('categories', CatalogAdminKeys::CATEGORY_PICKER, 'categories', $locale, 12),
         ];
     }
@@ -175,24 +176,14 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
 
     private function variants(ProductType $type, string $locale): FieldMetadata
     {
-        $block = new FormMetadata();
-        $block->setKey(CatalogAdminKeys::VARIANT_BLOCK);
-        $block->setTitle($this->trans('variant', $locale), $locale);
-        $block->addItem($this->field('sku', 'text_line', 'sku', $locale, 6));
-        $block->addItem($this->stock($locale));
-        $block->addItem($this->field('enabled', 'checkbox', 'enabled', $locale, 3));
-        foreach ($this->links($type, ProductLevel::Variant) as $link) {
-            $help = $link->getMode()->inherits() ? $this->trans('from_product_when_empty', $locale) : null;
-            foreach ($this->properties->fields($link->getAttribute(), $locale, $help) as $field) {
-                $block->addItem($field);
-            }
-        }
+        $added = $this->extensions->itemFields($locale, $this->trans('from_product_when_empty', $locale));
         $variants = new FieldMetadata('variants');
         $variants->setType(CatalogAdminKeys::VARIANT_TABLE);
         $variants->setLabel($this->trans('variants', $locale), $locale);
         $variants->setDefaultType(CatalogAdminKeys::VARIANT_BLOCK);
-        $variants->addType($block);
-        $variants->addOption(self::axisFields($type));
+        $variants->addType($this->variantBlock($type, $added, $locale));
+        $variants->addOption(self::fieldNames('axes', array_map(static fn (ProductTypeAttribute $axis): string => ProductFormData::field($axis->getAttribute()->getCode()->value), $type->getAxes())));
+        $variants->addOption(self::fieldNames('columns', array_map(static fn (FieldMetadata $field): string => $field->getName(), $added)));
         $addButton = new OptionMetadata();
         $addButton->setName('add_button_text');
         $addButton->setTitle($this->trans('add_variant', $locale), $locale);
@@ -202,20 +193,45 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
     }
 
     /**
-     * The fields of the values the variants differ in, the table's first columns.
+     * @param list<FieldMetadata> $added fields of other slices
      */
-    private static function axisFields(ProductType $type): OptionMetadata
+    private function variantBlock(ProductType $type, array $added, string $locale): FormMetadata
     {
-        $axes = new OptionMetadata();
-        $axes->setName('axes');
-        $axes->setType('collection');
-        foreach ($type->getAxes() as $axis) {
+        $block = new FormMetadata();
+        $block->setKey(CatalogAdminKeys::VARIANT_BLOCK);
+        $block->setTitle($this->trans('variant', $locale), $locale);
+        $fields = [
+            $this->field('sku', 'text_line', 'sku', $locale, 6),
+            $this->stock($locale),
+            $this->field('enabled', 'checkbox', 'enabled', $locale, 3),
+            ...$added,
+        ];
+        foreach ($this->links($type, ProductLevel::Variant) as $link) {
+            $help = $link->getMode()->inherits() ? $this->trans('from_product_when_empty', $locale) : null;
+            array_push($fields, ...$this->properties->fields($link->getAttribute(), $locale, $help));
+        }
+        array_walk($fields, static fn (FieldMetadata $field) => $block->addItem($field));
+
+        return $block;
+    }
+
+    /**
+     * Fields the variants' table shows: the values they differ in as `axes`, what other slices add as `columns`.
+     *
+     * @param array<string> $fields
+     */
+    private static function fieldNames(string $option, array $fields): OptionMetadata
+    {
+        $names = new OptionMetadata();
+        $names->setName($option);
+        $names->setType('collection');
+        foreach ($fields as $name) {
             $field = new OptionMetadata();
-            $field->setName(ProductFormData::field($axis->getAttribute()->getCode()->value));
-            $axes->addValueOption($field);
+            $field->setName($name);
+            $names->addValueOption($field);
         }
 
-        return $axes;
+        return $names;
     }
 
     /**

@@ -46,6 +46,15 @@ final readonly class TransferColumn
     }
 
     /**
+     * A field another slice keeps with each product and variant: neither a property nor one of the product's texts per
+     * language.
+     */
+    public function isItemField(): bool
+    {
+        return $this->property === null && $this->field !== '' && $this->locale === null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

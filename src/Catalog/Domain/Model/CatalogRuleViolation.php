@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Catalog\Domain\Model;
 /**
  * A catalogue rule the change breaks. The message is an `admin` translation key.
  *
- * @internal
+ * @api
  */
 final class CatalogRuleViolation extends \DomainException
 {

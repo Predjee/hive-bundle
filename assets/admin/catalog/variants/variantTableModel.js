@@ -33,5 +33,25 @@ export function stockOf(text) {
   return Number.isInteger(number) && number >= 0 ? number : undefined;
 }
 
+const TYPED = ['text_line', 'number'];
+
+/**
+ * The columns other slices add, by the names the field's `columns` option gives. Only typed values fit a cell; any other
+ * field stays under *Details per variant*.
+ */
+export const addedColumns = (form, names) => names
+  .filter((name) => TYPED.includes(form?.[name]?.type))
+  .map((name) => ({ name, label: form[name].label ?? name, type: form[name].type }));
+
+/** An added field as typed: empty is null, which reads the product's value. */
+export function addedValueOf(column, text) {
+  const trimmed = String(text).trim();
+  if (trimmed === '') {
+    return null;
+  }
+
+  return column.type === 'number' && !Number.isNaN(Number(trimmed)) ? Number(trimmed) : trimmed;
+}
+
 /** The variants with one field of one of them changed. */
 export const withChange = (variants, index, field, value) => variants.map((variant, at) => (at === index ? { ...variant, [field]: value } : variant));

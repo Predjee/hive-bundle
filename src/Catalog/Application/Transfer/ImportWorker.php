@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Transfer;
 
+use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Application\Job\CatalogJobWorkerInterface;
 use Yiggle\Hive\Catalog\Application\Job\ItemRefused;
 use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
@@ -41,6 +42,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
         private ImportWriter $writer,
         private StockWriter $stock,
         private ProductSearchTexts $searchTexts,
+        private ProductExtensions $extensions,
     ) {
     }
 
@@ -85,6 +87,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
             return;
         }
         $this->count($written, null, $cells);
+        $this->extensions->import($written->getId(), self::itemCells($cells, $columns), $job->getLocale());
         foreach ($payloads as $locale => $payload) {
             $this->searchTexts->apply($written, ProductChange::of($payload, (string) $locale));
         }
@@ -115,6 +118,28 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
         ];
         $written = $this->writer->variant($product, $variant, ImportPayloads::of($cells, $columns, $product->getProductType(), ProductLevel::Variant, $job->getLocale(), $identity));
         $this->count($product, $written, $cells);
+        if ($written !== null) {
+            $this->extensions->import($written->getId(), self::itemCells($cells, $columns), $job->getLocale());
+        }
+    }
+
+    /**
+     * @param array<string, string>         $cells
+     * @param array<string, TransferColumn> $columns
+     *
+     * @return array<string, ?string> the cells of other slices' fields, null when empty
+     */
+    private static function itemCells(array $cells, array $columns): array
+    {
+        $given = [];
+        foreach ($cells as $key => $cell) {
+            $column = $columns[$key] ?? null;
+            if ($column !== null && $column->isItemField()) {
+                $given[$column->field] = trim($cell) === '' ? null : trim($cell);
+            }
+        }
+
+        return $given;
     }
 
     /**

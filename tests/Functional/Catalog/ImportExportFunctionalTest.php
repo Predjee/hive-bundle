@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 
 /**
  * T-shirts in sizes, with a translated description.
@@ -130,6 +131,22 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
             $stock => true,
         ])), $rows);
         self::assertSame($unchanged($before), $unchanged($after));
+    }
+
+    public function testAColumnOfAnotherSliceTravelsWithProductsAndVariants(): void
+    {
+        TestItemFields::$shelves = [];
+        $file = [['sku', 'parent', 'shelf'], ['TS', '', 'A1'], ['TS-S', 'TS', 'B2'], ['TS-M', 'TS', 'nowhere']];
+        $job = $this->import($this->csv($file), trial: false);
+        self::assertSame([2, 1], [$job['changed'], $job['refused']], 'The slice refuses a value for its row only.');
+
+        $exported = $this->export();
+        self::assertSame(['A1', 'B2', ''], array_column(array_map(static fn (array $row): array => array_combine($exported[0], $row), \array_slice($exported, 1)), 'shelf'));
+
+        $this->import($this->csv([['sku', 'parent', 'stock'], ['TS-S', 'TS', '4']]), trial: false);
+        self::assertSame('B2', $this->rowsBySku($this->export())['TS-S']['shelf'], 'A file without the column leaves it alone.');
+        $this->import($this->csv([['sku', 'parent', 'shelf'], ['TS-S', 'TS', '']]), trial: false);
+        self::assertSame('', $this->rowsBySku($this->export())['TS-S']['shelf']);
     }
 
     public function testAnImportMakesAndChangesProductsAndVariantsAndReportsEachRefusedRow(): void

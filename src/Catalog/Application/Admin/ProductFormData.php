@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductSearchTexts;
@@ -26,16 +25,12 @@ final readonly class ProductFormData
 
     private const string PART = '__';
 
-    /**
-     * @param iterable<ProductTabInterface> $tabs
-     */
     public function __construct(
         private ProductValues $values,
         private Placements $placements,
         private StockRepositoryInterface $stock,
         private ProductSearchTexts $searchTexts,
-        #[AutowireIterator(ProductTabInterface::TAG)]
-        private iterable $tabs = [],
+        private ProductExtensions $extensions,
     ) {
     }
 
@@ -49,13 +44,10 @@ final readonly class ProductFormData
      */
     public function of(Product $product, string $locale): array
     {
-        $data = [];
         $stock = $this->stock->ofProduct($product->getId());
-        foreach ($this->tabs as $tab) {
-            $data += $tab->read($product->getId(), $locale);
-        }
+        $items = $this->extensions->ofItems($product, $locale);
 
-        return $data + $this->searchTexts->formOf($product, $locale) + [
+        return $this->extensions->ofProduct($product, $locale) + $items[$product->getId()] + $this->searchTexts->formOf($product, $locale) + [
             'id' => $product->getId(),
             'productType' => $product->getProductType()->getId(),
             'hasVariants' => $product->getProductType()->hasVariants(),
@@ -71,7 +63,7 @@ final readonly class ProductFormData
                 'enabled' => $variant->isEnabled(),
                 'stock' => $stock[$variant->getId()] ?? null,
                 'externalId' => $variant->getExternalId(),
-            ] + self::flatten($this->values->normalised($product, $variant, $locale, false)), $product->getVariants()),
+            ] + $items[$variant->getId()] + self::flatten($this->values->normalised($product, $variant, $locale, false)), $product->getVariants()),
         ] + self::flatten($this->values->normalised($product, null, $locale));
     }
 

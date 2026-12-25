@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Product;
 
+use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductSeo;
@@ -14,7 +15,8 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
- * What a product keeps outside its values, for the trash: its stock per item and its search engine texts per language.
+ * What a product keeps outside its values, for the trash: its stock per item, its search engine texts per language and
+ * what other slices keep with it.
  *
  * @internal
  */
@@ -27,6 +29,7 @@ final readonly class ProductSideRecords
     public function __construct(
         private StockRepositoryInterface $stock,
         private ProductSeoRepositoryInterface $seo,
+        private ProductExtensions $extensions,
     ) {
     }
 
@@ -72,6 +75,7 @@ final readonly class ProductSideRecords
                 $this->seo->add($row);
             }
         }
+        $this->extensions->restore($product, $snapshot);
     }
 
     /**

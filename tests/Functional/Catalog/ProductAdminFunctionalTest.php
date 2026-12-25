@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
@@ -14,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
+use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
 /**
@@ -76,6 +78,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(ProductType::class, $type);
         $this->type = $type;
         TestProductTab::$prices = [];
+        TestItemFields::$shelves = [];
     }
 
     public function testAProductWithThreeVariantsAndTranslatedValues(): void
@@ -149,6 +152,33 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS], 'The product holds one required value, its name; its variants count their own.');
     }
 
+    public function testAnotherSliceKeepsFieldsWithTheProductAndEachVariant(): void
+    {
+        $created = $this->send('POST', '', [
+            'productType' => $this->type->getId(),
+            'value_name' => 'Classic T-shirt',
+        ], 'en', Response::HTTP_CREATED);
+        $row = static fn (string $sku, string $size): array => [
+            'type' => 'variant',
+            'sku' => $sku,
+            'enabled' => true,
+            'value_size' => $size,
+        ];
+        $saved = $this->send('PUT', '/' . $created['id'], [
+            'testShelf' => 'A1',
+            'variants' => [$row('TS-S', $this->sizes['s']) + [
+                'testShelf' => 'B2',
+            ], $row('TS-M', $this->sizes['m'])],
+        ] + $created, 'en');
+
+        self::assertSame('A1', $saved['testShelf']);
+        self::assertSame(['B2', null], array_column($saved['variants'], 'testShelf'), 'New variants have their ids by then.');
+
+        unset($saved['testShelf'], $saved['variants'][0]['testShelf']);
+        $emptied = $this->send('PUT', '/' . $created['id'], $saved, 'en');
+        self::assertSame([null, null, null], [$emptied['testShelf'], ...array_column($emptied['variants'], 'testShelf')]);
+    }
+
     public function testTheFormFollowsTheProductType(): void
     {
         $created = $this->send('POST', '', [
@@ -168,7 +198,11 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['variantMaker', 'variants'], array_keys($variants->getItems()));
         $block = $variants->getItems()['variants'];
         self::assertInstanceOf(FieldMetadata::class, $block);
-        self::assertSame(['sku', 'stock', 'enabled', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+        self::assertSame(['sku', 'stock', 'enabled', 'testShelf', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+        $columns = $block->getOptions()['columns']->getValue();
+        self::assertIsArray($columns);
+        self::assertSame(['testShelf'], array_map(static fn (OptionMetadata $column): string => (string) $column->getName(), $columns), 'The table has a column for it.');
+        self::assertArrayHasKey('testShelf', $product->getItems(), 'The product holds what its variants fall back to.');
         $extension = $product->getItems()['test_selling'] ?? null;
         self::assertInstanceOf(SectionMetadata::class, $extension, 'What another slice adds is a section of the page too.');
         self::assertSame(['testPrice'], array_keys($extension->getItems()));

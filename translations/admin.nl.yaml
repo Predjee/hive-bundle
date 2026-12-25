@@ -1012,6 +1012,8 @@ yiggle_hive:
       sku_of: 'Artikelnummer van {name}'
       stock_of: 'Voorraad van {name}'
       not_counted: 'Niet geteld'
+      as_product: 'Als het product'
+      field_of: '{field} van {name}'
       'yes': 'Ja'
       'no': 'Nee'
       none_yet: 'Nog geen varianten: vink hierboven waarden aan en maak ze.'

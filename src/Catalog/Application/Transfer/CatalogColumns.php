@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Transfer;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
@@ -13,7 +14,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 
 /**
- * The columns the catalogue's setup gives: the identity columns, then every property, a column per part of its value
+ * The columns the catalogue's setup gives: the identity columns, what other slices add, then every property, a column per part of its value
  * and per site language when it is translated. A new property is a new column without any configuration.
  *
  * @internal
@@ -33,6 +34,7 @@ final readonly class CatalogColumns
         private AttributeTypeRegistry $types,
         private ContentLocalesInterface $locales,
         private TranslatorInterface $translator,
+        private ProductExtensions $extensions,
     ) {
     }
 
@@ -48,6 +50,9 @@ final readonly class CatalogColumns
             $columns[$key] = new TransferColumn($key, $this->translator->trans('yiggle_hive.catalog.transfer.column.' . $key, [], 'admin', $userLocale));
         }
         $locales = array_values(array_intersect($this->locales->all(), $locales ?? $this->locales->all()));
+        foreach ($this->extensions->columns() as $key => $field) {
+            $columns[$key] ??= new TransferColumn($key, $this->translator->trans($field->label, [], 'admin', $userLocale), field: $field->name);
+        }
         $columns += $this->searchColumns($userLocale, $locales);
         foreach ($this->attributes->all() as $attribute) {
             if (! $this->types->has($attribute->getType())) {

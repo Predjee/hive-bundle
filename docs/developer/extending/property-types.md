@@ -148,4 +148,57 @@ final readonly class AreaFamily implements MeasurementFamilyInterface
 A slice or a host adds a section to every product's page by implementing `Catalog\Application\Admin\ProductTabInterface`
 (`@api`). It builds its form like any admin form (`build()` with an `AdminFormBuilder`), reads its fields with the
 product (`read()`) and writes them in the same save as the product (`write()`), keyed by the product's id. `title()`
-is the section's heading in the page's index. The Shop slice adds its *Selling* section this way, so the catalogue never knows about prices.
+is the section's heading in the page's index. `read()` and `write()` are also used
+to copy a product and to bring it back from the trash.
+
+## Fields on every sellable item
+
+A price, a shelf or a supplier's number belongs to what is sold: a product without variants, or each variant. Implement
+`Catalog\Application\Admin\ItemFieldsInterface` (`@api`) to add such fields. They show on the product's page, in each
+variant's details, and as a column of the variants' table when they are a text line or a number. A field with a
+`column` is also a column of import and export files. The shop adds its prices this way.
+
+```php
+use Yiggle\Hive\Catalog\Application\Admin\ItemField;
+use Yiggle\Hive\Catalog\Application\Admin\ItemFieldsInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+
+final class ShelfFields implements ItemFieldsInterface
+{
+    public function __construct(private Shelves $shelves) {}
+
+    public static function key(): string
+    {
+        return 'app_shelf';
+    }
+
+    public function build(AdminFormBuilder $form): void
+    {
+        $form->text('shelf', 'app.shelf');
+    }
+
+    public function fields(): array
+    {
+        return [new ItemField('shelf', 'app.shelf', column: 'shelf')];
+    }
+
+    public function read(array $itemIds, string $locale): array
+    {
+        return array_map(static fn (string $shelf): array => ['shelf' => $shelf], $this->shelves->of($itemIds));
+    }
+
+    public function write(string $itemId, array $data, string $locale): void
+    {
+        if (array_key_exists('shelf', $data)) {
+            $this->shelves->put($itemId, $data['shelf']);
+        }
+    }
+}
+```
+
+- An item is the id of a product or of a variant. A product with variants has the fields too: an empty field of a variant
+  means the product's value, and your code reads it that way.
+- `write()` runs in the transaction that saves the product. An emptied field is `null`; a field without a column in an
+  imported file is not in `$data`. A file gives text, so accept `12,50` as well as a number.
+- Throw a `CatalogRuleViolation` to refuse a value: the page shows it, an import lists it at the row.
+- Remove your rows with the product: listen to `ProductRemovedEvent`, or give them a foreign key that cascades.

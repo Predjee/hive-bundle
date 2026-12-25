@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Product;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -26,6 +27,7 @@ final readonly class ProductCopies
         private VariantSkuPattern $skus,
         private Placements $placements,
         private ClockInterface $clock,
+        private ProductExtensions $extensions,
     ) {
     }
 
@@ -53,6 +55,7 @@ final readonly class ProductCopies
         }
         $copy = $this->snapshots->restore($snapshot, $this->clock->now());
         $this->placements->placeProduct($copy, ProductSnapshots::categories($snapshot));
+        $this->extensions->restore($copy, $snapshot);
 
         return $copy;
     }

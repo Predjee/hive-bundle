@@ -1012,6 +1012,8 @@ yiggle_hive:
       sku_of: 'Article number of {name}'
       stock_of: 'Stock of {name}'
       not_counted: 'Not counted'
+      as_product: 'As the product'
+      field_of: '{field} of {name}'
       'yes': 'Yes'
       'no': 'No'
       none_yet: 'No variants yet: tick values above and make them.'

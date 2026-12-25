@@ -11,8 +11,15 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 - **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
   safe beside parallel sales.
+- **Own fields on every product and variant.** `Catalog\Application\Admin\ItemFieldsInterface` adds fields to the product
+  page, the variants' table and import and export files, and copies and restores them with the product.
 - **Refunding part of an order frees part of its stock.** An availability that implements
   `Submission\Application\Availability\ReleasesUnitsInterface` gets back only the refunded units.
+
+### Fixed
+
+- What a product section of another slice (`ProductTabInterface`) holds is copied with the product and comes back from
+  the trash.
 
 ## [0.9.0] - 2026-12-25
 

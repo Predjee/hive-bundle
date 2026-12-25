@@ -19,6 +19,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
+use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 
 final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
 {
@@ -31,6 +32,9 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         $variantIds = array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants());
+        TestItemFields::$shelves = [
+            $variantIds[1] => 'B2',
+        ];
         $snapshots = self::getContainer()->get(ProductSnapshots::class);
         self::assertInstanceOf(ProductSnapshots::class, $snapshots);
         $this->em->clear();
@@ -39,6 +43,7 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
 
         $this->dispatch(new RemoveProductMessage($product->getId()));
         $this->em->clear();
+        TestItemFields::$shelves = [];
         $restore = self::getContainer()->get(ProductRestore::class);
         self::assertInstanceOf(ProductRestore::class, $restore);
         $restored = $restore->restore($snapshot);
@@ -46,6 +51,9 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         $this->em->clear();
 
         self::assertSame($product->getId(), $restored->getId());
+        self::assertSame([
+            $variantIds[1] => 'B2',
+        ], TestItemFields::$shelves, 'What another slice kept comes back.');
         $views = self::getContainer()->get(ProductViewProviderInterface::class);
         self::assertInstanceOf(ProductViewProviderInterface::class, $views);
         $view = $views->product($product->getId(), 'nl');

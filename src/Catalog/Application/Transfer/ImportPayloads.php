@@ -81,7 +81,7 @@ final class ImportPayloads
 
     private static function ownField(TransferColumn $column): bool
     {
-        return $column->property === null && $column->field !== '';
+        return $column->property === null && $column->field !== '' && ! $column->isItemField();
     }
 
     /**
