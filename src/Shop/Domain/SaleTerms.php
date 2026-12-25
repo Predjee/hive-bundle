@@ -18,6 +18,7 @@ final readonly class SaleTerms
     public function __construct(
         public TaxCategory $taxCategory = TaxCategory::Standard,
         public SupplyKind $supplyKind = SupplyKind::GoodsSent,
+        public WithdrawalRight $withdrawal = WithdrawalRight::Allowed,
     ) {
     }
 
@@ -26,6 +27,7 @@ final readonly class SaleTerms
         return new self(
             $item?->getTaxCategory() ?? $product?->getTaxCategory() ?? TaxCategory::Standard,
             $item?->getSupplyKind() ?? $product?->getSupplyKind() ?? SupplyKind::GoodsSent,
+            $item?->getWithdrawal() ?? $product?->getWithdrawal() ?? WithdrawalRight::Allowed,
         );
     }
 

@@ -846,6 +846,7 @@ yiggle_hive:
       order_sent: 'Verstuurd'
       order_ready: 'Klaar om af te halen'
       order_picked_up: 'Afgehaald'
+      order_withdrawn: 'De klant heeft herroepen'
       completed: Afgerond
       mail:
         admin_notification: 'Mail naar je organisatie verstuurd'
@@ -2170,6 +2171,7 @@ yiggle_hive:
       pick_up_open: 'Klaar te zetten'
       pick_up_ready: 'Klaar'
       pick_up_picked_up: 'Afgehaald'
+      withdrawn: 'Herroepen'
     invoice:
       open: 'Wacht op betaling'
       overdue: 'Te laat'
@@ -2374,6 +2376,16 @@ yiggle_hive:
     option_list:
       category: 'Winkel: producten in %name%'
       type: 'Winkel: producten van type %name%'
+    withdrawal:
+      navigation: 'Herroeping'
+      settled: 'De herroeping is afgehandeld.'
+      notice:
+        withdrew: 'De klant heeft deze aankoop op %date% herroepen. Betaal terug wat terugkomt, inclusief bezorging, binnen 14 dagen.'
+        words: 'De klant schreef: “%words%”'
+        excluded: 'Niet te herroepen: %products%.'
+        settle: 'Markeer als afgehandeld'
+        about: 'Dit gaat over bestelling %reference% van %name%. Je vindt hem onder Verkoop > Bestellingen.'
+        no_order: 'Geen bestelling heeft dit nummer met dit e-mailadres. Zoek hem op onder Verkoop > Bestellingen en antwoord de klant.'
     checkout:
       navigation: 'Afrekenen'
     price:
@@ -2392,6 +2404,11 @@ yiggle_hive:
       supply_service: 'Een dienst'
       supply_admission: 'Toegang tot een evenement op locatie'
       supply_virtual_event: 'Toegang tot een online evenement'
+      withdrawal: 'Herroeping'
+      withdrawal_default: 'Zoals het product, anders mogelijk'
+      withdrawal_allowed: 'Mogelijk binnen 14 dagen'
+      withdrawal_excluded: 'Niet mogelijk'
+      withdrawal_info: 'Een consument mag een aankoop zonder reden terugsturen, behalve wat de wet uitsluit, zoals iets dat op maat is gemaakt.'
       unknown: '“{value}” is geen keuze. Gebruik een van: {values}.'
     bulk:
       set_price: 'Prijs instellen'

@@ -8,13 +8,12 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
-use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
 /**
  * @internal
  */
-final readonly class DoctrineCheckoutForms implements CheckoutFormsInterface
+final readonly class DoctrineShopForms implements ShopFormsInterface
 {
     public function __construct(
         private EntityManagerInterface $em,
@@ -24,16 +23,16 @@ final readonly class DoctrineCheckoutForms implements CheckoutFormsInterface
     }
 
     #[\Override]
-    public function idFor(string $locale): ?string
+    public function idFor(string $kind, string $locale): ?string
     {
-        $forms = $this->online();
+        $forms = $this->online($kind);
         $inLocale = array_filter($forms, fn (array $form): bool => ($form['locale'] ?? $this->defaultLocale) === $locale);
 
         return array_key_first($inLocale) ?? array_key_first($forms);
     }
 
     #[\Override]
-    public function online(): array
+    public function online(string $kind): array
     {
         /** @var list<array{id: string, title: string, locale: ?string, currency: ?string}> $rows */
         $rows = $this->em->createQueryBuilder()
@@ -44,7 +43,7 @@ final readonly class DoctrineCheckoutForms implements CheckoutFormsInterface
             ->andWhere('form.published = true')
             ->andWhere('form.trashedAt IS NULL')
             ->orderBy('form.uuid')
-            ->setParameter('kind', CheckoutFormKind::KEY)
+            ->setParameter('kind', $kind)
             ->getQuery()
             ->getArrayResult();
         $forms = [];

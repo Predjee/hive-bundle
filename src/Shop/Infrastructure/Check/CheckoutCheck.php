@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Shop\Infrastructure\Check;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
-use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
 /**
  * Whether visitors can order what they put in their cart.
@@ -19,7 +20,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
     private const string LABEL = 'Shop checkout';
 
     public function __construct(
-        private CheckoutFormsInterface $forms,
+        private ShopFormsInterface $forms,
         #[Autowire(param: 'yiggle_hive.shop.currency')]
         private string $currency,
         #[Autowire(param: 'kernel.default_locale')]
@@ -30,7 +31,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        $forms = $this->forms->online();
+        $forms = $this->forms->online(CheckoutFormKind::KEY);
         if ($forms === []) {
             return [CheckResult::warning(self::LABEL, 'No checkout is online, so nobody can order: add one under Sales > Checkout and set its status to Online.')];
         }

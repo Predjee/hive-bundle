@@ -121,13 +121,13 @@ trait OrdersThroughTheCheckout
     /**
      * @param array<string, string> $answers
      */
-    protected function step(string $step, string $button, array $answers): void
+    protected function step(string $step, string $button, array $answers, string $form = 'checkout'): void
     {
-        $form = $this->client->getCrawler()->filter('button[name$="' . $button . '"]')->form();
-        $values = $form->getPhpValues();
+        $posted = $this->client->getCrawler()->filter('button[name$="' . $button . '"]')->form();
+        $values = $posted->getPhpValues();
         self::assertIsArray($values['hive_flow']);
         $values['hive_flow'][$step] = [...(\is_array($values['hive_flow'][$step] ?? null) ? $values['hive_flow'][$step] : []), ...$answers];
-        $this->client->request('POST', '/_hive/form/checkout', $values);
+        $this->client->request('POST', '/_hive/form/' . $form, $values);
     }
 
     protected function pay(string $outcome): void

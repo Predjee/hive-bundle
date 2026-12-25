@@ -10,6 +10,9 @@ use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shop\Application\Website\Offers;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
+use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\SaleTerms;
+use Yiggle\Hive\Shop\Domain\WithdrawalRight;
 use Yiggle\Hive\Shop\UserInterface\Controller\Website\AddToCartController;
 
 /**
@@ -26,6 +29,7 @@ final readonly class OrderButton implements ProductDisplayInterface
         private Offers $offers,
         private CartUrls $urls,
         private Environment $twig,
+        private TermsRepositoryInterface $terms,
     ) {
     }
 
@@ -48,7 +52,15 @@ final readonly class OrderButton implements ProductDisplayInterface
             'product' => $product,
             'item' => $variant?->identity->variantId ?? ($product->identity->axes === [] ? $product->id() : null),
             'max' => Cart::MAX_UNITS,
+            'final' => $this->isFinal($product, $variant),
         ]);
+    }
+
+    private function isFinal(ProductView $product, ?ProductView $variant): bool
+    {
+        $terms = $this->terms->ofProduct($product->id());
+
+        return SaleTerms::of($terms[$variant?->identity->variantId ?? ''] ?? null, $terms[$product->id()] ?? null)->withdrawal === WithdrawalRight::Excluded;
     }
 
     #[\Override]

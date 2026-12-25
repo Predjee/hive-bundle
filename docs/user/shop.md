@@ -98,6 +98,25 @@ refunded is no longer to do. Cancelling or refunding asks whether the products g
 A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
 or refund it.
 
+## Let customers withdraw online
+
+A consumer in the EU may withdraw from an online purchase within 14 days, and a shop has to offer that online. Have
+your legal texts, the periods and the exceptions checked; the shop does not decide who may withdraw.
+
+1. *Sales > Withdrawal > Add*, give it a name and a language, and save. It asks a name, the order number, the email
+   address and which products, and has a second step to confirm. A reason may not be required.
+2. Set the status to *Online*, once per language of your checkouts.
+3. Ask your developer to put `{{ hive_withdrawal_link() }}` in the footer of the site. The link is on the cart and in the
+   mails about an order without that.
+
+The customer gets a mail with what they sent and the date and time. A withdrawal with the number and the email address of
+an order shows on that order, under *Sales > Orders > To do*, until you choose *Mark as settled*, cancel the order or
+refund all of it. Nothing is refunded by itself. A withdrawal no order matches says so in the submissions of the form;
+the customer sees no difference, so nobody can find out which orders exist.
+
+*Withdrawal* on a product says that something cannot be sent back, such as what is made to order. Visitors read it below
+*Add to cart*, and you read it when a customer withdraws anyway.
+
 ## Sell products in another form
 
 A registration can sell a shirt or a lunch without a cart. Add a *Choice with price* field and pick a list under

@@ -17,6 +17,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\EnumRequirement;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -46,7 +47,9 @@ final readonly class MoveOrderAdminController
     ) {
     }
 
-    #[Route('/admin/api/hive/shop/orders/{uuid}/{state}', name: self::ROUTE, methods: ['POST'])]
+    #[Route('/admin/api/hive/shop/orders/{uuid}/{state}', name: self::ROUTE, requirements: [
+        'state' => new EnumRequirement(FulfilmentState::class),
+    ], methods: ['POST'])]
     public function __invoke(string $uuid, FulfilmentState $state, Request $request): JsonResponse
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();

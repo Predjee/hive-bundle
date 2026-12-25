@@ -47,6 +47,7 @@ final readonly class ShopThemeHooks implements ThemeHooksInterface
         'checkout' => 'hive-checkout',
         'cart_link' => 'hive-cart-link',
         'cart_link_count' => 'hive-cart-link__count',
+        'withdrawal_link' => 'hive-withdrawal-link',
     ];
 
     #[\Override]

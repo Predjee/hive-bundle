@@ -318,6 +318,23 @@ yiggle_hive:
     remove_item: '{name} verwijderen'
     update: 'Winkelwagen bijwerken'
     total: 'Totaal'
+    withdrawal:
+      title: 'Je aankoop herroepen'
+      link: 'Overeenkomst hier herroepen'
+      confirm: 'Herroeping bevestigen'
+      start_over: 'Opnieuw beginnen'
+      received: 'We hebben je herroeping ontvangen. Je krijgt een bevestiging per e-mail, met de datum en tijd.'
+      received_at: 'We hebben deze herroeping ontvangen op %moment%.'
+      excluded: 'Je kunt de aankoop van dit product niet herroepen.'
+      step:
+        purchase: 'Je aankoop'
+        confirm: 'Bevestigen'
+      field:
+        name: 'Je naam'
+        order_number: 'Bestelnummer'
+        email: 'E-mailadres waarmee je bestelde'
+        products: 'Alleen een deel van de producten? Schrijf welke'
+        explanation: 'Je staat op het punt je aankoop te herroepen. Druk op de knop om dit te bevestigen.'
     packing_slip:
       title: 'Pakbon'
       order: 'Bestelling %reference% van %date%'

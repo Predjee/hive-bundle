@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\SaleTerms;
+use Yiggle\Hive\Shop\Domain\WithdrawalRight;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
@@ -35,21 +36,41 @@ final readonly class OrderedGoods
      */
     public function linesOf(OrderInterface $order): array
     {
-        return array_values(array_filter([...$order->getLines()], fn (OrderLineInterface $line): bool => $line->getItemReference() !== null && $this->isGoods($line->getItemReference())));
+        return array_values(array_filter([...$order->getLines()], fn (OrderLineInterface $line): bool => $this->termsOf($line)?->needsShipping() === true));
     }
 
-    private function isGoods(string $reference): bool
+    /**
+     * Whether it holds anything the shop sells, also a service.
+     */
+    public function hasItems(OrderInterface $order): bool
     {
-        $itemId = ShopAvailability::itemId(new ItemReference($reference));
-        if ($itemId === null) {
-            return false;
+        return array_any($order->getLines(), static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null && ShopAvailability::itemId(new ItemReference($line->getItemReference())) !== null);
+    }
+
+    /**
+     * @return list<string> the names of what a consumer cannot withdraw from
+     */
+    public function excludedFromWithdrawal(OrderInterface $order): array
+    {
+        $names = [];
+        foreach ($order->getLines() as $line) {
+            if ($this->termsOf($line)?->withdrawal === WithdrawalRight::Excluded) {
+                $names[] = $line->getLabel();
+            }
         }
-        $product = $this->products->get($itemId) ?? $this->products->ofVariant($itemId);
+
+        return $names;
+    }
+
+    private function termsOf(OrderLineInterface $line): ?SaleTerms
+    {
+        $itemId = $line->getItemReference() === null ? null : ShopAvailability::itemId(new ItemReference($line->getItemReference()));
+        $product = $itemId === null ? null : $this->products->get($itemId) ?? $this->products->ofVariant($itemId);
         if ($product === null) {
-            return false;
+            return null;
         }
         $terms = $this->terms->ofProduct($product->getId());
 
-        return SaleTerms::of($terms[$itemId] ?? null, $terms[$product->getId()] ?? null)->needsShipping();
+        return SaleTerms::of($terms[$itemId] ?? null, $terms[$product->getId()] ?? null);
     }
 }

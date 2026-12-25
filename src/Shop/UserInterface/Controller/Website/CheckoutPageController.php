@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
-use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
@@ -28,7 +29,7 @@ final class CheckoutPageController extends AbstractController
     private const string TEMPLATE = '@YiggleHive/shop/checkout.html.twig';
 
     public function __construct(
-        private readonly CheckoutFormsInterface $forms,
+        private readonly ShopFormsInterface $forms,
         private readonly CartReader $carts,
         private readonly CompletionStateInterface $completion,
         private readonly CartCookie $cookie,
@@ -42,7 +43,7 @@ final class CheckoutPageController extends AbstractController
     public function __invoke(Request $request): Response
     {
         $token = $this->cookie->token($request);
-        $formId = $this->forms->idFor($request->getLocale());
+        $formId = $this->forms->idFor(CheckoutFormKind::KEY, $request->getLocale());
         $cart = $this->carts->of($token, $request->getLocale());
         if ($formId === null || (! $cart->isReady() && ! $this->completion->hasEnded($formId))) {
             return new RedirectResponse((string) $this->urls->to($request->getLocale()), Response::HTTP_SEE_OTHER);

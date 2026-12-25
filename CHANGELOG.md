@@ -28,6 +28,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   sent or ready, and a link to follow the parcel. Orders of services never wait there. Cancelling and refunding speak of
   stock instead of places, and an order that was paid after the last one was sold names the product that is short. See
   [Selling products](docs/user/shop.md#handle-orders).
+- **Withdrawing online.** *Sales > Withdrawal* holds the form a consumer withdraws from a purchase with, as EU law asks:
+  no account, a second step to confirm, a mail with the date and time. The withdrawal shows on the order until an editor
+  settles it. `{{ hive_withdrawal_link() }}` prints the link for the site's footer, and a product can say it cannot be
+  sent back. See [Selling products](docs/user/shop.md#let-customers-withdraw-online).
 - **Products in any form.** A *Choice with price* field can offer the products of a category or a type, with the price,
   VAT and stock of the shop. See [Selling products](docs/user/shop.md#sell-products-in-another-form).
 - **Option sources with many lists.** `Form\Application\OptionSource\OptionListsInterface` offers a list per category or

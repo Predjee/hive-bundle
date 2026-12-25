@@ -14,6 +14,7 @@ use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 
 /**
  * @internal
@@ -84,7 +85,7 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
         return match ($view) {
             OrderListView::All => $query,
             OrderListView::Unpaid => $query->andWhere('o.lifecycle.state = :state')->setParameter('state', OrderState::Placed->value),
-            OrderListView::ToDo => $query->andWhere('f.state = :open AND o.lifecycle.state IN (:paid)')->setParameter('open', FulfilmentState::Open->value)->setParameter('paid', $paid),
+            OrderListView::ToDo => $query->andWhere('(f.state = :open AND o.lifecycle.state IN (:paid)) OR (o.lifecycle.state IN (:kept) AND EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o AND w.settledAt IS NULL))')->setParameter('kept', [OrderState::Placed->value, ...$paid])->setParameter('open', FulfilmentState::Open->value)->setParameter('paid', $paid),
             OrderListView::Ready => $query->andWhere('f.state = :ready')->setParameter('ready', FulfilmentState::Ready->value),
             OrderListView::Done => $query->andWhere('f.state IN (:done)')->setParameter('done', FulfilmentState::done()),
         };

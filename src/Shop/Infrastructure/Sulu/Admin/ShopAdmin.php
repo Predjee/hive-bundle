@@ -19,11 +19,13 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout*: the checkout forms, with the rights and screens of every form. *Sales > Delivery*: how goods get
- * to the customer, with the rights of the shop settings.
+ * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
+ * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
+ * customer, with the rights of the shop settings.
  *
  * @internal
  */
@@ -31,6 +33,8 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 final class ShopAdmin extends Admin
 {
     public const string NAVIGATION_CHECKOUT = 'yiggle_hive.shop.checkout.navigation';
+
+    public const string NAVIGATION_WITHDRAWAL = 'yiggle_hive.shop.withdrawal.navigation';
 
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
@@ -66,11 +70,17 @@ final class ShopAdmin extends Admin
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
-        $checkout = new NavigationItem(self::NAVIGATION_CHECKOUT);
-        $checkout->setPosition(NavigationPositions::CHECKOUT);
-        $checkout->setView(FormKindViews::listView(CheckoutFormKind::KEY));
-        $checkout->setChildViews([FormKindViews::addView(CheckoutFormKind::KEY), FormKindViews::addView(CheckoutFormKind::KEY) . '.details']);
-        SalesNavigation::in($navigationItemCollection)->addChild($checkout);
+        self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, NavigationPositions::CHECKOUT);
+        self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, NavigationPositions::WITHDRAWAL);
+    }
+
+    private static function addForms(NavigationItemCollection $navigation, string $kind, string $label, int $position): void
+    {
+        $item = new NavigationItem($label);
+        $item->setPosition($position);
+        $item->setView(FormKindViews::listView($kind));
+        $item->setChildViews([FormKindViews::addView($kind), FormKindViews::addView($kind) . '.details']);
+        SalesNavigation::in($navigation)->addChild($item);
     }
 
     #[\Override]

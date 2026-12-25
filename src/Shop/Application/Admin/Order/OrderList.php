@@ -9,6 +9,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 
 /**
  * The rows of *Sales > Orders*.
@@ -21,13 +22,14 @@ final readonly class OrderList
         private OrderListQueryInterface $query,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
+        private WithdrawalRepositoryInterface $withdrawals,
     ) {
     }
 
     /**
      * @param list<string> $deniedForms
      *
-     * @return array{rows: list<array<string, string|null>>, total: int, counts: list<array{key: string, label: string, count: int}>}
+     * @return array{rows: list<array<string, string|bool|null>>, total: int, counts: list<array{key: string, label: string, count: int}>}
      */
     public function page(OrderListView $view, string $search, array $deniedForms, int $page, int $limit, string $locale): array
     {
@@ -37,8 +39,14 @@ final readonly class OrderList
             'count' => $this->query->count($each, $search, $deniedForms),
         ], OrderListView::cases());
 
+        $rows = $this->query->page($view, $search, $deniedForms, $page, $limit);
+        $withdrawn = $this->withdrawals->openAmong(array_map(static fn (array $row): string => (string) $row['order']->getId(), $rows));
+
         return [
-            'rows' => array_map(fn (array $row): array => $this->row($row['order'], $row['fulfilment'], $locale), $this->query->page($view, $search, $deniedForms, $page, $limit)),
+            'rows' => array_map(fn (array $row): array => [
+                ...$this->row($row['order'], $row['fulfilment'], $locale),
+                'withdrawn' => \in_array($row['order']->getId(), $withdrawn, true),
+            ], $rows),
             'total' => array_column($counts, 'count', 'key')[$view->value],
             'counts' => $counts,
         ];

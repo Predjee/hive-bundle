@@ -11,6 +11,8 @@
     {% endif %}
     {% if introText %}
         <p style="{{ s.intro }}">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
+    {% endif %}{% if withdrawnAt|default(null) %}
+        <p style="{{ s.notice }}">{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}, 'yiggle_hive') }}</p>
     {% endif %}
 {% endblock %}
 
@@ -36,6 +38,8 @@
     {% endif %}
     {% if creditNoteUrl|default(null) %}
         <p style="{{ s.button_wrap }}"><a href="{{ creditNoteUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.credit_note'|trans({}, 'yiggle_hive') }}</a></p>
+    {% endif %}{% if withdrawalUrl|default(null) and not forOrganisation|default(false) %}
+        <p style="{{ s.intro }}"><a href="{{ withdrawalUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.shop.withdrawal.link'|trans({}, 'yiggle_hive') }}</a></p>
     {% endif %}
 {% endblock %}
 

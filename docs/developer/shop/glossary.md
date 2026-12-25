@@ -3,8 +3,7 @@
 > **Who is this for:** developers and reviewers working on the `Shop` context.
 > **What you will know:** every shop term, the word editors and visitors see, and which slice owns it.
 
-This describes the shop as it is designed; none of it is in the code yet. The reasons are in
-[ADR 059](../../adr/059-what-the-shop-owns-beside-the-catalogue.md), the catalogue's words in its
+The reasons are in [ADR 059](../../adr/059-what-the-shop-owns-beside-the-catalogue.md), the catalogue's words in its
 [glossary](../catalog/glossary.md).
 
 | Term | EN | NL | What it is | Owner |
@@ -21,7 +20,6 @@ This describes the shop as it is designed; none of it is in the code yet. The re
 | Cart | Cart | Winkelwagen | What a visitor wants to order. Reserves nothing. | Shop |
 | Checkout | Checkout | Afrekenen | A form of the kind *checkout*, built by the editor. | Shop |
 | Delivery address | Delivery address | Afleveradres | Where goods go when it is not the billing address. | Order |
-| Shipping method | Shipping method | Verzendmethode | A way to get the order, with a price per zone: sent, or picked up. | Shop |
-| Zone | Countries | Landen | A named list of countries a price applies to. | Shop |
-| Fulfilment | To send, Sent, Ready for pick-up, Picked up | Te verzenden, Verzonden, Klaar om op te halen, Opgehaald | How far the goods of a paid order are. | Shop |
+| Delivery method | Delivery | Bezorging | A way to get the order, with a price per group of countries: sent, or picked up. | Shop |
+| Fulfilment | To send, Sent, Ready, Picked up | Te versturen, Verstuurd, Klaar, Afgehaald | How far the goods of a paid order are. | Shop |
 | Withdrawal | Withdraw from the purchase | Aankoop herroepen | A consumer's notice that they want out of the purchase within the legal period. | Shop |

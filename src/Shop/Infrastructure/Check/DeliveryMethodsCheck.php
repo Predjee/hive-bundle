@@ -10,10 +10,11 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Delivery\DeliveryOptions;
 use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
-use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
 /**
  * Whether goods can get to the customer.
@@ -26,7 +27,7 @@ final readonly class DeliveryMethodsCheck implements SetupCheckInterface
 
     public function __construct(
         private DeliveryMethodRepositoryInterface $methods,
-        private CheckoutFormsInterface $checkouts,
+        private ShopFormsInterface $checkouts,
         private FormRepositoryInterface $forms,
     ) {
     }
@@ -38,7 +39,7 @@ final readonly class DeliveryMethodsCheck implements SetupCheckInterface
             return [CheckResult::warning(self::LABEL, 'No delivery method is on, so goods are sent for free: add one under Sales > Delivery.')];
         }
         $results = [];
-        foreach ($this->checkouts->online() as $id => $checkout) {
+        foreach ($this->checkouts->online(CheckoutFormKind::KEY) as $id => $checkout) {
             $form = $this->forms->findWithStructure($id);
             if ($form !== null && ! self::asksDelivery($form)) {
                 $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" does not ask how to deliver, so nobody can order goods: add a "Choice with price" field with "Options from" set to the delivery methods.', $checkout['title']));

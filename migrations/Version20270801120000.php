@@ -40,6 +40,24 @@ final class Version20270801120000 extends AbstractMigration
      * @var array<string, TableSpec>
      */
     private const array SHOP_TABLES = [
+        'hive_shop_withdrawals' => [
+            'columns' => [
+                'submission_uuid' => self::UUID,
+                'order_id' => self::UUID,
+                'settled_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['submission_uuid'],
+            'indexes' => [
+                'hive_shop_withdrawals_order' => ['order_id'],
+            ],
+            'foreignKeys' => [
+                'FK_99C89F9943793BC9' => ['submission_uuid', 'hive_submission', 'uuid', 'CASCADE'],
+                'FK_99C89F998D9F6D38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_shop_fulfilments' => [
             'columns' => [
                 'order_id' => self::UUID,
@@ -123,6 +141,7 @@ final class Version20270801120000 extends AbstractMigration
                 'product_id' => self::UUID,
                 'tax_category' => self::OPTIONAL_CODE,
                 'supply_kind' => self::OPTIONAL_CODE,
+                'withdrawal' => self::OPTIONAL_CODE,
             ],
             'primary' => ['item_id'],
             'indexes' => [

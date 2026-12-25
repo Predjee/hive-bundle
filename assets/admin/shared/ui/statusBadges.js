@@ -25,6 +25,7 @@ const TONES = {
     pick_up_open: 'warning',
     pick_up_ready: 'neutral',
     pick_up_picked_up: 'success',
+    withdrawn: 'danger',
   },
   invoice: {
     issued: 'success',

@@ -846,6 +846,7 @@ yiggle_hive:
       order_sent: 'Sent'
       order_ready: 'Ready for pick-up'
       order_picked_up: 'Picked up'
+      order_withdrawn: 'The customer withdrew'
       completed: Completed
       mail:
         admin_notification: 'Mail to your organisation sent'
@@ -2170,6 +2171,7 @@ yiggle_hive:
       pick_up_open: 'To get ready'
       pick_up_ready: 'Ready'
       pick_up_picked_up: 'Picked up'
+      withdrawn: 'Withdrawn'
     invoice:
       open: 'Waiting for payment'
       overdue: Overdue
@@ -2374,6 +2376,16 @@ yiggle_hive:
     option_list:
       category: 'Shop: products in %name%'
       type: 'Shop: products of type %name%'
+    withdrawal:
+      navigation: 'Withdrawal'
+      settled: 'The withdrawal is settled.'
+      notice:
+        withdrew: 'The customer withdrew from this purchase on %date%. Refund what comes back within 14 days, delivery included.'
+        words: 'They wrote: “%words%”'
+        excluded: 'Not to withdraw from: %products%.'
+        settle: 'Mark as settled'
+        about: 'This is about order %reference% of %name%. You find it under Sales > Orders.'
+        no_order: 'No order has this number with this email address. Look it up under Sales > Orders, and answer the customer.'
     checkout:
       navigation: 'Checkout'
     price:
@@ -2392,6 +2404,11 @@ yiggle_hive:
       supply_service: 'A service'
       supply_admission: 'Admission to an event on location'
       supply_virtual_event: 'Admission to an online event'
+      withdrawal: 'Withdrawal'
+      withdrawal_default: 'The same as the product, else possible'
+      withdrawal_allowed: 'Possible within 14 days'
+      withdrawal_excluded: 'Not possible'
+      withdrawal_info: 'A consumer may send a purchase back without a reason, except for what the law excludes, such as something made to order.'
       unknown: '“{value}” is not a choice. Use one of: {values}.'
     bulk:
       set_price: 'Set the price'

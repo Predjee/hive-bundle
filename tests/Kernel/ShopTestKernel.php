@@ -10,8 +10,10 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
 
 /**
  * The shop switched on, with search.
@@ -41,8 +43,11 @@ final class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 
-        // Sulu's admin classes stay out of the test kernels; this one needs none of Sulu.
+        $container->setAlias('test.withdrawal_form_kind', WithdrawalFormKind::class)->setPublic(true);
+
+        // Sulu's admin classes stay out of the test kernels; these need none of Sulu.
         $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
+        $container->register(WithdrawalDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
 
         $container->loadFromExtension($this->configurationKey(), [
             'commerce' => [

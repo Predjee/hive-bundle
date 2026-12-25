@@ -318,6 +318,23 @@ yiggle_hive:
     remove_item: 'Remove {name}'
     update: 'Update cart'
     total: 'Total'
+    withdrawal:
+      title: 'Withdraw from your purchase'
+      link: 'Withdraw from contract here'
+      confirm: 'Confirm withdrawal'
+      start_over: 'Start again'
+      received: 'We have received your withdrawal. You get a confirmation by email, with the date and time.'
+      received_at: 'We received this withdrawal on %moment%.'
+      excluded: 'You cannot withdraw from buying this product.'
+      step:
+        purchase: 'Your purchase'
+        confirm: 'Confirm'
+      field:
+        name: 'Your name'
+        order_number: 'Order number'
+        email: 'Email address you ordered with'
+        products: 'Only some of the products? Write which'
+        explanation: 'You are about to withdraw from your purchase. Press the button to confirm it.'
     packing_slip:
       title: 'Packing slip'
       order: 'Order %reference% of %date%'

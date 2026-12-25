@@ -41,4 +41,5 @@
             </div>
         {% endif %}
     </turbo-frame>
+    {% block withdrawal %}{% set withdrawal %}{{ hive_withdrawal_link() }}{% endset %}{% if withdrawal|trim %}<p>{{ withdrawal }}</p>{% endif %}{% endblock %}
 {% endblock %}

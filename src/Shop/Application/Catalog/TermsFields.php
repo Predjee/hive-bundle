@@ -13,6 +13,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\SaleTerms;
+use Yiggle\Hive\Shop\Domain\WithdrawalRight;
 
 /**
  * The VAT rate and what is sold, beside the price.
@@ -24,6 +25,8 @@ final readonly class TermsFields implements ItemFieldsInterface
     public const string TAX = 'shopTaxCategory';
 
     public const string SUPPLY = 'shopSupply';
+
+    public const string WITHDRAWAL = 'shopWithdrawal';
 
     /**
      * The choices, "Standard rate (21%)", from the seller's own rates; registered in a Sulu host.
@@ -54,12 +57,17 @@ final readonly class TermsFields implements ItemFieldsInterface
             $choices[$kind->value] = self::LABEL . 'supply_' . $kind->value;
         }
         $form->singleSelect(self::SUPPLY, self::LABEL . 'supply')->choices($choices)->help(self::LABEL . 'supply_info')->colspan(4);
+        $form->singleSelect(self::WITHDRAWAL, self::LABEL . 'withdrawal')->choices([
+            '' => self::LABEL . 'withdrawal_default',
+            WithdrawalRight::Allowed->value => self::LABEL . 'withdrawal_allowed',
+            WithdrawalRight::Excluded->value => self::LABEL . 'withdrawal_excluded',
+        ])->help(self::LABEL . 'withdrawal_info')->colspan(4);
     }
 
     #[\Override]
     public function fields(): array
     {
-        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply')];
+        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply'), new ItemField(self::WITHDRAWAL, self::LABEL . 'withdrawal', 'withdrawal')];
     }
 
     #[\Override]
@@ -68,6 +76,7 @@ final readonly class TermsFields implements ItemFieldsInterface
         return array_map(static fn (Terms $terms): array => [
             self::TAX => $terms->getTaxCategory()?->value,
             self::SUPPLY => $terms->getSupplyKind()?->value,
+            self::WITHDRAWAL => $terms->getWithdrawal()?->value,
         ], $this->terms->ofProduct($productId));
     }
 
@@ -88,10 +97,13 @@ final readonly class TermsFields implements ItemFieldsInterface
         if (\array_key_exists(self::SUPPLY, $data)) {
             $terms->supply(self::chosen(self::SUPPLY, $data[self::SUPPLY], SaleTerms::kinds()));
         }
+        if (\array_key_exists(self::WITHDRAWAL, $data)) {
+            $terms->withdraw(self::chosen(self::WITHDRAWAL, $data[self::WITHDRAWAL], WithdrawalRight::cases()));
+        }
     }
 
     /**
-     * @template T of TaxCategory|SupplyKind
+     * @template T of TaxCategory|SupplyKind|WithdrawalRight
      *
      * @param list<T> $allowed
      *
@@ -99,15 +111,15 @@ final readonly class TermsFields implements ItemFieldsInterface
      *
      * @throws CatalogRuleViolation
      */
-    private static function chosen(string $field, mixed $value, array $allowed): TaxCategory|SupplyKind|null
+    private static function chosen(string $field, mixed $value, array $allowed): TaxCategory|SupplyKind|WithdrawalRight|null
     {
         if ($value === null || $value === '') {
             return null;
         }
 
-        return array_find($allowed, static fn (TaxCategory|SupplyKind $case): bool => $case->value === $value) ?? throw CatalogRuleViolation::at($field, 'yiggle_hive.shop.terms.unknown', [
+        return array_find($allowed, static fn (TaxCategory|SupplyKind|WithdrawalRight $case): bool => $case->value === $value) ?? throw CatalogRuleViolation::at($field, 'yiggle_hive.shop.terms.unknown', [
             '{value}' => \is_scalar($value) ? (string) $value : '',
-            '{values}' => implode(', ', array_map(static fn (TaxCategory|SupplyKind $case): string => $case->value, $allowed)),
+            '{values}' => implode(', ', array_map(static fn (TaxCategory|SupplyKind|WithdrawalRight $case): string => $case->value, $allowed)),
         ]);
     }
 }

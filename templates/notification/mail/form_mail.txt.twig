@@ -13,7 +13,13 @@
 {% if introPlain|default('') %}{{ introPlain }}
 
 {% endif %}
+{%- if withdrawnAt|default(null) %}{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}) }}
+
+{% endif %}
 {%- if paymentUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.pay_now'|trans }}: {{ paymentUrl }}
+
+{% endif %}
+{%- if trackingUrl|default(null) %}{{ 'yiggle_hive.shop.delivery.follow'|trans }}: {{ trackingUrl }}
 
 {% endif %}
 {%- if invoiceUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.invoice'|trans }}: {{ invoiceUrl }}
@@ -30,6 +36,9 @@
 
 {% endif %}
 {%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}
+
+{% endif %}
+{%- if withdrawalUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.shop.withdrawal.link'|trans }}: {{ withdrawalUrl }}
 
 {% endif %}
 {%- if showData and fields|length > 0 %}{{ 'yiggle_hive.mail.summary_title'|trans }}

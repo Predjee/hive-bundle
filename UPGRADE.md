@@ -20,7 +20,7 @@
    `selling` prints `hive_product_selling(product, variant)`.
 5. **The cart, with the shop on.** Add the Stimulus controllers `cart` and `cart-count` of `@yiggle/hive-bundle` to
    `assets/controllers.json` (Symfony Flex does it on `composer update`), and print `{{ hive_cart_link() }}` in your
-   site's header. Without `symfony/scheduler`, run `yiggle:hive:clean-shop` daily.
+   site's header and `{{ hive_withdrawal_link() }}` in its footer. Without `symfony/scheduler`, run `yiggle:hive:clean-shop` daily.
 6. **Links to the product search** on a site in several languages: use `/_hive/<language>/catalog/search`. The address
    without a language keeps working and answers in the default one.
 7. **Your own tax regime.** `TaxTransaction` has a `delivery` address, null unless goods go to another one than the

@@ -33,6 +33,8 @@ final class NavigationPositions
 
     public const int DELIVERY = 40;
 
+    public const int WITHDRAWAL = 50;
+
     public const int CATALOG_PRODUCTS = 10;
 
     public const int CATALOG_CATEGORIES = 20;

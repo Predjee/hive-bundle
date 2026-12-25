@@ -1,5 +1,6 @@
 {#- *Add to cart* on a product's page. Takes the `url` to post to, the `product`, the `item` to order, which is null
-    until the visitor chose a variant, and `max`, the most units of one order line. A plain form, so it works without
+    until the visitor chose a variant, `max`, the most units of one order line, and
+    `final`, whether a consumer cannot withdraw from buying it. A plain form, so it works without
     JavaScript, which then opens the cart; with Turbo the answer fills the frame below the button. -#}
 {% if item %}
     <form class="{{ hive_class('shop_order') }}" method="post" action="{{ url }}" data-turbo-frame="hive-cart-added">
@@ -14,3 +15,4 @@
 {% else %}
     <p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>
 {% endif %}
+{% if final|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}

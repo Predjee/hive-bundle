@@ -13,20 +13,22 @@ use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
-use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
-use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCheckoutForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineShopForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
@@ -55,13 +57,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartView,SellableItem}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
-            __DIR__ . '/../../src/Shop/Application/Admin/Order/MoveOrderMessage.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
         ]);
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
-    $services->alias(CheckoutFormsInterface::class, DoctrineCheckoutForms::class);
+    $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);
     $services->alias(CurrentCartInterface::class, RequestCart::class);
     $services->alias(DeliveryMethodRepositoryInterface::class, DoctrineDeliveryMethodRepository::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
@@ -69,6 +71,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);
+    $services->alias(WithdrawalRepositoryInterface::class, DoctrineWithdrawalRepository::class);
     $services->set(CartGuard::LIMITER, RateLimiterFactory::class)
         ->args([
             RateLimitPolicy::of(CartGuard::LIMITER, $config['spam_protection']['max_cart_changes'], $config['spam_protection']['interval']),
