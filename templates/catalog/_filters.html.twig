@@ -1,5 +1,5 @@
 {#- The filter block of a product list: `filters` (CatalogFilter) and the `q` to keep. A plain GET form, so it works
-    without JavaScript. -#}
+    without JavaScript; with live filtering its button is hidden. -#}
 {% if filters is not empty %}
 <form class="{{ hive_class('catalog_filters') }}" method="get" aria-label="{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}">
     {% if q is defined and q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
@@ -7,17 +7,21 @@
         <fieldset class="{{ hive_class('catalog_filter') }}">
             <legend class="{{ hive_class('catalog_filter_legend') }}">{{ filter.label }}</legend>
             {% if filter.kind == 'available' %}
-                <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="available" value="1"{% if filter.choices.yes.selected %} checked{% endif %}> {{ filter.label }}</label>
+                <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="available" value="1"{% if filter.choices.yes.selected %} checked{% endif %}> {{ filter.choices.yes.label }}</label>
             {% elseif filter.kind == 'choice' %}
                 {% for code, choice in filter.choices %}
                     <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="filter[{{ filter.code }}][]" value="{{ code }}"{% if choice.selected %} checked{% endif %}> {{ choice.label }} ({{ choice.count }})</label>
                 {% endfor %}
             {% else %}
-                <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][min]" value="{{ filter.min }}" aria-label="{{ 'yiggle_hive.catalog.range_from'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
-                <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][max]" value="{{ filter.max }}" aria-label="{{ 'yiggle_hive.catalog.range_to'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
+                <label class="{{ hive_class('catalog_range') }}">{{ 'yiggle_hive.catalog.from'|trans({}, 'yiggle_hive') }}
+                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][min]" value="{{ filter.range.min }}" placeholder="{{ filter.range.lowest }}" aria-label="{{ 'yiggle_hive.catalog.range_from'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
+                </label>
+                <label class="{{ hive_class('catalog_range') }}">{{ 'yiggle_hive.catalog.to'|trans({}, 'yiggle_hive') }}
+                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][max]" value="{{ filter.range.max }}" placeholder="{{ filter.range.highest }}" aria-label="{{ 'yiggle_hive.catalog.range_to'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
+                </label>
             {% endif %}
         </fieldset>
     {% endfor %}
-    <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}</button>
+    <button class="{{ hive_class('catalog_button') }}" type="submit" data-yiggle--hive-bundle--catalog-search-target="submit">{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}</button>
 </form>
 {% endif %}

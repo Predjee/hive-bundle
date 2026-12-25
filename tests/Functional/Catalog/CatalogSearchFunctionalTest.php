@@ -252,6 +252,16 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['Rose', 'Sunset'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
     }
 
+    public function testANumberRangeShowsTheLowestAndHighestValueOfWhatIsFound(): void
+    {
+        $this->client->request('GET', '/_hive/catalog/search?q=');
+        self::assertSelectorExists('input[name="range[paper][min]"][placeholder="200"]');
+        self::assertSelectorExists('input[name="range[paper][max]"][placeholder="300"]');
+
+        $this->client->request('GET', '/_hive/catalog/search?q=&filter[colour][]=blue');
+        self::assertSelectorExists('input[name="range[paper][min]"][placeholder="300"]', 'Only the blue poster is found.');
+    }
+
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void
     {
         self::assertSame([$this->products['Harbour']], $this->search(new CatalogQuery('nl', text: 'boten'))->productIds);

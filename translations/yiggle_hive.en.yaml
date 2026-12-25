@@ -266,5 +266,8 @@ yiggle_hive:
     search_button: 'Search'
     nothing_found: 'Nothing found for “{text}”.'
     search_hint: 'Type what you are looking for.'
+    availability: 'Availability'
+    from: 'From'
+    to: 'To'
     range_from: '{label} from'
     range_to: '{label} up to'

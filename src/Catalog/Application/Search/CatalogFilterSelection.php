@@ -18,6 +18,7 @@ final readonly class CatalogFilterSelection
      * @param list<string>                               $facets    property codes whose values are counted
      * @param bool                                       $shownOnly only what the website shows; the admin searches all
      * @param bool                                       $availableOnly only what can be ordered
+     * @param list<string>                               $spans     number property codes whose lowest and highest value are wanted
      */
     public function __construct(
         public array $choices = [],
@@ -25,6 +26,7 @@ final readonly class CatalogFilterSelection
         public array $facets = [],
         public bool $shownOnly = true,
         public bool $availableOnly = false,
+        public array $spans = [],
     ) {
     }
 }

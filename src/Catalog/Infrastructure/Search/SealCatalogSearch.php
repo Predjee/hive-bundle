@@ -48,6 +48,9 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
             $search->addFacet(Facet::count(CatalogIndexFields::VALUES));
         }
         $search->addFacet(Facet::count(CatalogIndexFields::PRODUCT_TYPE));
+        foreach ($this->spanFields($query) as $field) {
+            $search->addFacet(Facet::minMax($field));
+        }
         $result = $search->getResult();
         $ids = [];
         foreach ($result as $document) {
@@ -56,7 +59,44 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
 
         $types = $result->facets()[CatalogIndexFields::PRODUCT_TYPE]['count'] ?? [];
 
-        return new CatalogResult($ids, $result->total(), $this->countsOf($query, $result->facets()), \is_array($types) ? array_map(intval(...), $types) : []);
+        return new CatalogResult($ids, $result->total(), $this->countsOf($query, $result->facets()), \is_array($types) ? array_map(intval(...), $types) : [], $this->spansOf($query, $result->facets()));
+    }
+
+    /**
+     * @return array<string, string> index field by property code
+     */
+    private function spanFields(CatalogQuery $query): array
+    {
+        $fields = [];
+        foreach ($query->filters->spans as $code) {
+            $slot = $this->slotOf($code);
+            if ($slot !== null) {
+                $fields[$code] = CatalogIndexFields::number($slot);
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param array<string, mixed> $facets
+     *
+     * @return array<string, array{min: int, max: int}>
+     */
+    private function spansOf(CatalogQuery $query, array $facets): array
+    {
+        $spans = [];
+        foreach ($this->spanFields($query) as $code => $field) {
+            $span = $facets[$field] ?? null;
+            if (\is_array($span) && is_numeric($span['min'] ?? null) && is_numeric($span['max'] ?? null)) {
+                $spans[$code] = [
+                    'min' => (int) floor((float) $span['min']),
+                    'max' => (int) ceil((float) $span['max']),
+                ];
+            }
+        }
+
+        return $spans;
     }
 
     /**

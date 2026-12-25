@@ -4,7 +4,12 @@ import { TYPING_DELAY_MS, controlFor, focusKeyOf, timingOf } from "./live_search
 // Around a product list and the forms that narrow it. Without JavaScript the forms submit as pages; with it each
 // change submits into the list's Turbo frame, so only the list is drawn again.
 export default class extends Controller {
-  static targets = ["count", "status"]
+  static targets = ["count", "status", "submit"]
+
+  // Every change already filters, so a button to filter would only suggest it is needed.
+  submitTargetConnected(button) {
+    button.hidden = true
+  }
 
   disconnect() {
     clearTimeout(this.timer)

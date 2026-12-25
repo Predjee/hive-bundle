@@ -266,5 +266,8 @@ yiggle_hive:
     search_button: 'Zoeken'
     nothing_found: 'Niets gevonden voor “{text}”.'
     search_hint: 'Typ waar je naar op zoek bent.'
+    availability: 'Beschikbaarheid'
+    from: 'Vanaf'
+    to: 'Tot en met'
     range_from: '{label} vanaf'
     range_to: '{label} tot en met'

@@ -51,7 +51,7 @@ final readonly class CatalogFilters
         $selection = new CatalogFilterSelection(array_filter($chosen), array_filter($bounds, static fn (array $bound): bool => $bound !== [
             'min' => null,
             'max' => null,
-        ]), array_keys($chosen), availableOnly: $visitor->availableOnly);
+        ]), array_keys($chosen), availableOnly: $visitor->availableOnly, spans: array_keys($bounds));
 
         return new CatalogQuery($locale, $text, $categoryId, $selection, paging: new CatalogPaging($limit, $offset));
     }
@@ -80,7 +80,7 @@ final readonly class CatalogFilters
     {
         $filters = array_values(array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $this->attributes->all())));
         if ($this->stock->anyCounted()) {
-            $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.available_only', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
+            $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.availability', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
                 'yes' => [
                     'label' => $this->translator->trans('yiggle_hive.catalog.available_only', [], 'yiggle_hive', $query->locale),
                     'count' => $result->total,
@@ -123,7 +123,7 @@ final readonly class CatalogFilters
         $code = $attribute->getCode()->value;
         if ($kind === FilterKind::Range) {
             return isset($query->filters->ranges[$code]) || $this->heldByFound($attribute, $result)
-                ? new CatalogFilter($code, $label, CatalogFilter::RANGE, min: self::bound($query->filters->ranges[$code]['min'] ?? null), max: self::bound($query->filters->ranges[$code]['max'] ?? null))
+                ? new CatalogFilter($code, $label, CatalogFilter::RANGE, range: new CatalogRange(self::bound($query->filters->ranges[$code]['min'] ?? null), self::bound($query->filters->ranges[$code]['max'] ?? null), self::bound($result->spans[$code]['min'] ?? null), self::bound($result->spans[$code]['max'] ?? null)))
                 : null;
         }
         $choices = $kind === FilterKind::Choice ? $this->choices($attribute, $query, $result) : [];

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Website;
 
 /**
  * One filter of a product list: a property visitors filter on, with its choices and how many products each has, or
- * the bounds a visitor entered for a number.
+ * a number's range.
  *
  * @api
  */
@@ -29,8 +29,7 @@ final readonly class CatalogFilter
         public string $label,
         public string $kind,
         public array $choices = [],
-        public ?string $min = null,
-        public ?string $max = null,
+        public ?CatalogRange $range = null,
     ) {
     }
 }
