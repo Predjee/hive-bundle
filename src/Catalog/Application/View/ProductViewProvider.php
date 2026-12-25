@@ -10,7 +10,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 /**
  * @internal
  */
-final readonly class ProductViewProvider implements ProductViewProviderInterface
+final readonly class ProductViewProvider implements ProductViewProviderInterface, ProductViewsInterface
 {
     public function __construct(
         private ProductRepositoryInterface $products,
@@ -36,7 +36,7 @@ final readonly class ProductViewProvider implements ProductViewProviderInterface
     }
 
     #[\Override]
-    public function products(array $productIds, string $locale): array
+    public function ofProducts(array $productIds, string $locale): array
     {
         return $this->builder->buildAll([...$this->products->ofIds($productIds)], $locale);
     }

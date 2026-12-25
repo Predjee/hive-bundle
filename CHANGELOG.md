@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [0.11.0] - 2026-12-25
+
+Choose per block: products, shop and templates from this bundle, from your own system, or both.
+
 ### Added
 
 - **Overriding one block.** The templates of the catalogue, the shop and the forms are cut into blocks, and
@@ -14,7 +20,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   names the overrides whose original changed. See [Templates](docs/developer/extending/templates.md).
 - **Ports beside the catalogue.** `ProductDirectoryInterface`, `ProductCollectionsInterface`, `OfferChangesInterface` and
   `LowStockLevelsInterface` give your code what the shop uses: the product of a variant, categories and types to choose
-  from, telling that a price changed elsewhere, and from which number an item runs low. `ProductViewProviderInterface`
+  from, telling that a price changed elsewhere, and from which number an item runs low. `ProductViewsInterface`
   reads many products at once.
 
 - **Products from another system.** `ProductSyncInterface` brings in products from a PIM or ERP with their variants,

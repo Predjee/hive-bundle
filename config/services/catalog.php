@@ -37,6 +37,7 @@ use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHa
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChanges;
@@ -183,6 +184,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OfferChangesInterface::class, OfferChanges::class);
     $services->alias(PlacementRepositoryInterface::class, DoctrinePlacementRepository::class);
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
+    $services->alias(ProductViewsInterface::class, ProductViewProvider::class);
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class);
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);

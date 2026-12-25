@@ -86,7 +86,8 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Catalog\Application\Stock\StockInterface` | Read how many units of a product without variants or a variant are on hand (`null`: not counted, always available), or of several at once with `onHandOf()`, take sold units, put returned ones back and run something while nobody else can change the count (`exclusively()`); `take()` throws `Catalog\Domain\Model\NotEnoughStock` and changes nothing when too few are left. Catalog only. |
 | `Catalog\Application\Stock\LowStockLevelsInterface` | Read from how many units left an item runs low. |
 | `Catalog\Application\Sync\ProductSyncInterface` | Bring in products from another system and keep them up to date ([Products from another system](extending/products-from-elsewhere.md)). |
-| `Catalog\Application\View\ProductViewProviderInterface` | Read a product, a variant or many products at once, in one language. |
+| `Catalog\Application\View\ProductViewProviderInterface` | Read a product or a variant, in one language. |
+| `Catalog\Application\View\ProductViewsInterface` | Read many products at once, with their variants. |
 | `Catalog\Application\Product\ProductDirectoryInterface` | Find the product of a variant, the article numbers of items, and which of the products you keep data for are gone for good. |
 | `Catalog\Application\Website\ProductCollectionsInterface` | List categories and product types, and the ids of the products shown in one. |
 | `Catalog\Application\Website\OfferChangesInterface` | Tell that a price or number you keep yourself changed: the product's cached pages go and it is indexed again. |

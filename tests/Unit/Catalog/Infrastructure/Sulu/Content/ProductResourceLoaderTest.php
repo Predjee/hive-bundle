@@ -50,10 +50,4 @@ final class RecordingProductViews implements ProductViewProviderInterface
     {
         return null;
     }
-
-    #[\Override]
-    public function products(array $productIds, string $locale): array
-    {
-        return [];
-    }
 }

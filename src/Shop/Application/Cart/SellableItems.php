@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
-use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
@@ -19,7 +19,7 @@ use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 final readonly class SellableItems
 {
     public function __construct(
-        private ProductViewProviderInterface $products,
+        private ProductViewsInterface $products,
         private Prices $prices,
         private ShopAvailability $availability,
         private ClockInterface $clock,
@@ -41,7 +41,7 @@ final readonly class SellableItems
      */
     public function all(array $items, string $locale, ?string $ownOrder = null): array
     {
-        return $this->sellable($items, $this->products->products(array_values(array_unique($items)), $locale), $ownOrder);
+        return $this->sellable($items, $this->products->ofProducts(array_values(array_unique($items)), $locale), $ownOrder);
     }
 
     /**
@@ -53,7 +53,7 @@ final readonly class SellableItems
      */
     public function ofProducts(array $productIds, string $locale): array
     {
-        $products = $this->products->products($productIds, $locale);
+        $products = $this->products->ofProducts($productIds, $locale);
         $items = [];
         foreach ($products as $id => $product) {
             $itemIds = $product->identity->axes === [] ? [$id] : array_filter(array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $product->shownVariants()));

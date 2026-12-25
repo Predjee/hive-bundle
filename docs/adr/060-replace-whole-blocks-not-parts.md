@@ -11,8 +11,9 @@ that are switched on. Moves the CRM of [ADR 038](038-release-based-contracts.md)
 - **Sites arrive with systems of their own:** a PIM such as Akeneo, a shop such as Sylius, a CRM such as HubSpot. They
   want the rest of Yiggle Hive around it.
 - **How loose the slices are differs.** The catalogue uses nothing but `Shared`. Every other slice is built on forms.
-  Payment, orders, tax and discounts use each other in both directions. At the time of this decision the shop used 51 `@internal` types of other
-  contexts besides `Shared`, which a package outside this repository cannot.
+  Payment, orders, tax and discounts use each other in both directions. At the time of this decision the shop used 51
+  `@internal` types of other contexts besides `Shared`, 14 of them of the catalogue; a package outside this repository
+  cannot.
 - **Money has one owner.** Two systems that both work out a price, count the uses of a code or hold stock will disagree,
   and the customer pays for it.
 - After 1.0 an interface cannot change freely, so the seams have to be drawn, and tried, before it.

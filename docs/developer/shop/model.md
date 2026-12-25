@@ -4,7 +4,7 @@
 > **What you will know:** its tables, how long a cart lives, and where every line of an order comes from.
 
 Terms are those of the [glossary](glossary.md). The shop reads the catalogue through `@api` types only: products as
-`ProductViewProviderInterface` gives them, ids through `ProductDirectoryInterface`, stock through `StockInterface` and
+`ProductViewsInterface` gives them, ids through `ProductDirectoryInterface`, stock through `StockInterface` and
 `LowStockLevelsInterface`. It never queries the catalogue's tables.
 
 ## Tables

@@ -6,9 +6,11 @@
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration adds
    `source`, `source_fields` and `source_gone` to `hive_catalog_products` and creates `hive_catalog_product_syncs`.
-2. **Your own `Catalog\Application\View\ProductViewProviderInterface`.** Add
-   `products(array $productIds, string $locale): array`: the views by product id, in the order asked, leaving out an id
-   without a product.
+2. **Your own templates.** Nothing has to change. To make them shorter, `bin/console yiggle:hive:template` starts an override
+   with one block; run `yiggle:hive:check` afterwards, and once `yiggle:hive:template <name> --accept` for overrides you made
+   before, so the next update can say what changed.
+3. **Your own `StockInterface`.** Set `catalog.count_stock: false` when editors should no longer see fields for stock. Items
+   now also run low when your service counts them; implement `LowStockLevelsInterface` to give the numbers yourself.
 
 ## 0.9 to 0.10
 
