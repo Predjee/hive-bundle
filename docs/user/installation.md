@@ -63,17 +63,26 @@ composer require yiggle/hive-bundle
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
-the website routes (`/_hive/…`), the admin routes and the Stimulus controllers:
+the website routes (`/_hive/…`), the admin routes and the Stimulus controllers, and asks what your site will use:
 
 ```bash
 bin/console yiggle:hive:install
 ```
 
+| Question | Answers |
+|----------|---------|
+| Where do you keep your products? | Nowhere, in this site ([the catalogue](catalog/setting-up.md)), or in a system a bridge connects |
+| What do you sell them with? | Nothing, the bundle's [shop](shop.md), or another shop a bridge connects |
+| Do forms take payments? | No, or yes ([payments](payments.md)); a shop always does |
+
+The answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
+alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`.
+
 It writes `config/routes/yiggle_hive.yaml` unless your routes already import the bundle's, registers the controllers
 in `assets/controllers.json` (see [step 4](#4-enable-the-website-controllers)) and never overwrites what is there, so
 running it again is safe.
 
-No configuration file is needed. Set the sender, and the Mollie key when you take payments, in `.env.local`:
+A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 
 ```dotenv
 YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.com

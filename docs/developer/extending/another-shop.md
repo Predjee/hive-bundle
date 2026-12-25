@@ -102,6 +102,13 @@ Let the other shop call a webhook of yours, and pass it on with the product's id
 $this->offerChanges->changed($productId);
 ```
 
+## Offer it in the installer
+
+A bridge you share between sites can be one of the answers of `bin/console yiggle:hive:install`. Implement
+`Shared\Application\Install\InstallChoiceInterface` (`@api`): which question it answers (`InstallBlock::Shop`, or
+`InstallBlock::Pim` for a PIM), its name, the configuration it needs, such as `catalog.count_stock: false`, and what is left to
+do by hand. The class is found by itself, and `--shop=<key>` chooses it without a question.
+
 ## Check your site's templates
 
 `hive_cart_link()` and `hive_withdrawal_link()` belong to the bundle's own shop and do not exist without it. Link to the

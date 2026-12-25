@@ -91,6 +91,9 @@ explains why.
    bin/console yiggle:hive:install
    ```
 
+   It asks where you keep products, what you sell them with and whether forms take payments, and writes the
+   configuration. In a script: `yiggle:hive:install --pim=own --shop=own --payments`.
+
 2. Create the tables:
 
    ```bash
@@ -114,11 +117,11 @@ explains why.
    bin/console yiggle:hive:check
    ```
 
-7. For the catalogue, set `yiggle_hive.catalog.enabled: true` and migrate again. For search and filters, add a SEAL
+7. To add the catalogue later, set `yiggle_hive.catalog.enabled: true`. For search and filters, add a SEAL
    engine (`composer require cmsig/seal-loupe-adapter` on shared hosting) and build the index with
    `bin/console cmsig:seal:reindex --index=hive_catalog --drop`; see
    [Search and filters](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/search.md).
-   For the shop, also set `commerce.enabled` and `shop.enabled`; [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md)
+   To add the shop later, set `commerce.enabled` and `shop.enabled` too; [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md)
    takes you from a price to the first order.
 8. Grant the *Yiggle Hive* permissions to a role, add a form under *Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.

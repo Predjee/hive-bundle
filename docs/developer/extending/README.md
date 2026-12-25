@@ -24,6 +24,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Show something of your own with every product on the website | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
 | Sell with another shop, such as Sylius, from this catalogue | [Another shop](another-shop.md) | `ProductDisplayInterface`, `StockInterface` |
+| Offer your PIM or shop in the installer | [Another shop](another-shop.md#offer-it-in-the-installer) | `InstallChoiceInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |
 | Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |

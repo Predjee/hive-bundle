@@ -25,6 +25,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Another shop.** With `shop.enabled` off, a shop such as Sylius puts its prices, stock and order button in the catalogue.
   See [Another shop](docs/developer/extending/another-shop.md).
 
+- **An installer that asks.** `yiggle:hive:install` asks where you keep products, what you sell them with and whether forms
+  take payments, writes the configuration, refuses what does not go together and lists what is left to do. A bridge adds
+  itself to the answers with `InstallChoiceInterface`.
 - `catalog.count_stock: false` takes the stock fields away from editors when another system counts, and
   `yiggle:hive:check` says when that and `StockInterface` do not agree.
 

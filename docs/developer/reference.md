@@ -102,6 +102,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 
 | Tag | Added by |
 |-----|----------|
+| `yiggle_hive.install_choice` | `InstallChoiceInterface` |
 | `yiggle_hive.field_type_handler` | `#[AsFieldType]` |
 | `yiggle_hive.payment_provider` | `#[AsPaymentProvider]` |
 | `yiggle_hive.payment_reference_scheme` | `#[AsPaymentReferenceScheme]` |
