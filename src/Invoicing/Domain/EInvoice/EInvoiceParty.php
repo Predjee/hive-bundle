@@ -20,12 +20,16 @@ final readonly class EInvoiceParty
 
     private const string BELGIAN_ENTERPRISE_NUMBER = '0208';
 
+    /**
+     * @param string|null $deliveryCountry where goods went, when that is not the buyer's own address
+     */
     private function __construct(
         public string $name,
         public EInvoiceAddress $address,
         public ?EInvoiceRegistration $registration,
         public ?EInvoiceIdentifier $electronicAddress,
         public ?string $email,
+        public ?string $deliveryCountry = null,
     ) {
     }
 
@@ -65,12 +69,13 @@ final readonly class EInvoiceParty
             registration: $customer['business'] ? new EInvoiceRegistration($vatNumber, self::dutchRegistration($country, $chamberOfCommerceNumber)) : null,
             electronicAddress: BuyerElectronicAddresses::candidates($country, $vatNumber, $chamberOfCommerceNumber)[0] ?? null,
             email: null,
+            deliveryCountry: $customer['delivery']['countryCode'] ?? null,
         );
     }
 
     public function withElectronicAddress(EInvoiceIdentifier $address): self
     {
-        return new self($this->name, $this->address, $this->registration, $address, $this->email);
+        return new self($this->name, $this->address, $this->registration, $address, $this->email, $this->deliveryCountry);
     }
 
     /**

@@ -17,6 +17,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   header with the number of products. It works without JavaScript and beside a shared cache, says when a price changed or
   fewer are left, and is kept for `shop.cart_days` days. `yiggle:hive:clean-shop` deletes carts nobody uses. See
   [Selling products](docs/user/shop.md).
+- **A delivery address.** Fields can be used for a delivery name, street, postal code, city and country. The VAT on goods
+  that are sent follows the country they go to, and the order (`OrderInterface::getDeliveryAddress()`), the invoice and
+  the e-invoice name the address. Without one every amount stays as it was. See
+  [Payments](docs/user/payments.md#what-is-sold-who-buys-and-where).
 - **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
   safe beside parallel sales.
 - **Own fields on every product and variant.** `Catalog\Application\Admin\ItemFieldsInterface` adds fields to the product

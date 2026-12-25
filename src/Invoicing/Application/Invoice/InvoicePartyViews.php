@@ -51,7 +51,21 @@ final readonly class InvoicePartyViews
             ),
             taxId: $customer['taxId'],
             reference: $customer['reference'] ?? null,
+            deliveredTo: self::deliveredTo($customer['delivery'] ?? null, $locale),
         );
+    }
+
+    /**
+     * @param array{name: ?string, street: ?string, postalCode: ?string, city: ?string, countryCode: ?string}|null $delivery
+     */
+    private static function deliveredTo(?array $delivery, string $locale): ?string
+    {
+        return $delivery === null ? null : implode(', ', array_filter([
+            $delivery['name'],
+            $delivery['street'],
+            trim($delivery['postalCode'] . ' ' . $delivery['city']),
+            $delivery['countryCode'] === null ? null : self::country($delivery['countryCode'], $locale),
+        ]));
     }
 
     private static function country(string $code, string $locale): string

@@ -24,6 +24,7 @@ final readonly class OrderBuyerReader
         private PaymentMethodChoice $paymentMethods,
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
         private BillingDetailsReader $billing = new BillingDetailsReader(),
+        private DeliveryAddressReader $delivery = new DeliveryAddressReader(),
     ) {
     }
 
@@ -37,6 +38,7 @@ final readonly class OrderBuyerReader
             $customer,
             $this->billing->read($form, $data, $customer->business),
             $this->paymentMethods->chosen($form, $submission->getData()),
+            $this->delivery->read($form, $data),
         );
     }
 }

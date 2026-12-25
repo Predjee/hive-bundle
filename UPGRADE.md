@@ -5,7 +5,7 @@
 ### Steps
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
-   the shop's tables (`hive_shop_*`), whether the shop is on or not. After switching the shop on, build the search index
+   the shop's tables (`hive_shop_*`), whether the shop is on or not, and adds `delivery_*` columns to `hive_orders`. After switching the shop on, build the search index
    again: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`. A category that offers chosen filters only
    gets *Price* when an editor ticks it there.
 2. **Your own stock.** A class that implements `Catalog\Application\Stock\StockInterface` adds
@@ -23,6 +23,9 @@
    site's header. Without `symfony/scheduler`, run `yiggle:hive:clean-shop` daily.
 6. **Links to the product search** on a site in several languages: use `/_hive/<language>/catalog/search`. The address
    without a language keeps working and answers in the default one.
+7. **Your own tax regime.** `TaxTransaction` has a `delivery` address, null unless goods go to another one than the
+   customer's. A regime that taxes goods where they arrive reads it. `FieldRole` has five delivery cases, so a `match`
+   over it needs them.
 
 ## 0.8 to 0.9
 

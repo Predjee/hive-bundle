@@ -469,6 +469,11 @@ yiggle_hive:
         billing_postal_code: 'Postcode (factuur)'
         billing_street: 'Straat en huisnummer (factuur)'
         billing_city: 'Plaats (factuur)'
+        delivery_name: 'Naam op het afleveradres'
+        delivery_street: 'Straat en huisnummer van het afleveradres'
+        delivery_postal_code: 'Postcode van het afleveradres'
+        delivery_city: 'Plaats van het afleveradres'
+        delivery_country: 'Land van het afleveradres'
         buyer_reference: 'Referentie op de factuur'
         chamber_of_commerce_number: 'KvK-nummer (Nederlandse bedrijven)'
         company_name: Bedrijfsnaam

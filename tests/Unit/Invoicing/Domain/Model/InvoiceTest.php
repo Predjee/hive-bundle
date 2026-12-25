@@ -92,6 +92,7 @@ final class InvoiceTest extends TestCase
             'countryCode' => 'BE',
             'reference' => null,
             'chamberOfCommerceNumber' => null,
+            'delivery' => null,
         ], $invoice->getCustomer());
         self::assertSame('Ticket', $invoice->getLines()[0]['label']);
         self::assertSame(Invoice::INVOICE_KEY, $invoice->getIssueKey());

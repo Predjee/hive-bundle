@@ -81,14 +81,14 @@ final readonly class PeppolBisUblWriter
     }
 
     /**
-     * The tax decision sent the goods to the buyer's country; the invoice is issued when they are sold.
+     * The tax decision sent the goods to another country, the buyer's unless they gave an address elsewhere; the invoice is issued when they are sold.
      */
     private function delivery(UblDocument $ubl, EInvoiceDocument $document): void
     {
         $delivery = $ubl->group($ubl->root, 'Delivery');
         $ubl->date($delivery, 'ActualDeliveryDate', $document->header->issueDate);
         $address = $ubl->group($ubl->group($delivery, 'DeliveryLocation'), 'Address');
-        $ubl->value($ubl->group($address, 'Country'), 'IdentificationCode', $document->buyer->address->countryCode);
+        $ubl->value($ubl->group($address, 'Country'), 'IdentificationCode', $document->buyer->deliveryCountry ?? $document->buyer->address->countryCode);
     }
 
     private function paymentMeans(UblDocument $ubl, EInvoicePayment $payment, EInvoicePaymentAccount $to): void

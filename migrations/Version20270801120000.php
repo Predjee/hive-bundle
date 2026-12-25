@@ -16,11 +16,14 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
+ * @phpstan-import-type ColumnSpec from MigrationSchema
  * @phpstan-import-type TableSpec from MigrationSchema
  */
 final class Version20270801120000 extends AbstractMigration
 {
     private const string FORMS = 'hive_forms';
+
+    private const string ORDERS = 'hive_orders';
 
     private const array UUID = [
         Types::STRING, [
@@ -116,6 +119,37 @@ final class Version20270801120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array ORDER_DELIVERY_COLUMNS = [
+        'delivery_name' => [
+            Types::STRING, [
+                'length' => 160,
+                'notnull' => false,
+            ]],
+        'delivery_street' => [
+            Types::STRING, [
+                'length' => 160,
+                'notnull' => false,
+            ]],
+        'delivery_postal_code' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+        'delivery_city' => [
+            Types::STRING, [
+                'length' => 80,
+                'notnull' => false,
+            ]],
+        'delivery_country' => [
+            Types::STRING, [
+                'length' => 2,
+                'notnull' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
@@ -128,9 +162,11 @@ final class Version20270801120000 extends AbstractMigration
         $this->abortIf(! $schema->hasTable(self::FORMS), self::FORMS . ' does not exist: earlier migrations have not run.');
 
         $missing = array_filter(self::SHOP_TABLES, static fn (string $table): bool => ! $schema->hasTable($table), \ARRAY_FILTER_USE_KEY);
-        if ($missing !== []) {
-            $this->migrateTo($schema, MigrationSchema::withTables($schema, $missing, $this->tableOptions($schema->getTable(self::FORMS))));
+        $to = $missing === [] ? $schema : MigrationSchema::withTables($schema, $missing, $this->tableOptions($schema->getTable(self::FORMS)));
+        if (! $schema->getTable(self::ORDERS)->hasColumn('delivery_street')) {
+            $to = MigrationSchema::withColumns($to, self::ORDERS, self::ORDER_DELIVERY_COLUMNS);
         }
+        $this->migrateTo($schema, $to);
     }
 
     #[\Override]

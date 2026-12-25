@@ -10,6 +10,7 @@ use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Application\Sales;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 
 /**
  * The VAT on a receipt, decided for the customer the answers describe. The customer is only read when a line needs
@@ -34,6 +35,15 @@ final readonly class ReceiptTaxes
      */
     public function price(PendingReceipt $pending, FormInterface $form, array $visibleAnswers): ReceiptLines
     {
-        return $pending->price($this->taxes, fn (): CustomerTaxProfile => $this->customers->read($form, $this->sales?->of($form) ?? new Sales(), $visibleAnswers));
+        return $pending->price(
+            $this->taxes,
+            fn (): CustomerTaxProfile => $this->customers->read($form, $this->sales($form), $visibleAnswers),
+            fn (): ?TaxAddress => $this->customers->delivery($form, $this->sales($form), $visibleAnswers),
+        );
+    }
+
+    private function sales(FormInterface $form): Sales
+    {
+        return $this->sales?->of($form) ?? new Sales();
     }
 }

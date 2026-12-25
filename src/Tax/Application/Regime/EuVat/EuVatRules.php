@@ -22,7 +22,8 @@ use Yiggle\Hive\Tax\Application\TaxRates;
  * - goods sent and digital services: an EU business with a valid VAT number is reverse charged; an EU consumer abroad
  *   pays their country's rate when the seller is above the EU threshold, the seller's below it; outside the EU goods
  *   sent are an export at 0%, and something digital carries the seller's VAT unless the seller is registered in the
- *   customer's country, which then charges its own rate;
+ *   customer's country, which then charges its own rate; goods sent abroad for a business with a VAT number of the
+ *   seller's own country carry the seller's VAT, because only another country's number makes them a sale abroad;
  * - an event attended online: the same, but an EU consumer abroad always pays their country's rate (no threshold
  *   applies), a customer outside the EU the seller's.
  *
@@ -76,6 +77,7 @@ final readonly class EuVatRules
     {
         return match (true) {
             ! $customerInEu => $this->outsideEu($customer, $question),
+            $question->customer->registeredWithSeller => $this->atRateOf($question->seller->country, $question, TaxScheme::Origin),
             $question->customer->business && $question->customer->validVatNumber => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
             $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->seller->aboveEuThreshold => $this->atRateOf($question->seller->country, $question, TaxScheme::Origin),
             default => $this->atRateOf($customer, $question, TaxScheme::Destination)

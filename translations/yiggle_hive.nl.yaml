@@ -134,6 +134,7 @@ yiggle_hive:
       payment_instructions: 'Zo betaal je'
     invoice:
       invoice: Factuur
+      delivered_to: 'Afgeleverd bij'
       credit_note: Creditfactuur
       date: Datum
       credits: 'Corrigeert factuur %number%'

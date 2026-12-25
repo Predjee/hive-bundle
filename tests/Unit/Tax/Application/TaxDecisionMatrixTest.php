@@ -50,7 +50,7 @@ use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
  * with a faked EU VAT register when a case sets `vies`.
  *
  * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
- * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, taxId: ?string}, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
+ * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, taxId: ?string, deliveryCountry?: string}, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
  * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, ratePpm: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
@@ -128,11 +128,12 @@ final class TaxDecisionMatrixTest extends TestCase
             'country' => [CoreFieldType::COUNTRY, FieldRole::BillingCountry],
             'companyName' => ['text', FieldRole::CompanyName],
             'taxId' => ['text', FieldRole::TaxId],
+            'deliveryCountry' => [CoreFieldType::COUNTRY, FieldRole::DeliveryCountry],
         ] as $name => [$type, $role]) {
             self::field($step, $name, $type, [
                 'role' => $role->value,
             ]);
-            $data[$name] = $case['answers'][$name];
+            $data[$name] = $case['answers'][$name] ?? null;
         }
         $settings = new PaymentSettings()->withOwnCustomers(Buyers::from($case['buyers']), SalesRegion::from($case['salesRegion']));
         $seller = new FixedSellerTaxProfile('NL', registeredIn: $case['sellerRegisteredOutsideEu'] ?? []);

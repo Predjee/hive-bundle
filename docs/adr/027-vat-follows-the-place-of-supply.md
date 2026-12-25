@@ -25,6 +25,7 @@ articles 44, 45, 53, 54, 58 and 59c, and the distance sales rules of article 33)
 | An event or activity attended online, live-streamed (from 2025) | the customer's country, **no threshold** | the customer's country, reverse charged | art. 54(1) second subparagraph, 53 last sentence, 44, 196 |
 | Another service (membership, fee, advice) | the seller's country, also outside the EU | the customer's country, reverse charged | art. 45, 44, 196 |
 | Goods sent to the customer | the customer's country, or the seller's below the threshold | the customer's country, intra-community supply at 0% | art. 33, 59c, 138; export art. 146 |
+| Goods sent to another address than the billing address (0.10) | as above, with the country the goods arrive in | the country the goods arrive in at 0%, when the VAT number is not one of the seller's country; else the seller's country | art. 32, 33, 138(1)(b) |
 | Goods collected at the seller or the event | the seller's country | the seller's country | art. 31 |
 | Digital services (download, online access, recorded streaming) | the customer's country, or the seller's below the threshold | the customer's country, reverse charged | art. 58, 59c, 44, 196; outside the EU art. 59 |
 

@@ -51,7 +51,7 @@ final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements 
     #[\Override]
     public function getFieldRoles(): array
     {
-        return [FieldRole::BillingCountry];
+        return [FieldRole::BillingCountry, FieldRole::DeliveryCountry];
     }
 
     #[\Override]

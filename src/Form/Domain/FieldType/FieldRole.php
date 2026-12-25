@@ -19,6 +19,11 @@ enum FieldRole: string
     case BillingPostalCode = 'billing_postal_code';
     case BillingStreet = 'billing_street';
     case BillingCity = 'billing_city';
+    case DeliveryName = 'delivery_name';
+    case DeliveryStreet = 'delivery_street';
+    case DeliveryPostalCode = 'delivery_postal_code';
+    case DeliveryCity = 'delivery_city';
+    case DeliveryCountry = 'delivery_country';
     case BuyerReference = 'buyer_reference';
     case CompanyName = 'company_name';
     case TaxId = 'tax_id';
@@ -36,7 +41,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::TaxId, self::BillingRegion => true,
-            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::BuyerReference, self::ChamberOfCommerceNumber => false,
+            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::DeliveryName, self::DeliveryStreet, self::DeliveryPostalCode, self::DeliveryCity, self::DeliveryCountry, self::CompanyName, self::BuyerReference, self::ChamberOfCommerceNumber => false,
         };
     }
 
@@ -47,7 +52,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::FirstName, self::LastName => false,
-            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::TaxId, self::BuyerReference, self::ChamberOfCommerceNumber => true,
+            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::DeliveryName, self::DeliveryStreet, self::DeliveryPostalCode, self::DeliveryCity, self::DeliveryCountry, self::CompanyName, self::TaxId, self::BuyerReference, self::ChamberOfCommerceNumber => true,
         };
     }
 }

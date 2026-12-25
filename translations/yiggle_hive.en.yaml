@@ -134,6 +134,7 @@ yiggle_hive:
       payment_instructions: 'How to pay'
     invoice:
       invoice: Invoice
+      delivered_to: 'Delivered to'
       credit_note: 'Credit note'
       date: Date
       credits: 'Corrects invoice %number%'

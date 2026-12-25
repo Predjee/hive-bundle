@@ -26,6 +26,11 @@ interface OrderInterface
      */
     public function getCustomer(): CustomerTaxProfile;
 
+    /**
+     * Where the goods go; null when the customer gave no address of its own for them, so the billing address counts.
+     */
+    public function getDeliveryAddress(): ?DeliveryAddress;
+
     public function getCurrency(): string;
 
     /**

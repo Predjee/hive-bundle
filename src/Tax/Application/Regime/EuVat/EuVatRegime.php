@@ -51,15 +51,13 @@ final readonly class EuVatRegime implements TaxRegimeInterface
             array_map(static fn (TaxJurisdiction $registration): string => $registration->country, $transaction->sellerRegistrations),
             static fn (string $country): bool => ! EuMemberStates::contains($country),
         )));
-        $customer = $transaction->customer;
-
         $decisions = [];
         foreach ($transaction->lines as $line) {
             $decisions[$line->key] = $this->rules->decide(new EuVatQuestion(
                 category: $line->category,
                 seller: new EuVatSeller($transaction->seller->country, $aboveThreshold, $registeredOutsideEu),
                 date: $transaction->date,
-                customer: new EuVatCustomer($customer->country, $customer->business, self::hasValidVatNumber($customer)),
+                customer: self::customer($transaction, $line->supplyKind),
                 supplyKind: $line->supplyKind,
             ));
         }
@@ -98,14 +96,31 @@ final readonly class EuVatRegime implements TaxRegimeInterface
     }
 
     /**
+     * Goods sent are taxed where they arrive, everything else where the customer is.
+     */
+    private static function customer(TaxTransaction $transaction, SupplyKind $sold): EuVatCustomer
+    {
+        $customer = $transaction->customer;
+        $home = $transaction->seller->country;
+        $valid = self::hasValidVatNumber($customer, $home);
+
+        return new EuVatCustomer(
+            $sold === SupplyKind::GoodsSent ? $transaction->delivery->country ?? $customer->country : $customer->country,
+            $customer->business,
+            $valid,
+            $valid && ($customer->country ?? $home) === $home,
+        );
+    }
+
+    /**
      * Issued by its own country, and not left unchecked or rejected by the register.
      */
-    private static function hasValidVatNumber(CustomerTaxProfile $customer): bool
+    private static function hasValidVatNumber(CustomerTaxProfile $customer, string $home): bool
     {
         if (! $customer->business || $customer->taxId === null || ! $customer->taxIdCheck->counts()) {
             return false;
         }
 
-        return VatNumber::fromPrefixed($customer->taxId)?->country() === $customer->country;
+        return VatNumber::fromPrefixed($customer->taxId)?->country() === ($customer->country ?? $home);
     }
 }

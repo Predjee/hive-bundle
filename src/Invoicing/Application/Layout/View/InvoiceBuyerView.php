@@ -19,12 +19,16 @@ final readonly class InvoiceBuyerView
 
     public ?string $countryName;
 
+    /**
+     * @param string|null $deliveredTo where the goods went on one line, when that is another address
+     */
     public function __construct(
         public ?string $name,
         public ?string $companyName,
         InvoiceAddressView $address,
         public ?string $taxId,
         public ?string $reference,
+        public ?string $deliveredTo = null,
     ) {
         $this->street = $address->street;
         $this->postalCode = $address->postalCode;

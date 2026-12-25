@@ -54,9 +54,9 @@ final class CountryFieldTypeHandlerTest extends TestCase
         self::assertNull($handler->prefillValue([], '<b>'));
     }
 
-    public function testACountryFieldOffersTheBillingCountryRole(): void
+    public function testACountryFieldOffersTheCountriesOfBothAddresses(): void
     {
-        self::assertSame([FieldRole::BillingCountry], new CountryFieldTypeHandler(new IdentityTranslator())->getFieldRoles());
+        self::assertSame([FieldRole::BillingCountry, FieldRole::DeliveryCountry], new CountryFieldTypeHandler(new IdentityTranslator())->getFieldRoles());
         self::assertSame([], new EmailFieldTypeHandler(new IdentityTranslator())->getFieldRoles());
     }
 }

@@ -110,6 +110,10 @@ Three facts decide which VAT each customer pays. None of them is a question on a
     *Country* field *Used for* the *Billing country*, and where taxes differ per state or province fields for the
     *Billing state or province* and *Billing postal code*; the table above shows what the country changes. A note
     beside the question says what customers outside your rules' reach pay.
+- **Goods sent to another address.** Add a yes-or-no field such as *Deliver to another address* and, shown only when it
+  is ticked, fields *Used for* the delivery name, street, postal code, city and country. The VAT on products you send
+  then follows the country they go to; everything else keeps following the billing country. Products sent abroad for a
+  business with a VAT number of your own country carry your VAT. The order and the invoice name the address.
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no

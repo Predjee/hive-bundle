@@ -2267,6 +2267,186 @@
         "ratePpm": 210000,
         "jurisdiction": "NL"
       }
+    },
+    {
+      "case": "Delivery: a Dutch consumer sends goods to BE, above the threshold: BE rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "NL",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "BE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Delivery: a Dutch consumer sends goods to DE, below the threshold: the seller's rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "answers": {
+        "country": "NL",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "DE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Delivery: a Belgian consumer has goods sent within NL: the seller's rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "NL"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Delivery: a Dutch consumer sends goods outside the EU: an export at 0%",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "NL",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "US"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "Delivery: a Dutch business with a VAT number sends goods to BE: the seller's rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "NL",
+        "companyName": "Bakker BV",
+        "taxId": "NL123456789B01",
+        "deliveryCountry": "BE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Delivery: a Belgian business has goods sent within NL: never reverse charged",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Bakker NV",
+        "taxId": "BE0123456789",
+        "deliveryCountry": "NL"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Delivery: a German business has goods sent to BE: reverse charged where they arrive",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "DE",
+        "companyName": "Backer GmbH",
+        "taxId": "DE123456789",
+        "deliveryCountry": "BE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Delivery: something digital follows the billing country, not the parcel",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "DE",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "BE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 190000,
+        "jurisdiction": "DE"
+      }
+    },
+    {
+      "case": "Delivery: a shop for the own country ignores the delivery country",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "home_country",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "NL",
+        "companyName": null,
+        "taxId": null,
+        "deliveryCountry": "BE"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
     }
   ]
 }

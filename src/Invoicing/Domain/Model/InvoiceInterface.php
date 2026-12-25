@@ -43,6 +43,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
  *     countryCode?: string,
  *     reference?: ?string,
  *     chamberOfCommerceNumber?: ?string,
+ *     delivery?: array{name: ?string, street: ?string, postalCode: ?string, city: ?string, countryCode: ?string}|null,
  * }
  * @phpstan-type Tax array{
  *     category: string,

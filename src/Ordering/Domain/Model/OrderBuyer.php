@@ -17,6 +17,7 @@ final readonly class OrderBuyer
         public CustomerTaxProfile $customer = new CustomerTaxProfile(),
         public BillingDetails $billing = new BillingDetails(),
         public OrderPaymentMethod $paymentMethod = OrderPaymentMethod::Online,
+        public DeliveryAddress $delivery = new DeliveryAddress(),
     ) {
     }
 }

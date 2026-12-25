@@ -4,4 +4,5 @@
     {{ 'yiggle_hive.commerce.invoice.date'|trans }}: {{ invoice.date }}
     {% if invoice.creditedNumber %}<br>{{ 'yiggle_hive.commerce.invoice.credits'|trans({'%number%': invoice.creditedNumber}) }}{% endif %}
     {% if invoice.buyer.reference %}<br>{{ 'yiggle_hive.commerce.invoice.reference'|trans }}: {{ invoice.buyer.reference }}{% endif %}
+    {% if invoice.buyer.deliveredTo %}<br>{{ 'yiggle_hive.commerce.invoice.delivered_to'|trans }}: {{ invoice.buyer.deliveredTo }}{% endif %}
 </p>

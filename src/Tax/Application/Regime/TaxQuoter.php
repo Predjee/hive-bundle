@@ -78,8 +78,9 @@ final readonly class TaxQuoter
 
     /**
      * @param list<TaxLine> $lines
+     * @param TaxAddress|null $delivery where goods are sent when that is not the customer's own address
      */
-    public function quote(CustomerTaxProfile $customer, array $lines): TaxQuote
+    public function quote(CustomerTaxProfile $customer, array $lines, ?TaxAddress $delivery = null): TaxQuote
     {
         $seller = $this->seller->getJurisdiction();
         $exempt = [];
@@ -97,7 +98,7 @@ final readonly class TaxQuoter
             return $quote;
         }
 
-        $transaction = new TaxTransaction($seller, $this->seller->registrations(), $customer, $this->clock->now(), $taxable);
+        $transaction = new TaxTransaction($seller, $this->seller->registrations(), $customer, $this->clock->now(), $taxable, $delivery);
 
         return $quote->with($this->regime()->quote($transaction));
     }

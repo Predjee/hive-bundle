@@ -59,10 +59,30 @@ final readonly class CustomerTaxProfileReader
         );
     }
 
+    /**
+     * Where goods are sent when the customer gave another address for them. Null follows the billing address.
+     *
+     * @param array<string, mixed> $visibleData answers keyed by step uuid, hidden fields already removed
+     */
+    public function delivery(FormInterface $form, Sales $sales, array $visibleData): ?TaxAddress
+    {
+        $answers = RoleAnswers::of($form, $visibleData);
+        $country = self::country($sales, $answers, FieldRole::DeliveryCountry);
+
+        return $country === null ? null : new TaxAddress($country, postalCode: $answers->text(FieldRole::DeliveryPostalCode, TaxAddress::MAX_POSTAL_CODE_LENGTH));
+    }
+
+    private static function country(Sales $sales, RoleAnswers $answers, FieldRole $role): ?string
+    {
+        $country = $answers->answer($role);
+
+        return $sales->isAbroad() && \is_string($country) && preg_match('/^[A-Z]{2}$/D', $country) === 1 && Countries::exists($country) ? $country : null;
+    }
+
     private function address(Sales $sales, RoleAnswers $answers): ?TaxAddress
     {
-        $country = $answers->answer(FieldRole::BillingCountry);
-        if (! $sales->isAbroad() || ! \is_string($country) || preg_match('/^[A-Z]{2}$/D', $country) !== 1 || ! Countries::exists($country)) {
+        $country = self::country($sales, $answers, FieldRole::BillingCountry);
+        if ($country === null) {
             return null;
         }
 

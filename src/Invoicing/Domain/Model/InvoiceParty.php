@@ -54,6 +54,7 @@ final class InvoiceParty
     {
         $customer = $order->getCustomer();
         $billing = $order->getBilling();
+        $delivery = $order->getDeliveryAddress();
 
         return [
             'country' => $customer->country,
@@ -67,6 +68,13 @@ final class InvoiceParty
             'countryCode' => $customer->country ?? $shop->business()->country(),
             'reference' => $billing->reference,
             'chamberOfCommerceNumber' => $billing->chamberOfCommerceNumber,
+            'delivery' => $delivery === null ? null : [
+                'name' => $delivery->name,
+                'street' => $delivery->street,
+                'postalCode' => $delivery->postalCode,
+                'city' => $delivery->city,
+                'countryCode' => $delivery->country,
+            ],
         ];
     }
 }

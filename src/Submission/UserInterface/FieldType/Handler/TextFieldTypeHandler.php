@@ -36,6 +36,10 @@ final class TextFieldTypeHandler extends AbstractFieldTypeHandler implements Web
             FieldRole::BillingPostalCode,
             FieldRole::BillingCity,
             FieldRole::BillingRegion,
+            FieldRole::DeliveryName,
+            FieldRole::DeliveryStreet,
+            FieldRole::DeliveryPostalCode,
+            FieldRole::DeliveryCity,
         ];
     }
 

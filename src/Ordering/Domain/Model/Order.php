@@ -43,6 +43,9 @@ final class Order implements OrderInterface
     #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
     private BillingDetails $billing;
 
+    #[ORM\Embedded(class: DeliveryAddress::class, columnPrefix: 'delivery_')]
+    private DeliveryAddress $delivery;
+
     #[ORM\Column(name: 'payment_method', length: 20, enumType: OrderPaymentMethod::class, options: [
         'default' => 'online',
     ])]
@@ -82,6 +85,7 @@ final class Order implements OrderInterface
         $this->id = Uuid::v7()->toRfc4122();
         $this->customer = $buyer->customer;
         $this->billing = $buyer->billing;
+        $this->delivery = $buyer->delivery;
         $this->paymentMethod = $buyer->paymentMethod;
         $this->currency = new Money(0, $currency)->currency;
         $this->lines = new ArrayCollection();
@@ -126,6 +130,12 @@ final class Order implements OrderInterface
     public function getBilling(): BillingDetails
     {
         return $this->billing;
+    }
+
+    #[\Override]
+    public function getDeliveryAddress(): ?DeliveryAddress
+    {
+        return $this->delivery->isEmpty() ? null : $this->delivery;
     }
 
     public function getCurrency(): string
@@ -223,11 +233,9 @@ final class Order implements OrderInterface
      */
     public function cancelUnpaid(\DateTimeImmutable $at): bool
     {
-        if ($this->getState() !== OrderState::Placed || ! $this->offlinePayments()->isEmpty()) {
-            return false;
-        }
-
-        return $this->moveTo($this->lifecycle->cancelled($at));
+        return $this->getState() === OrderState::Placed
+            && $this->offlinePayments()->isEmpty()
+            && $this->moveTo($this->lifecycle->cancelled($at));
     }
 
     /**
@@ -259,11 +267,8 @@ final class Order implements OrderInterface
 
     private function moveTo(?OrderLifecycle $next): bool
     {
-        if ($next === null) {
-            return false;
-        }
-        $this->lifecycle = $next;
+        $this->lifecycle = $next ?? $this->lifecycle;
 
-        return true;
+        return $next !== null;
     }
 }

@@ -14,6 +14,7 @@ use Yiggle\Hive\Tax\Application\Regime\TaxLine;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuote;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 
 /**
  * Taxed lines wait until the whole sale is known, so every line's tax is decided in one quote. An item's own category
@@ -54,8 +55,9 @@ final class PendingReceipt
 
     /**
      * @param \Closure(): CustomerTaxProfile $customer read only when a line carries tax
+     * @param \Closure(): ?TaxAddress $delivery read only then too: where goods go when that is another address
      */
-    public function price(TaxQuoter $taxes, \Closure $customer): ReceiptLines
+    public function price(TaxQuoter $taxes, \Closure $customer, \Closure $delivery): ReceiptLines
     {
         // Asking whether tax is charged reads the settings, so only a receipt with taxed lines asks.
         $taxLines = $this->taxLines();
@@ -63,7 +65,7 @@ final class PendingReceipt
             $taxLines = [];
         }
         $profile = $taxLines === [] ? null : $customer();
-        $quote = $profile === null ? null : $taxes->quote($profile, $taxLines);
+        $quote = $profile === null ? null : $taxes->quote($profile, $taxLines, $delivery());
         $receipt = new ReceiptLines(BuyerKind::fromBusiness($profile->business ?? false));
         foreach ($this->lines as $index => $line) {
             $receipt->add($line instanceof ReceiptLine ? $line : self::priced($line, self::key($index), $quote));

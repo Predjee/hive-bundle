@@ -28,7 +28,7 @@ final class PendingReceiptTest extends TestCase
         ], self::line('Livestream'));
         $receipt->addTaxed(1000, $config, self::line('Recording'), itemSupplyKind: SupplyKind::VirtualEvent);
 
-        $lines = $receipt->price(EuVatTaxes::quoter(), static fn (): CustomerTaxProfile => new CustomerTaxProfile('BE'))->lines();
+        $lines = $receipt->price(EuVatTaxes::quoter(), static fn (): CustomerTaxProfile => new CustomerTaxProfile('BE'), static fn (): null => null)->lines();
 
         self::assertSame(
             [
