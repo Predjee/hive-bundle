@@ -114,6 +114,7 @@ final class ProductPreviewFunctionalTest extends CatalogFunctionalTestCase
         $page = (string) $response->getContent();
         self::assertStringContainsString('Night', $page);
         self::assertCount(3, explode(Preview::CONTENT_REPLACER, $page), 'Sulu swaps what lies between its two markers.');
+        self::assertStringContainsString('Visitors cannot see this product yet: it is switched off.', $page, 'The editor learns why.');
 
         $request->attributes->set('partial', true);
         $update = $kernel->handle($request, HttpKernelInterface::SUB_REQUEST);

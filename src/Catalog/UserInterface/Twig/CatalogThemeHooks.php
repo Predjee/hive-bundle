@@ -39,6 +39,7 @@ final readonly class CatalogThemeHooks implements ThemeHooksInterface
         'catalog_choice_options' => 'hive-catalog-choice__options',
         'catalog_details' => 'hive-catalog-product__values',
         'catalog_description' => 'hive-catalog-product__description',
+        'catalog_notice' => 'hive-catalog-product__notice',
         'catalog_product_frame' => 'hive-catalog-product__frame',
         'catalog_listing' => 'hive-catalog-listing',
         'catalog_results' => 'hive-catalog-listing__results',

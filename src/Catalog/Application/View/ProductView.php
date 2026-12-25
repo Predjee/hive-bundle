@@ -144,6 +144,16 @@ final readonly class ProductView
     }
 
     /**
+     * The labels of the required properties it still lacks in its language, for an editor to fill in.
+     *
+     * @return list<string>
+     */
+    public function missingLabels(): array
+    {
+        return array_map($this->label(...), $this->completeness->missing);
+    }
+
+    /**
      * @return list<ProductView> the variants the website may show
      */
     public function shownVariants(): array

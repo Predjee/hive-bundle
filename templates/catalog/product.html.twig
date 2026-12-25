@@ -1,5 +1,5 @@
 {#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig, or one of its
-    blocks; read `product` (a ProductView), `variant` (one of its shown variants, or null) and `chosen` (the values
+    blocks; read `product` (a ProductView), `preview` (true in Sulu's preview beside the product form), `variant` (one of its shown variants, or null) and `chosen` (the values
     chosen so far while no variant is). `images` are the resolved Sulu media of the product's picture, when Sulu's media
     is installed. A choice redraws only the `hive-catalog-product` frame, so the page keeps its place. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
@@ -29,6 +29,21 @@
 
 {% block catalog_content %}
     {% set shown = variant ?? product %}
+    {#- Only the editor sees this: why visitors cannot find the product yet. -#}
+    {% block preview_notice %}
+        {% if preview ?? false and not product.isShown %}
+            {% set missing = product.missingLabels %}
+            <p class="{{ hive_class('catalog_notice') }}" role="status">
+                {%- if not product.identity.enabled -%}
+                    {{ 'yiggle_hive.catalog.not_shown_off'|trans({}, 'yiggle_hive') }}
+                {%- elseif missing is not empty -%}
+                    {{ 'yiggle_hive.catalog.not_shown_missing'|trans({ '{names}': missing|join(', ') }, 'yiggle_hive') }}
+                {%- else -%}
+                    {{ 'yiggle_hive.catalog.not_shown_no_variant'|trans({}, 'yiggle_hive') }}
+                {%- endif -%}
+            </p>
+        {% endif %}
+    {% endblock %}
     {% block back %}
         {% set back = hive_product_category(product.id) %}
         {% if back %}

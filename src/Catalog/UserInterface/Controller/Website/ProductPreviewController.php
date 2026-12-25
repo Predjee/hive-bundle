@@ -42,6 +42,7 @@ final readonly class ProductPreviewController
         return $this->renderer->render($request, ProductPageController::TEMPLATE, [
             'product' => $product,
             'variant' => null,
+            'preview' => true,
             'images' => $this->images->resolve($product->imageIds(), $request->getLocale()),
         ]);
     }
