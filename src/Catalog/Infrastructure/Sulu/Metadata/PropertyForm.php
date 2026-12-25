@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeTypeInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
+use Yiggle\Hive\Catalog\Domain\Model\FilterDisplay;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
@@ -51,6 +52,9 @@ final readonly class PropertyForm implements AdminFormInterface
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->canBeUnique())));
         $form->switch('filterable', self::LABEL . 'filterable')->colspan(6)->help(self::LABEL . 'filterable_info')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->filterKind(AttributeSettings::none()) !== FilterKind::None)));
+        $form->singleSelect('filterDisplay', self::LABEL . 'filter_display')->colspan(6)->help(self::LABEL . 'filter_display_info')
+            ->choices(array_combine(array_map(static fn (FilterDisplay $display): string => $display->value, FilterDisplay::cases()), array_map(static fn (FilterDisplay $display): string => $display->labelKey(), FilterDisplay::cases())))
+            ->visibleIf('filterable == true && (' . self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->filterKind(AttributeSettings::none()) === FilterKind::Range)) . ')');
         $form->blocks('choices', self::LABEL . 'choices')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->usesChoices())))
             ->blockType(AttributeFormData::CHOICE_BLOCK, self::LABEL . 'choice', static function (SettingsBlockType $block): void {

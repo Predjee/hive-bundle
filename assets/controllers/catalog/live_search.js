@@ -18,7 +18,7 @@ export function timingOf(control) {
     return 'now';
   }
 
-  return control.type === 'search' || control.type === 'text' || control.type === 'number' ? 'later' : 'none';
+  return ['search', 'text', 'number', 'range'].includes(control.type) ? 'later' : 'none';
 }
 
 /**

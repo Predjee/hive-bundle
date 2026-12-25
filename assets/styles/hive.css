@@ -1995,6 +1995,80 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 
+    /* Two native range inputs over one track; only their thumbs take the pointer, so both can be dragged. */
+    .hive-catalog-filters__slider {
+        position: relative;
+        grid-column: 1 / -1;
+        height: 32px;
+    }
+
+    .hive-catalog-filters__slider::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        left: 10px;
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(to right,
+            var(--hive-border) var(--hive-range-from, 0%),
+            var(--hive-primary) var(--hive-range-from, 0%),
+            var(--hive-primary) var(--hive-range-to, 100%),
+            var(--hive-border) var(--hive-range-to, 100%));
+        transform: translateY(-50%);
+    }
+
+    .hive-catalog-filters__handle {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        background: none;
+        pointer-events: none;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .hive-catalog-filters__handle::-webkit-slider-runnable-track {
+        background: none;
+    }
+
+    .hive-catalog-filters__handle::-moz-range-track {
+        background: none;
+    }
+
+    .hive-catalog-filters__handle::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--hive-primary-dark);
+        border-radius: 50%;
+        background: var(--hive-card);
+        cursor: pointer;
+        pointer-events: auto;
+        -webkit-appearance: none;
+    }
+
+    .hive-catalog-filters__handle::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--hive-primary-dark);
+        border-radius: 50%;
+        background: var(--hive-card);
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .hive-catalog-filters__handle:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid var(--hive-primary-dark);
+        outline-offset: 2px;
+    }
+
+    .hive-catalog-filters__handle:focus-visible::-moz-range-thumb {
+        outline: 2px solid var(--hive-primary-dark);
+        outline-offset: 2px;
+    }
+
     .hive-catalog-filters__range {
         display: grid;
         gap: 4px;

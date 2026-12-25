@@ -8,6 +8,7 @@ test('a choice answers at once, typing waits, other controls do nothing', () => 
   assert.equal(timingOf(control('checkbox', 'filter[colour][]', 'red')), 'now');
   assert.equal(timingOf(control('search', 'q')), 'later');
   assert.equal(timingOf(control('number', 'range[weight][min]')), 'later');
+  assert.equal(timingOf(control('range', '')), 'later', 'A slider handle filters once the visitor pauses.');
   assert.equal(timingOf(control('hidden', 'q')), 'none');
   assert.equal(timingOf(null), 'none');
 });

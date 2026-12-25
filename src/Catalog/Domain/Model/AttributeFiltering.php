@@ -21,6 +21,8 @@ final class AttributeFiltering
         private bool $filterable,
         #[ORM\Column(name: 'search_slot', type: Types::SMALLINT, nullable: true)]
         private ?int $searchSlot,
+        #[ORM\Column(name: 'filter_display', length: 10, enumType: FilterDisplay::class)]
+        private FilterDisplay $display = FilterDisplay::Boxes,
     ) {
     }
 
@@ -31,12 +33,22 @@ final class AttributeFiltering
 
     public function withFilterable(bool $filterable): self
     {
-        return new self($filterable, $filterable ? $this->searchSlot : null);
+        return new self($filterable, $filterable ? $this->searchSlot : null, $this->display);
     }
 
     public function withSearchSlot(?int $slot): self
     {
-        return new self($this->filterable, $this->filterable ? $slot : null);
+        return new self($this->filterable, $this->filterable ? $slot : null, $this->display);
+    }
+
+    public function withDisplay(FilterDisplay $display): self
+    {
+        return new self($this->filterable, $this->searchSlot, $display);
+    }
+
+    public function display(): FilterDisplay
+    {
+        return $this->display;
     }
 
     public function isOn(): bool

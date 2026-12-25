@@ -45,7 +45,7 @@ Every save of a product, its variants, its categories or its completeness queues
 
 - **Category pages** filter on the properties marked *Visitors can filter on it* that their products have: choices and
   yes-or-no that some product shows, with their counts, and numbers and measurements *From* – *To* of the product
-  types shown, with the lowest and highest value found as a hint. With the bundle's JavaScript the list follows each
+  types shown, with the lowest and highest value found as a hint, or as a slider where the property says so. With the bundle's JavaScript the list follows each
   change, so the *Filter* button is only there without it.
 - **Only what is available**: once the catalogue counts stock, category pages and the search offer a checkbox under
   *Availability* that

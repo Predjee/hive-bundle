@@ -3,8 +3,13 @@
 {% if filters is not empty %}
 <form class="{{ hive_class('catalog_filters') }}" method="get" aria-label="{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}">
     {% if q is defined and q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% set range_controller = 'yiggle--hive-bundle--catalog-range' %}
     {% for filter in filters %}
-        <fieldset class="{{ hive_class('catalog_filter') }}">
+        {#- A number the editor shows as a slider gets one over its boxes, once the visitor's browser runs the bundle's
+            JavaScript; the boxes stay and keep working without it. -#}
+        {% set slider = filter.kind == 'range' and filter.range.display == 'slider' and filter.range.lowest is not null and filter.range.highest is not null and filter.range.lowest != filter.range.highest %}
+        <fieldset class="{{ hive_class('catalog_filter') }}"
+            {%- if slider %} data-controller="{{ range_controller }}" data-{{ range_controller }}-lowest-value="{{ filter.range.lowest }}" data-{{ range_controller }}-highest-value="{{ filter.range.highest }}" data-{{ range_controller }}-handle-class-value="{{ hive_class('catalog_slider_handle') }}"{% endif %}>
             <legend class="{{ hive_class('catalog_filter_legend') }}">{{ filter.label }}</legend>
             {% if filter.kind == 'available' %}
                 <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="available" value="1"{% if filter.choices.yes.selected %} checked{% endif %}> {{ filter.choices.yes.label }}</label>
@@ -13,11 +18,12 @@
                     <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="filter[{{ filter.code }}][]" value="{{ code }}"{% if choice.selected %} checked{% endif %}> {{ choice.label }} ({{ choice.count }})</label>
                 {% endfor %}
             {% else %}
+                {% if slider %}<div class="{{ hive_class('catalog_slider') }}" data-{{ range_controller }}-target="track"></div>{% endif %}
                 <label class="{{ hive_class('catalog_range') }}">{{ 'yiggle_hive.catalog.from'|trans({}, 'yiggle_hive') }}
-                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][min]" value="{{ filter.range.min }}" placeholder="{{ filter.range.lowest }}" aria-label="{{ 'yiggle_hive.catalog.range_from'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
+                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][min]"{% if slider %} data-{{ range_controller }}-target="min"{% endif %} value="{{ filter.range.min }}" placeholder="{{ filter.range.lowest }}" aria-label="{{ 'yiggle_hive.catalog.range_from'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
                 </label>
                 <label class="{{ hive_class('catalog_range') }}">{{ 'yiggle_hive.catalog.to'|trans({}, 'yiggle_hive') }}
-                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][max]" value="{{ filter.range.max }}" placeholder="{{ filter.range.highest }}" aria-label="{{ 'yiggle_hive.catalog.range_to'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
+                    <input class="{{ hive_class('catalog_input') }}" type="number" name="range[{{ filter.code }}][max]"{% if slider %} data-{{ range_controller }}-target="max"{% endif %} value="{{ filter.range.max }}" placeholder="{{ filter.range.highest }}" aria-label="{{ 'yiggle_hive.catalog.range_to'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
                 </label>
             {% endif %}
         </fieldset>

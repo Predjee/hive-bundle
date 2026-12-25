@@ -57,6 +57,8 @@ final readonly class CatalogThemeHooks implements ThemeHooksInterface
         'catalog_filter_legend' => 'hive-catalog-filters__legend',
         'catalog_filter_option' => 'hive-catalog-filters__option',
         'catalog_range' => 'hive-catalog-filters__range',
+        'catalog_slider' => 'hive-catalog-filters__slider',
+        'catalog_slider_handle' => 'hive-catalog-filters__handle',
         'catalog_checkbox' => 'hive-catalog-checkbox',
         'catalog_input' => 'hive-catalog-input',
         'catalog_button' => 'hive-catalog-button',

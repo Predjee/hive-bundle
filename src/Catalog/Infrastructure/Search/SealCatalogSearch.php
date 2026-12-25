@@ -79,7 +79,9 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
     }
 
     /**
-     * @param array<string, mixed> $facets
+     * Each number's lowest and highest value as if the visitor had not narrowed it, so a slider keeps its ends.
+     *
+     * @param array<string, mixed> $facets of the search with every filter
      *
      * @return array<string, array{min: int, max: int}>
      */
@@ -87,7 +89,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
     {
         $spans = [];
         foreach ($this->spanFields($query) as $code => $field) {
-            $span = $facets[$field] ?? null;
+            $span = isset($query->filters->ranges[$code]) ? $this->spanWithout($query, $code, $field) : ($facets[$field] ?? null);
             if (\is_array($span) && is_numeric($span['min'] ?? null) && is_numeric($span['max'] ?? null)) {
                 $spans[$code] = [
                     'min' => (int) floor((float) $span['min']),
@@ -134,8 +136,20 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         return self::facets($search->getResult()->facets(), [$code])[$code] ?? [];
     }
 
+    private function spanWithout(CatalogQuery $query, string $code, string $field): mixed
+    {
+        \assert($this->engine !== null);
+        $search = $this->engine->createSearchBuilder(CatalogIndexFields::INDEX)
+            ->addFilter(Condition::equal(CatalogIndexFields::LOCALE, $query->locale))
+            ->limit(1)
+            ->addFacet(Facet::minMax($field));
+        $this->filter($search, $query, $code);
+
+        return $search->getResult()->facets()[$field] ?? null;
+    }
+
     /**
-     * @param string|null $without the property whose choices are left out
+     * @param string|null $without the property whose choices or bounds are left out
      */
     private function filter(SearchBuilder $search, CatalogQuery $query, ?string $without = null): void
     {
@@ -150,7 +164,9 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         ]) as $code => $values) {
             $conditions[] = Condition::in(CatalogIndexFields::VALUES, array_map(static fn (string $value): string => CatalogIndexFields::token((string) $code, $value), $values));
         }
-        foreach ($query->filters->ranges as $code => $bounds) {
+        foreach (array_diff_key($query->filters->ranges, [
+            (string) $without => true,
+        ]) as $code => $bounds) {
             array_push($conditions, ...$this->range($code, $bounds));
         }
         foreach ($conditions as $condition) {

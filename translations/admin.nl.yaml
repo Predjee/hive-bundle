@@ -1037,6 +1037,9 @@ yiggle_hive:
     role:
       image: 'Afbeelding'
       description: 'Omschrijving'
+    filter_display:
+      boxes: 'Van en tot'
+      slider: 'Schuifbalk'
     create:
       varies_in: 'De varianten verschillen in'
       varies_in_help: 'Vink aan wat de ene variant van de andere onderscheidt, zoals maat. Laat het leeg voor een product zonder varianten. Je kunt het wijzigen zolang het type geen producten heeft.'
@@ -1137,6 +1140,8 @@ yiggle_hive:
       external_id_info: 'De sleutel van dit item in een ander systeem, voor een latere import.'
       filterable: 'Bezoekers kunnen erop filteren'
       filterable_info: 'Wordt een filter op de website en in de productlijst.'
+      filter_display: 'Hoe bezoekers erop filteren'
+      filter_display_info: 'Twee vakjes voor van en tot, of een schuifbalk tussen de laagste en hoogste waarde van de getoonde producten, met de vakjes eronder.'
       help: 'Uitleg voor redacteuren'
       kind: 'Soort eigenschap'
       mode: 'Varianten'
@@ -1259,6 +1264,7 @@ yiggle_hive:
       cannot_be_axis: 'Varianten kunnen alleen verschillen in een keuze of een ja-of-nee-eigenschap; "{property}" is geen van beide.'
       cannot_be_unique: 'Deze soort eigenschap kan niet bij elk product anders zijn.'
       cannot_be_filtered: 'Bezoekers kunnen niet filteren op deze soort eigenschap.'
+      unknown_filter_display: 'Kies hoe bezoekers op dit getal filteren.'
       stock_below_zero: 'De voorraad kan niet onder nul.'
       stock_not_counted: 'Voor dit artikel wordt geen voorraad bijgehouden; vul eerst een aantal in.'
       stock_per_sellable_item: 'Voorraad hoort bij een product zonder varianten, of bij een variant.'

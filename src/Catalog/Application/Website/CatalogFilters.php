@@ -123,7 +123,7 @@ final readonly class CatalogFilters
         $code = $attribute->getCode()->value;
         if ($kind === FilterKind::Range) {
             return isset($query->filters->ranges[$code]) || $this->heldByFound($attribute, $result)
-                ? new CatalogFilter($code, $label, CatalogFilter::RANGE, range: new CatalogRange(self::bound($query->filters->ranges[$code]['min'] ?? null), self::bound($query->filters->ranges[$code]['max'] ?? null), self::bound($result->spans[$code]['min'] ?? null), self::bound($result->spans[$code]['max'] ?? null)))
+                ? new CatalogFilter($code, $label, CatalogFilter::RANGE, range: new CatalogRange(self::bound($query->filters->ranges[$code]['min'] ?? null), self::bound($query->filters->ranges[$code]['max'] ?? null), self::bound($result->spans[$code]['min'] ?? null), self::bound($result->spans[$code]['max'] ?? null), $attribute->getFiltering()->display()->value))
                 : null;
         }
         $choices = $kind === FilterKind::Choice ? $this->choices($attribute, $query, $result) : [];

@@ -46,6 +46,11 @@
         "main": "controllers/catalog/live_search_controller.js",
         "fetch": "lazy",
         "enabled": true
+      },
+      "catalog-range": {
+        "main": "controllers/catalog/range_controller.js",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {

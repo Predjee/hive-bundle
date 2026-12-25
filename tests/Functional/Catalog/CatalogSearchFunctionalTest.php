@@ -22,6 +22,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -260,6 +261,31 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
 
         $this->client->request('GET', '/_hive/catalog/search?q=&filter[colour][]=blue');
         self::assertSelectorExists('input[name="range[paper][min]"][placeholder="300"]', 'Only the blue poster is found.');
+
+        $this->client->request('GET', '/_hive/catalog/search?q=&range[paper][min]=250');
+        self::assertSelectorExists('input[name="range[paper][min]"][placeholder="200"]', 'A number keeps its ends while the visitor narrows it.');
+    }
+
+    public function testANumberTheEditorShowsAsASliderGetsOneOverItsBoxes(): void
+    {
+        $this->client->request('GET', '/_hive/catalog/search?q=');
+        self::assertSelectorNotExists('fieldset[data-controller="yiggle--hive-bundle--catalog-range"]', 'Boxes by default.');
+
+        $this->dispatch($this->modifyAttribute($this->paper->getId(), [
+            'filterDisplay' => 'slider',
+        ]));
+        $this->client->request('GET', '/_hive/catalog/search?q=');
+
+        self::assertSelectorExists('fieldset[data-controller="yiggle--hive-bundle--catalog-range"][data-yiggle--hive-bundle--catalog-range-lowest-value="200"][data-yiggle--hive-bundle--catalog-range-highest-value="300"]');
+        self::assertSelectorExists('input[name="range[paper][min]"][data-yiggle--hive-bundle--catalog-range-target="min"]', 'The boxes stay the fields.');
+    }
+
+    public function testAnUnknownWayToFilterIsRefused(): void
+    {
+        $this->expectException(CatalogRuleViolation::class);
+        $this->dispatch($this->modifyAttribute($this->paper->getId(), [
+            'filterDisplay' => 'wheel',
+        ]));
     }
 
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void

@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Code;
+use Yiggle\Hive\Catalog\Domain\Model\FilterDisplay;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -130,7 +131,10 @@ final readonly class AttributeDataMapper
         if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::None) {
             throw CatalogRuleViolation::at('filterable', 'yiggle_hive.catalog.error.cannot_be_filtered');
         }
-        $attribute->filter($attribute->getFiltering()->withFilterable($filterable));
+        $display = $filtering->filterDisplay === null || $filtering->filterDisplay === ''
+            ? $attribute->getFiltering()->display()
+            : FilterDisplay::tryFrom($filtering->filterDisplay) ?? throw CatalogRuleViolation::at('filterDisplay', 'yiggle_hive.catalog.error.unknown_filter_display');
+        $attribute->filter($attribute->getFiltering()->withFilterable($filterable)->withDisplay($display));
     }
 
     private function group(AttributeInput $input, ?AttributeGroup $current = null): AttributeGroup
