@@ -19,9 +19,9 @@ reopen settled questions without new arguments.
 | [053](053-catalog-model-after-sulu-product-bundle.md) | Give the catalogue attribute modes, values in parts, measurements and external identifiers, and show products without draft and live | Accepted | `Catalog`, `Shop`, `Shared` |
 | [054](054-bulk-edit-and-import-export-in-the-catalogue.md) | Ship bulk editing and import/export in the catalogue as background jobs with extension points | Accepted | `Catalog` |
 | [056](056-the-admin-follows-the-task-not-the-model.md) | Let the admin follow the editor's task, and let the code carry the model | Accepted | `Catalog`, `Shared` |
-| [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted | `Catalog`, `Shop` |
+| [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted, amended by 059 | `Catalog`, `Shop` |
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
-| [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Proposed | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
+| [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
 | [055](055-four-screen-types-one-action-model.md) | Build every Yiggle Hive screen from four screen types with one action model | Accepted | `Shared`, `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`, `Catalog`, `Processing` |
 | [052](052-help-lives-in-the-admin.md) | Build each screen's help from its own metadata and from facts the contexts report | Accepted | `Shared`, admin screens |
 | [051](051-invoices-take-the-house-style-when-issued.md) | Take the house style into a new layout version when an invoice is issued | Accepted | `Invoicing`, `Shared` |
@@ -49,7 +49,7 @@ reopen settled questions without new arguments.
 | [020](020-frontend-contract.md) | The server decides, the browser shows, and the frontend holds to a written contract | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Shared` |
 | [021](021-shop-settings-and-tax-rates.md) | Settle each commerce setting on one level, and let administrators keep tax rates current | Accepted | `Commerce`, `Form` |
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
-| [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted, amended by 038, 053 and 054 | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
+| [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted, amended by 038, 053, 054, 057 and 059 | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
 | [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted, no invoices offline superseded by [042](042-money-received-by-hand-pays-the-order.md) | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |

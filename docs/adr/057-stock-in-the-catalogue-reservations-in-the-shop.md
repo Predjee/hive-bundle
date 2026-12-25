@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-12-24). Amends [ADR 023](023-one-package-with-catalog-and-shop.md) §6: stock is the catalogue's, the
-shop reserves against it.
+shop reserves against it. Amended by [ADR 059](059-what-the-shop-owns-beside-the-catalogue.md) §4: units can be put
+back (§3).
 
 ## Context
 

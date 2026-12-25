@@ -230,6 +230,7 @@ before anything is stored.
 | Option | Default | Change it when |
 |--------|---------|----------------|
 | `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Catalogue > Setup*; see [Setting up the catalogue](catalog/setting-up.md). |
+| `shop.enabled` | `false` | You sell what is in the catalogue. Needs `catalog.enabled` and `commerce.enabled`; the container build says so when one is off. |
 | `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the shop settings; it never changes a rate. |

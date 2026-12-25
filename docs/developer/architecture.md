@@ -45,6 +45,9 @@ flowchart LR
     subgraph CatalogSlice["Catalogue (yiggle_hive.catalog)"]
         Catalog
     end
+    subgraph ShopSlice["Shop (yiggle_hive.shop)"]
+        Shop
+    end
     Upload --> Form
     Submission --> Form
     Submission --> Upload
@@ -53,10 +56,15 @@ flowchart LR
     Processing --> Notification
     Invoicing --> Ordering
     Money --> Core
+    ShopSlice --> Core
+    ShopSlice --> Money
+    ShopSlice --> CatalogSlice
 ```
 
-`Catalog` uses `Shared` only, and no context uses it: the catalogue never knows it is sold or offered in a form
+`Catalog` uses `Shared` only, and only `Shop` uses it: the catalogue never knows it is sold or offered in a form
 ([ADR 023](../adr/023-one-package-with-catalog-and-shop.md) §2). Its terms and model are in [Catalog](catalog/glossary.md).
+`Shop` sells its items through orders and may use every other context; nothing uses `Shop`
+([Shop](shop/glossary.md)).
 
 Every context also uses `Shared`, and the arrows into `Form` from `Notification` and `Processing` are left out. No
 core context depends on a money context, and none reads the commerce switch: where core code needs a price or a
@@ -81,9 +89,10 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Ordering` | Orders and their lines, refunds and the shop settings. |
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
 | `Catalog` | Products, variants, properties, product types and categories; registers nothing while `yiggle_hive.catalog.enabled` is false. |
+| `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment; registers nothing while `yiggle_hive.shop.enabled` is false and needs the catalogue and commerce. |
 
 `YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
-`config/services/<context>.php` per context with the money contexts and the catalogue last, so they can replace core aliases. Each
+`config/services/<context>.php` per context with the money contexts, the catalogue and the shop last, so they can replace core aliases. Each
 money context registers nothing while `yiggle_hive.commerce.enabled` is false.
 
 The names from before the rename to Yiggle Hive are gone without aliases; only the released migrations keep their

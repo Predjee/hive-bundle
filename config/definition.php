@@ -6,6 +6,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\CatalogConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\MailConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\ShopConfiguration;
 
 /*
  * Configuration tree of `yiggle_hive`, imported by the bundle class. Every node has an info() so
@@ -14,6 +15,9 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\
  */
 return static function (DefinitionConfigurator $definition): void {
     $definition->rootNode()
+        ->validate()
+        ->always(ShopConfiguration::checked(...))
+        ->end()
         ->info('Yiggle Hive: multi-step forms with mails, uploads, webhooks and optional payments.')
         ->addDefaultsIfNotSet()
         ->children()
@@ -229,6 +233,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->append(CatalogConfiguration::node())
+        ->append(ShopConfiguration::node())
         ->arrayNode('commerce')
         ->info('Prices, payments, discount codes and VAT for forms.')
         ->addDefaultsIfNotSet()

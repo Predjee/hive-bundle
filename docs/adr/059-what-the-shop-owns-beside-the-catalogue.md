@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-25). Would amend [ADR 023](023-one-package-with-catalog-and-shop.md) §6 and
+Accepted (2026-12-25). Amends [ADR 023](023-one-package-with-catalog-and-shop.md) §6 and
 [ADR 057](057-stock-in-the-catalogue-reservations-in-the-shop.md) §3.
 
 ## Context

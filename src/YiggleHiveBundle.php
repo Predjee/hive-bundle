@@ -39,7 +39,7 @@ final class YiggleHiveBundle extends AbstractBundle
     /**
      * Load order matters: the money contexts replace aliases the core contexts register.
      */
-    private const array CONTEXTS = ['shared', 'form', 'submission', 'notification', 'upload', 'processing', 'pricing', 'discount', 'tax', 'payment', 'ordering', 'invoicing', 'catalog'];
+    private const array CONTEXTS = ['shared', 'form', 'submission', 'notification', 'upload', 'processing', 'pricing', 'discount', 'tax', 'payment', 'ordering', 'invoicing', 'catalog', 'shop'];
 
     protected string $extensionAlias = 'yiggle_hive';
 

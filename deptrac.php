@@ -56,6 +56,8 @@ return static function (DeptracConfig $config): void {
         'Invoicing' => [...$core, 'Tax', 'Payment', 'Ordering'],
         // The catalogue never knows it is sold or asked for in a form; only the Shop will use it.
         'Catalog' => ['Shared'],
+        // Sells the catalogue's items through orders; nothing uses the shop.
+        'Shop' => [...$core, ...$money, 'Catalog'],
     ];
 
     /**
@@ -88,7 +90,7 @@ return static function (DeptracConfig $config): void {
     ];
 
     $layers = [];
-    foreach ([...$core, ...$money, 'Catalog'] as $context) {
+    foreach ([...$core, ...$money, 'Catalog', 'Shop'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));

@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration;
+
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
+
+/**
+ * `yiggle_hive.shop`: selling what is in the catalogue, off by default.
+ *
+ * @internal
+ */
+final class ShopConfiguration
+{
+    private function __construct()
+    {
+    }
+
+    public static function node(): ArrayNodeDefinition
+    {
+        $node = new TreeBuilder('shop')->getRootNode();
+        \assert($node instanceof ArrayNodeDefinition);
+        $node->info('The shop: prices, cart, checkout and shipping for the products of the catalogue.')
+            ->addDefaultsIfNotSet()
+            ->children()
+            ->booleanNode('enabled')
+            ->info('True adds the shop and its admin. It needs catalog.enabled and commerce.enabled.')
+            ->defaultFalse()
+            ->end();
+
+        return $node;
+    }
+
+    /**
+     * The shop sells the products of the catalogue through orders, so it needs both.
+     *
+     * @param array<string, mixed> $config all of `yiggle_hive`
+     *
+     * @return array<string, mixed>
+     */
+    public static function checked(array $config): array
+    {
+        $isOn = static fn (string $slice): bool => \is_array($config[$slice] ?? null) && ($config[$slice]['enabled'] ?? false) === true;
+        $missing = array_filter(['catalog', 'commerce'], static fn (string $slice): bool => ! $isOn($slice));
+        if ($isOn('shop') && $missing !== []) {
+            throw new \InvalidArgumentException(\sprintf('"shop.enabled" is true, but the shop sells the products of the catalogue through orders. Set "%s.enabled" to true as well.', implode('.enabled" and "', $missing)));
+        }
+
+        return $config;
+    }
+}

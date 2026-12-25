@@ -11,6 +11,8 @@ product type, values in parts, measurements, external identifiers, and products 
 import and export are in v1.
 §6 amended by [ADR 057](057-stock-in-the-catalogue-reservations-in-the-shop.md) (2026-12-24): stock is the
 catalogue's, the shop reserves against it.
+§6 amended by [ADR 059](059-what-the-shop-owns-beside-the-catalogue.md) (2026-12-25): an item without a price is not for
+sale, prices keep their history, and the shop also owns fulfilment, delivery and withdrawal.
 
 ## Context
 
