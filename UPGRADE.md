@@ -48,7 +48,7 @@
    sulu:admin:update-build`). Check that your `assets/stimulus_bootstrap.js` starts the app (`startStimulusApp()`);
    `bin/console yiggle:hive:check` says so when it does not.
 6. **`Shared\Domain\Brand\BrandChannel` has a case `Shop`**, the catalogue's pages in the house style. A `match`
-   over the enum in your code adds it; `readsTheForm()` is `false` for it, as for `Invoice`.
+   over the enum in your code adds it; `readsTheForm()` is `false` for it, as for `BrandChannel::Invoice`.
 
 ## 0.7 to 0.8
 
