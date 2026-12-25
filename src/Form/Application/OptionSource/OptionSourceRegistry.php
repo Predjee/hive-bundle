@@ -154,6 +154,7 @@ final class OptionSourceRegistry implements ResetInterface
             'soldOut' => $option->isSoldOut,
             'offered' => $option->isOffered,
             'hint' => $option->hint,
+            'surcharge' => $option->isSurcharge,
         ], $this->options($key, $request));
         $service = $this->serviceOf($key);
         $includesTax = $service instanceof OptionListsInterface ? $service->pricesIncludeTax() : null;

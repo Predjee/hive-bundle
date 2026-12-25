@@ -55,6 +55,8 @@ yiggle_hive:
         sold_out: 'One of your choices is sold out. Choose something else to continue.'
         sold_out_named: '%item% is sold out. Choose something else to continue.'
         price_changed: 'A price changed since you opened this page. Check the total before you continue.'
+        discount_minimum: '%item% gives a discount from %minimum%. Order for %missing% more to use it.'
+        message: '%item%'
     value:
       'yes': 'Yes'
       'no': 'No'
@@ -113,6 +115,7 @@ yiggle_hive:
   commerce:
     validation:
       discount_invalid: 'This discount code is not valid.'
+      discount_minimum: 'The code %code% gives a discount from %minimum%. Order more, or remove the code.'
       discount_rate_limited: 'Too many discount codes were tried. Please try again later.'
       tax_id_format: 'Enter a valid tax number. A VAT number in the EU starts with the country code (for example BE0123456789).'
       tax_id_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'

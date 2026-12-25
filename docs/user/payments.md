@@ -153,6 +153,11 @@ edit. Switch on **Show a discount code field** on the form's *Payment* tab to ad
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
 codes all get the same message. A use counts when the submission is paid or completed without payment.
 
+- **Counts from an amount of** asks for a larger order. Somebody who orders less reads above the total how much more to
+  order, and cannot finish with the code until then. Delivery does not help to reach the amount.
+- **No discount on delivery** takes the discount over what is ordered only. New codes start with it on; codes made before
+  0.10 keep covering the whole total.
+
 ### Series of codes
 
 To give everyone their own code, for example each of 200 members, add *A personal code per person* under *Discount

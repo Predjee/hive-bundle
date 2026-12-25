@@ -638,6 +638,47 @@
                     "types": []
                 },
                 {
+                    "name": "minimum",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.minimum",
+                    "description": "yiggle_hive.commerce.discount_codes.minimum_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "hive_money",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "skipsSurcharges",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.skips_surcharges",
+                    "description": "yiggle_hive.commerce.discount_codes.skips_surcharges_info",
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "checkbox",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "value": "toggler",
+                            "title": null
+                        },
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": true,
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
                     "name": "validFrom",
                     "kind": "field",
                     "label": "yiggle_hive.commerce.discount_codes.valid_from",

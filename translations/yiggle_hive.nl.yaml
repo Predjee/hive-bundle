@@ -55,6 +55,8 @@ yiggle_hive:
         sold_out: 'Een van je keuzes is uitverkocht. Kies iets anders om verder te gaan.'
         sold_out_named: '%item% is uitverkocht. Kies iets anders om verder te gaan.'
         price_changed: 'Een prijs is gewijzigd sinds je deze pagina opende. Controleer het totaal voordat je verdergaat.'
+        discount_minimum: '%item% geeft korting vanaf %minimum%. Bestel nog voor %missing% om hem te gebruiken.'
+        message: '%item%'
     value:
       'yes': Ja
       'no': Nee
@@ -113,6 +115,7 @@ yiggle_hive:
   commerce:
     validation:
       discount_invalid: 'Deze kortingscode is niet geldig.'
+      discount_minimum: 'De code %code% geeft korting vanaf %minimum%. Bestel meer, of haal de code weg.'
       discount_rate_limited: 'Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw.'
       tax_id_format: 'Vul een geldig belastingnummer in. Een btw-nummer in de EU begint met de landcode (bijvoorbeeld BE0123456789).'
       tax_id_unknown: 'Dit btw-nummer is niet bekend in het EU-btw-register (VIES). Controleer het nummer.'

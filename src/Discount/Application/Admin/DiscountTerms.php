@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin;
 
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
+use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 
 /**
@@ -19,10 +20,10 @@ final readonly class DiscountTerms
     private function __construct(
         public DiscountType $type,
         public int $value,
+        public DiscountConditions $conditions,
         public ?\DateTimeImmutable $validFrom,
         public ?\DateTimeImmutable $validUntil,
         public array $forms,
-        public bool $active,
     ) {
     }
 
@@ -38,7 +39,7 @@ final readonly class DiscountTerms
             throw InvalidDiscountCode::at('validUntil', 'yiggle_hive.commerce.discount_codes.until_before_from');
         }
 
-        return new self($type, self::value($type, $input->value), $validFrom, $validUntil, $input->forms(), $input->isActive());
+        return new self($type, self::value($type, $input->value), self::conditions($input), $validFrom, $validUntil, $input->forms());
     }
 
     /**
@@ -55,6 +56,19 @@ final readonly class DiscountTerms
         }
 
         return $value;
+    }
+
+    /**
+     * @throws InvalidDiscountCode
+     */
+    private static function conditions(DiscountTermsInput $input): DiscountConditions
+    {
+        $minimum = is_numeric($input->minimum) ? (float) $input->minimum : 0.0;
+        if ($minimum < 0) {
+            throw InvalidDiscountCode::at('minimum', 'yiggle_hive.commerce.discount_codes.invalid_minimum');
+        }
+
+        return new DiscountConditions((int) round($minimum * 100), $input->skipsSurcharges !== true);
     }
 
     private static function date(string $property, ?string $value): ?\DateTimeImmutable

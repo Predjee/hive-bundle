@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Application;
 
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataProcessorInterface;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
@@ -15,9 +19,13 @@ use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
  */
 final readonly class DiscountSnapshotProcessor implements SubmittedDataProcessorInterface
 {
+    public const string MINIMUM_MESSAGE = 'yiggle_hive.commerce.validation.discount_minimum';
+
     public function __construct(
         private DiscountResolver $discounts,
         private DiscountCodeHolds $holds,
+        private PriceCalculatorInterface $prices,
+        private FormLocale $locale,
     ) {
     }
 
@@ -29,7 +37,28 @@ final readonly class DiscountSnapshotProcessor implements SubmittedDataProcessor
             throw new SubmittedDataRejected(DiscountResolver::INVALID_MESSAGE);
         }
 
+        if ($this->hasDiscount($snapshot)) {
+            $this->refuseUnmetMinimum($form, $submittedData);
+        }
+
         return $this->holds->hold($snapshot);
+    }
+
+    /**
+     * Stored without a discount, the code would still count as used.
+     *
+     * @param array<string, array<string, mixed>> $submittedData
+     */
+    private function refuseUnmetMinimum(FormInterface $form, array $submittedData): void
+    {
+        $receipt = $this->prices->getReceipt($form, $submittedData);
+        $unmet = $receipt instanceof Receipt ? $receipt->unmetDiscount : null;
+        if ($unmet !== null) {
+            throw new SubmittedDataRejected(self::MINIMUM_MESSAGE, [
+                '%code%' => $unmet->code,
+                '%minimum%' => new MoneyFormatter()->format($unmet->minimumMinor, $receipt->getCurrency(), $this->locale->of($form)),
+            ]);
+        }
     }
 
     /**

@@ -44,10 +44,11 @@ final readonly class DiscountCodeDataMapper
         $code->changeCode($value)
             ->changeType($terms->type)
             ->changeValue($terms->value)
+            ->changeConditions($terms->conditions)
             ->changeValidity($terms->validFrom, $terms->validUntil)
             ->limitUses($input->maxUses)
             ->restrictToForms($terms->forms)
         ;
-        $terms->active ? $code->activate() : $code->deactivate();
+        $termsInput->isActive() ? $code->activate() : $code->deactivate();
     }
 }

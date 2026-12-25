@@ -32,6 +32,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   A form that is paid online can offer everyone, not only businesses, to pay by bank transfer afterwards. A delivery
   method can have orders got ready before they are paid, such as for paying when collecting. See
   [Selling products](docs/user/shop.md#let-customers-pay-afterwards).
+- **Discount codes with conditions.** A code can count from an amount, and leave delivery out. The order summary says how
+  much more to order. `SourceOption::asSurcharge()` marks a price of your own as one that comes on top.
+- **Own messages above the order summary.** Implement
+  `Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface`.
 - **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes.
 - **Products and delivery in the export.** The export of a form that sells products says what was ordered, how it is
   delivered and whether it was sent.
@@ -70,6 +74,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- A discount code on a last step without questions of its own did nothing.
 - Two questions with the same label, such as *City* for billing and for delivery, each keep their column in the export;
   before, only the answer to the last one was in it. The second is called *City (2)*.
 - An answer to a field with an option source showed the stored value instead of its label in the inbox, mails and

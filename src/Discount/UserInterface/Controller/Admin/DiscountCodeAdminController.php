@@ -163,6 +163,7 @@ final class DiscountCodeAdminController extends AbstractController
             'code' => $code->getCode(),
             'type' => $code->getType()->value,
             'value' => $code->getType() === DiscountType::Percentage ? (string) $code->getValue() : number_format($code->getValue() / 100, 2, '.', ''),
+            ...DiscountConditionFields::of($code->getConditions()),
             'validFrom' => $code->getValidFrom()?->format('Y-m-d\TH:i:s'),
             'validUntil' => $code->getValidUntil()?->format('Y-m-d\TH:i:s'),
             'maxUses' => $code->usage()->maxUses(),

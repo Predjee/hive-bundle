@@ -68,10 +68,14 @@ final class DiscountCodeSeries
     ])]
     private int $codeLength = DiscountCodeGenerator::DEFAULT_LENGTH;
 
+    #[ORM\Embedded(class: DiscountConditions::class, columnPrefix: false)]
+    private DiscountConditions $conditions;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+        $this->conditions = new DiscountConditions();
     }
 
     public function newCode(string $code): DiscountCode
@@ -116,6 +120,18 @@ final class DiscountCodeSeries
     public function changeValue(int $value): self
     {
         $this->value = max(0, $value);
+
+        return $this;
+    }
+
+    public function getConditions(): DiscountConditions
+    {
+        return $this->conditions;
+    }
+
+    public function changeConditions(DiscountConditions $conditions): self
+    {
+        $this->conditions = $conditions;
 
         return $this;
     }

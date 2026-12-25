@@ -13,6 +13,8 @@ enum OrderSummaryNoticeKind: string
     case VatNumberInvalid = 'vat_number_invalid';
     case SoldOut = 'sold_out';
     case PriceChanged = 'price_changed';
+    case DiscountMinimum = 'discount_minimum';
+    case Message = 'message';
 
     public function isBlocking(): bool
     {

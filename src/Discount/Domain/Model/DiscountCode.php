@@ -27,9 +27,7 @@ final class DiscountCode
     #[ORM\Column(name: 'type', length: 20, enumType: DiscountType::class)]
     private DiscountType $type = DiscountType::Percentage;
 
-    /**
-     * Percentage (1–100) or a fixed amount in minor units.
-     */
+    // Percentage (1–100) or a fixed amount in minor units.
     #[ORM\Column(name: 'value', type: 'integer')]
     private int $value = 0;
 
@@ -59,6 +57,9 @@ final class DiscountCode
     #[ORM\JoinColumn(name: 'series_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
     private ?DiscountCodeSeries $series = null;
 
+    #[ORM\Embedded(class: DiscountConditions::class, columnPrefix: false)]
+    private DiscountConditions $conditions;
+
     #[ORM\Embedded(class: DiscountCodeUses::class, columnPrefix: false)]
     private DiscountCodeUses $usage;
 
@@ -66,6 +67,7 @@ final class DiscountCode
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+        $this->conditions = new DiscountConditions();
         $this->usage = DiscountCodeUses::unused();
     }
 
@@ -106,7 +108,7 @@ final class DiscountCode
 
     public function toApplied(): AppliedDiscount
     {
-        return new AppliedDiscount($this->code, $this->getType(), $this->getValue());
+        return new AppliedDiscount($this->code, $this->getType(), $this->getValue(), conditions: $this->getConditions());
     }
 
     public function getSeries(): ?DiscountCodeSeries
@@ -154,6 +156,19 @@ final class DiscountCode
     {
         $this->assertOwnTerms();
         $this->value = max(0, $value);
+
+        return $this;
+    }
+
+    public function getConditions(): DiscountConditions
+    {
+        return $this->series?->getConditions() ?? $this->conditions;
+    }
+
+    public function changeConditions(DiscountConditions $conditions): self
+    {
+        $this->assertOwnTerms();
+        $this->conditions = $conditions;
 
         return $this;
     }

@@ -94,6 +94,7 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
         $name = mb_strcut($method->getNames()->shownIn($locale), 0, SourceOption::MAX_LENGTH);
 
         return new SourceOption($method->getId(), $name, $cost, $method->getTaxCategory() ?? $goods, supplyKind: SupplyKind::GoodsSent)
+            ->asSurcharge()
             ->withHint($cost === 0 ? $this->translator->trans('yiggle_hive.shop.delivery.free', [], 'yiggle_hive', $locale) : $this->money->format($cost, $method->getCurrency(), $locale));
     }
 }

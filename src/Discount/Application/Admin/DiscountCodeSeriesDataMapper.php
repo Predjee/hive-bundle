@@ -30,10 +30,11 @@ final readonly class DiscountCodeSeriesDataMapper
         $series->rename(trim($input->name ?? ''))
             ->changeType($terms->type)
             ->changeValue($terms->value)
+            ->changeConditions($terms->conditions)
             ->changeValidity($terms->validFrom, $terms->validUntil)
             ->restrictToForms($terms->forms)
         ;
-        $terms->active ? $series->activate() : $series->deactivate();
+        $termsInput->isActive() ? $series->activate() : $series->deactivate();
     }
 
     /**

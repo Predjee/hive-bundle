@@ -12,7 +12,7 @@ change. Conditions, the export, mails and the order summary see them like option
 |-------------|------|
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
-| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it, `->notOffered()` keeps only its label for earlier answers, `->withHint()` adds text such as the price where a visitor chooses. |
+| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it, `->notOffered()` keeps only its label for earlier answers, `->withHint()` adds text such as the price where a visitor chooses, `->asSurcharge()` says that its price comes on top of what is bought, so a discount code can leave it out. |
 | `Form\Application\OptionSource\FollowsAnswersInterface` | Add it to a list source whose options depend on earlier answers. |
 | `Form\Application\OptionSource\OptionListsInterface` | Implement it instead for a source with many lists, such as one per category. |
 | `Form\Application\OptionSource\OptionRequest` | For which language and form a list is read. |

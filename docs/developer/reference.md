@@ -101,6 +101,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 | `yiggle_hive.form_list_column` | `FormListColumnInterface` |
 | `yiggle_hive.submission_list_column` | `SubmissionListColumnInterface` |
 | `yiggle_hive.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |
+| `yiggle_hive.order_summary_notice_provider` | `OrderSummaryNoticeProviderInterface` |
 | `yiggle_hive.personal_data_section` | `PersonalDataSectionInterface` |
 | `yiggle_hive.submission_record_hold` | `SubmissionRecordHoldInterface`: retention anonymises a held submission instead of deleting it |
 

@@ -159,6 +159,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
             'name' => $series->getName(),
             'type' => $series->getType()->value,
             'value' => $series->getType() === DiscountType::Percentage ? (string) $series->getValue() : number_format($series->getValue() / 100, 2, '.', ''),
+            ...DiscountConditionFields::of($series->getConditions()),
             'validFrom' => $series->getValidFrom()?->format('Y-m-d\TH:i:s'),
             'validUntil' => $series->getValidUntil()?->format('Y-m-d\TH:i:s'),
             'forms' => $series->getForms(),

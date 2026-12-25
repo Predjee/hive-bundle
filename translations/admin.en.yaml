@@ -1894,6 +1894,12 @@ yiggle_hive:
       type_fixed: 'Fixed amount'
       amount_percentage: Percentage
       amount_fixed: Amount
+      minimum: 'Counts from an amount of'
+      minimum_info: 'The least somebody orders, without delivery. Empty: always.'
+      skips_surcharges: 'No discount on delivery'
+      skips_surcharges_info: 'The discount only covers what somebody orders.'
+      discount_from: '{discount} from {minimum}'
+      invalid_minimum: 'Enter an amount of 0 or more.'
       discount: Discount
       valid_from: 'Valid from'
       valid_until: 'Valid until'

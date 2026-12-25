@@ -39,6 +39,8 @@ final readonly class ReceiptLine
 
     public ?string $itemReference;
 
+    public bool $surcharge;
+
     /**
      * @param list<VatPart> $vatParts empty when no rate is configured
      */
@@ -64,6 +66,7 @@ final readonly class ReceiptLine
         $this->sourceOption = $origin->sourceOption;
         $this->discountCode = $origin->discountCode;
         $this->itemReference = $origin->itemReference;
+        $this->surcharge = $origin->surcharge;
     }
 
     /**

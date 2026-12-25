@@ -9,6 +9,7 @@ use Yiggle\Hive\Discount\Application\Admin\DiscountListView;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountStanding;
+use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 
@@ -77,7 +78,7 @@ final readonly class DiscountListRows
             'kind' => self::KIND_CODE,
             'name' => $code->getCode(),
             'kindLabel' => $this->trans('yiggle_hive.commerce.discount_codes.kind_code', $locale),
-            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue(), $locale),
+            'discount' => $this->discount($code, $locale),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->usage()->maxUses() === null
                 ? (string) $code->usage()->uses()
@@ -107,7 +108,7 @@ final readonly class DiscountListRows
             'kind' => self::KIND_SERIES,
             'name' => $series->getName(),
             'kindLabel' => $this->trans('yiggle_hive.commerce.discount_codes.kind_series', $locale),
-            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue(), $locale),
+            'discount' => $this->discount($series, $locale),
             'validUntil' => $series->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $this->translator->trans('yiggle_hive.commerce.discount_series.usage_summary', [
                 '{total}' => $total,
@@ -119,6 +120,20 @@ final readonly class DiscountListRows
             'validFrom' => $series->getValidFrom()?->format(\DATE_ATOM),
             'standing' => DiscountStanding::of($series->isActive(), $series->getValidFrom(), $series->getValidUntil(), $used < $total, $now)->value,
         ];
+    }
+
+    /**
+     * With the amount it counts from, as that decides what it is worth.
+     */
+    private function discount(DiscountCode|DiscountCodeSeries $item, string $locale): string
+    {
+        $label = DiscountCodeUsage::discountLabel($item->getType(), $item->getValue(), $locale);
+        $minimum = $item->getConditions()->minimumMinor;
+
+        return $minimum === 0 ? $label : $this->translator->trans('yiggle_hive.commerce.discount_codes.discount_from', [
+            '{discount}' => $label,
+            '{minimum}' => DiscountCodeUsage::discountLabel(DiscountType::Fixed, $minimum, $locale),
+        ], 'admin', $locale);
     }
 
     /**

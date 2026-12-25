@@ -1894,6 +1894,12 @@ yiggle_hive:
       type_fixed: 'Vast bedrag'
       amount_percentage: Percentage
       amount_fixed: Bedrag
+      minimum: 'Geldig vanaf een bedrag van'
+      minimum_info: 'Wat iemand minstens bestelt, zonder bezorgkosten. Leeg: altijd geldig.'
+      skips_surcharges: 'Geen korting op bezorgkosten'
+      skips_surcharges_info: 'De korting gaat alleen over wat iemand bestelt.'
+      discount_from: '{discount} vanaf {minimum}'
+      invalid_minimum: 'Vul een bedrag van 0 of meer in.'
       discount: Korting
       valid_from: 'Geldig vanaf'
       valid_until: 'Geldig tot'

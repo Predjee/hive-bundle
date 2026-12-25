@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 /**
- * Where a price came from: the answer or the line source, a discount code, and the item it reserves.
+ * Where a price came from: the answer or the line source, a discount code, the item it reserves, and whether it comes
+ * on top of what is bought.
  *
  * @internal
  */
@@ -17,6 +18,7 @@ final readonly class ReceiptLineOrigin
         public ?string $sourceOption = null,
         public ?string $discountCode = null,
         public ?string $itemReference = null,
+        public bool $surcharge = false,
     ) {
     }
 }

@@ -103,7 +103,7 @@ final readonly class CompletionService
                 ? CompletionOutcome::optionFull($exception->stepUuid)
                 : CompletionOutcome::unavailable($exception->reason);
         } catch (SubmittedDataRejected $exception) {
-            return CompletionOutcome::rejected($exception->translationKey);
+            return CompletionOutcome::rejected($exception->translationKey, $exception->parameters);
         } catch (CompletionStartFailed $exception) {
             $this->completionState->markHeldResult($form->getUuid(), $exception->submissionUuid, CompletionStatus::Failed);
 

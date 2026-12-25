@@ -42,7 +42,7 @@
                         {%- if kind == 'sold_out' %} tabindex="-1" data-hive-error-summary
                         {%- elseif notice.kind.blocking %} role="alert"
                         {%- else %} role="status"{% endif %}>
-                        {{- ('yiggle_hive.form.order_summary.notice.' ~ key)|trans({'%item%': notice.subject ?? ''}) -}}
+                        {{- ('yiggle_hive.form.order_summary.notice.' ~ key)|trans({'%item%': notice.subject ?? ''}|merge(notice.parameters)) -}}
                     </p>
                 {% endfor %}
             </div>

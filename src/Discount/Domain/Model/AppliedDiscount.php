@@ -20,16 +20,17 @@ final readonly class AppliedDiscount
         public DiscountType $type,
         public int $value,
         public ?string $hold = null,
+        public DiscountConditions $conditions = new DiscountConditions(),
     ) {
     }
 
     public function heldBy(string $holder): self
     {
-        return new self($this->code, $this->type, $this->value, $holder);
+        return new self($this->code, $this->type, $this->value, $holder, $this->conditions);
     }
 
     /**
-     * Percentages round half up on the whole order; the discount never exceeds the total.
+     * Percentages round half up on what is covered; the discount never exceeds that.
      */
     public function amountFor(int $totalMinor): int
     {
@@ -46,7 +47,9 @@ final readonly class AppliedDiscount
     }
 
     /**
-     * @return array{code: string, type: string, value: int, hold?: string}
+     * Without the amount it counts from: that was reached when the answers were stored.
+     *
+     * @return array{code: string, type: string, value: int, hold?: string, covers_surcharges?: false}
      */
     public function toArray(): array
     {
@@ -57,6 +60,9 @@ final readonly class AppliedDiscount
         ];
         if ($this->hold !== null) {
             $data['hold'] = $this->hold;
+        }
+        if (! $this->conditions->coversSurcharges) {
+            $data['covers_surcharges'] = false;
         }
 
         return $data;
@@ -71,6 +77,6 @@ final readonly class AppliedDiscount
 
         $hold = \is_string($data['hold'] ?? null) ? $data['hold'] : null;
 
-        return $type === null ? null : new self($data['code'], $type, $data['value'], $hold);
+        return $type === null ? null : new self($data['code'], $type, $data['value'], $hold, new DiscountConditions(coversSurcharges: ($data['covers_surcharges'] ?? true) !== false));
     }
 }

@@ -63,9 +63,9 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $this->addSourceLines($form, $settings->getCurrency(), $submittedData, $pending);
         $this->sources->answering($submittedData, fn () => $this->addFieldLines($form, $submittedData, $visibility, $pending, $currency));
         $receipt = $this->taxes->price($pending, $form, $submittedData);
-        $this->discount->addTo($receipt, $form, $submittedData);
+        $unmet = $this->discount->addTo($receipt, $form, $submittedData);
 
-        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
+        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer, $unmet);
     }
 
     /**

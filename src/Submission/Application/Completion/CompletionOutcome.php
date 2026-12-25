@@ -13,12 +13,16 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  */
 final readonly class CompletionOutcome
 {
+    /**
+     * @param array<string, string> $rejectionParameters
+     */
     private function __construct(
         public CompletionOutcomeType $type,
         public ?string $redirectUrl = null,
         public ?string $unavailableReason = null,
         public ?string $rejectionMessage = null,
         public ?string $stepUuid = null,
+        public array $rejectionParameters = [],
     ) {
     }
 
@@ -54,11 +58,12 @@ final readonly class CompletionOutcome
     /**
      * The visitor can change the answers.
      *
-     * @param string $translationKey in the `yiggle_hive` domain
+     * @param string                $translationKey in the `yiggle_hive` domain
+     * @param array<string, string> $parameters
      */
-    public static function rejected(string $translationKey): self
+    public static function rejected(string $translationKey, array $parameters = []): self
     {
-        return new self(CompletionOutcomeType::Rejected, rejectionMessage: $translationKey);
+        return new self(CompletionOutcomeType::Rejected, rejectionMessage: $translationKey, rejectionParameters: $parameters);
     }
 
     public static function unavailable(string $reason): self
@@ -74,7 +79,7 @@ final readonly class CompletionOutcome
     public function refusalMessage(FormInterface $form): array
     {
         if ($this->rejectionMessage !== null) {
-            return [$this->rejectionMessage, []];
+            return [$this->rejectionMessage, $this->rejectionParameters];
         }
         foreach ($form->getSteps() as $step) {
             if ($this->stepUuid !== null && $step->getUuid() === $this->stepUuid && $step->getTitle() !== '') {

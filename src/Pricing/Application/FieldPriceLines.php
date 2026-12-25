@@ -115,7 +115,7 @@ final readonly class FieldPriceLines
                 context: new ReceiptLineContext(description: self::description($item->description, $label), groupKey: $place->group?->key, groupTitle: $place->group?->title, itemTitle: $place->itemTitle),
                 vatParts: $amount->vatParts,
                 unit: new ReceiptLineUnit(quantity: $item->quantity, minor: $amount->unitMinor ?? $item->unitMinor, includesVat: $amount->includesVat),
-                origin: new ReceiptLineOrigin(sourceField: $place->sourceField, sourceKey: $place->sourceKey, sourceOption: $item->optionValue),
+                origin: new ReceiptLineOrigin(sourceField: $place->sourceField, sourceKey: $place->sourceKey, sourceOption: $item->optionValue, surcharge: $item->isSurcharge),
             ), $item->taxCategory, $item->supplyKind, ($config[TaxCategory::PRICES_LOSE_TAX_KEY] ?? false) === true ? $item->quantity : null);
         }
     }

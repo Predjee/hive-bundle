@@ -132,6 +132,7 @@ final class FieldConfigTest extends TestCase
                 'soldOut' => false,
                 'offered' => true,
                 'hint' => null,
+                'surcharge' => false,
             ],
             [
                 'label' => 'Ten km',
@@ -146,6 +147,7 @@ final class FieldConfigTest extends TestCase
                 'soldOut' => false,
                 'offered' => true,
                 'hint' => null,
+                'surcharge' => false,
             ],
         ], $config->options());
     }

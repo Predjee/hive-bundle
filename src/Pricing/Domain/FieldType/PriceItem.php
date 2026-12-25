@@ -13,19 +13,32 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  *
  * @api
  */
-final readonly class PriceItem
+final class PriceItem
 {
+    /**
+     * Comes on top of what is bought, such as delivery: a discount code can leave it out.
+     */
+    public private(set) bool $isSurcharge = false;
+
     public function __construct(
-        public int $quantity,
-        public int $unitMinor,
-        public ?string $optionValue = null,
-        public ?string $description = null,
-        public ?TaxCategory $taxCategory = null,
-        public ?SupplyKind $supplyKind = null,
+        public readonly int $quantity,
+        public readonly int $unitMinor,
+        public readonly ?string $optionValue = null,
+        public readonly ?string $description = null,
+        public readonly ?TaxCategory $taxCategory = null,
+        public readonly ?SupplyKind $supplyKind = null,
     ) {
         if ($quantity < 1 || $unitMinor < 0) {
             throw new \InvalidArgumentException('A price item needs a positive quantity and a unit price of at least zero.');
         }
+    }
+
+    public function asSurcharge(bool $surcharge = true): self
+    {
+        $item = clone $this;
+        $item->isSurcharge = $surcharge;
+
+        return $item;
     }
 
     public function totalMinor(): int

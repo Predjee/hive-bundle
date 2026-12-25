@@ -6,7 +6,8 @@
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
    the shop's tables (`hive_shop_*`), whether the shop is on or not, and adds `delivery_*` columns to `hive_orders`
-   and `consumer_transfer_allowed` to `hive_form_payment_settings`. After switching the shop on, build the search index
+   `consumer_transfer_allowed` to `hive_form_payment_settings`, and `minimum_minor` and `covers_surcharges` to the
+   tables of discount codes and their series. After switching the shop on, build the search index
    again: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`. A category that offers chosen filters only
    gets *Price* when an editor ticks it there.
 2. **Your own stock.** A class that implements `Catalog\Application\Stock\StockInterface` adds

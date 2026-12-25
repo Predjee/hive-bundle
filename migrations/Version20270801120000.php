@@ -25,6 +25,8 @@ final class Version20270801120000 extends AbstractMigration
 
     private const string ORDERS = 'hive_orders';
 
+    private const array DISCOUNTS = ['hive_discount_codes', 'hive_discount_code_series'];
+
     private const string PAYMENT_SETTINGS = 'hive_form_payment_settings';
 
     private const array UUID = [
@@ -250,6 +252,22 @@ final class Version20270801120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * Of single codes and of series alike.
+     *
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array DISCOUNT_COLUMNS = [
+        'minimum_minor' => [
+            Types::INTEGER, [
+                'default' => 0,
+            ]],
+        'covers_surcharges' => [
+            Types::BOOLEAN, [
+                'default' => true,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
@@ -268,6 +286,11 @@ final class Version20270801120000 extends AbstractMigration
         }
         if ($schema->hasTable(self::PAYMENT_SETTINGS) && ! $schema->getTable(self::PAYMENT_SETTINGS)->hasColumn('consumer_transfer_allowed')) {
             $to = MigrationSchema::withColumns($to, self::PAYMENT_SETTINGS, self::PAYMENT_COLUMNS);
+        }
+        foreach (self::DISCOUNTS as $table) {
+            if ($schema->hasTable($table) && ! $schema->getTable($table)->hasColumn('minimum_minor')) {
+                $to = MigrationSchema::withColumns($to, $table, self::DISCOUNT_COLUMNS);
+            }
         }
         $this->migrateTo($schema, $to);
     }

@@ -173,6 +173,10 @@ final class MySqlMigrationTest extends TestCase
                 'consumer_transfer_allowed' => 0,
                 'fixed_prices_exclude_tax' => 0,
             ],
+            'hive_discount_codes' => [
+                'minimum_minor' => 0,
+                'covers_surcharges' => 1,
+            ],
             'hive_submission_payment' => [
                 'charged_back_cents' => 0,
                 'charged_back_at' => null,

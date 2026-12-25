@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Model;
 /**
  * Every getter tolerates missing keys and wrong types, as the JSON is edited by people.
  *
- * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null, soldOut: bool, offered: bool, hint: string|null}
+ * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null, soldOut: bool, offered: bool, hint: string|null, surcharge: bool}
  * @internal
  */
 final readonly class FieldConfig
@@ -133,6 +133,7 @@ final readonly class FieldConfig
             'soldOut' => ($option['soldOut'] ?? false) === true,
             'offered' => ($option['offered'] ?? true) !== false,
             'hint' => self::text($option, 'hint'),
+            'surcharge' => ($option['surcharge'] ?? false) === true,
         ];
     }
 

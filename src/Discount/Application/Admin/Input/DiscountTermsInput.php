@@ -11,21 +11,32 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountType;
  *
  * @internal
  */
-final readonly class DiscountTermsInput
+final class DiscountTermsInput
 {
+    public ?DiscountType $type = null;
+
     /**
-     * @param string|int|float|null $value a percentage or an amount in the currency, as the editor entered it
-     * @param array<mixed>|null $forms
+     * A percentage or an amount in the currency, as the editor entered it.
      */
-    public function __construct(
-        public ?DiscountType $type = null,
-        public string|int|float|null $value = null,
-        public ?string $validFrom = null,
-        public ?string $validUntil = null,
-        public ?array $forms = null,
-        public ?bool $active = null,
-    ) {
-    }
+    public string|int|float|null $value = null;
+
+    /**
+     * The amount in the currency from which the discount counts.
+     */
+    public string|int|float|null $minimum = null;
+
+    public ?bool $skipsSurcharges = null;
+
+    public ?string $validFrom = null;
+
+    public ?string $validUntil = null;
+
+    /**
+     * @var array<mixed>|null
+     */
+    public ?array $forms = null;
+
+    public ?bool $active = null;
 
     /**
      * @return list<string>

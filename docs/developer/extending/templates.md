@@ -124,7 +124,7 @@ To change one part, override the template and extend the original:
 | Block | Shows |
 |---|---|
 | `order_summary_title` | The heading (not in compact mode or with `showTitle: false`) |
-| `order_summary_notices` | Messages: VAT number being checked, VAT number not valid, item sold out, price changed |
+| `order_summary_notices` | Messages: VAT number being checked, VAT number not valid, item sold out, price changed, discount code that needs a larger order |
 | `order_summary_lines` | The lines, grouped per repeated item, or the empty message |
 | `order_summary_discount` | Discount lines, between the lines and the subtotal |
 | `order_summary_subtotal` | Subtotal excluding tax (business view only) |
@@ -132,6 +132,28 @@ To change one part, override the template and extend the original:
 | `order_summary_reverse_charge` | The note under the VAT lines when VAT is reverse-charged |
 | `order_summary_total` | The total (not in compact mode) |
 | `order_summary_tax_included` | The VAT the total includes, one line per rate (consumer view only, not in compact mode) |
+
+To add a message of your own, implement `Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface`
+(autoconfigured). It gets the form and the total, and is asked again whenever an answer changes the price:
+
+```php
+namespace App\Shop;
+
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
+use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
+
+final readonly class FreePresent implements OrderSummaryNoticeProviderInterface
+{
+    public function notices(FormInterface $form, Money $total): iterable
+    {
+        if ($total->minor >= 5000) {
+            yield OrderSummaryNotice::message('You get a present with this order.');
+        }
+    }
+}
+```
 
 The block names and the variables are covered by the backward compatibility promise like the templates above. A
 sold-out message carries `data-hive-error-summary` and `tabindex="-1"`, so focus moves to it after a step render; keep

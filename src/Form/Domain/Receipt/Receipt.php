@@ -24,6 +24,7 @@ final readonly class Receipt implements ReceiptInterface
         public int $totalInMinor,
         public string $currency = 'EUR',
         public BuyerKind $buyer = BuyerKind::Consumer,
+        public ?UnmetDiscountMinimum $unmetDiscount = null,
     ) {
     }
 

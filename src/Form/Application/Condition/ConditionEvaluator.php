@@ -46,6 +46,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
             $stepUuid = $step->getUuid();
             $stepVisible = $this->allows($step->getConditions(), $visibleAnswers);
             $stepVisibility[$stepUuid] = $stepVisible;
+            $visibility[$stepUuid] = [];
             foreach (self::inOrder($step->getStepFields()) as $stepField) {
                 $name = $stepField->getField()->getName();
                 $visible = $stepVisible && $this->allows($stepField->getConditions(), $visibleAnswers);

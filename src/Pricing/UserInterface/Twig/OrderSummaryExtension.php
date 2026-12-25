@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Pricing\UserInterface\Twig;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
-use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
+use Yiggle\Hive\Pricing\UserInterface\OrderSummary\OrderSummaryNotices;
 
 /**
  * @internal
@@ -14,7 +14,7 @@ use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
 final class OrderSummaryExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly PriceChangeWatch $priceChanges,
+        private readonly OrderSummaryNotices $notices,
     ) {
     }
 
@@ -22,7 +22,7 @@ final class OrderSummaryExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('hive_order_notices', $this->priceChanges->notices(...)),
+            new TwigFunction('hive_order_notices', $this->notices->of(...)),
         ];
     }
 }

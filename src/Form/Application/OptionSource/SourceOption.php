@@ -23,6 +23,8 @@ final class SourceOption
 
     public private(set) ?string $hint = null;
 
+    public private(set) bool $isSurcharge = false;
+
     public function __construct(
         public readonly string $value,
         public readonly string $label,
@@ -63,6 +65,17 @@ final class SourceOption
     {
         $option = clone $this;
         $option->isOffered = false;
+
+        return $option;
+    }
+
+    /**
+     * Its price comes on top of what is bought, such as delivery: a discount code can leave it out.
+     */
+    public function asSurcharge(): self
+    {
+        $option = clone $this;
+        $option->isSurcharge = true;
 
         return $option;
     }

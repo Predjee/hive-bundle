@@ -28,7 +28,7 @@ final readonly class ChoicePrice implements FieldPriceInterface
         foreach (FieldConfig::of($config)->options() as $option) {
             $cents = $this->optionMinor($option, $currency);
             if ($cents > 0 && \in_array($option['value'], $selected, true)) {
-                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']), SupplyKind::tryFrom($option['supplyKind'] ?? ''));
+                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']), SupplyKind::tryFrom($option['supplyKind'] ?? ''))->asSurcharge($option['surcharge']);
             }
         }
 
