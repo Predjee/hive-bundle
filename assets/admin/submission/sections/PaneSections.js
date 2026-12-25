@@ -25,7 +25,7 @@ function AmountRow({ label, detail = null, amount }) {
 
 function Notice({ section, actions }) {
   const tone = NOTICE_TONES.includes(section.tone) ? section.tone : 'info';
-  const link = linkAttributes(section.link);
+  const link = linkAttributes(section.link, window.location.hash);
 
   return h(React.Fragment, null,
     h('p', { role: tone === 'problem' ? 'alert' : 'status', className: `${styles.notice} ${styles[tone]}` },

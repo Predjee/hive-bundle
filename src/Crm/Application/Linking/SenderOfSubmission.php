@@ -8,12 +8,13 @@ use Yiggle\Hive\Crm\Application\People\NewPerson;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
-use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
+use Yiggle\Hive\Notification\Application\Mail\Admin\ConfirmationSubmissionListColumn;
 use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Who sent a submission: the address the confirmation goes to, and the name as the inbox shows it.
+ * Who sent a submission, with the address and the name the inbox shows: where the confirmation goes, else the first email
+ * address that was given.
  *
  * @internal
  */
@@ -22,7 +23,7 @@ final readonly class SenderOfSubmission
     private const int MAX_NAME_LENGTH = 255;
 
     public function __construct(
-        private CustomerMailerInterface $customers,
+        private ConfirmationSubmissionListColumn $addresses,
         private ConditionEvaluatorInterface $conditions,
         private PersonNameSubmissionListColumn $names,
     ) {
@@ -33,8 +34,8 @@ final readonly class SenderOfSubmission
      */
     public function of(SubmissionInterface $submission): ?NewPerson
     {
-        $email = $this->customers->customerAddress($submission);
-        if ($email === null) {
+        $email = $this->addresses->columns([$submission], 'en')[$submission->getUuid()]['email'] ?? null;
+        if (! \is_string($email)) {
             return null;
         }
         [$first, $last] = $this->byRole($submission) ?? self::split($this->names->columns([$submission], 'en')[$submission->getUuid()]['name'] ?? '');

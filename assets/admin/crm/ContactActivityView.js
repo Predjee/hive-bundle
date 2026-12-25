@@ -1,5 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react';
+import { withToolbar } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
 import { StatusBadge } from '../shared/ui';
@@ -8,6 +9,9 @@ import { moment } from '../shop/orders/orderListState';
 import SubmissionDetail from '../submission/SubmissionDetail';
 import ActivityStore from './ActivityStore';
 import { activityBadge } from './activityState';
+
+// Sulu's own list of people.
+const CONTACTS_VIEW = 'sulu_contact.contacts_list';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.crm.activity.${key}`, parameters);
@@ -77,4 +81,6 @@ class ContactActivityView extends React.Component {
   }
 }
 
-export default observer(ContactActivityView);
+export default withToolbar(observer(ContactActivityView), function () {
+  return { backButton: { onClick: () => this.props.router.restore(CONTACTS_VIEW) } };
+});

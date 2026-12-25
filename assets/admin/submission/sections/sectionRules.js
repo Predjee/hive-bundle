@@ -41,9 +41,12 @@ export function answerRows(answer) {
   return rows;
 }
 
-/** A web address opens in a new tab, a path in the admin here; anything else, such as a script address, is no link. */
-export function linkAttributes(link) {
-  if (!isText(link?.label) || !isText(link?.url)) {
+/**
+ * A web address opens in a new tab, a path in the admin here; anything else, such as a script address, is no link. Neither is
+ * the page the editor is on already, given as `current`.
+ */
+export function linkAttributes(link, current = '') {
+  if (!isText(link?.label) || !isText(link?.url) || link.url === current.split('?')[0]) {
     return null;
   }
   if (link.url.startsWith('#/')) {
