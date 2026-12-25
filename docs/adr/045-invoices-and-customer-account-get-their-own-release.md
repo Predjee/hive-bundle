@@ -33,7 +33,7 @@ e-invoice needs from an invoice is stored from 0.7 on, even though the e-invoice
    | 0.9 | Catalog | `Catalog` |
    | 0.10 | Shop | `Shop` |
    | 0.12 (was 0.11, see [ADR 060](060-replace-whole-blocks-not-parts.md)) | CRM | `Crm` |
-   | 0.13 (was 0.12) | Customer account | `Account` |
+   | 0.14 (was 0.12, see [ADR 065](065-one-cart-port-for-the-large-shops.md)) | Customer account | `Account` |
    | 1.0 | Everything frozen | all; the BC check covers every `@api` type |
 
 2. **0.7 stores what an e-invoice needs.** The invoice snapshot holds the data EN 16931 requires (structured

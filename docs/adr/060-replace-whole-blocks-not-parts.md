@@ -5,7 +5,8 @@
 Accepted (2026-12-25). Widened by [ADR 064](064-ask-hive-first-then-what-is-connected.md): several systems can be connected
 at once, and a block is owned per product. Builds on [ADR 023](023-one-package-with-catalog-and-shop.md), which stays: one package, slices
 that are switched on. Moves the CRM of [ADR 038](038-release-based-contracts.md) and the customer account of
-[ADR 045](045-invoices-and-customer-account-get-their-own-release.md) one release later, to 0.12 and 0.13.
+[ADR 045](045-invoices-and-customer-account-get-their-own-release.md) one release later, to 0.12 and 0.13. [ADR 065](065-one-cart-port-for-the-large-shops.md) puts the bridges in 0.13 and the customer
+account in 0.14.
 
 ## Context
 

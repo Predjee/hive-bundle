@@ -29,7 +29,7 @@ the [CRM model](../developer/crm/model.md).
    amounts. So retention and erasure keep working from one place, and a new CRM can be told everything again.
 7. **Consent is a fact of its own:** what for, the words that were agreed to, when, and until when. A purchase is no consent to
    a newsletter.
-8. **The customer account of 0.13 logs in as a contact,** and works with the bundle's own CRM first.
+8. **The customer account of 0.14 logs in as a contact,** and works with the bundle's own CRM first.
 
 ```mermaid
 flowchart LR
