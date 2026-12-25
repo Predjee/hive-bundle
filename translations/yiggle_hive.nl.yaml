@@ -276,3 +276,7 @@ yiggle_hive:
     to: 'Tot en met'
     range_from: '{label} vanaf'
     range_to: '{label} tot en met'
+    sort: 'Sorteren op'
+    sort_name: 'Naam'
+    sort_low: '{label}, laag naar hoog'
+    sort_high: '{label}, hoog naar laag'

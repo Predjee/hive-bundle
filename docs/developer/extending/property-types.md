@@ -202,3 +202,29 @@ final class ShelfFields implements ItemFieldsInterface
   imported file is not in `$data`. A file gives text, so accept `12,50` as well as a number.
 - Throw a `CatalogRuleViolation` to refuse a value: the page shows it, an import lists it at the row.
 - Remove your rows with the product: listen to `ProductRemovedEvent`, or give them a foreign key that cascades.
+
+## A number to filter and sort on
+
+What your slice keeps can also help visitors find products. Implement
+`Catalog\Application\Search\CatalogNumberInterface` (`@api`): the number becomes a field of the search index, a filter
+with boxes or a slider that a category page can offer, and two entries (low to high, high to low) in the list's order.
+Without such a number the list has no order to choose.
+
+```php
+final class ShippingWeight implements CatalogNumberInterface
+{
+    public static function key(): string { return 'app_weight'; }
+    public function label(string $locale): string { return $locale === 'nl' ? 'Gewicht (kg)' : 'Weight (kg)'; }
+    public function decimals(): int { return 3; } // stored in grams, read in kilograms
+    public function display(): FilterDisplay { return FilterDisplay::Slider; }
+    public function of(string $productId, array $itemIds): array { return $this->weights->of($itemIds); }
+}
+```
+
+- The key is in the page's address (`range[app_weight][min]`, `sort=-app_weight`) and goes before a property with the same
+  code, so start it with your project's name.
+- `of()` gets the product's id, or those of its active variants. A product is found by any of its numbers and sorted on
+  the lowest.
+- Build the index again once after adding or removing a number: `bin/console cmsig:seal:reindex --index=hive_catalog
+  --drop`. Saving a product indexes it again; when a number changes by itself, dispatch
+  `Catalog\Application\Product\Message\ProductsChanged` with the products' ids.

@@ -13,6 +13,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   safe beside parallel sales.
 - **Own fields on every product and variant.** `Catalog\Application\Admin\ItemFieldsInterface` adds fields to the product
   page, the variants' table and import and export files, and copies and restores them with the product.
+- **Own numbers to filter and sort on.** `Catalog\Application\Search\CatalogNumberInterface` adds a number to the search
+  index, the filters and the order of a product list.
 - **Refunding part of an order frees part of its stock.** An availability that implements
   `Submission\Application\Availability\ReleasesUnitsInterface` gets back only the refunded units.
 

@@ -31,6 +31,7 @@ final readonly class CatalogFilters
         private StockRepositoryInterface $stock,
         private ProductTypeRepositoryInterface $productTypes,
         private TranslatorInterface $translator,
+        private AddedNumberFilters $added,
     ) {
     }
 
@@ -50,13 +51,14 @@ final readonly class CatalogFilters
         foreach (array_keys(array_filter($kinds, static fn (FilterKind $kind): bool => $kind === FilterKind::Range)) as $code) {
             $bounds[$code] = self::bounds($ranges[$code] ?? null);
         }
+        $bounds = $this->added->bounds($ranges, $offered) + $bounds;
 
         $selection = new CatalogFilterSelection(array_filter($chosen), array_filter($bounds, static fn (array $bound): bool => $bound !== [
             'min' => null,
             'max' => null,
         ]), array_keys($chosen), availableOnly: $visitor->availableOnly && self::offers($offered, CatalogFilter::AVAILABLE), spans: array_keys($bounds));
 
-        return new CatalogQuery($locale, $text, $categoryId, $selection, paging: $paging);
+        return new CatalogQuery($locale, $text, $categoryId, $selection, $this->added->sort($visitor->sort), $paging);
     }
 
     /**
@@ -84,7 +86,7 @@ final readonly class CatalogFilters
     public function block(CatalogQuery $query, CatalogResult $result, ?array $offered = null): array
     {
         $attributes = array_filter($this->attributes->all(), static fn (Attribute $attribute): bool => self::offers($offered, $attribute->getCode()->value));
-        $filters = array_values(array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $attributes)));
+        $filters = [...$this->added->block($query, $result, $offered), ...array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $attributes))];
         if ($this->stock->anyCounted() && self::offers($offered, CatalogFilter::AVAILABLE)) {
             $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.availability', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
                 'yes' => [

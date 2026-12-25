@@ -8,6 +8,8 @@
    `putBack(string $itemId, int $quantity): void`: units that can be sold again, nothing for an item that is not
    counted. An `AvailabilityInterface` keeps working as it is; implement `ReleasesUnitsInterface` instead when a refund
    of one of several units should free only that one.
+2. **Your own `catalog/_filters.html.twig`.** A `CatalogFilter` can have the kind `sort` (a list of `choices` sent as
+   `sort`) and a `CatalogRange` has a `step` for its boxes. Both only matter once the shop or your code adds a number.
 
 ## 0.8 to 0.9
 

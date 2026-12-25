@@ -13,7 +13,7 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSort;
-use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
+use Yiggle\Hive\Catalog\Application\Search\SearchNumbers;
 
 /**
  * @internal
@@ -21,7 +21,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 final readonly class SealCatalogSearch implements CatalogSearchInterface
 {
     public function __construct(
-        private AttributeRepositoryInterface $attributes,
+        private SearchNumbers $numbers,
         private ?EngineInterface $engine = null,
     ) {
     }
@@ -69,9 +69,9 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
     {
         $fields = [];
         foreach ($query->filters->spans as $code) {
-            $slot = $this->slotOf($code);
-            if ($slot !== null) {
-                $fields[$code] = CatalogIndexFields::number($slot);
+            $field = $this->numbers->field($code);
+            if ($field !== null) {
+                $fields[$code] = $field;
             }
         }
 
@@ -179,14 +179,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
      */
     private function sortField(string $by): string
     {
-        $slot = $by === CatalogSort::NAME ? null : $this->slotOf($by);
-
-        return $slot === null ? CatalogIndexFields::NAME : CatalogIndexFields::sortNumber($slot);
-    }
-
-    private function slotOf(string $code): ?int
-    {
-        return $this->attributes->getByCode($code)?->getFiltering()->searchSlot();
+        return ($by === CatalogSort::NAME ? null : $this->numbers->sortField($by)) ?? CatalogIndexFields::NAME;
     }
 
     /**
@@ -196,11 +189,10 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
      */
     private function range(string $code, array $bounds): array
     {
-        $slot = $this->slotOf($code);
-        if ($slot === null) {
+        $field = $this->numbers->field($code);
+        if ($field === null) {
             return [];
         }
-        $field = CatalogIndexFields::number($slot);
 
         return [
             ...($bounds['min'] !== null ? [Condition::greaterThanEqual($field, $bounds['min'])] : []),

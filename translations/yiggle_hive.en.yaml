@@ -276,3 +276,7 @@ yiggle_hive:
     to: 'To'
     range_from: '{label} from'
     range_to: '{label} up to'
+    sort: 'Sort by'
+    sort_name: 'Name'
+    sort_low: '{label}, low to high'
+    sort_high: '{label}, high to low'

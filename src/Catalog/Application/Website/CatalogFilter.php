@@ -22,6 +22,11 @@ final readonly class CatalogFilter
     public const string AVAILABLE = 'available';
 
     /**
+     * The order of the list: one choice, sent as `sort`. Only there when another slice adds a number to sort on.
+     */
+    public const string SORT = 'sort';
+
+    /**
      * @param array<string, array{label: string, count: int, selected: bool}> $choices by choice code
      */
     public function __construct(

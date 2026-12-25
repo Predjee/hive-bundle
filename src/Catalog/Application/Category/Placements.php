@@ -83,6 +83,22 @@ final readonly class Placements
     }
 
     /**
+     * The product's categories and their ancestors, so a category finds the products below it.
+     *
+     * @return list<string>
+     */
+    public function withAncestors(Product $product): array
+    {
+        $ids = [];
+        foreach ($this->categoriesOf($product) as $id) {
+            $path = $this->categories->get($id)?->getPath() ?? '';
+            array_push($ids, ...array_filter(explode('/', $path)));
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * @return list<string> in order
      */
     public function productsIn(Category $category): array

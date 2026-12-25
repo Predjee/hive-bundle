@@ -15,7 +15,6 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
-use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
 /**
  * A product's search document in a locale, with the values of its active variants; marked shown when the website
@@ -30,8 +29,8 @@ final readonly class ProductDocuments
         private AttributeTypeRegistry $types,
         private CompletenessCalculator $completeness,
         private Placements $placements,
-        private CategoryRepositoryInterface $categories,
         private Availability $availability,
+        private SearchNumbers $numbers,
     ) {
     }
 
@@ -45,7 +44,7 @@ final readonly class ProductDocuments
             CatalogIndexFields::PRODUCT => $product->getId(),
             CatalogIndexFields::LOCALE => $locale,
             CatalogIndexFields::PRODUCT_TYPE => $product->getProductType()->getId(),
-            CatalogIndexFields::CATEGORIES => $this->categoriesOf($product),
+            CatalogIndexFields::CATEGORIES => $this->placements->withAncestors($product),
             CatalogIndexFields::NAME => '',
             CatalogIndexFields::TEXT => [],
             CatalogIndexFields::VALUES => [],
@@ -60,7 +59,7 @@ final readonly class ProductDocuments
         }
         $document[CatalogIndexFields::NAME] = (string) ($this->values->normalised($product, null, $locale)['name'] ?? '');
 
-        return self::withSortNumbers(array_map(static fn (mixed $field): mixed => \is_array($field) ? array_values(array_unique($field)) : $field, $document));
+        return self::withSortNumbers(array_map(static fn (mixed $field): mixed => \is_array($field) ? array_values(array_unique($field)) : $field, $document)) + $this->numbers->document($product);
     }
 
     /**
@@ -133,21 +132,5 @@ final readonly class ProductDocuments
             StorageKind::String => mb_strtolower($value->asString()),
             default => null,
         };
-    }
-
-    /**
-     * The product's categories and their ancestors, so a category finds the products below it.
-     *
-     * @return list<string>
-     */
-    private function categoriesOf(Product $product): array
-    {
-        $ids = [];
-        foreach ($this->placements->categoriesOf($product) as $id) {
-            $path = $this->categories->get($id)?->getPath() ?? '';
-            array_push($ids, ...array_filter(explode('/', $path)));
-        }
-
-        return array_values(array_unique($ids));
     }
 }

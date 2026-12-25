@@ -10,11 +10,13 @@ use CmsIg\Seal\Schema\Loader\LoaderInterface;
 use CmsIg\Seal\Schema\Schema;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
+use Yiggle\Hive\Catalog\Application\Search\CatalogNumberInterface;
 
 /**
- * Adds the catalogue's index to the default SEAL engine. Its fields are fixed and read nothing from the database, so the
+ * Adds the catalogue's index to the default SEAL engine. Its fields read nothing from the database, so the
  * schema is the same before the bundle's tables exist and after any change to the catalogue's setup.
  *
  * @internal
@@ -22,9 +24,14 @@ use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
 #[AsDecorator('cmsig_seal.schema_loader.default', onInvalid: ContainerInterface::IGNORE_ON_INVALID_REFERENCE)]
 final readonly class CatalogSchemaLoader implements LoaderInterface
 {
+    /**
+     * @param iterable<CatalogNumberInterface> $added
+     */
     public function __construct(
         #[AutowireDecorated]
         private LoaderInterface $inner,
+        #[AutowireIterator(CatalogNumberInterface::TAG)]
+        private iterable $added = [],
     ) {
     }
 
@@ -44,9 +51,28 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
             CatalogIndexFields::SHOWN => new Field\BooleanField(CatalogIndexFields::SHOWN, filterable: true),
             CatalogIndexFields::AVAILABLE => new Field\BooleanField(CatalogIndexFields::AVAILABLE, filterable: true),
             ...self::numberFields(),
+            ...$this->addedFields(),
         ]);
 
         return new Schema($indexes);
+    }
+
+    /**
+     * The same two for each number another slice adds.
+     *
+     * @return array<string, Field\IntegerField>
+     */
+    private function addedFields(): array
+    {
+        $fields = [];
+        foreach ($this->added as $number) {
+            $field = CatalogIndexFields::added($number::key());
+            $sort = CatalogIndexFields::sortAdded($number::key());
+            $fields[$field] = new Field\IntegerField($field, multiple: true, filterable: true);
+            $fields[$sort] = new Field\IntegerField($sort, sortable: true);
+        }
+
+        return $fields;
     }
 
     /**

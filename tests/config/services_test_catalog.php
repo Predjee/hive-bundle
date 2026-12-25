@@ -46,6 +46,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Tests\Support\Catalog\AdminFormMetadataProvider;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
+use Yiggle\Hive\Tests\Support\Catalog\TestCatalogNumber;
 use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
 
@@ -83,6 +84,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class)->public();
     $services->set(TestProductTab::class)->autowire()->autoconfigure();
     $services->set(TestItemFields::class)->autowire()->autoconfigure();
+    $services->set(TestCatalogNumber::class)->autowire()->autoconfigure();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\',
         '../../src/Catalog/UserInterface/Controller/Website/'

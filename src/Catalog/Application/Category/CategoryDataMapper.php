@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategorySeoInput;
 use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
+use Yiggle\Hive\Catalog\Application\Search\SearchNumbers;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilter;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -28,11 +29,12 @@ final readonly class CategoryDataMapper
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
         private AttributeRepositoryInterface $attributes,
+        private SearchNumbers $numbers,
     ) {
     }
 
     /**
-     * Only filterable properties and the stock checkbox can be offered; nothing given keeps what the category has.
+     * Only filterable properties, numbers of other slices and the stock checkbox can be offered; nothing given keeps what the category has.
      *
      * @throws CatalogRuleViolation
      */
@@ -41,7 +43,7 @@ final readonly class CategoryDataMapper
         if ($input->filters === null) {
             return;
         }
-        $offered = [CatalogFilter::AVAILABLE];
+        $offered = [CatalogFilter::AVAILABLE, ...array_keys($this->numbers->added())];
         foreach ($this->attributes->all() as $attribute) {
             if ($attribute->getFiltering()->isOn()) {
                 $offered[] = $attribute->getCode()->value;

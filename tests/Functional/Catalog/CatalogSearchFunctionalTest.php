@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\SetStockMessage;
+use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
@@ -31,6 +32,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Check\CatalogIndexCheck;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
 use Yiggle\Hive\Tests\Kernel\CatalogSearchTestKernel;
+use Yiggle\Hive\Tests\Support\Catalog\TestCatalogNumber;
 
 /**
  * Three posters in colours and paper weights, indexed on save through SEAL on Loupe.
@@ -47,6 +49,7 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
     protected function setUp(): void
     {
         new Filesystem()->remove(sys_get_temp_dir() . CatalogSearchTestKernel::INDEX_DIR);
+        TestCatalogNumber::$distances = [];
         parent::setUp();
         // Created before any property exists: the schema does not depend on the catalogue's setup.
         $engine = self::getContainer()->get(EngineInterface::class);
@@ -167,6 +170,40 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
             'filterable' => true,
         ]));
         self::assertSame(['Harbour', 'Rose'], $this->names($this->search($heavy)->productIds));
+    }
+
+    public function testVisitorsFilterAndSortOnANumberOfAnotherSlice(): void
+    {
+        $names = fn (): array => $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text()));
+        $this->client->request('GET', '/_hive/catalog/search?q=');
+        self::assertSelectorNotExists('input[name="range[test_distance][min]"]', 'No product has one yet.');
+
+        TestCatalogNumber::$distances = [
+            $this->products['Sunset'] => 125,
+            $this->products['Harbour'] => 40,
+            $this->products['Rose'] => 301,
+        ];
+        $this->dispatch(new ProductsChanged(array_values($this->products)));
+
+        $this->client->request('GET', '/_hive/catalog/search?q=&sort=-test_distance');
+        self::assertSame(['Rose', 'Sunset', 'Harbour'], $names());
+        self::assertSelectorExists('select[name="sort"] option[value="-test_distance"][selected]');
+        self::assertSelectorExists('input[name="range[test_distance][min]"][placeholder="4"][step="0.1"]');
+        self::assertSelectorExists('input[name="range[test_distance][max]"][placeholder="31"]', 'Whole units around what is found, so a slider reaches both ends.');
+
+        $this->client->request('GET', '/_hive/catalog/search?q=&sort=test_distance&range[test_distance][min]=12.5');
+        self::assertSame(['Sunset', 'Rose'], $names());
+        self::assertSelectorExists('input[name="range[test_distance][min]"][value="12.5"]');
+    }
+
+    public function testACategoryCanOfferANumberOfAnotherSlice(): void
+    {
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Prints',
+        ]), 'en', filters: new CategoryFiltersInput(['test_distance'])));
+
+        self::assertInstanceOf(Category::class, $category);
+        self::assertSame(['test_distance'], $category->getFilters());
     }
 
     public function testWhatIsSoldOutIsMarkedAndCanBeLeftOut(): void
