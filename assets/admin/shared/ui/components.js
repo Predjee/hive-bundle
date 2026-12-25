@@ -1,6 +1,6 @@
 // Free of React so they can be tested on their own.
 
-export const BUTTON_VARIANTS = ['primary', 'accent', 'secondary', 'ghost'];
+const BUTTON_VARIANTS = ['primary', 'accent', 'secondary', 'ghost'];
 
 /** The keys of the button's style module that apply, in order. */
 export function buttonClasses({ variant = 'secondary', small = false, iconOnly = false, loading = false } = {}) {

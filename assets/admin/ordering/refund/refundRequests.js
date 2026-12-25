@@ -1,27 +1,10 @@
 // `endpoint` is an action endpoint the pane allowed (isAllowedEndpoint).
+import { getJson, sendForJson } from '../../shared/request';
 
-const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+export const loadRefundOptions = (endpoint) => getJson(endpoint);
 
-const json = (response) =>
-  response.json().catch(() => ({})).then((data) => {
-    if (!response.ok) {
-      throw new Error(data?.message || '');
-    }
-
-    return data;
-  });
-
-export const loadRefundOptions = (endpoint) =>
-  fetch(endpoint, { credentials: 'same-origin', headers: HEADERS }).then(json);
-
-export const loadRefundPreview = (endpoint, query) =>
-  fetch(`${endpoint}/preview${query ? `?${query}` : ''}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadRefundPreview = (endpoint, query) => getJson(`${endpoint}/preview${query ? `?${query}` : ''}`);
 
 /** The server works out the amount. */
 export const postRefund = (endpoint, quantities, idempotencyKey, releasePlaces = false) =>
-  fetch(endpoint, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { ...HEADERS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quantities, idempotencyKey, releasePlaces }),
-  }).then(json);
+  sendForJson('POST', endpoint, { quantities, idempotencyKey, releasePlaces });

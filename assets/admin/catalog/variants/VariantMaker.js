@@ -28,7 +28,7 @@ function NewValue({ axis, onAdd }) {
 function useVariants(productId, locale) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const run = (request) => request.then(setData).catch((failure) => setError(failure.message));
+  const run = (request) => request.then(setData).catch((failure) => setError(failure.message || translate('yiggle_hive.admin.request_failed')));
   useEffect(() => {
     run(loadVariants(productId, locale));
   }, [productId, locale]);

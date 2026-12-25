@@ -1,16 +1,9 @@
+import { getJson } from '../../shared/request.js';
 import { listJson } from '../../shared/workspace/listResponse.js';
 
 const ENDPOINT = '/admin/api/hive/invoices';
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-
-function json(response) {
-  if (!response.ok) {
-    throw new Error(String(response.status));
-  }
-
-  return response.json();
-}
 
 export const loadInvoices = (query) => fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson);
 
@@ -18,7 +11,7 @@ export const documentUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}/docume
 
 export const downloadUrl = (id) => `${ENDPOINT}/${encodeURIComponent(id)}`;
 
-export const loadInvoiceSummary = (id) => fetch(`${ENDPOINT}/${encodeURIComponent(id)}/summary`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadInvoiceSummary = (id) => getJson(`${ENDPOINT}/${encodeURIComponent(id)}/summary`);
 
 /** The inbox opens on the form, with the submission selected. */
 export function submissionTarget(summary) {

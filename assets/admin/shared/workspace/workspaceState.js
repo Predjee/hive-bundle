@@ -1,6 +1,6 @@
 // No Sulu or DOM imports, so node tests run it as is.
 
-export const DEBOUNCE_MS = 150;
+const DEBOUNCE_MS = 150;
 
 export const ALL_VIEW = 'all';
 

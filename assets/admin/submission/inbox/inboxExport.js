@@ -17,7 +17,7 @@ export function exportList(formId, format, query) {
       return true;
     })
     .catch((error) => {
-      notify('error', `${translate('yiggle_hive.submission.export.error')} (${error.message})`);
+      notify('error', error.message ? `${translate('yiggle_hive.submission.export.error')} (${error.message})` : translate('yiggle_hive.submission.export.error'));
 
       return false;
     });

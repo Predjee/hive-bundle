@@ -1,46 +1,29 @@
 import { parseFilenameFromContentDisposition } from '../../shared/download';
+import { getJson, readJson, RequestError, sendForJson, sendJson } from '../../shared/request';
 import { listJson } from '../../shared/workspace/listResponse';
 
-const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-
-const json = (response) =>
-  response.json().catch(() => ({})).then((data) => {
-    if (!response.ok) {
-      throw new Error(data?.message || `HTTP ${response.status}`);
-    }
-
-    return data;
-  });
+const SUBMISSIONS = '/admin/api/hive/submissions';
+const submission = (id, suffix = '') => `${SUBMISSIONS}/${encodeURIComponent(id)}${suffix}`;
 
 export const loadList = (formId, query) =>
-  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson);
+  sendJson('GET', `/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`).then(listJson);
 
 /** The server's message for an error when it sends one. */
-export const loadFilterQuestions = (formId) =>
-  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/inbox-filters`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadFilterQuestions = (formId) => getJson(`/admin/api/hive/forms/${encodeURIComponent(formId)}/inbox-filters`);
 
-export const resendConfirmation = (id) =>
-  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
+export const resendConfirmation = (id) => sendForJson('POST', submission(id, '/resend-confirmation'));
 
-export const updateSubmission = (id, body) =>
-  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    credentials: 'same-origin',
-    headers: { ...HEADERS, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }).then(json);
+export const updateSubmission = (id, body) => sendForJson('PUT', submission(id), body);
 
-export const loadSubmission = (id) =>
-  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadSubmission = (id) => getJson(submission(id));
 
 /** Callers pass only endpoints that passed `isAllowedEndpoint`. */
-export const postAction = (endpoint) =>
-  fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
+export const postAction = (endpoint) => sendForJson('POST', endpoint);
 
 export const removeSubmission = (id) =>
-  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then((response) => {
+  sendJson('DELETE', submission(id)).then((response) => {
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new RequestError(response.status, '');
     }
   });
 
@@ -57,9 +40,9 @@ export function downloadExport(formId, format, query) {
   }).then((response) => {
     if (!response.ok) {
       return (response.headers.get('content-type') || '').includes('application/json')
-        ? json(response)
+        ? readJson(response)
         : response.text().then((text) => {
-          throw new Error(text || `HTTP ${response.status}`);
+          throw new Error(text);
         });
     }
     const filename = parseFilenameFromContentDisposition(response.headers.get('Content-Disposition'), `submissions_${formId}_submissions.${format}`);
@@ -68,16 +51,9 @@ export function downloadExport(formId, format, query) {
   });
 }
 
-const cancelEndpoint = (id) => `/admin/api/hive/submissions/${encodeURIComponent(id)}/cancel`;
+const cancelEndpoint = (id) => submission(id, '/cancel');
 
-export const loadCancelOptions = (id) =>
-  fetch(cancelEndpoint(id), { credentials: 'same-origin', headers: HEADERS }).then(json);
+export const loadCancelOptions = (id) => getJson(cancelEndpoint(id));
 
 /** The server decides everything else. */
-export const postCancel = (id, releasePlaces) =>
-  fetch(cancelEndpoint(id), {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { ...HEADERS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ releasePlaces }),
-  }).then(json);
+export const postCancel = (id, releasePlaces) => sendForJson('POST', cancelEndpoint(id), { releasePlaces });

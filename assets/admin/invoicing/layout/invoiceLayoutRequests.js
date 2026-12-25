@@ -1,27 +1,16 @@
+import { readJson, sendJson } from '../../shared/request';
 import { layoutViolations } from './invoiceLayoutState';
 
 const ENDPOINT = '/admin/api/hive/invoice-layout';
 
-const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-
 /** A refused request rejects with an Error carrying `violations`, the reasons the server gave. */
-const json = (response) =>
-  response.json().catch(() => ({})).then((data) => {
-    if (!response.ok) {
-      throw Object.assign(new Error(data?.message || ''), { violations: layoutViolations(data) });
-    }
-
-    return data;
-  });
-
-const send = (method, path, body) => fetch(`${ENDPOINT}${path}`, {
-  method,
-  credentials: 'same-origin',
-  headers: { ...HEADERS, 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
+const json = (response) => readJson(response).catch((error) => {
+  throw Object.assign(error, { violations: layoutViolations(error.data) });
 });
 
-const get = (path) => fetch(`${ENDPOINT}${path}`, { credentials: 'same-origin', headers: HEADERS });
+const get = (path) => sendJson('GET', `${ENDPOINT}${path}`);
+
+const blobOrError = (response) => (response.ok ? response.blob() : json(response));
 
 export const loadInvoiceLayout = () => get('').then(json);
 
@@ -32,13 +21,12 @@ export const loadInvoiceLayoutVersions = () => get('/versions').then(json).then(
 export const loadInvoiceLayoutVersion = (id) => get(`/versions/${encodeURIComponent(id)}`).then(json);
 
 /** The house style and its logo are taken as they are now. */
-export const saveInvoiceLayout = (definition) => send('PUT', '', { definition }).then(json);
+export const saveInvoiceLayout = (definition) => sendJson('PUT', ENDPOINT, { definition }).then(json);
 
 /** Resolves to the rendered invoice as a Blob. */
 export const previewInvoiceLayout = (definition, source, locale) =>
-  send('POST', '/preview', { definition, source, locale }).then((response) => (response.ok ? response.blob() : json(response)));
+  sendJson('POST', `${ENDPOINT}/preview`, { definition, source, locale }).then(blobOrError);
 
 /** Resolves to a saved version rendered as a Blob. */
 export const previewInvoiceLayoutVersion = (id, source, locale) =>
-  get(`/versions/${encodeURIComponent(id)}/preview?${new URLSearchParams({ source, locale })}`)
-    .then((response) => (response.ok ? response.blob() : json(response)));
+  get(`/versions/${encodeURIComponent(id)}/preview?${new URLSearchParams({ source, locale })}`).then(blobOrError);

@@ -40,7 +40,7 @@ class BulkEditView extends React.Component {
   }
 
   fail = action((error) => {
-    this.error = error.message;
+    this.error = error.message || translate('yiggle_hive.admin.request_failed');
     this.starting = false;
   });
 

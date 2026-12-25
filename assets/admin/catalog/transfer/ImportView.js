@@ -31,7 +31,7 @@ class ImportView extends React.Component {
   locale = () => this.props.router.attributes.locale;
 
   fail = action((error) => {
-    this.error = error.message;
+    this.error = error.message || translate('yiggle_hive.admin.request_failed');
     this.busy = false;
   });
 

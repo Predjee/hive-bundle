@@ -2103,6 +2103,7 @@ yiggle_hive:
       failed: 'Terugbetaling mislukt'
   admin:
     id: ID
+    request_failed: 'Dat lukte niet. Probeer het opnieuw.'
   select_form: 'Kies formulieren'
   no_form_selected: 'Geen formulier gekozen'
 

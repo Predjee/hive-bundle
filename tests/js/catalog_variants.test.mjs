@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { axisLabel, generationCount, inAxisOrder } from '../../assets/admin/catalog/variants/variantsModel.js';
+import { generationCount, inAxisOrder } from '../../assets/admin/catalog/variants/variantsModel.js';
 
 const axes = [
   { code: 'colour', values: [{ id: 'r', code: 'red', label: 'Red' }, { id: 'b', code: 'blue', label: 'Blue' }] },
@@ -21,6 +21,8 @@ test('chosen values keep the order of the axis', () => {
   assert.deepEqual(inAxisOrder(axes[0], { colour: ['blue', 'red'] }), { colour: ['red', 'blue'] });
 });
 
-test('a variant reads as its values', () => {
-  assert.equal(axisLabel(axes, { axes: { colour: 'b', size: 'm' } }), 'Blue · M');
+test('unknown codes choose nothing, and a variant counts once whatever else it holds', () => {
+  const variants = [{ axes: { colour: 'b', size: 'm', material: 'x' } }, { axes: { colour: 'b', size: 'gone' } }];
+
+  assert.deepEqual(generationCount(axes, { colour: ['blue', 'green'], size: ['m'] }, variants), { total: 1, existing: 1, made: 0 });
 });

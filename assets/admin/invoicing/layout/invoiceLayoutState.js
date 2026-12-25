@@ -31,7 +31,7 @@ export function placementAt(definition, at) {
   return at ? placementsIn(definition, at.zone)[at.index] ?? null : null;
 }
 
-export function placedKeys(definition) {
+function placedKeys(definition) {
   return Object.values(definition.zones).flat().map((placement) => placement.block);
 }
 

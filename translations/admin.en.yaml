@@ -2103,6 +2103,7 @@ yiggle_hive:
       failed: 'Refund failed'
   admin:
     id: ID
+    request_failed: 'That did not work. Please try again.'
   select_form: 'Choose forms'
   no_form_selected: 'No form chosen'
 

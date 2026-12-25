@@ -26,7 +26,7 @@ export default class CopyProductToolbarAction extends AbstractFormToolbarAction 
       })
       .catch((error) => {
         this.set({ busy: false });
-        snackbarStore.add({ type: 'error', text: error.message }, 6000);
+        snackbarStore.add({ type: 'error', text: error.message || translate('yiggle_hive.admin.request_failed') }, 6000);
       });
   };
 
