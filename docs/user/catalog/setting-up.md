@@ -52,7 +52,9 @@ A product type says which properties its products have, such as *T-shirt*.
 
 4. Under **On the product page**, choose which property is the product's **picture** (an *Images and files*
    property) and which is its **description** (a *Formatted text* or *Long text* property), shown as text above the
-   details. Neither is listed again among the product's details, and neither are the values a variant is chosen by. Search engine texts are on each product, see
+   details. A new type starts with the catalogue's own *Description* and *Pictures* in these places; choose your own
+   properties instead, or take them out of the type if its products need neither. Neither is listed again among the
+   product's details, and neither are the values a variant is chosen by. Search engine texts are on each product, see
    [Products and variants](products.md#search-engines).
 5. Under **Stock**, **Running low at** marks products of this type with that many units or fewer left as *Low* in the
    product list. Leave it empty to never mark them.

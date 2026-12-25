@@ -63,7 +63,7 @@ final class CatalogSetupAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertArrayNotHasKey('settings_text_maxLength', $colour, 'Another kind\'s settings are dropped.');
         self::assertSame(['red', 'blue'], array_column($colour['choices'], 'code'));
         self::assertSame([$colour['id']], $type['axes']);
-        self::assertSame(['shared', 'per_variant', 'shared'], array_column($type['attributes'], 'mode'));
+        self::assertSame(['shared', 'per_variant', 'shared', 'shared', 'shared'], array_column($type['attributes'], 'mode'), 'A new type also gets the description and pictures.');
 
         $this->put('properties/' . $washing['id'], [
             'label' => 'Wassen',

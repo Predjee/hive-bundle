@@ -45,32 +45,35 @@ final readonly class ProductTypeDataMapper
         $name = $this->basics->name();
         $productType = ProductType::define($code, $labels, $name);
         $this->apply($productType, $input, $locale);
-        if ($input->attributes === null || $input->attributes === []) {
-            $this->startWithBasics($productType);
-        }
+        $this->startWithBasics($productType);
 
         return $productType;
     }
 
     /**
-     * A type made without properties, such as one made while adding a product, starts with a description and pictures,
-     * and the product page shows them as its description and pictures.
+     * A new type shows pictures and a description on its product page: the properties the editor gave those roles,
+     * else the catalogue's own, which the editor may take out of the type later.
      *
      * @throws CatalogRuleViolation
      */
     private function startWithBasics(ProductType $productType): void
     {
-        $description = $this->basics->description();
-        $pictures = $this->basics->pictures();
-        $productType->include($description, AttributeMode::Shared, false);
-        $productType->include($pictures, AttributeMode::Shared, false);
+        $basics = [
+            AttributeRole::Description->value => $this->basics->description(...),
+            AttributeRole::Image->value => $this->basics->pictures(...),
+        ];
         $roles = [];
-        foreach ([[AttributeRole::Image, $pictures], [AttributeRole::Description, $description]] as [$role, $basic]) {
-            // A host's own property with the same code but another kind keeps its place without the role.
-            $holder = $productType->withRole($role) ?? ($role->fits($basic->getType()) ? $basic : null);
-            if ($holder !== null) {
-                $roles[$role->value] = $holder;
+        foreach ($basics as $value => $basic) {
+            $role = AttributeRole::from($value);
+            $holder = $productType->withRole($role) ?? $basic();
+            // A host's own property with the basic's code but another kind is left out.
+            if (! $role->fits($holder->getType())) {
+                continue;
             }
+            if ($productType->find($holder) === null) {
+                $productType->include($holder, AttributeMode::Shared, false);
+            }
+            $roles[$value] = $holder;
         }
         $productType->assignRoles($roles);
     }

@@ -34,7 +34,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   article numbers first; listed as a table of values, article number, stock and active, edited in place, with their
   other values per variant falling back to the product's) and the sections other slices add are
   one page with one save bar. Choosing a category, a choice or a product type creates a missing one by typing its
-  name, within the right to create it; a product type made that way starts with a description and pictures. A slice
+  name, within the right to create it; every new product type starts with a description and pictures, unless its own properties have those roles. A slice
   or host adds a section with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
 - **Completeness per language.** The product list names what a product still lacks in its language (*Missing:

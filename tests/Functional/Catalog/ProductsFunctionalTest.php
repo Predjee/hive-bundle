@@ -110,6 +110,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
             'size' => $this->sizes['s'],
             'material' => 'Cotton',
             'ean' => '8710000000001',
+            'pictures' => null,
         ], $values->normalised($product, $small, 'en'));
         self::assertSame('Zacht katoen', $values->normalised($product, $small, 'nl')['description']);
         self::assertSame('Linen', $values->normalised($product, $medium, 'en')['material'], 'A variant overrides the product\'s material.');
@@ -222,7 +223,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
         self::assertIsArray($form);
         self::assertIsArray($form['variants']);
         self::assertCount(50, $form['variants']);
-        self::assertLessThanOrEqual(12, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
+        self::assertLessThanOrEqual(13, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
     }
 
     public function testManyProductsLoadInTheOrderAskedInTwoQueries(): void

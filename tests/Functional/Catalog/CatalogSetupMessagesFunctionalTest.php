@@ -96,7 +96,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
         $type = $this->em->find(ProductType::class, $this->idOf($type));
         self::assertInstanceOf(ProductType::class, $type);
         self::assertSame('t_shirt', $type->getCode()->value);
-        self::assertSame(['name', 'description', 'colour'], array_map(static fn (ProductTypeAttribute $link): string => $link->getAttribute()->getCode()->value, $type->getAttributes()));
+        self::assertSame(['name', 'description', 'colour', 'pictures'], array_map(static fn (ProductTypeAttribute $link): string => $link->getAttribute()->getCode()->value, $type->getAttributes()));
         self::assertSame(AttributeMode::PerVariant, $type->getAxes()[0]->getMode());
         self::assertSame(['red', 'blue'], array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $type->getAxes()[0]->getAttribute()->getChoices()));
         self::assertSame('Specifications', $type->getAxes()[0]->getAttribute()->getGroup()->getLabels()->in('en'));
