@@ -46,6 +46,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `catalog/_page.html.twig` | The frame of every catalogue page: the brand's stylesheet, the shell and the page; extends `theme.page_template`. A page names its element in block `catalog_element` and fills `catalog_content` |
 | `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value. The list is the Turbo frame `hive-catalog-listing`: the filters inside it and a search form with `data-turbo-frame="hive-catalog-listing"` submit into it, a page that sets block `catalog_live` to `true` gets the `catalog-search` controller that submits them as the visitor types or ticks, and a link that leaves the list carries `data-turbo-frame="_top"`. The count keeps `data-yiggle--hive-bundle--catalog-search-target="count"` so it is read out |
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
+| `shop/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
@@ -74,6 +75,9 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
   `VAT reverse-charged`, `VAT exempt`, in the regime's name for the tax.
 - `hive_product_url(id)`, `hive_category_url(id)` – the page of a product or category in the current language, or
   null when it has none (catalogue on).
+- `hive_product_cards(products)` – what other slices show on the cards of these products, such as prices, by product id;
+  `hive_product_selling(product, variant)` the same for a product's page, `hive_product_offer(product, shown)` for its
+  schema.org offer (catalogue on).
 - `hive_tax_included(row, currency, locale = null)` – a consumer's line under the total: `Including €2.10 VAT (21%)`.
 
 ## Order summary
@@ -305,6 +309,10 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_card_picture` | `hive-catalog-card__picture` |
 | `catalog_card_name` | `hive-catalog-card__name` |
 | `catalog_card_badge` | `hive-catalog-card__badge` |
+| `shop_price` | `hive-shop-price` |
+| `shop_price_amount` | `hive-shop-price__amount` |
+| `shop_price_before` | `hive-shop-price__before` |
+| `shop_price_note` | `hive-shop-price__note` |
 | `catalog_paging` | `hive-catalog-paging` |
 | `catalog_search_form` | `hive-catalog-search__form` |
 | `catalog_filters` | `hive-catalog-filters` |

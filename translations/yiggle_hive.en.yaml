@@ -282,3 +282,7 @@ yiggle_hive:
     sort_high: '{label}, high to low'
   shop:
     price_in: 'Price ({currency})'
+    from: 'From {price}'
+    before: 'Lowest price of the last 30 days: {price}'
+    tax_included: 'incl. VAT'
+    tax_excluded: 'excl. VAT'

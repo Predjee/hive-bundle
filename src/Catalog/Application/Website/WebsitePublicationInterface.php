@@ -16,6 +16,11 @@ interface WebsitePublicationInterface
 {
     public function productChanged(Product $product): void;
 
+    /**
+     * What a product costs or how much is left of it changed: its cached pages go, its addresses stay.
+     */
+    public function offerChanged(string $productId): void;
+
     public function productRemoved(string $productId): void;
 
     /**

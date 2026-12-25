@@ -20,6 +20,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a section to every product, such as selling details | [Property types](property-types.md#a-section-on-every-product) | `ProductTabInterface` |
 | Add fields to every product and variant, such as a price, with a column in files | [Property types](property-types.md#fields-on-every-sellable-item) | `ItemFieldsInterface` |
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
+| Show something of your own with every product on the website | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |
 | Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |

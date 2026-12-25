@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\Stock;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
@@ -17,7 +18,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
  * Counts, adds and takes stock. Setting a count goes with the save that flushes it; adding and taking are written at
- * once, so the website's index is told here.
+ * once, so the website's pages and index are told here.
  *
  * @internal
  */
@@ -28,6 +29,7 @@ final readonly class StockWriter
         private StockRepositoryInterface $stock,
         private EventDispatcherInterface $events,
         private MessageBusInterface $bus,
+        private WebsitePublicationInterface $website,
     ) {
     }
 
@@ -91,6 +93,7 @@ final readonly class StockWriter
     public function changed(string $itemId, array $changed): void
     {
         $this->events->dispatch(new StockChangedEvent($changed['productId'], $itemId, $changed['onHand'], $changed['previous']));
+        $this->website->offerChanged($changed['productId']);
         $this->bus->dispatch(new ProductsChanged([$changed['productId']]));
     }
 }

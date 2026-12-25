@@ -77,8 +77,10 @@ final class CatalogHeadExtension extends AbstractExtension
 
     /**
      * Escaped for a script element, so no text can close it.
+     *
+     * @param array<string, mixed> $offer fields other slices add to the offer, such as its price
      */
-    public function productJsonLd(ProductView $product, ?string $url, ?string $image): Markup
+    public function productJsonLd(ProductView $product, ?string $url, ?string $image, array $offer = []): Markup
     {
         $data = array_filter([
             '@context' => 'https://schema.org',
@@ -88,7 +90,7 @@ final class CatalogHeadExtension extends AbstractExtension
             'description' => $product->seoDescription(),
             'image' => $image === null ? null : [$this->absolute($image)],
             'url' => $url,
-            'offers' => [
+            'offers' => $offer + [
                 '@type' => 'Offer',
                 'availability' => $product->isAvailable() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             ],

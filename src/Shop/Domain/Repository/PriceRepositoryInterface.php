@@ -17,5 +17,12 @@ interface PriceRepositoryInterface
      */
     public function history(string $productId, string $currency): PriceHistory;
 
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, PriceHistory> by product id, for every id asked, in one query
+     */
+    public function histories(array $productIds, string $currency): array;
+
     public function add(Price $price): void;
 }

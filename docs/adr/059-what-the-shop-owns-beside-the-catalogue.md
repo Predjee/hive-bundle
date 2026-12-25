@@ -46,6 +46,8 @@ Checking the code against the shop's needs shows these gaps:
 4. **The catalogue opens up in four places**, each an `@api` extension point that names no shop: fields per variant
    beside the product tab, columns in import and export, numbers in the search document, and stock that can be put
    back. The catalogue still depends on `Shared` only.
+   Prices are entered and shown with VAT, unless the shop settings say that it sells to businesses only: consumers have
+   to read what they pay, so it is no setting of its own.
 5. **The cart is a table of its own, not an order in a draft state.** Orders here are written once and never
    recalculated; Sylius' draft order would end that.
 6. **An order can have a delivery address.** It is asked with field roles like the billing address, and VAT on goods

@@ -282,3 +282,7 @@ yiggle_hive:
     sort_high: '{label}, hoog naar laag'
   shop:
     price_in: 'Prijs ({currency})'
+    from: 'Vanaf {price}'
+    before: 'Laagste prijs van de afgelopen 30 dagen: {price}'
+    tax_included: 'incl. btw'
+    tax_excluded: 'excl. btw'

@@ -10,8 +10,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ### Added
 
 - **Prices.** With `shop.enabled`, a product and each of its variants has a price: on the product page, in the variants'
-  table and in import and export files. Every change is kept, so what something cost before stays known. Visitors filter
-  and sort on it. Units are held while an order is being paid, leave the stock when it is paid and come back with a
+  table and in import and export files. Every change is kept, so what something cost before stays known. Visitors see it
+  on lists and product pages, with the lowest price of the last 30 days beside a reduction, and filter and sort on it. Units are held while an order is being paid, leave the stock when it is paid and come back with a
   refund. Ordering follows in the next steps of this release.
 - **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
   safe beside parallel sales.
@@ -19,6 +19,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   page, the variants' table and import and export files, and copies and restores them with the product.
 - **Own numbers to filter and sort on.** `Catalog\Application\Search\CatalogNumberInterface` adds a number to the search
   index, the filters and the order of a product list.
+- **Own content with every product.** `Catalog\Application\View\ProductDisplayInterface` adds HTML to cards and product
+  pages and fields to the offer search engines read.
 - **Refunding part of an order frees part of its stock.** An availability that implements
   `Submission\Application\Availability\ReleasesUnitsInterface` gets back only the refunded units.
 
@@ -28,6 +30,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   the trash.
 - An order whose stock is refused while it is placed leaves nothing behind, also for a form without a limit of its own;
   before, the refused registration could stay in the inbox and hold its other items.
+- A sale that takes the last unit clears the product's cached pages, so *Sold out* shows at once.
 
 ## [0.9.0] - 2026-12-25
 

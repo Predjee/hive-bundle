@@ -143,7 +143,7 @@ final class PricesFunctionalTest extends CatalogFunctionalTestCase
 
         $this->client->request('GET', '/_hive/catalog/search?q=&sort=-shop_price&range[shop_price][min]=8.5');
 
-        self::assertSame(['Sunset', 'Rose'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
+        self::assertSame(['Sunset €30.00', 'Rose €12.50'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
         self::assertSelectorTextContains('form.hive-catalog-filters', 'Price (€)');
         self::assertSelectorExists('input[name="range[shop_price][min]"][placeholder="8"][step="0.01"]');
     }

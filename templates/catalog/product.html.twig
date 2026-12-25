@@ -23,7 +23,7 @@
         seo_no_index: product.listing.search.noIndex,
         seo_head: head,
         seo_image: picture,
-        seo_json_ld: hive_product_json_ld(shown, head.url, picture),
+        seo_json_ld: hive_product_json_ld(shown, head.url, picture, hive_product_offer(product, shown)),
     } only %}
 {% endblock %}
 
@@ -64,7 +64,7 @@
                 <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
             {% endif %}
         {% endif %}
-        {% block selling %}{% endblock %}
+        {% block selling %}{{ hive_product_selling(product, variant) }}{% endblock %}
         {% block choices %}
             {% for axis in product.variantChoices(variant, chosen ?? []) %}
                 {% include '@YiggleHive/catalog/_choice.html.twig' with { axis: axis } only %}

@@ -10,9 +10,10 @@
             <p class="{{ hive_class('catalog_empty') }}">{{ empty }}</p>
         {% else %}
             <p class="{{ hive_class('catalog_count') }}" data-yiggle--hive-bundle--catalog-search-target="count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': total }, 'yiggle_hive') }}</p>
+            {% set cards = hive_product_cards(products) %}
             <ul class="{{ hive_class('catalog_products') }}">
                 {% for product in products %}
-                    <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product } only %}</li>
+                    <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product, extra: cards[product.id]|default('') } only %}</li>
                 {% endfor %}
             </ul>
             {% include '@YiggleHive/catalog/_paging.html.twig' with { total: total } only %}

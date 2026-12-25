@@ -228,3 +228,10 @@ final class ShippingWeight implements CatalogNumberInterface
 - Build the index again once after adding or removing a number: `bin/console cmsig:seal:reindex --index=hive_catalog
   --drop`. Saving a product indexes it again; when a number changes by itself, dispatch
   `Catalog\Application\Product\Message\ProductsChanged` with the products' ids.
+
+## Show it on the website
+
+Implement `Catalog\Application\View\ProductDisplayInterface` (`@api`) to add HTML to the cards of a product list
+(`cards()`, asked for the whole list at once so one query is enough), to a product's page (`page()`) and fields to its
+schema.org offer (`offer()`). The shop shows its prices this way. The pages are cached for every visitor: never show what
+belongs to one. A site that overrides the block `selling` of `catalog/product.html.twig` decides on its own.

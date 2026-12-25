@@ -25,22 +25,30 @@ final class DoctrinePriceRepository extends ServiceEntityRepository implements P
     #[\Override]
     public function history(string $productId, string $currency): PriceHistory
     {
+        return $this->histories([$productId], $currency)[$productId];
+    }
+
+    #[\Override]
+    public function histories(array $productIds, string $currency): array
+    {
         // Ids are made in order of time, which tells apart two prices of the same second.
         $prices = $this->findBy([
-            'productId' => $productId,
+            'productId' => $productIds,
             'currency' => $currency,
         ], [
             'startsAt' => 'ASC',
             'id' => 'ASC',
         ]);
-
         // Added but not saved yet: a refused product saves nothing, so a price waits for the rest of the form.
-        $added = array_filter(
-            $this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions(),
-            static fn (object $entity): bool => $entity instanceof Price && $entity->getProductId() === $productId && $entity->getCurrency() === $currency,
-        );
+        $added = array_filter($this->getEntityManager()->getUnitOfWork()->getScheduledEntityInsertions(), static fn (object $entity): bool => $entity instanceof Price && $entity->getCurrency() === $currency);
+        $byProduct = array_fill_keys($productIds, []);
+        foreach ([...$prices, ...array_values($added)] as $price) {
+            if ($price instanceof Price && isset($byProduct[$price->getProductId()])) {
+                $byProduct[$price->getProductId()][] = $price;
+            }
+        }
 
-        return new PriceHistory($productId, [...$prices, ...array_values(array_filter($added, static fn (object $entity): bool => $entity instanceof Price))]);
+        return array_combine($productIds, array_map(static fn (string $productId): PriceHistory => new PriceHistory($productId, $byProduct[$productId]), $productIds));
     }
 
     #[\Override]

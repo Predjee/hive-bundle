@@ -8,9 +8,11 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
+use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\Model\Price;
+use Yiggle\Hive\Shop\Domain\PriceHistory;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 
 /**
@@ -31,10 +33,21 @@ final readonly class Prices
         private PriceRepositoryInterface $prices,
         private ClockInterface $clock,
         private MessageBusInterface $bus,
+        private WebsitePublicationInterface $website,
         #[Autowire(param: 'yiggle_hive.shop.currency')]
         string $currency,
     ) {
         $this->currency = Currency::of($currency);
+    }
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, PriceHistory> by product
+     */
+    public function histories(array $productIds): array
+    {
+        return $productIds === [] ? [] : $this->prices->histories($productIds, $this->currency->code);
     }
 
     /**
@@ -111,7 +124,8 @@ final readonly class Prices
             return;
         }
         $this->prices->add(new Price($productId, $itemId, $this->currency->code, $minor, $this->clock->now()));
-        // Visitors filter and sort on the price, and a price is no change of the product itself.
+        // A price is no change of the product itself, so its pages and search document are told.
+        $this->website->offerChanged($productId);
         $this->bus->dispatch(new ProductsChanged([$productId]));
     }
 }

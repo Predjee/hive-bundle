@@ -51,6 +51,12 @@ final readonly class SuluWebsitePublication implements WebsitePublicationInterfa
     }
 
     #[\Override]
+    public function offerChanged(string $productId): void
+    {
+        $this->cacheManager?->invalidateReference(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $productId);
+    }
+
+    #[\Override]
     public function productRemoved(string $productId): void
     {
         $this->routes->removeAll(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $productId);

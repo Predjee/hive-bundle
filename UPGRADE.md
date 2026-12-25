@@ -14,6 +14,9 @@
    of one of several units should free only that one.
 3. **Your own `catalog/_filters.html.twig`.** A `CatalogFilter` can have the kind `sort` (a list of `choices` sent as
    `sort`) and a `CatalogRange` has a `step` for its boxes. Both only matter once the shop or your code adds a number.
+4. **Your own `catalog/_listing.html.twig`, `_card.html.twig` or `product.html.twig`.** To show prices, a list passes
+   `extra: hive_product_cards(products)[product.id]|default('')` to its cards, a card prints `extra`, and the block
+   `selling` prints `hive_product_selling(product, variant)`.
 
 ## 0.8 to 0.9
 

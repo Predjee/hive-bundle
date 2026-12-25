@@ -21,6 +21,11 @@ final readonly class NoWebsite implements WebsitePublicationInterface
     }
 
     #[\Override]
+    public function offerChanged(string $productId): void
+    {
+    }
+
+    #[\Override]
     public function productRemoved(string $productId): void
     {
     }

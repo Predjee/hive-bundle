@@ -1,9 +1,11 @@
-{#- A product in a list: its picture, its name and, when nothing is left, *Sold out*. Takes `product` (a ProductView). -#}
+{#- A product in a list: its picture, its name and, when nothing is left, *Sold out*. Takes `product` (a ProductView) and
+    `extra`, what other slices show with it, such as its price. -#}
 {% set url = hive_product_url(product.id) %}
 {% set picture = hive_product_thumbnail(product) %}
 {#- A product opens as its own page, also from inside the list's Turbo frame. -#}
 <{{ url ? 'a' : 'div' }} class="{{ hive_class('catalog_card') }}"{% if url %} href="{{ url }}" data-turbo-frame="_top"{% endif %}>
     <span class="{{ hive_class('catalog_card_picture', picture ? '' : 'is-empty') }}">{% if picture %}<img src="{{ picture }}" alt="" width="260" height="260" loading="lazy" decoding="async">{% endif %}</span>
     <span class="{{ hive_class('catalog_card_name') }}">{{ product.name }}</span>
+    {{ extra|default('') }}
     {% if not product.available %}<span class="{{ hive_class('catalog_card_badge') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}
 </{{ url ? 'a' : 'div' }}>
