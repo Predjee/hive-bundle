@@ -36,7 +36,7 @@ final readonly class CompletenessCalculator
             fn (Variant $one): bool => $one->isEnabled() && $this->missing($product, $one, $locale) === [],
         );
 
-        return CompletenessScore::of($required - \count($missing), $required, $withVariant);
+        return CompletenessScore::of($missing, $required, $withVariant);
     }
 
     /**

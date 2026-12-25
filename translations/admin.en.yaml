@@ -1101,6 +1101,8 @@ yiggle_hive:
         sold_out: 'Sold out'
       badge_disabled: 'Switched off'
       badge_incomplete: 'Incomplete: {filled} of {required}'
+      badge_missing: 'Missing: {names}{more, plural, =0 {} other { and # more}}'
+      badge_no_variant: 'No complete variant yet'
       badge_sold_out: 'Sold out'
       badge_low: 'Low: {onHand} left'
       variant_count: '{count, plural, one {# variant} other {# variants}}'

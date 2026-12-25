@@ -1101,6 +1101,8 @@ yiggle_hive:
         sold_out: 'Uitverkocht'
       badge_disabled: 'Uitgezet'
       badge_incomplete: 'Onvolledig: {filled} van {required}'
+      badge_missing: 'Ontbreekt: {names}{more, plural, =0 {} other { en nog #}}'
+      badge_no_variant: 'Nog geen complete variant'
       badge_sold_out: 'Uitverkocht'
       badge_low: 'Bijna op: nog {onHand}'
       variant_count: '{count, plural, one {# variant} other {# varianten}}'

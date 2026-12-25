@@ -53,6 +53,12 @@ test('a product shows switched off and incomplete as flags, and nothing when fin
   assert.deepEqual(rowBadges({ enabled: true, complete: true, stock: null, onHand: 40 }), []);
 });
 
+test('an incomplete product names what it lacks, or that no variant is complete yet', () => {
+  assert.deepEqual(rowBadges({ complete: false, filled: 1, required: 2, missing: ['Description'] }), [{ kind: 'missing', names: 'Description', more: 0 }]);
+  assert.deepEqual(rowBadges({ complete: false, filled: 0, required: 4, missing: ['A', 'B', 'C', 'D'] }), [{ kind: 'missing', names: 'A, B', more: 2 }]);
+  assert.deepEqual(rowBadges({ complete: false, filled: 2, required: 2, missing: [] }), [{ kind: 'no_variant' }]);
+});
+
 test('a row reads as article number, type and variants, leaving out what is missing', () => {
   const variants = (count) => `${count} variants`;
 

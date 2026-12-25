@@ -448,6 +448,7 @@ final class Version20270501120000 extends AbstractMigration
                 'filled' => [Types::SMALLINT, []],
                 'required' => [Types::SMALLINT, []],
                 'complete' => [Types::BOOLEAN, []],
+                'missing' => [Types::JSON, []],
             ],
             'primary' => ['owner_id', 'locale'],
             'indexes' => [

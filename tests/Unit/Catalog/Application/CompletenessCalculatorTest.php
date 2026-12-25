@@ -83,6 +83,9 @@ final class CompletenessCalculatorTest extends TestCase
         $this->set(null, $this->name, 'en', 'Shirt');
 
         self::assertSame(['name', 'material'], $this->calculator()->missing($this->product, null, 'nl'));
+        $score = $this->calculator()->score($this->product, null, 'nl');
+        self::assertSame(['name', 'material'], $score->missing, 'The score keeps what is missing, for the list to name it.');
+        self::assertSame($score->required - 2, $score->filled);
     }
 
     private function set(?Variant $variant, Attribute $attribute, string $locale, string $value): void

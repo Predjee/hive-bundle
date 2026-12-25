@@ -9,11 +9,13 @@ const h = React.createElement;
 const LOOKS = {
   disabled: () => ({ label: translate('yiggle_hive.catalog.product.badge_disabled') }),
   incomplete: ({ filled, required }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_incomplete', { filled, required }) }),
+  missing: ({ names, more }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_missing', { names, more }) }),
+  no_variant: () => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_no_variant') }),
   sold_out: () => ({ tone: 'danger', label: translate('yiggle_hive.catalog.product.badge_sold_out') }),
   low: ({ onHand }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_low', { onHand }) }),
 };
 
-/** *Switched off*, *Incomplete: 8 of 10*, *Sold out* or *Low: 2 left*, the flags a product carries. */
+/** *Switched off*, *Missing: Description*, *Sold out* or *Low: 2 left*, the flags a product carries. */
 export default function ProductBadges({ row }) {
   const badges = rowBadges(row);
   if (badges.length === 0) {

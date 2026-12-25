@@ -40,7 +40,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
         $rows = $this->query($locale, $search, $filter, $ids)
             ->select('product.id AS id', 'name.stringValue AS productName', 'IDENTITY(product.productType) AS productType', 'product.sku AS sku', 'product.enabled AS enabled')
             ->addSelect('(SELECT COUNT(variant.id) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Variant variant WHERE variant.product = product) AS variants')
-            ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete')
+            ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete', 'completeness.missing AS missing')
             ->addSelect('(SELECT SUM(stock.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stock WHERE stock.product = product) AS onHand')
             ->addSelect('(SELECT COUNT(stockItem.itemId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stockItem WHERE stockItem.product = product) AS counted')
             ->addSelect('(SELECT type.lowStockAt FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType type WHERE type = product.productType) AS lowStockAt')
@@ -80,7 +80,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     /**
      * @param array<array-key, mixed> $rows
      *
-     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string}>
+     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, missing: list<string>, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string}>
      */
     private function rows(array $rows): array
     {
@@ -96,9 +96,20 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             'filled' => (int) $row['filled'],
             'required' => (int) $row['required'],
             'complete' => (bool) $row['complete'],
+            'missing' => self::codes($row['missing'] ?? null),
             'incompleteIn' => $incomplete[(string) $row['id']] ?? [],
             'imageId' => is_numeric($row['imageId'] ?? null) ? (int) $row['imageId'] : null,
         ] + self::stock($row), $rows));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function codes(mixed $missing): array
+    {
+        $codes = \is_string($missing) ? json_decode($missing, true) : $missing;
+
+        return \is_array($codes) ? array_values(array_filter($codes, is_string(...))) : [];
     }
 
     /**

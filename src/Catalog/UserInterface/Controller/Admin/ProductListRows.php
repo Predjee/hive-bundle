@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 
 /**
@@ -27,6 +28,7 @@ final readonly class ProductListRows
     public function __construct(
         private ProductListSearch $list,
         private ProductTypeRepositoryInterface $productTypes,
+        private AttributeRepositoryInterface $attributes,
         private CatalogImagesInterface $images,
         private TranslatorInterface $translator,
     ) {
@@ -49,6 +51,7 @@ final readonly class ProductListRows
             ? $this->list->page($locale, $page, $limit, $search, $view->narrow($filter))
             : $this->list->chosen($locale, $ids);
         $types = $this->typeLabels($locale);
+        $labels = $this->attributeLabels($locale);
 
         return [
             'rows' => array_map(fn (array $row): array => [
@@ -56,6 +59,7 @@ final readonly class ProductListRows
                 'completeness' => $row['filled'] . '/' . $row['required'],
                 'image' => $row['imageId'] === null ? null : $this->images->thumbnail($row['imageId'], $locale),
                 'incompleteIn' => strtoupper(implode(', ', $row['incompleteIn'])),
+                'missing' => array_map(static fn (string $code): string => $labels[$code] ?? $code, $row['missing']),
             ] + $row, $result['items']),
             'total' => $result['total'],
             'page' => $page,
@@ -75,6 +79,19 @@ final readonly class ProductListRows
         }
 
         return $types;
+    }
+
+    /**
+     * @return array<string, string> by property code
+     */
+    private function attributeLabels(string $locale): array
+    {
+        $labels = [];
+        foreach ($this->attributes->all() as $attribute) {
+            $labels[$attribute->getCode()->value] = AdminListResponse::label($attribute->getLabels(), $locale);
+        }
+
+        return $labels;
     }
 
     /**

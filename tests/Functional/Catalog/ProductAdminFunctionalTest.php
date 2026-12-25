@@ -134,6 +134,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
             'completeness' => '1/1',
             'image' => null,
             'incompleteIn' => '',
+            'missing' => [],
             'id' => $id,
             'name' => 'Classic T-shirt',
             'sku' => null,

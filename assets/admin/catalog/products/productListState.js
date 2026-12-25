@@ -78,7 +78,7 @@ export function rowBadges(row) {
     badges.push({ kind: 'disabled' });
   }
   if (row?.complete === false && Number.isInteger(row.filled) && Number.isInteger(row.required)) {
-    badges.push({ kind: 'incomplete', filled: row.filled, required: row.required });
+    badges.push(incompleteBadge(row));
   }
   if (row?.stock === 'sold_out') {
     badges.push({ kind: 'sold_out' });
@@ -87,6 +87,23 @@ export function rowBadges(row) {
   }
 
   return badges;
+}
+
+const NAMED_MISSING = 2;
+
+/**
+ * What keeps a product from the website: the properties it lacks, by name, else that no variant is complete yet.
+ */
+function incompleteBadge(row) {
+  const missing = Array.isArray(row.missing) ? row.missing.filter((name) => typeof name === 'string' && name !== '') : [];
+  if (missing.length > 0) {
+    return { kind: 'missing', names: missing.slice(0, NAMED_MISSING).join(', '), more: Math.max(0, missing.length - NAMED_MISSING) };
+  }
+  if (row.filled === row.required) {
+    return { kind: 'no_variant' };
+  }
+
+  return { kind: 'incomplete', filled: row.filled, required: row.required };
 }
 
 /** "SKU-1 · T-shirt · 3 variants", leaving out what is missing. */

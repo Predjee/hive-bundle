@@ -27,6 +27,12 @@ final class Completeness
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $complete = false;
 
+    /**
+     * @var list<string>
+     */
+    #[ORM\Column(type: Types::JSON)]
+    private array $missing = [];
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Product::class)]
         #[ORM\JoinColumn(name: 'product_id', nullable: false, onDelete: 'CASCADE')]
@@ -48,11 +54,12 @@ final class Completeness
         $this->filled = $score->filled;
         $this->required = $score->required;
         $this->complete = $score->complete;
+        $this->missing = $score->missing;
     }
 
     public function score(): CompletenessScore
     {
-        return new CompletenessScore($this->filled, $this->required, $this->complete);
+        return new CompletenessScore($this->filled, $this->required, $this->complete, $this->missing);
     }
 
     public function getOwnerId(): string

@@ -37,8 +37,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   name, within the right to create it; a product type made that way starts with a description and pictures. A slice
   or host adds a section with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
-- **Completeness per language.** The product list shows how complete each product is in its language and filters on
-  it, and the form marks missing required fields. Developers read a product or variant for the website as a
+- **Completeness per language.** The product list names what a product still lacks in its language (*Missing:
+  Description*, or *No complete variant yet*) and filters on it, and the form marks missing required fields. Developers read a product or variant for the website as a
   `ProductView` from `ProductViewProviderInterface`, with missing translations taken from the language and then the
   site's default.
 - **Categories.** *Catalogue > Categories* is a tree with a name and URL part per language, a click opens a category;
