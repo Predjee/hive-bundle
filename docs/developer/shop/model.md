@@ -3,7 +3,7 @@
 > **Who is this for:** developers implementing or reviewing the `Shop` context.
 > **What you will know:** its tables, how long a cart lives, and where every line of an order comes from.
 
-This describes the shop as it is designed; none of it is in the code yet. Terms are those of the
+This describes the shop as it is designed; of its tables, `hive_shop_prices` is in the code. Terms are those of the
 [glossary](glossary.md).
 
 ## Tables
@@ -23,7 +23,7 @@ erDiagram
 
 | Table | Holds |
 |-------|-------|
-| `hive_shop_prices` | item, currency, amount in cents, valid from. The newest row that has started is the price; older rows are the history. Rows are only added. |
+| `hive_shop_prices` | product, item, currency, amount in cents (empty: the price ended), start. The newest row that has started is the price; older rows are the history. Rows are only added. |
 | `hive_shop_terms` | per product, and per variant where it differs: tax category, kind of supply, needs shipping |
 | `hive_shop_holds` | item, submission, units, held until, state |
 | `hive_shop_carts` | hash of a random token, locale, last used |

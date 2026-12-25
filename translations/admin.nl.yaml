@@ -2247,6 +2247,11 @@ yiggle_hive:
       catalog:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
+  shop:
+    price:
+      label: 'Prijs'
+      help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'
+      invalid: '{price} is geen prijs. Vul een bedrag in, zoals 12,50.'
 sulu_activity:
   resource:
     hive_forms: Formulier

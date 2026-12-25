@@ -38,7 +38,7 @@ final class TestItemFields implements ItemFieldsInterface
     }
 
     #[\Override]
-    public function read(array $itemIds, string $locale): array
+    public function read(string $productId, array $itemIds, string $locale): array
     {
         return array_map(static fn (string $shelf): array => [
             'testShelf' => $shelf,
@@ -46,7 +46,7 @@ final class TestItemFields implements ItemFieldsInterface
     }
 
     #[\Override]
-    public function write(string $itemId, array $data, string $locale): void
+    public function write(string $productId, string $itemId, array $data, string $locale): void
     {
         if (! \array_key_exists('testShelf', $data)) {
             return;

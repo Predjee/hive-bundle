@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  * The catalogue searched through SEAL on Loupe, the adapter shared hosting runs; its index lives in a fresh temporary
  * directory per test run.
  */
-final class CatalogSearchTestKernel extends CatalogTestKernel
+class CatalogSearchTestKernel extends CatalogTestKernel
 {
     public const string INDEX_DIR = '/hive_bundle/catalog_loupe/';
 

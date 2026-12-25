@@ -280,3 +280,5 @@ yiggle_hive:
     sort_name: 'Name'
     sort_low: '{label}, low to high'
     sort_high: '{label}, high to low'
+  shop:
+    price_in: 'Price ({currency})'

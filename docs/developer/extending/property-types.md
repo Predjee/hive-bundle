@@ -182,12 +182,12 @@ final class ShelfFields implements ItemFieldsInterface
         return [new ItemField('shelf', 'app.shelf', column: 'shelf')];
     }
 
-    public function read(array $itemIds, string $locale): array
+    public function read(string $productId, array $itemIds, string $locale): array
     {
         return array_map(static fn (string $shelf): array => ['shelf' => $shelf], $this->shelves->of($itemIds));
     }
 
-    public function write(string $itemId, array $data, string $locale): void
+    public function write(string $productId, string $itemId, array $data, string $locale): void
     {
         if (array_key_exists('shelf', $data)) {
             $this->shelves->put($itemId, $data['shelf']);
@@ -201,7 +201,7 @@ final class ShelfFields implements ItemFieldsInterface
 - `write()` runs in the transaction that saves the product. An emptied field is `null`; a field without a column in an
   imported file is not in `$data`. A file gives text, so accept `12,50` as well as a number.
 - Throw a `CatalogRuleViolation` to refuse a value: the page shows it, an import lists it at the row.
-- Remove your rows with the product: listen to `ProductRemovedEvent`, or give them a foreign key that cascades.
+- A product with variants comes with its own id as an item too. Remove your rows with the product: listen to `ProductRemovedEvent`, or give them a foreign key that cascades.
 
 ## A number to filter and sort on
 

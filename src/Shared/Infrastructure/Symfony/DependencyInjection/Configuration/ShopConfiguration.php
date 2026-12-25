@@ -28,6 +28,15 @@ final class ShopConfiguration
             ->booleanNode('enabled')
             ->info('True adds the shop and its admin. It needs catalog.enabled and commerce.enabled.')
             ->defaultFalse()
+            ->end()
+            ->scalarNode('currency')
+            ->info('The currency of every price, as an ISO 4217 code. Prices entered in another currency are kept but not used.')
+            ->example('EUR')
+            ->defaultValue('EUR')
+            ->validate()
+            ->ifTrue(static fn (mixed $code): bool => ! \is_string($code) || preg_match('/^[A-Z]{3}$/D', $code) !== 1)
+            ->thenInvalid('%s is not a currency code of three capitals, such as EUR.')
+            ->end()
             ->end();
 
         return $node;

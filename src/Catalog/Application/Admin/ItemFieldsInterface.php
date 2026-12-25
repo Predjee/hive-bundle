@@ -33,7 +33,7 @@ interface ItemFieldsInterface extends AdminFormInterface
      *
      * @return array<string, array<string, mixed>>
      */
-    public function read(array $itemIds, string $locale): array;
+    public function read(string $productId, array $itemIds, string $locale): array;
 
     /**
      * Called in the transaction that saves the product. A field that was emptied is null and one that is not in a file
@@ -41,5 +41,5 @@ interface ItemFieldsInterface extends AdminFormInterface
      *
      * @param array<string, mixed> $data by field
      */
-    public function write(string $itemId, array $data, string $locale): void;
+    public function write(string $productId, string $itemId, array $data, string $locale): void;
 }

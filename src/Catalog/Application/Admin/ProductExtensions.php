@@ -49,7 +49,7 @@ final readonly class ProductExtensions
         $ids = [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())];
         $data = array_fill_keys($ids, []);
         foreach ($this->itemFields as $extension) {
-            $values = $extension->read($ids, $locale);
+            $values = $extension->read($product->getId(), $ids, $locale);
             foreach ($ids as $id) {
                 $data[$id] += ($values[$id] ?? []) + self::empty($extension);
             }
@@ -81,7 +81,7 @@ final readonly class ProductExtensions
         foreach ($this->itemFields as $extension) {
             $fields = self::empty($extension);
             foreach ($items as $id => $data) {
-                $extension->write($id, array_intersect_key($data, $fields) + $fields, $locale);
+                $extension->write($product->getId(), $id, array_intersect_key($data, $fields) + $fields, $locale);
             }
         }
     }
@@ -103,12 +103,12 @@ final readonly class ProductExtensions
      *
      * @param array<string, ?string> $cells by field
      */
-    public function import(string $itemId, array $cells, string $locale): void
+    public function import(string $productId, string $itemId, array $cells, string $locale): void
     {
         foreach ($this->itemFields as $extension) {
             $given = array_intersect_key($cells, self::empty($extension));
             if ($given !== []) {
-                $extension->write($itemId, $given, $locale);
+                $extension->write($productId, $itemId, $given, $locale);
             }
         }
     }

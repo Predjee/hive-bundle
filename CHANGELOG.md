@@ -9,6 +9,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Added
 
+- **Prices.** With `shop.enabled`, a product and each of its variants has a price: on the product page, in the variants'
+  table and in import and export files. Every change is kept, so what something cost before stays known. Visitors filter
+  and sort on it. Ordering follows in the next steps of this release.
 - **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
   safe beside parallel sales.
 - **Own fields on every product and variant.** `Catalog\Application\Admin\ItemFieldsInterface` adds fields to the product

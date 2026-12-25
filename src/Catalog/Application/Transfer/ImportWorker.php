@@ -87,7 +87,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
             return;
         }
         $this->count($written, null, $cells);
-        $this->extensions->import($written->getId(), self::itemCells($cells, $columns), $job->getLocale());
+        $this->extensions->import($written->getId(), $written->getId(), self::itemCells($cells, $columns), $job->getLocale());
         foreach ($payloads as $locale => $payload) {
             $this->searchTexts->apply($written, ProductChange::of($payload, (string) $locale));
         }
@@ -119,7 +119,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
         $written = $this->writer->variant($product, $variant, ImportPayloads::of($cells, $columns, $product->getProductType(), ProductLevel::Variant, $job->getLocale(), $identity));
         $this->count($product, $written, $cells);
         if ($written !== null) {
-            $this->extensions->import($written->getId(), self::itemCells($cells, $columns), $job->getLocale());
+            $this->extensions->import($product->getId(), $written->getId(), self::itemCells($cells, $columns), $job->getLocale());
         }
     }
 

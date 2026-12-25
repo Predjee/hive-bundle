@@ -2247,6 +2247,11 @@ yiggle_hive:
       catalog:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
+  shop:
+    price:
+      label: 'Price'
+      help: 'What one unit costs. Without a price it is shown and cannot be ordered.'
+      invalid: '{price} is not a price. Enter an amount such as 12.50.'
 sulu_activity:
   resource:
     hive_forms: Form
