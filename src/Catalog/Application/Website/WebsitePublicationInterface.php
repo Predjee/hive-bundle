@@ -14,6 +14,9 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
  */
 interface WebsitePublicationInterface
 {
+    /**
+     * Once per product and flush: a new product's address is only found again when it is stored.
+     */
     public function productChanged(Product $product): void;
 
     /**

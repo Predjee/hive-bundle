@@ -32,7 +32,8 @@ final readonly class ValueWriter
     }
 
     /**
-     * @param array<array-key, mixed> $values property code => input; a property left out keeps its value
+     * @param array<array-key, mixed> $values property code => input; a property left out keeps its value, and so
+     *                                        does one the product's source fills in
      *
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
@@ -40,7 +41,7 @@ final readonly class ValueWriter
     {
         foreach ($product->getProductType()->getAttributes() as $link) {
             $attribute = $link->getAttribute();
-            if (! \array_key_exists($attribute->getCode()->value, $values)) {
+            if (! \array_key_exists($attribute->getCode()->value, $values) || $product->getOrigin()->ownsProperty($attribute->getCode()->value)) {
                 continue;
             }
             $this->set($product, $variant, $attribute, $values[$attribute->getCode()->value], $attribute->isTranslatable() ? $locale : ValueKey::ALL_LOCALES);

@@ -41,7 +41,8 @@ erDiagram
 | `hive_catalog_product_types` | `id`, `code` `VARCHAR(60)`, `external_id` | unique `code` |
 | `hive_catalog_product_type_translations` | `product_type_id`, `locale`, `label` | PK, FK cascade |
 | `hive_catalog_product_type_attributes` | `product_type_id`, `attribute_id`, `position`, `required`, `mode` `VARCHAR(20)`, `axis_position` nullable `SMALLINT` | PK (`product_type_id`, `attribute_id`); FK type cascade, attribute restrict. Axis positions are kept unique by `ProductType`, as a key would refuse two axes swapping places in one flush. |
-| `hive_catalog_products` | `id`, `product_type_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `external_id`, `created_at`, `changed_at` | FK `product_type_id` restrict; index (`product_type_id`, `enabled`) |
+| `hive_catalog_products` | `id`, `product_type_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `external_id`, `created_at`, `changed_at`; `source` nullable `VARCHAR(64)`, `source_fields` `JSON`, `source_gone`: the system it comes from and what that fills in | FK `product_type_id` restrict; indexes (`product_type_id`, `enabled`), `source` |
+| `hive_catalog_product_syncs` | `product_id`, `checksum` of what the source said last, `seen_at` | PK `product_id`; FK cascade |
 | `hive_catalog_variants` | `id`, `product_id`, `sku` nullable `VARCHAR(64)`, `enabled`, `position`, `axis_key` `VARCHAR(255)`, `external_id`, `created_at`, `changed_at` | FK `product_id` cascade; unique (`product_id`, `axis_key`) |
 | `hive_catalog_skus` | `sku` `VARCHAR(64)`, `product_id`, `owner_id` (the product or variant holding it) | PK `sku`; FK `product_id` cascade |
 | `hive_catalog_values` | see [Values](#values) | |

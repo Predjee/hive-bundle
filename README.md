@@ -58,6 +58,9 @@ changes only come in a major release and are listed in
   cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with
   a packing slip and tracking link, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
+- **Your own systems:** products from a PIM such as Akeneo come in through one service, with what the PIM fills in read-only
+  for editors; stock can stay in another system
+  ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).

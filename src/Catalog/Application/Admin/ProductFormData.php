@@ -40,6 +40,14 @@ final readonly class ProductFormData
     }
 
     /**
+     * The property a form field belongs to; null for a field of the product itself.
+     */
+    public static function codeOf(string $field): ?string
+    {
+        return str_starts_with($field, self::PREFIX) ? explode(self::PART, substr($field, \strlen(self::PREFIX)), 2)[0] : null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function of(Product $product, string $locale): array

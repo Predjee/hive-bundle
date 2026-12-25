@@ -17,6 +17,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   from, telling that a price changed elsewhere, and from which number an item runs low. `ProductViewProviderInterface`
   reads many products at once.
 
+- **Products from another system.** `ProductSyncInterface` brings in products from a PIM or ERP with their variants,
+  languages, categories and new choices, skips what did not change and reports what it refused. What the source fills in is
+  read-only for editors, the rest stays theirs, and a product that is gone there is switched off. See
+  [Products from another system](docs/developer/extending/products-from-elsewhere.md).
+
 ### Changed
 
 - The shop uses only the public types of the catalogue.

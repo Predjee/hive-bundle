@@ -28,6 +28,12 @@
     font-weight: 600;
 }
 
+.fixed {
+    padding-right: 12px;
+    background: $color-sunk;
+    color: $color-muted;
+}
+
 .remove {
     display: inline-grid;
     place-items: center;

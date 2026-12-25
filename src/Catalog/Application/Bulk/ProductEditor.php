@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductOrigin;
 use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
@@ -58,6 +59,7 @@ final readonly class ProductEditor implements ProductEditorInterface
         }
         $locale = $attribute->isTranslatable() ? $this->locale : ValueKey::ALL_LOCALES;
         self::refusing(function () use ($attribute, $input, $locale, $link): void {
+            $this->product->getOrigin()->guardProperty($attribute->getCode()->value);
             if ($link?->getMode()->isSetOn($this->product->getProductType()->productLevel()) !== false) {
                 $this->values->set($this->product, null, $attribute, $input, $locale);
 
@@ -81,18 +83,21 @@ final readonly class ProductEditor implements ProductEditorInterface
     #[\Override]
     public function activate(bool $active): void
     {
+        $this->guard(ProductOrigin::ENABLED);
         $this->product->enable($active);
     }
 
     #[\Override]
     public function addToCategories(array $categoryIds): void
     {
+        $this->guard(ProductOrigin::CATEGORIES);
         self::refusing(fn () => $this->placements->placeProduct($this->product, array_values(array_unique([...$this->placements->categoriesOf($this->product), ...$categoryIds]))));
     }
 
     #[\Override]
     public function removeFromCategories(array $categoryIds): void
     {
+        $this->guard(ProductOrigin::CATEGORIES);
         $this->placements->placeProduct($this->product, array_values(array_diff($this->placements->categoriesOf($this->product), $categoryIds)));
     }
 
@@ -129,6 +134,11 @@ final readonly class ProductEditor implements ProductEditorInterface
     private function items(): array
     {
         return $this->product->getProductType()->hasVariants() ? $this->product->getVariants() : [null];
+    }
+
+    private function guard(string $field): void
+    {
+        self::refusing(fn () => $this->product->getOrigin()->guard($field));
     }
 
     private function attribute(string $code): ?Attribute

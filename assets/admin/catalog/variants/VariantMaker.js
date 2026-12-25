@@ -80,7 +80,11 @@ function ExampleLine({ examples }) {
  * On a product's page: tick the values per axis, or add one that is missing, and make the variants that do not exist
  * yet. The page reloads them, so it asks to save other changes first.
  */
-export default function VariantMaker({ formInspector }) {
+export default function VariantMaker(props) {
+  return props.disabled ? null : h(Maker, props);
+}
+
+function Maker({ formInspector }) {
   const locale = formInspector?.locale?.get?.() ?? document.documentElement.lang;
   const productId = formInspector?.id;
   const formStore = formInspector?.formStore;

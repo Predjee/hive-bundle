@@ -1010,6 +1010,16 @@ yiggle_hive:
       sku_help: 'The copy gets every value and category; external IDs and values that must be unique stay empty. Variants are numbered from this article number.'
       with_variants: 'With its variants'
       confirm: 'Duplicate'
+    sync:
+      variants: '{source} says which variants there are. What is not grey you fill in here.'
+      field: 'Comes from {source}; change it there.'
+      gone: '{source} no longer has this product, so it was switched off. Switch it on to go on selling it without {source}.'
+      error:
+        no_property: 'The product type {type} does not have the property {property}.'
+        not_at_level: 'The property {property} is not set here: on the product or on each variant.'
+        no_language: 'The site does not have the language {language}, given for {property}.'
+        unknown_choice: 'The property {property} has no choice {choice}.'
+        other_source: 'This product already comes from {source}.'
     copy_language:
       button: 'Copy language'
       title: 'Fill {locale} from another language'
@@ -1257,6 +1267,7 @@ yiggle_hive:
       targets_both: 'Products and variants'
       max_products: 'At most this many links'
     error:
+      from_source: 'This comes from {source}; change it there.'
       unknown_language: 'Choose another language of the site.'
       restore_type_gone: 'The product type of this product no longer exists.'
       role_not_for_kind: 'This kind of property cannot have that role.'

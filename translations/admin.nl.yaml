@@ -1010,6 +1010,16 @@ yiggle_hive:
       sku_help: 'De kopie krijgt alle waarden en categorieën; externe IDs en waarden die uniek moeten zijn blijven leeg. Varianten worden genummerd vanaf dit artikelnummer.'
       with_variants: 'Met de varianten'
       confirm: 'Dupliceren'
+    sync:
+      variants: '{source} bepaalt welke varianten er zijn. Wat niet grijs is, vul je hier in.'
+      field: 'Komt uit {source}; wijzig het daar.'
+      gone: '{source} heeft dit product niet meer, daarom staat het uit. Zet het aan om het zonder {source} te blijven verkopen.'
+      error:
+        no_property: 'Het producttype {type} heeft de eigenschap {property} niet.'
+        not_at_level: 'De eigenschap {property} wordt hier niet ingesteld: op het product of op elke variant.'
+        no_language: 'De site heeft de taal {language} niet, opgegeven bij {property}.'
+        unknown_choice: 'De eigenschap {property} heeft geen keuze {choice}.'
+        other_source: 'Dit product komt al uit {source}.'
     copy_language:
       button: 'Taal kopiëren'
       title: '{locale} vullen vanuit een andere taal'
@@ -1257,6 +1267,7 @@ yiggle_hive:
       targets_both: 'Producten en varianten'
       max_products: 'Hoogstens zoveel koppelingen'
     error:
+      from_source: 'Dit komt uit {source}; wijzig het daar.'
       unknown_language: 'Kies een andere taal van de site.'
       restore_type_gone: 'Het producttype van dit product bestaat niet meer.'
       role_not_for_kind: 'Deze soort eigenschap kan die rol niet hebben.'

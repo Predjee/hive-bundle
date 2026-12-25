@@ -8,7 +8,7 @@ const h = React.createElement;
 
 function ChosenChips({ id, options, chosen, disabled, removeText, onRemove }) {
   return chosen.length === 0 ? null : h('ul', { className: styles.chips, 'aria-label': removeText.list },
-    chosen.map((value, index) => h('li', { key: value, className: styles.chip },
+    chosen.map((value, index) => h('li', { key: value, className: classNames(styles.chip, disabled && styles.fixed) },
       h('span', null, labelOf(options, value)),
       disabled ? null : h('button', {
         type: 'button',

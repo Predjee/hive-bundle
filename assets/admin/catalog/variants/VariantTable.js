@@ -3,7 +3,7 @@ import { isArrayLike, toJS } from 'mobx';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Hint, Switch, TextInput } from '../../shared/ui';
-import { addedColumns, addedValueOf, stockOf, variantName, withChange } from './variantTableModel';
+import { addedColumns, addedValueOf, isSourced, stockOf, variantName, withChange } from './variantTableModel';
 import styles from './VariantTable.scss';
 
 const h = React.createElement;
@@ -41,19 +41,19 @@ function AddedInput({ column, value, label, disabled, onChange }) {
   });
 }
 
-function VariantRow({ variant, index, name, columns, disabled, onChange }) {
+function VariantRow({ variant, index, name, columns, disabled, sourced, onChange }) {
   const id = `hive-variant-${index}`;
 
   return h('tr', null,
     h('th', { scope: 'row', id: `${id}-name` }, name),
     h('td', null, h(TextInput, {
-      value: variant.sku ?? '', disabled, 'aria-label': t('sku_of', { name }), onChange: (event) => onChange(index, 'sku', event.target.value),
+      value: variant.sku ?? '', disabled: disabled || sourced, 'aria-label': t('sku_of', { name }), onChange: (event) => onChange(index, 'sku', event.target.value),
     })),
     h('td', null, h(StockInput, { id: `${id}-stock`, label: t('stock_of', { name }), stock: variant.stock, disabled, onChange: (stock) => onChange(index, 'stock', stock) })),
     columns.map((column) => h('td', { key: column.name }, h(AddedInput, {
       column, value: variant[column.name], label: t('field_of', { field: column.label, name }), disabled, onChange: (value) => onChange(index, column.name, value),
     }))),
-    h('td', null, h(Switch, { id: `${id}-active`, checked: variant.enabled !== false, disabled, labelId: `${id}-name`, onChange: (on) => onChange(index, 'enabled', on) })));
+    h('td', null, h(Switch, { id: `${id}-active`, checked: variant.enabled !== false, disabled: disabled || sourced, labelId: `${id}-name`, onChange: (on) => onChange(index, 'enabled', on) })));
 }
 
 /**
@@ -85,7 +85,7 @@ export default function VariantTable(props) {
         columns.map((column) => h('th', { key: column.name, scope: 'col' }, column.label)),
         h('th', { scope: 'col' }, t('active')))),
       h('tbody', null, variants.map((variant, index) => h(VariantRow, {
-        key: variant.id ?? `new-${index}`, variant, index, name: variantName(form, axes, variant, words), columns, disabled, onChange: change,
+        key: variant.id ?? `new-${index}`, variant, index, name: variantName(form, axes, variant, words), columns, disabled, sourced: isSourced(form), onChange: change,
       })))),
     h(Button, { small: true, 'aria-expanded': details ? 'true' : 'false', onClick: () => setDetails(!details) }, details ? t('hide_details') : t('show_details')),
     details ? h('div', { className: styles.details }, h(Blocks, props)) : null);

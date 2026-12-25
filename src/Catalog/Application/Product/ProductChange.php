@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Product;
 
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\ProductOrigin;
 
 /**
  * A change to a product in one locale. The admin sends the whole product, an import or bulk edit only the fields
@@ -29,6 +30,20 @@ final readonly class ProductChange
     public static function of(array $fields, string $locale): self
     {
         return new self($locale, $fields);
+    }
+
+    /**
+     * Without what the product's source fills in, so a save, an import or a copy leaves that alone. The writers leave
+     * its values and variants alone themselves.
+     */
+    public function beside(ProductOrigin $origin): self
+    {
+        if ($origin->source === null) {
+            return $this;
+        }
+        $owned = array_filter([ProductOrigin::SKU, ProductOrigin::ENABLED, ProductOrigin::CATEGORIES], $origin->owns(...));
+
+        return new self($this->locale, array_diff_key($this->fields, array_flip(['externalId', ...$owned])));
     }
 
     /**

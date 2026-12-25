@@ -85,6 +85,7 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Payment\Domain\Repository\SubmissionPaymentRepositoryInterface`, `Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface` | Read payment attempts and price settings. Commerce only. |
 | `Catalog\Application\Stock\StockInterface` | Read how many units of a product without variants or a variant are on hand (`null`: not counted, always available), or of several at once with `onHandOf()`, take sold units, put returned ones back and run something while nobody else can change the count (`exclusively()`); `take()` throws `Catalog\Domain\Model\NotEnoughStock` and changes nothing when too few are left. Catalog only. |
 | `Catalog\Application\Stock\LowStockLevelsInterface` | Read from how many units left an item runs low. |
+| `Catalog\Application\Sync\ProductSyncInterface` | Bring in products from another system and keep them up to date ([Products from another system](extending/products-from-elsewhere.md)). |
 | `Catalog\Application\View\ProductViewProviderInterface` | Read a product, a variant or many products at once, in one language. |
 | `Catalog\Application\Product\ProductDirectoryInterface` | Find the product of a variant, and which of the products you keep data for are gone for good. |
 | `Catalog\Application\Website\ProductCollectionsInterface` | List categories and product types, and the ids of the products shown in one. |

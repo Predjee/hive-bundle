@@ -55,3 +55,6 @@ export function addedValueOf(column, text) {
 
 /** The variants with one field of one of them changed. */
 export const withChange = (variants, index, field, value) => variants.map((variant, at) => (at === index ? { ...variant, [field]: value } : variant));
+
+/** Whether another system says which variants there are: then their article number and whether they are offered are its own. */
+export const isSourced = (form) => form?.sku?.disabledCondition === 'true';

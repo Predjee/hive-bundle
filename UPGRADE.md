@@ -4,7 +4,9 @@
 
 ### Steps
 
-1. **Your own `Catalog\Application\View\ProductViewProviderInterface`.** Add
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration adds
+   `source`, `source_fields` and `source_gone` to `hive_catalog_products` and creates `hive_catalog_product_syncs`.
+2. **Your own `Catalog\Application\View\ProductViewProviderInterface`.** Add
    `products(array $productIds, string $locale): array`: the views by product id, in the order asked, leaving out an id
    without a product.
 

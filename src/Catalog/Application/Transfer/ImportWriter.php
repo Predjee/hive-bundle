@@ -10,14 +10,15 @@ use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
 use Yiggle\Hive\Catalog\Application\Product\VariantChange;
 use Yiggle\Hive\Catalog\Application\Product\VariantWriter;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductOrigin;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
 /**
- * Writes an imported row through the same writers as the product form, so the catalogue's rules hold.
+ * Writes an imported row through the same writers as the product form, so the catalogue's rules hold. The
+ * caller tells the website, once for all it wrote of a product.
  *
  * @internal
  */
@@ -29,7 +30,6 @@ final readonly class ImportWriter
         private ProductRepositoryInterface $products,
         private Placements $placements,
         private CompletenessRecorder $completeness,
-        private WebsitePublicationInterface $website,
     ) {
     }
 
@@ -52,11 +52,9 @@ final readonly class ImportWriter
         if ($product === null) {
             return null;
         }
-        if ($categoryIds !== null) {
+        if ($categoryIds !== null && ! $product->getOrigin()->owns(ProductOrigin::CATEGORIES)) {
             $this->placements->placeProduct($product, $categoryIds);
         }
-        $this->website->productChanged($product);
-
         return $product;
     }
 
@@ -70,7 +68,6 @@ final readonly class ImportWriter
         }
         // The product writer counts completeness on its own; a variant written alone does not.
         $this->completeness->refresh($product);
-        $this->website->productChanged($product);
 
         return $variant;
     }

@@ -21,6 +21,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_catalog_products')]
 #[ORM\Index(name: 'hive_catalog_product_type_enabled', columns: ['product_type_id', 'enabled'])]
+#[ORM\Index(name: 'hive_catalog_product_source', columns: ['source'])]
 #[ORM\UniqueConstraint(name: 'hive_catalog_product_external', columns: ['external_id'])]
 final class Product
 {
@@ -36,6 +37,9 @@ final class Product
 
     #[ORM\Column(name: 'external_id', length: 255, nullable: true)]
     private ?string $externalId = null;
+
+    #[ORM\Embedded(class: ProductOrigin::class, columnPrefix: false)]
+    private ProductOrigin $origin;
 
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
@@ -73,6 +77,7 @@ final class Product
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->createdAt = $this->changedAt = $now;
+        $this->origin = ProductOrigin::here();
         $this->variants = new ArrayCollection();
         $this->values = new ArrayCollection();
         $this->skuClaims = new ArrayCollection();
@@ -116,6 +121,7 @@ final class Product
         if (! $this->productType->hasVariants()) {
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.no_variants');
         }
+        $this->origin->guard(ProductOrigin::VARIANTS);
         $variant = new Variant($this, $this->freeAxisKey($axisValues, null), $now, $id);
         $variant->moveTo($this->variants->count());
         $this->variants->add($variant);
@@ -135,6 +141,7 @@ final class Product
 
     public function removeVariant(Variant $variant): void
     {
+        $this->origin->guard(ProductOrigin::VARIANTS);
         foreach ($this->values->toArray() as $row) {
             if ($row->getVariant() === $variant) {
                 $this->values->removeElement($row);
@@ -186,6 +193,16 @@ final class Product
     public function getId(): string
     {
         return $this->id;
+    }
+
+    public function comeFrom(ProductOrigin $origin): void
+    {
+        $this->origin = $origin;
+    }
+
+    public function getOrigin(): ProductOrigin
+    {
+        return $this->origin;
     }
 
     public function getProductType(): ProductType

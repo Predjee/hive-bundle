@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Product\CompletenessRecorder;
 use Yiggle\Hive\Catalog\Domain\Event\ProductChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductOrigin;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
 /**
@@ -30,6 +31,7 @@ final readonly class ChangeVariantsMessageHandler
     public function __invoke(ChangeVariantsMessage $message): Product
     {
         $product = $this->products->get($message->productId) ?? throw CatalogItemNotFound::of('product', $message->productId);
+        $product->getOrigin()->guard(ProductOrigin::VARIANTS);
         foreach ($product->getVariants() as $variant) {
             if (! \in_array($variant->getId(), $message->variantIds, true)) {
                 continue;

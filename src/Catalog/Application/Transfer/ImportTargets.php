@@ -85,6 +85,18 @@ final readonly class ImportTargets
      */
     public function categoryIds(string $cell): array
     {
+        return $this->categoriesOf(CellCodec::list($cell));
+    }
+
+    /**
+     * @param list<string> $keys external ids or ids
+     *
+     * @return list<string> category ids
+     *
+     * @throws ItemRefused
+     */
+    public function categoriesOf(array $keys): array
+    {
         $byKey = [];
         foreach ($this->categories->all() as $category) {
             $byKey[$category->getId()] = $category;
@@ -95,6 +107,6 @@ final readonly class ImportTargets
 
         return array_map(static fn (string $key): string => ($byKey[$key] ?? throw new ItemRefused(self::ERROR . 'unknown_category', [
             '{category}' => $key,
-        ]))->getId(), CellCodec::list($cell));
+        ]))->getId(), $keys);
     }
 }

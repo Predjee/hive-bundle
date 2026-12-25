@@ -147,3 +147,12 @@ active, changed right in the table and saved with the page. For the rest, open *
 Two variants of one product cannot have the same combination of values, and no two products or variants share an
 article number. Values of a property that is *No two products the same* are refused when another product already
 has them.
+
+## Products from another system
+
+When your organisation keeps products in another system, such as a PIM, a developer can connect it. What that system fills
+in is grey on the product's page and says where it comes from; change it there. The rest, such as stock, prices and texts for
+search engines, you type in here.
+
+A product that system no longer has is switched off, not deleted. Its page says so under *Active*. Switch it on to go on
+selling it yourself.

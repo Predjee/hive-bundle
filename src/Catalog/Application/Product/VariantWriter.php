@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductOrigin;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Sku;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -37,6 +38,11 @@ final readonly class VariantWriter
      */
     public function sync(Product $product, array $rows): void
     {
+        if ($product->getOrigin()->owns(ProductOrigin::VARIANTS)) {
+            $this->writeBeside($product, $rows);
+
+            return;
+        }
         $listed = array_fill_keys(array_map(static fn (VariantChange $row): string => (string) $row->id, $rows), true);
         $existing = [];
         foreach ($product->getVariants() as $variant) {
@@ -66,6 +72,11 @@ final readonly class VariantWriter
      */
     public function put(Product $product, ?Variant $variant, VariantChange $change, ?string $newId = null): Variant
     {
+        if ($variant !== null && $product->getOrigin()->owns(ProductOrigin::VARIANTS)) {
+            $this->values->write($product, $variant, $change->values, $change->locale);
+
+            return $variant;
+        }
         $values = $change->values;
         $complete = array_all($product->getProductType()->getAxes(), static fn (ProductTypeAttribute $axis): bool => \array_key_exists($axis->getAttribute()->getCode()->value, $values));
         if ($variant === null) {
@@ -77,6 +88,21 @@ final readonly class VariantWriter
         $product->settleSkus();
 
         return $variant;
+    }
+
+    /**
+     * The source says which variants there are; the editors' own properties of them are still theirs.
+     *
+     * @param list<VariantChange> $rows
+     */
+    private function writeBeside(Product $product, array $rows): void
+    {
+        $byId = array_column(array_map(static fn (Variant $variant): array => [$variant->getId(), $variant], $product->getVariants()), 1, 0);
+        foreach ($rows as $row) {
+            if (isset($byId[(string) $row->id])) {
+                $this->values->write($product, $byId[(string) $row->id], $row->values, $row->locale);
+            }
+        }
     }
 
     private function apply(Product $product, Variant $variant, VariantChange $change, int $position): void

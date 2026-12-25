@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addedColumns, addedValueOf, axisText, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
+import { addedColumns, addedValueOf, axisText, isSourced, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
 
 const form = {
   value_colour: { options: { values: { value: [{ name: 'r', title: 'Red' }, { name: 'b', title: 'Blue' }] } } },
@@ -41,4 +41,10 @@ test('an added field is empty for the value of the product', () => {
   assert.equal(addedValueOf({ type: 'text_line' }, '  '), null);
   assert.equal(addedValueOf({ type: 'text_line' }, ' 12,50 '), '12,50');
   assert.equal(addedValueOf({ type: 'number' }, '3'), 3);
+});
+
+test('variants that come from another system are named there', () => {
+  assert.equal(isSourced({ sku: { type: 'text_line', disabledCondition: 'true' } }), true);
+  assert.equal(isSourced({ sku: { type: 'text_line' } }), false);
+  assert.equal(isSourced(undefined), false);
 });
