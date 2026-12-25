@@ -58,8 +58,8 @@ return static function (DeptracConfig $config): void {
         'Catalog' => ['Shared'],
         // Sells the catalogue's items through orders; nothing uses the shop.
         'Shop' => [...$core, ...$money, 'Catalog'],
-        // Reads who sent what; nothing uses the CRM.
-        'Crm' => [...$core, ...$money],
+        // Reads who sent and bought what; nothing uses the CRM.
+        'Crm' => [...$core, ...$money, 'Shop'],
     ];
 
     /**
@@ -91,6 +91,11 @@ return static function (DeptracConfig $config): void {
         ],
         'Shop' => [
             'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure'], ['Shared', 'Infrastructure']],
+        ],
+        // The document view of an admin record, and the file an editor downloads.
+        'Crm' => [
+            'Infrastructure' => [['Shared', 'Infrastructure']],
+            'UserInterface' => [['Submission', 'UserInterface']],
         ],
         // The document view of an admin record.
         'Catalog' => [

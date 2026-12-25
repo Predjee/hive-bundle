@@ -117,3 +117,65 @@ final readonly class KeepMailingList
   List-Unsubscribe=One-Click`: a POST to it withdraws at once.
 - When somebody unsubscribes in the tool itself, call `withdraw()` from its webhook, so both agree.
 - The event of a yes is dispatched on the queue, that of a withdrawal in the request: keep it short or dispatch a message.
+
+## Conditions of your own in a group
+
+Implement `Crm\Application\Groups\GroupConditionInterface` to let a group ask something only your site knows. It becomes a section of the
+group's form:
+
+```php
+// src/Crm/LivesIn.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Crm;
+
+use App\Repository\MemberRepository;
+use Yiggle\Hive\Crm\Application\Groups\GroupConditionInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+
+final readonly class LivesIn implements GroupConditionInterface
+{
+    public function __construct(
+        private MemberRepository $members,
+    ) {
+    }
+
+    public static function key(): string
+    {
+        return 'app.lives_in';
+    }
+
+    public static function payloadKeys(): array
+    {
+        return ['appRegion'];
+    }
+
+    public function position(): int
+    {
+        return 250;
+    }
+
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('app.group.lives_in');
+        $section->text('appRegion', 'app.group.region');
+    }
+
+    public function contactsThatMeet(array $values, ?array $among): ?array
+    {
+        $region = $values['appRegion'] ?? '';
+
+        return $region === '' ? null : $this->members->contactIdsIn($region, $among);
+    }
+}
+```
+
+Return `null` when the editor filled in nothing: then it does not matter. `$among` names the only contacts that count, so asking about one
+person stays quick.

@@ -52,6 +52,18 @@ pass each yes on to the tool that does.
 Everybody can take it back: with a link your mailings carry, or by asking you. In that case choose *Stop mailings* on the contact. When
 it was given and withdrawn stays on record. You cannot say yes for somebody else.
 
+## Groups
+
+*Contacts > Groups* holds people who have something in common: who bought a product, sent a form, spent a certain amount, or has not
+been here for half a year. Fill in what matters and leave the rest empty. Who is in it follows by itself, today and later.
+
+*Who is in it* shows the people. There are two downloads:
+
+- **Download for a mailing** holds only who said yes to mailings, each with the link that stops them. Put that link in the mailing.
+- **Download everybody** is for anything else, such as calling customers about a recall. It is no permission to send them offers.
+
+Contacts that were merged are in a group once.
+
 ## What was sent before
 
 ```bash

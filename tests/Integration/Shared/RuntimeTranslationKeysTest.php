@@ -144,6 +144,8 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.catalog.sync.error.' => ['admin', ['no_property', 'not_at_level']],
             'yiggle_hive.catalog.transfer.column.' => ['admin', TransferColumn::IDENTITY],
             'yiggle_hive.crm.contact.' => ['admin', ['choose', 'choose_other']],
+            'yiggle_hive.crm.group.people.' => ['admin', ['name', 'email', 'stop_link']],
+            'yiggle_hive.crm.group.download.' => ['admin', ['mailing', 'everybody', 'failed']],
             'yiggle_hive.crm.activity.view.' => ['admin', ['all', 'orders']],
             'yiggle_hive.commerce.extra_payment.dialog.' => ['admin', ['done', 'on_its_way']],
             'yiggle_hive.mail.extra_payment.' => ['yiggle_hive', self::values(ExtraPaymentKind::cases())],

@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * 0.12 to 0.13 in one migration, as every release ships at most one: which contact sent a submission, which contacts are one
- * person, which forms make none, and who may be mailed.
+ * person, which forms make none, who may be mailed, and groups of contacts.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
  */
@@ -28,6 +28,20 @@ final class Version20280201120000 extends AbstractMigration
      * @var array<string, TableSpec>
      */
     private const array TABLES = [
+        'hive_crm_contact_groups' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'name' => [
+                    Types::STRING, [
+                        'length' => 100,
+                    ]],
+                'conditions' => [Types::JSON, []],
+            ],
+            'primary' => ['id'],
+        ],
         'hive_crm_contact_merges' => [
             'columns' => [
                 'contact_id' => [

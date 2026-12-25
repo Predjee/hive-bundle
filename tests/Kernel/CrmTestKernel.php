@@ -8,6 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Crm\Application\Admin\MessageHandler\ChooseContactMessageHandler;
+use Yiggle\Hive\Crm\Application\Admin\MessageHandler\ContactGroupHandlers;
 use Yiggle\Hive\Crm\Application\Admin\MessageHandler\MergeContactMessageHandler;
 use Yiggle\Hive\Crm\Application\Admin\MessageHandler\WithdrawMailConsentMessageHandler;
 use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
@@ -50,7 +51,7 @@ final class CrmTestKernel extends ShopTestKernel
         $container->register(ContactDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->setAlias('test.contacts_section', ContactsSection::class)->setPublic(true);
         $container->register(ContactsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::TAG);
-        foreach ([ChooseContactMessageHandler::class, MergeContactMessageHandler::class, WithdrawMailConsentMessageHandler::class] as $handler) {
+        foreach ([ChooseContactMessageHandler::class, MergeContactMessageHandler::class, WithdrawMailConsentMessageHandler::class, ContactGroupHandlers::class] as $handler) {
             $container->register($handler)->setAutowired(true)->setAutoconfigured(true);
         }
         $container->setAlias('test.link_contacts', LinkContactsCommand::class)->setPublic(true);

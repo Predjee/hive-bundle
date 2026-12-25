@@ -39,6 +39,30 @@ final readonly class MailConsents implements MailConsentsInterface
         return $this->consents->ofContacts($this->merged->allOf($this->merged->headOf($contactId)))[0] ?? null;
     }
 
+    /**
+     * @param list<string>|null $among
+     *
+     * @return list<string> the contacts that stand for them
+     */
+    public function whoMayBeMailed(?array $among): array
+    {
+        $consents = $this->consents->ofContacts($among);
+        $heads = $this->merged->headsOf(array_map(static fn (MailConsent $consent): string => $consent->getContactId(), $consents));
+        $last = [];
+        foreach ($consents as $consent) {
+            $last[$heads[$consent->getContactId()]] ??= $consent;
+        }
+
+        return array_map(strval(...), array_keys(array_filter($last, static fn (MailConsent $consent): bool => $consent->getWithdrawnAt() === null)));
+    }
+
+    public function linkOf(string $contactId): ?string
+    {
+        $consent = $this->lastOf($contactId);
+
+        return $consent === null ? null : $this->link->of($consent);
+    }
+
     public function give(MailConsent $consent, Person $person): void
     {
         $this->consents->save($consent);

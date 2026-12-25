@@ -2359,6 +2359,48 @@ yiggle_hive:
       given: 'May get mailings since {date}: “{words}”'
       withdrawn: 'Wants no mailings since {date}.'
       withdraw: 'Stop mailings'
+    group:
+      navigation: 'Groups'
+      name: 'Name'
+      name_info: 'Everybody who meets all you fill in below is in the group, now and later. Leave out what does not matter.'
+      empty: 'No groups yet.'
+      empty_next: 'A group holds everybody who bought something, sent a form or has not been here for a while.'
+      sent:
+        title: 'Sent a form'
+        forms: 'One of these forms'
+        info: 'Empty: it does not matter which.'
+      bought:
+        title: 'Bought something'
+        what: 'What did they buy?'
+        not_asked: 'It does not matter'
+        anything: 'Anything'
+        chosen: 'One of these products'
+        products: 'Products'
+        within: 'In the last … months'
+        within_info: 'Empty: ever. Only paid orders count.'
+        spent: 'For at least'
+        spent_info: 'The full amount of those orders together, in the currency they were paid in.'
+      quiet:
+        title: 'Not here for a while'
+        months: 'Nothing sent or bought for … months'
+        info: 'To ask old customers back.'
+      mailed:
+        title: 'Mailings'
+        only: 'Only who may get mailings'
+        info: 'Who said yes and did not take it back.'
+      people:
+        tab: 'Who is in it'
+        now: 'People now'
+        name: 'Name'
+        email: 'Email address'
+        may_be_mailed: 'May get mailings'
+        stop_link: 'Link to stop mailings'
+        empty: 'Nobody meets this at the moment.'
+        empty_next: 'Ask less, or wait until somebody does.'
+      download:
+        mailing: 'Download for a mailing'
+        everybody: 'Download everybody'
+        failed: 'The download did not work. Try again.'
     activity:
       tab: 'Activity'
       list: 'What this contact sent'

@@ -17,6 +17,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Organisations.** Who gives a company name with a tax or chamber of commerce number is put in that organisation in Sulu.
 - **Permission to mail.** A consent field can ask whether you may send mailings. The contact shows since when and for which words, and
   everybody withdraws it with one link. `MailConsentsInterface` and two events keep your mailing tool up to date.
+- **Groups of contacts.** Who bought a product, sent a form, spent an amount or has been away for months, always up to date, with a file
+  for a mailing that holds only who may get one. Add conditions of your own with `GroupConditionInterface`.
 - `PeopleInterface` and `OrganisationsInterface` keep both in another CRM.
 
 ---

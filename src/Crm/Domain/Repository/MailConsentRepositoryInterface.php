@@ -14,11 +14,11 @@ interface MailConsentRepositoryInterface
     public function find(string $id): ?MailConsent;
 
     /**
-     * @param list<string> $contactIds of one person
+     * @param list<string>|null $contactIds null for everybody
      *
      * @return list<MailConsent> what they said last first
      */
-    public function ofContacts(array $contactIds): array;
+    public function ofContacts(?array $contactIds): array;
 
     /**
      * Saves these and everything that changed.

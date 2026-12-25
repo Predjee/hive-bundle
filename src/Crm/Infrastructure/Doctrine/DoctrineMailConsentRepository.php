@@ -25,9 +25,9 @@ final readonly class DoctrineMailConsentRepository implements MailConsentReposit
     }
 
     #[\Override]
-    public function ofContacts(array $contactIds): array
+    public function ofContacts(?array $contactIds): array
     {
-        $consents = $this->em->getRepository(MailConsent::class)->findBy([
+        $consents = $this->em->getRepository(MailConsent::class)->findBy($contactIds === null ? [] : [
             'contactId' => $contactIds,
         ]);
         usort($consents, static fn (MailConsent $a, MailConsent $b): int => [$b->lastSaidAt(), $b->getId()] <=> [$a->lastSaidAt(), $a->getId()]);

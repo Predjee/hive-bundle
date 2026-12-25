@@ -37,6 +37,26 @@ final readonly class MergedContacts
     }
 
     /**
+     * @param list<string> $contactIds
+     *
+     * @return array<string, string> the contact that stands for the person, by contact
+     */
+    public function headsOf(array $contactIds): array
+    {
+        $into = $this->merges->all();
+        $heads = [];
+        foreach ($contactIds as $id) {
+            $head = $id;
+            while (isset($into[$head])) {
+                $head = $into[$head];
+            }
+            $heads[$id] = $head;
+        }
+
+        return $heads;
+    }
+
+    /**
      * @return non-empty-list<string> the contact first, then all that were merged into it
      */
     public function allOf(string $contactId): array

@@ -20,6 +20,11 @@ interface ContactMergeRepositoryInterface
      */
     public function mergedInto(array $contactIds): array;
 
+    /**
+     * @return array<string, string> the contact each was merged into
+     */
+    public function all(): array;
+
     public function add(ContactMerge $merge): void;
 
     public function remove(ContactMerge $merge): void;

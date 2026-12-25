@@ -2359,6 +2359,48 @@ yiggle_hive:
       given: 'Mag mailings krijgen sinds {date}: “{words}”'
       withdrawn: 'Wil geen mailings meer sinds {date}.'
       withdraw: 'Mailings stoppen'
+    group:
+      navigation: 'Groepen'
+      name: 'Naam'
+      name_info: 'Iedereen die voldoet aan alles wat je hieronder invult, zit in de groep, nu en later. Laat leeg wat niet uitmaakt.'
+      empty: 'Nog geen groepen.'
+      empty_next: 'In een groep zit iedereen die iets kocht, een formulier stuurde of er een tijd niet was.'
+      sent:
+        title: 'Stuurde een formulier'
+        forms: 'Een van deze formulieren'
+        info: 'Leeg: het maakt niet uit welk.'
+      bought:
+        title: 'Kocht iets'
+        what: 'Wat kochten ze?'
+        not_asked: 'Maakt niet uit'
+        anything: 'Iets, wat dan ook'
+        chosen: 'Een van deze producten'
+        products: 'Producten'
+        within: 'In de laatste … maanden'
+        within_info: 'Leeg: ooit. Alleen betaalde bestellingen tellen.'
+        spent: 'Voor minstens'
+        spent_info: 'Het hele bedrag van die bestellingen samen, in de valuta waarin is betaald.'
+      quiet:
+        title: 'Een tijd niet geweest'
+        months: 'Al … maanden niets gestuurd of gekocht'
+        info: 'Om oude klanten terug te vragen.'
+      mailed:
+        title: 'Mailings'
+        only: 'Alleen wie mailings mag krijgen'
+        info: 'Wie ja zei en dat niet introk.'
+      people:
+        tab: 'Wie erin zit'
+        now: 'Mensen nu'
+        name: 'Naam'
+        email: 'E-mailadres'
+        may_be_mailed: 'Mag mailings krijgen'
+        stop_link: 'Link om mailings te stoppen'
+        empty: 'Niemand voldoet hier nu aan.'
+        empty_next: 'Vraag minder, of wacht tot iemand voldoet.'
+      download:
+        mailing: 'Downloaden voor een mailing'
+        everybody: 'Iedereen downloaden'
+        failed: 'Downloaden lukte niet. Probeer het opnieuw.'
     activity:
       tab: 'Activiteit'
       list: 'Wat dit contact stuurde'

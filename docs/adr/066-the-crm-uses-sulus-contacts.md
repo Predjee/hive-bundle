@@ -22,6 +22,9 @@ Accepted (2026-12-26). Changes points 2, 5 and 6 of [ADR 063](063-a-crm-is-told-
    the name it has.
 5. **Off by default.** Keeping who did what is processing personal data, so the site chooses it and says so in its privacy statement.
 
+6. **Merging moves nothing.** Two contacts of one person keep what is theirs; one stands for both, so it can be undone.
+7. **Nobody is put in a group by hand.** A group is a question, answered when it is asked, so it is never out of date.
+
 ## Consequences
 
 ### Positive
@@ -46,4 +49,4 @@ Accepted (2026-12-26). Changes points 2, 5 and 6 of [ADR 063](063-a-crm-is-told-
 
 ## Enforcement
 
-`deptrac.php`: no context uses `Crm`. The tests keep people outside Sulu, through the port only.
+`deptrac.php`: no context uses `Crm`; `Crm` asks `Shop` which order lines a product has, through `SoldItemsInterface`. The tests keep people outside Sulu, through the port only.

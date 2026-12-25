@@ -40,6 +40,18 @@ final readonly class DoctrineContactMergeRepository implements ContactMergeRepos
     }
 
     #[\Override]
+    public function all(): array
+    {
+        $rows = $this->em->createQueryBuilder()
+            ->select('merge.contactId', 'merge.intoId')
+            ->from(ContactMerge::class, 'merge')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'intoId', 'contactId');
+    }
+
+    #[\Override]
     public function add(ContactMerge $merge): void
     {
         $this->em->persist($merge);

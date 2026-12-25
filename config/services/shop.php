@@ -21,6 +21,8 @@ use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
+use Yiggle\Hive\Shop\Application\Order\SoldItems;
+use Yiggle\Hive\Shop\Application\Order\SoldItemsInterface;
 use Yiggle\Hive\Shop\Application\Price\PriceFeed;
 use Yiggle\Hive\Shop\Application\Price\PriceFeedInterface;
 use Yiggle\Hive\Shop\Application\Price\SoldHere;
@@ -89,6 +91,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->remove($unused);
     }
     if ($config['shop']['selling']) {
+        $services->alias(SoldItemsInterface::class, SoldItems::class);
         $services->alias(SoldHereInterface::class, SoldHere::class);
         // The shop's own price filter takes the prices of connected shops in.
         $services->remove(ConnectedPrice::class);

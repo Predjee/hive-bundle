@@ -61,7 +61,8 @@ changes only come in a major release and are listed in
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
   bought, and *was here 3 times before* on every submission. Two contacts of one person are merged, and taken apart again. Organisations are
-  filled by their number, and a consent field keeps who may get mailings. Off unless `crm.enabled` is set. See
+  filled by their number, and a consent field keeps who may get mailings. *Groups* hold
+  who bought a product or has been away for months, always up to date. Off unless `crm.enabled` is set. See
   [Contacts](https://github.com/Predjee/hive-bundle/blob/main/docs/user/contacts.md).
 - **Your own systems:** products from a PIM such as Akeneo come in through one service, with what the PIM fills in read-only
   for editors ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).

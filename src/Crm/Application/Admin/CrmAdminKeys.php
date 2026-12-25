@@ -25,6 +25,12 @@ final class CrmAdminKeys
 
     public const string CHOOSE_DIALOG = 'choose_contact';
 
+    public const string RESOURCE_KEY_GROUPS = 'hive_contact_groups';
+
+    public const string RESOURCE_KEY_GROUP_PEOPLE = 'hive_contact_group_people';
+
+    public const string GROUPS_VIEW = 'yiggle_hive.contact_groups';
+
     private function __construct()
     {
     }
