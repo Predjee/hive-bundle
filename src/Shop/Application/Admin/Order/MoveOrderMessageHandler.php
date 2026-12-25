@@ -9,8 +9,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\EndedOrder;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -25,8 +25,6 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 #[AsMessageHandler(bus: 'sulu_message_bus')]
 final readonly class MoveOrderMessageHandler
 {
-    private const array ENDED = [OrderState::Cancelled, OrderState::Refunded, OrderState::ChargedBack];
-
     public function __construct(
         private FulfilmentRepositoryInterface $fulfilments,
         private SubmissionRepositoryInterface $submissions,
@@ -47,7 +45,7 @@ final readonly class MoveOrderMessageHandler
         if ($fulfilment === null || $order === null) {
             throw FulfilmentNotPossible::alreadyMoved();
         }
-        if ($message->state !== FulfilmentState::Open && \in_array($order->getState(), self::ENDED, true)) {
+        if ($message->state !== FulfilmentState::Open && EndedOrder::is($order)) {
             throw FulfilmentNotPossible::orderEnded();
         }
         $now = $this->clock->now();

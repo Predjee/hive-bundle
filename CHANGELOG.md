@@ -7,12 +7,16 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [0.10.0] - 2026-12-25
+
 ### Added
 
 - **Prices.** With `shop.enabled`, a product and each of its variants has a price: on the product page, in the variants'
   table and in import and export files. Every change is kept, so what something cost before stays known. Visitors see it
-  on lists and product pages, with the lowest price of the last 30 days beside a reduction, and filter and sort on it. Units are held while an order is being paid, leave the stock when it is paid and come back with a
-  refund.
+  on lists and product pages, with the lowest price of the last 30 days beside a reduction, and filter and sort on it.
+  Units are held while an order is being paid, leave the stock when it is paid and come back with a refund.
 - **A cart.** *Add to cart* on the product page, a cart to change numbers in, and `{{ hive_cart_link() }}` for the site's
   header with the number of products. It works without JavaScript and beside a shared cache, says when a price changed or
   fewer are left, and is kept for `shop.cart_days` days. `yiggle:hive:clean-shop` deletes carts nobody uses. See

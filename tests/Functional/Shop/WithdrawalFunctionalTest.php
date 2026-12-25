@@ -54,6 +54,25 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
         self::assertStringNotContainsString('settle_withdrawal', json_encode($this->load('submissions/' . $uuid), \JSON_THROW_ON_ERROR));
     }
 
+    public function testAWithdrawalStaysUntilTheMoneyWentBack(): void
+    {
+        $order = $this->paidOrder();
+        $this->withdrawal();
+        $this->withdraw($order->getSubmission()->getReference(), 'jan@example.test');
+        $submission = self::API . 'submissions/' . $order->getSubmission()->getUuid();
+
+        $this->client->jsonRequest('POST', $submission . '/cancel');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $this->load('shop/orders?chip=to_do')['_embedded']['hive_shop_orders'], 'Cancelling refunds nothing.');
+
+        $this->client->jsonRequest('POST', $submission . '/refund', [
+            'idempotencyKey' => '0190f3a4-0000-7000-8000-000000000001',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], $this->load('shop/orders?chip=to_do')['_embedded']['hive_shop_orders']);
+        self::assertFalse($this->load('shop/orders?chip=all')['_embedded']['hive_shop_orders'][0]['withdrawn']);
+    }
+
     public function testAnUnknownOrderGetsTheSameAnswerAndStaysForTheEditorToLookUp(): void
     {
         $order = $this->paidOrder();

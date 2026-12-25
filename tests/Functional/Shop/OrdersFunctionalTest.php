@@ -35,6 +35,7 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
 
         $this->client->request('GET', self::API . '/' . $uuid . '/packing-slip');
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Packing slip');
         self::assertSelectorTextContains('address', 'Jan BakkerDamrak 11012 AB Amsterdam');
         self::assertSelectorTextContains('tbody tr', '1Classic');
         self::assertSelectorTextNotContains('body', '€');
@@ -56,6 +57,18 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         $this->move($uuid, 'sent', [], 422);
         $this->move($uuid, 'open');
         self::assertSame(1, $this->counts()['to_do']);
+    }
+
+    public function testAPaidOrderThatIsCancelledIsNotToSendAnyMore(): void
+    {
+        $uuid = $this->place();
+        $this->pay('Paid');
+        $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $uuid . '/cancel');
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(0, $this->counts()['to_do']);
+        self::assertSame('cancelled', $this->rows('all')[0]['stateKey']);
+        $this->move($uuid, 'sent', [], 422);
     }
 
     public function testAServiceIsNeverToSend(): void

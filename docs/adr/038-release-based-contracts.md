@@ -39,9 +39,10 @@ PHP code) while the forms, the part projects use now, were never declared final.
    |---------|----------------|----------|
    | 0.6 | Forms | `Shared`, `Form`, `Submission`, `Upload`, `Notification`, `Processing` |
    | 0.7 | Money for forms | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering` |
-   | 0.8 | Catalog | `Catalog` |
-   | 0.9 | Shop | `Shop` |
-   | 0.10 | CRM | `Crm` |
+   | 0.8 | Invoices | `Invoicing` |
+   | 0.9 | Catalog | `Catalog` |
+   | 0.10 | Shop | `Shop` |
+   | 0.11 | CRM | `Crm` |
    | 1.0 | Everything frozen | all; the BC check covers every `@api` type |
 
    Catalog, Shop and CRM start with definitions written with the maintainer before any code.

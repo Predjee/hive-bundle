@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 
@@ -68,8 +69,11 @@ final class DoctrineWithdrawalRepository extends ServiceEntityRepository impleme
         /** @var list<string> $open */
         $open = $this->createQueryBuilder('w')
             ->select('DISTINCT IDENTITY(w.order)')
+            ->join('w.order', 'o')
             ->where('w.order IN (:orders)')
             ->andWhere('w.settledAt IS NULL')
+            ->andWhere('o.lifecycle.state NOT IN (:ended)')
+            ->setParameter('ended', array_map(static fn (OrderState $state): string => $state->value, Withdrawal::ENDED))
             ->setParameter('orders', $orderIds)
             ->getQuery()
             ->getSingleColumnResult();

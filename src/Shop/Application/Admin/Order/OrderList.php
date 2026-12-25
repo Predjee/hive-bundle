@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Shop\Application\Admin\Order;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shop\Application\Fulfilment\EndedOrder;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 
@@ -66,7 +68,7 @@ final readonly class OrderList
             'placedAt' => $order->getPlacedAt()->format(\DATE_ATOM),
             'amount' => $this->money->format($order->getTotal()->minor, $order->getCurrency(), $locale),
             'method' => $fulfilment?->getMethod(),
-            'stateKey' => $order->getState()->value,
+            'stateKey' => EndedOrder::isCancelled($order) && ! \in_array($order->getState(), [OrderState::Refunded, OrderState::ChargedBack], true) ? OrderState::Cancelled->value : $order->getState()->value,
             'fulfilmentKey' => $fulfilment === null ? null : $fulfilment->getWay()->value . '_' . $fulfilment->getState()->value,
         ];
     }

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 /**
@@ -19,6 +20,11 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 #[ORM\Index(name: 'hive_shop_withdrawals_order', columns: ['order_id'])]
 final class Withdrawal
 {
+    /**
+     * An order that ended this way has nothing left to settle; one cancelled after it was paid still owes the money.
+     */
+    public const array ENDED = [OrderState::Cancelled, OrderState::Refunded, OrderState::ChargedBack];
+
     #[ORM\Column(name: 'settled_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $settledAt = null;
 
@@ -50,7 +56,7 @@ final class Withdrawal
 
     public function isOpen(): bool
     {
-        return $this->settledAt === null;
+        return $this->settledAt === null && ! \in_array($this->order->getState(), self::ENDED, true);
     }
 
     public function settle(\DateTimeImmutable $at): void

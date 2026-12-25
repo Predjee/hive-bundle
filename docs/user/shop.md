@@ -110,8 +110,8 @@ your legal texts, the periods and the exceptions checked; the shop does not deci
    mails about an order without that.
 
 The customer gets a mail with what they sent and the date and time. A withdrawal with the number and the email address of
-an order shows on that order, under *Sales > Orders > To do*, until you choose *Mark as settled*, cancel the order or
-refund all of it. Nothing is refunded by itself. A withdrawal no order matches says so in the submissions of the form;
+an order shows on that order, under *Sales > Orders > To do*, until you choose *Mark as settled* or refund all of
+it. Nothing is refunded by itself. A withdrawal no order matches says so in the submissions of the form;
 the customer sees no difference, so nobody can find out which orders exist.
 
 *Withdrawal* on a product says that something cannot be sent back, such as what is made to order. Visitors read it below
