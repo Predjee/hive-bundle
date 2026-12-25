@@ -122,6 +122,17 @@ refunded is no longer to do. Cancelling or refunding asks whether the products g
 A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
 or refund it.
 
+### When the order is in another system too
+
+A developer can connect the system you already use, such as WooCommerce, Shopify or an ERP. Every order then goes there by itself, and
+the order here says so: *This order is in WooCommerce too, as 1042*, with a link to open it there.
+
+- *On its way* means it goes there within a few minutes.
+- When the system does not answer, Hive keeps trying. After three tries the order is under *To do*, so you know.
+- When the system refuses an order, you read why. Solve that there, then click *Try again now*.
+
+Money goes back from here, with *Refund*: a refund made in the other system does not reach the customer's payment.
+
 ## Let customers withdraw online
 
 A consumer in the EU may withdraw from an online purchase within 14 days, and a shop has to offer that online. Have

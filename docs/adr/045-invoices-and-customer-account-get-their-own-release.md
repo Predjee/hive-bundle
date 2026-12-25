@@ -32,7 +32,7 @@ e-invoice needs from an invoice is stored from 0.7 on, even though the e-invoice
    | 0.8 | Invoices | invoice layouts and e-invoicing; the context is decided in the definitions of 0.8 |
    | 0.9 | Catalog | `Catalog` |
    | 0.10 | Shop | `Shop` |
-   | 0.12 (was 0.11, see [ADR 060](060-replace-whole-blocks-not-parts.md)) | CRM | `Crm` |
+   | 0.13 (was 0.11, see [ADR 065](065-hive-sells-the-other-system-is-reached-by-its-api.md)) | CRM | `Crm` |
    | 0.14 (was 0.12, see [ADR 065](065-hive-sells-the-other-system-is-reached-by-its-api.md)) | Customer account | `Account` |
    | 1.0 | Everything frozen | all; the BC check covers every `@api` type |
 
@@ -52,7 +52,7 @@ e-invoice needs from an invoice is stored from 0.7 on, even though the e-invoice
 customers; invoices issued from 0.7 on can later be sent as e-invoices.
 
 *Negative.* Catalog, Shop and CRM each move one release later, and 1.0 moves two releases out. A shop on 0.10 and
-0.12 runs without customer accounts.
+0.13 runs without customer accounts.
 
 ## Alternatives considered
 

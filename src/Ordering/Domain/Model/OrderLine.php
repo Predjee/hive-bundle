@@ -144,6 +144,12 @@ final class OrderLine implements OrderLineInterface
         return $this->text->itemTitle;
     }
 
+    #[\Override]
+    public function getArticleNumber(): ?string
+    {
+        return $this->text->articleNumber;
+    }
+
     public function getQuantity(): int
     {
         return $this->amounts->quantity;

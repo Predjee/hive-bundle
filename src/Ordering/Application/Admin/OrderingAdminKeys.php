@@ -34,6 +34,8 @@ final class OrderingAdminKeys
 
     public const string EXTRA_PAYMENT_ROUTE = 'hive_extra_payment_refund';
 
+    public const string HANDOVER_ROUTE = 'hive_order_handover_retry';
+
     private function __construct()
     {
     }

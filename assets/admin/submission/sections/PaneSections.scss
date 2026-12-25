@@ -1,5 +1,12 @@
 @import '../../shared/ui/tokens.scss';
 
+.noticeLink {
+  display: block;
+  margin-top: 4px;
+  color: inherit;
+  text-decoration: underline;
+}
+
 .notice {
     grid-column: 1 / -1;
     margin: 0;

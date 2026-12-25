@@ -25,6 +25,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
 | Sell products of this catalogue in another shop, any that has an API | [Connecting another shop or stock](another-shop.md) | `ConnectedShopInterface` |
 | Count stock in an ERP, till or warehouse | [Connecting another shop or stock](another-shop.md#the-stock) | `ConnectedStockInterface` |
+| Have every order in the back office of a webshop, an ERP or a till too | [Orders in another system](orders-elsewhere.md) | `ConnectedOrdersInterface` |
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |
 | Offer your PIM or shop in the installer | [Connecting another shop or stock](another-shop.md#offer-it-in-the-installer) | `InstallChoiceInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |

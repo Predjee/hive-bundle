@@ -12,7 +12,8 @@ are examples.
 | Another shop: Sylius, a ticket shop, a marketplace | `Catalog\Application\Connection\ConnectedShopInterface` | Products without a price in the bundle's shop, or all of them with that shop off |
 | Stock elsewhere: an ERP, a till, a warehouse | `Catalog\Application\Connection\ConnectedStockInterface` | Items the catalogue does not count |
 
-A class that implements one is found by itself. With several, the first that knows a product keeps it; set the order with
+A class that implements one is found by itself. To sell here and have the orders in the other system, see
+[Orders in another system](orders-elsewhere.md). With several, the first that knows a product keeps it; set the order with
 `#[AsTaggedItem(priority: 10)]`, highest first.
 
 ## Another shop

@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-25), to be built before 1.0. Extends
+Accepted (2026-12-25). Prices, stock and handling are still to be built. Extends
 [ADR 064](064-ask-hive-first-then-what-is-connected.md).
 
 ## Context
@@ -34,14 +34,18 @@ Proposed (2026-12-25), to be built before 1.0. Extends
    | Products | in | exists |
    | Prices | in, kept as prices of Hive's shop and locked for editors like other fields from outside | new |
    | Stock | asked and taken at the order | exists |
-   | Orders | out, once placed, and again when paid or withdrawn | new |
+   | Orders | out, as they are now: placed, paid, cancelled, refunded | `ConnectedOrdersInterface` |
    | Handling: sent, with a track and trace code | in | new |
 
-4. **An order goes out in the background** with Hive's order number as its key, so a second try makes no second order. The other
-   system being down never stops a visitor. What keeps failing is shown at the order, with a button to try again.
-5. **Stock goes down once.** A bridge whose system lowers stock by the order itself says so, and Hive then only asks.
-6. **Without a bridge nothing changes:** Hive is the shop, the catalogue and the CRM.
-7. **Each bridge is a package:** `yiggle/hive-shopify`, `yiggle/hive-woocommerce` and so on. The ports are frozen after both work.
+4. **An order goes out in the background, from an outbox:** `OrderHandover` is written together with the order and holds which state each
+   system knows. While that differs from the order's own state it is due, so a lost event, a crash or a restart heals by itself. Events
+   only make it quicker. The other system being down never stops a visitor. What keeps failing is shown at the order, with a button to
+   try again.
+5. **Every fact has one owner.** Nothing is kept up to date in two directions.
+6. **The site reads its own copy.** No page waits for another system; only an order checks the stock there, briefly.
+7. **Stock goes down once.** A bridge whose system lowers stock by the order itself says so, and Hive then only asks.
+8. **Without a bridge nothing changes:** Hive is the shop, the catalogue and the CRM.
+9. **Each bridge is a package:** `yiggle/hive-shopify`, `yiggle/hive-woocommerce` and so on. The ports are frozen after both work.
 
 ## Consequences
 
@@ -67,4 +71,4 @@ Proposed (2026-12-25), to be built before 1.0. Extends
 
 ## Enforcement
 
-One set of tests every bridge runs: a second try, no answer, an unknown article, a price that changed, stock lowered once.
+`OrdersElsewhereFunctionalTest`, and later one set of tests every bridge runs: a second try, no answer, an unknown article, a price that changed, stock lowered once.

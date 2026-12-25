@@ -1,6 +1,6 @@
 # CRM glossary
 
-> **Who is this for:** developers and reviewers of the coming CRM (0.12).
+> **Who is this for:** developers and reviewers of the coming CRM (0.13).
 > **What you will know:** every term, the word editors see, and what it is not.
 
 None of this is in the code yet. The reasons are in [ADR 063](../../adr/063-a-crm-is-told-and-asked.md).

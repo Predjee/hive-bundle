@@ -15,11 +15,13 @@ use Yiggle\Hive\Ordering\Application\Order\OrderBook;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderHandoverRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ExtraPaymentQuery;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderHandoverRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
@@ -87,15 +89,18 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Ordering/Application/Admin/Message/',
             __DIR__ . '/../../src/Ordering/Application/Admin/MessageHandler/',
+            __DIR__ . '/../../src/Ordering/Application/Handover/Message/',
             __DIR__ . '/../../src/Ordering/Domain/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Maker/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/',
+            __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php',
             __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/OrderLineSourceKindsPass.php',
             __DIR__ . '/../../src/Ordering/UserInterface/Controller/Admin/',
         ]);
 
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(OrderStoreInterface::class, OrderRepository::class);
+    $services->alias(OrderHandoverRepositoryInterface::class, OrderHandoverRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
     $services->alias(ExtraPaymentsInterface::class, ExtraPaymentQuery::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);

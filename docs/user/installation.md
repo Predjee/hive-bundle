@@ -206,6 +206,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice': async  # with invoices
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
+            'Yiggle\Hive\Ordering\Application\Handover\Message\TellOtherSystems': async  # with orders in another system
             'Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness': async  # with the catalogue
             'Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged': async  # with the catalogue
             'Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob': async  # with the catalogue

@@ -42,6 +42,20 @@ final readonly class SubmissionDetailSection
     }
 
     /**
+     * @param string $url an address outside the admin, opened in a new tab
+     */
+    public function withLink(string $url, string $label): self
+    {
+        return new self($this->type, [
+            ...$this->content,
+            'link' => [
+                'url' => $url,
+                'label' => $label,
+            ],
+        ], $this->actions);
+    }
+
+    /**
      * @param list<array{title: string, answers: list<array{label: string, value: string}>}> $steps
      */
     public static function answers(array $steps): self

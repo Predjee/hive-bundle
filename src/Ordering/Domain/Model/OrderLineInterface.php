@@ -33,6 +33,11 @@ interface OrderLineInterface
 
     public function getItemTitle(): ?string;
 
+    /**
+     * What was sold, as it was numbered when the order was placed; null for what has no article number.
+     */
+    public function getArticleNumber(): ?string;
+
     public function getQuantity(): int;
 
     /**

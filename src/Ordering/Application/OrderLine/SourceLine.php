@@ -37,10 +37,14 @@ final readonly class SourceLine
         SourcePrice $price = new SourcePrice(),
         public ?string $itemReference = null,
         public ?string $description = null,
+        public ?string $articleNumber = null,
     ) {
         self::assertText($label, 'label');
         if ($itemReference !== null) {
             self::assertText($itemReference, 'item reference');
+        }
+        if ($articleNumber !== null) {
+            self::assertText($articleNumber, 'article number');
         }
         if ($description !== null && (\strlen($description) > self::MAX_DESCRIPTION_LENGTH || preg_match('/[\x00-\x09\x0B-\x1F\x7F]/', $description) === 1)) {
             throw new \InvalidArgumentException(\sprintf('A line\'s description has at most %d printable characters or line breaks.', self::MAX_DESCRIPTION_LENGTH));

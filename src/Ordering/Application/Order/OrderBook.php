@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Ordering\Application\Handover\OrderOutbox;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -25,6 +26,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         private OrderStoreInterface $orders,
         private OrdersOfSubmissionsInterface $ordersOfSubmissions,
         private OrderBuyerReader $buyers,
+        private OrderOutbox $outbox,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -47,6 +49,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         }
 
         $this->orders->add($order);
+        $this->outbox->note($order);
     }
 
     #[\Override]

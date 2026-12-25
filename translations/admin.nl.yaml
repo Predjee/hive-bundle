@@ -1849,6 +1849,14 @@ yiggle_hive:
         done: '%amount% is terugbetaald.'
         on_its_way: '%amount% is onderweg naar de klant.'
     short_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. Te weinig: %items%.'
+    handover:
+      known: 'Deze bestelling staat ook in %system%, als %reference%.'
+      open: 'Openen in %system%'
+      on_its_way: 'Onderweg naar %system%.'
+      refused: '%system% nam deze bestelling niet aan: %reason%'
+      no_answer: '%system% antwoordt niet en kent deze bestelling dus niet zoals ze nu is. Hive blijft het proberen.'
+      try_again: 'Nu opnieuw proberen'
+      trying: 'De bestelling gaat opnieuw naar %system%. Open haar zo weer om het antwoord te zien.'
     extra_payment:
       notice:
         paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'

@@ -1,6 +1,6 @@
 # CRM model
 
-> **Who is this for:** developers implementing or reviewing the coming CRM (0.12).
+> **Who is this for:** developers implementing or reviewing the coming CRM (0.13).
 > **What you will know:** what is stored, how people are matched, and how long it stays.
 
 None of this is in the code yet.

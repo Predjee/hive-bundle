@@ -25,6 +25,8 @@ final readonly class OrderLineText
         public ?string $groupTitle = null,
         #[ORM\Column(name: 'item_title', type: 'string', length: 255, nullable: true)]
         public ?string $itemTitle = null,
+        #[ORM\Column(name: 'article_number', type: 'string', length: 255, nullable: true)]
+        public ?string $articleNumber = null,
     ) {
     }
 }

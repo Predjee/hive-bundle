@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-25), for the CRM of 0.12. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
+Proposed (2026-12-25), for the CRM of 0.13. Uses [ADR 060](060-replace-whole-blocks-not-parts.md) and
 [ADR 062](062-move-between-blocks-in-steps.md). The words are in the [CRM glossary](../developer/crm/glossary.md), the data in
 the [CRM model](../developer/crm/model.md).
 

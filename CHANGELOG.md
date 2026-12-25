@@ -7,6 +7,16 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+Sell on your own site and have everything in the system you already use.
+
+### Added
+
+- **Orders in another system.** Implement `ConnectedOrdersInterface` and every order is also in the back office of a webshop, an ERP
+  or a till: placed, paid, cancelled and refunded. It is told in the background and never forgotten, editors see where an order is known
+  and try again when it was refused. See [Orders in another system](docs/developer/extending/orders-elsewhere.md).
+- Order lines know the article number of what was sold: `OrderLineInterface::getArticleNumber()`, and `articleNumber` on
+  `SourceLine` for lines of your own.
+
 ---
 
 ## [0.11.0] - 2026-12-25

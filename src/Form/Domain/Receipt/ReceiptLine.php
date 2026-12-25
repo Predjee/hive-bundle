@@ -27,6 +27,8 @@ final readonly class ReceiptLine
 
     public ?int $unitMinor;
 
+    public ?string $articleNumber;
+
     public bool $unitIncludesVat;
 
     public ?string $sourceField;
@@ -58,6 +60,7 @@ final readonly class ReceiptLine
         $this->groupKey = $context->groupKey;
         $this->groupTitle = $context->groupTitle;
         $this->itemTitle = $context->itemTitle;
+        $this->articleNumber = $context->articleNumber;
         $this->quantity = $unit->quantity;
         $this->unitMinor = $unit->minor;
         $this->unitIncludesVat = $unit->includesVat;

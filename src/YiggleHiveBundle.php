@@ -21,6 +21,7 @@ use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\Setting
 use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
+use Yiggle\Hive\Ordering\Infrastructure\Symfony\ConnectedOrdersPass;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
@@ -56,6 +57,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         $container->addCompilerPass(new WebsitePartPass());
         $container->addCompilerPass(new UnusedConnectionsPass());
+        $container->addCompilerPass(new ConnectedOrdersPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);

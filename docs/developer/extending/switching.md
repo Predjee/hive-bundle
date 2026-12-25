@@ -54,5 +54,5 @@ Import prices and stock with the products' file, set up *Sales > Checkout* and *
 
 ## CRM
 
-Until 0.12, send submissions with [webhooks](../../user/integrations.md) or a listener ([Events](events.md)). How the CRM will be
+Until 0.13, send submissions with [webhooks](../../user/integrations.md) or a listener ([Events](events.md)). How the CRM will be
 replaceable is in [ADR 063](../../adr/063-a-crm-is-told-and-asked.md).

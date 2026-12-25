@@ -40,3 +40,8 @@ export function answerRows(answer) {
 
   return rows;
 }
+
+/** Never a script address, whatever another system answered. */
+export function isOutsideLink(link) {
+  return isText(link?.label) && isText(link?.url) && /^https?:\/\//i.test(link.url);
+}

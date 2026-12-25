@@ -65,6 +65,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface
                     price: new SourcePrice($line->item->price->minor, $sold->taxCategory, $line->item->price->currency, $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind, $includesTax),
                     itemReference: ShopAvailability::reference($line->itemId)->value,
                     description: $line->item->shown->sku(),
+                    articleNumber: $line->item->shown->sku(),
                 );
             }
         }
