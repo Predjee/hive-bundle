@@ -7,6 +7,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [0.12.0] - 2026-12-25
+
 Sell on your own site and have everything in the system you already use.
 
 ### Added
