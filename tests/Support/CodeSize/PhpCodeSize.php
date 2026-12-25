@@ -114,7 +114,7 @@ final readonly class PhpCodeSize
         for ($at = $open + 1; $at < $close; ++$at) {
             $token = $this->tokens[$at];
             $depth += match (true) {
-                $token->is(['(', '[', '{']) => 1,
+                $token->is(['(', '[', '{', \T_ATTRIBUTE]) => 1,
                 $token->is([')', ']', '}']) => -1,
                 default => 0,
             };

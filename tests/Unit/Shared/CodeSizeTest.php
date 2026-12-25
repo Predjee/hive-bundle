@@ -50,6 +50,10 @@ final class CodeSizeTest extends TestCase
             self::class_(self::constructor(7)), [
                 'constructor' => 7,
             ]];
+        yield 'an attribute before a parameter does not hide it' => [
+            self::class_(self::constructor(7, '#[Assert\\Length(max: 3, groups: [\'a\'])] ')), [
+                'constructor' => 7,
+            ]];
         yield 'an abstract method has no body' => [self::class_("    abstract public function none(): void;\n"), []];
         yield 'braces in strings do not count' => [self::class_(self::method('text', 1, 'return "{$this->a} {";')), []];
     }
@@ -70,9 +74,9 @@ final class CodeSizeTest extends TestCase
             . str_repeat("        \$x = 1;\n", $statements) . "        };\n    }\n";
     }
 
-    private static function constructor(int $parameters): string
+    private static function constructor(int $parameters, string $attribute = ''): string
     {
-        $list = implode(', ', array_map(static fn (int $n): string => "A{$n} \$p{$n}", range(1, $parameters)));
+        $list = implode(', ', array_map(static fn (int $n): string => "{$attribute}A{$n} \$p{$n}", range(1, $parameters)));
 
         return "    public function __construct({$list}) {}\n";
     }
