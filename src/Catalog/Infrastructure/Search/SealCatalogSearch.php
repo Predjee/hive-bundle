@@ -56,10 +56,48 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
 
         $types = $result->facets()[CatalogIndexFields::PRODUCT_TYPE]['count'] ?? [];
 
-        return new CatalogResult($ids, $result->total(), self::facets($result->facets(), $query->filters->facets), \is_array($types) ? array_map(intval(...), $types) : []);
+        return new CatalogResult($ids, $result->total(), $this->countsOf($query, $result->facets()), \is_array($types) ? array_map(intval(...), $types) : []);
     }
 
-    private function filter(SearchBuilder $search, CatalogQuery $query): void
+    /**
+     * Each property's choices counted as if none of its own choices were made, as shops count them: ticking *Black*
+     * keeps *Red* at the number of red products, and ticking *Red* too adds those.
+     *
+     * @param array<string, mixed> $facets of the search with every filter
+     *
+     * @return array<string, array<string, int>>
+     */
+    private function countsOf(CatalogQuery $query, array $facets): array
+    {
+        $counts = self::facets($facets, $query->filters->facets);
+        foreach (array_keys($query->filters->choices) as $code) {
+            if (\in_array($code, $query->filters->facets, true)) {
+                $counts[$code] = $this->countsWithout($query, $code);
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @return array<string, int> by choice code
+     */
+    private function countsWithout(CatalogQuery $query, string $code): array
+    {
+        \assert($this->engine !== null);
+        $search = $this->engine->createSearchBuilder(CatalogIndexFields::INDEX)
+            ->addFilter(Condition::equal(CatalogIndexFields::LOCALE, $query->locale))
+            ->limit(1)
+            ->addFacet(Facet::count(CatalogIndexFields::VALUES));
+        $this->filter($search, $query, $code);
+
+        return self::facets($search->getResult()->facets(), [$code])[$code] ?? [];
+    }
+
+    /**
+     * @param string|null $without the property whose choices are left out
+     */
+    private function filter(SearchBuilder $search, CatalogQuery $query, ?string $without = null): void
     {
         $conditions = [
             ...($query->text !== null && trim($query->text) !== '' ? [Condition::search(trim($query->text))] : []),
@@ -67,8 +105,10 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
             ...($query->filters->availableOnly ? [Condition::equal(CatalogIndexFields::AVAILABLE, true)] : []),
             ...($query->categoryId !== null ? [Condition::equal(CatalogIndexFields::CATEGORIES, $query->categoryId)] : []),
         ];
-        foreach ($query->filters->choices as $code => $values) {
-            $conditions[] = Condition::in(CatalogIndexFields::VALUES, array_map(static fn (string $value): string => CatalogIndexFields::token($code, $value), $values));
+        foreach (array_diff_key($query->filters->choices, [
+            (string) $without => true,
+        ]) as $code => $values) {
+            $conditions[] = Condition::in(CatalogIndexFields::VALUES, array_map(static fn (string $value): string => CatalogIndexFields::token((string) $code, $value), $values));
         }
         foreach ($query->filters->ranges as $code => $bounds) {
             array_push($conditions, ...$this->range($code, $bounds));

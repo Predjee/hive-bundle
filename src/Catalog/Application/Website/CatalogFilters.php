@@ -70,8 +70,9 @@ final readonly class CatalogFilters
     }
 
     /**
-     * Only what the products found can be filtered on: choices some of them have, and numbers their types hold. A
-     * property the visitor chose in keeps all its choices, so a second one can be added.
+     * Only what the products found can be filtered on: choices that would still find some of them, and numbers their
+     * types hold. A ticked choice stays, so it can be unticked; in the property the visitor chose in, a choice counts
+     * as if that choice were not made, so a second one can be added.
      *
      * @return list<CatalogFilter>
      */
@@ -97,15 +98,17 @@ final readonly class CatalogFilters
     private function choices(Attribute $attribute, CatalogQuery $query, CatalogResult $result): array
     {
         $code = $attribute->getCode()->value;
-        $chosen = ($query->filters->choices[$code] ?? []) !== [];
+        $ticked = array_fill_keys($query->filters->choices[$code] ?? [], true);
         $choices = [];
         foreach ($attribute->getChoices() as $choice) {
             $count = $result->facets[$code][$choice->getCode()] ?? 0;
-            if ($count > 0 || $chosen) {
+            $selected = isset($ticked[$choice->getCode()]);
+            // A choice that would find nothing is left out; a ticked one stays, so it can be unticked.
+            if ($count > 0 || $selected) {
                 $choices[$choice->getCode()] = [
                     'label' => $choice->getLabels()->in($query->locale) ?? $choice->getLabels()->first(),
                     'count' => $count,
-                    'selected' => \in_array($choice->getCode(), $query->filters->choices[$code] ?? [], true),
+                    'selected' => $selected,
                 ];
             }
         }

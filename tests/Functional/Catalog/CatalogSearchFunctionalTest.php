@@ -235,6 +235,23 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorNotExists('input[name="range[width][min]"]', 'No poster type holds a width.');
     }
 
+    public function testAChoiceThatWouldFindNothingIsLeftOutAlsoAfterTickingAnother(): void
+    {
+        $this->client->request('GET', '/_hive/catalog/search?q=rose&filter[colour][]=red');
+
+        self::assertSelectorExists('input[name="filter[colour][]"][value="red"][checked]');
+        self::assertSelectorNotExists('input[name="filter[colour][]"][value="blue"]', 'No rose is blue, so blue finds nothing.');
+    }
+
+    public function testTickingAColourKeepsTheOtherColoursAtTheirOwnCounts(): void
+    {
+        $this->client->request('GET', '/_hive/catalog/search?q=&filter[colour][]=red');
+
+        $colours = $this->client->getCrawler()->filter('input[name="filter[colour][]"]')->each(static fn ($input): string => trim($input->ancestors()->first()->text()));
+        self::assertSame(['Red (2)', 'Blue (1)'], $colours, 'Ticking Blue as well would add one product.');
+        self::assertSame(['Rose', 'Sunset'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
+    }
+
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void
     {
         self::assertSame([$this->products['Harbour']], $this->search(new CatalogQuery('nl', text: 'boten'))->productIds);
