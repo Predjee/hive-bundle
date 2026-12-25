@@ -126,19 +126,22 @@ Export the list to a spreadsheet, change it and import it again: see [Import and
 A product of a type that varies (for example in size) has a *Variants* section on its page, below its details.
 
 To make many at once, tick the values per property in that section (for example four colours and five sizes); a
-value that is missing, such as a new size *XXL*, is added with the field under it. Choose how the article numbers
-are built: `{sku}` is the product's model number, `{axes}` the chosen values, or name one such as `{colour}`. The
-section says how many new variants this makes; combinations that exist are skipped, so making them again is safe.
-Save other changes first: making variants reloads the page.
+value that is missing, such as a new size *XXL*, is added with the field under it. The section shows the first
+article numbers it will give, such as `TS-RED-L`, built from the product's model number and the chosen values; fill
+in the model number and save before making them to start with yours. To build them otherwise, change *Article
+numbers*: `{sku}` is the model number, `{axes}` the chosen values, or name one such as `{colour}`. The section says
+how many new variants this makes; combinations that exist are skipped, so making them again is safe. Save other
+changes first: making variants reloads the page.
 
-To add or change one variant by hand, in the list below it:
+The variants are listed as a table: their values, article number, stock (empty: not counted) and whether they are
+active, changed right in the table and saved with the page. For the rest, open **Details per variant**:
 
-1. Add a variant per combination: choose its values for the properties the variants vary in, its article number,
-   and whether it is active.
+1. **Add a variant by hand** for a single combination: choose its values for the properties the variants vary in,
+   its article number, and whether it is active.
 2. Fill in what is set per variant, such as an EAN.
 3. A property that is *Per variant, product gives the default* shows empty on a variant until you give that variant
    its own value. Empty means the product's value; clear the field to go back to it.
-4. Removing a variant from the list and saving deletes it; to switch several off, use *Change products* or the import.
+4. Removing a variant there and saving deletes it; to switch several off, use *Change products* or the import.
 
 Two variants of one product cannot have the same combination of values, and no two products or variants share an
 article number. Values of a property that is *No two products the same* are refused when another product already
