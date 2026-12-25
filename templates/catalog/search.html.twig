@@ -2,6 +2,8 @@
     its blocks; read `search` (a CatalogSearchPage). -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
+{% block catalog_live 'true' %}
+
 {% block catalog_element 'catalog_search' %}
 
 {% block title %}{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}{% endblock %}
@@ -9,7 +11,7 @@
 {% block catalog_content %}
     <header class="{{ hive_class('catalog_header') }}">
         <h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}</h1>
-        <form class="{{ hive_class('catalog_search_form') }}" method="get" role="search">
+        <form class="{{ hive_class('catalog_search_form') }}" method="get" role="search" data-turbo-frame="hive-catalog-listing">
             <input class="{{ hive_class('catalog_input') }}" type="search" name="q" value="{{ search.text }}" aria-label="{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}" placeholder="{{ 'yiggle_hive.catalog.search_placeholder'|trans({}, 'yiggle_hive') }}">
             <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.catalog.search_button'|trans({}, 'yiggle_hive') }}</button>
         </form>

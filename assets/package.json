@@ -41,6 +41,11 @@
         "main": "controllers/submission/captcha_controller.js",
         "fetch": "lazy",
         "enabled": true
+      },
+      "catalog-search": {
+        "main": "controllers/catalog/live_search_controller.js",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {

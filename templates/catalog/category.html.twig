@@ -3,6 +3,8 @@
     and, with a search index, its filter block). `hive_product_url(id)` and `hive_category_url(id)` give their pages. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
+{% block catalog_live 'true' %}
+
 {% block catalog_element 'catalog_category' %}
 
 {% block title %}{{ hive_category_search(category.id).title ?? category.name }}{% endblock %}

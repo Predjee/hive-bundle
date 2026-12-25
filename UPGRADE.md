@@ -43,6 +43,10 @@
    `yiggle_hive.discount_codes_list` with the attribute `discount`. The invoice list endpoint takes the view as
    `?chip=` (`open`, `overdue`, `paid`, `credited`, `credit_notes`) instead of `filter[kind]` and `filter[status]`;
    the discount list takes `?chip=` (`usable`, `scheduled`, `ended`, `off`).
+5. **Stimulus controllers and the admin.** Run `bin/console yiggle:hive:install` to add the new `catalog-search`
+   controller, which keeps the catalogue's lists live, and rebuild the admin (`bin/adminconsole
+   sulu:admin:update-build`). Check that your `assets/stimulus_bootstrap.js` starts the app (`startStimulusApp()`);
+   `bin/console yiggle:hive:check` says so when it does not.
 
 ## 0.7 to 0.8
 

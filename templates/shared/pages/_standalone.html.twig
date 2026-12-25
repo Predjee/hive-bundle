@@ -1,5 +1,6 @@
-{#- Minimal page for stand-alone screens (a form step without Turbo, payment retry, form preview) when no
-    yiggle_hive.theme.page_template is set. -#}
+{#- Minimal page for stand-alone screens (a form step without Turbo, payment retry, form preview, the catalogue's
+    pages) when no yiggle_hive.theme.page_template is set. It loads the host's importmap('app'), when there is one, so
+    Turbo and the bundle's controllers run on it. -#}
 <!DOCTYPE html>
 <html lang="{{ app.locale }}">
 <head>
@@ -9,6 +10,7 @@
     <title>{% block title %}{% endblock %}</title>
     {% block meta %}{% endblock %}
     {% block stylesheets %}<link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/hive.css') }}">{% endblock %}
+    {% block javascripts %}{{ hive_importmap() }}{% endblock %}
 </head>
 <body>
 {% block body %}{% endblock %}

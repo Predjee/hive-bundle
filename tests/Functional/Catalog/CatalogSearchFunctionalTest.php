@@ -258,6 +258,11 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         $this->client->request('GET', '/_hive/catalog/search?q=rose');
         self::assertResponseIsSuccessful();
         self::assertSame(['Rose'], $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text())));
+        // The list follows the search field and the filters: they submit into its frame, and a product opens as a page.
+        self::assertSelectorExists('main[data-controller="yiggle--hive-bundle--catalog-search"] turbo-frame#hive-catalog-listing form.hive-catalog-filters');
+        self::assertSelectorExists('form.hive-catalog-search__form[data-turbo-frame="hive-catalog-listing"]');
+        self::assertSelectorNotExists('turbo-frame#hive-catalog-listing a.hive-catalog-card:not([data-turbo-frame="_top"])');
+        self::assertSelectorExists('[aria-live="polite"][data-yiggle--hive-bundle--catalog-search-target="status"]');
     }
 
     private function search(CatalogQuery $query): CatalogResult

@@ -1,13 +1,15 @@
 {#- A list of products beside its filters: how many were found, a card per product and links to its other pages.
     Takes `products` (ProductViews), `total`, `filters` (CatalogFilters), `empty` (the text when nothing is found) and
-    the `q` to keep, if any. -#}
+    the `q` to keep, if any. It is the Turbo frame `hive-catalog-listing`, which the search field and the filters
+    submit into, so only this part is drawn again. -#}
+<turbo-frame id="hive-catalog-listing" data-turbo-action="replace">
 <div class="{{ hive_class('catalog_listing', filters is empty ? 'is-unfiltered') }}">
     {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: filters, q: q|default(null) } only %}
     <div class="{{ hive_class('catalog_results') }}">
         {% if products is empty %}
             <p class="{{ hive_class('catalog_empty') }}">{{ empty }}</p>
         {% else %}
-            <p class="{{ hive_class('catalog_count') }}">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': total }, 'yiggle_hive') }}</p>
+            <p class="{{ hive_class('catalog_count') }}" data-yiggle--hive-bundle--catalog-search-target="count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': total }, 'yiggle_hive') }}</p>
             <ul class="{{ hive_class('catalog_products') }}">
                 {% for product in products %}
                     <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product } only %}</li>
@@ -17,3 +19,4 @@
         {% endif %}
     </div>
 </div>
+</turbo-frame>
