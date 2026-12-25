@@ -11,6 +11,7 @@ test('a search starts at two letters', () => {
 
 test('a contact is never merged with itself', () => {
   assert.deepEqual(choicesOf({ people: [{ id: '1' }, { id: '2' }] }, '1'), [{ id: '2' }]);
+  assert.deepEqual(choicesOf({ people: [{ id: '1' }, { id: '2' }] }, 1), [{ id: '2' }]);
   assert.deepEqual(choicesOf(null), []);
 });
 
