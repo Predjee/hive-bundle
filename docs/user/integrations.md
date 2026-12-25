@@ -56,6 +56,8 @@ receiving system right away. Do this when the secret may have leaked.
 | `submission.refunded` | Money went back to the customer: once per refund, also for a partial one. |
 | `submission.payment_received` | An editor recorded money received for an order paid by transfer or in cash: once per amount, also for a part. A settled difference or money paid back sends nothing. |
 | `submission.invoice_overdue` | An invoice that asks for payment is still not paid in full the day after its due date: once per invoice, in the morning. |
+| `submission.fulfilment_changed` | With the shop: an editor marked an order as sent, ready or picked up, or put that back. Once per change; `delivery.state` says which and `delivery.trackingUrl` holds the link to follow the parcel. |
+| `submission.withdrawn` | With the shop: a customer withdrew from the order through the withdrawal form. Once per withdrawal; the payload is the order's. It cancels and refunds nothing. |
 
 A `POST` with `Content-Type: application/json` and these headers:
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, TextInput } from '../../shared/ui';
-import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
+import { WHEN_CHOICES, eventLabel, eventsWithWhen, hasEvent, maskSecret, outcomeOf, shownEvents, whenOf, withEvent } from './webhookRows';
 import classes from './WebhookCard.scss';
 
 const h = React.createElement;
@@ -64,21 +64,15 @@ export default class WebhookCard extends React.Component {
 
   renderEvents() {
     const { row, disabled } = this.props;
-    const event = (name, label) => h(SwitchRow, {
-      id: `${this.id}-${name}`,
-      label: t(label),
-      checked: hasEvent(row.events, name),
+
+    return h('div', { className: classes.events }, shownEvents(row.events).map((event) => h(SwitchRow, {
+      key: event,
+      id: `${this.id}-${event}`,
+      label: t(eventLabel(event)),
+      checked: hasEvent(row.events, event),
       disabled,
-      onChange: this.handleEvent(name),
-    });
-
-    const moneyEvent = (name, label) => (areRefundsAvailable() || hasEvent(row.events, name) ? event(name, label) : null);
-
-    return h('div', { className: classes.events },
-      event(EVENT_CANCELLED, 'when_cancelled'),
-      moneyEvent(EVENT_REFUNDED, 'when_refunded'),
-      moneyEvent(EVENT_PAYMENT_RECEIVED, 'when_payment_received'),
-      moneyEvent(EVENT_INVOICE_OVERDUE, 'when_invoice_overdue'));
+      onChange: this.handleEvent(event),
+    })));
   }
 
   renderDelivery() {

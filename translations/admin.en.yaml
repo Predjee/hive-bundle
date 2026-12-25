@@ -2010,6 +2010,8 @@ yiggle_hive:
       when_refunded: 'Also when money is refunded'
       when_payment_received: 'Also when a payment is received'
       when_invoice_overdue: 'Also when an invoice is overdue'
+      when_fulfilment_changed: 'Also when an order is sent, ready or picked up'
+      when_withdrawn: 'Also when a customer withdraws from a purchase'
       test: 'Send test message'
       save_first: 'Save your changes first.'
       history_show: 'Show earlier deliveries ({count})'

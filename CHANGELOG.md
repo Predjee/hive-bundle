@@ -39,7 +39,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   text of the mails that say an order was sent or is ready. `StatusMailFields` gives a mail of your own the same fields.
 - **Own messages above the order summary.** Implement
   `Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface`.
-- **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes.
+- **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes. Two new
+  events, `submission.fulfilment_changed` and `submission.withdrawn`, tell when an order is sent, ready or picked up and
+  when a customer withdraws. Your code can listen to `OrderFulfilmentChangedEvent` and `OrderWithdrawnEvent`.
 - **Products and delivery in the export.** The export of a form that sells products says what was ordered, how it is
   delivered and whether it was sent.
 - **Orders.** *Sales > Orders* shows what still has to be sent or got ready, with a packing slip, a mail when an order is

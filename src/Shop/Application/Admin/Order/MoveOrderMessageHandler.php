@@ -8,9 +8,11 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderProgress;
+use Yiggle\Hive\Shop\Domain\Event\OrderFulfilmentChangedEvent;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -31,6 +33,7 @@ final readonly class MoveOrderMessageHandler
         private OrderRepositoryInterface $orders,
         private ClockInterface $clock,
         private MessageBusInterface $bus,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -50,6 +53,8 @@ final readonly class MoveOrderMessageHandler
         }
         $now = $this->clock->now();
         $fulfilment->moveTo($message->state, $now, $message->trackingUrl);
+        $this->fulfilments->save($fulfilment);
+        $this->events->dispatch(new OrderFulfilmentChangedEvent($order, $fulfilment->getWay(), $message->state, $now, $fulfilment->getTrackingUrl()));
         $mail = $message->tellCustomer ? FulfilmentMailType::of($message->state) : null;
         if ($mail !== null) {
             // After the flush, as the mail reads the state. The moment tells a second parcel from the first.

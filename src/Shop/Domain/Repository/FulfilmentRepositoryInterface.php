@@ -14,13 +14,13 @@ interface FulfilmentRepositoryInterface
     public function ofSubmission(string $submissionUuid): ?Fulfilment;
 
     /**
-     * Stores it at once: an order is placed outside the admin's message bus.
-     */
-    /**
      * @param list<string> $submissionUuids
      * @return array<string, Fulfilment> by submission
      */
     public function ofSubmissions(array $submissionUuids): array;
 
-    public function start(Fulfilment $fulfilment): void;
+    /**
+     * At once, so what listens to a change finds it stored.
+     */
+    public function save(Fulfilment $fulfilment): void;
 }

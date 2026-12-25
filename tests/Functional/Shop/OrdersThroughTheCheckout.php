@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
@@ -137,6 +138,29 @@ trait OrdersThroughTheCheckout
         $this->client->submit($crawler->selectButton($outcome)->form());
         self::assertResponseStatusCodeSame(303);
         $this->client->followRedirect();
+    }
+
+    /**
+     * What is dispatched from now on.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $event
+     * @return \ArrayObject<int, T>
+     */
+    protected function eventsOf(string $event): \ArrayObject
+    {
+        /** @var \ArrayObject<int, T> $dispatched */
+        $dispatched = new \ArrayObject();
+        $dispatcher = self::getContainer()->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $dispatcher->addListener($event, static function (object $told) use ($event, $dispatched): void {
+            if ($told instanceof $event) {
+                $dispatched[] = $told;
+            }
+        });
+
+        return $dispatched;
     }
 
     protected function onlyOrder(): Order

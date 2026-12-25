@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Withdrawal;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Shop\Domain\Event\OrderWithdrawnEvent;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
@@ -23,6 +25,7 @@ final readonly class RecordWithdrawal
 {
     public function __construct(
         private WithdrawalRepositoryInterface $withdrawals,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -36,6 +39,7 @@ final readonly class RecordWithdrawal
         $order = $this->orderIn($submission);
         if ($order !== null) {
             $this->withdrawals->record(new Withdrawal($submission, $order));
+            $this->events->dispatch(new OrderWithdrawnEvent($order, $submission));
         }
     }
 

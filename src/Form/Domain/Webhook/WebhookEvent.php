@@ -38,4 +38,14 @@ enum WebhookEvent: string
      * Once per invoice, the day after its due date when money is still open. Only with Commerce.
      */
     case InvoiceOverdue = 'submission.invoice_overdue';
+
+    /**
+     * Each time an editor sends the goods, gets them ready, hands them over or puts that back. Only with the shop.
+     */
+    case FulfilmentChanged = 'submission.fulfilment_changed';
+
+    /**
+     * Once per withdrawal, on the order it is about. Only with the shop.
+     */
+    case Withdrawn = 'submission.withdrawn';
 }

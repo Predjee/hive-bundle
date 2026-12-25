@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EVENT_CANCELLED, EVENT_INVOICE_OVERDUE, EVENT_PAYMENT_RECEIVED, EVENT_REFUNDED, eventsOf, eventsWithWhen, hasEvent, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, whenOf, withEvent } from '../../assets/admin/notification/webhook/webhookRows.js';
+import { eventsOf, eventsWithWhen, hasEvent, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, setOfferedEvents, shownEvents, whenOf, withEvent } from '../../assets/admin/notification/webhook/webhookRows.js';
 
 test('the "when" choice round-trips the stored events', () => {
   for (const events of [['submission.created'], ['submission.completed'], ['submission.created', 'submission.completed']]) {
@@ -41,14 +41,14 @@ test('outcomes read without technical details', () => {
 });
 
 test('the cancel and refund checkboxes add or remove only their event and survive a new "when" choice', () => {
-  const events = withEvent(withEvent(['submission.completed'], EVENT_REFUNDED, true), EVENT_CANCELLED, true);
+  const events = withEvent(withEvent(['submission.completed'], 'submission.refunded', true), 'submission.cancelled', true);
 
   assert.deepEqual(events, ['submission.completed', 'submission.refunded', 'submission.cancelled']);
   assert.equal(whenOf(events), 'completed');
-  assert.equal(hasEvent(events, EVENT_REFUNDED), true);
+  assert.equal(hasEvent(events, 'submission.refunded'), true);
   assert.deepEqual(eventsWithWhen(events, 'both'), ['submission.created', 'submission.completed', 'submission.cancelled', 'submission.refunded']);
-  assert.deepEqual(withEvent(events, EVENT_REFUNDED, false), ['submission.completed', 'submission.cancelled']);
-  assert.deepEqual(withEvent(withEvent(events, EVENT_CANCELLED, true), EVENT_CANCELLED, true), events);
+  assert.deepEqual(withEvent(events, 'submission.refunded', false), ['submission.completed', 'submission.cancelled']);
+  assert.deepEqual(withEvent(withEvent(events, 'submission.cancelled', true), 'submission.cancelled', true), events);
 });
 
 test('a changed refund checkbox counts as unsaved', () => {
@@ -58,9 +58,16 @@ test('a changed refund checkbox counts as unsaved', () => {
 });
 
 test('the payment received and overdue checkboxes survive a new "when" choice and count as unsaved', () => {
-  const events = withEvent(withEvent(['submission.completed'], EVENT_PAYMENT_RECEIVED, true), EVENT_INVOICE_OVERDUE, true);
+  const events = withEvent(withEvent(['submission.completed'], 'submission.payment_received', true), 'submission.invoice_overdue', true);
   const saved = savedIndex([{ id: 'a', url: 'https://x.test/hook', events: ['submission.completed', 'submission.payment_received'] }]);
 
   assert.deepEqual(eventsWithWhen(events, 'created'), ['submission.created', 'submission.payment_received', 'submission.invoice_overdue']);
   assert.equal(savedAsShown({ id: 'a', url: 'https://x.test/hook', events }, saved), false);
+});
+
+test('a webhook shows what the installation offers and what it already listens to', () => {
+  assert.deepEqual(shownEvents(['submission.withdrawn']), ['submission.withdrawn']);
+  setOfferedEvents(['submission.fulfilment_changed', 'submission.cancelled', 'submission.unknown']);
+  assert.deepEqual(shownEvents([]), ['submission.cancelled', 'submission.fulfilment_changed']);
+  setOfferedEvents(undefined);
 });

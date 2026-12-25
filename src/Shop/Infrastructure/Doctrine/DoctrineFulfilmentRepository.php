@@ -43,7 +43,7 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
-    public function start(Fulfilment $fulfilment): void
+    public function save(Fulfilment $fulfilment): void
     {
         $this->getEntityManager()->persist($fulfilment);
         $this->getEntityManager()->flush();

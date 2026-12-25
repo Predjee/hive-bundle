@@ -2010,6 +2010,8 @@ yiggle_hive:
       when_refunded: 'Ook als er geld wordt terugbetaald'
       when_payment_received: 'Ook als er een betaling binnenkomt'
       when_invoice_overdue: 'Ook als een factuur te laat is betaald'
+      when_fulfilment_changed: 'Ook als een bestelling verstuurd, klaargezet of opgehaald is'
+      when_withdrawn: 'Ook als een klant een aankoop herroept'
       test: 'Testbericht versturen'
       save_first: 'Sla je wijzigingen eerst op.'
       history_show: 'Eerdere verzendingen tonen ({count})'

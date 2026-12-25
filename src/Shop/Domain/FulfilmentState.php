@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shop\Domain;
 /**
  * Whether the customer has the goods. Payment is another matter, so an order can be sent before it is paid.
  *
- * @internal
+ * @api
  */
 enum FulfilmentState: string
 {

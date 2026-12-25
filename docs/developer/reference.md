@@ -26,6 +26,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` |
 | `Ordering\Domain\Event\OrderPaymentReceivedEvent` | Once per amount an editor records as received for an order paid outside the site, before `OrderPaidEvent` when it pays the order in full; not for a settled difference or money paid back | `order`, `paymentId`, `amount`, `receivedOn` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
+| `Shop\Domain\Event\OrderFulfilmentChangedEvent` | Each time an editor sends the goods of an order, gets them ready, hands them over or puts that back | `order`, `way`, `state`, `changedAt`, `trackingUrl` |
+| `Shop\Domain\Event\OrderWithdrawnEvent` | Once per withdrawal that names an order; it cancels and refunds nothing | `order`, `withdrawal` (the submission of the withdrawal form) |
 | `Invoicing\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\InvoiceOverdueEvent` | Once per invoice, by the daily check at 06:00, when its due date passed in the shop's time zone and money is open; after it is stored as told | `invoice` |

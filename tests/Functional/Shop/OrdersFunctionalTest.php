@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
+use Yiggle\Hive\Shop\Domain\Event\OrderFulfilmentChangedEvent;
+use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
@@ -43,10 +45,13 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         $this->move($uuid, 'sent', [
             'trackingUrl' => 'javascript:alert(1)',
         ], 422);
+        $told = $this->eventsOf(OrderFulfilmentChangedEvent::class);
         $this->move($uuid, 'sent', [
             'trackingUrl' => 'https://track.example.test/3S1',
             'tellCustomer' => true,
         ]);
+        self::assertCount(1, $told);
+        self::assertSame([FulfilmentState::Sent, 'https://track.example.test/3S1'], [$told[0]?->state, $told[0]?->trackingUrl]);
         self::assertEmailCount(1);
         $mail = self::getMailerMessage();
         self::assertNotNull($mail);

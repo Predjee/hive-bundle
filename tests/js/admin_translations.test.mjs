@@ -11,7 +11,7 @@ import { FIELD_TYPE_CATEGORIES } from '../../assets/admin/form/builder/builderSt
 import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
 import { SETTINGS_GROUPS } from '../../assets/admin/form/builder/settingsGroups.js';
 import { RECEIVER_TYPES } from '../../assets/admin/notification/mail/recipientRows.js';
-import { WHEN_CHOICES } from '../../assets/admin/notification/webhook/webhookRows.js';
+import { EXTRA_EVENTS, WHEN_CHOICES, eventLabel } from '../../assets/admin/notification/webhook/webhookRows.js';
 import { confirmation, DIFFERENCE, PAY_BACK, RECEIVE } from '../../assets/admin/ordering/offlinePayment/paymentEntry.js';
 import { ROOT, translateCalls } from './support/translateCalls.mjs';
 import { LOCALES, translationKeys } from './support/translationKeys.mjs';
@@ -99,7 +99,7 @@ const BUILT = {
   'assets/admin/notification/webhook/WebhookCard.js|`outcome.${outcome.key}_at`': each(matches('assets/admin/notification/webhook/webhookRows.js', /key: '([a-z_]+)'/g).filter((key) => key !== 'never'), (key) => `yiggle_hive.webhook.card.outcome.${key}_at`),
   'assets/admin/notification/webhook/WebhookCard.js|`outcome.${outcome.key}`': each(matches('assets/admin/notification/webhook/webhookRows.js', /key: '([a-z_]+)'/g), (key) => `yiggle_hive.webhook.card.outcome.${key}`),
   'assets/admin/notification/webhook/WebhookCard.js|`when_${when}`': each(WHEN_CHOICES, (when) => `yiggle_hive.webhook.card.when_${when}`),
-  'assets/admin/notification/webhook/WebhookCard.js|label': each(matches('assets/admin/notification/webhook/WebhookCard.js', /event\(\w+, '([a-z_]+)'\)/g), (label) => `yiggle_hive.webhook.card.${label}`),
+  'assets/admin/notification/webhook/WebhookCard.js|eventLabel(event)': each(EXTRA_EVENTS, (event) => `yiggle_hive.webhook.card.${eventLabel(event)}`),
   'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|`kind_${payment.kind}`': each(enumValues('src/Ordering/Domain/Model/ReceivedPaymentKind.php'), (kind) => `yiggle_hive.commerce.offline_payment.dialog.kind_${kind}`),
   'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|key': [...new Set(paymentOutcomes.flatMap((outcome) => outcome.consequences))].map(offlinePaymentKey),
   'assets/admin/ordering/offlinePayment/OfflinePaymentDialog.js|outcome.action': [...new Set(paymentOutcomes.map((outcome) => outcome.action))].map(offlinePaymentKey),

@@ -38,7 +38,7 @@ final readonly class StartFulfilment
         $submission = $order->getSubmission();
         $form = $submission->getForm();
         $method = $this->delivery->in($form, $submission->getData());
-        $this->fulfilments->start(new Fulfilment(
+        $this->fulfilments->save(new Fulfilment(
             Order::of($order),
             $submission->getUuid(),
             $method?->getWay() ?? DeliveryWay::Send,

@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
+use Yiggle\Hive\Shop\Domain\Event\OrderWithdrawnEvent;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\WithdrawalRight;
@@ -32,6 +33,8 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
         $this->em->persist($this->excluded());
         $this->em->flush();
 
+        $told = $this->eventsOf(OrderWithdrawnEvent::class);
+
         // In another case and without the dash, as people type it.
         $this->withdraw(strtolower(str_replace('-', '', $order->getSubmission()->getReference())), 'Jan@example.test', 'Only the shirt');
         self::assertEmailCount(1);
@@ -42,6 +45,8 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
         self::assertEmailHtmlBodyContains($mail, 'Only the shirt');
 
         $uuid = $order->getSubmission()->getUuid();
+        self::assertCount(1, $told);
+        self::assertSame($uuid, $told[0]?->order->getSubmission()->getUuid());
         self::assertTrue($this->load('shop/orders?chip=to_do')['_embedded']['hive_shop_orders'][0]['withdrawn']);
         $detail = json_encode($this->load('submissions/' . $uuid), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
         self::assertStringContainsString('The customer withdrew from this purchase on', $detail);

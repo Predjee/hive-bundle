@@ -1,24 +1,28 @@
 // A row keeps the shape stored with the form: { id, url, events, secret }.
 export const EVENT_CREATED = 'submission.created';
 export const EVENT_COMPLETED = 'submission.completed';
-export const EVENT_CANCELLED = 'submission.cancelled';
-export const EVENT_REFUNDED = 'submission.refunded';
-export const EVENT_PAYMENT_RECEIVED = 'submission.payment_received';
-export const EVENT_INVOICE_OVERDUE = 'submission.invoice_overdue';
 
-// Each is offered only with payments, like refunds.
-const MONEY_EVENTS = [EVENT_REFUNDED, EVENT_PAYMENT_RECEIVED, EVENT_INVOICE_OVERDUE];
+// Each has its own switch, in this order, worded by its last part: `when_cancelled`.
+export const EXTRA_EVENTS = [
+  'submission.cancelled',
+  'submission.refunded',
+  'submission.payment_received',
+  'submission.invoice_overdue',
+  'submission.fulfilment_changed',
+  'submission.withdrawn',
+];
 
-const EXTRA_EVENTS = [EVENT_CANCELLED, ...MONEY_EVENTS];
+let offeredEvents = [];
 
-let refundsAvailable = false;
-
-// Refunds, payments received and invoices only exist with payments.
-export function setRefundsAvailable(enabled) {
-  refundsAvailable = enabled === true;
+/** What this installation can send; the server knows which modules are on. */
+export function setOfferedEvents(events) {
+  offeredEvents = Array.isArray(events) ? events : [];
 }
 
-export const areRefundsAvailable = () => refundsAvailable;
+/** The switches of a webhook: what is offered, and what it already listens to. */
+export const shownEvents = (events) => EXTRA_EVENTS.filter((event) => offeredEvents.includes(event) || hasEvent(events, event));
+
+export const eventLabel = (event) => `when_${event.split('.')[1]}`;
 
 // "both" keeps webhooks that listen to both events readable.
 export const WHEN_CHOICES = ['completed', 'created', 'both'];
