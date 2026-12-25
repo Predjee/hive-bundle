@@ -104,6 +104,9 @@ build.
 Add every key to `translations/admin.en.yaml` and `admin.nl.yaml` of your project: the editor word (`labelKey()`),
 the titles of its settings and parts, and the refusals it throws.
 
+The type then shows wherever an editor chooses a kind: on *Catalogue › Setup › Properties*, and when a product type
+makes a property where it is chosen (*New property "…"*), after the catalogue's common kinds.
+
 ## 3. A measurement family
 
 A family stores every value in its base unit; each unit is an exact whole number of base units.

@@ -7,8 +7,9 @@
 applies it to the ticked products, or to every product the list's search and filters find. The work runs in the
 background in batches; a product that refuses the change is listed with its reason and the others go on.
 
-The catalogue ships four: *Set a value* (any property, with the same field the product form has), *Empty a value*,
-*Activate or deactivate* and *Categories* (add to or take out of). A host adds its own as a PHP service.
+The catalogue ships seven, in this order: *Set a value* (any property, with the same field the product form has),
+*Empty a value*, *Set stock*, *Add to stock*, *Take from stock*, *Categories* (add to or take out of) and *Activate or
+deactivate*. A host adds its own as a PHP service.
 
 | `@api` type | Role |
 |-------------|------|
@@ -63,7 +64,9 @@ final readonly class MarkSeasonalOperation implements BulkOperationInterface
 }
 ```
 
-With autoconfiguration the interface registers the service; keys are unique. Start field names with the key, so they
+With autoconfiguration the interface registers the service; keys are unique. An operation without a priority comes
+after the catalogue's; `#[AsTaggedItem(priority: 55)]` on the class places it between them (the catalogue's run from
+70 for *Set a value* down to 10 for *Activate or deactivate*). Start field names with the key, so they
 never clash with another operation's: the form shows only the chosen operation's fields. Add the labels to
 `translations/admin.en.yaml` and `admin.nl.yaml`.
 
