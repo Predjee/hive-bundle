@@ -45,6 +45,7 @@ final class ProductPageController extends AbstractController
         return $this->render(self::TEMPLATE, [
             'product' => $product,
             'variant' => $variant,
+            'chosen' => $variant === null ? $request->query->all('choose') : [],
             'images' => $this->images->resolve($shown->imageIds() ?: $product->imageIds(), $request->getLocale()),
         ]);
     }

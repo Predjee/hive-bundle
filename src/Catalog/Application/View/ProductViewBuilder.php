@@ -58,7 +58,7 @@ final readonly class ProductViewBuilder
                 ? PresentedValue::none()
                 : $this->types->get($attribute->getType())->present($resolved->value, new PresentationContext($attribute->getSettings(), $foundIn, self::choiceLabels($attribute, $foundIn)));
             $label = $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first();
-            $presented[$code] = new ViewedValue($code, $label, $value, $product->getProductType()->find($attribute)?->getRole());
+            $presented[$code] = new ViewedValue($code, $label, $value, $product->getProductType()->find($attribute)?->getRole(), $attribute->getType());
         }
 
         return new ProductView(

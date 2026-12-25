@@ -70,6 +70,69 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
         $this->expectLoggedErrors('/NotFoundHttpException/');
     }
 
+    public function testTheTextUsedAsDescriptionIsShownAsTextAndNotAsADetail(): void
+    {
+        $story = $this->dispatch($this->createAttribute([
+            'label' => 'Story',
+            'type' => 'rich_text',
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $story);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Book',
+            'attributes' => [[
+                'attribute' => $story->getId(),
+            ]],
+            'role_description' => $story->getId(),
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $book = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
+            'sku' => 'BK-1',
+            'values' => [
+                'name' => 'Atlas',
+                'story' => '<p>Maps of <strong>every</strong> sea.</p><script>alert(1)</script>',
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $book);
+
+        $this->client->request('GET', '/test-catalog/products/' . $book->getId());
+
+        self::assertSelectorTextContains('.hive-catalog-product__description strong', 'every');
+        self::assertSelectorNotExists('.hive-catalog-product__description script');
+        self::assertSelectorNotExists('.hive-catalog-product__values');
+        self::assertSelectorTextContains('.hive-catalog-product__sku', 'Article number BK-1');
+    }
+
+    public function testALongTextAsDescriptionKeepsItsLinesAndStaysText(): void
+    {
+        $note = $this->dispatch($this->createAttribute([
+            'label' => 'Note',
+            'type' => 'long_text',
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $note);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Card',
+            'attributes' => [[
+                'attribute' => $note->getId(),
+            ]],
+            'role_description' => $note->getId(),
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $card = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
+            'sku' => 'CA-1',
+            'values' => [
+                'name' => 'Card',
+                'note' => "Folded.\n<b>Blank</b> inside.",
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $card);
+
+        $this->client->request('GET', '/test-catalog/products/' . $card->getId());
+
+        self::assertSelectorExists('.hive-catalog-product__description p br');
+        self::assertSelectorNotExists('.hive-catalog-product__description b');
+        self::assertSelectorTextContains('.hive-catalog-product__description', '<b>Blank</b> inside.');
+    }
+
     public function testTheSearchEngineTitleAndDescriptionAreTheProductsOwnOrItsNameAndDescription(): void
     {
         $product = $this->product('Sunset', 'A sunset over the sea');

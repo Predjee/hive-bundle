@@ -1025,6 +1025,7 @@ yiggle_hive:
       uses_name: 'The title is the name until you give one.'
     role:
       image: 'Picture'
+      description: 'Description'
     create:
       varies_in: 'Its variants differ in'
       varies_in_help: 'Tick what sets one variant apart from another, such as size. Leave it empty for a product without variants. You can change it while the type has no products.'

@@ -255,6 +255,7 @@ yiggle_hive:
     search: 'Producten zoeken'
     available: 'Leverbaar'
     back: 'Terug naar de categorie'
+    model_number: 'Modelnummer'
     article_number: 'Artikelnummer'
     no_products: 'Hier staan nog geen producten.'
     found: 'Eén product|%count% producten'

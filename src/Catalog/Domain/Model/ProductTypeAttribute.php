@@ -65,7 +65,7 @@ final class ProductTypeAttribute
 
     public function give(?AttributeRole $role): void
     {
-        if ($role !== null && ! \in_array($this->attribute->getType(), $role->types(), true)) {
+        if ($role !== null && ! $role->fits($this->attribute->getType())) {
             throw CatalogRuleViolation::because('yiggle_hive.catalog.error.role_not_for_kind');
         }
         $this->role = $role;

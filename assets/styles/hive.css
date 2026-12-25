@@ -1744,6 +1744,23 @@
         font-weight: 600;
     }
 
+    .hive-catalog-product__frame {
+        display: contents;
+    }
+
+    .hive-catalog-product__description {
+        color: var(--hive-text);
+        line-height: 1.6;
+    }
+
+    .hive-catalog-product__description > :first-child {
+        margin-top: 0;
+    }
+
+    .hive-catalog-product__description > :last-child {
+        margin-bottom: 0;
+    }
+
     .hive-catalog-product__values {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

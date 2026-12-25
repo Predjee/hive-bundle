@@ -102,21 +102,29 @@ final readonly class ProductView
     }
 
     /**
-     * Its own, else the text of its property `description` when it has one.
+     * Its own, else the text of its description, else of its property `description` when it has one.
      */
     public function seoDescription(): string
     {
-        return $this->listing->search->description ?? (isset($this->values[self::DESCRIPTION]) ? $this->values[self::DESCRIPTION]->value->text : '');
+        return $this->listing->search->description ?? ($this->withRole(AttributeRole::Description)->text ?: (isset($this->values[self::DESCRIPTION]) ? $this->values[self::DESCRIPTION]->value->text : ''));
     }
 
     /**
-     * The values a page lists: filled, without the name and those with a role.
+     * The text its type uses as description, shown as text of its own rather than as a detail; null without one.
+     */
+    public function description(): ?ViewedValue
+    {
+        return array_find($this->values, static fn (ViewedValue $value): bool => $value->role === AttributeRole::Description && ! $value->isEmpty());
+    }
+
+    /**
+     * The values a page lists: filled, without the name, those with a role and those a variant is chosen by.
      *
      * @return list<ViewedValue>
      */
     public function details(): array
     {
-        return array_values(array_filter($this->values, static fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->code !== 'name'));
+        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
     }
 
     /**
@@ -144,13 +152,17 @@ final readonly class ProductView
     }
 
     /**
-     * Per property its variants vary in, the values a visitor chooses from; `$current` is the variant shown now.
+     * Per property its variants vary in, the values a visitor chooses from; `$current` is the variant shown now, else
+     * `$chosen` holds the values chosen so far by property code. An option leads to a variant (`variantId`) once
+     * every property is chosen, else to the values chosen with it (`chosen`).
      *
-     * @return list<array{code: string, label: string, options: list<array{text: string, variantId: ?string, selected: bool, available: bool}>}>
+     * @param array<array-key, mixed> $chosen
+     *
+     * @return list<array{code: string, label: string, options: list<array{text: string, variantId: ?string, chosen: ?array<string, string>, selected: bool, available: bool}>}>
      */
-    public function variantChoices(?self $current = null): array
+    public function variantChoices(?self $current = null, array $chosen = []): array
     {
-        return VariantChoices::of($this, $current);
+        return VariantChoices::of($this, $current, $chosen);
     }
 
     /**

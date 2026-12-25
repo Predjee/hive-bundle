@@ -54,20 +54,25 @@ final readonly class ProductTypeDataMapper
 
     /**
      * A type made without properties, such as one made while adding a product, starts with a description and pictures,
-     * and shows those pictures on the product page.
+     * and the product page shows them as its description and pictures.
      *
      * @throws CatalogRuleViolation
      */
     private function startWithBasics(ProductType $productType): void
     {
+        $description = $this->basics->description();
         $pictures = $this->basics->pictures();
-        $productType->include($this->basics->description(), AttributeMode::Shared, false);
+        $productType->include($description, AttributeMode::Shared, false);
         $productType->include($pictures, AttributeMode::Shared, false);
-        if ($productType->withRole(AttributeRole::Image) === null) {
-            $productType->assignRoles([
-                AttributeRole::Image->value => $pictures,
-            ]);
+        $roles = [];
+        foreach ([[AttributeRole::Image, $pictures], [AttributeRole::Description, $description]] as [$role, $basic]) {
+            // A host's own property with the same code but another kind keeps its place without the role.
+            $holder = $productType->withRole($role) ?? ($role->fits($basic->getType()) ? $basic : null);
+            if ($holder !== null) {
+                $roles[$role->value] = $holder;
+            }
         }
+        $productType->assignRoles($roles);
     }
 
     /**

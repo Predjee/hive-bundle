@@ -1,7 +1,8 @@
 {#- The frame of every catalogue page: the brand's stylesheet, the shell that scopes it, and the page. A page extends
     it, names its element in `catalog_element` and fills `catalog_content`. Sulu's preview re-renders only `body`, so
-    what the content reads is set inside `catalog_content`. A page with a product list sets `catalog_live` to `true`:
-    its list then follows the search field and the filters without a page load. -#}
+    what the content reads is set inside `catalog_content`. A page with a product list or variants sets `catalog_live`
+    to `true`: its list then follows the search field and the filters, and a choice redraws its frame, without a page
+    load. -#}
 {% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 
 {#- Catalogue pages are for search engines; the standalone page keeps everything else out. -#}
@@ -16,7 +17,7 @@
 {% set live = block('catalog_live') is defined and block('catalog_live')|trim == 'true' %}
 {% set controller = 'yiggle--hive-bundle--catalog-search' %}
 <main class="{{ hive_class('page', hive_class(block('catalog_element'))) }}"
-    {%- if live %} data-controller="{{ controller }}" data-action="input->{{ controller }}#change change->{{ controller }}#change turbo:frame-render->{{ controller }}#render"{% endif %}>
+    {%- if live %} data-controller="{{ controller }}" data-action="input->{{ controller }}#change change->{{ controller }}#change click->{{ controller }}#follow turbo:frame-render->{{ controller }}#render"{% endif %}>
     {% block catalog_content %}{% endblock %}
     {% if live %}<p class="hive-sr-only" aria-live="polite" data-{{ controller }}-target="status"></p>{% endif %}
 </main>

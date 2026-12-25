@@ -8,7 +8,8 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 
 /**
- * One property of a product as the website shows it: its label in the locale, its value and its role, if any.
+ * One property of a product as the website shows it: its label in the locale, its value, its role, if any, and its
+ * kind of property, so a page can show formatted text as such.
  *
  * @api
  */
@@ -19,6 +20,7 @@ final readonly class ViewedValue
         public string $label,
         public PresentedValue $value,
         public ?AttributeRole $role = null,
+        public string $type = '',
     ) {
     }
 

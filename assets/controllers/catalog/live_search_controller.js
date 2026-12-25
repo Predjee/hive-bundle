@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { TYPING_DELAY_MS, controlFor, focusKeyOf, timingOf } from "./live_search.js"
 
-// Around a product list and the forms that narrow it. Without JavaScript the forms submit as pages; with it each
-// change submits into the list's Turbo frame, so only the list is drawn again.
+// Around a product list and the forms that narrow it, or a product's choices. Without JavaScript the forms submit
+// and the links open as pages; with them each change or choice fills its Turbo frame, so only that part is drawn again.
 export default class extends Controller {
   static targets = ["count", "status", "submit"]
 
@@ -29,6 +29,12 @@ export default class extends Controller {
       return
     }
     this.timer = setTimeout(() => control.form.requestSubmit(), TYPING_DELAY_MS)
+  }
+
+  // A link that redraws a frame, such as a variant's value, is found again by its focus key.
+  follow(event) {
+    const link = event.target.closest("[data-focus-key]")
+    if (link) this.focusKey = focusKeyOf(link)
   }
 
   // After the frame is drawn: back to the control the visitor used, and the new count read out.

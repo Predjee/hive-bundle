@@ -14,6 +14,8 @@ enum AttributeRole: string
 {
     case Image = 'image';
 
+    case Description = 'description';
+
     /**
      * The kinds of property that can carry the role.
      *
@@ -23,7 +25,13 @@ enum AttributeRole: string
     {
         return match ($this) {
             self::Image => ['media'],
+            self::Description => ['rich_text', 'long_text'],
         };
+    }
+
+    public function fits(string $type): bool
+    {
+        return \in_array($type, $this->types(), true);
     }
 
     /**

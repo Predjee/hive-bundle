@@ -22,11 +22,30 @@ final class VariantChoicesTest extends TestCase
         $choices = $this->shirt()->variantChoices();
 
         self::assertSame([['colour', 'Colour', ['Red', 'Blue']], ['size', 'Size', ['S', 'M']]], array_map(static fn (array $axis): array => [$axis['code'], $axis['label'], array_column($axis['options'], 'text')], $choices));
-        self::assertSame(['red-s', 'blue-s'], array_column($choices[0]['options'], 'variantId'), 'Without a variant shown, each value leads to the first variant that has it.');
+        self::assertSame([null, null], array_column($choices[0]['options'], 'variantId'), 'One value does not choose a size for the visitor.');
+        self::assertSame([[
+            'colour' => 'Red',
+        ], [
+            'colour' => 'Blue',
+        ]], array_column($choices[0]['options'], 'chosen'));
         self::assertSame([false, false], array_column($choices[0]['options'], 'selected'));
+        self::assertSame([true, false], array_column($choices[1]['options'], 'available'), 'Only red is made in M, and it is sold out.');
     }
 
-    public function testAValueKeepsTheOtherValuesOfTheVariantShownAndElseTakesTheFirstThatHasIt(): void
+    public function testOnceEveryPropertyIsChosenAValueLeadsToItsVariant(): void
+    {
+        [$colour, $size] = $this->shirt()->variantChoices(null, [
+            'colour' => 'Red',
+            'unknown' => 'X',
+        ]);
+
+        self::assertSame([true, false], array_column($colour['options'], 'selected'));
+        self::assertSame([false, false], array_column($size['options'], 'selected'), 'No size is chosen yet.');
+        self::assertSame(['red-s', 'red-m'], array_column($size['options'], 'variantId'));
+        self::assertSame([null, null], array_column($colour['options'], 'variantId'), 'Changing the colour still leaves the size open.');
+    }
+
+    public function testAValueKeepsTheOtherValuesOfTheVariantShownWhileAVariantHasThem(): void
     {
         $shirt = $this->shirt();
         $redS = $shirt->variants[0];
@@ -39,7 +58,10 @@ final class VariantChoicesTest extends TestCase
         self::assertSame([true, false], array_column($size['options'], 'available'), 'Red M is sold out.');
 
         [, $sizeFromBlue] = $shirt->variantChoices($shirt->variants[2]);
-        self::assertSame(['blue-s', 'red-m'], array_column($sizeFromBlue['options'], 'variantId'), 'There is no Blue M: the first M there is.');
+        self::assertSame(['blue-s', null], array_column($sizeFromBlue['options'], 'variantId'), 'There is no Blue M: M is chosen and the colour is open again.');
+        self::assertSame([
+            'size' => 'M',
+        ], $sizeFromBlue['options'][1]['chosen']);
     }
 
     public function testAVariantNotShownAndAnEmptyValueOfferNothing(): void

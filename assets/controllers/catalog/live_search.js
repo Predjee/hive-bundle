@@ -1,6 +1,6 @@
 /**
- * How the catalogue's list follows the visitor: typing waits a moment, a choice answers at once, and focus comes back
- * to the control the visitor used once the list is drawn again.
+ * How the catalogue's pages follow the visitor: typing waits a moment, a choice answers at once, and focus comes back
+ * to the control or link the visitor used once its part is drawn again.
  */
 export const TYPING_DELAY_MS = 300;
 
@@ -22,12 +22,16 @@ export function timingOf(control) {
 }
 
 /**
- * A key to find the same control after the list is drawn again: its name, and its value for a checkbox.
+ * A key to find the same control after the list is drawn again: its name, and its value for a checkbox; a link
+ * names its own in `data-focus-key`.
  *
  * @param {Element|null} control
  * @returns {string|null}
  */
 export function focusKeyOf(control) {
+  if (control?.dataset?.focusKey) {
+    return control.dataset.focusKey;
+  }
   if (!control || typeof control.name !== 'string' || control.name === '') {
     return null;
   }
@@ -46,7 +50,7 @@ export function controlFor(root, key) {
   if (key === null) {
     return null;
   }
-  const controls = Array.from(root.querySelectorAll('input, select, textarea'));
+  const controls = Array.from(root.querySelectorAll('input, select, textarea, [data-focus-key]'));
 
   return controls.find((control) => focusKeyOf(control) === key) ?? null;
 }

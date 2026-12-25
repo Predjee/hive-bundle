@@ -30,6 +30,8 @@ final readonly class ProductTypeInput
         public ?string $externalId = null,
         #[SerializedName('role_image')]
         public ?string $imageRole = null,
+        #[SerializedName('role_description')]
+        public ?string $descriptionRole = null,
         public int|string|null $lowStockAt = null,
     ) {
     }
@@ -41,6 +43,7 @@ final readonly class ProductTypeInput
     {
         return array_filter([
             AttributeRole::Image->value => $this->imageRole,
+            AttributeRole::Description->value => $this->descriptionRole,
         ], static fn (?string $id): bool => $id !== null && $id !== '');
     }
 }

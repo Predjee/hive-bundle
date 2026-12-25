@@ -56,8 +56,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   [Search and filters](docs/user/catalog/search.md).
 - **Make variants at once.** *Make variants* on a product makes every missing combination of the chosen values with
   article numbers from a pattern, and activates, deactivates or deletes several variants together.
-- **Product pages with labels, a picture and search engine texts.** A product type names which property is the
-  product's picture; each product and category has, per language, its own title and description for search engines,
+- **Product pages with labels, a picture, a description and search engine texts.** A product type names which
+  property is the product's picture and which its description, shown as text above the details; each product and category has, per language, its own title and description for search engines,
   URL part, and whether it is indexed and in the sitemap, falling back to its name and description. The page shows
   labels instead of codes and its head carries the title, description, canonical address, language links, Open
   Graph tags and the product as schema.org data; a changed URL part leaves the old address redirecting.
@@ -94,7 +94,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The catalogue in the Yiggle Hive look.** The product list shows each product's picture and says what to do when
   it is empty; the screens for variants, changing many products and importing use Hive components. On the website the
   product, category and search pages are drawn in the house style of *Hive settings*: a product page with its
-  pictures, its availability and a choice per property its variants differ in; category and search pages with cards,
+  pictures, its availability and a choice per property its variants differ in, which leads to a variant once every
+  property is chosen and redraws only the product part; category and search pages with cards,
   filters beside them on a wide screen, and paging; the list follows the search field and the filters as the
   visitor types or ticks, with the counts beside each filter, without a page load and without JavaScript still as a
   plain form. Every element takes classes from `yiggle_hive.theme.classes`,

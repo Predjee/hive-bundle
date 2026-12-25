@@ -5,28 +5,28 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\View;
 
 /**
- * A product's variants as a visitor chooses them: per property they vary in, its values, each leading to the variant
- * that has it and keeps the other values of the variant shown now, else to the first that has it.
+ * A product's variants as a visitor chooses them, one property at a time. A value adds to what is chosen, keeping
+ * the other values while some variant has them all; it leads to a variant once every property is chosen, and
+ * nothing is chosen for the visitor.
  *
  * @internal
  */
 final class VariantChoices
 {
-    private const string SEPARATOR = "\u{1F}";
-
     private function __construct()
     {
     }
 
     /**
-     * @return list<array{code: string, label: string, options: list<array{text: string, variantId: ?string, selected: bool, available: bool}>}>
+     * @param array<array-key, mixed> $chosen values chosen so far by property code, read when no variant is shown
+     *
+     * @return list<array{code: string, label: string, options: list<array{text: string, variantId: ?string, chosen: ?array<string, string>, selected: bool, available: bool}>}>
      */
-    public static function of(ProductView $product, ?ProductView $current): array
+    public static function of(ProductView $product, ?ProductView $current, array $chosen = []): array
     {
         $axes = $product->identity->axes;
         $variants = self::withAxisValues($product->shownVariants(), $axes);
-        $byCombination = self::byCombination($variants);
-        $currentValues = $current === null ? null : self::axisValues($current, $axes);
+        $selection = $current === null ? self::selection($chosen, $axes) : self::axisValues($current, $axes);
 
         // The properties variants differ in are the variants' own, so a variant names them.
         $namer = $variants[0][0] ?? $product;
@@ -35,7 +35,7 @@ final class VariantChoices
             $choices[] = [
                 'code' => $code,
                 'label' => $namer->label($code),
-                'options' => self::options($code, $variants, $byCombination, $currentValues),
+                'options' => self::options($code, $variants, $selection, \count($axes)),
             ];
         }
 
@@ -44,48 +44,90 @@ final class VariantChoices
 
     /**
      * @param list<array{ProductView, array<string, string>}> $variants
-     * @param array<string, ProductView>                      $byCombination
-     * @param array<string, string>|null                      $currentValues
+     * @param array<string, string>                           $selection
      *
-     * @return list<array{text: string, variantId: ?string, selected: bool, available: bool}>
+     * @return list<array{text: string, variantId: ?string, chosen: ?array<string, string>, selected: bool, available: bool}>
      */
-    private static function options(string $code, array $variants, array $byCombination, ?array $currentValues): array
+    private static function options(string $code, array $variants, array $selection, int $axisCount): array
     {
         $options = [];
-        foreach ($variants as [$variant, $values]) {
+        foreach ($variants as [, $values]) {
             $text = $values[$code];
-            if ($text === '' || isset($options[$text])) {
-                continue;
+            if ($text !== '' && ! isset($options[$text])) {
+                $options[$text] = self::option($code, $text, $variants, $selection, $axisCount);
             }
-            $target = self::target($code, $text, $byCombination, $currentValues) ?? $variant;
-            $options[$text] = [
-                'text' => $text,
-                'variantId' => $target->identity->variantId,
-                'selected' => ($currentValues[$code] ?? null) === $text,
-                'available' => $target->isAvailable(),
-            ];
         }
 
         return array_values($options);
     }
 
     /**
-     * The variant with this value and the other values of the variant shown now; null without one shown or without
-     * such a variant.
+     * @param list<array{ProductView, array<string, string>}> $variants
+     * @param array<string, string>                           $selection
      *
-     * @param array<string, ProductView>      $byCombination
-     * @param array<string, string>|null      $currentValues
+     * @return array{text: string, variantId: ?string, chosen: ?array<string, string>, selected: bool, available: bool}
      */
-    private static function target(string $code, string $text, array $byCombination, ?array $currentValues): ?ProductView
+    private static function option(string $code, string $text, array $variants, array $selection, int $axisCount): array
     {
-        if ($currentValues === null) {
-            return null;
+        $next = [
+            ...$selection,
+            $code => $text,
+        ];
+        $matching = self::matching($variants, $next);
+        if ($matching === []) {
+            $next = [
+                $code => $text,
+            ];
+            $matching = self::matching($variants, $next);
+        }
+        $target = \count($next) === $axisCount ? ($matching[0] ?? null) : null;
+
+        return [
+            'text' => $text,
+            'variantId' => $target?->identity->variantId,
+            'chosen' => $target === null ? $next : null,
+            'selected' => ($selection[$code] ?? null) === $text,
+            'available' => array_any($matching, static fn (ProductView $variant): bool => $variant->isAvailable()),
+        ];
+    }
+
+    /**
+     * @param list<array{ProductView, array<string, string>}> $variants
+     * @param array<string, string>                           $values
+     *
+     * @return list<ProductView> the variants that have all these values, in their order
+     */
+    private static function matching(array $variants, array $values): array
+    {
+        $found = [];
+        foreach ($variants as [$variant, $own]) {
+            if (\count(array_intersect_assoc($values, $own)) === \count($values)) {
+                $found[] = $variant;
+            }
         }
 
-        return $byCombination[self::key([
-            ...$currentValues,
-            $code => $text,
-        ])] ?? null;
+        return $found;
+    }
+
+    /**
+     * What a visitor's address says is chosen, for the properties variants differ in only.
+     *
+     * @param array<array-key, mixed> $chosen
+     * @param list<string>            $axes
+     *
+     * @return array<string, string>
+     */
+    private static function selection(array $chosen, array $axes): array
+    {
+        $selection = [];
+        foreach ($axes as $code) {
+            $value = $chosen[$code] ?? null;
+            if (\is_string($value) && $value !== '') {
+                $selection[$code] = $value;
+            }
+        }
+
+        return $selection;
     }
 
     /**
@@ -102,23 +144,6 @@ final class VariantChoices
     }
 
     /**
-     * The first variant of each combination, as the first one wins where two would share it.
-     *
-     * @param list<array{ProductView, array<string, string>}> $variants
-     *
-     * @return array<string, ProductView>
-     */
-    private static function byCombination(array $variants): array
-    {
-        $byCombination = [];
-        foreach ($variants as [$variant, $values]) {
-            $byCombination[self::key($values)] ??= $variant;
-        }
-
-        return $byCombination;
-    }
-
-    /**
      * @param list<string> $axes
      *
      * @return array<string, string> by axis code, in axis order
@@ -131,13 +156,5 @@ final class VariantChoices
         }
 
         return $values;
-    }
-
-    /**
-     * @param array<string, string> $values by axis code, in axis order
-     */
-    private static function key(array $values): string
-    {
-        return implode(self::SEPARATOR, $values);
     }
 }

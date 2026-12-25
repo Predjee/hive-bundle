@@ -255,6 +255,7 @@ yiggle_hive:
     search: 'Search products'
     available: 'Available'
     back: 'Back to the category'
+    model_number: 'Model number'
     article_number: 'Article number'
     no_products: 'No products here yet.'
     found: 'One product|%count% products'

@@ -1,9 +1,12 @@
 {#- A product's page. Override it as templates/bundles/YiggleHiveBundle/catalog/product.html.twig, or one of its
-    blocks; read `product` (a ProductView) and `variant` (one of its shown variants, or null). `images` are the
-    resolved Sulu media of the product's picture, when Sulu's media is installed. -#}
+    blocks; read `product` (a ProductView), `variant` (one of its shown variants, or null) and `chosen` (the values
+    chosen so far while no variant is). `images` are the resolved Sulu media of the product's picture, when Sulu's media
+    is installed. A choice redraws only the `hive-catalog-product` frame, so the page keeps its place. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
 {% block catalog_element 'catalog_product' %}
+
+{% block catalog_live %}true{% endblock %}
 
 {% block title %}{{ (variant ?? product).seoTitle }}{% endblock %}
 
@@ -32,10 +35,12 @@
             <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back.url }}">{{ back.name }}</a></nav>
         {% endif %}
     {% endblock %}
+    <turbo-frame id="hive-catalog-product" class="{{ hive_class('catalog_product_frame') }}" data-turbo-action="advance">
     {% include '@YiggleHive/catalog/_gallery.html.twig' with { images: images, name: product.name } only %}
     <div class="{{ hive_class('catalog_info') }}">
         <h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>
-        {% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ 'yiggle_hive.catalog.article_number'|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
+        {#- Until a variant is chosen, the number is the model's, not one to order by. -#}
+        {% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
         {% if shown.available %}
             <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
         {% else %}
@@ -43,9 +48,17 @@
         {% endif %}
         {% block selling %}{% endblock %}
         {% block choices %}
-            {% for axis in product.variantChoices(variant) %}
+            {% for axis in product.variantChoices(variant, chosen ?? []) %}
                 {% include '@YiggleHive/catalog/_choice.html.twig' with { axis: axis } only %}
             {% endfor %}
+        {% endblock %}
+        {% block description %}
+            {% set description = shown.description %}
+            {% if description %}
+                <div class="{{ hive_class('catalog_description') }}">
+                    {%- if description.type == 'rich_text' %}{{ description.value.raw|sanitize_html('yiggle_hive.admin_html') }}{% else %}<p>{{ description.value.text|nl2br }}</p>{% endif -%}
+                </div>
+            {% endif %}
         {% endblock %}
         {% block details %}
             {% if shown.details is not empty %}
@@ -58,4 +71,5 @@
             {% endif %}
         {% endblock %}
     </div>
+    </turbo-frame>
 {% endblock %}

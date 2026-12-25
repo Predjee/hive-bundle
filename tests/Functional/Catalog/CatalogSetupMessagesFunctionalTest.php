@@ -47,6 +47,7 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
             array_map(static fn (ProductTypeAttribute $link): string => $link->getAttribute()->getCode()->value, $type->getAttributes()),
         );
         self::assertSame(CatalogBasics::PICTURES, $type->withRole(AttributeRole::Image)?->getCode()->value);
+        self::assertSame(CatalogBasics::DESCRIPTION, $type->withRole(AttributeRole::Description)?->getCode()->value);
 
         $second = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
             'label' => 'Plate',

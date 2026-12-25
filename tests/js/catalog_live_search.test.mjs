@@ -21,3 +21,11 @@ test('focus finds the same checkbox again by its name and value', () => {
   assert.equal(controlFor(root, 'filter[colour][]=blue'), blue);
   assert.equal(controlFor(root, null), null);
 });
+
+test('a link is found again by its own focus key', () => {
+  const red = { dataset: { focusKey: 'colour=Red' }, tagName: 'A' };
+  const root = { querySelectorAll: () => [red] };
+
+  assert.equal(focusKeyOf(red), 'colour=Red');
+  assert.equal(controlFor(root, 'colour=Red'), red);
+});
