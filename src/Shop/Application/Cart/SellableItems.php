@@ -72,12 +72,7 @@ final readonly class SellableItems
      */
     private function views(array $productIds, string $locale): array
     {
-        $products = [];
-        foreach ($this->products->ofIds($productIds) as $product) {
-            $products[$product->getId()] = $this->views->build($product, null, $locale);
-        }
-
-        return $products;
+        return $this->views->buildAll([...$this->products->ofIds($productIds)], $locale);
     }
 
     /**

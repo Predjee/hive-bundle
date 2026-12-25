@@ -355,6 +355,7 @@ yiggle_hive:
       empty: 'Je winkelwagen is leeg.'
       changed: 'Er is iets in je winkelwagen gewijzigd. Bekijk eerst je winkelwagen en bestel daarna.'
       broken: 'Bestellen is nu niet mogelijk. Probeer het later opnieuw.'
+      too_large: 'Deze bestelling is te groot om online te plaatsen. Neem contact met ons op.'
       step:
         customer: 'Jouw gegevens'
         order: 'Je bestelling'

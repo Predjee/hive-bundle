@@ -19,6 +19,15 @@ interface ProductSeoRepositoryInterface
      */
     public function ofProduct(Product $product): array;
 
+    /**
+     * What is stored, in one read.
+     *
+     * @param list<Product> $products
+     *
+     * @return array<string, ProductSeo> by product id
+     */
+    public function inLocale(array $products, string $locale): array;
+
     public function add(ProductSeo $seo): void;
 
     /**

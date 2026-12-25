@@ -31,7 +31,7 @@ final readonly class EarlierOrderHold implements SubmittedDataProcessorInterface
         $token = $form->getKind() === CheckoutFormKind::KEY ? $this->current->token() : null;
         $earlier = $token === null ? null : $this->carts->find($token)?->getOrderedWith();
         if ($earlier !== null) {
-            $this->availability->release($earlier);
+            $this->availability->releaseHold($earlier);
         }
 
         return $submittedData;

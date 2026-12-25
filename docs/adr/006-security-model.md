@@ -311,6 +311,31 @@ Accepted risks:
   could use it within a day, and only by knowing its random UUID.
 - **A permission check runs per request, not per item of a background job**, as in the catalogue amendment.
 
+### Amendment: the shop
+
+The shop (0.10) adds an anonymous cart, prices, delivery, orders to send and an online withdrawal. Its surfaces:
+
+- **The cart is a random token, stored as its hash.** The cookie holds 256 random bits, is `HttpOnly` and
+  `SameSite=Lax`, and names nothing but products and numbers. A cart changes only for a request from the site itself
+  (`Sec-Fetch-Site`, else `Origin`), at most `spam_protection.max_cart_changes` times per interval.
+- **The browser never says what something costs.** A request names a product and a number; price, tax, stock, name and
+  delivery cost are read when the order is priced. A price or number that differs from what the cart showed sends the
+  visitor back, and an order above what the amount columns hold is refused.
+- **Units are held only by an order, under a lock per item.** A cart holds nothing. Ordering again frees the visitor's
+  own earlier hold, never the units of an order that is paid.
+- **A withdrawal tells the visitor nothing about orders.** A known and an unknown order get the same page and mail; the
+  withdrawal reaches an order only when its number and an email address of that order both match, and changes nothing
+  by itself. It goes through the form's own spam protection.
+- **Orders follow the rights of their form.** The list, moving an order, settling a withdrawal and the packing slip
+  need submissions view or edit on the form the order was placed with. A link to follow a parcel is `http(s)` only.
+
+Accepted risks:
+
+- **Unpaid orders can hold the last units** until their hold ends, as with places on a form. The limit on submissions
+  per visitor and a short `reservation` period bound it.
+- **A form with a copy of the answers mails what a visitor typed to the address they typed.** The withdrawal form has
+  to; the limit per address and per visitor bounds it.
+
 ## Consequences
 
 *Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or

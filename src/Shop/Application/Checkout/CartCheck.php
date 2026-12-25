@@ -26,6 +26,13 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
 
     public const string CHANGED = 'yiggle_hive.shop.checkout.changed';
 
+    public const string TOO_LARGE = 'yiggle_hive.shop.checkout.too_large';
+
+    /**
+     * In cents: what the amount columns of an order hold, with room for tax and delivery.
+     */
+    public const int MAX_TOTAL = 1_000_000_000;
+
     public const string BROKEN = 'yiggle_hive.shop.checkout.broken';
 
     public function __construct(
@@ -50,6 +57,9 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
         }
         if (! $cart->isReady()) {
             throw new SubmittedDataRejected(self::CHANGED);
+        }
+        if ($cart->total()->minor > self::MAX_TOTAL) {
+            throw new SubmittedDataRejected(self::TOO_LARGE);
         }
         $this->assertAllOrdered($form, $cart);
 

@@ -46,6 +46,20 @@ final class DoctrineProductSeoRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
+    public function inLocale(array $products, string $locale): array
+    {
+        $rows = [];
+        foreach ($this->findBy([
+            'product' => $products,
+            'locale' => $locale,
+        ]) as $row) {
+            $rows[$row->getProduct()->getId()] = $row;
+        }
+
+        return $rows;
+    }
+
+    #[\Override]
     public function add(ProductSeo $seo): void
     {
         $this->getEntityManager()->persist($seo);

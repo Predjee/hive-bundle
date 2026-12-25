@@ -25,19 +25,45 @@ final readonly class Availability
      */
     public function of(Product $product): array
     {
+        return $this->ofAll([$product])[$product->getId()];
+    }
+
+    /**
+     * In one read, however many there are.
+     *
+     * @param list<Product> $products
+     *
+     * @return array<string, array{product: bool, variants: array<string, bool>}> by product id
+     */
+    public function ofAll(array $products): array
+    {
+        $onHand = $this->stock->onHandOf(array_merge(...array_map(static fn (Product $product): array => [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())], $products)));
+        $all = [];
+        foreach ($products as $product) {
+            $all[$product->getId()] = self::from($product, $onHand);
+        }
+
+        return $all;
+    }
+
+    /**
+     * @param array<string, int> $onHand by item id
+     *
+     * @return array{product: bool, variants: array<string, bool>}
+     */
+    private static function from(Product $product, array $onHand): array
+    {
         $variants = $product->getVariants();
-        $onHand = $this->stock->onHandOf([$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $variants)]);
         $free = static fn (string $id): bool => ($onHand[$id] ?? 1) > 0;
         $byVariant = [];
         foreach ($variants as $variant) {
             $byVariant[$variant->getId()] = $free($variant->getId());
         }
-        $product = $product->getProductType()->hasVariants()
-            ? array_any($variants, static fn (Variant $variant): bool => $variant->isEnabled() && $byVariant[$variant->getId()])
-            : $free($product->getId());
 
         return [
-            'product' => $product,
+            'product' => $product->getProductType()->hasVariants()
+                ? array_any($variants, static fn (Variant $variant): bool => $variant->isEnabled() && $byVariant[$variant->getId()])
+                : $free($product->getId()),
             'variants' => $byVariant,
         ];
     }

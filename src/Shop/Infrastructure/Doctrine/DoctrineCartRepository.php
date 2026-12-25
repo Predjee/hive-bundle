@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\Domain\Model\CartLine;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
@@ -34,12 +37,10 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
     #[\Override]
     public function change(string $token, callable $change): mixed
     {
+        $this->start(self::hash($token));
+
         return $this->em->wrapInTransaction(function () use ($token, $change): mixed {
-            $cart = $this->locked('tokenHash', self::hash($token));
-            if ($cart === null) {
-                $cart = new Cart(self::hash($token), $this->clock->now());
-                $this->em->persist($cart);
-            }
+            $cart = $this->locked('tokenHash', self::hash($token)) ?? throw new \LogicException('The cart was removed while it was changed.');
             $cart->used($this->clock->now());
 
             return $change($cart);
@@ -63,6 +64,28 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
 
             return (int) $this->em->createQuery(\sprintf('DELETE FROM %s cart WHERE cart.usedAt < :moment', Cart::class))->setParameter('moment', $moment)->execute();
         });
+    }
+
+    /**
+     * Outside the transaction that changes the cart, so two first clicks at once both find it.
+     */
+    private function start(string $tokenHash): void
+    {
+        $connection = $this->em->getConnection();
+        if ($connection->fetchOne('SELECT 1 FROM hive_shop_carts WHERE token_hash = ?', [$tokenHash]) !== false) {
+            return;
+        }
+        try {
+            $connection->insert('hive_shop_carts', [
+                'id' => Uuid::v7()->toRfc4122(),
+                'token_hash' => $tokenHash,
+                'used_at' => $this->clock->now(),
+            ], [
+                'used_at' => Types::DATETIME_IMMUTABLE,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // The other click was first.
+        }
     }
 
     /**

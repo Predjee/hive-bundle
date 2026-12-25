@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductSeo;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\SearchAppearance;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -35,10 +36,38 @@ final readonly class ProductViewBuilder
 
     public function build(Product $product, ?Variant $variant, string $locale): ProductView
     {
-        $seo = $this->seo->get($product, $locale);
+        return $this->viewWith($product, $variant, $locale, $this->availability->of($product), $this->seo->get($product, $locale));
+    }
 
+    /**
+     * Without a variant chosen, with one read of the stock and one of the search texts for all of them.
+     *
+     * @param list<Product> $products
+     *
+     * @return array<string, ProductView> by product id
+     */
+    public function buildAll(array $products, string $locale): array
+    {
+        if ($products === []) {
+            return [];
+        }
+        $available = $this->availability->ofAll($products);
+        $seo = $this->seo->inLocale($products, $locale);
+        $views = [];
+        foreach ($products as $product) {
+            $views[$product->getId()] = $this->viewWith($product, null, $locale, $available[$product->getId()], $seo[$product->getId()] ?? null);
+        }
+
+        return $views;
+    }
+
+    /**
+     * @param array{product: bool, variants: array<string, bool>} $available
+     */
+    private function viewWith(Product $product, ?Variant $variant, string $locale, array $available, ?ProductSeo $seo): ProductView
+    {
         return $this->view($product, $variant, $locale, [
-            ...$this->availability->of($product),
+            ...$available,
             'search' => $seo?->getAppearance(),
             'slug' => $seo?->getSlug(),
         ]);

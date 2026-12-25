@@ -122,6 +122,18 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         $this->each($submissionUuid, fn (Reservation $reservation, string $itemId) => $this->giveBack($reservation, $itemId, $reservation->getQuantity()));
     }
 
+    /**
+     * Only what waits for a payment, so an order that is paid at this very moment keeps its units.
+     */
+    public function releaseHold(string $submissionUuid): void
+    {
+        $this->each($submissionUuid, function (Reservation $reservation, string $itemId): void {
+            if ($reservation->getState() === ReservationState::Held) {
+                $this->giveBack($reservation, $itemId, $reservation->getQuantity());
+            }
+        });
+    }
+
     #[\Override]
     public function releaseUnits(ItemReference $item, int $quantity, string $submissionUuid): void
     {

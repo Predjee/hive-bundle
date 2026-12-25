@@ -355,6 +355,7 @@ yiggle_hive:
       empty: 'Your cart is empty.'
       changed: 'Something in your cart changed. Go back to your cart to see what, then order.'
       broken: 'Ordering is not possible at the moment. Please try again later.'
+      too_large: 'This order is too large to place online. Please contact us.'
       step:
         customer: 'Your details'
         order: 'Your order'
