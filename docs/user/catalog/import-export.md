@@ -18,6 +18,7 @@ spreadsheet opens. Each product has a row, followed by a row per variant. The fi
 | `stock` | Units in stock of a product without variants, or of a variant. Empty: stock is not counted. Empty on the row of a product with variants, which is counted per variant. |
 | `categories` | The categories' external IDs, or else their ids, separated by ` \| `. |
 | `price` | With the shop on: what one unit costs, as `12.50` or `12,50`. Empty on a variant's row: the price on its product's row. Empty on both: not for sale. |
+| `tax_category`, `supply` | With the shop on: `standard`, `reduced`, `reduced_2`, `zero` or `exempt`, and `goods_sent`, `digital`, `service`, `admission` or `virtual_event`. Empty: as the product, else goods at the standard rate. |
 | a property's code | Its value: `colour`, `size.min` for a part, `name@nl` for the Dutch text of a translated property. |
 
 A property whose code is already one of the names above is `property.` and its code, such as `property.price`.

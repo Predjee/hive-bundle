@@ -2252,6 +2252,27 @@ yiggle_hive:
       label: 'Price'
       help: 'What one unit costs. Without a price it is shown and cannot be ordered.'
       invalid: '{price} is not a price. Enter an amount such as 12.50.'
+    terms:
+      tax: 'VAT rate'
+      tax_default: 'Not chosen: standard rate'
+      supply: 'What is it?'
+      supply_default: 'Not chosen: goods'
+      supply_goods_sent: 'Goods, sent or picked up'
+      supply_digital: 'Digital: a download or online service'
+      supply_service: 'A service'
+      supply_admission: 'Admission to an event on location'
+      supply_virtual_event: 'Admission to an online event'
+      unknown: '“{value}” is not a choice. Use one of: {values}.'
+    bulk:
+      set_price: 'Set the price'
+      set_price_info: 'One price for the product and all its variants. Empty takes them out of sale.'
+      change_price: 'Raise or lower prices'
+      direction: 'Direction'
+      down: 'Lower'
+      up: 'Raise'
+      percent: 'Percent'
+      percent_range: 'Enter a whole percentage: 1 to 99 to lower, 1 to 1000 to raise.'
+      no_price: 'It has no price to change.'
 sulu_activity:
   resource:
     hive_forms: Form

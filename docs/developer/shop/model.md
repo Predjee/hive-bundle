@@ -3,7 +3,8 @@
 > **Who is this for:** developers implementing or reviewing the `Shop` context.
 > **What you will know:** its tables, how long a cart lives, and where every line of an order comes from.
 
-This describes the shop as it is designed; of its tables, `hive_shop_prices` is in the code. Terms are those of the
+This describes the shop as it is designed; of its tables, `hive_shop_prices`,
+`hive_shop_terms` and `hive_reservations` are in the code. Terms are those of the
 [glossary](glossary.md).
 
 ## Tables

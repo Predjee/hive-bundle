@@ -20,6 +20,11 @@ use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
  */
 final readonly class Prices
 {
+    /**
+     * What a database integer holds in cents.
+     */
+    private const int MAX_WHOLE_DIGITS = 7;
+
     public Currency $currency;
 
     public function __construct(
@@ -61,6 +66,39 @@ final readonly class Prices
         $history = $this->prices->history($productId, $this->currency->code);
 
         return array_filter(array_combine($itemIds, array_map(fn (string $itemId): ?Money => $history->own($itemId, $this->clock->now()), $itemIds)));
+    }
+
+    /**
+     * One price for the product and all its variants; null takes it out of sale.
+     */
+    public function changeAll(string $productId, ?int $minor): void
+    {
+        foreach (array_keys($this->ownOfAll($productId)) as $itemId) {
+            if ($itemId !== $productId) {
+                $this->change($productId, $itemId, null);
+            }
+        }
+        $this->change($productId, $productId, $minor);
+    }
+
+    /**
+     * @return array<string, Money> every price the product and its variants have themselves
+     */
+    public function ownOfAll(string $productId): array
+    {
+        return $this->own($productId, $this->prices->history($productId, $this->currency->code)->itemIds());
+    }
+
+    /**
+     * An amount as people type it, `12,50` or `12.50`; null when it is no price. More decimals than the currency has
+     * are refused, not rounded.
+     */
+    public function read(string $entered): ?int
+    {
+        $digits = $this->currency->fractionDigits;
+        $decimals = $digits === 0 ? '' : \sprintf('(?:[.,]\d{1,%d})?', $digits);
+
+        return preg_match(\sprintf('/^\d{1,%d}%s$/D', self::MAX_WHOLE_DIGITS, $decimals), trim($entered)) === 1 ? $this->currency->toMinor($entered) : null;
     }
 
     /**

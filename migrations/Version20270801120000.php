@@ -11,7 +11,8 @@ use Doctrine\Migrations\AbstractMigration;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * 0.9 to 0.10 in one migration, as every release ships at most one: the shop gets its prices.
+ * 0.9 to 0.10 in one migration, as every release ships at most one: the shop gets its prices and what
+ * its products are for VAT.
  *
  * Each step checks the schema it changes, so a database part-way through runs the rest.
  *
@@ -24,6 +25,12 @@ final class Version20270801120000 extends AbstractMigration
     private const array UUID = [
         Types::STRING, [
             'length' => 36,
+        ]];
+
+    private const array OPTIONAL_CODE = [
+        Types::STRING, [
+            'length' => 20,
+            'notnull' => false,
         ]];
 
     /**
@@ -48,6 +55,18 @@ final class Version20270801120000 extends AbstractMigration
             'primary' => ['id'],
             'indexes' => [
                 'hive_shop_prices_product' => ['product_id', 'currency', 'starts_at'],
+            ],
+        ],
+        'hive_shop_terms' => [
+            'columns' => [
+                'item_id' => self::UUID,
+                'product_id' => self::UUID,
+                'tax_category' => self::OPTIONAL_CODE,
+                'supply_kind' => self::OPTIONAL_CODE,
+            ],
+            'primary' => ['item_id'],
+            'indexes' => [
+                'hive_shop_terms_product' => ['product_id'],
             ],
         ],
     ];

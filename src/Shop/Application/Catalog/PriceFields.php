@@ -22,11 +22,6 @@ final readonly class PriceFields implements ItemFieldsInterface
 
     private const string LABEL = 'yiggle_hive.shop.price.label';
 
-    /**
-     * A thousand million in most currencies, which a database integer holds in cents.
-     */
-    private const int MAX_WHOLE_DIGITS = 7;
-
     public function __construct(
         private Prices $prices,
     ) {
@@ -41,7 +36,7 @@ final readonly class PriceFields implements ItemFieldsInterface
     #[\Override]
     public function build(AdminFormBuilder $form): void
     {
-        $form->text(self::FIELD, self::LABEL)->help('yiggle_hive.shop.price.help')->colspan(3);
+        $form->text(self::FIELD, self::LABEL)->help('yiggle_hive.shop.price.help')->colspan(4);
     }
 
     #[\Override]
@@ -67,23 +62,14 @@ final readonly class PriceFields implements ItemFieldsInterface
     }
 
     /**
-     * An amount as people type it, `12,50` or `12.50`; more decimals than the currency has are refused, not rounded.
-     *
      * @throws CatalogRuleViolation
      */
     private function minor(mixed $entered): ?int
     {
         $text = \is_scalar($entered) ? trim((string) $entered) : '';
-        if ($text === '') {
-            return null;
-        }
-        $digits = $this->prices->currency->fractionDigits;
-        if (preg_match(\sprintf('/^\d{1,%d}(?:[.,]\d{1,%d})?$/D', self::MAX_WHOLE_DIGITS, max(1, $digits)), $text) !== 1 || ($digits === 0 && ! ctype_digit($text))) {
-            throw CatalogRuleViolation::at(self::FIELD, 'yiggle_hive.shop.price.invalid', [
-                '{price}' => $text,
-            ]);
-        }
 
-        return $this->prices->currency->toMinor($text);
+        return $text === '' ? null : $this->prices->read($text) ?? throw CatalogRuleViolation::at(self::FIELD, 'yiggle_hive.shop.price.invalid', [
+            '{price}' => $text,
+        ]);
     }
 }

@@ -2252,6 +2252,27 @@ yiggle_hive:
       label: 'Prijs'
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'
       invalid: '{price} is geen prijs. Vul een bedrag in, zoals 12,50.'
+    terms:
+      tax: 'Btw-tarief'
+      tax_default: 'Niet gekozen: hoog tarief'
+      supply: 'Wat is het?'
+      supply_default: 'Niet gekozen: goederen'
+      supply_goods_sent: 'Goederen, verzonden of afgehaald'
+      supply_digital: 'Digitaal: een download of online dienst'
+      supply_service: 'Een dienst'
+      supply_admission: 'Toegang tot een evenement op locatie'
+      supply_virtual_event: 'Toegang tot een online evenement'
+      unknown: '“{value}” is geen keuze. Gebruik een van: {values}.'
+    bulk:
+      set_price: 'Prijs instellen'
+      set_price_info: 'Eén prijs voor het product en al zijn varianten. Leeg haalt ze uit de verkoop.'
+      change_price: 'Prijzen verhogen of verlagen'
+      direction: 'Richting'
+      down: 'Verlagen'
+      up: 'Verhogen'
+      percent: 'Procent'
+      percent_range: 'Vul een heel percentage in: 1 tot 99 om te verlagen, 1 tot 1000 om te verhogen.'
+      no_price: 'Er is geen prijs om te wijzigen.'
 sulu_activity:
   resource:
     hive_forms: Formulier

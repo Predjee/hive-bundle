@@ -30,6 +30,14 @@ final readonly class PriceHistory
     }
 
     /**
+     * @return list<string> every item that ever had a price of its own
+     */
+    public function itemIds(): array
+    {
+        return array_values(array_unique(array_map(static fn (Price $price): string => $price->getItemId(), $this->prices)));
+    }
+
+    /**
      * What the item itself has, without the product's price; null when it has none.
      */
     public function own(string $itemId, \DateTimeImmutable $at): ?Money

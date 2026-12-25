@@ -62,6 +62,7 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
     public function testAFormWithoutLimitsKeepsNothingWhenAnItemIsRefused(): void
     {
         $form = $this->em->find(Form::class, 'form') ?? self::fail();
+        $refusals = [];
         try {
             new CapacityService($this->counter)->guard($form, [], function () use ($form): never {
                 $this->em->persist(new Submission($form, 'refused'));
@@ -69,10 +70,12 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
                 throw new CapacityExceeded(CapacityService::OPTION_FULL);
             });
-            self::fail('The refusal is passed on.');
-        } catch (CapacityExceeded) {
-            self::assertFalse($this->em->getConnection()->fetchOne("SELECT 1 FROM hive_submission WHERE uuid = 'refused'"));
+        } catch (CapacityExceeded $refusal) {
+            $refusals[] = $refusal;
         }
+
+        self::assertCount(1, $refusals, 'The refusal is passed on.');
+        self::assertFalse($this->em->getConnection()->fetchOne("SELECT 1 FROM hive_submission WHERE uuid = 'refused'"));
     }
 
     public function testExcludedSubmissionDoesNotCount(): void
