@@ -8,8 +8,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
-use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Application\Admin\Settings\StatusMailFields;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
@@ -21,6 +20,12 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class PaymentMailsSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    private const string FAILED = 'failedMail';
+
+    private const string REMINDER = 'reminderMail';
+
+    private const string REFUNDED = 'refundedMail';
+
     #[\Override]
     public static function key(): string
     {
@@ -31,9 +36,9 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     public static function payloadKeys(): array
     {
         return [
-            'failedMailEnabled', 'failedMailSubject', 'failedMailText',
-            'reminderMailEnabled', 'reminderMailAfterHours', 'reminderMailSubject', 'reminderMailText',
-            'refundedMailEnabled', 'refundedMailSubject', 'refundedMailText',
+            ...StatusMailFields::payloadKeys(self::FAILED),
+            ...StatusMailFields::payloadKeys(self::REMINDER),
+            ...StatusMailFields::payloadKeys(self::REFUNDED),
         ];
     }
 
@@ -61,37 +66,23 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $section->title('yiggle_hive.form.email.section_payment')
             ->help('yiggle_hive.form.email.section_payment_info');
 
-        $section->switch('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
-        self::mailFields($section, 'failedMail');
+        [$failed, $reminder, $refunded] = self::mails();
+        $section->switch($failed->enabledKey(), 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
+        $failed->build($section, PaymentConditions::ONLINE);
 
-        $section->switch('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6)->visibleIf(PaymentConditions::ONLINE);
-        $section->number('reminderMailAfterHours', 'yiggle_hive.form.email.payment_reminder_after')->colspan(6)
-            ->visibleIf(self::enabled('reminderMail'));
-        self::mailFields($section, 'reminderMail');
+        $section->switch($reminder->enabledKey(), 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6)->visibleIf(PaymentConditions::ONLINE);
+        $section->number($reminder->afterHoursKey(), 'yiggle_hive.form.email.payment_reminder_after')->colspan(6)
+            ->visibleIf(PaymentConditions::ONLINE . ' && ' . $reminder->enabledKey() . ' == true');
+        $reminder->build($section, PaymentConditions::ONLINE);
 
-        $section->switch('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
-        self::mailFields($section, 'refundedMail', 'yiggle_hive.form.email.refund_text_info');
+        $section->switch($refunded->enabledKey(), 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
+        $refunded->build($section, PaymentConditions::ONLINE, 'yiggle_hive.form.email.refund_text_info');
     }
 
     #[\Override]
     public function read(FormInterface $form): array
     {
-        $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
-        $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
-        $refunded = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentRefunded);
-
-        return [
-            'failedMailEnabled' => $failed->enabled,
-            'failedMailSubject' => $failed->subject,
-            'failedMailText' => $failed->text,
-            'reminderMailEnabled' => $reminder->enabled,
-            'reminderMailAfterHours' => $reminder->afterHours,
-            'reminderMailSubject' => $reminder->subject,
-            'reminderMailText' => $reminder->text,
-            'refundedMailEnabled' => $refunded->enabled,
-            'refundedMailSubject' => $refunded->subject,
-            'refundedMailText' => $refunded->text,
-        ];
+        return array_merge(...array_map(static fn (StatusMailFields $mail): array => $mail->read($form), self::mails()));
     }
 
     #[\Override]
@@ -109,68 +100,23 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         ]);
     }
 
-    /**
-     * A missing flag or delay keeps what is stored; the admin always sends subject and text.
-     */
     #[\Override]
     public function write(FormInterface $form, array $payload): void
     {
-        $settings = $form->getMailSettings();
-
-        try {
-            $settings = $settings
-                ->withStatusMail(StatusMailType::PaymentFailed, self::statusMail(
-                    $settings->getStatusMail(StatusMailType::PaymentFailed),
-                    $payload,
-                    'failedMail',
-                ))
-                ->withStatusMail(StatusMailType::PaymentReminder, self::statusMail(
-                    $settings->getStatusMail(StatusMailType::PaymentReminder),
-                    $payload,
-                    'reminderMail',
-                ))
-                ->withStatusMail(StatusMailType::PaymentRefunded, self::statusMail(
-                    $settings->getStatusMail(StatusMailType::PaymentRefunded),
-                    $payload,
-                    'refundedMail',
-                ));
-        } catch (\InvalidArgumentException $exception) {
-            throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
+        foreach (self::mails() as $mail) {
+            $mail->write($form, $payload);
         }
-
-        $form->changeMailSettings($settings);
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @return array{StatusMailFields, StatusMailFields, StatusMailFields} payment failed, reminder and refunded
      */
-    private static function statusMail(StatusMail $current, array $payload, string $prefix): StatusMail
+    private static function mails(): array
     {
-        $enabled = $payload[$prefix . 'Enabled'] ?? null;
-        $subject = $payload[$prefix . 'Subject'] ?? null;
-        $text = $payload[$prefix . 'Text'] ?? null;
-        $afterHours = $payload[$prefix . 'AfterHours'] ?? null;
-
-        return new StatusMail(
-            \is_bool($enabled) ? $enabled : $current->enabled,
-            \is_string($subject) && trim($subject) !== '' ? $subject : null,
-            \is_string($text) && trim(strip_tags($text)) !== '' ? $text : null,
-            \is_int($afterHours) ? $afterHours : $current->afterHours,
-        );
-    }
-
-    private static function enabled(string $prefix): string
-    {
-        return PaymentConditions::ONLINE . ' && ' . $prefix . 'Enabled == true';
-    }
-
-    private static function mailFields(SettingsSectionBuilder $section, string $prefix, string $textHelp = 'yiggle_hive.form.email.status_text_info'): void
-    {
-        $section->field($prefix . 'Subject', 'hive_mail_subject', 'yiggle_hive.form.email.status_subject')
-            ->visibleIf(self::enabled($prefix))
-            ->help('yiggle_hive.form.email.status_subject_info');
-        $section->field($prefix . 'Text', 'hive_mail_text', 'yiggle_hive.form.email.status_text')
-            ->visibleIf(self::enabled($prefix))
-            ->help($textHelp);
+        return [
+            new StatusMailFields(StatusMailType::PaymentFailed, self::FAILED),
+            new StatusMailFields(StatusMailType::PaymentReminder, self::REMINDER),
+            new StatusMailFields(StatusMailType::PaymentRefunded, self::REFUNDED),
+        ];
     }
 }

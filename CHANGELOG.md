@@ -35,6 +35,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   [Selling products](docs/user/shop.md#let-customers-pay-afterwards).
 - **Discount codes with conditions.** A code can count from an amount, and leave delivery out. The order summary says how
   much more to order. `SourceOption::asSurcharge()` marks a price of your own as one that comes on top.
+- **Your own words in the mails about an order.** The *Emails* tab of a form that sells products holds the subject and
+  text of the mails that say an order was sent or is ready. `StatusMailFields` gives a mail of your own the same fields.
 - **Own messages above the order summary.** Implement
   `Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface`.
 - **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes.
@@ -76,6 +78,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ### Fixed
 
 - A discount code on a last step without questions of its own did nothing.
+- A new discount code showed its switches as off and no kind of discount, while it was saved as active and as a
+  percentage. New records now start with their defaults on screen.
 - Two questions with the same label, such as *City* for billing and for delivery, each keep their column in the export;
   before, only the answer to the last one was in it. The second is called *City (2)*.
 - An answer to a field with an option source showed the stored value instead of its label in the inbox, mails and

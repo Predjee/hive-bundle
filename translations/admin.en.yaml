@@ -2294,6 +2294,16 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
   shop:
+    mails:
+      title: 'Mails about the order'
+      info: 'Go to the customer when you send an order or get it ready and leave "Tell the customer by email" on.'
+      summary: '{count, plural, =0 {Standard texts} one {One text of your own} other {# texts of your own}}'
+      order_sent: 'When the order was sent'
+      order_sent_subject_info: 'Empty: "Your order is on its way", in the language of the form.'
+      order_sent_text_info: 'Empty: a standard text. Below it are the order and, when you fill in a link, the button to follow the parcel.'
+      order_ready: 'When the order is ready'
+      order_ready_subject_info: 'Empty: "Your order is ready for you", in the language of the form.'
+      order_ready_text_info: 'Empty: a standard text. A good place for your address and opening hours.'
     orders:
       navigation: 'Orders'
       list: 'Orders'

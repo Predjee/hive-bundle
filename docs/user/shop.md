@@ -113,6 +113,9 @@ in the customer's language and without prices.
 - *Ready for pick-up…* tells the customer the order can be collected. *Picked up* moves it to *Done*.
 - *Not sent after all* puts it back.
 
+The checkout's *Emails* tab holds the words of both mails under *Mails about the order*, for example your address and
+opening hours for who comes to collect. Leave them empty for the standard texts.
+
 A service is never something to send, so an order of only services is under *All*. An order that is cancelled or fully
 refunded is no longer to do. Cancelling or refunding asks whether the products go back in stock.
 

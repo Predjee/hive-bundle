@@ -59,6 +59,38 @@ The key is stored in the form's mail settings and in the sent-mail log, so never
 the number of hours set on the form. A mail type that is always on goes out without being switched on in the form,
 with its standard subject and text unless the form gives its own.
 
+To let editors write its words, add a settings section and hand the fields to
+`Form\Application\Admin\Settings\StatusMailFields`. It stores them with the form's other mails:
+
+```php
+private static function mail(): StatusMailFields
+{
+    return new StatusMailFields(new ApprovalPending(), 'approvalMail');
+}
+
+public static function payloadKeys(): array
+{
+    return StatusMailFields::payloadKeys('approvalMail');
+}
+
+public function build(SettingsSectionBuilder $section): void
+{
+    $section->title('app.approval_mail');
+    $section->switch(self::mail()->enabledKey(), 'app.approval_mail_enabled');
+    self::mail()->build($section);
+}
+
+public function read(FormInterface $form): array
+{
+    return self::mail()->read($form);
+}
+
+public function write(FormInterface $form, array $payload): void
+{
+    self::mail()->write($form, $payload);
+}
+```
+
 ## Mail templates
 
 Register extra designs editors can pick per form with `yiggle_hive.mail.templates`, or override the default

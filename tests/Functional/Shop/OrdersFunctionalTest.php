@@ -59,6 +59,31 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(1, $this->counts()['to_do']);
     }
 
+    public function testTheMailSaysWhatTheCheckoutsEmailsTabHolds(): void
+    {
+        $uuid = $this->place();
+        $this->pay('Paid');
+        $this->client->jsonRequest('GET', '/admin/api/hive/forms/checkout');
+        /** @var array<string, mixed> $form */
+        $form = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertTrue($form['sellsProducts']);
+        $this->client->jsonRequest('PUT', '/admin/api/hive/forms/checkout', [
+            'sentMailSubject' => 'On the way to you',
+            'sentMailText' => '<p>Packed by hand.</p>',
+        ] + array_diff_key($form, [
+            'steps' => true,
+        ]));
+        self::assertResponseIsSuccessful();
+
+        $this->move($uuid, 'sent', [
+            'tellCustomer' => true,
+        ]);
+        $mail = self::getMailerMessage();
+        self::assertNotNull($mail);
+        self::assertEmailHeaderSame($mail, 'Subject', 'On the way to you');
+        self::assertEmailHtmlBodyContains($mail, 'Packed by hand.');
+    }
+
     public function testAPaidOrderThatIsCancelledIsNotToSendAnyMore(): void
     {
         $uuid = $this->place();

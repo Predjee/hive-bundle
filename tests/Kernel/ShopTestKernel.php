@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Kernel;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveryWebhookSection;
@@ -15,6 +16,7 @@ use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
 
 /**
  * The shop switched on, with search.
@@ -48,6 +50,7 @@ final class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.withdrawal_form_kind', WithdrawalFormKind::class)->setPublic(true);
 
         // Sulu's admin classes stay out of the test kernels; these need none of Sulu.
+        $container->register(FulfilmentMailsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::TAG);
         $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->register(WithdrawalDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
 

@@ -17,6 +17,7 @@ import SettingsIndex from './SettingsIndex';
 import SettingsSection from './SettingsSection';
 import { canSave, fetchSchema, routerAttributeOptions, toolbarActionsOf } from './settingsRoute';
 import { backButtonOf, localeChoiceOf } from './documentToolbar';
+import { missingDefaults } from './fieldModel';
 import settingsSectionRegistry from './settingsSectionRegistry';
 import { isReadOnly, requestedSectionId, saveState, sectionId } from './documentModel';
 import { documentOverview } from './documentOverview';
@@ -80,6 +81,10 @@ class SettingsDocument extends React.Component {
       (loading) => !loading && this.snapshot(),
       { fireImmediately: true },
     );
+    this.defaultsDisposer = reaction(
+      () => this.schema !== null && !this.formStore.loading,
+      (ready) => ready && this.fillDefaults(),
+    );
     this.routeHookDisposer = router.addUpdateRouteHook(this.leaveGuard.check);
   }
 
@@ -90,6 +95,7 @@ class SettingsDocument extends React.Component {
 
   componentWillUnmount() {
     this.snapshotDisposer?.();
+    this.defaultsDisposer?.();
     this.routeHookDisposer?.();
     this.scrollSpy.detach();
     this.feedback.dispose();
@@ -120,6 +126,11 @@ class SettingsDocument extends React.Component {
     if (id) {
       window.requestAnimationFrame(() => this.scrollSpy.jumpTo(id));
     }
+  }
+
+  fillDefaults() {
+    Object.entries(missingDefaults(toJS(this.sections), toJS(this.formStore.data)))
+      .forEach(([name, value]) => this.formStore.change(name, value, { isDefaultValue: true }));
   }
 
   snapshot = action(() => {

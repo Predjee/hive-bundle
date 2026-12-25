@@ -2294,6 +2294,16 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
   shop:
+    mails:
+      title: 'Mails over de bestelling'
+      info: 'Gaan naar de klant als je een bestelling verstuurt of klaarzet en "Laat het de klant per e-mail weten" aan laat staan.'
+      summary: '{count, plural, =0 {Standaardteksten} one {Eén eigen tekst} other {# eigen teksten}}'
+      order_sent: 'Als de bestelling verstuurd is'
+      order_sent_subject_info: 'Leeg: "Je bestelling is onderweg", in de taal van het formulier.'
+      order_sent_text_info: 'Leeg: een standaardtekst. Eronder staan de bestelling en, als je een link invult, de knop om het pakket te volgen.'
+      order_ready: 'Als de bestelling klaarligt'
+      order_ready_subject_info: 'Leeg: "Je bestelling ligt klaar", in de taal van het formulier.'
+      order_ready_text_info: 'Leeg: een standaardtekst. Zet hier bijvoorbeeld je adres en openingstijden.'
     orders:
       navigation: 'Bestellingen'
       list: 'Bestellingen'

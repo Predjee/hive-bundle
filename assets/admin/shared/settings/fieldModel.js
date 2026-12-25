@@ -60,6 +60,18 @@ export function isSwitch(field) {
   return field?.type === 'checkbox' || field?.options?.display === 'switch';
 }
 
+/** The document draws these itself; Sulu's own field types fill in their default on their own. */
+const drawnHere = (field) => isSwitch(field) || ['cards', 'pills'].includes(field?.options?.display);
+
+/** What a new record starts with, by field name; a stored value, also an empty one, is never replaced. */
+export function missingDefaults(sections, data) {
+  const fields = (sections ?? []).flatMap((section) => section?.fields ?? []);
+
+  return Object.fromEntries(fields
+    .filter((field) => drawnHere(field) && field.options?.default_value !== undefined && data?.[field.name] === undefined)
+    .map((field) => [field.name, field.options.default_value]));
+}
+
 /** A select drawn as a switch names its values in `on_value` and `off_value`; a checkbox stores the boolean. */
 export function switchValue(field, value) {
   const on = field?.options?.on_value;

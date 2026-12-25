@@ -6,13 +6,10 @@ namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Model\Step;
-use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
-use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
-use Yiggle\Hive\Shop\Application\Form\ProductOptions;
+use Yiggle\Hive\Shop\Application\Form\ProductForms;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
@@ -39,7 +36,7 @@ final readonly class OrderExportColumns implements SubmissionExportColumnsInterf
     #[\Override]
     public function headers(FormInterface $form): array
     {
-        return self::sellsProducts($form) ? array_map(fn (string $column): string => $this->trans($column), self::COLUMNS) : [];
+        return ProductForms::sells($form) ? array_map(fn (string $column): string => $this->trans($column), self::COLUMNS) : [];
     }
 
     #[\Override]
@@ -69,12 +66,6 @@ final readonly class OrderExportColumns implements SubmissionExportColumnsInterf
             $fulfilment === null ? '' : $this->trans('state.' . $fulfilment->getWay()->value . '_' . $fulfilment->getState()->value),
             $fulfilment?->getChangedAt()?->format('Y-m-d') ?? '',
         ];
-    }
-
-    private static function sellsProducts(FormInterface $form): bool
-    {
-        return $form->getKind() === CheckoutFormKind::KEY
-            || array_any([...$form->getSteps()], static fn (Step $step): bool => array_any($step->getStepFields(), static fn (StepField $stepField): bool => str_starts_with((string) $stepField->getField()->getOptionSource(), ProductOptions::KEY . ':')));
     }
 
     private function trans(string $key): string

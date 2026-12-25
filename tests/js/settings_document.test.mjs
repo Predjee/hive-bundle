@@ -4,7 +4,7 @@ import {
   attentionSections, currentSection, emptySections, errorSections, fieldNotes, indexEntries, isReadOnly, isVisible, liveSummaries, requestedSectionId, saveState, sectionId, serverErrorTarget, shownErrors, valueNames,
 } from '../../assets/admin/shared/settings/documentModel.js';
 import { changedSections } from '../../assets/admin/shared/settings/documentChanges.js';
-import { choicesOf, isSwitch, suluEntryOf, switchValue, toSchemaOptions } from '../../assets/admin/shared/settings/fieldModel.js';
+import { choicesOf, isSwitch, missingDefaults, suluEntryOf, switchValue, toSchemaOptions } from '../../assets/admin/shared/settings/fieldModel.js';
 
 const sections = [
   {
@@ -256,4 +256,16 @@ test('a field filling an empty value with its own default on load is no change',
   assert.deepEqual([...changedSections(sections, { scheme: null }, { scheme: 'rf' })], []);
   assert.deepEqual([...changedSections(sections, { scheme: null }, { scheme: 'ogm' })], ['section-invoices']);
   assert.deepEqual([...changedSections(sections, { scheme: 'ogm' }, { scheme: 'rf' })], ['section-invoices'], 'Choosing the default over another choice is a change.');
+});
+
+test('a new record starts with the defaults of what the document draws itself', () => {
+  const sections = [{ fields: [
+    { name: 'active', type: 'checkbox', options: { default_value: true } },
+    { name: 'kind', type: 'single_select', options: { display: 'pills', default_value: 'percentage' } },
+    { name: 'size', type: 'single_select', options: { default_value: 'l' } },
+    { name: 'plain', type: 'checkbox', options: {} },
+  ] }];
+
+  assert.deepEqual(missingDefaults(sections, {}), { active: true, kind: 'percentage' });
+  assert.deepEqual(missingDefaults(sections, { active: false, kind: null }), {});
 });
