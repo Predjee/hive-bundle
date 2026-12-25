@@ -254,6 +254,7 @@ yiggle_hive:
     sold_out: 'Sold out'
     search: 'Search products'
     available: 'Available'
+    subcategories: 'Subcategories'
     back: 'Back to the category'
     model_number: 'Model number'
     article_number: 'Article number'

@@ -1,6 +1,6 @@
 {#- A category's page. Override it as templates/bundles/YiggleHiveBundle/catalog/category.html.twig, or one of its
-    blocks; read `category` (a CategoryPage: its name, its shown products in order or as filtered, its subcategories
-    and, with a search index, its filter block). `hive_product_url(id)` and `hive_category_url(id)` give their pages. -#}
+    blocks; read `category` (a CategoryPage: its name, its shown products in order or as filtered, its `place` with the
+    category above and those below it and, with a search index, its filter block). `hive_product_url(id)` and `hive_category_url(id)` give their pages. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
 {% block catalog_live 'true' %}
@@ -23,16 +23,26 @@
 {% endblock %}
 
 {% block catalog_content %}
+    {% block back %}
+        {% set parent = category.place.parent %}
+        {% set back = parent ? hive_category_url(parent.id) : null %}
+        {% if back %}
+            <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ 'yiggle_hive.catalog.back'|trans({}, 'yiggle_hive') }}"><a href="{{ back }}">{{ parent.name }}</a></nav>
+        {% endif %}
+    {% endblock %}
     <header class="{{ hive_class('catalog_header') }}">
         <h1 class="{{ hive_class('catalog_title') }}">{{ category.name }}</h1>
         {% block children %}
-            {% if category.children is not empty %}
+            {% if category.place.children is not empty %}
+                <nav class="{{ hive_class('catalog_children_nav') }}" aria-labelledby="hive-catalog-children-label">
+                <p class="{{ hive_class('catalog_children_label') }}" id="hive-catalog-children-label">{{ 'yiggle_hive.catalog.subcategories'|trans({}, 'yiggle_hive') }}</p>
                 <ul class="{{ hive_class('catalog_children') }}">
-                    {% for id, name in category.children %}
+                    {% for id, name in category.place.children %}
                         {% set url = hive_category_url(id) %}
                         <li>{% if url %}<a class="{{ hive_class('catalog_chip') }}" href="{{ url }}">{{ name }}</a>{% else %}<span class="{{ hive_class('catalog_chip') }}">{{ name }}</span>{% endif %}</li>
                     {% endfor %}
                 </ul>
+                </nav>
             {% endif %}
         {% endblock %}
     </header>

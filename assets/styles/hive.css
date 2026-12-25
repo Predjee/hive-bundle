@@ -1727,6 +1727,7 @@
         color: var(--hive-danger);
     }
 
+    .hive-catalog-category__subcategories,
     .hive-catalog-choice {
         display: grid;
         gap: 10px;
@@ -1736,7 +1737,9 @@
         border: 0;
     }
 
+    .hive-catalog-category__subcategories-label,
     .hive-catalog-choice__label {
+        margin: 0;
         padding: 0;
         color: var(--hive-muted);
         font-size: 0.875rem;

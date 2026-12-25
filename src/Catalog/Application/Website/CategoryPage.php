@@ -15,14 +15,13 @@ final readonly class CategoryPage
 {
     /**
      * @param list<ProductView>     $products the shown products: in the category's order, or as filtered
-     * @param array<string, string> $children subcategory id => name
      * @param list<CatalogFilter>   $filters  the filter block, with a search index
      */
     public function __construct(
         public string $id,
         public string $name,
         public array $products,
-        public array $children = [],
+        public CategoryPlace $place = new CategoryPlace(),
         public array $filters = [],
         public int $total = 0,
     ) {

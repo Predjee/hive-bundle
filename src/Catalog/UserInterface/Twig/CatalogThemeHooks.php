@@ -24,6 +24,8 @@ final readonly class CatalogThemeHooks implements ThemeHooksInterface
         'catalog_header' => 'hive-catalog-header',
         'catalog_title' => 'hive-catalog-title',
         'catalog_children' => 'hive-catalog-category__children',
+        'catalog_children_nav' => 'hive-catalog-category__subcategories',
+        'catalog_children_label' => 'hive-catalog-category__subcategories-label',
         'catalog_chip' => 'hive-catalog-chip',
         'catalog_gallery' => 'hive-catalog-gallery',
         'catalog_gallery_image' => 'hive-catalog-gallery__image',

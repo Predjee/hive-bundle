@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
@@ -182,6 +183,28 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorExists('.hive-shell[data-hive-brand="catalog"] .hive-catalog-card', 'In the house style, a card per product.');
         self::assertSelectorTextContains('.hive-catalog-listing__count', '2 products');
         self::assertSelectorNotExists('meta[name="robots"]', 'A category page is for search engines.');
+    }
+
+    public function testACategoryLinksUpToItsParentAndNamesItsSubcategories(): void
+    {
+        $posters = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Posters',
+        ]), 'en', $this->prints->getId()));
+        self::assertInstanceOf(Category::class, $posters);
+
+        $this->client->request('GET', '/test-catalog/categories/' . $this->prints->getId());
+        self::assertSelectorNotExists('.hive-catalog-back');
+        self::assertSelectorTextContains('.hive-catalog-category__subcategories-label', 'Subcategories');
+        self::assertSelectorTextContains('.hive-catalog-category__children', 'Posters');
+
+        $pages = self::getContainer()->get(CategoryPages::class);
+        self::assertInstanceOf(CategoryPages::class, $pages);
+        $page = $pages->page($posters->getId(), 'en');
+        self::assertSame([
+            'id' => $this->prints->getId(),
+            'name' => 'Prints',
+        ], $page?->place->parent, 'The page links up to it where it has an address.');
+        self::assertSame([], $page->place->children);
     }
 
     public function testSmartContentFindsShownProductsOfACategory(): void

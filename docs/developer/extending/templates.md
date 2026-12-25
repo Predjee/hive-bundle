@@ -42,7 +42,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
 | `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `description` the `ViewedValue` its type uses as description, or null), `variant` one of its shown variants or null (`?variant=<id>`), `chosen` the values chosen so far while no variant is (`?choose[colour]=Red`), `images` the resolved Sulu media of its picture. A value leads to a variant once every property is chosen. The gallery and the information sit in the Turbo frame `hive-catalog-product`, so a choice redraws only them. Blocks `meta` (in the page head when your page template has that block), `back`, `choices`, `description`, `details` and `selling` (for the Shop). Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so what an override reads is set inside `catalog_content` |
-| `catalog/category.html.twig`, `catalog/search.html.twig` | A category's page (`category` is a `CategoryPage` with its name, its shown products in order and its subcategories; block `children`) and the search page (`search` is a `CatalogSearchPage`) |
+| `catalog/category.html.twig`, `catalog/search.html.twig` | A category's page (`category` is a `CategoryPage` with its name, its shown products in order and its `place`, a `CategoryPlace` with the category above it and its subcategories; blocks `back` and `children`) and the search page (`search` is a `CatalogSearchPage`) |
 | `catalog/_page.html.twig` | The frame of every catalogue page: the brand's stylesheet, the shell and the page; extends `theme.page_template`. A page names its element in block `catalog_element` and fills `catalog_content` |
 | `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value. The list is the Turbo frame `hive-catalog-listing`: the filters inside it and a search form with `data-turbo-frame="hive-catalog-listing"` submit into it, a page that sets block `catalog_live` to `true` gets the `catalog-search` controller that submits them as the visitor types or ticks, and a link that leaves the list carries `data-turbo-frame="_top"`. The count keeps `data-yiggle--hive-bundle--catalog-search-target="count"` so it is read out |
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
@@ -279,6 +279,8 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_header` | `hive-catalog-header` |
 | `catalog_title` | `hive-catalog-title` |
 | `catalog_children` | `hive-catalog-category__children` |
+| `catalog_children_nav` | `hive-catalog-category__subcategories` |
+| `catalog_children_label` | `hive-catalog-category__subcategories-label` |
 | `catalog_chip` | `hive-catalog-chip` |
 | `catalog_gallery` | `hive-catalog-gallery` |
 | `catalog_gallery_image` | `hive-catalog-gallery__image` |
@@ -291,6 +293,8 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_choice_label` | `hive-catalog-choice__label` |
 | `catalog_choice_options` | `hive-catalog-choice__options` |
 | `catalog_details` | `hive-catalog-product__values` |
+| `catalog_description` | `hive-catalog-product__description` |
+| `catalog_product_frame` | `hive-catalog-product__frame` |
 | `catalog_listing` | `hive-catalog-listing` |
 | `catalog_results` | `hive-catalog-listing__results` |
 | `catalog_count` | `hive-catalog-listing__count` |
@@ -306,6 +310,7 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_filter` | `hive-catalog-filters__filter` |
 | `catalog_filter_legend` | `hive-catalog-filters__legend` |
 | `catalog_filter_option` | `hive-catalog-filters__option` |
+| `catalog_range` | `hive-catalog-filters__range` |
 | `catalog_checkbox` | `hive-catalog-checkbox` |
 | `catalog_input` | `hive-catalog-input` |
 | `catalog_button` | `hive-catalog-button` |

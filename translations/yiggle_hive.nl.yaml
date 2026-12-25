@@ -254,6 +254,7 @@ yiggle_hive:
     sold_out: 'Uitverkocht'
     search: 'Producten zoeken'
     available: 'Leverbaar'
+    subcategories: 'Subcategorieën'
     back: 'Terug naar de categorie'
     model_number: 'Modelnummer'
     article_number: 'Artikelnummer'

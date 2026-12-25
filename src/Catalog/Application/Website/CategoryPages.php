@@ -43,12 +43,12 @@ final readonly class CategoryPages
         if (! $this->search->available()) {
             $products = $this->shown($this->placements->productsIn($category), $locale);
 
-            return new CategoryPage($category->getId(), $name, $products, $this->children($category, $locale), total: \count($products));
+            return new CategoryPage($category->getId(), $name, $products, $this->place($category, $locale), total: \count($products));
         }
         $query = $this->filters->query($locale, null, $category->getId(), $filters, self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
         $result = $this->search->search($query);
 
-        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->children($category, $locale), $this->filters->block($query, $result), $result->total);
+        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result), $result->total);
     }
 
     /**
@@ -67,6 +67,17 @@ final readonly class CategoryPages
         }
 
         return $products;
+    }
+
+    private function place(Category $category, string $locale): CategoryPlace
+    {
+        $parent = $category->getParent();
+        $parentName = $parent?->getNames()->in($locale);
+
+        return new CategoryPlace($parent !== null && $parentName !== null ? [
+            'id' => $parent->getId(),
+            'name' => $parentName,
+        ] : null, $this->children($category, $locale));
     }
 
     /**
