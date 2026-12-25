@@ -46,27 +46,53 @@ final readonly class CartEditor
 
     /**
      * Sets the units of the lines the visitor changed; zero removes one. More than is left becomes what is left. A line
-     * that is not for sale can only be removed. The price shown with it counts as seen from now on.
+     * that is not for sale can only be removed.
      *
-     * @param array<string, int> $units by item id
+     * @param array<string, int> $units      by item id
+     * @param array<string, int> $seen       the price the page showed, by item id: only a price the visitor saw stops
+     *                                       being told as changed
+     * @param bool               $toCheckout also leaves out what is not for sale, which the cart already said
+     *
+     * @return bool whether every number could be kept
      */
-    public function change(string $token, array $units, string $locale): void
+    public function change(string $token, array $units, string $locale, array $seen = [], bool $toCheckout = false): bool
     {
         $cart = $this->carts->find($token);
         if ($cart === null) {
-            return;
+            return true;
         }
-        $items = $this->items->all(self::itemsOf($cart), $locale);
-        $this->carts->change($token, static function (Cart $cart) use ($units, $items): void {
+        $items = $this->items->all(self::itemsOf($cart), $locale, $cart->getOrderedWith());
+        if ($toCheckout) {
+            $forSale = array_filter($items, static fn (SellableItem $item): bool => ! $item->isSoldOut());
+            $units = array_map(static fn (): int => 0, array_diff_key(self::itemsOf($cart), $forSale)) + $units;
+        }
+
+        return $this->carts->change($token, static function (Cart $cart) use ($units, $items, $seen): bool {
+            $kept = true;
             foreach (array_intersect_key($units, self::itemsOf($cart)) as $itemId => $wanted) {
-                $item = $items[$itemId] ?? null;
-                if ($wanted < 1) {
-                    $cart->remove($itemId);
-                } elseif ($item !== null && ! $item->isSoldOut()) {
-                    $cart->want($item->product->id(), $itemId, $item->name(), $item->atMost(self::within($wanted)), $item->price);
-                }
+                $kept = self::set($cart, $itemId, $items[$itemId] ?? null, $wanted, $seen[$itemId] ?? null) && $kept;
             }
+
+            return $kept;
         });
+    }
+
+    /**
+     * @return bool whether the number could be kept
+     */
+    private static function set(Cart $cart, string $itemId, ?SellableItem $item, int $wanted, ?int $seenMinor): bool
+    {
+        if ($wanted < 1) {
+            $cart->remove($itemId);
+        }
+        $line = $cart->line($itemId);
+        if ($line === null || $item === null || $item->isSoldOut()) {
+            return true;
+        }
+        $possible = $item->atMost(self::within($wanted));
+        $cart->want($item->product->id(), $itemId, $item->name(), $possible, $seenMinor === $item->price->minor ? $item->price : $line->getSeen());
+
+        return $possible === $wanted;
     }
 
     /**

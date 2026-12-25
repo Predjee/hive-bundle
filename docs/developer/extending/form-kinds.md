@@ -17,8 +17,11 @@ their own menu item.
 |-------------|------|
 | `Form\Application\Kind\FormKindInterface` | Implement it for your kind. |
 | `Form\Application\Kind\AsFormKind` | Registers the class under a key: `#[AsFormKind('checkout')]`. |
-| `Form\Application\Kind\RequiredStep` | A step every form of the kind keeps: a stable key and a first title. |
-| `Form\Application\Kind\FormKindNavigation` | The admin menu item: label translation key, Sulu icon, position. |
+| `Form\Application\Kind\FormKindDefaultsInterface` | Optional, instead of `FormKindInterface`: the fields a new form starts with and the words on its last button. |
+| `Form\Application\Kind\StarterField` | One such field: step, name, type, label, settings. |
+| `Form\Application\Kind\StarterPlacement` | Whether it is required, its width and the checkbox it shows with. |
+| `Form\Application\Kind\RequiredStep` | A step every form of the kind keeps: a stable key, a first title and optionally its translation key. |
+| `Form\Application\Kind\FormKindNavigation` | The admin menu item: label translation key, Sulu icon, position. With `inMenu: false` your own Sulu admin places it. |
 | `Form\Domain\Model\FormInterface::getKind()` | The key of a form's kind, for your own code. |
 
 ## Registering a kind
@@ -58,6 +61,13 @@ final class CheckoutFormKind implements FormKindInterface
 
 The class is autoconfigured. Two kinds with the same key fail the container build. Put the label translations in the
 `admin` domain, in every admin language you support.
+
+## A form that works at once
+
+Implement `FormKindDefaultsInterface` and a new form of the kind has its fields already, labelled in the form's
+language. The first email field among them receives the confirmation, with what was ordered. `submitLabel()` is the last
+button while the editor chose no text; the law asks a shop's button to say that ordering means paying. The shop's checkout
+is such a kind.
 
 ## What the bundle enforces
 

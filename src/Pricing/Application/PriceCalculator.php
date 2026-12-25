@@ -101,14 +101,16 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     {
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
-                $receipt->addTaxed($line->totalMinor(), [], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
+                $receipt->addTaxed($line->totalMinor(), [
+                    TaxCategory::PRICES_EXCLUDE_TAX_KEY => ! $line->includesTax,
+                ], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                     $line->label,
                     $amount->grossMinor,
                     context: new ReceiptLineContext(description: $line->description),
                     vatParts: $amount->vatParts,
-                    unit: new ReceiptLineUnit(quantity: $line->quantity, minor: $line->unitMinor, includesVat: $amount->includesVat),
+                    unit: new ReceiptLineUnit(quantity: $line->quantity, minor: $amount->unitMinor ?? $line->unitMinor, includesVat: $amount->includesVat),
                     origin: new ReceiptLineOrigin(sourceKey: self::LINE_SOURCE_PREFIX . $key, itemReference: $line->itemReference),
-                ), $line->taxCategory, $line->supplyKind);
+                ), $line->taxCategory, $line->supplyKind, $line->quantity);
             }
         }
     }

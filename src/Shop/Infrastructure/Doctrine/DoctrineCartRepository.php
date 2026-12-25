@@ -35,7 +35,7 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
     public function change(string $token, callable $change): mixed
     {
         return $this->em->wrapInTransaction(function () use ($token, $change): mixed {
-            $cart = $this->locked($token);
+            $cart = $this->locked('tokenHash', self::hash($token));
             if ($cart === null) {
                 $cart = new Cart(self::hash($token), $this->clock->now());
                 $this->em->persist($cart);
@@ -43,6 +43,14 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
             $cart->used($this->clock->now());
 
             return $change($cart);
+        });
+    }
+
+    #[\Override]
+    public function settle(string $submissionUuid): void
+    {
+        $this->em->wrapInTransaction(function () use ($submissionUuid): void {
+            $this->locked('orderedWith', $submissionUuid)?->settle();
         });
     }
 
@@ -58,16 +66,19 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
     }
 
     /**
+     * @param 'tokenHash'|'orderedWith' $property
+     *
      * The first read of the transaction, so the lines read after it include those of a request that just finished.
      */
-    private function locked(string $token): ?Cart
+    private function locked(string $property, string $value): ?Cart
     {
         /** @var Cart|null */
         return $this->em->createQueryBuilder()
             ->select('cart')
             ->from(Cart::class, 'cart')
-            ->where('cart.tokenHash = :hash')
-            ->setParameter('hash', self::hash($token))
+            ->where(\sprintf('cart.%s = :value', $property))
+            ->setParameter('value', $value)
+            ->setMaxResults(1)
             ->getQuery()
             ->setHint(Query::HINT_REFRESH, true)
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)

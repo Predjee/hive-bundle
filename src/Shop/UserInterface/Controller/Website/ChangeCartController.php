@@ -10,12 +10,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
+use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
 
 /**
- * Other numbers in the cart: `units[<item>]`, zero to remove. An empty or unreadable number changes nothing.
+ * Other numbers in the cart: `units[<item>]`, zero to remove. An empty or unreadable number changes nothing. With
+ * `checkout` the visitor goes on to order, unless the cart has something to tell first.
  *
  * @internal
  */
@@ -29,6 +31,7 @@ final readonly class ChangeCartController
         private CartEditor $editor,
         private CartCookie $cookie,
         private CartUrls $urls,
+        private CartReader $carts,
     ) {
     }
 
@@ -44,22 +47,33 @@ final readonly class ChangeCartController
                 CartPageController::RESULT => CartPageController::BUSY,
             ]), Response::HTTP_SEE_OTHER);
         }
-        $response = new RedirectResponse((string) $this->urls->to($locale), Response::HTTP_SEE_OTHER);
-        if ($token !== null) {
-            $this->editor->change($token, self::units($request), $locale);
-            $this->cookie->keep($request, $response, $token);
+        if ($token === null) {
+            return new RedirectResponse((string) $this->urls->to($locale), Response::HTTP_SEE_OTHER);
         }
+        $response = new RedirectResponse((string) $this->urls->to($locale, $this->next($request, $token, $locale)), Response::HTTP_SEE_OTHER);
+        $this->cookie->keep($request, $response, $token);
 
         return $response;
     }
 
     /**
-     * @return array<string, int>
+     * @return string the route the visitor goes on to
      */
-    private static function units(Request $request): array
+    private function next(Request $request, string $token, string $locale): string
+    {
+        $toCheckout = $request->request->has('checkout');
+        $kept = $this->editor->change($token, self::numbers($request, 'units'), $locale, self::numbers($request, 'seen'), $toCheckout);
+
+        return $toCheckout && $kept && $this->carts->of($token, $locale)->isReady() ? CheckoutPageController::ROUTE : CartPageController::ROUTE;
+    }
+
+    /**
+     * @return array<string, int> by item id
+     */
+    private static function numbers(Request $request, string $name): array
     {
         $units = [];
-        $posted = $request->request->all()['units'] ?? [];
+        $posted = $request->request->all()[$name] ?? [];
         foreach (\is_array($posted) ? $posted : [] as $itemId => $number) {
             if (\is_string($number) && preg_match('/^\d{1,9}$/D', $number) === 1) {
                 $units[(string) $itemId] = (int) $number;

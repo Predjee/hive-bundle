@@ -50,6 +50,13 @@ final readonly class FormKindRegistry
         return $this->has($form->getKind()) ? $this->get($form->getKind()) : null;
     }
 
+    public function defaultsOf(FormInterface $form): ?FormKindDefaultsInterface
+    {
+        $kind = $this->of($form);
+
+        return $kind instanceof FormKindDefaultsInterface ? $kind : null;
+    }
+
     /**
      * @return array<string, FormKindInterface>
      */

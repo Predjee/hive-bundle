@@ -42,7 +42,7 @@
 
 {%- block form_label_content -%}
     {{- label is not same as(false) ? (label is empty ? name|humanize : label)|trans(label_translation_parameters|default({}), translation_domain|default(null)) : '' -}}
-    {%- if required|default(false) %} <span class="{{ hive_class('required') }}" aria-hidden="true">*</span>{% endif -%}
+    {%- if required|default(false) or row_attr['data-hive-required-when-shown'] is defined %} <span class="{{ hive_class('required') }}" aria-hidden="true">*</span>{% endif -%}
 {%- endblock -%}
 
 {%- block form_label -%}

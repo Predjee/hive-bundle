@@ -96,8 +96,22 @@ final class CartFunctionalTest extends ShopFunctionalTestCase
         self::assertSelectorTextContains('.hive-cart__note', 'The price changed from €20.00 to €25.00.');
         self::assertSelectorTextContains('.hive-cart__total', '€50.00');
 
+        // The page was opened before the price changed, so the visitor has not seen the new one.
         $this->change([
             $small => '2',
+        ], [
+            'seen' => [
+                $small => '2000',
+            ],
+        ]);
+        self::assertSelectorCount(2, '.hive-cart__note');
+
+        $this->change([
+            $small => '2',
+        ], [
+            'seen' => [
+                $small => '2500',
+            ],
         ]);
         self::assertSelectorCount(1, '.hive-cart__note');
     }
@@ -229,12 +243,13 @@ final class CartFunctionalTest extends ShopFunctionalTestCase
 
     /**
      * @param array<string, string> $units
+     * @param array<string, mixed>  $more
      */
-    private function change(array $units): void
+    private function change(array $units, array $more = []): void
     {
         $this->client->request('POST', '/_hive/en/cart', [
             'units' => $units,
-        ]);
+        ] + $more);
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
     }

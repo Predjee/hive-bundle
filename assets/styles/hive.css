@@ -1079,6 +1079,8 @@
 
     .hive-shell .hive-success-actions {
         display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
         justify-content: center;
         margin-top: 2rem;
     }
@@ -1246,6 +1248,17 @@
     @media (min-width: 1024px) {
         .hive-shell .hive-aside {
             display: block;
+        }
+    }
+
+    /* On the step with the button that orders, a small screen shows the whole order too, not just the folded bar. */
+    @media (max-width: 1023.98px) {
+        .hive-shell form:has(button[name$="[finish]"]) .hive-aside {
+            display: block;
+            order: -1;
+            padding: 20px;
+            border-left: 0;
+            border-bottom: 1px solid var(--hive-border);
         }
     }
 
@@ -1969,6 +1982,20 @@
     .hive-shop-notice a {
         color: inherit;
         font-weight: 600;
+    }
+
+    .hive-checkout {
+        display: grid;
+        gap: 16px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        color: var(--hive-text);
+        font-family: var(--hive-font-body);
+    }
+
+    .hive-cart__checkout {
+        margin-top: 12px;
     }
 
     .hive-cart {

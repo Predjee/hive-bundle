@@ -21,6 +21,7 @@
         <label class="{{ hive_class('cart_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units_of'|trans({ '{name}': line.name }, 'yiggle_hive') }}</span>
             <input class="{{ hive_class('catalog_input') }}" type="number" name="units[{{ line.itemId }}]" value="{{ line.units }}" min="0" max="{{ item.atMost(max) }}" inputmode="numeric">
         </label>
+        <input type="hidden" name="seen[{{ line.itemId }}]" value="{{ item.price.minor }}">
         <span class="{{ hive_class('cart_line_total') }}">{{ line.total.minor|hive_money(line.total.currency, locale) }}</span>
     {% endif %}
     <button class="{{ hive_class('cart_remove') }}" type="submit" form="hive-cart-remove" name="units[{{ line.itemId }}]" value="0" data-focus-key="remove-{{ line.itemId }}" aria-label="{{ 'yiggle_hive.shop.remove_item'|trans({ '{name}': line.name }, 'yiggle_hive') }}">{{ 'yiggle_hive.shop.remove'|trans({}, 'yiggle_hive') }}</button>

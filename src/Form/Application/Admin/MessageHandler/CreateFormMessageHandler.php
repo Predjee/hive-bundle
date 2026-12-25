@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\FormActivity;
 use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAggregateUpdater;
 use Yiggle\Hive\Form\Application\Admin\Message\CreateFormMessage;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Kind\UnknownFormKind;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
@@ -29,6 +30,7 @@ final readonly class CreateFormMessageHandler
         private FormRepositoryInterface $forms,
         private FormAggregateUpdater $updater,
         private FormActivityLogInterface $activity,
+        private FormKindStarter $starter,
         private FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
@@ -50,6 +52,9 @@ final readonly class CreateFormMessageHandler
         // A new form has no questions yet, so it cannot be online.
         $form->unpublish();
         $this->updater->apply($form, $message->input, $message->payload);
+        if ($message->input->steps === null) {
+            $this->starter->fill($form, $kind);
+        }
         $this->activity->record(FormActivity::created($form->getUuid(), $form->getTitle(), $message->payload));
 
         return $form;

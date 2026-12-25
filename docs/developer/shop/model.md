@@ -27,7 +27,7 @@ erDiagram
 | `hive_shop_prices` | product, item, currency, amount in cents (empty: the price ended), start. The newest row that has started is the price; older rows are the history. Rows are only added. |
 | `hive_shop_terms` | per product, and per variant where it differs: tax category and what kind of supply it is; only goods are sent |
 | `hive_reservations` | the forms' own table, with `shop:` and the item's id: submission, units, held until, state, units short |
-| `hive_shop_carts` | hash of the random token in the visitor's cookie, last changed |
+| `hive_shop_carts` | hash of the random token in the visitor's cookie, last changed, and the submission and moment of the last order placed with it |
 | `hive_shop_cart_lines` | cart, product, item, units, and the name and price the visitor saw: to name what is gone and to say that a price changed, never to charge; one line per item |
 | `hive_shop_zones`, `hive_shop_shipping_methods`, `hive_shop_shipping_rates` | countries, ways to deliver, price per zone and from which order amount it is free |
 | `hive_shop_fulfilments` | order, state, tracking link, moments |

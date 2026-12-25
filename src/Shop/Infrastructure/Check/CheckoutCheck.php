@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Infrastructure\Check;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
+
+/**
+ * Whether visitors can order what they put in their cart.
+ *
+ * @internal
+ */
+final readonly class CheckoutCheck implements SetupCheckInterface
+{
+    private const string LABEL = 'Shop checkout';
+
+    public function __construct(
+        private CheckoutFormsInterface $forms,
+        #[Autowire(param: 'yiggle_hive.shop.currency')]
+        private string $currency,
+        #[Autowire(param: 'kernel.default_locale')]
+        private string $defaultLocale,
+    ) {
+    }
+
+    #[\Override]
+    public function check(): array
+    {
+        $forms = $this->forms->online();
+        if ($forms === []) {
+            return [CheckResult::warning(self::LABEL, 'No checkout is online, so nobody can order: add one under Sales > Checkout and set its status to Online.')];
+        }
+        $results = [];
+        $perLocale = [];
+        foreach ($forms as $form) {
+            $locale = $form['locale'] ?? $this->defaultLocale;
+            $perLocale[$locale][] = $form['title'];
+            if (($form['currency'] ?? 'EUR') !== $this->currency) {
+                $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" is in %s, but the shop sells in %s: every order is refused. Change the currency on its Payment tab.', $form['title'], $form['currency'] ?? 'EUR', $this->currency));
+            }
+        }
+        foreach (array_filter($perLocale, static fn (array $titles): bool => \count($titles) > 1) as $locale => $titles) {
+            $results[] = CheckResult::warning(self::LABEL, \sprintf('More than one checkout is online in "%s"; visitors get the oldest, "%s".', $locale, $titles[0]));
+        }
+
+        return $results === [] ? [CheckResult::ok(self::LABEL, 'A checkout is online.')] : $results;
+    }
+}

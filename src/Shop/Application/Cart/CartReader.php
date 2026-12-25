@@ -27,12 +27,13 @@ final readonly class CartReader
      */
     public function of(?string $token, string $locale): CartView
     {
-        $lines = $token === null ? [] : $this->carts->find($token)?->getLines() ?? [];
+        $cart = $token === null ? null : $this->carts->find($token);
+        $lines = $cart?->getLines() ?? [];
         $products = [];
         foreach ($lines as $line) {
             $products[$line->getItemId()] = $line->getProductId();
         }
-        $items = $products === [] ? [] : $this->items->all($products, $locale);
+        $items = $products === [] ? [] : $this->items->all($products, $locale, $cart?->getOrderedWith());
 
         return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null), $lines), $this->prices->currency->code);
     }

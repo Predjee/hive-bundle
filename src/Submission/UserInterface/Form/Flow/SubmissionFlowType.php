@@ -15,6 +15,7 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
@@ -42,6 +43,7 @@ final class SubmissionFlowType extends AbstractFlowType
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ?SpamGuard $spamGuard = null,
+        private readonly FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
 
@@ -76,7 +78,7 @@ final class SubmissionFlowType extends AbstractFlowType
         ]);
 
         $builder->add('navigator', StepNavigatorType::class, [
-            'label_finish' => $hiveForm->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_hive.submission.flow.finish',
+            'label_finish' => $hiveForm->getCompletionMessages()->getSubmitLabel() ?: $this->kinds->defaultsOf($hiveForm)?->submitLabel() ?? 'yiggle_hive.submission.flow.finish',
             'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
             'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $hiveForm, $options['data_storage']),
             'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),

@@ -49,6 +49,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
 | `shop/_order.html.twig` | *Add to cart* on a product's page, or the hint to choose a variant first: `url`, `product`, `item` and `max`. The page is cached for every visitor, so show nothing of one visitor in it. The form submits into the Turbo frame `hive-cart-added` |
 | `shop/cart.html.twig`, `shop/_cart_line.html.twig` | The cart: `cart` is a `CartView` (`lines`, `total`, `units`, `orderable`), a line a `CartLineView` (`name`, `units`, `item`, `total`, `was` when the price changed, `onlyLeft`, `tooMany`, `forSale`). Blocks `empty` and `checkout`. A changed number redraws the Turbo frame `hive-cart` |
+| `shop/checkout.html.twig` | The page around the checkout form: `formId`. Blocks `back` and `form` |
 | `shop/_added.html.twig` | What came of adding to or changing the cart, below the button and on the cart |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
@@ -339,6 +340,8 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `cart_update` | `hive-cart__update` |
 | `cart_summary` | `hive-cart__summary` |
 | `cart_total` | `hive-cart__total` |
+| `cart_checkout` | `hive-cart__checkout` |
+| `checkout` | `hive-checkout` |
 | `cart_link` | `hive-cart-link` |
 | `cart_link_count` | `hive-cart-link__count` |
 | `catalog_paging` | `hive-catalog-paging` |

@@ -36,11 +36,12 @@ final readonly class SellableItems
     }
 
     /**
-     * @param array<string, string> $items product id by item id
+     * @param array<string, string> $items    product id by item id
+     * @param string|null           $ownOrder the submission of the cart's earlier order
      *
      * @return array<string, SellableItem> by item id; one that is not for sale is left out
      */
-    public function all(array $items, string $locale): array
+    public function all(array $items, string $locale, ?string $ownOrder = null): array
     {
         $productIds = array_values(array_unique($items));
         $products = [];
@@ -48,7 +49,7 @@ final readonly class SellableItems
             $products[$product->getId()] = $this->views->build($product, null, $locale);
         }
         $histories = $this->prices->histories($productIds);
-        $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)));
+        $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)), $ownOrder);
 
         $sellable = [];
         foreach ($items as $itemId => $productId) {

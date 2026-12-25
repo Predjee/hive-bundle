@@ -24,6 +24,8 @@ final class NavigationPositions
 
     public const int DISCOUNT_CODES = 20;
 
+    public const int CHECKOUT = 30;
+
     public const int CATALOG_PRODUCTS = 10;
 
     public const int CATALOG_CATEGORIES = 20;

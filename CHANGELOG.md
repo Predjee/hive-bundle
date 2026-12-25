@@ -12,11 +12,17 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Prices.** With `shop.enabled`, a product and each of its variants has a price: on the product page, in the variants'
   table and in import and export files. Every change is kept, so what something cost before stays known. Visitors see it
   on lists and product pages, with the lowest price of the last 30 days beside a reduction, and filter and sort on it. Units are held while an order is being paid, leave the stock when it is paid and come back with a
-  refund. Ordering follows in the next steps of this release.
+  refund.
 - **A cart.** *Add to cart* on the product page, a cart to change numbers in, and `{{ hive_cart_link() }}` for the site's
   header with the number of products. It works without JavaScript and beside a shared cache, says when a price changed or
   fewer are left, and is kept for `shop.cart_days` days. `yiggle:hive:clean-shop` deletes carts nobody uses. See
   [Selling products](docs/user/shop.md).
+- **A checkout.** *Sales > Checkout* holds the form a cart is ordered with. A new one works at once: name, address,
+  another delivery address, terms, and *Order and pay* on the last button. Nothing is ordered at a price or number the
+  visitor did not see. The cart is emptied when the order is paid, or placed to be paid later. A business abroad and a
+  customer outside the EU pay the price without VAT.
+- **Form kinds can start with fields.** `Form\Application\Kind\FormKindDefaultsInterface` gives a new form its fields
+  and the words on its last button.
 - **A delivery address.** Fields can be used for a delivery name, street, postal code, city and country. The VAT on goods
   that are sent follows the country they go to, and the order (`OrderInterface::getDeliveryAddress()`), the invoice and
   the e-invoice name the address. Without one every amount stays as it was. See
@@ -43,6 +49,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - A sale that takes the last unit clears the product's cached pages, so *Sold out* shows at once.
 - A product section of another slice (`ProductTabInterface`) can have choices that come from a service; the product page
   failed to open with one.
+- On a phone, the last step of a form that costs money shows the whole order above the button, not only the folded bar.
+- A required field that shows after a choice carries its asterisk.
+- The two buttons after a failed payment no longer touch.
 
 ## [0.9.0] - 2026-12-25
 

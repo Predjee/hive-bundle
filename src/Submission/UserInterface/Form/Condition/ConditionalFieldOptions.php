@@ -13,6 +13,8 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
  */
 final readonly class ConditionalFieldOptions
 {
+    private const string REQUIRED_WHEN_SHOWN = 'data-hive-required-when-shown';
+
     public function __construct(
         private ConditionEvaluatorInterface $evaluator,
         private ConditionRowAttributes $attributes,
@@ -20,7 +22,8 @@ final readonly class ConditionalFieldOptions
     }
 
     /**
-     * Hidden fields stay rendered so the condition controller can reveal them, but are unmapped and unvalidated.
+     * Hidden fields stay rendered so the condition controller can reveal them, but are unmapped and unvalidated. A
+     * required one keeps its mark: once revealed, the visitor sees that it needs an answer.
      *
      * @param array<string, mixed> $fieldOptions
      * @param array<string, mixed> $config
@@ -29,6 +32,13 @@ final readonly class ConditionalFieldOptions
      */
     public function hidden(array $fieldOptions, array $config = [], string $ownStep = '', array $visibleAnswers = []): array
     {
+        if (($fieldOptions['required'] ?? false) === true) {
+            $fieldOptions['row_attr'] = [
+                ...(\is_array($fieldOptions['row_attr'] ?? null) ? $fieldOptions['row_attr'] : []),
+                self::REQUIRED_WHEN_SHOWN => '1',
+            ];
+        }
+
         return [
             ...$this->withOptionAttributes($fieldOptions, $this->attributes->forOptions($ownStep, $config, $visibleAnswers)),
             'mapped' => false,

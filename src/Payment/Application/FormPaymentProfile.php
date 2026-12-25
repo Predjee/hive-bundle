@@ -56,7 +56,8 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     #[\Override]
     public function showsReceipt(FormInterface $form): bool
     {
-        return $this->settings->settingsFor($form)->getShowReceipt();
+        // What a cart holds is not among the answers, so the visitor always sees it before paying.
+        return $this->settings->settingsFor($form)->getShowReceipt() || $this->charges->sellsFromElsewhere($form);
     }
 
     #[\Override]

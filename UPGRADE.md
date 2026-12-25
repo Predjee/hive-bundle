@@ -26,6 +26,11 @@
 7. **Your own tax regime.** `TaxTransaction` has a `delivery` address, null unless goods go to another one than the
    customer's. A regime that taxes goods where they arrive reads it. `FieldRole` has five delivery cases, so a `match`
    over it needs them.
+8. **Your own order line source.** A buyer who pays no VAT (reverse charge, export) now pays the unit price without your
+   own VAT; before, they paid the full amount at 0%. `SourcePrice` has `includesTax`, `false` for prices without VAT.
+   The order summary always shows on a form with a source.
+9. **Your own `submission/flow/_success.html.twig` or `payment/flow/_payment_result.html.twig`.** With the shop on, use
+   `hive_form_defaults(hiveForm)`: a checkout has no *Fill in again*, and its own words to start over.
 
 ## 0.8 to 0.9
 

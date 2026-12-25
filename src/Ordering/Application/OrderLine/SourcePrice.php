@@ -22,6 +22,7 @@ final readonly class SourcePrice
         public ?TaxCategory $taxCategory = null,
         public ?string $currency = null,
         public ?SupplyKind $supplyKind = null,
+        public bool $includesTax = true,
     ) {
         if ($unitMinor < 0 || $unitMinor > self::MAX_UNIT_MINOR) {
             throw new \InvalidArgumentException(\sprintf('A line\'s unit price is 0 to %d cents.', self::MAX_UNIT_MINOR));

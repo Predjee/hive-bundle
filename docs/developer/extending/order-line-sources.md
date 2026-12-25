@@ -13,7 +13,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
 | `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, price, item reference, description. |
-| `Ordering\Application\OrderLine\SourcePrice` | Its price: unit price in minor units, tax category, currency, supply kind. |
+| `Ordering\Application\OrderLine\SourcePrice` | Its price: unit price in minor units, tax category, currency, supply kind, and whether VAT is in it. |
 | `Form\Domain\Model\FormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 | `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` is admission. |
@@ -74,7 +74,8 @@ registered never adds lines.
 
 ## Prices, VAT and availability
 
-- `unitMinor` includes VAT when the line has a tax category. The VAT rate is decided like for any other line, from the
+- `unitMinor` includes VAT when the line has a tax category, unless `includesTax` is `false`. A buyer who pays no VAT
+  (reverse charge, export) pays the price without the seller's own VAT. The VAT rate is decided like for any other line, from the
   seller, the customer and the date.
 - The lines are stored on the order (`hive_order_lines`) with the source key as `line-source:<key>` and their item
   reference. Changing the cart afterwards does not change the order.

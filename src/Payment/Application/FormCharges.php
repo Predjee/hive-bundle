@@ -32,7 +32,15 @@ final readonly class FormCharges
      */
     public function pricedBesidesFixedAmount(FormInterface $form): bool
     {
-        return $this->prices->onFields($form) || $this->lineSources->servesKind($form->getKind());
+        return $this->prices->onFields($form) || $this->sellsFromElsewhere($form);
+    }
+
+    /**
+     * Whether something besides its fields, such as a cart, adds what it sells.
+     */
+    public function sellsFromElsewhere(FormInterface $form): bool
+    {
+        return $this->lineSources->servesKind($form->getKind());
     }
 
     public function collectsOnline(FormInterface $form): bool

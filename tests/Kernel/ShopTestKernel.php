@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Tests\Kernel;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 
@@ -34,6 +36,8 @@ final class ShopTestKernel extends CatalogSearchTestKernel
         parent::configureContainer($container, $loader);
         $container->setAlias('test.shop_availability', ShopAvailability::class)->setPublic(true);
         $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
+        $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
+        $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 
         $container->loadFromExtension($this->configurationKey(), [
             'commerce' => [

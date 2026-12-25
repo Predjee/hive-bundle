@@ -100,6 +100,9 @@ final class FormAdmin extends Admin
         $navigationItemCollection->add($forms);
 
         foreach ($this->kindViews->navigations() as $key => $navigation) {
+            if (! $navigation->inMenu) {
+                continue;
+            }
             $item = new NavigationItem($navigation->label);
             $item->setIcon($navigation->icon);
             $item->setPosition($navigation->position);

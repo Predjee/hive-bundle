@@ -9,17 +9,21 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCheckoutForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
+use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
 
 /*
  * Shop context: selling catalogue items. Registers nothing while yiggle_hive.shop.enabled is false.
@@ -47,6 +51,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
         ]);
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
+    $services->alias(CheckoutFormsInterface::class, DoctrineCheckoutForms::class);
+    $services->alias(CurrentCartInterface::class, RequestCart::class);
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);

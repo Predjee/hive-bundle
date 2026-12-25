@@ -31,6 +31,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTabScreens;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FieldCapabilityRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindRules;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
@@ -200,6 +201,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(AdminConditionParser::class);
         $services->set(FieldCapabilityRules::class);
         $services->set(FormKindRules::class);
+        $services->set(FormKindStarter::class);
         $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(FormAggregateUpdater::class);

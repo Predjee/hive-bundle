@@ -38,8 +38,10 @@ final class PendingReceipt
     /**
      * @param Config $config the field's tax settings: its category, what it sells and whether its prices exclude tax
      * @param \Closure(PricedAmount): ReceiptLine $line
+     * @param int|null $units how many the amount is for, of a price that loses the seller's own tax for a buyer who pays
+     *                        none, such as a product sold to a business abroad; null keeps the amount as it is
      */
-    public function addTaxed(int $cents, array $config, \Closure $line, ?TaxCategory $itemCategory = null, ?SupplyKind $itemSupplyKind = null): void
+    public function addTaxed(int $cents, array $config, \Closure $line, ?TaxCategory $itemCategory = null, ?SupplyKind $itemSupplyKind = null, ?int $units = null): void
     {
         $category = $itemCategory ?? TaxCategory::fromConfig($config[TaxCategory::CONFIG_KEY] ?? null);
         if ($category === null) {
@@ -50,7 +52,7 @@ final class PendingReceipt
 
         $includesTax = ($config[TaxCategory::PRICES_EXCLUDE_TAX_KEY] ?? false) !== true;
         $kind = $itemSupplyKind ?? SupplyKind::fromConfig($config[SupplyKind::CONFIG_KEY] ?? null) ?? SupplyKind::Admission;
-        $this->lines[] = new TaxedLine($cents, $category, $includesTax, $kind, $line);
+        $this->lines[] = new TaxedLine($cents, $category, $includesTax, $kind, $line, $units);
     }
 
     /**
@@ -66,12 +68,25 @@ final class PendingReceipt
         }
         $profile = $taxLines === [] ? null : $customer();
         $quote = $profile === null ? null : $taxes->quote($profile, $taxLines, $delivery());
+        $home = $this->homeQuote($taxes, $quote, $taxLines);
         $receipt = new ReceiptLines(BuyerKind::fromBusiness($profile->business ?? false));
         foreach ($this->lines as $index => $line) {
-            $receipt->add($line instanceof ReceiptLine ? $line : self::priced($line, self::key($index), $quote));
+            $receipt->add($line instanceof ReceiptLine ? $line : self::priced($line, self::key($index), $quote, $home));
         }
 
         return $receipt;
+    }
+
+    /**
+     * What a buyer at home would pay, only when a line loses that tax.
+     *
+     * @param list<TaxLine> $taxLines
+     */
+    private function homeQuote(TaxQuoter $taxes, ?TaxQuote $quote, array $taxLines): ?TaxQuote
+    {
+        return $quote !== null && array_any($this->lines, static fn (ReceiptLine|TaxedLine $line, int $index): bool => $line instanceof TaxedLine && $line->losesTax($quote->decisionFor(self::key($index))))
+            ? $taxes->quote(new CustomerTaxProfile(), $taxLines)
+            : null;
     }
 
     /**
@@ -92,10 +107,14 @@ final class PendingReceipt
     /**
      * Its amount as entered without a tax quote, else with the tax the quote decided for it.
      */
-    private static function priced(TaxedLine $line, string $key, ?TaxQuote $quote): ReceiptLine
+    private static function priced(TaxedLine $line, string $key, ?TaxQuote $quote, ?TaxQuote $home): ReceiptLine
     {
         if ($quote === null) {
             return ($line->line)(new PricedAmount($line->minor, [], $line->includesTax));
+        }
+        $untaxed = $home === null ? null : $line->withoutTax($quote->decisionFor($key), $home->decisionFor($key));
+        if ($untaxed !== null) {
+            return ($line->line)($untaxed);
         }
         $part = VatPart::forLine($quote->decisionFor($key), $line->minor, $line->includesTax);
 

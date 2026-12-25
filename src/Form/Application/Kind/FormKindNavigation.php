@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
  * `label` is a translation key (domain `admin`), `icon` a Sulu icon such as `su-shop`, and `position` its place among
- * Sulu's top-level items.
+ * Sulu's top-level items. Without `inMenu` the kind has its list, and your own Sulu admin puts the item where it fits.
  *
  * @api
  */
@@ -16,6 +16,7 @@ final readonly class FormKindNavigation
         public string $label,
         public string $icon = 'su-list-check',
         public int $position = 36,
+        public bool $inMenu = true,
     ) {
     }
 }

@@ -47,7 +47,8 @@ Checking the code against the shop's needs shows these gaps:
    beside the product tab, columns in import and export, numbers in the search document, and stock that can be put
    back. The catalogue still depends on `Shared` only.
    Prices are entered and shown with VAT, unless the shop settings say that it sells to businesses only: consumers have
-   to read what they pay, so it is no setting of its own.
+   to read what they pay, so it is no setting of its own. A buyer who pays no VAT, a business abroad or an export,
+   pays the price without the seller's own VAT.
 5. **The cart is a table of its own, not an order in a draft state.** Orders here are written once and never
    recalculated; Sylius' draft order would end that.
 6. **An order can have a delivery address.** It is asked with field roles like the billing address, and VAT on goods
@@ -60,6 +61,9 @@ Checking the code against the shop's needs shows these gaps:
    the shop works out the earlier one.
 9. **A consumer can withdraw online.** The shop ships the withdrawal function EU law asks of web shops, as a form that
    ends in a request on the order; the editor decides on the refund.
+10. **The checkout is a form, found by being online.** The visitor gets the online form of the kind *checkout* in their
+   language, so there is no setting that can point to a form that is gone. Nothing is ordered that differs from what the
+   visitor saw: a changed price, fewer units or a missing line sends them back to the cart.
 
 Not in the first version: several storefronts, price lists per customer group, tiered prices, several warehouses,
 partial shipments, carrier integrations and catalogue promotions as rules.

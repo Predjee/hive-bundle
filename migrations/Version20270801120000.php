@@ -80,6 +80,15 @@ final class Version20270801120000 extends AbstractMigration
                         'length' => 64,
                     ]],
                 'used_at' => [Types::DATETIME_IMMUTABLE, []],
+                'ordered_with' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'ordered_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
             ],
             'primary' => ['id'],
             'unique' => [
@@ -87,6 +96,7 @@ final class Version20270801120000 extends AbstractMigration
             ],
             'indexes' => [
                 'hive_shop_carts_used' => ['used_at'],
+                'hive_shop_carts_ordered' => ['ordered_with'],
             ],
         ],
         'hive_shop_cart_lines' => [

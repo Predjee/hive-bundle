@@ -3,7 +3,7 @@
     <div class="{{ hive_class('status_card') }}">
         <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.commerce.payment.success_title'|trans }}</{{ hive_heading() }}>
         <div class="{{ hive_class('status_text') }}">
-            {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : 'yiggle_hive.commerce.payment.success_text'|trans }}
+            {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : (hive_form_defaults(hiveForm).successText ?? 'yiggle_hive.commerce.payment.success_text')|trans }}
         </div>
 
         {% set answers = answers|default(null) %}
@@ -19,10 +19,11 @@
         {% endif %}
 
         {% set successLink = hiveForm.completionMessages.successLink.href|default(null) %}
-        {% if successLink or formAction|default(null) %}
+        {% set again = hive_form_defaults(hiveForm) ? null : formAction|default(null) %}
+        {% if successLink or again %}
             <div class="{{ hive_class('status_actions') }}">
                 {% if successLink %}<sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ successLink }}" type="button" />{% endif %}
-                {% if formAction|default(null) %}<a class="{{ hive_class('button_secondary') }}" href="{{ formAction }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>{% endif %}
+                {% if again %}<a class="{{ hive_class('button_secondary') }}" href="{{ again }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>{% endif %}
             </div>
         {% endif %}
     </div>

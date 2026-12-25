@@ -87,6 +87,9 @@ return static function (DeptracConfig $config): void {
         'Invoicing' => [
             'Infrastructure' => [['Payment', 'Infrastructure']],
         ],
+        'Shop' => [
+            'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure']],
+        ],
     ];
 
     $layers = [];

@@ -34,6 +34,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTabScreens;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FieldCapabilityRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindRules;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
@@ -251,6 +252,8 @@ return static function (ContainerConfigurator $container): void {
         ->autowire();
 
     $services->set(FormKindRules::class)
+        ->autowire();
+    $services->set(FormKindStarter::class)
         ->autowire();
 
     $services->set(FormStructureRules::class)

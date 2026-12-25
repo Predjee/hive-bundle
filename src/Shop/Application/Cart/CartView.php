@@ -39,6 +39,14 @@ final readonly class CartView
         return array_sum(array_map(static fn (CartLineView $line): int => $line->isForSale() ? $line->units : 0, $this->lines));
     }
 
+    /**
+     * Whether it can be ordered with nothing left to tell the visitor first.
+     */
+    public function isReady(): bool
+    {
+        return $this->lines !== [] && array_all($this->lines, static fn (CartLineView $line): bool => $line->isOrderable() && $line->was === null);
+    }
+
     public function isOrderable(): bool
     {
         return $this->units() > 0 && ! array_any($this->lines, static fn (CartLineView $line): bool => $line->isTooMany());

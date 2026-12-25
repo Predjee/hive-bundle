@@ -27,6 +27,11 @@ interface CartRepositoryInterface
     public function change(string $token, callable $change): mixed;
 
     /**
+     * Settles the cart an order was placed with, when there still is one.
+     */
+    public function settle(string $submissionUuid): void;
+
+    /**
      * @return int how many carts were removed
      */
     public function removeUnusedSince(\DateTimeImmutable $moment): int;

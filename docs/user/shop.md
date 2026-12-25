@@ -33,3 +33,31 @@ A cart reserves nothing: units are set aside when the order is placed. The cart 
 cookie, set when the first product is added, for 30 days after the last change (`shop.cart_days`).
 
 A cart holds at most 50 different products, and 999 units of each.
+
+## Let visitors order
+
+1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
+   address, *Deliver to another address*, remarks and the terms. Who you sell to, in the
+   [shop settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
+2. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
+   remove questions like on any form.
+3. On *Payment*, choose how visitors pay. The currency has to be the shop's.
+4. Set the status to *Online*. The cart now has a *Checkout* button.
+
+Make one checkout per language; a visitor gets the one in their language, else another that is online.
+`yiggle:hive:check` says when none is online, when two share a language and when the currency differs.
+
+The last button says *Order and pay*. In the EU a shop's button has to say that ordering means paying, so keep that
+meaning when you choose other words. Have your terms and these texts checked for your country.
+
+- **Changed meanwhile.** When a price rose or fewer units are left between the cart and the last button, nothing is
+  ordered. The visitor goes back to the cart and sees what changed.
+- **Units.** An order holds its units while it is being paid, for as long as places on a form
+  (`capacity.reservation_minutes`). An order you let customers pay later takes its units at once; cancel it to get them
+  back.
+- **VAT.** Goods follow the address they go to. A business abroad with a valid VAT number and a customer outside the EU
+  pay the price without VAT.
+- **After ordering.** The customer gets a confirmation with what they ordered. The cart is emptied when the order is
+  paid, or placed to be paid later; after a failed payment everything is still in it.
+
+Orders come in under *Forms*' submissions of the checkout, like any paid form.

@@ -20,6 +20,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 #[ORM\Table(name: 'hive_shop_carts')]
 #[ORM\UniqueConstraint(name: 'hive_shop_carts_token', columns: ['token_hash'])]
 #[ORM\Index(name: 'hive_shop_carts_used', columns: ['used_at'])]
+#[ORM\Index(name: 'hive_shop_carts_ordered', columns: ['ordered_with'])]
 final class Cart
 {
     public const int MAX_LINES = 50;
@@ -29,6 +30,12 @@ final class Cart
     #[ORM\Id]
     #[ORM\Column(name: 'id', length: 36)]
     private string $id;
+
+    #[ORM\Column(name: 'ordered_with', length: 36, nullable: true)]
+    private ?string $orderedWith = null;
+
+    #[ORM\Column(name: 'ordered_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $orderedAt = null;
 
     /**
      * @var Collection<int, CartLine>
@@ -98,6 +105,36 @@ final class Cart
             $this->lines->add($line);
         }
         $line->want($units, $name, $seen);
+    }
+
+    /**
+     * The submission of the last order placed with it, paid or not.
+     */
+    public function getOrderedWith(): ?string
+    {
+        return $this->orderedWith;
+    }
+
+    /**
+     * An order was placed and waits for its payment. The products stay, so a visitor whose payment fails can try again.
+     */
+    public function order(string $submissionUuid, \DateTimeImmutable $at): void
+    {
+        $this->orderedWith = $submissionUuid;
+        $this->orderedAt = $at;
+        $this->usedAt = $at;
+    }
+
+    /**
+     * Its order is settled. What the visitor changed after ordering is for a next order and stays.
+     */
+    public function settle(): void
+    {
+        if ($this->orderedAt?->getTimestamp() === $this->usedAt->getTimestamp()) {
+            $this->lines->clear();
+        }
+        $this->orderedWith = null;
+        $this->orderedAt = null;
     }
 
     public function remove(string $itemId): void

@@ -47,6 +47,11 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         $session->set($this->key($formId) . '_status', $status->value);
     }
 
+    public function hasEnded(string $formId): bool
+    {
+        return $this->getSubmissionUuid($formId) !== null || $this->existingSession()?->get($this->key($formId)) === true;
+    }
+
     public function getSubmissionUuid(string $formId): ?string
     {
         $uuid = $this->existingSession()?->get($this->key($formId) . '_submission');

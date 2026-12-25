@@ -55,13 +55,18 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
 
     /**
      * @param list<string> $itemIds
+     * @param string|null  $ownOrder the submission of an earlier order of the same visitor; what it holds is theirs
      *
      * @return array<string, int> by item, of those whose stock is counted
      */
-    public function leftOf(array $itemIds): array
+    public function leftOf(array $itemIds, ?string $ownOrder = null): array
     {
+        $now = $this->clock->now();
         $onHand = $this->stock->onHandOf($itemIds);
-        $waiting = $onHand === [] ? [] : $this->reservations->waitingByItem(self::PREFIX, $this->clock->now());
+        $waiting = $onHand === [] ? [] : $this->reservations->waitingByItem(self::PREFIX, $now);
+        foreach ($waiting === [] || $ownOrder === null ? [] : $this->reservations->forSubmission($ownOrder, self::PREFIX) as $own) {
+            $waiting[$own->getItem()->value] = ($waiting[$own->getItem()->value] ?? 0) - ($own->isWaitingAt($now) ? $own->getQuantity() : 0);
+        }
         $left = [];
         foreach ($onHand as $itemId => $units) {
             $left[$itemId] = max(0, $units - ($waiting[self::PREFIX . $itemId] ?? 0));

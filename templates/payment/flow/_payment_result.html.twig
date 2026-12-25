@@ -1,5 +1,6 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% set pending = completionStatus in ['open', 'pending'] %}
+{% set startOver = hive_form_defaults(hiveForm).startOverLabel ?? 'yiggle_hive.submission.flow.fill_in_again' %}
 <div class="{{ hive_class('status') }}" role="status">
     <div class="{{ hive_class('status_card') }}">
         {% if completionStatus == 'refunded' %}
@@ -15,11 +16,11 @@
                 {% if completionStatus in ['cancelled', 'failed', 'expired'] %}
                     <button class="{{ hive_class('button_primary') }}" type="submit" name="hive_retry" value="1">{{ 'yiggle_hive.commerce.payment.retry'|trans }}</button>
                 {% endif %}
-                <button class="{{ hive_class('button_secondary') }}" type="submit" name="hive_again" value="1">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</button>
+                <button class="{{ hive_class('button_secondary') }}" type="submit" name="hive_again" value="1">{{ startOver|trans }}</button>
             </form>
         {% elseif formAction %}
             <div class="{{ hive_class('status_actions') }}">
-                <a class="{{ hive_class('button_secondary') }}" href="{{ formAction }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>
+                <a class="{{ hive_class('button_secondary') }}" href="{{ formAction }}">{{ startOver|trans }}</a>
             </div>
         {% endif %}
     </div>
