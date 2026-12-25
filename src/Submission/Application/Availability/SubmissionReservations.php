@@ -88,6 +88,28 @@ final readonly class SubmissionReservations
     }
 
     /**
+     * Gives back these units where the availability keeps count of them, and everything the submission holds where it
+     * does not.
+     *
+     * @param array<string, positive-int> $units by item reference
+     */
+    public function releaseUnits(SubmissionInterface $submission, array $units): void
+    {
+        foreach ($this->availabilities as $availability) {
+            if (! $availability instanceof ReleasesUnitsInterface) {
+                $availability->release($submission->getUuid());
+                continue;
+            }
+            foreach ($units as $reference => $quantity) {
+                $item = new ItemReference((string) $reference);
+                if ($availability->supports($item)) {
+                    $availability->releaseUnits($item, $quantity, $submission->getUuid());
+                }
+            }
+        }
+    }
+
+    /**
      * The largest quantity of one of its items, so a registration with a place on the form and on an option counts
      * once.
      */

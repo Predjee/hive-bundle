@@ -35,4 +35,10 @@ interface StockInterface
      * @throws NotEnoughStock
      */
     public function take(string $itemId, int $quantity): void;
+
+    /**
+     * Puts units back that can be sold again, such as returned ones; an item whose stock is not counted is left as it
+     * is.
+     */
+    public function putBack(string $itemId, int $quantity): void;
 }

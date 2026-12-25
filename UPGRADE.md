@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.9 to 0.10
+
+### Steps
+
+1. **Your own stock.** A class that implements `Catalog\Application\Stock\StockInterface` adds
+   `putBack(string $itemId, int $quantity): void`: units that can be sold again, nothing for an item that is not
+   counted. An `AvailabilityInterface` keeps working as it is; implement `ReleasesUnitsInterface` instead when a refund
+   of one of several units should free only that one.
+
 ## 0.8 to 0.9
 
 ### Steps

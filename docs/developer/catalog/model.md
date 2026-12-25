@@ -75,7 +75,7 @@ A sellable item (a product without variants, or a variant) is counted in `hive_c
 always available. Stock is no property and does not count towards completeness. Setting a count saves with the
 product's flush; adding and taking units is one `UPDATE` that refuses to go below zero, so parallel sales never take
 the last unit twice and parallel deliveries lose nothing. A copy starts uncounted; the trash keeps the counts and a
-restore brings them back. Read and take stock through `StockInterface` (`@api`); every change dispatches
+restore brings them back. Read, take and put back stock through `StockInterface` (`@api`); every change dispatches
 `StockChangedEvent` and queues the product for the search index.
 
 Products and variants have no draft or live stage and no versions ([ADR 053](../../adr/053-catalog-model-after-sulu-product-bundle.md)

@@ -7,6 +7,7 @@
 | `@api` type | Role |
 |-------------|------|
 | `Submission\Application\Availability\AvailabilityInterface` | Units left of an item, and reserving, confirming and releasing them for a submission. Implement it for your own stock. |
+| `Submission\Application\Availability\ReleasesUnitsInterface` | Extends it with `releaseUnits()`, for stock that counts units: a refund of one of two units frees one. |
 | `Submission\Application\Availability\ItemUnavailable` | Thrown by `reserve()` when fewer units are left than asked. |
 | `Submission\Domain\Model\ItemReference` | What a reservation holds units of: `form:…` for the bundle's own items, anything else for yours. |
 
@@ -26,7 +27,9 @@ form's row lock, so two visitors can never take the last place:
    inbox, the organisation mail and the form overview. Your own availability decides how to report an overbooking.
 4. **Release** when the latest payment fails, expires or is cancelled, or when it could not start. An editor who
    refunds an order can also tick *Release the place for someone else* in the refund dialog; the places are released
-   once the provider confirms the refund (`OrderRefundedEvent`).
+   once the provider confirms the refund (`OrderRefundedEvent`). An availability that implements
+   `ReleasesUnitsInterface` gets back only the refunded units of its items, so none for a refund of an amount; any
+   other one releases all the submission holds.
 
 Reservations are stored in `hive_reservations`, one row per submission and item. Only a stored submission reserves;
 viewing a form or filling it in never holds anything, so opening many sessions cannot block stock.
@@ -83,6 +86,5 @@ Rules for an implementation:
 - `reserve()` receives `$until`; let holds expire on their own, since a visitor who leaves never calls release.
 - `confirm()` and `release()` are called for every submission, also ones without your items: do nothing then.
 - The bundle's own references (`form:`) are handled by the bundle; do not claim them.
-
-In 1.0 the bundle reserves only its own items. Option sources that give an option your item reference follow with
-the shop extension points.
+- When customers can buy several units, implement `ReleasesUnitsInterface` and give back never more than the submission
+  still holds.

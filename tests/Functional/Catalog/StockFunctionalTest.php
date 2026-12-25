@@ -55,12 +55,14 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(8, $this->dispatch(new AdjustStockMessage($poster->getId(), 3)));
         $this->stock()->take($poster->getId(), 8);
         self::assertSame(0, $this->stock()->onHand($poster->getId()));
+        $this->stock()->putBack($poster->getId(), 2);
+        $this->stock()->take($poster->getId(), 2);
 
         $this->expectException(NotEnoughStock::class);
         try {
             $this->stock()->take($poster->getId(), 1);
         } finally {
-            self::assertSame([[null, 5], [5, 8], [8, 0]], array_map(static fn (StockChangedEvent $event): array => [$event->previous, $event->onHand], $this->events));
+            self::assertSame([[null, 5], [5, 8], [8, 0], [0, 2], [2, 0]], array_map(static fn (StockChangedEvent $event): array => [$event->previous, $event->onHand], $this->events));
         }
     }
 
@@ -69,6 +71,7 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
         $poster = $this->product($this->type('Poster'), 'POSTER');
 
         $this->stock()->take($poster->getId(), 100);
+        $this->stock()->putBack($poster->getId(), 2);
         self::assertNull($this->stock()->onHand($poster->getId()));
         $this->dispatch(new SetStockMessage($poster->getId(), 2));
         $this->dispatch(new SetStockMessage($poster->getId(), null));

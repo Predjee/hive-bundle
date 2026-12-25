@@ -32,7 +32,18 @@ final readonly class CatalogStock implements StockInterface
     #[\Override]
     public function take(string $itemId, int $quantity): void
     {
-        $changed = $this->stock->adjust($itemId, -max(0, $quantity));
+        $this->move($itemId, -max(0, $quantity));
+    }
+
+    #[\Override]
+    public function putBack(string $itemId, int $quantity): void
+    {
+        $this->move($itemId, max(0, $quantity));
+    }
+
+    private function move(string $itemId, int $delta): void
+    {
+        $changed = $this->stock->adjust($itemId, $delta);
         if ($changed !== null) {
             $this->writer->changed($itemId, $changed);
         }

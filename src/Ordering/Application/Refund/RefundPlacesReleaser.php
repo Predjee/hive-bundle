@@ -6,7 +6,9 @@ namespace Yiggle\Hive\Ordering\Application\Refund;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 
 /**
@@ -25,7 +27,25 @@ final readonly class RefundPlacesReleaser
     public function __invoke(OrderRefundedEvent $event): void
     {
         if (Refund::of($event->refund)->releasesPlaces()) {
-            $this->reservations->release($event->order->getSubmission());
+            $this->reservations->releaseUnits($event->order->getSubmission(), self::units($event->order, $event->refund));
         }
+    }
+
+    /**
+     * @return array<string, positive-int> refunded units by item reference
+     */
+    private static function units(OrderInterface $order, RefundInterface $refund): array
+    {
+        $quantities = $refund->getQuantities();
+        $units = [];
+        foreach ($order->getLines() as $line) {
+            $reference = $line->getItemReference();
+            $quantity = $quantities[(int) $line->getId()] ?? 0;
+            if ($reference !== null && $quantity > 0) {
+                $units[$reference] = ($units[$reference] ?? 0) + $quantity;
+            }
+        }
+
+        return $units;
     }
 }

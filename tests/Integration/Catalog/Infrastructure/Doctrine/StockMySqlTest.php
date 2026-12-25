@@ -69,6 +69,13 @@ final class StockMySqlTest extends MySqlConcurrencyTestCase
         self::assertSame(13, $this->onHand());
     }
 
+    public function testAReturnBesideASaleLosesNoUnit(): void
+    {
+        ParallelProcesses::run(self::REQUEST, [['return', self::VARIANT, '3'], ['take', self::VARIANT, '1']], ['returned', 'taken']);
+
+        self::assertSame(3, $this->onHand());
+    }
+
     public function testARemovedVariantOrProductTakesItsCountAlong(): void
     {
         $this->connection->delete('hive_catalog_variants', [

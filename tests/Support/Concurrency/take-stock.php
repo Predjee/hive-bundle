@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// For StockMySqlTest: takes or adds units of an item. Prints "taken", "short" or "added".
+// For StockMySqlTest: takes, adds or puts back units of an item. Prints "taken", "short", "added" or "returned".
 
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
@@ -23,7 +23,10 @@ assert($repository instanceof StockRepositoryInterface);
 time_sleep_until((float) $startAt);
 
 try {
-    if ($action === 'add') {
+    if ($action === 'return') {
+        $stock->putBack($itemId, (int) $units);
+        echo 'returned';
+    } elseif ($action === 'add') {
         $repository->adjust($itemId, (int) $units);
         echo 'added';
     } else {

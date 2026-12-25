@@ -80,7 +80,7 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Send a submission's mails again, or test mails to an address. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Validate and sign return URLs, for example in a payment provider. |
 | `Payment\Domain\Repository\SubmissionPaymentRepositoryInterface`, `Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface` | Read payment attempts and price settings. Commerce only. |
-| `Catalog\Application\Stock\StockInterface` | Read how many units of a product without variants or a variant are on hand (`null`: not counted, always available), or of several at once with `onHandOf()`, and take sold units; `take()` throws `Catalog\Domain\Model\NotEnoughStock` and changes nothing when too few are left. Catalog only. |
+| `Catalog\Application\Stock\StockInterface` | Read how many units of a product without variants or a variant are on hand (`null`: not counted, always available), or of several at once with `onHandOf()`, take sold units and put returned ones back; `take()` throws `Catalog\Domain\Model\NotEnoughStock` and changes nothing when too few are left. Catalog only. |
 
 Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface`
 ([Completion gates](extending/completion-gates.md)), `Submission\Application\Security\CaptchaVerifierInterface`

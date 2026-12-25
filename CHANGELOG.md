@@ -7,6 +7,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
+  safe beside parallel sales.
+- **Refunding part of an order frees part of its stock.** An availability that implements
+  `Submission\Application\Availability\ReleasesUnitsInterface` gets back only the refunded units.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added
