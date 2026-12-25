@@ -40,6 +40,63 @@ final class Version20270801120000 extends AbstractMigration
      * @var array<string, TableSpec>
      */
     private const array SHOP_TABLES = [
+        'hive_shop_fulfilments' => [
+            'columns' => [
+                'order_id' => self::UUID,
+                'submission_uuid' => self::UUID,
+                'way' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'method' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'state' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'tracking_url' => [
+                    Types::STRING, [
+                        'length' => 2000,
+                        'notnull' => false,
+                    ]],
+                'changed_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['order_id'],
+            'unique' => [
+                'hive_shop_fulfilments_submission' => ['submission_uuid'],
+            ],
+            'indexes' => [
+                'hive_shop_fulfilments_state' => ['state'],
+            ],
+            'foreignKeys' => [
+                'FK_271CB8F58D9F6D38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
+            ],
+        ],
+        'hive_shop_delivery_methods' => [
+            'columns' => [
+                'id' => self::UUID,
+                'names' => [Types::JSON, []],
+                'way' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'tax_category' => self::OPTIONAL_CODE,
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+                'rates' => [Types::JSON, []],
+                'position' => [Types::INTEGER, []],
+                'is_active' => [Types::BOOLEAN, []],
+            ],
+            'primary' => ['id'],
+        ],
         'hive_shop_prices' => [
             'columns' => [
                 'id' => self::UUID,

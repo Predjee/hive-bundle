@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
 
 /**
  * *Catalogue > Products*: the list, the add form and a product with its details and variants, per locale.
@@ -112,7 +113,7 @@ final readonly class ProductViews
                 ->setBackView(CatalogAdminKeys::PRODUCTS_LIST_VIEW)
                 ->setTitleProperty(ProductFormData::field(Attribute::NAME)));
         }
-        $views->add(CatalogDocument::of($this->views, self::ADD, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $canAdd ? [new ToolbarAction('sulu_admin.save')] : [], self::EDIT)
+        $views->add(RecordDocument::of($this->views, self::ADD, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $canAdd ? [new ToolbarAction('sulu_admin.save')] : [], self::EDIT)
             ->setOption('formKey', CatalogAdminKeys::FORM_PRODUCT_ADD));
     }
 

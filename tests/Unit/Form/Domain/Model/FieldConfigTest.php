@@ -130,6 +130,8 @@ final class FieldConfigTest extends TestCase
                 'supplyKind' => null,
                 'itemReference' => null,
                 'soldOut' => false,
+                'offered' => true,
+                'hint' => null,
             ],
             [
                 'label' => 'Ten km',
@@ -142,6 +144,8 @@ final class FieldConfigTest extends TestCase
                 'supplyKind' => null,
                 'itemReference' => null,
                 'soldOut' => false,
+                'offered' => true,
+                'hint' => null,
             ],
         ], $config->options());
     }

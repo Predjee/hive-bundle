@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
@@ -127,11 +128,46 @@ final readonly class SubmissionReservations
     }
 
     /**
+     * It reserved items of another availability only, such as products of a shop, and no places of a form.
+     */
+    public function isOrderOfItems(SubmissionInterface $submission): bool
+    {
+        $reservations = $this->reservations->forSubmission($submission->getUuid());
+
+        return $reservations !== [] && array_all($reservations, static fn (Reservation $reservation): bool => $reservation->getItem()->formUuid() === null);
+    }
+
+    /**
      * Its payment completed after its hold lapsed and the places were taken by then.
      */
     public function placesOverLimit(SubmissionInterface $submission): int
     {
-        return $this->reservations->overLimitBySubmission([$submission->getUuid()])[$submission->getUuid()] ?? 0;
+        return array_sum(array_filter($this->overLimit($submission), static fn (string $item): bool => new ItemReference($item)->formUuid() !== null, \ARRAY_FILTER_USE_KEY));
+    }
+
+    /**
+     * The same for items of another availability, such as products that were sold out by then.
+     *
+     * @return array<string, int> how many too many, by item reference
+     */
+    public function itemsOverLimit(SubmissionInterface $submission): array
+    {
+        return array_filter($this->overLimit($submission), static fn (string $item): bool => new ItemReference($item)->formUuid() === null, \ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * @return array<string, int> by item reference
+     */
+    private function overLimit(SubmissionInterface $submission): array
+    {
+        $over = [];
+        foreach ($this->reservations->forSubmission($submission->getUuid()) as $reservation) {
+            if ($reservation->getOverLimit() > 0) {
+                $over[$reservation->getItem()->value] = $reservation->getOverLimit();
+            }
+        }
+
+        return $over;
     }
 
     /**

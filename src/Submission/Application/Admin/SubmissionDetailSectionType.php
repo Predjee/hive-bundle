@@ -20,12 +20,12 @@ enum SubmissionDetailSectionType: string
     /**
      * Sections of the same type keep the order they were contributed in.
      */
-    public function position(): int
+    public function position(bool $moneyFirst = false): int
     {
         return match ($this) {
             self::Notice => 10,
             self::Answers => 20,
-            self::Money => 30,
+            self::Money => $moneyFirst ? 15 : 30,
             self::Documents => 40,
             self::History => 90,
         };

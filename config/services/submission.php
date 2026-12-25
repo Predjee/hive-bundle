@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Yiggle\Hive\Form\Application\OptionSource\VisitorAnswersInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
@@ -37,6 +38,7 @@ use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
 use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentController;
+use Yiggle\Hive\Submission\UserInterface\Form\SessionAnswers;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
@@ -102,6 +104,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
 
+    $services->alias(VisitorAnswersInterface::class, SessionAnswers::class);
     $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
     $services->alias(SubmissionRepositoryInterface::class, SubmissionRepository::class);
     $services->alias(FormDefinitionRecordsInterface::class, FormDefinitionRecords::class);

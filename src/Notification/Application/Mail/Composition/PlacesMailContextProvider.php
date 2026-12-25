@@ -27,6 +27,7 @@ final readonly class PlacesMailContextProvider implements MailContextProviderInt
     {
         return [
             'overLimitPlaces' => $statusMail !== null ? 0 : $this->reservations->placesOverLimit($submission),
+            'overLimitItems' => $statusMail !== null ? 0 : array_sum($this->reservations->itemsOverLimit($submission)),
         ];
     }
 

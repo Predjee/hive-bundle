@@ -48,7 +48,7 @@ final readonly class RoleAnswers
         $answers = [];
         foreach ($step->getStepFields() as $stepField) {
             $field = $stepField->getField();
-            $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
+            $role = FieldRole::fromConfig($field->getSetting('role'));
             if ($role !== null && \array_key_exists($field->getName(), $stepData)) {
                 $answers[$role->value] ??= $stepData[$field->getName()];
             }

@@ -19,6 +19,10 @@ final class SourceOption
 
     public private(set) bool $isSoldOut = false;
 
+    public private(set) bool $isOffered = true;
+
+    public private(set) ?string $hint = null;
+
     public function __construct(
         public readonly string $value,
         public readonly string $label,
@@ -48,6 +52,28 @@ final class SourceOption
     {
         $option = clone $this;
         $option->isSoldOut = true;
+
+        return $option;
+    }
+
+    /**
+     * Never shown and never accepted; earlier answers with it keep their label.
+     */
+    public function notOffered(): self
+    {
+        $option = clone $this;
+        $option->isOffered = false;
+
+        return $option;
+    }
+
+    /**
+     * Text behind the label where a visitor chooses, such as the price; not on the order.
+     */
+    public function withHint(string $hint): self
+    {
+        $option = clone $this;
+        $option->hint = $hint;
 
         return $option;
     }

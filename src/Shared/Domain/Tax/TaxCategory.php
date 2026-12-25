@@ -21,6 +21,11 @@ enum TaxCategory: string
 
     public const string PRICES_EXCLUDE_TAX_KEY = 'pricesExcludeTax';
 
+    /**
+     * Whether a buyer who pays no tax pays the price without the seller's own, as in a shop.
+     */
+    public const string PRICES_LOSE_TAX_KEY = 'pricesLoseTax';
+
     public static function fromConfig(mixed $value): ?self
     {
         return \is_string($value) ? self::tryFrom($value) : null;

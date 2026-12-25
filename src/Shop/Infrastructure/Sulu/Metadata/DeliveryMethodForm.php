@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata;
+
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
+use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
+use Yiggle\Hive\Shop\Domain\DeliveryWay;
+
+/**
+ * @internal
+ */
+final readonly class DeliveryMethodForm implements AdminFormInterface
+{
+    private const string LABEL = 'yiggle_hive.shop.delivery.';
+
+    #[\Override]
+    public static function key(): string
+    {
+        return ShopAdminKeys::RESOURCE_KEY_DELIVERY;
+    }
+
+    #[\Override]
+    public function build(AdminFormBuilder $form): void
+    {
+        $form->text('name', self::LABEL . 'name')->required()->colspan(12)->help(self::LABEL . 'name_info');
+        $form->singleSelect('way', self::LABEL . 'way.label')->colspan(6)->defaultValue(DeliveryWay::Send->value)->choices([
+            DeliveryWay::Send->value => self::LABEL . 'way.send',
+            DeliveryWay::PickUp->value => self::LABEL . 'way.pick_up',
+        ]);
+        $form->switch('active', self::LABEL . 'active')->colspan(6)->param('default_value', true);
+        $form->blocks('rates', self::LABEL . 'rates')
+            ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))
+            ->help(self::LABEL . 'rates_info')
+            ->translatedParam('add_button_text', self::LABEL . 'add_rate')
+            ->blockType('rate', self::LABEL . 'rate', static function (SettingsBlockType $rate): void {
+                $rate->select('countries', self::LABEL . 'countries')->colspan(12)->help(self::LABEL . 'countries_info')->choicesFrom(DeliveryCountryValuesProvider::class);
+                $rate->field('price', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'price')->colspan(6)->param('currency_field', 'currency');
+                $rate->field('freeFrom', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'free_from')->colspan(6)->param('currency_field', 'currency')->help(self::LABEL . 'free_from_info');
+            });
+        $form->singleSelect('taxCategory', self::LABEL . 'tax')->colspan(6)
+            ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))
+            ->help(self::LABEL . 'tax_info')
+            ->choicesFrom(DeliveryTaxValuesProvider::class);
+        $form->number('position', self::LABEL . 'position')->colspan(6)->param('min', 0)->help(self::LABEL . 'position_info');
+    }
+}

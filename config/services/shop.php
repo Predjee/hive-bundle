@@ -9,18 +9,26 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
+use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCheckoutForms;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
@@ -46,6 +54,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartView,SellableItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Order/MoveOrderMessage.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
@@ -53,6 +63,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
     $services->alias(CheckoutFormsInterface::class, DoctrineCheckoutForms::class);
     $services->alias(CurrentCartInterface::class, RequestCart::class);
+    $services->alias(DeliveryMethodRepositoryInterface::class, DoctrineDeliveryMethodRepository::class);
+    $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
+    $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);
@@ -62,7 +75,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             service(RateLimitPolicy::STORAGE),
             service('lock.factory'),
         ]);
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Website/']);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Admin/']);
     if (interface_exists(ScheduleProviderInterface::class)) {
         $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Scheduler\\', '../../src/Shop/Infrastructure/Scheduler/');
     }
@@ -74,4 +87,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Sulu\\', '../../src/Shop/Infrastructure/Sulu/');
     // Sulu reads the choices through an expression in the form metadata, so the provider is public.
     $services->alias(TermsFields::TAX_CHOICES, TaxChoicesProvider::class)->public();
+    $services->set(DeliveryCountryValuesProvider::class)->public();
+    $services->set(DeliveryTaxValuesProvider::class)->public();
 };

@@ -20,11 +20,18 @@ final class NavigationPositions
      */
     public const int HIVE_SETTINGS = 90;
 
+    /**
+     * Opens *Sales*: what a shop does every day.
+     */
+    public const int ORDERS = 5;
+
     public const int INVOICES = 10;
 
     public const int DISCOUNT_CODES = 20;
 
     public const int CHECKOUT = 30;
+
+    public const int DELIVERY = 40;
 
     public const int CATALOG_PRODUCTS = 10;
 

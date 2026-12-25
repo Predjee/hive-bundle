@@ -94,13 +94,13 @@ function NoteBlock({ id, note, setNote, saved, editable, busy, onSave }) {
       : null);
 }
 
-function MoreMenu({ canCancel, deletable, busy, onCancel, onDelete }) {
+function MoreMenu({ canCancel, isOrder, deletable, busy, onCancel, onDelete }) {
   if (!canCancel && !deletable) {
     return null;
   }
 
   return h(Popover, { label: t('more'), icon: 'more', iconOnly: true, small: false, variant: 'ghost', align: 'end', menu: true }, ({ close }) => [
-    canCancel ? h(Button, { key: 'cancel', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onCancel(); } }, t('cancel')) : null,
+    canCancel ? h(Button, { key: 'cancel', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onCancel(); } }, t(isOrder ? 'cancel_order' : 'cancel')) : null,
     deletable ? h(Button, { key: 'delete', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onDelete(); } }, t('delete')) : null,
   ]);
 }
@@ -161,7 +161,7 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     ),
   };
   const saveNote = () => run('save', () => updateSubmission(id, { internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
-  const menu = h(MoreMenu, { canCancel: editable && detail.cancellable === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
+  const menu = h(MoreMenu, { canCancel: editable && detail.cancellable === true, isOrder: detail.order === true, deletable, busy, onCancel: () => setCancelOpen(true), onDelete });
 
   return h(React.Fragment, null,
     h(DetailHeader, { id, title, detail, editable, busy, actions, menu }),

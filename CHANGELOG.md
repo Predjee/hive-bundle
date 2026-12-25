@@ -21,11 +21,21 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   another delivery address, terms, and *Order and pay* on the last button. Nothing is ordered at a price or number the
   visitor did not see. The cart is emptied when the order is paid, or placed to be paid later. A business abroad and a
   customer outside the EU pay the price without VAT.
+- **Delivery.** *Sales > Delivery* holds the ways goods get to a customer, each with a price per group of countries and an
+  amount from which it is free, or as pick-up. The checkout offers those that go to the customer's address and asks
+  nothing when nothing has to be sent. See [Selling products](docs/user/shop.md#choose-how-goods-are-delivered).
+- **Orders.** *Sales > Orders* shows what still has to be sent or got ready, with a packing slip, a mail when an order is
+  sent or ready, and a link to follow the parcel. Orders of services never wait there. Cancelling and refunding speak of
+  stock instead of places, and an order that was paid after the last one was sold names the product that is short. See
+  [Selling products](docs/user/shop.md#handle-orders).
 - **Products in any form.** A *Choice with price* field can offer the products of a category or a type, with the price,
   VAT and stock of the shop. See [Selling products](docs/user/shop.md#sell-products-in-another-form).
 - **Option sources with many lists.** `Form\Application\OptionSource\OptionListsInterface` offers a list per category or
-  the like, in the form's language, and `SourceOption::soldOut()` shows a choice nobody can make. A source is read when
+  the like, in the form's language. `SourceOption` can be shown as sold out, kept without being offered, or shown with
+  its price, and `FollowsAnswersInterface` gives the source what the visitor answered so far. A source is read when
   its options are needed, no longer each time a form is loaded.
+- **Order lines that follow the answers.** `Ordering\Application\OrderLine\AnsweredOrderLinesInterface` gives a line
+  source the customer's answers.
 - **Form kinds can start with fields.** `Form\Application\Kind\FormKindDefaultsInterface` gives a new form its fields
   and the words on its last button.
 - **A delivery address.** Fields can be used for a delivery name, street, postal code, city and country. The VAT on goods
@@ -45,6 +55,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- An answer to a field with an option source showed the stored value instead of its label in the inbox, mails and
+  exports.
+- The inbox no longer lists questions the person never saw.
 - The product search was always in the site's default language on a site in several languages. Its address can name one
   now: `/_hive/nl/catalog/search`.
 - What a product section of another slice (`ProductTabInterface`) holds is copied with the product and comes back from

@@ -47,9 +47,9 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         $submission = $this->onlySubmission();
         self::assertSame(2500 + 2 * 1500 + 500, $submission->getTotalAmountMinor());
         self::assertSame([
-            ['Session', 'Morning <b>session</b>', 1, 2500, 2500, TaxCategory::Reduced, null, null],
             ['Workbook', '<b>Printed</b> & bound', 2, 1500, 3000, TaxCategory::Standard, 'line-source:workshop_cart', 'workshop:workbook'],
             ['Parking', null, 1, 500, 500, null, 'line-source:workshop_cart', null],
+            ['Session', 'Morning <b>session</b>', 1, 2500, 2500, TaxCategory::Reduced, null, null],
         ], $this->lines($this->orderOf($submission)));
 
         $availability = self::getContainer()->get('test.workshop_availability');

@@ -8,6 +8,21 @@ import classes from './CancelDialog.scss';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.cancel.${key}`, parameters);
 
+/** An order of products reads as an order, not as a registration. */
+const wordsOf = (options) => (key, parameters) => t(options?.order === true ? `order.${key}` : key, parameters);
+
+function consequencesOf(options, name, places, releasing) {
+  const w = wordsOf(options);
+
+  return [
+    w('record_stays', { name }),
+    ...(places > 0 ? [w(releasing ? 'places_released' : 'places_kept', { count: places })] : []),
+    ...(options.waiting ? [w('no_places')] : []),
+    ...(options.paid ? [t('no_refund')] : []),
+    ...(options.mail ? [w('mail')] : []),
+  ];
+}
+
 /** Places can go back, money never: a paid registration points to *Refund money…* as the next step. */
 export default function CancelDialog({ id, name, onClose, onDone }) {
   const [options, setOptions] = useState(null);
@@ -27,6 +42,7 @@ export default function CancelDialog({ id, name, onClose, onDone }) {
     };
   }, [id]);
 
+  const w = wordsOf(options);
   const places = Number.isInteger(options?.places) ? options.places : 0;
   const releasing = releasePlaces && places > 0;
 
@@ -45,23 +61,17 @@ export default function CancelDialog({ id, name, onClose, onDone }) {
     body = h('p', { role: 'status', className: classes.status }, t('loading'));
   } else if (places > 0) {
     body = h('div', { className: classes.places },
-      h(Checkbox, { checked: releasePlaces, onChange: setReleasePlaces }, t('release_places', { count: places })));
+      h(Checkbox, { checked: releasePlaces, onChange: setReleasePlaces }, w('release_places', { count: places })));
   }
 
-  const consequences = options === null ? [] : [
-    t('record_stays', { name }),
-    ...(places > 0 ? [t(releasing ? 'places_released' : 'places_kept', { count: places })] : []),
-    ...(options.waiting ? [t('no_places')] : []),
-    ...(options.paid ? [t('no_refund')] : []),
-    ...(options.mail ? [t('mail')] : []),
-  ];
+  const consequences = options === null ? [] : consequencesOf(options, name, places, releasing);
 
   return h(ConsequenceDialog, {
     open: true,
-    title: t('title'),
+    title: w('title'),
     consequences,
-    irreversibleText: t('irreversible'),
-    action: t('confirm'),
+    irreversibleText: w('irreversible'),
+    action: w('confirm'),
     cancelText: translate('sulu_admin.cancel'),
     errorText,
     confirmDisabled: options === null,

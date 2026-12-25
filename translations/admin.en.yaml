@@ -771,6 +771,16 @@ yiggle_hive:
         error: 'The registration could not be cancelled. Please try again.'
         done: 'The registration is cancelled.'
         already_cancelled: 'This registration is already cancelled.'
+        order:
+          title: 'Cancel this order?'
+          record_stays: 'The order of {name} stays in the list as cancelled.'
+          release_places: 'Put the products back in stock'
+          places_released: 'The products are back in stock.'
+          places_kept: 'The products are not put back in stock.'
+          no_places: 'The products held while waiting for payment go back in stock.'
+          mail: 'The customer gets a mail that the order is cancelled.'
+          irreversible: 'A cancelled order cannot be restored.'
+          confirm: 'Cancel order'
       resend:
         button: 'Send confirmation again'
         sent_all: 'The confirmation has been sent.'
@@ -824,6 +834,7 @@ yiggle_hive:
         error: 'The submission could not be loaded or saved.'
         action_error: 'That did not work. Please try again.'
         cancel: 'Cancel registration…'
+        cancel_order: 'Cancel order…'
         delete: Delete
     payment_status: 'Payment status'
     handled: Handled
@@ -832,6 +843,9 @@ yiggle_hive:
       payment_started: 'Payment started'
       paid: Paid
       refunded: Refunded
+      order_sent: 'Sent'
+      order_ready: 'Ready for pick-up'
+      order_picked_up: 'Picked up'
       completed: Completed
       mail:
         admin_notification: 'Mail to your organisation sent'
@@ -841,6 +855,8 @@ yiggle_hive:
         invoice_reminder: 'Invoice reminder sent'
         einvoice_by_mail: 'E-invoice sent by mail'
         payment_refunded: 'Refund mail sent'
+        order_sent: 'Mail that the order was sent'
+        order_ready: 'Mail that the order is ready'
         registration_cancelled: 'Cancellation mail sent'
         extra_payment: 'Mail about extra money sent'
         other: 'Mail sent'
@@ -1804,6 +1820,8 @@ yiggle_hive:
         mail: 'The customer gets a mail that the money is on its way.'
         release_places: '{count, plural, one {Release the place for someone else} other {Release # places for someone else}}'
         places_released: '{count, plural, one {The place becomes free for someone else once the money is refunded.} other {# places become free for someone else once the money is refunded.}}'
+        release_items: 'Put what you refund back in stock'
+        items_released: 'What you refund goes back in stock once the money is refunded.'
         irreversible: 'This cannot be undone.'
         confirm: Refund
         cancel: Cancel
@@ -1812,6 +1830,7 @@ yiggle_hive:
         error: 'The refund did not go through. Please try again.'
         done: '%amount% has been refunded.'
         on_its_way: '%amount% is on its way to the customer.'
+    short_items: 'Sold out: this order was paid after somebody else bought the last one. Short: %items%.'
     extra_payment:
       notice:
         paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'
@@ -2079,6 +2098,8 @@ yiggle_hive:
         invoice_reminder: 'Invoice reminders'
         einvoice_by_mail: 'E-invoices by mail'
         payment_refunded: 'Refund mails'
+        order_sent: 'Mail that the order was sent'
+        order_ready: 'Mail that the order is ready'
         registration_cancelled: 'Cancellation mails'
     columns:
       id: Id
@@ -2096,6 +2117,8 @@ yiggle_hive:
       invoice_reminder: 'Invoice reminder'
       einvoice_by_mail: 'E-invoice by mail'
       payment_refunded: 'Refund mail'
+      order_sent: 'Mail that the order was sent'
+      order_ready: 'Mail that the order is ready'
       registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'
     submission_gone: 'Registration no longer exists'
@@ -2141,6 +2164,12 @@ yiggle_hive:
       partially_refunded: 'Partly refunded'
       refunded: Refunded
       charged_back: 'Charged back'
+    delivery:
+      send_open: 'To send'
+      send_sent: 'Sent'
+      pick_up_open: 'To get ready'
+      pick_up_ready: 'Ready'
+      pick_up_picked_up: 'Picked up'
     invoice:
       open: 'Waiting for payment'
       overdue: Overdue
@@ -2253,6 +2282,95 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
   shop:
+    orders:
+      navigation: 'Orders'
+      list: 'Orders'
+      search: 'Search orders'
+      search_placeholder: 'Name, email address or order'
+      chips: 'Which orders'
+      chip:
+        to_do: 'To do'
+        unpaid: 'Not paid'
+        ready: 'Ready for pick-up'
+        done: 'Done'
+        all: 'All'
+      pane: 'Order'
+      pick_one: 'Choose an order to see it here.'
+      empty: 'No orders yet'
+      empty_next: 'An order shows up here as soon as a visitor places one.'
+      empty_search: 'No order matches "{search}".'
+      empty_chip:
+        to_do: 'Nothing to send: every paid order is on its way.'
+        unpaid: 'No order waits for its payment.'
+        ready: 'Nothing waits to be picked up.'
+        done: 'No order has been sent yet.'
+      show_all: 'Show all orders'
+      packing_slip: 'Packing slip (to print)'
+      notice:
+        send_any: 'To send to %address%.'
+        pick_up_any: 'To get ready for pick-up, for %address%.'
+        send: 'To send: %method% to %address%.'
+        pick_up: 'To get ready for pick-up: %method%, for %address%.'
+        sent: 'Sent on %date%.'
+        ready: 'Ready for pick-up since %date%.'
+        picked_up: 'Picked up on %date%.'
+        unpaid: 'It is not paid yet.'
+      action:
+        open: 'Not sent after all'
+        sent: 'Mark as sent…'
+        ready: 'Ready for pick-up…'
+        picked_up: 'Picked up'
+      moved:
+        open: 'The order is open again.'
+        sent: 'The order is marked as sent.'
+        ready: 'The order is ready for pick-up.'
+        picked_up: 'The order is picked up.'
+      error:
+        already_moved: 'This order was changed meanwhile. Load it again.'
+        order_ended: 'This order was cancelled or paid back, so nothing has to be sent.'
+        no_link: 'Enter the whole link, starting with https://.'
+      dialog:
+        title_sent: 'Mark as sent'
+        title_ready: 'Ready for pick-up'
+        outcome_sent: 'The order moves to Done.'
+        outcome_ready: 'The order waits for the customer.'
+        link: 'Link to follow the parcel (optional)'
+        tell: 'Tell the customer by email'
+        confirm_sent: 'Mark as sent'
+        confirm_ready: 'Ready for pick-up'
+        cancel: 'Cancel'
+        failed: 'That did not work. Try again.'
+    delivery:
+      navigation: 'Delivery'
+      empty: 'No delivery methods yet'
+      empty_next: 'Goods are sent for free until you add one.'
+      option_list: 'Shop: delivery methods'
+      name: 'Name'
+      name_info: 'What a visitor chooses, such as "Home delivery, 1 to 2 days" or "Pick up in Utrecht".'
+      way:
+        label: 'How'
+        send: 'Send'
+        pick_up: 'Pick up'
+      active: 'On'
+      rates: 'What it costs'
+      rates_info: 'One price per group of countries. A country without a price cannot be chosen.'
+      add_rate: 'Add a price'
+      rate: 'Price'
+      countries: 'Countries'
+      countries_info: 'Leave empty for every country without a price of its own.'
+      price: 'Price'
+      free_from: 'Free from'
+      free_from_info: 'Leave empty when it is never free.'
+      tax: 'Tax rate'
+      tax_info: 'In most countries delivery is taxed like the goods.'
+      tax_as_goods: 'The same as the products'
+      position: 'Position'
+      position_info: 'Low numbers come first.'
+      error:
+        rate_required: 'Add a price, else nobody can choose this method.'
+        country_twice: '{country} is in two prices.'
+        other_countries_twice: 'Only one price can be for every other country.'
+        no_amount: '"{amount}" is no amount.'
     option_list:
       category: 'Shop: products in %name%'
       type: 'Shop: products of type %name%'

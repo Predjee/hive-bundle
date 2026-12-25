@@ -19,6 +19,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
+ * @phpstan-import-type Option from FieldConfig
  */
 #[AsFieldType(self::KEY)]
 final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface, OptionSourceFieldTypeInterface
@@ -87,10 +88,10 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
         $choices = [];
         $soldOut = [];
         foreach ($settings->options() as $option) {
-            $choices[$option['soldOut'] ? $this->translator->trans('yiggle_hive.form.choice.sold_out', [
-                '%option%' => $option['label'],
-            ], 'yiggle_hive') : $option['label']] = $option['value'];
-            $soldOut[$option['value']] = $option['soldOut'];
+            if ($option['offered']) {
+                $choices[$this->shownLabel($option)] = $option['value'];
+                $soldOut[$option['value']] = $option['soldOut'];
+            }
         }
 
         return [
@@ -108,6 +109,16 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             ),
             'empty_data' => null,
         ];
+    }
+
+    /**
+     * @param Option $option
+     */
+    private function shownLabel(array $option): string
+    {
+        $label = $option['hint'] === null ? $option['label'] : $option['label'] . ' – ' . $option['hint'];
+
+        return $option['soldOut'] ? $label . ' – ' . $this->translator->trans('yiggle_hive.form.choice.sold_out', [], 'yiggle_hive') : $label;
     }
 
     #[\Override]

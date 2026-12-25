@@ -7,9 +7,11 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -39,26 +41,24 @@ final readonly class SubmissionAnswerDisplay
         $form = $submission->answeredForm();
         $data = $submission->getData();
 
-        return $this->steps($form, $this->conditions->visibleFields($form, $data)->filter($data), $locale);
+        return $this->steps($form, $this->conditions->visibleFields($form, $data), $data, $locale);
     }
 
     /**
      * Without display-only fields and steps without answers.
      *
-     * @param array<string, array<string, mixed>> $visible
+     * @param array<string, array<string, mixed>> $data
      * @return list<array{title: string, answers: list<Answer>}>
      */
-    private function steps(FormInterface $form, array $visible, string $locale): array
+    private function steps(FormInterface $form, VisibilityMap $visibility, array $data, string $locale): array
     {
+        $visible = $visibility->filter($data);
         $steps = [];
         foreach ($form->formSteps()->ordered() as $step) {
-            $answers = [];
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($this->fieldTypes->takesAnswers($field->getType())) {
-                    $answers[] = $this->answer($field, $visible[$step->getUuid()][$field->getName()] ?? null, $locale);
-                }
-            }
+            $answers = array_map(
+                fn (StepField $asked): array => $this->answer($asked->getField(), $visible[$step->getUuid()][$asked->getField()->getName()] ?? null, $locale),
+                array_values(array_filter([...$step->getStepFields()], fn (StepField $asked): bool => $this->takesAnswers($asked->getField()) && $visibility->isVisible($step->getUuid(), $asked->getField()->getName()))),
+            );
             if ($answers !== []) {
                 $steps[] = [
                     'title' => $step->getTitle(),
@@ -68,6 +68,11 @@ final readonly class SubmissionAnswerDisplay
         }
 
         return $steps;
+    }
+
+    private function takesAnswers(Field $field): bool
+    {
+        return $this->fieldTypes->takesAnswers($field->getType());
     }
 
     /**

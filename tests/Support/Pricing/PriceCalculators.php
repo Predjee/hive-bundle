@@ -13,6 +13,7 @@ use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Pricing\Application\ReceiptDiscount;
 use Yiggle\Hive\Pricing\Application\ReceiptTaxes;
+use Yiggle\Hive\Pricing\Application\SaleSources;
 use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
@@ -37,7 +38,7 @@ final class PriceCalculators
             new ReceiptTaxes($taxes, sales: $sales),
             new ReceiptDiscount($discounts, $translator),
             $paymentSettings,
-            $lineSources,
+            new SaleSources($lineSources),
         );
     }
 }

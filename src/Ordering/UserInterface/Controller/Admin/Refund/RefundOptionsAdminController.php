@@ -55,6 +55,7 @@ final readonly class RefundOptionsAdminController
             ],
             // Places the submission holds that the dialog may give to someone else; 0 hides that choice.
             'places' => $this->reservations?->heldPlaces($order->getSubmission()) ?? 0,
+            'order' => $this->reservations?->isOrderOfItems($order->getSubmission()) === true,
         ]);
     }
 }

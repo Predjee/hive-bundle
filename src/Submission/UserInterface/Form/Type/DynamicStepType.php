@@ -14,6 +14,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
@@ -205,9 +206,20 @@ final class DynamicStepType extends AbstractType
     private function orderedStepFields(Step $step): array
     {
         $stepFields = $step->getStepFields();
+        $stepFields = array_filter($stepFields, static fn (StepField $stepField): bool => ! self::offersNothing($stepField));
         usort($stepFields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $stepFields;
+    }
+
+    /**
+     * A choice whose option source has nothing to choose from would only be in the way.
+     */
+    private static function offersNothing(StepField $stepField): bool
+    {
+        $field = $stepField->getField();
+
+        return $field->getOptionSource() !== null && ! array_any(FieldConfig::of($field->getConfig())->options(), static fn (array $option): bool => $option['offered']);
     }
 
     /**

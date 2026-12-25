@@ -36,9 +36,10 @@ final readonly class SubmissionDetailBuilder
     }
 
     /**
+     * @param bool $moneyFirst what was ordered before who ordered it, for an order of products
      * @return array<string, mixed>
      */
-    public function build(SubmissionInterface $submission, string $locale): array
+    public function build(SubmissionInterface $submission, string $locale, bool $moneyFirst = false): array
     {
         return [
             'id' => $submission->getUuid(),
@@ -48,7 +49,7 @@ final readonly class SubmissionDetailBuilder
             'internalNote' => $submission->getInternalNote(),
             'sections' => array_map(
                 fn (SubmissionDetailSection $section): array => $section->toArray($this->endpoint(...)),
-                $this->sections($submission, $locale, $this->answers->of($submission, $locale)),
+                $this->sections($submission, $locale, $this->answers->of($submission, $locale), $moneyFirst),
             ),
         ];
     }
@@ -58,7 +59,7 @@ final readonly class SubmissionDetailBuilder
      *
      * @return list<SubmissionDetailSection>
      */
-    private function sections(SubmissionInterface $submission, string $locale, array $steps): array
+    private function sections(SubmissionInterface $submission, string $locale, array $steps, bool $moneyFirst): array
     {
         $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
         if ($steps !== [] && $submission->isDefinitionReconstructed()) {
@@ -72,7 +73,7 @@ final readonly class SubmissionDetailBuilder
         $sections[] = SubmissionDetailSection::history($this->timeline->of($submission, $locale));
 
         // usort is stable, so sections of one type keep the core-first, contributor order.
-        usort($sections, static fn (SubmissionDetailSection $a, SubmissionDetailSection $b): int => $a->type->position() <=> $b->type->position());
+        usort($sections, static fn (SubmissionDetailSection $a, SubmissionDetailSection $b): int => $a->type->position($moneyFirst) <=> $b->type->position($moneyFirst));
 
         return $sections;
     }

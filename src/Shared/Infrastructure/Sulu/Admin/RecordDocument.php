@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Shared\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
@@ -10,12 +10,12 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
 /**
- * The *Details* tab of a catalogue record as a Hive document, which saves in its save bar. Its form is the admin form
+ * The *Details* tab of a record as a Hive document, which saves in its save bar. Its form is the admin form
  * with the resource's key.
  *
  * @internal
  */
-final class CatalogDocument
+final class RecordDocument
 {
     private function __construct()
     {

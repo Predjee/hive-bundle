@@ -15,6 +15,7 @@ import EmptyStateTableAdapter from './shared/EmptyStateTableAdapter';
 import SaveBarToolbarAction from './shared/settings/SaveBarToolbarAction';
 import SettingsDocument from './shared/settings/SettingsDocument';
 import ViewLinkField from './shared/ViewLinkField';
+import { registerShop } from './shop';
 import { registerSubmission } from './submission';
 import { registerTax } from './tax';
 
@@ -35,4 +36,5 @@ registerTax();
 registerOrdering();
 registerInvoicing();
 registerCatalog();
+registerShop();
 registerHelp();

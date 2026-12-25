@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
+use Yiggle\Hive\Shop\Application\Delivery\GoodsToSend;
 use Yiggle\Hive\Shop\Domain\Repository\CheckoutFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\ShownTax;
@@ -42,6 +43,7 @@ final class CartPageController extends AbstractController
         private readonly CartCookie $cookie,
         private readonly ShownTax $tax,
         private readonly CheckoutFormsInterface $checkouts,
+        private readonly GoodsToSend $goods,
     ) {
     }
 
@@ -56,6 +58,7 @@ final class CartPageController extends AbstractController
             'cart' => $cart,
             'tax' => $this->tax->shown(),
             'checkout' => $this->checkouts->idFor($request->getLocale()) !== null,
+            'delivery' => $this->goods->costExtra($request->getLocale()),
             'result' => $request->query->getString(self::RESULT),
             'changed' => array_find($cart->lines, static fn ($line): bool => $line->itemId === $request->query->getString(self::ITEM)),
         ]);

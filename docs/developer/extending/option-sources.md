@@ -12,7 +12,8 @@ change. Conditions, the export, mails and the order summary see them like option
 |-------------|------|
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
-| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it. |
+| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it, `->notOffered()` keeps only its label for earlier answers, `->withHint()` adds text such as the price where a visitor chooses. |
+| `Form\Application\OptionSource\FollowsAnswersInterface` | Add it to a list source whose options depend on earlier answers. |
 | `Form\Application\OptionSource\OptionListsInterface` | Implement it instead for a source with many lists, such as one per category. |
 | `Form\Application\OptionSource\OptionRequest` | For which language and form a list is read. |
 | `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
@@ -89,6 +90,10 @@ final class PlantLists implements OptionListsInterface
 
 - `OptionRequest::$locale` is the form's language; `$form` is null while a form is not saved yet.
 - `pricesIncludeTax()` decides for every field that uses the source; `null` leaves it to the field.
+- A source that also implements `FollowsAnswersInterface` gets the visitor's saved answers in `OptionRequest::$answers`,
+  per step; `null` in the admin and in workers. Ask in a later step than the answers it reads.
+- A field that has nothing to offer is left out of the form, also when it is required.
+- With `true` or `false` from `pricesIncludeTax()`, a buyer who pays no VAT pays the price without yours, as in a shop.
 - Return no options for a list that is gone. The form overview then warns, as `lists()` no longer has it.
 
 The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)).

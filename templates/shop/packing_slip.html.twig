@@ -1,0 +1,25 @@
+{% trans_default_domain 'yiggle_hive' %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'yiggle_hive.shop.packing_slip.title'|trans({}, null, locale) }} {{ reference }}</title>
+    {% block hive_packing_slip_styles %}
+        <style>{{ include('@YiggleHive/shop/packing_slip.css.twig') }}</style>
+    {% endblock %}
+</head>
+<body>
+    {% block hive_packing_slip_head %}{% endblock %}
+    <h1>{{ 'yiggle_hive.shop.packing_slip.title'|trans({}, null, locale) }}</h1>
+    <p>{{ 'yiggle_hive.shop.packing_slip.order'|trans({'%reference%': reference, '%date%': date}, null, locale) }}</p>
+    <address>{% for line in address %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</address>
+    <table>
+        <thead><tr><th scope="col">{{ 'yiggle_hive.shop.packing_slip.number'|trans({}, null, locale) }}</th><th scope="col">{{ 'yiggle_hive.shop.packing_slip.product'|trans({}, null, locale) }}</th></tr></thead>
+        <tbody>
+            {% for line in lines %}<tr><td>{{ line.quantity }}</td><td>{{ line.label }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    {% block hive_packing_slip_foot %}{% endblock %}
+</body>
+</html>

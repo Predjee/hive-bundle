@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Application\Admin\Delivery;
+
+use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
+use Yiggle\Hive\Catalog\Domain\Model\Labels;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shop\Application\Price\Prices;
+use Yiggle\Hive\Shop\Domain\DeliveryRate;
+use Yiggle\Hive\Shop\Domain\DeliveryWay;
+use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
+
+/**
+ * @internal
+ */
+final readonly class DeliveryMethodMapper
+{
+    private const string ERROR = 'yiggle_hive.shop.delivery.error.';
+
+    public function __construct(
+        private Prices $prices,
+    ) {
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    public function create(DeliveryMethodInput $input, string $locale): DeliveryMethod
+    {
+        $names = SetupFields::label(Labels::of([]), $locale, $input->name, 'name');
+        $method = new DeliveryMethod($names, DeliveryWay::tryFrom($input->way ?? '') ?? DeliveryWay::Send, $this->prices->currency->code);
+        $this->apply($method, $input, $locale);
+
+        return $method;
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    public function apply(DeliveryMethod $method, DeliveryMethodInput $input, string $locale): void
+    {
+        $method->rename(SetupFields::label($method->getNames(), $locale, $input->name, 'name'));
+        $method->deliverBy(DeliveryWay::tryFrom($input->way ?? '') ?? $method->getWay());
+        $method->activate($input->active ?? $method->isActive());
+        $method->moveTo($input->position ?? $method->getPosition());
+        if ($input->taxCategory !== null) {
+            $method->tax(TaxCategory::tryFrom($input->taxCategory));
+        }
+        if ($input->rates !== null) {
+            $method->charge($this->rates($input->rates), $this->prices->currency->code);
+        }
+        if ($method->getWay() === DeliveryWay::Send && $method->getRates() === []) {
+            throw CatalogRuleViolation::at('rates', self::ERROR . 'rate_required');
+        }
+    }
+
+    /**
+     * @param list<array<string, mixed>> $entered
+     *
+     * @return list<DeliveryRate>
+     */
+    private function rates(array $entered): array
+    {
+        $rates = [];
+        $taken = [];
+        foreach ($entered as $rate) {
+            $countries = \is_array($rate['countries'] ?? null) ? array_values(array_filter($rate['countries'], \is_string(...))) : [];
+            // The price for every other country is given once too.
+            $named = $countries === [] ? [''] : $countries;
+            self::assertNew($named, $taken);
+            $taken = [...$taken, ...$named];
+            $rates[] = new DeliveryRate($countries, $this->amount($rate['price'] ?? null) ?? 0, $this->amount($rate['freeFrom'] ?? null));
+        }
+
+        return $rates;
+    }
+
+    /**
+     * @param list<string> $countries
+     * @param list<string> $taken
+     */
+    private static function assertNew(array $countries, array $taken): void
+    {
+        $twice = array_values(array_intersect($countries, $taken))[0] ?? null;
+        if ($twice !== null) {
+            throw CatalogRuleViolation::at('rates', self::ERROR . ($twice === '' ? 'other_countries_twice' : 'country_twice'), [
+                '{country}' => $twice,
+            ]);
+        }
+    }
+
+    private function amount(mixed $entered): ?int
+    {
+        if (! \is_scalar($entered) || trim((string) $entered) === '') {
+            return null;
+        }
+
+        return $this->prices->read((string) $entered) ?? throw CatalogRuleViolation::at('rates', self::ERROR . 'no_amount', [
+            '{amount}' => (string) $entered,
+        ]);
+    }
+}

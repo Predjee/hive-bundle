@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     // Mapped even while the shop is off, so switching it does not make schema tools drop the tables that the bundle
@@ -16,6 +17,20 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                     'type' => 'attribute',
                     'dir' => \dirname(__DIR__, 2) . '/src/Shop/Domain/Model',
                     'prefix' => 'Yiggle\Hive\Shop\Domain\Model',
+                ],
+            ],
+        ],
+    ]);
+
+    if (! $builder->hasExtension('sulu_admin')) {
+        return;
+    }
+    $builder->prependExtensionConfig('sulu_admin', [
+        'resources' => [
+            ShopAdminKeys::RESOURCE_KEY_DELIVERY => [
+                'routes' => [
+                    'list' => 'hive_shop_delivery_methods_list',
+                    'detail' => 'hive_shop_delivery_methods_detail',
                 ],
             ],
         ],

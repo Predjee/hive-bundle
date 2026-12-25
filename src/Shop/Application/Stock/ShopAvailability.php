@@ -39,6 +39,14 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         return new ItemReference(self::PREFIX . $itemId);
     }
 
+    /**
+     * Null for a reference to something else.
+     */
+    public static function itemId(ItemReference $reference): ?string
+    {
+        return str_starts_with($reference->value, self::PREFIX) ? substr($reference->value, \strlen(self::PREFIX)) : null;
+    }
+
     #[\Override]
     public function supports(ItemReference $item): bool
     {
@@ -48,7 +56,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     #[\Override]
     public function left(ItemReference $item): ?int
     {
-        $onHand = $this->stock->onHand(self::itemId($item));
+        $onHand = $this->stock->onHand(self::ownId($item));
 
         return $onHand === null ? null : max(0, $onHand - ($this->reservations->waitingByItem($item->value, $this->clock->now())[$item->value] ?? 0));
     }
@@ -78,7 +86,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     #[\Override]
     public function reserve(ItemReference $item, int $quantity, string $submissionUuid, \DateTimeImmutable $until): void
     {
-        $this->stock->exclusively(self::itemId($item), function (?int $onHand) use ($item, $quantity, $submissionUuid, $until): void {
+        $this->stock->exclusively(self::ownId($item), function (?int $onHand) use ($item, $quantity, $submissionUuid, $until): void {
             $reservation = $this->locked($submissionUuid, $item);
             if ($reservation?->getState() === ReservationState::Confirmed) {
                 return;
@@ -157,7 +165,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
             if ($only !== null && ! $reservation->getItem()->equals($only)) {
                 continue;
             }
-            $itemId = self::itemId($reservation->getItem());
+            $itemId = self::ownId($reservation->getItem());
             $this->stock->exclusively($itemId, function (?int $onHand) use ($reservation, $itemId, $change): void {
                 $this->reservations->lock($reservation);
                 $change($reservation, $itemId, $onHand);
@@ -166,8 +174,8 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         }
     }
 
-    private static function itemId(ItemReference $item): string
+    private static function ownId(ItemReference $item): string
     {
-        return substr($item->value, \strlen(self::PREFIX));
+        return self::itemId($item) ?? throw new \LogicException(\sprintf('"%s" is not an item of the shop.', $item->value));
     }
 }

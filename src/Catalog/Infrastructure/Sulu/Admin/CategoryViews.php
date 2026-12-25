@@ -12,6 +12,7 @@ use Sulu\Bundle\PreviewBundle\SuluPreviewBundle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
 
 /**
  * *Catalogue > Categories*: the tree as a list, and a category's document with adding below it and moving it.
@@ -74,7 +75,7 @@ final readonly class CategoryViews
                 ->addLocales($locales)
                 ->setBackView(CatalogAdminKeys::CATEGORIES_LIST_VIEW)
                 ->setTitleProperty('name'));
-            $views->add(CatalogDocument::of($this->views, $view, CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $view === self::ADD ? $addActions : $editActions, $view === self::ADD ? self::EDIT : null, $view === self::EDIT && \in_array(SuluPreviewBundle::class, $this->bundles, true))
+            $views->add(RecordDocument::of($this->views, $view, CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $view === self::ADD ? $addActions : $editActions, $view === self::ADD ? self::EDIT : null, $view === self::EDIT && \in_array(SuluPreviewBundle::class, $this->bundles, true))
                 ->setOption('routerAttributesToFormRequest', ['parentId']));
         }
     }

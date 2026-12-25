@@ -7,17 +7,23 @@ namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormKindViews;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
+use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * *Sales > Checkout*: the checkout forms, with the rights and screens of every form.
+ * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout*: the checkout forms, with the rights and screens of every form. *Sales > Delivery*: how goods get
+ * to the customer, with the rights of the shop settings.
  *
  * @internal
  */
@@ -28,6 +34,8 @@ final class ShopAdmin extends Admin
 
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
+        private readonly DeliveryViews $delivery,
+        private readonly ViewBuilderFactoryInterface $views,
     ) {
     }
 
@@ -43,7 +51,19 @@ final class ShopAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+        if ($this->canSeeOrders()) {
+            $orders = new NavigationItem(ShopAdminKeys::NAVIGATION_ORDERS);
+            $orders->setPosition(NavigationPositions::ORDERS);
+            $orders->setView(ShopAdminKeys::ORDERS_VIEW);
+            SalesNavigation::in($navigationItemCollection)->addChild($orders);
+        }
+        if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $delivery = new NavigationItem(ShopAdminKeys::NAVIGATION_DELIVERY);
+            $delivery->setPosition(NavigationPositions::DELIVERY);
+            $delivery->setView(ShopAdminKeys::DELIVERY_LIST_VIEW);
+            SalesNavigation::in($navigationItemCollection)->addChild($delivery);
+        }
+        if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
         $checkout = new NavigationItem(self::NAVIGATION_CHECKOUT);
@@ -51,5 +71,27 @@ final class ShopAdmin extends Admin
         $checkout->setView(FormKindViews::listView(CheckoutFormKind::KEY));
         $checkout->setChildViews([FormKindViews::addView(CheckoutFormKind::KEY), FormKindViews::addView(CheckoutFormKind::KEY) . '.details']);
         SalesNavigation::in($navigationItemCollection)->addChild($checkout);
+    }
+
+    #[\Override]
+    public function configureViews(ViewCollection $viewCollection): void
+    {
+        if ($this->canSeeOrders()) {
+            $viewCollection->add($this->views->createViewBuilder(ShopAdminKeys::ORDERS_VIEW, '/shop/orders', ShopAdminKeys::ORDERS_VIEW_TYPE)
+                ->setOption('editable', $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)));
+        }
+        if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $this->delivery->add($viewCollection, $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT));
+        }
+    }
+
+    private function canSeeOrders(): bool
+    {
+        return $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) && $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+
+    private function can(string $context, string $permission): bool
+    {
+        return $this->securityChecker->hasPermission($context, $permission);
     }
 }

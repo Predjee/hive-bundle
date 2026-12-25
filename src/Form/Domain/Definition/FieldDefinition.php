@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Definition;
 
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
@@ -59,11 +61,30 @@ final readonly class FieldDefinition
 
         return new self(
             $stepField->getUuid(),
-            new FieldQuestion($field->getName(), $field->getLabel(), $field->getType(), $field->getConfig()),
+            new FieldQuestion($field->getName(), $field->getLabel(), $field->getType(), self::question($field)),
             new FieldPlacement($stepField->isRequired(), $stepField->getWidth(), $stepField->isIncludeInAdminMail(), $stepField->isIncludeInCustomerMail()),
             $stepField->getBasePrice(),
             $stepField->getConditions()?->toArray(),
         );
+    }
+
+    /**
+     * Of an option source only what an answer needs to be read later: prices and stock change all day, and each change
+     * would make another definition.
+     *
+     * @return array<string, mixed>
+     */
+    private static function question(Field $field): array
+    {
+        $config = $field->getConfig();
+        if ($field->getOptionSource() !== null) {
+            $config['options'] = array_map(static fn (array $option): array => [
+                'value' => $option['value'],
+                'label' => $option['label'],
+            ], FieldConfig::of($config)->options());
+        }
+
+        return $config;
     }
 
     /**

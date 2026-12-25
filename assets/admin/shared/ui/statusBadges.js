@@ -19,6 +19,13 @@ const TONES = {
     refunded: 'neutral',
     charged_back: 'danger',
   },
+  delivery: {
+    send_open: 'warning',
+    send_sent: 'success',
+    pick_up_open: 'warning',
+    pick_up_ready: 'neutral',
+    pick_up_picked_up: 'success',
+  },
   invoice: {
     issued: 'success',
     credited: 'neutral',

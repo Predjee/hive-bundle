@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
 
 /**
  * The shop switched on, with search.
@@ -28,6 +29,7 @@ final class ShopTestKernel extends CatalogSearchTestKernel
     {
         parent::configureRoutes($routes);
         $routes->import(\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Website/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Admin/', 'attribute');
     }
 
     #[\Override]
@@ -38,6 +40,9 @@ final class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
+
+        // Sulu's admin classes stay out of the test kernels; this one needs none of Sulu.
+        $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
 
         $container->loadFromExtension($this->configurationKey(), [
             'commerce' => [

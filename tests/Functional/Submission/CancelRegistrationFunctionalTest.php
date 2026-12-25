@@ -37,6 +37,7 @@ final class CancelRegistrationFunctionalTest extends FunctionalTestCase
         self::assertSame([
             'places' => 1,
             'waiting' => false,
+            'order' => false,
             'paid' => false,
             'mail' => false,
         ], $this->request('GET', self::ENDPOINT));
@@ -66,6 +67,7 @@ final class CancelRegistrationFunctionalTest extends FunctionalTestCase
         self::assertSame([
             'places' => 1,
             'waiting' => false,
+            'order' => false,
             'paid' => true,
             'mail' => true,
         ], $this->request('GET', self::ENDPOINT));

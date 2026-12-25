@@ -64,6 +64,7 @@ final class CancelSubmissionAdminController extends AbstractController
             // Only a completed registration has places to give away; an unfinished one always gives them back.
             'places' => $completed ? $this->reservations->heldPlaces($submission) : 0,
             'waiting' => ! $completed && $this->reservations->heldPlaces($submission) > 0,
+            'order' => $this->reservations->isOrderOfItems($submission),
             'paid' => $completed && ($submission->getTotalAmountMinor() ?? 0) > 0,
             'mail' => $submission->getForm()->getMailSettings()->getStatusMail(RegistrationMailType::RegistrationCancelled)->enabled,
         ]);

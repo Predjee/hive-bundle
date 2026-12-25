@@ -106,14 +106,14 @@ function usePreview(endpoint, query, selected) {
   return preview;
 }
 
-function RefundChoices({ name, lines, selection, setSelection, places, releasePlaces, setReleasePlaces, attempted, selected, preview }) {
+function RefundChoices({ name, lines, selection, setSelection, places, order, releasePlaces, setReleasePlaces, attempted, selected, preview }) {
   return h(React.Fragment, null,
     // A retry after a failure must post what the first attempt posted, under the same key.
     h('fieldset', { disabled: attempted, className: classes.choices },
       h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
       places > 0
         ? h('div', { className: classes.places },
-          h(SwitchRow, { id: `${name}-places`, label: t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
+          h(SwitchRow, { id: `${name}-places`, label: order ? t('release_items') : t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
         )
         : null,
     ),
@@ -127,7 +127,7 @@ function consequencesOf(options, preview, releasing, places) {
     preview.state === 'ready' && preview.data !== null ? preview.data.sentence : t('calculating'),
     ...(options?.consequences?.creditNote ? [t('credit_note')] : []),
     ...(options?.consequences?.mail ? [t('mail')] : []),
-    ...(releasing ? [t('places_released', { count: places })] : []),
+    ...(releasing ? [options?.order === true ? t('items_released') : t('places_released', { count: places })] : []),
   ];
 }
 
@@ -172,7 +172,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     ? h('p', { role: 'alert', className: classes.problem }, t('load_error'))
     : options === null
       ? h('p', { role: 'status', className: classes.status }, t('calculating'))
-      : h(RefundChoices, { name, lines, selection, setSelection, places, releasePlaces, setReleasePlaces, attempted, selected, preview });
+      : h(RefundChoices, { name, lines, selection, setSelection, places, order: options.order === true, releasePlaces, setReleasePlaces, attempted, selected, preview });
 
   return h(ConsequenceDialog, {
     open: true,

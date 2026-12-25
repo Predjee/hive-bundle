@@ -1,0 +1,153 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Domain\Model;
+
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Catalog\Domain\Model\Labels;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shop\Domain\DeliveryRate;
+use Yiggle\Hive\Shop\Domain\DeliveryWay;
+
+/**
+ * How a customer can get the goods, and what that costs per country.
+ *
+ * @internal
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'hive_shop_delivery_methods')]
+final class DeliveryMethod
+{
+    #[ORM\Id]
+    #[ORM\Column(name: 'id', length: 36)]
+    private string $id;
+
+    /**
+     * @var array<string, string> by locale
+     */
+    #[ORM\Column(name: 'names', type: 'json')]
+    private array $names;
+
+    /**
+     * Null follows the goods that are sent.
+     */
+    #[ORM\Column(name: 'tax_category', length: 20, nullable: true, enumType: TaxCategory::class)]
+    private ?TaxCategory $taxCategory = null;
+
+    /**
+     * @var list<array<string, mixed>>
+     */
+    #[ORM\Column(name: 'rates', type: 'json')]
+    private array $rates = [];
+
+    #[ORM\Column(name: 'position', type: 'integer')]
+    private int $position = 0;
+
+    #[ORM\Column(name: 'is_active', type: 'boolean')]
+    private bool $active = true;
+
+    public function __construct(
+        Labels $names,
+        #[ORM\Column(name: 'way', length: 20, enumType: DeliveryWay::class)]
+        private DeliveryWay $way,
+        #[ORM\Column(name: 'currency', length: 3)]
+        private string $currency,
+    ) {
+        $this->id = Uuid::v7()->toRfc4122();
+        $this->names = $names->all();
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function getNames(): Labels
+    {
+        return Labels::of($this->names);
+    }
+
+    public function rename(Labels $names): void
+    {
+        $this->names = $names->all();
+    }
+
+    public function getWay(): DeliveryWay
+    {
+        return $this->way;
+    }
+
+    public function deliverBy(DeliveryWay $way): void
+    {
+        $this->way = $way;
+    }
+
+    public function getTaxCategory(): ?TaxCategory
+    {
+        return $this->taxCategory;
+    }
+
+    public function tax(?TaxCategory $category): void
+    {
+        $this->taxCategory = $category;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    /**
+     * @return list<DeliveryRate>
+     */
+    public function getRates(): array
+    {
+        return array_map(DeliveryRate::fromArray(...), $this->rates);
+    }
+
+    /**
+     * @param list<DeliveryRate> $rates
+     */
+    public function charge(array $rates, string $currency): void
+    {
+        $this->rates = array_map(static fn (DeliveryRate $rate): array => $rate->toArray(), $rates);
+        $this->currency = $currency;
+    }
+
+    public function getPosition(): int
+    {
+        return $this->position;
+    }
+
+    public function moveTo(int $position): void
+    {
+        $this->position = $position;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    public function activate(bool $active): void
+    {
+        $this->active = $active;
+    }
+
+    /**
+     * Null when it does not go to the country. Collecting costs nothing, wherever the customer lives.
+     */
+    public function costTo(string $country, int $goodsMinor): ?int
+    {
+        if ($this->way === DeliveryWay::PickUp) {
+            return 0;
+        }
+        $rates = $this->getRates();
+        $rate = array_find($rates, static fn (DeliveryRate $rate): bool => \in_array($country, $rate->countries, true))
+            ?? array_find($rates, static fn (DeliveryRate $rate): bool => $rate->countries === []);
+
+        return $rate?->costFor($goodsMinor);
+    }
+}

@@ -6,16 +6,19 @@ namespace Yiggle\Hive\Shop\Application\Checkout;
 
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\AnsweredOrderLinesInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
-use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shop\Application\Cart\CartLineView;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
+use Yiggle\Hive\Shop\Application\Delivery\ChosenDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
+use Yiggle\Hive\Shop\Domain\DeliveryWay;
 
 /**
  * What is in the cart, as lines of the order, in the language of the checkout form.
@@ -23,7 +26,7 @@ use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
  * @internal
  */
 #[AsOrderLineSource(self::KEY, kind: CheckoutFormKind::KEY)]
-final readonly class CartLineSource implements OrderLineSourceInterface
+final readonly class CartLineSource implements AnsweredOrderLinesInterface
 {
     public const string KEY = 'shop_cart';
 
@@ -32,12 +35,23 @@ final readonly class CartLineSource implements OrderLineSourceInterface
         private CartReader $carts,
         private ItemTerms $terms,
         private FormLocale $locale,
+        private ChosenDelivery $delivery,
     ) {
     }
 
     #[\Override]
     public function lines(FormInterface $form): array
     {
+        return $this->linesWith($form, []);
+    }
+
+    /**
+     * Goods the customer collects are supplied in the shop, which decides their tax.
+     */
+    #[\Override]
+    public function linesWith(FormInterface $form, array $answers): array
+    {
+        $isCollected = $this->delivery->in($form, $answers)?->getWay() === DeliveryWay::PickUp;
         $cart = $this->carts->of($this->current->token(), $this->locale->of($form));
         $terms = $this->terms->of(array_values(array_filter(array_map(static fn (CartLineView $line): ?SellableItem => $line->item, $cart->lines))));
         $includesTax = $this->terms->pricesIncludeTax();
@@ -48,7 +62,7 @@ final readonly class CartLineSource implements OrderLineSourceInterface
                 $lines[] = new SourceLine(
                     label: $line->item->label(),
                     quantity: $line->units,
-                    price: new SourcePrice($line->item->price->minor, $sold->taxCategory, $line->item->price->currency, $sold->supplyKind, $includesTax),
+                    price: new SourcePrice($line->item->price->minor, $sold->taxCategory, $line->item->price->currency, $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind, $includesTax),
                     itemReference: ShopAvailability::reference($line->itemId)->value,
                     description: $line->item->shown->sku(),
                 );

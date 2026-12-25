@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Form\Domain\Definition;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
@@ -40,6 +41,27 @@ final class FormDefinitionTest extends TestCase
         self::assertSame('Renamed form', $form->getTitle());
         self::assertSame('First name', $form->formSteps()->ordered()[0]->getStepFields()[0]->getField()->getLabel());
         self::assertSame('form', $form->getUuid());
+    }
+
+    public function testAsFormKeepsTheOptionsOfASourceAsTheyWereAnswered(): void
+    {
+        $live = $this->form('Size');
+        $live->formSteps()->ordered()[0]->getStepFields()[0]->getField()->configure([
+            'optionSource' => 'shop:sizes',
+        ])->useSourcedOptions(static fn (): array => [
+            'options' => [[
+                'value' => 'm',
+                'label' => 'Medium',
+            ]],
+        ]);
+        $stored = FormDefinition::of($live)->toArray();
+        $live->formSteps()->ordered()[0]->getStepFields()[0]->getField()->useSourcedOptions(static fn (): array => [
+            'options' => [],
+        ]);
+
+        $config = FormDefinition::fromArray($stored)->asForm($live)->formSteps()->ordered()[0]->getStepFields()[0]->getField()->getConfig();
+
+        self::assertSame(['Medium'], array_column(FieldConfig::of($config)->options(), 'label'));
     }
 
     private function form(string $label): Form

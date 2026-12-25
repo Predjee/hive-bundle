@@ -29,7 +29,7 @@ yiggle_hive:
         max: 'Maximum moet kleiner zijn dan'
     choice:
       select_option: 'Maak je keuze...'
-      sold_out: '%option% (uitverkocht)'
+      sold_out: 'uitverkocht'
     country:
       select: 'Kies een land...'
     receipt:
@@ -222,6 +222,12 @@ yiggle_hive:
       open: 'Openen'
       overdue: 'Eén bestelling is achterstallig: de factuur is niet op tijd betaald.|%count% bestellingen zijn achterstallig: de facturen zijn niet op tijd betaald.'
     status_mail:
+      order_sent:
+        subject: 'Je bestelling is onderweg'
+        text: 'We hebben je bestelling verstuurd. Hieronder staat wat erin zit.'
+      order_ready:
+        subject: 'Je bestelling ligt klaar'
+        text: 'Je bestelling ligt klaar. Je kunt hem komen ophalen.'
       payment_failed:
         subject: 'Je betaling is niet gelukt'
         text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
@@ -242,6 +248,7 @@ yiggle_hive:
         text: 'Je aanmelding voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
     summary_title: 'Ingevulde gegevens'
     over_limit: 'Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
+    over_limit_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. In de inbox staat welk product te weinig is.'
     extra_payment:
       paid_twice: 'Twee keer betaald: deze inschrijving is een tweede keer betaald. De bestelling houdt de eerste betaling; stuur het extra geld terug vanuit de inbox.'
       paid_after_cancelling: 'Betaald na annuleren: deze inschrijving is betaald nadat ze geannuleerd was. Stuur het geld terug vanuit de inbox.'
@@ -311,6 +318,15 @@ yiggle_hive:
     remove_item: '{name} verwijderen'
     update: 'Winkelwagen bijwerken'
     total: 'Totaal'
+    packing_slip:
+      title: 'Pakbon'
+      order: 'Bestelling %reference% van %date%'
+      number: 'Aantal'
+      product: 'Product'
+    delivery:
+      follow: 'Volg je pakket'
+      free: 'gratis'
+      later: 'Exclusief bezorgkosten; die zie je voordat je bestelt.'
     checkout:
       title: 'Afrekenen'
       go: 'Afrekenen'
@@ -318,6 +334,7 @@ yiggle_hive:
       order_and_pay: 'Bestellen en betalen'
       change_order: 'Bestelling wijzigen'
       ordered: 'We hebben je bestelling ontvangen.'
+      not_delivered_there: 'We kunnen deze bestelling niet in jouw land bezorgen. Kies een ander adres, of haal weg wat verstuurd moet worden.'
       empty: 'Je winkelwagen is leeg.'
       changed: 'Er is iets in je winkelwagen gewijzigd. Bekijk eerst je winkelwagen en bestel daarna.'
       broken: 'Bestellen is nu niet mogelijk. Probeer het later opnieuw.'
@@ -325,6 +342,7 @@ yiggle_hive:
         customer: 'Jouw gegevens'
         order: 'Je bestelling'
       field:
+        delivery: 'Bezorging'
         first_name: 'Voornaam'
         last_name: 'Achternaam'
         email: 'E-mailadres'

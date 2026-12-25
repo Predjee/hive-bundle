@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Domain\Definition;
 
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -124,6 +125,11 @@ final readonly class FormDefinition
             ->relabel($definition->label)
             ->changeType($definition->type)
             ->configure($definition->config);
+        if ($field->getOptionSource() !== null) {
+            $field->useSourcedOptions(static fn (): array => [
+                'options' => FieldConfig::of($definition->config)->options(),
+            ]);
+        }
         $stepField = new StepField($step, $field, $definition->uuid);
         $stepField->placeAt($position)
             ->makeRequired($definition->required)

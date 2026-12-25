@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionRequest;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
@@ -32,6 +33,7 @@ final readonly class ProductOptions implements OptionListsInterface
         private ItemTerms $terms,
         private Prices $prices,
         private FormPaymentSettingsRepositoryInterface $payments,
+        private MoneyFormatter $money,
     ) {
     }
 
@@ -54,7 +56,8 @@ final readonly class ProductOptions implements OptionListsInterface
         $options = [];
         foreach ($items as $item) {
             $sold = $terms[$item->id];
-            $option = new SourceOption($item->id, self::label($item, $names[$item->label()] > 1), $item->price->minor, $sold->taxCategory, ShopAvailability::reference($item->id)->value, $sold->supplyKind);
+            $option = new SourceOption($item->id, self::label($item, $names[$item->label()] > 1), $item->price->minor, $sold->taxCategory, ShopAvailability::reference($item->id)->value, $sold->supplyKind)
+                ->withHint($this->money->format($item->price->minor, $item->price->currency, $request->locale));
             $options[] = $item->isSoldOut() ? $option->soldOut() : $option;
         }
 

@@ -37,7 +37,7 @@ A cart holds at most 50 different products, and 999 units of each.
 ## Let visitors order
 
 1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
-   address, *Deliver to another address*, remarks and the terms. Who you sell to, in the
+   address, *Deliver to another address*, delivery, remarks and the terms. Who you sell to, in the
    [shop settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
 2. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
    remove questions like on any form.
@@ -61,6 +61,42 @@ meaning when you choose other words. Have your terms and these texts checked for
   paid, or placed to be paid later; after a failed payment everything is still in it.
 
 Orders come in under *Forms*' submissions of the checkout, like any paid form.
+
+## Choose how goods are delivered
+
+Under *Sales > Delivery*, add a method for each choice a customer has, such as *Home delivery, 1 to 2 days* and *Pick up
+in Utrecht*. The checkout asks for one when something in the cart has to be sent.
+
+- **What it costs.** One price per group of countries, with an amount from which it is free. A price without countries is
+  for every country without a price of its own. The customer sees only the methods that go to their address. When none
+  does, they cannot order goods.
+- **VAT.** Delivery follows the products, the highest rate among them when they differ. Choose a rate yourself when your
+  country has other rules.
+- **Pick up** costs nothing. Goods collected in your shop carry your own VAT, whoever buys them.
+- **Turn off** a method you stop with instead of deleting it: earlier orders then keep showing its name.
+
+Without a method, goods are sent for free and nothing is asked. `yiggle:hive:check` says so, and warns when a checkout
+does not ask for delivery.
+
+## Handle orders
+
+*Sales > Orders* opens with what you still have to do: paid orders to send or to get ready. The other views are *Not paid*,
+*Ready for pick-up*, *Done* and *All*. Search by name, email address or order number. An order from any form shows here
+once it holds a product.
+
+Choose an order to see what was bought, where it goes and what the customer wrote. *Packing slip* opens a page to print,
+in the customer's language and without prices.
+
+- *Mark as sent…* moves the order to *Done*. Add the link to follow the parcel, and leave *Tell the customer by email* on
+  to mail it.
+- *Ready for pick-up…* tells the customer the order can be collected. *Picked up* moves it to *Done*.
+- *Not sent after all* puts it back.
+
+A service is never something to send, so an order of only services is under *All*. An order that is cancelled or fully
+refunded is no longer to do. Cancelling or refunding asks whether the products go back in stock.
+
+A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
+or refund it.
 
 ## Sell products in another form
 

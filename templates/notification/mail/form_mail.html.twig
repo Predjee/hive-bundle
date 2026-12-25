@@ -3,6 +3,8 @@
 {% block hive_mail_intro %}
     {% if forOrganisation|default(false) and overLimitPlaces|default(0) > 0 %}
         <p style="{{ s.notice }}">{{ 'yiggle_hive.mail.over_limit'|trans({'%count%': overLimitPlaces}, 'yiggle_hive') }}</p>
+    {% endif %}{% if forOrganisation|default(false) and overLimitItems|default(0) > 0 %}
+        <p style="{{ s.notice }}">{{ 'yiggle_hive.mail.over_limit_items'|trans({'%count%': overLimitItems}, 'yiggle_hive') }}</p>
     {% endif %}
     {% if forOrganisation|default(false) and extraPayment|default(null) %}
         <p style="{{ s.notice }}">{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans({}, 'yiggle_hive') }}</p>
@@ -15,6 +17,8 @@
 {% block hive_mail_actions %}
     {% if paymentUrl|default(null) %}
         <p style="{{ s.button_wrap }}"><a href="{{ paymentUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.pay_now'|trans({}, 'yiggle_hive') }}</a></p>
+    {% endif %}{% if trackingUrl|default(null) %}
+        <p style="{{ s.button_wrap }}"><a href="{{ trackingUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.delivery.follow'|trans({}, 'yiggle_hive') }}</a></p>
     {% endif %}
     {% if invoiceUrl|default(null) %}
         <p style="{{ s.button_wrap }}"><a href="{{ invoiceUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.invoice'|trans({}, 'yiggle_hive') }}</a></p>

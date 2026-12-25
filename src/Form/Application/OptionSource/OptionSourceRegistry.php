@@ -35,6 +35,11 @@ final class OptionSourceRegistry implements ResetInterface
     private array $options = [];
 
     /**
+     * @var array<string, mixed>|null
+     */
+    private ?array $answers = null;
+
+    /**
      * @param ServiceProviderInterface<OptionSourceInterface|OptionListsInterface> $sources
      */
     public function __construct(
@@ -84,7 +89,7 @@ final class OptionSourceRegistry implements ResetInterface
      */
     public function options(string $key, ?OptionRequest $request = null): array
     {
-        $for = $request === null ? array_key_first($this->options[$key] ?? []) ?? '' : $request->locale . '|' . $request->form?->getUuid();
+        $for = $request === null ? array_key_first($this->options[$key] ?? []) ?? '' : $request->locale . '|' . $request->form?->getUuid() . '|' . ($request->answers === null ? '' : hash('xxh128', serialize($request->answers)));
 
         return $this->options[$key][$for] ??= $this->load($key, $request ?? new OptionRequest(self::ANY_LOCALE));
     }
@@ -98,7 +103,34 @@ final class OptionSourceRegistry implements ResetInterface
     {
         $key = $field->getOptionSource();
         if ($key !== null) {
-            $field->useSourcedOptions(fn (): array => $this->config($key, $this->requests?->of($field, $form)));
+            $followsAnswers = $this->serviceOf($key) instanceof FollowsAnswersInterface;
+            $field->useSourcedOptions(function () use ($key, $field, $followsAnswers, &$form): array {
+                $request = $this->requests?->of($field, $form, $followsAnswers, $this->answers);
+                $form = $request?->form;
+
+                return $this->config($key, $request);
+            });
+        }
+    }
+
+    /**
+     * Reads options for these answers, such as those an order is priced with, instead of what the visitor saved.
+     *
+     * @template T
+     *
+     * @param array<string, mixed> $answers per step uuid
+     * @param \Closure(): T        $read
+     *
+     * @return T
+     */
+    public function answering(array $answers, \Closure $read): mixed
+    {
+        $before = $this->answers;
+        $this->answers = $answers;
+        try {
+            return $read();
+        } finally {
+            $this->answers = $before;
         }
     }
 
@@ -120,16 +152,25 @@ final class OptionSourceRegistry implements ResetInterface
             'supplyKind' => $option->supplyKind?->value,
             'itemReference' => $option->itemReference,
             'soldOut' => $option->isSoldOut,
+            'offered' => $option->isOffered,
+            'hint' => $option->hint,
         ], $this->options($key, $request));
-        [$source] = self::parts($key);
-        $service = $this->sources->has($source) ? $this->sources->get($source) : null;
+        $service = $this->serviceOf($key);
         $includesTax = $service instanceof OptionListsInterface ? $service->pricesIncludeTax() : null;
 
         return [
             'options' => $options,
         ] + ($includesTax === null ? [] : [
             TaxCategory::PRICES_EXCLUDE_TAX_KEY => ! $includesTax,
+            TaxCategory::PRICES_LOSE_TAX_KEY => true,
         ]);
+    }
+
+    private function serviceOf(string $key): OptionSourceInterface|OptionListsInterface|null
+    {
+        [$source] = self::parts($key);
+
+        return $this->sources->has($source) ? $this->sources->get($source) : null;
     }
 
     /**

@@ -34,11 +34,11 @@ final class Field
     private array $config = [];
 
     /**
-     * What its option source sets, read on first use and never stored.
+     * What its option source sets, read when asked for and never stored.
      *
-     * @var (\Closure(): array<string, mixed>)|array<string, mixed>|null
+     * @var (\Closure(): array<string, mixed>)|null
      */
-    private \Closure|array|null $sourced = null;
+    private ?\Closure $sourced = null;
 
     public function __construct(?string $uuid = null)
     {
@@ -107,15 +107,20 @@ final class Field
         if ($this->getOptionSource() === null) {
             return $this->config;
         }
-        if ($this->sourced instanceof \Closure) {
-            $this->sourced = ($this->sourced)();
-        }
 
         return [
             ...$this->config,
             'options' => [],
-            ...$this->sourced ?? [],
+            ...$this->sourced === null ? [] : ($this->sourced)(),
         ];
+    }
+
+    /**
+     * One of its own settings, without asking an option source.
+     */
+    public function getSetting(string $key): mixed
+    {
+        return $this->config[$key] ?? null;
     }
 
     /**

@@ -47,11 +47,23 @@ final class OrderLineSourceRegistry implements ResetInterface
     }
 
     /**
+     * @param array<string, mixed>|null $answers per step uuid, without the answers of hidden fields
+     *
      * @return array<string, list<SourceLine>>
      */
-    public function linesFor(FormInterface $form, string $currency): array
+    public function linesFor(FormInterface $form, string $currency, ?array $answers = null): array
     {
-        return $this->lines[$form->getUuid() . '|' . $currency] ??= $this->load($form, $currency);
+        $key = $form->getUuid() . '|' . $currency;
+        $lines = [];
+        foreach ($this->kinds as $source => $kind) {
+            if ($kind !== $form->getKind() || ! $this->sources->has($source)) {
+                continue;
+            }
+            $follows = $answers !== null && $this->sources->get($source) instanceof AnsweredOrderLinesInterface;
+            $lines[$source] = $follows ? $this->linesOf($source, $form, $currency, $answers) : $this->lines[$key][$source] ??= $this->linesOf($source, $form, $currency);
+        }
+
+        return array_filter($lines);
     }
 
     #[\Override]
@@ -61,31 +73,15 @@ final class OrderLineSourceRegistry implements ResetInterface
     }
 
     /**
-     * @return array<string, list<SourceLine>>
-     */
-    private function load(FormInterface $form, string $currency): array
-    {
-        $lines = [];
-        foreach ($this->kinds as $key => $kind) {
-            if ($kind !== $form->getKind() || ! $this->sources->has($key)) {
-                continue;
-            }
-            $sourceLines = $this->linesOf($key, $form, $currency);
-            if ($sourceLines !== []) {
-                $lines[$key] = $sourceLines;
-            }
-        }
-
-        return $lines;
-    }
-
-    /**
+     * @param array<string, mixed>|null $answers
+     *
      * @return list<SourceLine>
      */
-    private function linesOf(string $key, FormInterface $form, string $currency): array
+    private function linesOf(string $key, FormInterface $form, string $currency, ?array $answers = null): array
     {
         try {
-            $lines = $this->sources->get($key)->lines($form);
+            $source = $this->sources->get($key);
+            $lines = $answers !== null && $source instanceof AnsweredOrderLinesInterface ? $source->linesWith($form, $answers) : $source->lines($form);
         } catch (\Throwable $exception) {
             $this->logger->error('Order line source "{source}" failed; it adds no lines to the order.', [
                 'source' => $key,

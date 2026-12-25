@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Pricing\Application;
 
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -13,7 +14,6 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
-use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\FixedAmount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -38,7 +38,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private ReceiptTaxes $taxes = new ReceiptTaxes(),
         private ReceiptDiscount $discount = new ReceiptDiscount(),
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
-        private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
+        private SaleSources $sources = new SaleSources(),
     ) {
         $this->fieldLines = new FieldPriceLines($prices);
     }
@@ -60,8 +60,21 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $currency = Currency::of($settings->getCurrency());
         self::addFixedAmount($form->getTitle(), $settings->getFixedAmountWithTax(), $currency, $pending);
 
+        $this->addSourceLines($form, $settings->getCurrency(), $submittedData, $pending);
+        $this->sources->answering($submittedData, fn () => $this->addFieldLines($form, $submittedData, $visibility, $pending, $currency));
+        $receipt = $this->taxes->price($pending, $form, $submittedData);
+        $this->discount->addTo($receipt, $form, $submittedData);
+
+        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
+    }
+
+    /**
+     * @param array<string, mixed> $answers
+     */
+    private function addFieldLines(FormInterface $form, array $answers, VisibilityMap $visibility, PendingReceipt $pending, Currency $currency): void
+    {
         foreach ($form->getSteps() as $step) {
-            $stepData = $submittedData[$step->getUuid()] ?? null;
+            $stepData = $answers[$step->getUuid()] ?? null;
             if (! \is_array($stepData)) {
                 continue;
             }
@@ -72,12 +85,6 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 }
             }
         }
-
-        $this->addSourceLines($form, $settings->getCurrency(), $pending);
-        $receipt = $this->taxes->price($pending, $form, $submittedData);
-        $this->discount->addTo($receipt, $form, $submittedData);
-
-        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
     }
 
     private static function addFixedAmount(string $label, FixedAmount $fixed, Currency $currency, PendingReceipt $receipt): void
@@ -97,9 +104,12 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         ), $fixed->taxCategory());
     }
 
-    private function addSourceLines(FormInterface $form, string $currency, PendingReceipt $receipt): void
+    /**
+     * @param array<string, mixed> $answers
+     */
+    private function addSourceLines(FormInterface $form, string $currency, array $answers, PendingReceipt $receipt): void
     {
-        foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
+        foreach ($this->sources->linesFor($form, $currency, $answers) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
                 $receipt->addTaxed($line->totalMinor(), [
                     TaxCategory::PRICES_EXCLUDE_TAX_KEY => ! $line->includesTax,

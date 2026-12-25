@@ -49,7 +49,7 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
 
         $page = $this->client->request('GET', self::URL);
         self::assertResponseIsSuccessful();
-        self::assertContains('Classic · S', $page->filter('select[name$="[shirt]"] option')->extract(['_text']));
+        self::assertContains('Classic · S – €20.00', $page->filter('select[name$="[shirt]"] option')->extract(['_text']));
 
         $this->send($this->small);
         self::assertResponseRedirects();
@@ -74,7 +74,7 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
         $this->stock(0);
 
         $page = $this->client->request('GET', self::URL);
-        self::assertSame('Classic · S (sold out)', $page->filter('option[value="' . $this->small . '"][disabled]')->text());
+        self::assertSame('Classic · S – €20.00 – sold out', $page->filter('option[value="' . $this->small . '"][disabled]')->text());
 
         $this->send($this->small);
         self::assertSame([], $this->em->getRepository(Order::class)->findAll());
@@ -83,10 +83,10 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
     public function testAListThatIsGoneOrInAnotherCurrencyOffersNothing(): void
     {
         $this->form('category-01900000-0000-7000-8000-000000000000');
-        self::assertCount(1, $this->client->request('GET', self::URL)->filter('select[name$="[shirt]"] option'));
+        self::assertCount(0, $this->client->request('GET', self::URL)->filter('select[name$="[shirt]"]'));
 
         $this->form('type-' . $this->shirt->getProductType()->getId(), 'dollars', 'USD');
-        self::assertCount(1, $this->client->request('GET', '/_hive/form/dollars')->filter('select[name$="[shirt]"] option'));
+        self::assertCount(0, $this->client->request('GET', '/_hive/form/dollars')->filter('select[name$="[shirt]"]'));
     }
 
     private function send(string $variant): void

@@ -1,6 +1,7 @@
 // Every key the admin JavaScript translates exists in English and Dutch. A key written out is checked as it is; a key
 // built from a value is listed in BUILT with every value it can take, read from the code that gives the value.
 import assert from 'node:assert/strict';
+import { EMPTY_CHIPS } from '../../assets/admin/shop/orders/orderListState.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -111,6 +112,12 @@ const BUILT = {
     (key) => `yiggle_hive.processing.throughput.${key}`,
   ),
   'assets/admin/shared/settings/SettingsIndex.js|MARKS[entry.mark]': each(matches('assets/admin/shared/settings/SettingsIndex.js', /\w+: '(mark_[a-z_]+)'/g), (mark) => `yiggle_hive.settings.${mark}`),
+  ...Object.fromEntries(['title', 'outcome', 'confirm'].map((part) => [`assets/admin/shop/orders/OrderDeliveryDialog.js|\`${part}_\${kind}\``, each(['sent', 'ready'], (kind) => `yiggle_hive.shop.orders.dialog.${part}_${kind}`)])),
+  'assets/admin/shop/orders/OrdersView.js|`empty_chip.${store.chip}`': each(EMPTY_CHIPS, (chip) => `yiggle_hive.shop.orders.empty_chip.${chip}`),
+  'assets/admin/submission/inbox/CancelDialog.js|options?.order === true ? `order.${key}` : key': each(
+    matches('assets/admin/submission/inbox/CancelDialog.js', /'(title|record_stays|release_places|places_released|places_kept|no_places|mail|irreversible|confirm)'/g),
+    (key) => `yiggle_hive.submission.inbox.cancel.${key}`,
+  ).flatMap((key) => [key, key.replace('.cancel.', '.cancel.order.')]),
   'assets/admin/submission/ExportDialog.js|`format_${value}`': each(['xlsx', 'csv'], (format) => `yiggle_hive.submission.export.format_${format}`),
   'assets/admin/submission/ExportFilterRules.js|`operator.${operator}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
   'assets/admin/submission/inbox/FilterPanel.js|`when_${value}`': each(['any', 'today', 'week', 'period'], (when) => `yiggle_hive.submission.inbox.filter.when_${when}`),

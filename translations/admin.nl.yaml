@@ -771,6 +771,16 @@ yiggle_hive:
         error: 'De aanmelding kon niet worden geannuleerd. Probeer het opnieuw.'
         done: 'De aanmelding is geannuleerd.'
         already_cancelled: 'Deze aanmelding is al geannuleerd.'
+        order:
+          title: 'Deze bestelling annuleren?'
+          record_stays: 'De bestelling van {name} blijft als geannuleerd in de lijst staan.'
+          release_places: 'Zet de producten terug op voorraad'
+          places_released: 'De producten staan weer op voorraad.'
+          places_kept: 'De producten gaan niet terug op voorraad.'
+          no_places: 'De producten die vastgehouden werden voor de betaling gaan terug op voorraad.'
+          mail: 'De klant krijgt een mail dat de bestelling geannuleerd is.'
+          irreversible: 'Een geannuleerde bestelling kan niet worden hersteld.'
+          confirm: 'Bestelling annuleren'
       resend:
         button: 'Bevestiging opnieuw versturen'
         sent_all: 'De bevestiging is verstuurd.'
@@ -824,6 +834,7 @@ yiggle_hive:
         error: 'De inzending kon niet worden geladen of opgeslagen.'
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
         cancel: 'Aanmelding annuleren…'
+        cancel_order: 'Bestelling annuleren…'
         delete: Verwijderen
     payment_status: Betaalstatus
     handled: Afgehandeld
@@ -832,6 +843,9 @@ yiggle_hive:
       payment_started: 'Betaling gestart'
       paid: Betaald
       refunded: Terugbetaald
+      order_sent: 'Verstuurd'
+      order_ready: 'Klaar om af te halen'
+      order_picked_up: 'Afgehaald'
       completed: Afgerond
       mail:
         admin_notification: 'Mail naar je organisatie verstuurd'
@@ -841,6 +855,8 @@ yiggle_hive:
         invoice_reminder: 'Factuurherinnering verstuurd'
         einvoice_by_mail: 'E-factuur per mail verstuurd'
         payment_refunded: 'Mail terugbetaling verstuurd'
+        order_sent: 'Mail dat het verstuurd is'
+        order_ready: 'Mail dat het klaarligt'
         registration_cancelled: 'Annuleringsmail verstuurd'
         extra_payment: 'Mail over extra geld verstuurd'
         other: 'Mail verstuurd'
@@ -1804,6 +1820,8 @@ yiggle_hive:
         mail: 'De klant krijgt een mail dat het geld onderweg is.'
         release_places: '{count, plural, one {Geef de plek vrij voor iemand anders} other {Geef # plekken vrij voor iemand anders}}'
         places_released: '{count, plural, one {De plek komt vrij voor iemand anders zodra het geld is teruggestort.} other {# plekken komen vrij voor iemand anders zodra het geld is teruggestort.}}'
+        release_items: 'Zet wat je terugbetaalt terug op voorraad'
+        items_released: 'Wat je terugbetaalt gaat terug op voorraad zodra het geld is teruggestort.'
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: Terugbetalen
         cancel: Annuleren
@@ -1812,6 +1830,7 @@ yiggle_hive:
         error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
         done: '%amount% is terugbetaald.'
         on_its_way: '%amount% is onderweg naar de klant.'
+    short_items: 'Uitverkocht: deze bestelling is betaald nadat iemand anders de laatste kocht. Te weinig: %items%.'
     extra_payment:
       notice:
         paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'
@@ -2079,6 +2098,8 @@ yiggle_hive:
         invoice_reminder: Factuurherinneringen
         einvoice_by_mail: 'E-facturen per mail'
         payment_refunded: 'Mails bij terugbetaling'
+        order_sent: 'Mail dat het verstuurd is'
+        order_ready: 'Mail dat het klaarligt'
         registration_cancelled: 'Mails bij annulering'
     columns:
       id: Id
@@ -2096,6 +2117,8 @@ yiggle_hive:
       invoice_reminder: Factuurherinnering
       einvoice_by_mail: 'E-factuur per mail'
       payment_refunded: 'Mail bij terugbetaling'
+      order_sent: 'Mail dat het verstuurd is'
+      order_ready: 'Mail dat het klaarligt'
       registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail
     submission_gone: 'Inschrijving bestaat niet meer'
@@ -2141,6 +2164,12 @@ yiggle_hive:
       partially_refunded: 'Deels terugbetaald'
       refunded: Terugbetaald
       charged_back: Teruggeboekt
+    delivery:
+      send_open: 'Te versturen'
+      send_sent: 'Verstuurd'
+      pick_up_open: 'Klaar te zetten'
+      pick_up_ready: 'Klaar'
+      pick_up_picked_up: 'Afgehaald'
     invoice:
       open: 'Wacht op betaling'
       overdue: 'Te laat'
@@ -2253,6 +2282,95 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
   shop:
+    orders:
+      navigation: 'Bestellingen'
+      list: 'Bestellingen'
+      search: 'Bestellingen zoeken'
+      search_placeholder: 'Naam, e-mailadres of bestelling'
+      chips: 'Welke bestellingen'
+      chip:
+        to_do: 'Te doen'
+        unpaid: 'Niet betaald'
+        ready: 'Klaar om af te halen'
+        done: 'Klaar'
+        all: 'Alle'
+      pane: 'Bestelling'
+      pick_one: 'Kies een bestelling om die hier te zien.'
+      empty: 'Nog geen bestellingen'
+      empty_next: 'Een bestelling staat hier zodra een bezoeker er een plaatst.'
+      empty_search: 'Geen bestelling past bij "{search}".'
+      empty_chip:
+        to_do: 'Niets te versturen: elke betaalde bestelling is onderweg.'
+        unpaid: 'Geen bestelling wacht op betaling.'
+        ready: 'Niets ligt klaar om af te halen.'
+        done: 'Er is nog geen bestelling verstuurd.'
+      show_all: 'Alle bestellingen tonen'
+      packing_slip: 'Pakbon (om te printen)'
+      notice:
+        send_any: 'Te versturen naar %address%.'
+        pick_up_any: 'Klaar te zetten om af te halen, voor %address%.'
+        send: 'Te versturen: %method% naar %address%.'
+        pick_up: 'Klaar te zetten om af te halen: %method%, voor %address%.'
+        sent: 'Verstuurd op %date%.'
+        ready: 'Klaar om af te halen sinds %date%.'
+        picked_up: 'Afgehaald op %date%.'
+        unpaid: 'De bestelling is nog niet betaald.'
+      action:
+        open: 'Toch niet verstuurd'
+        sent: 'Verstuurd…'
+        ready: 'Klaar om af te halen…'
+        picked_up: 'Afgehaald'
+      moved:
+        open: 'De bestelling staat weer open.'
+        sent: 'De bestelling is verstuurd.'
+        ready: 'De bestelling ligt klaar.'
+        picked_up: 'De bestelling is afgehaald.'
+      error:
+        already_moved: 'Deze bestelling is intussen gewijzigd. Laad hem opnieuw.'
+        order_ended: 'Deze bestelling is geannuleerd of terugbetaald, dus er hoeft niets verstuurd te worden.'
+        no_link: 'Vul de hele link in, te beginnen met https://.'
+      dialog:
+        title_sent: 'Als verstuurd markeren'
+        title_ready: 'Klaar om af te halen'
+        outcome_sent: 'De bestelling gaat naar Klaar.'
+        outcome_ready: 'De bestelling wacht op de klant.'
+        link: 'Link om het pakket te volgen (mag leeg)'
+        tell: 'Laat het de klant per e-mail weten'
+        confirm_sent: 'Verstuurd'
+        confirm_ready: 'Klaar om af te halen'
+        cancel: 'Annuleren'
+        failed: 'Dat lukte niet. Probeer het opnieuw.'
+    delivery:
+      navigation: 'Bezorging'
+      empty: 'Nog geen bezorgmethoden'
+      empty_next: 'Producten worden gratis verstuurd totdat je er een toevoegt.'
+      option_list: 'Winkel: bezorgmethoden'
+      name: 'Naam'
+      name_info: 'Wat een bezoeker kiest, zoals "Thuisbezorgd, 1 tot 2 dagen" of "Afhalen in Utrecht".'
+      way:
+        label: 'Hoe'
+        send: 'Versturen'
+        pick_up: 'Afhalen'
+      active: 'Aan'
+      rates: 'Wat het kost'
+      rates_info: 'Eén prijs per groep landen. Een land zonder prijs is niet te kiezen.'
+      add_rate: 'Prijs toevoegen'
+      rate: 'Prijs'
+      countries: 'Landen'
+      countries_info: 'Laat leeg voor elk land zonder eigen prijs.'
+      price: 'Prijs'
+      free_from: 'Gratis vanaf'
+      free_from_info: 'Laat leeg als het nooit gratis is.'
+      tax: 'Btw-tarief'
+      tax_info: 'In de meeste landen volgt bezorging de btw van de producten.'
+      tax_as_goods: 'Hetzelfde als de producten'
+      position: 'Positie'
+      position_info: 'Lage nummers komen eerst.'
+      error:
+        rate_required: 'Voeg een prijs toe, anders kan niemand deze methode kiezen.'
+        country_twice: '{country} staat bij twee prijzen.'
+        other_countries_twice: 'Maar één prijs kan voor alle andere landen gelden.'
+        no_amount: '"{amount}" is geen bedrag.'
     option_list:
       category: 'Winkel: producten in %name%'
       type: 'Winkel: producten van type %name%'

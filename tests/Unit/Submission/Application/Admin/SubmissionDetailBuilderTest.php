@@ -8,8 +8,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
@@ -287,10 +285,6 @@ final class SubmissionDetailBuilderTest extends TestCase
      */
     private function builder(array $contributors): SubmissionDetailBuilder
     {
-        $conditions = $this->createStub(ConditionEvaluatorInterface::class);
-        $conditions->method('visibleFields')->willReturnCallback(
-            static fn (mixed $form, array $data): VisibilityMap => new VisibilityMap([], [], $data),
-        );
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
 
@@ -301,7 +295,7 @@ final class SubmissionDetailBuilderTest extends TestCase
                 : '/page',
         );
 
-        return new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), $conditions, $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator(), $contributors), new IdentityTranslator(), $urls, $contributors);
+        return new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator(), $contributors), new IdentityTranslator(), $urls, $contributors);
     }
 
     /**

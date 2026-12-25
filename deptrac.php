@@ -88,7 +88,11 @@ return static function (DeptracConfig $config): void {
             'Infrastructure' => [['Payment', 'Infrastructure']],
         ],
         'Shop' => [
-            'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure']],
+            'Infrastructure' => [['Payment', 'Infrastructure'], ['Form', 'Infrastructure'], ['Shared', 'Infrastructure']],
+        ],
+        // The document view of an admin record.
+        'Catalog' => [
+            'Infrastructure' => [['Shared', 'Infrastructure']],
         ],
     ];
 

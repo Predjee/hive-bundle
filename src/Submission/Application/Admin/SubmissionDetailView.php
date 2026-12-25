@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -16,6 +17,7 @@ final readonly class SubmissionDetailView
     public function __construct(
         private SubmissionDetailBuilder $details,
         private SubmissionListRows $rows,
+        private SubmissionReservations $reservations,
     ) {
     }
 
@@ -24,9 +26,12 @@ final readonly class SubmissionDetailView
      */
     public function of(SubmissionInterface $submission, string $locale): array
     {
+        $isOrder = $this->reservations->isOrderOfItems($submission);
+
         return [
-            ...$this->details->build($submission, $locale),
+            ...$this->details->build($submission, $locale, $isOrder),
             'cancellable' => $submission->getStatus()->canBeCancelled(),
+            'order' => $isOrder,
             'followUp' => $submission->getForm()->getSubmissionSettings()->followsUp(),
             'row' => $this->rows->one($submission, $locale),
         ];

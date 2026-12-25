@@ -1,5 +1,6 @@
 {#- The cart. Override it as templates/bundles/YiggleHiveBundle/shop/cart.html.twig, or one of its blocks; read `cart`
-    (a CartView), `tax` (`included`, `excluded` or null), `checkout` (whether a checkout is online), and after a change `result` and the `changed` line. Plain
+    (a CartView), `tax` (`included`, `excluded` or null), `checkout` (whether a checkout is online), `delivery`
+    (whether delivery costs extra), and after a change `result` and the `changed` line. Plain
     forms, so it works without JavaScript; with it a changed number redraws only the `hive-cart` frame. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
@@ -33,6 +34,7 @@
                     <strong aria-live="polite">{{ cart.total.minor|hive_money(cart.total.currency, locale) }}</strong>
                 </p>
                 {% if tax %}<p class="{{ hive_class('shop_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.shop.tax_included' : 'yiggle_hive.shop.tax_excluded')|trans({}, 'yiggle_hive') }}</p>{% endif %}
+                {% if delivery|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.delivery.later'|trans({}, 'yiggle_hive') }}</p>{% endif %}
                 {% block checkout %}
                     {% if checkout and cart.isOrderable %}<button class="{{ hive_class('catalog_button', hive_class('cart_checkout')) }}" type="submit" form="hive-cart-form" name="checkout" value="1" data-turbo-frame="_top">{{ 'yiggle_hive.shop.checkout.go'|trans({}, 'yiggle_hive') }}</button>{% endif %}
                 {% endblock %}

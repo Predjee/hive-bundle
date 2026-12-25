@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
@@ -113,9 +114,9 @@ final readonly class FieldPriceLines
                 $amount->grossMinor,
                 context: new ReceiptLineContext(description: self::description($item->description, $label), groupKey: $place->group?->key, groupTitle: $place->group?->title, itemTitle: $place->itemTitle),
                 vatParts: $amount->vatParts,
-                unit: new ReceiptLineUnit(quantity: $item->quantity, minor: $item->unitMinor, includesVat: $amount->includesVat),
+                unit: new ReceiptLineUnit(quantity: $item->quantity, minor: $amount->unitMinor ?? $item->unitMinor, includesVat: $amount->includesVat),
                 origin: new ReceiptLineOrigin(sourceField: $place->sourceField, sourceKey: $place->sourceKey, sourceOption: $item->optionValue),
-            ), $item->taxCategory, $item->supplyKind);
+            ), $item->taxCategory, $item->supplyKind, ($config[TaxCategory::PRICES_LOSE_TAX_KEY] ?? false) === true ? $item->quantity : null);
         }
     }
 

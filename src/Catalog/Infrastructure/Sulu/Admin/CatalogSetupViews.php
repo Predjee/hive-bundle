@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
 
 /**
  * *Settings > Catalogue*: product types, properties and tabs, each a list with its add and edit form, per locale.
@@ -94,6 +95,6 @@ final readonly class CatalogSetupViews
             ->addLocales($this->locales->all())
             ->setBackView($list)
             ->setTitleProperty('label'));
-        $views->add(CatalogDocument::of($this->views, $view, $resourceKey, $actions, str_ends_with($view, '.add') ? $list . '.edit' : null));
+        $views->add(RecordDocument::of($this->views, $view, $resourceKey, $actions, str_ends_with($view, '.add') ? $list . '.edit' : null));
     }
 }

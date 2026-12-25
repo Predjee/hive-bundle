@@ -5,12 +5,13 @@
 
 An order line source adds lines to the order of every form of one [form kind](form-kinds.md): label, quantity, unit
 price, tax category, an optional description and the item a line reserves. The bundle prices the lines itself, adds
-them after the form's own lines and before a discount, and stores them on the order like any other line. The order
+them before the lines of the form's own fields, and stores them on the order like any other line. The order
 summary, mails, invoices, refunds, the export and webhooks see them as normal order lines.
 
 | `@api` type | Role |
 |-------------|------|
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
+| `Ordering\Application\OrderLine\AnsweredOrderLinesInterface` | Implement it instead when the lines depend on the answers, such as goods the customer collects. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
 | `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, price, item reference, description. |
 | `Ordering\Application\OrderLine\SourcePrice` | Its price: unit price in minor units, tax category, currency, supply kind, and whether VAT is in it. |

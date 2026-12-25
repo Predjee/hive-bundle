@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Application\Kind\StarterPlacement;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Delivery\DeliveryOptions;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -109,6 +110,20 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface
             self::text(FieldRole::DeliveryPostalCode, 6, elsewhere: true),
             self::text(FieldRole::DeliveryCity, 6, elsewhere: true),
             ...($abroad ? [self::country(FieldRole::DeliveryCountry, true)] : []),
+            ...self::orderFields(),
+        ];
+    }
+
+    /**
+     * @return list<StarterField>
+     */
+    private static function orderFields(): array
+    {
+        return [
+            new StarterField(self::ORDER, 'delivery', CoreFieldType::CHOICE_WITH_PRICE, self::LABELS . 'delivery', new StarterPlacement(true), [
+                'optionSource' => DeliveryOptions::SOURCE,
+                'presentation' => 'radio',
+            ]),
             new StarterField(self::ORDER, 'remarks', CoreFieldType::TEXTAREA, self::LABELS . 'remarks'),
             new StarterField(self::ORDER, 'terms', CoreFieldType::CONSENT, self::LABELS . 'terms', new StarterPlacement(true)),
         ];
