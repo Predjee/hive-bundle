@@ -884,6 +884,9 @@ yiggle_hive:
       position_info: 'Its place among the categories at the same level: lower comes first.'
       products: 'Products'
       products_info: 'Drag to change the order this category lists its products in.'
+      filters: 'Filters on this page'
+      filters_info: 'Leave empty to offer every filter its products have. Choose filters to offer only those, in the catalogue''s order.'
+      filter_available: 'Only what is available'
       choose: 'Choose categories'
       search: Search
       search_placeholder: 'Name of a category'
@@ -1265,6 +1268,7 @@ yiggle_hive:
       cannot_be_unique: 'This kind of property cannot be different for every product.'
       cannot_be_filtered: 'Visitors cannot filter on this kind of property.'
       unknown_filter_display: 'Choose how visitors filter this number.'
+      not_a_filter: 'Only properties visitors can filter on can be offered.'
       stock_below_zero: 'Stock cannot go below zero.'
       stock_not_counted: 'Stock is not counted for this item; enter a count first.'
       stock_per_sellable_item: 'Stock is kept per product without variants, or per variant.'

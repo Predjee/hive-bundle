@@ -884,6 +884,9 @@ yiggle_hive:
       position_info: 'De plek tussen de categorieën op hetzelfde niveau: lager komt eerst.'
       products: 'Producten'
       products_info: 'Sleep om de volgorde te wijzigen waarin deze categorie haar producten toont.'
+      filters: 'Filters op deze pagina'
+      filters_info: 'Laat leeg om elk filter te tonen dat de producten hebben. Kies filters om alleen die te tonen, in de volgorde van de catalogus.'
+      filter_available: 'Alleen wat leverbaar is'
       choose: 'Kies categorieën'
       search: Zoeken
       search_placeholder: 'Naam van een categorie'
@@ -1265,6 +1268,7 @@ yiggle_hive:
       cannot_be_unique: 'Deze soort eigenschap kan niet bij elk product anders zijn.'
       cannot_be_filtered: 'Bezoekers kunnen niet filteren op deze soort eigenschap.'
       unknown_filter_display: 'Kies hoe bezoekers op dit getal filteren.'
+      not_a_filter: 'Alleen eigenschappen waarop bezoekers kunnen filteren kunnen worden aangeboden.'
       stock_below_zero: 'De voorraad kan niet onder nul.'
       stock_not_counted: 'Voor dit artikel wordt geen voorraad bijgehouden; vul eerst een aantal in.'
       stock_per_sellable_item: 'Voorraad hoort bij een product zonder varianten, of bij een variant.'

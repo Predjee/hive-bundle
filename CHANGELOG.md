@@ -99,7 +99,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   filters beside them on a wide screen, and paging; the list follows the search field and the filters as the
   visitor types or ticks, with the counts beside each filter, without a page load and without JavaScript still as a
   plain form. A number filters with two boxes or, where its property says so, a slider between the lowest and
-  highest value found. Every element takes classes from `yiggle_hive.theme.classes`,
+  highest value found, and a category chooses which filters its page offers. Every element takes classes from `yiggle_hive.theme.classes`,
   as the forms' do (`catalog_card`, `catalog_button`, …), and a host overrides a page, a block or one part.
 - **Field type settings in a few lines.** `FieldSetting` builds the settings a field type shows in the form builder:
   `FieldSetting::number('max', 'app.rating.max')->min('2')->colspan(6)`. See

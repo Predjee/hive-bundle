@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Category;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
+use Yiggle\Hive\Catalog\Application\Website\CatalogFilter;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\SearchAppearance;
+use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
 /**
@@ -23,7 +26,30 @@ final readonly class CategoryDataMapper
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
+        private AttributeRepositoryInterface $attributes,
     ) {
+    }
+
+    /**
+     * Only filterable properties and the stock checkbox can be offered; nothing given keeps what the category has.
+     *
+     * @throws CatalogRuleViolation
+     */
+    public function offerFilters(Category $category, CategoryFiltersInput $input): void
+    {
+        if ($input->filters === null) {
+            return;
+        }
+        $offered = [CatalogFilter::AVAILABLE];
+        foreach ($this->attributes->all() as $attribute) {
+            if ($attribute->getFiltering()->isOn()) {
+                $offered[] = $attribute->getCode()->value;
+            }
+        }
+        if (array_diff($input->filters, $offered) !== []) {
+            throw CatalogRuleViolation::at('filters', 'yiggle_hive.catalog.error.not_a_filter');
+        }
+        $category->offerFilters(array_values(array_intersect($offered, $input->filters)));
     }
 
     /**

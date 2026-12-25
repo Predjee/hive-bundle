@@ -15,6 +15,10 @@ finds a category by name and then shows its whole path. Click a category to open
 - **Move** on a category asks where it goes, with everything below it: the top level or another category. Its own
   branch is not offered, and the tree goes at most six levels deep.
 - **Position** orders categories among their siblings; equal positions follow the name.
+- **Filters on this page** chooses which filters the category's page offers: properties visitors can filter on and
+  *Only what is available*, in the catalogue's order. Left empty, the page offers every filter its products have.
+  The preview beside the form shows the choice at once. How a number filters (boxes or a slider) is set on the
+  property.
 - **Delete** a category once it has no subcategories and no products: move or remove those first.
 
 

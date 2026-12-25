@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
@@ -45,10 +46,11 @@ final readonly class CategoryPages
 
             return new CategoryPage($category->getId(), $name, $products, $this->place($category, $locale), total: \count($products));
         }
-        $query = $this->filters->query($locale, null, $category->getId(), $filters, self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
+        $offered = $category->getFilters();
+        $query = $this->filters->query($locale, null, $category->getId(), $filters, self::paging($page), $offered);
         $result = $this->search->search($query);
 
-        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result), $result->total);
+        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result, $offered), $result->total);
     }
 
     /**
@@ -94,6 +96,11 @@ final readonly class CategoryPages
         }
 
         return $children;
+    }
+
+    public static function paging(int $page): CatalogPaging
+    {
+        return new CatalogPaging(self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
     }
 
     /**

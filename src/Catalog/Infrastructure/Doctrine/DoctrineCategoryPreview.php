@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Category\CategoryDataMapper;
 use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
@@ -39,6 +40,7 @@ final readonly class DoctrineCategoryPreview implements CategoryPreviewInterface
             try {
                 if ($form !== []) {
                     $this->mapper->apply($category, self::input($form), $locale);
+                    $this->mapper->offerFilters($category, self::filters($form));
                 }
             } catch (CatalogRuleViolation) {
                 $this->rolledBack->forget();
@@ -46,6 +48,16 @@ final readonly class DoctrineCategoryPreview implements CategoryPreviewInterface
 
             return $this->pages->page($categoryId, $locale);
         });
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     */
+    private static function filters(array $form): CategoryFiltersInput
+    {
+        $filters = $form['filters'] ?? null;
+
+        return new CategoryFiltersInput(\is_array($filters) ? array_values(array_filter($filters, is_string(...))) : null);
     }
 
     /**

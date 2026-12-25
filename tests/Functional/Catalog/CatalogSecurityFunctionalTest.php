@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilters;
 use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
 use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
@@ -109,7 +110,7 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
                 ],
             ],
             'available' => 'yes please',
-        ]), 24, 0);
+        ]), new CatalogPaging(24, 0));
 
         self::assertSame([
             'colour' => ['red'],

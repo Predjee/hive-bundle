@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin\Message;
 
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 
 /**
@@ -17,6 +18,7 @@ final readonly class CreateCategoryMessage
         public CategoryInput $input,
         public string $locale,
         public ?string $parentId = null,
+        public CategoryFiltersInput $filters = new CategoryFiltersInput(),
     ) {
     }
 }

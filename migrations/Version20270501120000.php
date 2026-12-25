@@ -473,6 +473,10 @@ final class Version20270501120000 extends AbstractMigration
                 'depth' => [Types::SMALLINT, []],
                 'position' => [Types::INTEGER, []],
                 'external_id' => self::EXTERNAL_ID,
+                'filters' => [
+                    Types::JSON, [
+                        'notnull' => false,
+                    ]],
             ],
             'primary' => ['id'],
             'unique' => [

@@ -13,6 +13,7 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyCategoryMessage;
@@ -83,20 +84,20 @@ final class CategoryAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_categories_create', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
-    public function create(#[MapRequestPayload] CategoryInput $input, Request $request): JsonResponse
+    public function create(#[MapRequestPayload] CategoryInput $input, #[MapRequestPayload] CategoryFiltersInput $filters, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $category = $this->writer->write(new CreateCategoryMessage($input, $locale, $request->query->getString('parentId') ?: null), Category::class);
+        $category = $this->writer->write(new CreateCategoryMessage($input, $locale, $request->query->getString('parentId') ?: null, $filters), Category::class);
 
         return new JsonResponse($this->data($category, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_update', methods: ['PUT'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, #[MapRequestPayload] CategoryInput $input, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] CategoryInput $input, #[MapRequestPayload] CategoryFiltersInput $filters, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $category = $this->writer->write(new ModifyCategoryMessage($id, $input, $locale), Category::class);
+        $category = $this->writer->write(new ModifyCategoryMessage($id, $input, $locale, $filters), Category::class);
 
         return new JsonResponse($this->data($category, $locale));
     }
@@ -141,6 +142,7 @@ final class CategoryAdminController extends AbstractController
             'position' => $category->getPosition(),
             'externalId' => $category->getExternalId(),
             'products' => $this->placements->productsIn($category),
+            'filters' => $category->getFilters() ?? [],
         ];
     }
 }

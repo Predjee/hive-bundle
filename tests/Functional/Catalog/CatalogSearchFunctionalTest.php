@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use CmsIg\Seal\EngineInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
@@ -288,6 +289,27 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         ]));
     }
 
+    public function testACategoryOffersOnlyTheFiltersItsEditorChose(): void
+    {
+        $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Prints',
+            'products' => array_values($this->products),
+        ]), 'en', filters: new CategoryFiltersInput(['colour'])));
+        self::assertInstanceOf(Category::class, $category);
+        self::assertSame(['colour'], $category->getFilters());
+
+        $this->client->request('GET', '/test-catalog/categories/' . $category->getId() . '?range[paper][min]=250');
+
+        self::assertSelectorExists('input[name="filter[colour][]"]');
+        self::assertSelectorNotExists('input[name="range[paper][min]"]', 'Paper is not offered here.');
+        self::assertSame(['Harbour', 'Rose', 'Sunset'], $this->sortedNames(), 'A bound the page does not offer narrows nothing.');
+
+        $this->expectException(CatalogRuleViolation::class);
+        $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
+            'name' => 'Odd',
+        ]), 'en', filters: new CategoryFiltersInput(['name'])));
+    }
+
     public function testATranslatedTextIsFoundInItsLanguageOnly(): void
     {
         self::assertSame([$this->products['Harbour']], $this->search(new CatalogQuery('nl', text: 'boten'))->productIds);
@@ -370,5 +392,16 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
     protected static function getKernelClass(): string
     {
         return CatalogSearchTestKernel::class;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sortedNames(): array
+    {
+        $names = $this->client->getCrawler()->filter('.hive-catalog-products li')->each(static fn ($item): string => trim($item->text()));
+        sort($names);
+
+        return $names;
     }
 }

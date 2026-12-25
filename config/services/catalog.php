@@ -70,6 +70,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductLinkProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductTeaserProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\FilterValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\RoleValuesProvider;
@@ -227,7 +228,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Without Sulu's HTTP cache the pages are simply not tagged.
     $services->get(CacheReferences::class)->arg('$store', service('sulu_http_cache.reference_store')->nullOnInvalid());
     // Sulu reads the choices through an expression in the form metadata, so the providers are public.
-    foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class] as $provider) {
+    foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class, FilterValuesProvider::class] as $provider) {
         $services->get($provider)->public();
     }
     $services->alias(BulkFields::PROPERTY_CHOICES, PropertyCodeValuesProvider::class)->public();

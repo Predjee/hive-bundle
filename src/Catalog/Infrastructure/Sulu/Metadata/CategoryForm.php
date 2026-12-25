@@ -32,6 +32,7 @@ final readonly class CategoryForm implements AdminFormInterface
         $form->text('slug', self::LABEL . 'slug')->colspan(6)->help(self::LABEL . 'slug_info');
         $form->number('position', self::LABEL . 'position')->colspan(6)->param('min', 0)->help(self::LABEL . 'position_info');
         $form->field('products', CatalogAdminKeys::PRODUCT_SELECTION, self::LABEL . 'products')->help(self::LABEL . 'products_info');
+        $form->select('filters', self::LABEL . 'filters')->help(self::LABEL . 'filters_info')->choicesFrom(FilterValuesProvider::class);
         $search = $form->section('search')->title(self::SEARCH . 'section');
         $search->field('searchSnippet', CatalogAdminKeys::SEARCH_SNIPPET)->param('title_field', 'name')->param('slug_field', 'slug');
         $search->text('seoTitle', self::SEARCH . 'title')->help(self::SEARCH . 'title_info');

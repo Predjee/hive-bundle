@@ -44,6 +44,12 @@ final class Category
     private ?string $externalId = null;
 
     /**
+     * @var list<string>|null property codes, null for every filter its products have
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $filters = null;
+
+    /**
      * @var Collection<int, CategoryLabel>
      */
     #[ORM\OneToMany(targetEntity: CategoryLabel::class, mappedBy: 'category', cascade: ['persist'], orphanRemoval: true)]
@@ -199,5 +205,24 @@ final class Category
         }
 
         return $slugs;
+    }
+
+    /**
+     * The filters its page offers, in the catalogue's order; none chosen is every filter its products have.
+     *
+     * @param list<string> $codes
+     */
+    public function offerFilters(array $codes): void
+    {
+        $codes = array_values(array_unique(array_filter($codes, static fn (string $code): bool => $code !== '')));
+        $this->filters = $codes === [] ? null : $codes;
+    }
+
+    /**
+     * @return list<string>|null null for every filter its products have
+     */
+    public function getFilters(): ?array
+    {
+        return $this->filters;
     }
 }
