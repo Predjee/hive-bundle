@@ -475,6 +475,7 @@ yiggle_hive:
         delivery_city: 'Plaats van het afleveradres'
         delivery_country: 'Land van het afleveradres'
         buyer_reference: 'Referentie op de factuur'
+        mail_consent: 'Toestemming om mailings te sturen'
         chamber_of_commerce_number: 'KvK-nummer (Nederlandse bedrijven)'
         company_name: Bedrijfsnaam
         tax_id: Belastingnummer
@@ -2354,6 +2355,10 @@ yiggle_hive:
       info: 'Of wie dit formulier stuurt een contact wordt.'
       label: 'Afzenders als contact bewaren'
       hint: 'Je ziet dan alles wat iemand stuurde en kocht bij elkaar. Zet het uit voor een poll of iets anders dat op zichzelf moet staan.'
+    mail_consent:
+      given: 'Mag mailings krijgen sinds {date}: “{words}”'
+      withdrawn: 'Wil geen mailings meer sinds {date}.'
+      withdraw: 'Mailings stoppen'
     activity:
       tab: 'Activiteit'
       list: 'Wat dit contact stuurde'

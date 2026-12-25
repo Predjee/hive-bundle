@@ -7,5 +7,7 @@ export const peopleEndpoint = (term) => `/admin/api/hive/people?search=${encodeU
 
 export const mergeEndpoint = (contactId) => `/admin/api/hive/contacts/${encodeURIComponent(contactId)}/merge`;
 
+export const mailConsentEndpoint = (contactId) => `/admin/api/hive/contacts/${encodeURIComponent(contactId)}/mail-consent`;
+
 /** What may be chosen: everybody found but the contact itself, whose id Sulu's router reads as a number. */
 export const choicesOf = (data, exceptId = null) => (Array.isArray(data?.people) ? data.people : []).filter((person) => String(person.id) !== String(exceptId));

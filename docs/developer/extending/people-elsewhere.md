@@ -67,3 +67,53 @@ services:
 - `search()` runs while an editor types a name or address, to choose whose submission it is.
 - The bundle stores the id only. *Activity* on the contact is a tab of Sulu, so with another CRM editors see who sent something and open it there.
 - To send the CRM more than who somebody is, use [webhooks](../../user/integrations.md) or a listener ([Events](events.md)).
+
+## Organisations
+
+`Crm\Application\Organisations\OrganisationsInterface` puts somebody in the organisation whose tax or registration number they gave. Alias it
+too, or with people elsewhere Sulu's organisations stay empty: they only hold Sulu's own contacts.
+
+## Mailings
+
+`Crm\Application\Consent\MailConsentsInterface` answers whether an address may be mailed, gives the page where somebody withdraws it, and
+withdraws it for you. Two events keep a mailing tool up to date:
+
+```php
+// src/Crm/KeepMailingList.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Crm;
+
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
+use Yiggle\Hive\Crm\Domain\Event\MailConsentGivenEvent;
+use Yiggle\Hive\Crm\Domain\Event\MailConsentWithdrawnEvent;
+
+final readonly class KeepMailingList
+{
+    public function __construct(
+        private MailingClient $mailings,
+        private MailConsentsInterface $consents,
+    ) {
+    }
+
+    #[AsEventListener]
+    public function add(MailConsentGivenEvent $event): void
+    {
+        $this->mailings->subscribe($event->email, $this->consents->withdrawUrl($event->email));
+    }
+
+    #[AsEventListener]
+    public function remove(MailConsentWithdrawnEvent $event): void
+    {
+        $this->mailings->unsubscribe($event->email);
+    }
+}
+```
+
+- Put the withdraw page in the foot of every mailing, and in its `List-Unsubscribe` header with `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click`: a POST to it withdraws at once.
+- When somebody unsubscribes in the tool itself, call `withdraw()` from its webhook, so both agree.
+- The event of a yes is dispatched on the queue, that of a withdrawal in the request: keep it short or dispatch a message.

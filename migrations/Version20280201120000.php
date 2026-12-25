@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * 0.12 to 0.13 in one migration, as every release ships at most one: which contact sent a submission, which contacts are one
- * person, and which forms make none.
+ * person, which forms make none, and who may be mailed.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
  */
@@ -55,6 +55,45 @@ final class Version20280201120000 extends AbstractMigration
             'primary' => ['form_uuid'],
             'foreignKeys' => [
                 'FK_8F753BC3455E54B1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+            ],
+        ],
+        'hive_crm_mail_consents' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'contact_id' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'words' => [Types::TEXT, []],
+                'locale' => [
+                    Types::STRING, [
+                        'length' => 15,
+                    ]],
+                'site' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'given_at' => [Types::DATETIME_IMMUTABLE, []],
+                'withdrawn_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_crm_mail_consents_contact' => ['contact_id'],
+            ],
+            'foreignKeys' => [
+                'FK_9563058743793BC9' => ['submission_uuid', self::SUBMISSIONS, 'uuid', 'SET NULL'],
             ],
         ],
         self::LINKS => [

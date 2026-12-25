@@ -11,24 +11,12 @@ use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
-use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
-use Yiggle\Hive\Tests\Kernel\CrmTestKernel;
-use Yiggle\Hive\Tests\Support\Crm\InMemoryPeople;
 
 /**
  * Who sent what, from the first order on.
  */
-final class ContactsFunctionalTest extends ShopFunctionalTestCase
+final class ContactsFunctionalTest extends CrmFunctionalTestCase
 {
-    use OrdersThroughTheCheckout;
-
-    #[\Override]
-    protected static function getKernelClass(): string
-    {
-        return CrmTestKernel::class;
-    }
-
     public function testSomebodyWhoCompletesAnOrderBecomesAContactOnce(): void
     {
         $this->checkout();
@@ -196,38 +184,8 @@ final class ContactsFunctionalTest extends ShopFunctionalTestCase
         return array_values(array_filter($this->json('/admin/api/hive/submissions/' . $uuid)['sections'], static fn (array $section): bool => array_column($section['actions'], 'dialog') === ['choose_contact']))[0];
     }
 
-    /**
-     * @param array<string, string> $customer
-     */
-    private function place(array $customer = []): void
-    {
-        $this->fillCart(1);
-        $this->toCheckout();
-        $this->customer($customer);
-        $this->order();
-    }
-
     private function links(): int
     {
         return $this->em->getRepository(ContactLink::class)->count([]);
-    }
-
-    private function people(): InMemoryPeople
-    {
-        $people = self::getContainer()->get(InMemoryPeople::class);
-        self::assertInstanceOf(InMemoryPeople::class, $people);
-
-        return $people;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function json(string $url): array
-    {
-        $this->client->jsonRequest('GET', $url);
-        self::assertResponseIsSuccessful();
-
-        return (array) json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
     }
 }

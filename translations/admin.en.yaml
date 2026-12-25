@@ -475,6 +475,7 @@ yiggle_hive:
         delivery_city: 'Delivery city'
         delivery_country: 'Delivery country'
         buyer_reference: 'Reference for the invoice'
+        mail_consent: 'Permission to send them mailings'
         chamber_of_commerce_number: 'Chamber of commerce number (Dutch businesses)'
         company_name: 'Company name'
         tax_id: 'Tax number'
@@ -2354,6 +2355,10 @@ yiggle_hive:
       info: 'Whether who sends this form becomes a contact.'
       label: 'Keep senders as contacts'
       hint: 'You then see everything a person sent and bought together. Switch it off for a poll or anything else that should stand on its own.'
+    mail_consent:
+      given: 'May get mailings since {date}: “{words}”'
+      withdrawn: 'Wants no mailings since {date}.'
+      withdraw: 'Stop mailings'
     activity:
       tab: 'Activity'
       list: 'What this contact sent'

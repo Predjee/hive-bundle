@@ -14,7 +14,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `yiggle:hive:link-contacts` does so for what was sent earlier. See [Contacts](docs/user/contacts.md).
 - **You decide who is who.** Give a submission another contact, say that two contacts are one person and undo it, and choose per form
   whether its senders become contacts.
-- `PeopleInterface` keeps those contacts in another CRM.
+- **Organisations.** Who gives a company name with a tax or chamber of commerce number is put in that organisation in Sulu.
+- **Permission to mail.** A consent field can ask whether you may send mailings. The contact shows since when and for which words, and
+  everybody withdraws it with one link. `MailConsentsInterface` and two events keep your mailing tool up to date.
+- `PeopleInterface` and `OrganisationsInterface` keep both in another CRM.
 
 ---
 

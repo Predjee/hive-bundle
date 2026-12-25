@@ -29,6 +29,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Shop\Domain\Event\OrderFulfilmentChangedEvent` | Each time an editor sends the goods of an order, gets them ready, hands them over or puts that back | `order`, `way`, `state`, `changedAt`, `trackingUrl` |
 | `Shop\Domain\Event\OrderWithdrawnEvent` | Once per withdrawal that names an order; it cancels and refunds nothing | `order`, `withdrawal` (the submission of the withdrawal form) |
 | `Shop\Domain\Event\StockRanLowEvent` | When an order takes the last units above a product type's *Running low at*, at most once per order; not for counts changed by hand | `order`, `items` (`itemId`, `name`, `left`) |
+| `Crm\Domain\Event\MailConsentGivenEvent` | When a submission is linked to its contact and says yes to mailings; on the queue | `contactId`, `email`, `words`, `givenAt` |
+| `Crm\Domain\Event\MailConsentWithdrawnEvent` | Once per contact, when somebody or an editor withdraws it | `contactId`, `email`, `withdrawnAt` |
 | `Invoicing\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
 | `Invoicing\Domain\Event\InvoiceOverdueEvent` | Once per invoice, by the daily check at 06:00, when its due date passed in the shop's time zone and money is open; after it is stored as told | `invoice` |

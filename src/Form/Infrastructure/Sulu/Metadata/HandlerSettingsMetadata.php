@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
@@ -33,6 +34,8 @@ final readonly class HandlerSettingsMetadata
         TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
         private PriceCalculatorInterface $prices = new NullPriceCalculator(),
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
+        #[Autowire(param: 'yiggle_hive.crm.enabled')]
+        private bool $keepsContacts = false,
     ) {
         $this->settings = new FieldSettingsMetadata($translator, $taxRates);
     }
@@ -83,15 +86,22 @@ final readonly class HandlerSettingsMetadata
     }
 
     /**
-     * Payment and tax details only while the installation takes payments or charges tax.
-     *
      * @return list<FieldRole>
      */
     private function offeredRoles(FieldTypeHandlerInterface $handler): array
     {
-        return array_values(array_filter(
-            $handler->getFieldRoles(),
-            fn (FieldRole $role): bool => (! $role->isForPayments() || $this->payments->offersPayments()) && (! $role->isForTax() || $this->payments->chargesTax()),
-        ));
+        return array_values(array_filter($handler->getFieldRoles(), $this->offers(...)));
+    }
+
+    /**
+     * Payment and tax details only while the installation takes payments, charges tax or keeps contacts.
+     */
+    private function offers(FieldRole $role): bool
+    {
+        if ($role->isForContacts() && $this->keepsContacts) {
+            return true;
+        }
+
+        return $role !== FieldRole::MailConsent && (! $role->isForPayments() || $this->payments->offersPayments()) && (! $role->isForTax() || $this->payments->chargesTax());
     }
 }

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Application\Linking;
 
 use Yiggle\Hive\Crm\Application\People\NewPerson;
-use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Notification\Application\Mail\Admin\ConfirmationSubmissionListColumn;
 use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -24,16 +23,20 @@ final readonly class SenderOfSubmission
 
     public function __construct(
         private ConfirmationSubmissionListColumn $addresses,
-        private ConditionEvaluatorInterface $conditions,
+        private SubmissionAnswers $answers,
         private PersonNameSubmissionListColumn $names,
+        private FormsWithoutContactsInterface $without,
     ) {
     }
 
     /**
-     * Null without an address: a name alone does not tell who somebody is.
+     * Null without an address, as a name alone does not tell who somebody is, and on a form that makes no contacts.
      */
     public function of(SubmissionInterface $submission): ?NewPerson
     {
+        if ($this->without->contains($submission->getForm())) {
+            return null;
+        }
         $email = $this->addresses->columns([$submission], 'en')[$submission->getUuid()]['email'] ?? null;
         if (! \is_string($email)) {
             return null;
@@ -48,9 +51,7 @@ final readonly class SenderOfSubmission
      */
     private function byRole(SubmissionInterface $submission): ?array
     {
-        $form = $submission->getForm();
-        $data = $submission->getData();
-        $answers = RoleAnswers::of($form, $this->conditions->visibleFields($form, $data)->filter($data));
+        $answers = $this->answers->byRole($submission);
         $first = $answers->text(FieldRole::FirstName, self::MAX_NAME_LENGTH);
         $last = $answers->text(FieldRole::LastName, self::MAX_NAME_LENGTH);
 

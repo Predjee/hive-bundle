@@ -80,6 +80,13 @@
         "catalog_search_form",
         "catalog_listing"
     ],
+    "crm/mail_consent.html.twig": [
+        "title",
+        "body",
+        "mail_consent_title",
+        "mail_consent_done",
+        "mail_consent_ask"
+    ],
     "invoicing/page.html.twig": [
         "hive_invoice_styles",
         "hive_invoice_head"

@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Crm\Application\Consent\MailConsents;
+use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
+use Yiggle\Hive\Crm\Application\Consent\WithdrawLinkInterface;
 use Yiggle\Hive\Crm\Application\Linking\Message\LinkContact;
+use Yiggle\Hive\Crm\Application\Organisations\NoOrganisations;
+use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
+use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactLinkRepository;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactMergeRepository;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineFormsWithoutContacts;
+use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineMailConsentRepository;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluOrganisations;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluPeople;
+use Yiggle\Hive\Crm\Infrastructure\Symfony\SignedWithdrawLink;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
@@ -38,19 +47,25 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Crm/Application/Admin/Message/',
             __DIR__ . '/../../src/Crm/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Crm/Application/Linking/Message/',
+            __DIR__ . '/../../src/Crm/Application/Organisations/NewOrganisation.php',
             __DIR__ . '/../../src/Crm/Application/People/',
             __DIR__ . '/../../src/Crm/Infrastructure/Sulu/',
         ]);
     $services->alias(ContactLinkRepositoryInterface::class, DoctrineContactLinkRepository::class);
     $services->alias(ContactMergeRepositoryInterface::class, DoctrineContactMergeRepository::class);
     $services->alias(FormsWithoutContactsInterface::class, DoctrineFormsWithoutContacts::class);
+    $services->alias(MailConsentRepositoryInterface::class, DoctrineMailConsentRepository::class);
+    $services->alias(MailConsentsInterface::class, MailConsents::class);
+    $services->alias(WithdrawLinkInterface::class, SignedWithdrawLink::class);
+    $services->alias(OrganisationsInterface::class, NoOrganisations::class);
     SetupCheckParameters::addQueuedMessages($builder, LinkContact::class);
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load('Yiggle\\Hive\\Crm\\Application\\Admin\\MessageHandler\\', '../../src/Crm/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Crm\\Infrastructure\\Sulu\\', '../../src/Crm/Infrastructure/Sulu/');
         $services->alias(PeopleInterface::class, SuluPeople::class);
+        $services->alias(OrganisationsInterface::class, SuluOrganisations::class);
     }
 };

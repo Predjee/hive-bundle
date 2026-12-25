@@ -28,6 +28,7 @@ enum FieldRole: string
     case CompanyName = 'company_name';
     case TaxId = 'tax_id';
     case ChamberOfCommerceNumber = 'chamber_of_commerce_number';
+    case MailConsent = 'mail_consent';
 
     public static function fromConfig(mixed $value): ?self
     {
@@ -41,7 +42,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::TaxId, self::BillingRegion => true,
-            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::DeliveryName, self::DeliveryStreet, self::DeliveryPostalCode, self::DeliveryCity, self::DeliveryCountry, self::CompanyName, self::BuyerReference, self::ChamberOfCommerceNumber => false,
+            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::DeliveryName, self::DeliveryStreet, self::DeliveryPostalCode, self::DeliveryCity, self::DeliveryCountry, self::CompanyName, self::BuyerReference, self::ChamberOfCommerceNumber, self::MailConsent => false,
         };
     }
 
@@ -51,8 +52,16 @@ enum FieldRole: string
     public function isForPayments(): bool
     {
         return match ($this) {
-            self::FirstName, self::LastName => false,
+            self::FirstName, self::LastName, self::MailConsent => false,
             self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::DeliveryName, self::DeliveryStreet, self::DeliveryPostalCode, self::DeliveryCity, self::DeliveryCountry, self::CompanyName, self::TaxId, self::BuyerReference, self::ChamberOfCommerceNumber => true,
         };
+    }
+
+    /**
+     * Offered while the site keeps contacts, also without payments: which organisation they are of, and whether they may be mailed.
+     */
+    public function isForContacts(): bool
+    {
+        return \in_array($this, [self::CompanyName, self::TaxId, self::ChamberOfCommerceNumber, self::MailConsent], true);
     }
 }

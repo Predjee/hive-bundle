@@ -12,7 +12,6 @@ use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -33,7 +32,7 @@ final readonly class ContactLinker
         #[Autowire(service: 'lock.factory')]
         private LockFactory $locks,
         private ClockInterface $clock,
-        private FormsWithoutContactsInterface $without,
+        private SenderDetails $details,
     ) {
     }
 
@@ -42,12 +41,14 @@ final readonly class ContactLinker
      */
     public function link(SubmissionInterface $submission): bool
     {
-        $isWanted = ! $this->without->contains($submission->getForm()) && $this->links->ofSubmission($submission->getUuid()) === null;
-        $sender = $isWanted ? $this->senders->of($submission) : null;
+        $sender = $this->links->ofSubmission($submission->getUuid()) === null ? $this->senders->of($submission) : null;
         if ($sender === null) {
             return false;
         }
-        $this->links->save(new ContactLink(Submission::of($submission), $this->contactOf($sender)->id, $this->clock->now()));
+        $person = $this->contactOf($sender);
+        // Last, so a failure before it is tried again as a whole.
+        $this->details->keep($submission, $person);
+        $this->links->save(new ContactLink(Submission::of($submission), $person->id, $this->clock->now()));
 
         return true;
     }

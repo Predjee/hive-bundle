@@ -57,10 +57,11 @@ final readonly class MergedContacts
     {
         $into = $this->headOf($intoId);
         $person = $this->people->find($into) ?? throw MergeNotPossible::unknown();
-        if ($into === $this->headOf($contactId)) {
+        $from = $this->headOf($contactId);
+        if ($into === $from) {
             throw MergeNotPossible::sameContact();
         }
-        $this->merges->add(new ContactMerge($contactId, $into, $this->clock->now()));
+        $this->merges->add(new ContactMerge($from, $into, $this->clock->now()));
 
         return $person;
     }

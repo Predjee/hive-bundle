@@ -34,6 +34,24 @@ made before stay.
 - **One person, two contacts.** Open one of them, choose *Same person as…* on the tab *Activity* and pick the other. Everything of both
   shows with the one you picked, also what comes in later. Nothing is thrown away: *Undo the merge* takes them apart again.
 
+## The organisation somebody is of
+
+Ask the company name and a number in the form, and choose *Used for* on both fields: *Company name*, and *Tax number* or *Chamber of
+commerce number*. The sender is then put in that organisation under *Contacts > Organizations*. It is found by the number, or added. A name
+alone adds nothing, as many organisations share one.
+
+## Ask whether you may send mailings
+
+1. Add a *Consent* field with the words people agree to, such as *Yes, mail me news and offers*. Do not make it required: a yes that
+   somebody had to give is none.
+2. Set *Used for* to *Permission to send them mailings*.
+
+The contact then says on *Activity* since when they may get mailings, and the exact words. Hive does not send mailings. Your developer can
+pass each yes on to the tool that does.
+
+Everybody can take it back: with a link your mailings carry, or by asking you. In that case choose *Stop mailings* on the contact. When
+it was given and withdrawn stays on record. You cannot say yes for somebody else.
+
 ## What was sent before
 
 ```bash

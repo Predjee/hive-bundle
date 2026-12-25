@@ -9,7 +9,7 @@ export default class ActivityStore extends WorkspaceListStore {
   constructor(contactId) {
     super();
     this.contactId = contactId;
-    extendObservable(this, { mergedInto: null, merged: [] }, { mergedInto: observable.ref, merged: observable.ref });
+    extendObservable(this, { mergedInto: null, merged: [], mailConsent: null }, { mailConsent: observable.ref, mergedInto: observable.ref, merged: observable.ref });
   }
 
   fetchPage(query) {
@@ -17,7 +17,7 @@ export default class ActivityStore extends WorkspaceListStore {
   }
 
   receive(data) {
-    this.set({ mergedInto: data.mergedInto ?? null, merged: data.merged ?? [] });
+    this.set({ mergedInto: data.mergedInto ?? null, merged: data.merged ?? [], mailConsent: data.mailConsent ?? null });
   }
 
   rowsOf(data) {

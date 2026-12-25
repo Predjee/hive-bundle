@@ -1,4 +1,10 @@
 yiggle_hive:
+  crm:
+    mail_consent:
+      title: 'Mailings'
+      ask: 'Je zei ja tegen: “%words%”. Dat trek je hier weer in.'
+      button: 'Mailings stoppen'
+      done: 'Je krijgt geen mailings meer van ons.'
   tax:
     name:
       vat: Btw
