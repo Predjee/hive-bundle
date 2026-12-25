@@ -2,7 +2,7 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Card, FieldLabel, Hint, Note, SectionHeader } from '../../shared/ui';
+import { Button, Card, FieldLabel, FilePicker, Hint, Note, SectionHeader } from '../../shared/ui';
 import { loadJob } from '../bulk/bulkRequests';
 import JobProgress from '../jobs/JobProgress';
 import { isFinished } from '../jobs/jobState';
@@ -20,7 +20,6 @@ const POLL_MS = 1500;
 class ImportView extends React.Component {
   constructor(props) {
     super(props);
-    this.file = React.createRef();
     extendObservable(this, { preview: null, mapping: [], job: null, error: null, busy: false }, { preview: observable.ref, mapping: observable.ref, job: observable.ref });
   }
 
@@ -35,11 +34,7 @@ class ImportView extends React.Component {
     this.busy = false;
   });
 
-  read = action(() => {
-    const file = this.file.current?.files?.[0];
-    if (!file) {
-      return;
-    }
+  read = action((file) => {
     this.busy = true;
     this.error = null;
     uploadImport(file, this.locale()).then(action((preview) => {
@@ -76,8 +71,15 @@ class ImportView extends React.Component {
       h(SectionHeader, { title: t('import_title'), help: t('file_help') }),
       h('div', { className: styles.file },
         h(FieldLabel, { htmlFor: 'hive-import-file' }, t('file')),
-        h('input', { id: 'hive-import-file', ref: this.file, type: 'file', accept: '.csv,text/csv' }),
-        h(Button, { variant: this.preview ? 'secondary' : 'primary', disabled: this.busy, onClick: this.read }, this.preview ? t('another') : t('upload'))));
+        h(FilePicker, {
+          id: 'hive-import-file',
+          accept: '.csv,text/csv',
+          label: this.preview ? t('another') : t('upload'),
+          noneText: t('no_file'),
+          variant: this.preview ? 'secondary' : 'primary',
+          disabled: this.busy,
+          onChoose: this.read,
+        })));
   }
 
   renderMapping() {

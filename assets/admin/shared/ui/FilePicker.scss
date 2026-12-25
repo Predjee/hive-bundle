@@ -1,0 +1,18 @@
+@import './tokens.scss';
+
+.picker {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: $space-m;
+}
+
+.input {
+    display: none;
+}
+
+.name {
+    color: $color-muted;
+    font-size: $font-size-small;
+    overflow-wrap: anywhere;
+}
