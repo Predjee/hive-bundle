@@ -19,6 +19,8 @@ final class SettingsSectionBuilder extends SettingsFields
 
     private bool $technical = false;
 
+    private ?string $visibleCondition = null;
+
     public function __construct(
         private readonly string $name,
     ) {
@@ -61,6 +63,22 @@ final class SettingsSectionBuilder extends SettingsFields
         $this->technical = true;
 
         return $this;
+    }
+
+    /**
+     * Shown only while the condition holds, with its title and divider, in Sulu's condition language over the form's
+     * fields, e.g. `operation == 'set_value'`.
+     */
+    public function visibleIf(string $condition): self
+    {
+        $this->visibleCondition = $condition;
+
+        return $this;
+    }
+
+    public function visibleCondition(): ?string
+    {
+        return $this->visibleCondition;
     }
 
     public function isTechnical(): bool

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Bulk\Operation;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkInput;
@@ -16,6 +17,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\ProductEditorInterface;
  *
  * @internal
  */
+#[AsTaggedItem(priority: 20)]
 final readonly class CategoriesOperation implements BulkOperationInterface
 {
     private const string ACTION = 'categories_action';

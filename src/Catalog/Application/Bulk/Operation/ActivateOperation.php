@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Bulk\Operation;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkInput;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkOperationInterface;
@@ -12,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\ProductEditorInterface;
 /**
  * @internal
  */
+#[AsTaggedItem(priority: 10)]
 final readonly class ActivateOperation implements BulkOperationInterface
 {
     private const string ACTIVE = 'activate_active';

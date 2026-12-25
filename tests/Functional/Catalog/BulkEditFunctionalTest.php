@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\SetStockMessage;
+use Yiggle\Hive\Catalog\Application\Bulk\BulkOperations;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -62,6 +63,14 @@ final class BulkEditFunctionalTest extends CatalogFunctionalTestCase
             $this->products[] = $this->product($poster, 'POSTER-' . $i);
         }
         $this->products[] = $this->product($mug, 'MUG');
+    }
+
+    public function testTheChangesAreOfferedValuesFirstThenStockThenCategoriesAndActive(): void
+    {
+        $operations = self::getContainer()->get(BulkOperations::class);
+        self::assertInstanceOf(BulkOperations::class, $operations);
+
+        self::assertSame(['set_value', 'clear_value', 'set_stock', 'add_stock', 'take_stock', 'categories', 'activate'], array_keys($operations->all()));
     }
 
     public function testAChoiceIsSetOnThirtyProductsAndTheOneWithoutItIsRefused(): void

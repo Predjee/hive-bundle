@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Bulk\Operation;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkInput;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkOperationInterface;
@@ -15,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\ProductEditorInterface;
  *
  * @internal
  */
+#[AsTaggedItem(priority: 70)]
 final readonly class SetValueOperation implements BulkOperationInterface
 {
     private const string PROPERTY = 'set_value_property';

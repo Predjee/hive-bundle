@@ -41,7 +41,7 @@ final readonly class BulkEditForm implements AdminFormInterface
         }
         $form->singleSelect(StartBulkEditMessage::OPERATION, 'yiggle_hive.catalog.bulk.operation')->choices($choices)->required();
         foreach ($this->operations->all() as $key => $operation) {
-            $section = $form->section($key);
+            $section = $form->section($key)->visibleIf(self::chosen($key));
             $operation->fields(new BulkFields($section));
             foreach ($section->fields() as $field) {
                 self::onlyFor($field, $key);

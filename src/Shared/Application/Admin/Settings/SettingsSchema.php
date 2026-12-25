@@ -94,8 +94,26 @@ final readonly class SettingsSchema
             'help' => $this->trans($builder->helpKey(), $locale),
             'width' => $builder->width(),
             'technical' => $builder->isTechnical(),
-            'fields' => array_map(fn (SettingsField $field): array => $this->field($field, $locale), $builder->fields()),
+            'fields' => array_map(fn (SettingsField $field): array => self::within($builder->visibleCondition(), $this->field($field, $locale)), $builder->fields()),
         ];
+    }
+
+    /**
+     * A field shows only while its section shows; the document hides a section whose fields are all hidden.
+     *
+     * @param Field $field
+     *
+     * @return Field
+     */
+    private static function within(?string $sectionCondition, array $field): array
+    {
+        if ($sectionCondition === null) {
+            return $field;
+        }
+        $own = $field['visibleCondition'];
+        $field['visibleCondition'] = $own === null ? $sectionCondition : '(' . $sectionCondition . ') && (' . $own . ')';
+
+        return $field;
     }
 
     /**

@@ -50,8 +50,9 @@ final readonly class SettingsMetadataFactory
         $builder = $item->section;
         $section = new SectionMetadata($builder->name());
         $section->setColSpan($builder->width());
-        if ($item->guarded) {
-            $section->setVisibleCondition(SettingsConditions::visibleFor($item->key));
+        $visible = self::allOf([$item->guarded ? SettingsConditions::visibleFor($item->key) : null, $builder->visibleCondition()]);
+        if ($visible !== null) {
+            $section->setVisibleCondition($visible);
         }
         if ($builder->titleKey() !== null) {
             $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);
@@ -139,5 +140,19 @@ final readonly class SettingsMetadataFactory
     private function trans(string $key, string $locale): string
     {
         return $this->translator->trans($key, [], self::DOMAIN, $locale);
+    }
+
+    /**
+     * @param list<string|null> $conditions
+     */
+    private static function allOf(array $conditions): ?string
+    {
+        $set = array_values(array_filter($conditions, static fn (?string $condition): bool => $condition !== null));
+
+        return match (\count($set)) {
+            0 => null,
+            1 => $set[0],
+            default => implode(' && ', array_map(static fn (string $condition): string => '(' . $condition . ')', $set)),
+        };
     }
 }

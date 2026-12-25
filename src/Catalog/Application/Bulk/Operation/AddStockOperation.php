@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Bulk\Operation;
 
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkInput;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkOperationInterface;
@@ -14,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\ProductEditorInterface;
  *
  * @internal
  */
+#[AsTaggedItem(priority: 40)]
 final readonly class AddStockOperation implements BulkOperationInterface
 {
     private const string UNITS = 'add_stock_units';

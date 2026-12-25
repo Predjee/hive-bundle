@@ -52,6 +52,7 @@ final readonly class BulkValueFields implements FormMetadataVisitorInterface
     private function values(string $key, string $propertyField, string $locale): SectionMetadata
     {
         $section = new SectionMetadata($key . '_values');
+        $section->setVisibleCondition(BulkEditForm::chosen($key));
         foreach ($this->attributes->all() as $attribute) {
             foreach ($this->properties->fields($attribute, $locale) as $field) {
                 $field->setRequired(false);

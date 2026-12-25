@@ -32,4 +32,21 @@ final class SettingsMetadataFactoryFormTest extends TestCase
         self::assertInstanceOf(SectionMetadata::class, $notes);
         self::assertSame(['note'], array_keys($notes->getItems()));
     }
+
+    public function testASectionWithAConditionShowsOnlyWhileItHolds(): void
+    {
+        $builder = new AdminFormBuilder();
+        $builder->singleSelect('operation', 'operation');
+        $builder->section('stock')->visibleIf("operation == 'set_stock'")->number('amount', 'amount');
+        $builder->section('notes')->text('note', 'note');
+
+        $form = new SettingsMetadataFactory(new IdentityTranslator())->screen(SettingsScreen::ofForm('bulk', $builder), 'en');
+
+        $stock = $form->getItems()['stock'];
+        $notes = $form->getItems()['notes'];
+        self::assertInstanceOf(SectionMetadata::class, $stock);
+        self::assertInstanceOf(SectionMetadata::class, $notes);
+        self::assertSame("operation == 'set_stock'", $stock->getVisibleCondition());
+        self::assertNull($notes->getVisibleCondition());
+    }
 }
