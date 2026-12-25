@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import { classNames } from './components';
 import { chosenOf, itemsFor, labelOf, withChosen, withoutChosen } from './creatableChoiceState';
@@ -8,10 +8,11 @@ const h = React.createElement;
 
 function ChosenChips({ id, options, chosen, disabled, removeText, onRemove }) {
   return chosen.length === 0 ? null : h('ul', { className: styles.chips, 'aria-label': removeText.list },
-    chosen.map((value) => h('li', { key: value, className: styles.chip },
+    chosen.map((value, index) => h('li', { key: value, className: styles.chip },
       h('span', null, labelOf(options, value)),
       disabled ? null : h('button', {
         type: 'button',
+        id: `${id}-remove-${index}`,
         className: styles.remove,
         'aria-label': removeText.one(labelOf(options, value)),
         'aria-describedby': id,
@@ -83,15 +84,25 @@ function ComboInput({ id, label, text, placeholder, busy, items, combobox, onKey
 /**
  * Choose one or several of `options` by typing, or create one that is missing (*New "…"*) when `onCreate` is given:
  * it resolves to the new `{value, label}`, which is then chosen. A combobox: arrow keys move, Enter picks, Escape
- * closes, Backspace on an empty text takes the last choice away.
+ * closes, Backspace on an empty text takes the last choice away. A single choice, once made, shows only itself with
+ * its remove button, so the field does not look as if it took another; removing it brings the text field back.
  */
 export default function CreatableChoice({ id, label, options, value, multiple = false, disabled = false, placeholder, texts, onChange, onCreate = null }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(null);
+  const refocus = useRef(false);
   const chosen = chosenOf(value);
+  const asksText = multiple || chosen.length === 0;
+  useEffect(() => {
+    if (refocus.current) {
+      refocus.current = false;
+      document.getElementById(asksText ? id : `${id}-remove-0`)?.focus();
+    }
+  }, [asksText]);
   const items = itemsFor(options, chosen, text, Boolean(onCreate) && !busy);
   const choose = (next) => {
+    refocus.current = !multiple;
     onChange(withChosen(value, next, multiple));
     setText('');
     combobox.setActive(0);
@@ -122,8 +133,13 @@ export default function CreatableChoice({ id, label, options, value, multiple = 
   };
 
   return h('div', { className: styles.choice },
-    h(ChosenChips, { id, options, chosen, disabled, removeText: texts.remove, onRemove: (one) => onChange(withoutChosen(value, one, multiple)) }),
-    disabled ? null : h('div', { className: styles.field },
+    h(ChosenChips, {
+      id, options, chosen, disabled, removeText: texts.remove, onRemove: (one) => {
+        refocus.current = !multiple;
+        onChange(withoutChosen(value, one, multiple));
+      },
+    }),
+    disabled || !asksText ? null : h('div', { className: styles.field },
       h(ComboInput, {
         id, label, text, placeholder, busy, items, combobox, onKeyDown: keyDown, onText: setText,
       }),
