@@ -2155,7 +2155,7 @@ yiggle_hive:
       discount_code_series_edit_details: 'The terms of every code in this series. Add codes or download them to hand them out.'
       discount_code_series_edit_codes: 'The codes of this series and whether each has been used.'
       discount_series_code_edit_details: 'One code of a series. It follows the series'' terms; you can only switch it off on its own.'
-      shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered. Invoices and receipts take these details.'
+      shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered, for every form that takes payment. Invoices and receipts take these details.'
       shop_settings_activity: 'Who changed the shop settings and when.'
       house_style_details: 'The colours, fonts, corners and logo of your forms, mails and invoices. An empty field keeps the look your website sets.'
       invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the registration it belongs to.'

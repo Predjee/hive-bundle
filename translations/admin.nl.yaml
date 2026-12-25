@@ -2155,7 +2155,7 @@ yiggle_hive:
       discount_code_series_edit_details: 'De voorwaarden van alle codes in deze reeks. Voeg codes toe of download ze om uit te delen.'
       discount_code_series_edit_codes: 'De codes van deze reeks en of elke code al gebruikt is.'
       discount_series_code_edit_details: 'Eén code uit een reeks. Hij volgt de voorwaarden van de reeks; alleen uitzetten kan per code.'
-      shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden. Facturen en bonnen nemen deze gegevens over.'
+      shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden, voor elk formulier waarin betaald wordt. Facturen en bonnen nemen deze gegevens over.'
       shop_settings_activity: 'Wie de winkelinstellingen wijzigde en wanneer.'
       house_style_details: 'De kleuren, lettertypes, hoeken en het logo van je formulieren, mails en facturen. Een leeg veld houdt de stijl van je website aan.'
       invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inschrijving waar hij bij hoort.'
