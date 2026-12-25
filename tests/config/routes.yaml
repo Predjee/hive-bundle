@@ -5,6 +5,10 @@ test_wizard_controller_cached_page:
     resource: ../Support/Kernel/Controller/TestCachedPageController.php
     type: attribute
 
+admin_form_list_controller:
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormListAdminController.php
+    type: attribute
+
 admin_form_controller:
     resource: ../../src/Form/UserInterface/Controller/Admin/FormAdminController.php
     type: attribute

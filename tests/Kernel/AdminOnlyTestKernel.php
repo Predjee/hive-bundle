@@ -21,5 +21,6 @@ final class AdminOnlyTestKernel extends MinimalTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import(\dirname(__DIR__, 2) . '/src/Form/UserInterface/Controller/Admin/FormAdminController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/src/Form/UserInterface/Controller/Admin/FormListAdminController.php', 'attribute');
     }
 }

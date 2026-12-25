@@ -30,10 +30,8 @@ use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
-use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
-use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormResource;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormSettingsResource;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -54,31 +52,11 @@ final class FormAdminController extends AbstractController
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly FormSettingsSections $sections,
-        private readonly FormList $list,
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
         private readonly FormAccessInterface $formAccess,
-        private readonly FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
         $this->messageBus = $messageBus;
-    }
-
-    /**
-     * `?kind=` defaults to the bundle's own forms; `?editable=1` leaves out forms the editor may only view, for
-     * pickers.
-     */
-    #[Route('', name: 'hive_forms_list', methods: ['GET'])]
-    #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
-    {
-        $kind = $request->query->getString('kind', DefaultFormKind::KEY);
-        if (! $this->kinds->has($kind)) {
-            return $this->json([
-                'message' => \sprintf('There is no form kind "%s".', $kind),
-            ], 400);
-        }
-
-        return $this->json($this->list->page($kind, $request->query->getBoolean('editable')));
     }
 
     /**

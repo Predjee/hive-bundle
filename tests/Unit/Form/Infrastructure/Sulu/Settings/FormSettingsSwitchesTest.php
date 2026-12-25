@@ -33,7 +33,7 @@ final class FormSettingsSwitchesTest extends TestCase
     {
         $form = new Form('wizard');
         $form->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
-        $form->changeCompletionMessages(new CompletionMessages(successLink: self::LINK));
+        $form->changeCompletionMessages(new CompletionMessages()->withSuccessLink(self::LINK));
 
         $values = $this->read($form);
 
@@ -46,7 +46,7 @@ final class FormSettingsSwitchesTest extends TestCase
     public function testAnEmptyStoredLinkIsShownAsSwitchedOff(): void
     {
         $form = new Form('wizard');
-        $form->changeCompletionMessages(new CompletionMessages(successLink: [
+        $form->changeCompletionMessages(new CompletionMessages()->withSuccessLink([
             'href' => '',
             'provider' => null,
         ]));
@@ -99,7 +99,7 @@ final class FormSettingsSwitchesTest extends TestCase
     {
         $form = new Form('wizard');
         $form->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
-        $form->changeCompletionMessages(new CompletionMessages(successTitle: 'Thanks', successLink: self::LINK));
+        $form->changeCompletionMessages(new CompletionMessages()->withSuccessTitle('Thanks')->withSuccessLink(self::LINK));
 
         new FormRegisteringSection()->write($form, []);
         new FormAfterSendingSection()->write($form, []);

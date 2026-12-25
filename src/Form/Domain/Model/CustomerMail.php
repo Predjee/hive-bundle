@@ -15,27 +15,34 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Embeddable]
 final class CustomerMail
 {
+    #[ORM\Column(name: 'customer_email_to_field', type: 'string', length: 255, nullable: true)]
+    private ?string $toField = null;
+
+    #[ORM\Column(name: 'customer_subject', type: 'string', length: 255, nullable: true)]
+    private ?string $subject = null;
+
+    #[ORM\Column(name: 'mail_text_customer', type: 'text', nullable: true)]
+    private ?string $text = null;
+
     /**
-     * @param list<TextBlock>|null $textBlocks
+     * @var list<TextBlock>|null
      */
-    private function __construct(
-        #[ORM\Column(name: 'customer_email_to_field', type: 'string', length: 255, nullable: true)]
-        private ?string $toField,
-        #[ORM\Column(name: 'customer_subject', type: 'string', length: 255, nullable: true)]
-        private ?string $subject,
-        #[ORM\Column(name: 'mail_text_customer', type: 'text', nullable: true)]
-        private ?string $text,
-        #[ORM\Column(name: 'customer_text_blocks', type: 'json', nullable: true)]
-        private ?array $textBlocks,
-        #[ORM\Column(name: 'disable_customer_mails', type: 'boolean')]
-        private bool $disabled,
-        #[ORM\Column(name: 'include_form_copy_in_customer_mail', type: 'boolean')]
-        private bool $formCopy,
-        #[ORM\Column(name: 'include_receipt_in_customer_mail', type: 'boolean', options: [
-            'default' => false,
-        ])]
-        private bool $receipt,
-    ) {
+    #[ORM\Column(name: 'customer_text_blocks', type: 'json', nullable: true)]
+    private ?array $textBlocks = null;
+
+    #[ORM\Column(name: 'disable_customer_mails', type: 'boolean')]
+    private bool $disabled = false;
+
+    #[ORM\Column(name: 'include_form_copy_in_customer_mail', type: 'boolean')]
+    private bool $formCopy = false;
+
+    #[ORM\Column(name: 'include_receipt_in_customer_mail', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $receipt = false;
+
+    private function __construct()
+    {
     }
 
     /**
@@ -43,7 +50,7 @@ final class CustomerMail
      */
     public static function standard(): self
     {
-        return new self(null, null, null, null, false, false, false);
+        return new self();
     }
 
     public function toField(): ?string

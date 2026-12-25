@@ -53,6 +53,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\FormTrashItemHandler;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormAdminController;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormListAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
@@ -68,6 +69,8 @@ use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\TestMailControl
 use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookIntegrationsAdminController;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSnapshots;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingThroughput;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
@@ -298,6 +301,10 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$listBuilderFactory', service(UnavailableListServices::class))
         ->arg('$restHelper', service(UnavailableListServices::class));
 
+    $services->set(FormListAdminController::class)
+        ->autowire()
+        ->public()
+        ->tag('controller.service_arguments');
     $services->set(FormAdminController::class)
         ->autowire()
         ->public()
@@ -325,6 +332,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(ConditionFieldMetadataFactory::class);
     $services->set(ProcessingOverviewBuilder::class);
+    $services->set(ProcessingSnapshots::class);
+    $services->set(ProcessingThroughput::class);
     $services->set(SuluProcessingActivityLog::class);
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')

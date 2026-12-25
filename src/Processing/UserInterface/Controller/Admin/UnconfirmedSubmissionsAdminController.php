@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
-use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSnapshots;
 use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -36,7 +36,7 @@ final readonly class UnconfirmedSubmissionsAdminController
     #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(Request $request): JsonResponse
     {
-        $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
+        $before = ProcessingSnapshots::unconfirmedBefore($this->clock->now());
         $locale = $request->getLocale();
 
         return ProcessingCollection::of(

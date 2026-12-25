@@ -7,33 +7,39 @@ namespace Yiggle\Hive\Form\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
+ * What the visitor reads after sending; every text left empty falls back to the bundle's own.
+ *
  * @internal
  */
 #[ORM\Embeddable]
 final class CompletionMessages
 {
+    #[ORM\Column(name: 'submit_label', type: 'string', length: 150, nullable: true)]
+    private ?string $submitLabel = null;
+
+    #[ORM\Column(name: 'success_title', type: 'string', length: 255, nullable: true)]
+    private ?string $successTitle = null;
+
+    #[ORM\Column(name: 'success_text', type: 'text', nullable: true)]
+    private ?string $successText = null;
+
     /**
-     * @param array<string, mixed>|null $successLink
+     * @var array<string, mixed>|null
      */
-    public function __construct(
-        #[ORM\Column(name: 'submit_label', type: 'string', length: 150, nullable: true)]
-        private ?string $submitLabel = null,
-        #[ORM\Column(name: 'success_title', type: 'string', length: 255, nullable: true)]
-        private ?string $successTitle = null,
-        #[ORM\Column(name: 'success_text', type: 'text', nullable: true)]
-        private ?string $successText = null,
-        #[ORM\Column(name: 'success_link', type: 'json', nullable: true)]
-        private ?array $successLink = null,
-        #[ORM\Column(name: 'payment_pending_title', type: 'string', length: 255, nullable: true)]
-        private ?string $paymentPendingTitle = null,
-        #[ORM\Column(name: 'payment_pending_text', type: 'text', nullable: true)]
-        private ?string $paymentPendingText = null,
-        #[ORM\Column(name: 'payment_failed_title', type: 'string', length: 255, nullable: true)]
-        private ?string $paymentFailedTitle = null,
-        #[ORM\Column(name: 'payment_failed_text', type: 'text', nullable: true)]
-        private ?string $paymentFailedText = null
-    ) {
-    }
+    #[ORM\Column(name: 'success_link', type: 'json', nullable: true)]
+    private ?array $successLink = null;
+
+    #[ORM\Column(name: 'payment_pending_title', type: 'string', length: 255, nullable: true)]
+    private ?string $paymentPendingTitle = null;
+
+    #[ORM\Column(name: 'payment_pending_text', type: 'text', nullable: true)]
+    private ?string $paymentPendingText = null;
+
+    #[ORM\Column(name: 'payment_failed_title', type: 'string', length: 255, nullable: true)]
+    private ?string $paymentFailedTitle = null;
+
+    #[ORM\Column(name: 'payment_failed_text', type: 'text', nullable: true)]
+    private ?string $paymentFailedText = null;
 
     public function getSubmitLabel(): ?string
     {

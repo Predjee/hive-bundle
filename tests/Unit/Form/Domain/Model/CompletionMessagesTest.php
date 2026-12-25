@@ -42,12 +42,13 @@ final class CompletionMessagesTest extends TestCase
 
         self::assertNotSame($original, $changed);
         self::assertEquals(new CompletionMessages(), $original);
-        self::assertEquals(
-            new CompletionMessages('Register', 'Thanks', '<p>See you</p>', $link, 'Pending', '<p>Waiting</p>', 'Failed', '<p>Try again</p>'),
-            $changed,
-        );
         self::assertSame('Register', $changed->getSubmitLabel());
+        self::assertSame('Thanks', $changed->getSuccessTitle());
+        self::assertSame('<p>See you</p>', $changed->getSuccessText());
         self::assertSame($link, $changed->getSuccessLink());
+        self::assertSame('Pending', $changed->getPaymentPendingTitle());
+        self::assertSame('<p>Waiting</p>', $changed->getPaymentPendingText());
+        self::assertSame('Failed', $changed->getPaymentFailedTitle());
         self::assertSame('<p>Try again</p>', $changed->getPaymentFailedText());
     }
 }
