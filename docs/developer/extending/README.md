@@ -11,7 +11,8 @@ Every type on these pages is `@api` and keeps its signature within a minor versi
 ([ADR 005](../../adr/005-public-api-boundary.md)). Interfaces you implement, such as field types and form
 kinds, get no new methods outside a major release unless the matching `Abstract*` class supplies them. Interfaces
 marked `@use-only`, such as the form and submission models and repositories, are for injecting and calling: extend the
-`Base*` classes instead of implementing them, because a minor release may add methods. Anything else, such as decorating an `@internal` service or
+`Base*` classes instead of implementing them, because a minor release may add methods. One class implements one autoconfigured interface: two
+of them in one class stop PHP, as both name their tag. Anything else, such as decorating an `@internal` service or
 extending a class that is not `Base*` or `Abstract*`, is unsupported and may break in any release.
 
 | You want to | Page | Registered by |
@@ -22,6 +23,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
 | Show something of your own with every product on the website | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
+| Sell with another shop, such as Sylius, from this catalogue | [Another shop](another-shop.md) | `ProductDisplayInterface`, `StockInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |
 | Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |

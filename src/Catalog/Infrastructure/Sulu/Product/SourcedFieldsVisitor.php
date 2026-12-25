@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Product;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\ItemMetadata;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
@@ -49,7 +47,7 @@ final readonly class SourcedFieldsVisitor implements FormMetadataVisitorInterfac
         if ($product === null || $product->getOrigin()->source === null) {
             return;
         }
-        foreach (self::fields($formMetadata->getItems()) as $field) {
+        foreach (FormFields::in($formMetadata->getItems()) as $field) {
             $this->mark($field, $product, $locale);
         }
     }
@@ -78,7 +76,7 @@ final readonly class SourcedFieldsVisitor implements FormMetadataVisitorInterfac
         $variants->setMaxOccurs($count);
         $this->explain($variants, 'variants', $product->getOrigin(), $locale);
         foreach ($variants->getTypes() as $block) {
-            foreach (self::fields($block->getItems()) as $field) {
+            foreach (FormFields::in($block->getItems()) as $field) {
                 if (\in_array($field->getName(), self::OF_VARIANTS, true) || self::isOwned($product->getOrigin(), $field->getName())) {
                     $this->lock($field, $product->getOrigin(), $locale);
                 }
@@ -112,22 +110,5 @@ final readonly class SourcedFieldsVisitor implements FormMetadataVisitorInterfac
         $field->setDescription($this->translator->trans(self::LABEL . $key, [
             '{source}' => (string) $origin->source,
         ], 'admin', $locale), $locale);
-    }
-
-    /**
-     * @param array<ItemMetadata> $items
-     *
-     * @return iterable<FieldMetadata>
-     */
-    private static function fields(array $items): iterable
-    {
-        foreach ($items as $item) {
-            if ($item instanceof SectionMetadata) {
-                yield from self::fields($item->getItems());
-            }
-            if ($item instanceof FieldMetadata) {
-                yield $item;
-            }
-        }
     }
 }

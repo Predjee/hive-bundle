@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addedColumns, addedValueOf, axisText, isSourced, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
+import { addedColumns, addedValueOf, axisText, countsStock, isSourced, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
 
 const form = {
   value_colour: { options: { values: { value: [{ name: 'r', title: 'Red' }, { name: 'b', title: 'Blue' }] } } },
@@ -47,4 +47,9 @@ test('variants that come from another system are named there', () => {
   assert.equal(isSourced({ sku: { type: 'text_line', disabledCondition: 'true' } }), true);
   assert.equal(isSourced({ sku: { type: 'text_line' } }), false);
   assert.equal(isSourced(undefined), false);
+});
+
+test('the stock column goes when another system counts', () => {
+  assert.equal(countsStock({ stock: { type: 'number', visibleCondition: 'false' } }), false);
+  assert.equal(countsStock({ stock: { type: 'number' } }), true);
 });

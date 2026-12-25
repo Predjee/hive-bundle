@@ -17,6 +17,16 @@ interface ProductDirectoryInterface
     public function productIdOf(string $itemId): ?string;
 
     /**
+     * What another system knows the items by. It works inside your own `StockInterface` too, where reading a whole
+     * product would ask for its stock again.
+     *
+     * @param list<string> $itemIds
+     *
+     * @return array<string, string> article number by item id; an item without one is left out
+     */
+    public function skusOf(array $itemIds): array;
+
+    /**
      * Those that were removed and cannot be restored any more, so what is kept beside them can go too.
      *
      * @param list<string> $productIds

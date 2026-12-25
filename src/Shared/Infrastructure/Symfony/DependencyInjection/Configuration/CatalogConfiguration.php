@@ -28,6 +28,10 @@ final class CatalogConfiguration
             ->booleanNode('enabled')
             ->info('True adds the catalogue and its admin.')
             ->defaultFalse()
+            ->end()
+            ->booleanNode('count_stock')
+            ->info('False when another system counts the stock through StockInterface: editors get no fields to fill in.')
+            ->defaultTrue()
             ->end();
 
         return $node;

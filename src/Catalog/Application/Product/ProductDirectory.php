@@ -25,6 +25,12 @@ final readonly class ProductDirectory implements ProductDirectoryInterface
     }
 
     #[\Override]
+    public function skusOf(array $itemIds): array
+    {
+        return $itemIds === [] ? [] : $this->products->skusOf($itemIds);
+    }
+
+    #[\Override]
     public function goneForGood(array $productIds): array
     {
         return $productIds === [] ? [] : array_values(array_diff($productIds, $this->products->ids(), $this->trash->productIds()));

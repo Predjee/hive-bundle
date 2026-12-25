@@ -122,7 +122,7 @@ the editors.
 
 ## Prices and stock
 
-Stock from another system is a service of its own: [replace `StockInterface`](../reference.md#services) and tell
+Stock from another system is a service of its own: [replace `StockInterface`](another-shop.md#the-stock) and tell
 `OfferChangesInterface` when a number changed.
 
 ## Test it

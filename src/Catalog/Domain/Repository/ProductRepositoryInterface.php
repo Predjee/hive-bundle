@@ -55,6 +55,13 @@ interface ProductRepositoryInterface
      */
     public function skuOwner(string $sku): ?string;
 
+    /**
+     * @param list<string> $ownerIds ids of products and variants
+     *
+     * @return array<string, string> article number by owner id
+     */
+    public function skusOf(array $ownerIds): array;
+
     public function byExternalId(string $externalId): ?Product;
 
     /**

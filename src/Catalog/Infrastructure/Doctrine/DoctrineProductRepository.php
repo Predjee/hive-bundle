@@ -136,6 +136,21 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
     }
 
     #[\Override]
+    public function skusOf(array $ownerIds): array
+    {
+        /** @var list<array{ownerId: string, sku: string}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('claim.ownerId', 'claim.sku')
+            ->from(SkuClaim::class, 'claim')
+            ->where('claim.ownerId IN (:owners)')
+            ->setParameter('owners', $ownerIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'sku', 'ownerId');
+    }
+
+    #[\Override]
     public function byExternalId(string $externalId): ?Product
     {
         return $this->findOneBy([

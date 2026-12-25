@@ -58,3 +58,6 @@ export const withChange = (variants, index, field, value) => variants.map((varia
 
 /** Whether another system says which variants there are: then their article number and whether they are offered are its own. */
 export const isSourced = (form) => form?.sku?.disabledCondition === 'true';
+
+/** Whether stock is filled in here; another system may count it. */
+export const countsStock = (form) => form?.stock?.visibleCondition !== 'false';

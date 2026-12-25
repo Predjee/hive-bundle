@@ -22,6 +22,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   read-only for editors, the rest stays theirs, and a product that is gone there is switched off. See
   [Products from another system](docs/developer/extending/products-from-elsewhere.md).
 
+- **Another shop.** With `shop.enabled` off, a shop such as Sylius puts its prices, stock and order button in the catalogue.
+  See [Another shop](docs/developer/extending/another-shop.md).
+
+- `catalog.count_stock: false` takes the stock fields away from editors when another system counts, and
+  `yiggle:hive:check` says when that and `StockInterface` do not agree.
+
 ### Changed
 
 - The shop uses only the public types of the catalogue.
