@@ -565,7 +565,7 @@ yiggle_hive:
         house_style: 'Left empty, so the house style applies:'
       preview:
         title: Preview
-        info: 'How the forms, the emails and the invoices look with these choices. An empty field keeps the look your website sets.'
+        info: 'How the forms, the emails and, where your site uses them, the invoices and the catalogue look with these choices. An empty field keeps the look your website sets.'
         form: Form
         form_heading: 'Sign up'
         form_help: 'We send the confirmation to this address.'
@@ -579,9 +579,14 @@ yiggle_hive:
         invoice: Invoice
         invoice_heading: Invoice
         invoice_body: 'Invoice number, date and the amount to pay'
+        shop: Catalogue
+        shop_heading: 'Classic tee'
+        shop_chosen: Red
+        shop_other: Blue
+        shop_back: 'Back to T-shirts'
       colors:
         title: Colours
-        info: 'The colours of the forms, the emails and the invoices. Choose text colours that stay easy to read on the colour behind them.'
+        info: 'The colours of everything in the house style. Choose text colours that stay easy to read on the colour behind them.'
         primary: 'Main colour (buttons)'
         on_primary: 'Text on buttons'
         primary_text: 'Links and highlighted text'

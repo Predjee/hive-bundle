@@ -565,7 +565,7 @@ yiggle_hive:
         house_style: 'Leeg, dus de huisstijl geldt:'
       preview:
         title: Voorbeeld
-        info: 'Zo zien de formulieren, de e-mails en de facturen eruit met deze keuzes. Een leeg veld houdt de stijl die je website instelt.'
+        info: 'Hoe de formulieren, de e-mails en, als je site ze gebruikt, de facturen en de catalogus eruitzien met deze keuzes. Een leeg veld houdt de stijl van je website aan.'
         form: Formulier
         form_heading: Aanmelden
         form_help: 'We sturen de bevestiging naar dit adres.'
@@ -579,9 +579,14 @@ yiggle_hive:
         invoice: Factuur
         invoice_heading: Factuur
         invoice_body: 'Factuurnummer, datum en het te betalen bedrag'
+        shop: Catalogus
+        shop_heading: 'Klassiek T-shirt'
+        shop_chosen: Rood
+        shop_other: Blauw
+        shop_back: 'Terug naar T-shirts'
       colors:
         title: Kleuren
-        info: 'De kleuren van de formulieren, de e-mails en de facturen. Kies tekstkleuren die goed leesbaar blijven op de kleur erachter.'
+        info: 'De kleuren van alles in de huisstijl. Kies tekstkleuren die goed leesbaar blijven op de kleur erachter.'
         primary: 'Hoofdkleur (knoppen)'
         on_primary: 'Tekst op knoppen'
         primary_text: 'Links en uitgelichte tekst'

@@ -101,3 +101,28 @@
     font-weight: 600;
     text-decoration: underline;
 }
+
+.picture {
+    align-self: stretch;
+    aspect-ratio: 2;
+    border-radius: var(--brand-radius-medium);
+    background: var(--brand-background);
+    border: 1px solid var(--brand-border);
+}
+
+.chips {
+    display: flex;
+    gap: $space-s;
+}
+
+.chip {
+    padding: $space-xs $space-m;
+    border: 1px solid var(--brand-border);
+    border-radius: 999px;
+    font-size: $font-size-small;
+}
+
+.chosen {
+    border-color: var(--brand-primary);
+    box-shadow: inset 0 0 0 1px var(--brand-primary);
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Sulu\Brand;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleFields;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
@@ -20,6 +21,14 @@ final readonly class HouseStyleForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.brand.house_style.';
 
+    public function __construct(
+        #[Autowire('%yiggle_hive.commerce.enabled%')]
+        private bool $invoices = false,
+        #[Autowire('%yiggle_hive.catalog.enabled%')]
+        private bool $shop = false,
+    ) {
+    }
+
     #[\Override]
     public static function key(): string
     {
@@ -32,7 +41,9 @@ final readonly class HouseStyleForm implements AdminFormInterface
         $form->section('preview')
             ->title(self::LABEL . 'preview.title')
             ->help(self::LABEL . 'preview.info')
-            ->field('preview', 'hive_brand_preview');
+            ->field('preview', 'hive_brand_preview')
+            ->param('invoices', $this->invoices)
+            ->param('shop', $this->shop);
         $this->colors($form->section('colors'));
         $this->typography($form->section('typography'));
         $this->corners($form->section('corners'));

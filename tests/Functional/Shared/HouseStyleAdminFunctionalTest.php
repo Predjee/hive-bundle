@@ -96,6 +96,7 @@ final class HouseStyleAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         $sections = array_column($this->json()['sections'], 'fields', 'key');
         self::assertSame('hive_brand_preview', $sections['preview'][0]['type']);
+        self::assertSame(['invoices', 'shop'], array_keys(array_intersect_key($sections['preview'][0]['options'] ?? [], array_flip(['invoices', 'shop']))), 'The preview knows which samples the site uses.');
         self::assertCount(\count(BrandColorRole::cases()), $sections['colors']);
     }
 

@@ -14,7 +14,44 @@ function Sample({ label, children }) {
     h('div', { className: classes.canvas }, children));
 }
 
-function BrandPreviewField({ formInspector }) {
+function FormSample() {
+  return h(Sample, { label: t('form') },
+    h('div', { className: classes.card },
+      h('p', { className: classes.heading }, t('form_heading')),
+      h('p', { className: classes.help }, t('form_help')),
+      h('span', { className: classes.input }, t('form_input')),
+      h('p', { className: classes.error }, t('form_error')),
+      h('span', { className: classes.button }, t('form_button'))));
+}
+
+function MailSample() {
+  return h(Sample, { label: t('mail') },
+    h('div', { className: classes.mail },
+      h('p', { className: classes.mailHeading }, t('mail_heading')),
+      h('p', { className: classes.body }, t('mail_body')),
+      h('span', { className: classes.link }, t('mail_link'))));
+}
+
+function InvoiceSample() {
+  return h(Sample, { label: t('invoice') },
+    h('div', { className: classes.invoice },
+      h('p', { className: classes.invoiceHeading }, t('invoice_heading')),
+      h('p', { className: classes.help }, t('invoice_body'))));
+}
+
+function ShopSample() {
+  return h(Sample, { label: t('shop') },
+    h('div', { className: classes.card },
+      h('span', { className: classes.picture }),
+      h('p', { className: classes.heading }, t('shop_heading')),
+      h('span', { className: classes.chips },
+        h('span', { className: `${classes.chip} ${classes.chosen}` }, t('shop_chosen')),
+        h('span', { className: classes.chip }, t('shop_other'))),
+      h('span', { className: classes.link }, t('shop_back'))));
+}
+
+// One sample per place the house style reaches; invoices and the catalogue only when the site uses them.
+function BrandPreviewField({ formInspector, schemaOptions }) {
   const { colors, radii, bodyFont, headingFont } = previewValues(toJS(formInspector?.formStore?.data));
 
   return h('div', {
@@ -38,22 +75,10 @@ function BrandPreviewField({ formInspector }) {
       '--brand-font-heading': headingFont,
     },
   },
-  h(Sample, { label: t('form') },
-    h('div', { className: classes.card },
-      h('p', { className: classes.heading }, t('form_heading')),
-      h('p', { className: classes.help }, t('form_help')),
-      h('span', { className: classes.input }, t('form_input')),
-      h('p', { className: classes.error }, t('form_error')),
-      h('span', { className: classes.button }, t('form_button')))),
-  h(Sample, { label: t('mail') },
-    h('div', { className: classes.mail },
-      h('p', { className: classes.mailHeading }, t('mail_heading')),
-      h('p', { className: classes.body }, t('mail_body')),
-      h('span', { className: classes.link }, t('mail_link')))),
-  h(Sample, { label: t('invoice') },
-    h('div', { className: classes.invoice },
-      h('p', { className: classes.invoiceHeading }, t('invoice_heading')),
-      h('p', { className: classes.help }, t('invoice_body')))));
+  h(FormSample),
+  h(MailSample),
+  schemaOptions?.invoices?.value ? h(InvoiceSample) : null,
+  schemaOptions?.shop?.value ? h(ShopSample) : null);
 }
 
 export default observer(BrandPreviewField);
