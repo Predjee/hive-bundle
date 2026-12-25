@@ -7,7 +7,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
-## [0.9.0] - 2026-12-25
+## [0.9.0] - Unreleased
 
 ### Added
 
