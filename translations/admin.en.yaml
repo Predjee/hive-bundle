@@ -2073,11 +2073,11 @@ yiggle_hive:
     unknown: Unknown
     payment:
       open: 'Not paid yet'
-      pending: Pending
+      pending: 'Payment pending'
       completed: Paid
-      cancelled: Cancelled
-      failed: Failed
-      expired: Expired
+      cancelled: 'Payment cancelled'
+      failed: 'Payment failed'
+      expired: 'Payment expired'
       refunded: Refunded
       charged_back: 'Charged back'
     order:

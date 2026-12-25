@@ -2073,11 +2073,11 @@ yiggle_hive:
     unknown: Onbekend
     payment:
       open: 'Nog niet betaald'
-      pending: 'In behandeling'
+      pending: 'Betaling in behandeling'
       completed: Betaald
-      cancelled: Geannuleerd
-      failed: Mislukt
-      expired: Verlopen
+      cancelled: 'Betaling geannuleerd'
+      failed: 'Betaling mislukt'
+      expired: 'Betaling verlopen'
       refunded: Terugbetaald
       charged_back: Teruggeboekt
     order:
