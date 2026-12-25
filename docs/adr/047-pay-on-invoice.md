@@ -97,7 +97,7 @@ date of invoices issued on payment.
 *Negative.* `Order` gains received payments and an open amount, and `receivePayment()` changes its signature.
 The admin field `iban` of the shop settings becomes `bankAccount`; a stored IBAN stays where it is and the 0.8
 migration only adds the columns of a domestic account. Online forms with pay on invoice give credit to businesses; the
-seller carries that risk. Approving an order before its invoice is issued waits for CRM (0.11), where a customer
+seller carries that risk. Approving an order before its invoice is issued waits for CRM (0.12), where a customer
 can be trusted for credit.
 
 ## Alternatives considered

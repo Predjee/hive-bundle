@@ -42,7 +42,7 @@ PHP code) while the forms, the part projects use now, were never declared final.
    | 0.8 | Invoices | `Invoicing` |
    | 0.9 | Catalog | `Catalog` |
    | 0.10 | Shop | `Shop` |
-   | 0.11 | CRM | `Crm` |
+   | 0.12 (was 0.11, see [ADR 060](060-replace-whole-blocks-not-parts.md)) | CRM | `Crm` |
    | 1.0 | Everything frozen | all; the BC check covers every `@api` type |
 
    Catalog, Shop and CRM start with definitions written with the maintainer before any code.
