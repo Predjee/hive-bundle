@@ -102,6 +102,8 @@ final class OrdersElsewhereFunctionalTest extends ShopFunctionalTestCase
         self::assertCount(1, $this->office()->references, 'Trying again by itself is no use.');
         $notice = $this->notice();
         self::assertSame(['problem', 'Back office did not take this order: Article TS-0 does not exist.'], [$notice['tone'], $notice['text']]);
+        $this->client->jsonRequest('GET', '/admin/api/hive/shop/orders?view=to_do');
+        self::assertStringContainsString('"notPassedOn":true', (string) $this->client->getResponse()->getContent());
 
         $this->office()->refuses = null;
         $endpoint = $notice['actions'][0]['endpoint'];

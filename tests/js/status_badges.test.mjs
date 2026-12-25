@@ -29,7 +29,7 @@ test('the states of today and the coming money screens all have a badge', () => 
   assert.deepEqual(statusKinds(), {
     payment: ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded', 'charged_back'],
     order: ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded', 'charged_back'],
-    delivery: ['send_open', 'send_sent', 'pick_up_open', 'pick_up_ready', 'pick_up_picked_up', 'withdrawn'],
+    delivery: ['send_open', 'send_sent', 'pick_up_open', 'pick_up_ready', 'pick_up_picked_up', 'withdrawn', 'not_passed_on'],
     invoice: ['issued', 'credited', 'open', 'overdue', 'paid'],
     discount: ['usable', 'scheduled', 'ended', 'off'],
     refund: ['pending', 'completed', 'failed'],

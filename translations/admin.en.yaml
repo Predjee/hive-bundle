@@ -2206,6 +2206,7 @@ yiggle_hive:
       pick_up_ready: 'Ready'
       pick_up_picked_up: 'Picked up'
       withdrawn: 'Withdrawn'
+      not_passed_on: 'Not passed on'
     invoice:
       open: 'Waiting for payment'
       overdue: Overdue
@@ -2358,6 +2359,7 @@ yiggle_hive:
       show_all: 'Show all orders'
       packing_slip: 'Packing slip (to print)'
       notice:
+        follow: 'Follow the parcel'
         send_any: 'To send to %address%.'
         pick_up_any: 'To get ready for pick-up, for %address%.'
         send: 'To send: %method% to %address%.'

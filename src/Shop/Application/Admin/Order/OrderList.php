@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Admin\Order;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
@@ -25,6 +26,7 @@ final readonly class OrderList
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
         private WithdrawalRepositoryInterface $withdrawals,
+        private OrdersElsewhereInterface $elsewhere,
     ) {
     }
 
@@ -43,11 +45,13 @@ final readonly class OrderList
 
         $rows = $this->query->page($view, $search, $deniedForms, $page, $limit);
         $withdrawn = $this->withdrawals->openAmong(array_map(static fn (array $row): string => (string) $row['order']->getId(), $rows));
+        $stuck = $this->elsewhere->stuckOrderIds();
 
         return [
             'rows' => array_map(fn (array $row): array => [
                 ...$this->row($row['order'], $row['fulfilment'], $locale),
                 'withdrawn' => \in_array($row['order']->getId(), $withdrawn, true),
+                'notPassedOn' => \in_array($row['order']->getId(), $stuck, true),
             ], $rows),
             'total' => array_column($counts, 'count', 'key')[$view->value],
             'counts' => $counts,

@@ -57,6 +57,9 @@ final readonly class FulfilmentDetailContributor implements SubmissionDetailCont
             return [];
         }
         $notice = SubmissionDetailSection::notice($this->tone($order, $fulfilment), $this->text($order, $fulfilment, $locale));
+        if ($fulfilment->getTrackingUrl() !== null) {
+            $notice = $notice->withLink($fulfilment->getTrackingUrl(), $this->trans('notice.follow', [], $locale));
+        }
         if (! $this->access->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
             return [$notice, $this->packingSlip($submission, $locale)];
         }
@@ -120,7 +123,6 @@ final readonly class FulfilmentDetailContributor implements SubmissionDetailCont
                 '%address%' => implode(', ', AddressLines::of($order, $locale)),
                 '%date%' => (string) \IntlDateFormatter::formatObject($fulfilment->getChangedAt() ?? $order->getPlacedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
             ], $locale),
-            $fulfilment->getTrackingUrl(),
             $this->tone($order, $fulfilment) === NoticeTone::Pending ? $this->trans('notice.unpaid', [], $locale) : null,
         ];
 

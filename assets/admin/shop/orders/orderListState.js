@@ -5,12 +5,15 @@ export const TO_DO = 'to_do';
 export const EMPTY_CHIPS = [TO_DO, 'unpaid', 'ready', 'done'];
 
 /**
- * What an editor has to know first: that the customer withdrew; an order that is not (or no longer) paid says so, else where the goods are. Without
+ * What an editor has to know first: that the customer withdrew, or that another system misses the order; an order that is not (or no longer) paid says so, else where the goods are. Without
  * goods there is only the payment to show.
  */
 export function rowBadge(row) {
   if (row?.withdrawn === true) {
     return { kind: 'delivery', status: 'withdrawn' };
+  }
+  if (row?.notPassedOn === true) {
+    return { kind: 'delivery', status: 'not_passed_on' };
   }
   const settled = ['paid', 'partially_refunded'].includes(row?.stateKey);
   const waits = row?.mayGoOut === true && String(row.fulfilmentKey).endsWith('_open');

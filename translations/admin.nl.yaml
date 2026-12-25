@@ -2206,6 +2206,7 @@ yiggle_hive:
       pick_up_ready: 'Klaar'
       pick_up_picked_up: 'Afgehaald'
       withdrawn: 'Herroepen'
+      not_passed_on: 'Niet doorgegeven'
     invoice:
       open: 'Wacht op betaling'
       overdue: 'Te laat'
@@ -2358,6 +2359,7 @@ yiggle_hive:
       show_all: 'Alle bestellingen tonen'
       packing_slip: 'Pakbon (om te printen)'
       notice:
+        follow: 'Pakket volgen'
         send_any: 'Te versturen naar %address%.'
         pick_up_any: 'Klaar te zetten om af te halen, voor %address%.'
         send: 'Te versturen: %method% naar %address%.'

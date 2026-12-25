@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { deliveryRequest, dialogKind, rowBadge, rowSummary } from '../../assets/admin/shop/orders/orderListState.js';
 
 test('an order shows its payment until it is paid, then where the goods are', () => {
+  assert.deepEqual(rowBadge({ stateKey: 'paid', fulfilmentKey: 'send_sent', notPassedOn: true }), { kind: 'delivery', status: 'not_passed_on' });
   assert.deepEqual(rowBadge({ stateKey: 'placed', fulfilmentKey: 'send_open' }), { kind: 'order', status: 'placed' });
   assert.deepEqual(rowBadge({ stateKey: 'paid', fulfilmentKey: 'send_open' }), { kind: 'delivery', status: 'send_open' });
   assert.deepEqual(rowBadge({ stateKey: 'refunded', fulfilmentKey: 'send_open' }), { kind: 'order', status: 'refunded' });

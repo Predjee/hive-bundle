@@ -39,6 +39,20 @@ final readonly class OrdersElsewhereQuery implements OrdersElsewhereInterface
     }
 
     #[\Override]
+    public function stuckOrderIds(): array
+    {
+        $rows = $this->em->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(h.order) AS id')
+            ->from(OrderHandover::class, 'h')
+            ->andWhere('h.problem IS NOT NULL OR h.attempts >= :limit')
+            ->setParameter('limit', OrderHandover::STUCK_AFTER)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'id');
+    }
+
+    #[\Override]
     public function unitsUnknownTo(string $system, array $articleNumbers, \DateTimeImmutable $at): array
     {
         if ($articleNumbers === []) {
