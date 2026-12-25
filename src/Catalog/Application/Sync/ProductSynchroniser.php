@@ -62,10 +62,15 @@ final readonly class ProductSynchroniser implements ProductSyncInterface
     #[\Override]
     public function switchOffMissing(string $source, \DateTimeImmutable $since): int
     {
-        return $this->each($this->syncs->unseenSince($source, $since), static function (Product $product): void {
-            $product->comeFrom($product->getOrigin()->asGone());
-            $product->enable(false);
-        });
+        return $this->each($this->syncs->unseenSince($source, $since), self::gone(...));
+    }
+
+    #[\Override]
+    public function switchOff(string $source, array $externalIds): int
+    {
+        $products = array_filter(array_map($this->products->byExternalId(...), $externalIds), static fn (?Product $product): bool => $product?->getOrigin()->source === $source && ! $product->getOrigin()->gone);
+
+        return $this->each(array_values(array_map(static fn (Product $product): string => $product->getId(), $products)), self::gone(...));
     }
 
     #[\Override]
@@ -129,6 +134,12 @@ final readonly class ProductSynchroniser implements ProductSyncInterface
         }
 
         return \count($productIds);
+    }
+
+    private static function gone(Product $product): void
+    {
+        $product->comeFrom($product->getOrigin()->asGone());
+        $product->enable(false);
     }
 
     private function reason(CatalogRuleViolation|InvalidAttributeInput|ItemRefused $refusal): string

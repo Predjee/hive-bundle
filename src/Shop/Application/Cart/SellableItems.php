@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
 /**
- * What is for sale now: shown on the website in the language, with a price. Everything a cart shows or orders is
+ * What is for sale now, nothing when the shop stopped selling: shown on the website in the language, with a price. Everything a cart shows or orders is
  * looked up here, never taken from the browser.
  *
  * @internal
@@ -23,6 +24,8 @@ final readonly class SellableItems
         private Prices $prices,
         private ShopAvailability $availability,
         private ClockInterface $clock,
+        #[Autowire(param: 'yiggle_hive.shop.selling')]
+        private bool $selling = true,
     ) {
     }
 
@@ -41,7 +44,7 @@ final readonly class SellableItems
      */
     public function all(array $items, string $locale, ?string $ownOrder = null): array
     {
-        return $this->sellable($items, $this->products->ofProducts(array_values(array_unique($items)), $locale), $ownOrder);
+        return ! $this->selling ? [] : $this->sellable($items, $this->products->ofProducts(array_values(array_unique($items)), $locale), $ownOrder);
     }
 
     /**
@@ -53,7 +56,7 @@ final readonly class SellableItems
      */
     public function ofProducts(array $productIds, string $locale): array
     {
-        $products = $this->products->ofProducts($productIds, $locale);
+        $products = $this->selling ? $this->products->ofProducts($productIds, $locale) : [];
         $items = [];
         foreach ($products as $id => $product) {
             $itemIds = $product->identity->axes === [] ? [$id] : array_filter(array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $product->shownVariants()));

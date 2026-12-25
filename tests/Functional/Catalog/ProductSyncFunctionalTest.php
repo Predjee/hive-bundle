@@ -190,6 +190,17 @@ final class ProductSyncFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame([true, false], array_map(static fn (\Yiggle\Hive\Catalog\Domain\Model\Variant $variant): bool => $variant->isEnabled(), $this->product()->getVariants()));
     }
 
+    public function testAWebhookSwitchesOffWhatItNames(): void
+    {
+        $this->bring([self::SHIRT]);
+        $sync = $this->service(ProductSyncInterface::class);
+
+        self::assertSame(0, $sync->switchOff('Another', ['TS']));
+        self::assertSame(1, $sync->switchOff(OutsidePim::NAME, ['TS', 'UNKNOWN']));
+        self::assertFalse($this->product()->isEnabled());
+        self::assertSame(0, $sync->switchOff(OutsidePim::NAME, ['TS']), 'It was gone already.');
+    }
+
     public function testARefusedProductNamesItsReasonAndIsNotTakenForMissing(): void
     {
         $this->bring([self::SHIRT]);

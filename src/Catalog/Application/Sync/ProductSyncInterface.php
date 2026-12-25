@@ -12,6 +12,8 @@ namespace Yiggle\Hive\Catalog\Application\Sync;
  * handler, not in the middle of other work with Doctrine.
  *
  * @api
+ *
+ * @use-only
  */
 interface ProductSyncInterface
 {
@@ -31,6 +33,16 @@ interface ProductSyncInterface
      * @return int how many were switched off
      */
     public function switchOffMissing(string $source, \DateTimeImmutable $since): int;
+
+    /**
+     * Switches off what the source says it removed, such as in a webhook, without waiting for a complete run. A product
+     * of another source, or one that is not here, is left alone.
+     *
+     * @param list<string> $externalIds
+     *
+     * @return int how many were switched off
+     */
+    public function switchOff(string $source, array $externalIds): int;
 
     /**
      * Gives the source's products to the editors, for when the system goes: they stay, and nothing is read-only any more.

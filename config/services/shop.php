@@ -10,7 +10,11 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
+use Yiggle\Hive\Shop\Application\Bulk\ChangePriceOperation;
+use Yiggle\Hive\Shop\Application\Bulk\SetPriceOperation;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
+use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Application\Stock\LowStockMailerInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
@@ -21,6 +25,10 @@ use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
+use Yiggle\Hive\Shop\Infrastructure\Check\CheckoutCheck;
+use Yiggle\Hive\Shop\Infrastructure\Check\DeliveryMethodsCheck;
+use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
+use Yiggle\Hive\Shop\Infrastructure\Check\SellingStoppedCheck;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
@@ -35,15 +43,18 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
+use Yiggle\Hive\Shop\UserInterface\Website\OrderButton;
+use Yiggle\Hive\Shop\UserInterface\Website\ProductPrices;
 use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
 
 /*
  * Shop context: selling catalogue items. Registers nothing while yiggle_hive.shop.enabled is false.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, currency: string, cart_days: int}, spam_protection: array{max_cart_changes: int, interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, currency: string, cart_days: int}, spam_protection: array{max_cart_changes: int, interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.enabled', $config['shop']['enabled']);
+    $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.currency', $config['shop']['currency']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     if (! $config['shop']['enabled']) {
@@ -64,6 +75,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
         ]);
+    // What sells, as opposed to what handles an order that was placed.
+    foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {
+        $services->remove($unused);
+    }
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
     $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);
     $services->alias(CurrentCartInterface::class, RequestCart::class);

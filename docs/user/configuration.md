@@ -233,6 +233,7 @@ before anything is stored.
 | `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Catalogue > Setup*; see [Setting up the catalogue](catalog/setting-up.md). |
 | `catalog.count_stock` | `true` | Another system counts the stock, through a developer's [`StockInterface`](../developer/extending/another-shop.md#the-stock). `false` takes the stock fields and bulk changes away from editors. |
 | `shop.enabled` | `false` | You sell what is in the catalogue. Needs `catalog.enabled` and `commerce.enabled`; the container build says so when one is off. |
+| `shop.selling` | `true` | You move to another shop. `false` takes no new orders and shows no prices, while the orders there are can still be sent and refunded; see [Moving to another PIM or shop](../developer/extending/switching.md). |
 | `shop.currency` | `EUR` | You sell in another currency. Every price is in this one; prices entered before a change are kept but no longer used. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
 | `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |

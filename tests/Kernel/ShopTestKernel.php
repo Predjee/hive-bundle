@@ -21,7 +21,7 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
 /**
  * The shop switched on, with search.
  */
-final class ShopTestKernel extends CatalogSearchTestKernel
+class ShopTestKernel extends CatalogSearchTestKernel
 {
     #[\Override]
     public function getCacheDir(): string
@@ -42,7 +42,9 @@ final class ShopTestKernel extends CatalogSearchTestKernel
     {
         parent::configureContainer($container, $loader);
         $container->setAlias('test.shop_availability', ShopAvailability::class)->setPublic(true);
-        $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
+        if ($this->sells()) {
+            $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
+        }
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 
@@ -62,5 +64,10 @@ final class ShopTestKernel extends CatalogSearchTestKernel
                 'enabled' => true,
             ],
         ]);
+    }
+
+    protected function sells(): bool
+    {
+        return true;
     }
 }

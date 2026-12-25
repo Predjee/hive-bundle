@@ -1,0 +1,56 @@
+# Moving to another PIM or shop
+
+> **Who is this for:** developers of a site that already runs and changes to another system, or back.
+> **What you will know:** the steps for each block, what stays, and how to go back.
+
+A new site chooses with `bin/console yiggle:hive:install`. This page is for a site with products and orders in it. Why it goes in
+steps: [ADR 062](../../adr/062-move-between-blocks-in-steps.md).
+
+## Products: from this catalogue to a PIM
+
+1. Give the products the same article numbers in both, or fill in *External ID* with the PIM's key. The
+   [import](../../user/catalog/import-export.md) can do that for many at once.
+2. Build the run of [Products from another system](products-from-elsewhere.md) and try it with a few products. Each is taken
+   over: addresses, stock, prices and orders stay, and what the PIM fills in turns read-only.
+3. Run it for everything, and read the refused ones.
+4. Add `switchOffMissing()` last, when nothing is refused that should not be.
+
+**Back again:** `release('Akeneo')` gives every product to the editors, as it is at that moment.
+
+## Products: from one PIM to another
+
+Run `release()` for the old one, then the steps above for the new one. In between, editors can change everything.
+
+## Shop: from the bundle's to another
+
+1. Build the bridge of [Another shop](another-shop.md) and leave it switched off.
+2. On the day itself, stop selling here and register the bridge:
+
+   ```yaml
+   # config/packages/yiggle_hive.yaml
+   yiggle_hive:
+       shop:
+           enabled: true
+           selling: false
+   ```
+
+   Prices, the order button and the price filter of the bundle go; the other shop's take their place. Carts say that their
+   products are no longer for sale. Build the search index again, as its price filter changed.
+3. Handle the orders that are left under *Sales > Orders*: send, refund, withdraw, all as before. `yiggle:hive:check` counts them.
+4. When none is left and the withdrawal period of the last one is over, set `shop.enabled: false`. The orders stay in the inbox of
+   their form, with their invoices.
+
+Point `StockInterface` to the other shop in step 2 as well, and give it the last counts first: export the products with their
+stock just before.
+
+**Back again:** until step 4, set `selling: true`. The prices are still there.
+
+## Shop: from another to the bundle's
+
+Import prices and stock with the products' file, set up *Sales > Checkout* and *Sales > Delivery*, and switch `selling` on when
+`yiggle:hive:check` is content. Let the other shop finish its own orders.
+
+## CRM
+
+Until 0.12, send submissions with [webhooks](../../user/integrations.md) or a listener ([Events](events.md)). How the CRM will be
+replaceable is in [ADR 063](../../adr/063-a-crm-is-told-and-asked.md).

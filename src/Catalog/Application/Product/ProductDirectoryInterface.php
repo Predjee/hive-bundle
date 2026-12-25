@@ -8,6 +8,8 @@ namespace Yiggle\Hive\Catalog\Application\Product;
  * What another slice that keeps data beside products asks about their ids.
  *
  * @api
+ *
+ * @use-only
  */
 interface ProductDirectoryInterface
 {

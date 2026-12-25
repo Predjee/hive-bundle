@@ -31,6 +31,8 @@ final class CartExtension extends AbstractExtension
         private readonly ShopFormsInterface $forms,
         #[Autowire(param: 'kernel.default_locale')]
         private readonly string $defaultLocale,
+        #[Autowire(param: 'yiggle_hive.shop.selling')]
+        private readonly bool $selling = true,
     ) {
     }
 
@@ -53,7 +55,7 @@ final class CartExtension extends AbstractExtension
 
     public function link(Environment $twig): string
     {
-        $url = $this->urls->to($this->locale());
+        $url = $this->selling ? $this->urls->to($this->locale()) : null;
 
         return $url === null ? '' : $twig->render(self::TEMPLATE, [
             'url' => $url,

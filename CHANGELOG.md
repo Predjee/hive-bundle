@@ -37,6 +37,10 @@ Choose per block: products, shop and templates from this bundle, from your own s
 - `catalog.count_stock: false` takes the stock fields away from editors when another system counts, and
   `yiggle:hive:check` says when that and `StockInterface` do not agree.
 
+- **Moving to another shop.** `shop.selling: false` takes no new orders and shows no prices, while the orders there are can
+  be sent, refunded and withdrawn from. `yiggle:hive:check` counts what is left. See
+  [Moving to another PIM or shop](docs/developer/extending/switching.md).
+
 ### Changed
 
 - The shop uses only the public types of the catalogue.

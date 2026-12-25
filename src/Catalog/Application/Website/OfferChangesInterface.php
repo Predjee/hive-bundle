@@ -9,6 +9,8 @@ namespace Yiggle\Hive\Catalog\Application\Website;
  * cached pages go and its search document is written again.
  *
  * @api
+ *
+ * @use-only
  */
 interface OfferChangesInterface
 {

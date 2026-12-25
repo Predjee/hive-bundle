@@ -8,6 +8,8 @@ namespace Yiggle\Hive\Catalog\Application\View;
  * Many products at once, for a list or a cart: a fixed number of queries, however many there are.
  *
  * @api
+ *
+ * @use-only
  */
 interface ProductViewsInterface
 {

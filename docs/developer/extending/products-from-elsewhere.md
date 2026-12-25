@@ -8,7 +8,7 @@ the other system ([ADR 060](../../adr/060-replace-whole-blocks-not-parts.md)).
 
 | `@api` type | Role |
 |-------------|------|
-| `Catalog\Application\Sync\ProductSyncInterface` | `sync()` makes and changes products, `switchOffMissing()` switches off what is gone, `release()` gives everything to the editors. |
+| `Catalog\Application\Sync\ProductSyncInterface` | `sync()` makes and changes products, `switchOffMissing()` and `switchOff()` switch off what is gone, `release()` gives everything to the editors. |
 | `Catalog\Application\Sync\IncomingProduct` | One product: its product type, itself, its categories and variants. |
 | `Catalog\Application\Sync\IncomingItem` | A product or variant: external id, article number, values, whether it is on. |
 | `Catalog\Application\Sync\IncomingChoice` | A choice with labels, added to its property when it is new. |
@@ -92,6 +92,24 @@ message handler when that system sends a webhook. Every product is saved on its 
 do not call it in the middle of other work with entities.
 
 Call `switchOffMissing()` only when the whole run succeeded: a client that throws half-way stops the command before it.
+
+## Often what changed, sometimes everything
+
+| Run | How often | Calls |
+|-----|-----------|-------|
+| What changed since the last run | Every few minutes | `sync()` |
+| Everything | Every night | `sync()`, then `switchOffMissing()` |
+| What was removed, when that system tells you | At once | `switchOff()` |
+
+The nightly run repairs what the others missed, and an unchanged product costs no write.
+
+With **Akeneo**, ask for products with the
+[`updated` filter](https://api.akeneo.com/documentation/filter.html) and page with
+[`search_after`](https://api.akeneo.com/documentation/pagination.html). `updated` does not move when only something linked to the
+product changed, unless you use
+[`updated_including_linked_entities`](https://akeneo.helpjuice.com/import-export-data/track-product-updates-including-linked-entity-changes).
+Do not start with its Events API: Akeneo supports that until 31 December 2026 and names the Event Platform as its successor
+([Akeneo](https://api.akeneo.com/events-documentation/overview.html)).
 
 ## What a value looks like
 

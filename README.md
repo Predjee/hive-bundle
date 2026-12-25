@@ -62,6 +62,8 @@ changes only come in a major release and are listed in
   for editors ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).
   Another shop, such as Sylius, takes the place of the bundle's own: its prices, stock and order button show in the
   catalogue ([Another shop](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/another-shop.md)).
+  A running site moves in steps, with the old shop finishing its orders
+  ([Moving to another PIM or shop](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/switching.md)).
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).

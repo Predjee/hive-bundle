@@ -22,6 +22,8 @@ reopen settled questions without new arguments.
 | [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted, amended by 059 | `Catalog`, `Shop` |
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
+| [063](063-a-crm-is-told-and-asked.md) | A CRM is told what people did and asked who they are | Proposed | `Submission`, `Shop`, `Shared` |
+| [062](062-move-between-blocks-in-steps.md) | Move from one block to another in steps, with the old one finishing its work | Accepted | `Catalog`, `Shop` |
 | [061](061-a-field-has-one-owner.md) | Give every field of a product from another system one owner | Accepted | `Catalog` |
 | [060](060-replace-whole-blocks-not-parts.md) | Let a site choose per block, and replace a block as a whole | Accepted | `Catalog`, `Shop`, `Shared` |
 | [055](055-four-screen-types-one-action-model.md) | Build every Yiggle Hive screen from four screen types with one action model | Accepted | `Shared`, `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`, `Catalog`, `Processing` |

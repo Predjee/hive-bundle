@@ -8,6 +8,8 @@ namespace Yiggle\Hive\Catalog\Application\Website;
  * The collections an editor can choose from, and the products the website shows of one.
  *
  * @api
+ *
+ * @use-only
  */
 interface ProductCollectionsInterface
 {
