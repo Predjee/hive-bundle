@@ -8,6 +8,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeFilteringInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
@@ -70,7 +71,7 @@ abstract class CatalogFunctionalTestCase extends FunctionalTestCase
      */
     protected function createAttribute(array $data, string $locale = 'en'): CreateAttributeMessage
     {
-        return new CreateAttributeMessage($this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale);
+        return new CreateAttributeMessage($this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale, $this->input(AttributeFilteringInput::class, $data));
     }
 
     /**
@@ -78,7 +79,7 @@ abstract class CatalogFunctionalTestCase extends FunctionalTestCase
      */
     protected function modifyAttribute(string $id, array $data, string $locale = 'en'): ModifyAttributeMessage
     {
-        return new ModifyAttributeMessage($id, $this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale);
+        return new ModifyAttributeMessage($id, $this->input(AttributeInput::class, $data), $this->input(AttributeBehaviourInput::class, $data), $locale, $this->input(AttributeFilteringInput::class, $data));
     }
 
     protected function dispatch(object $message): mixed

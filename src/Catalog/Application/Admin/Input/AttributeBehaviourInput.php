@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Input;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * How a property behaves: per language or not, unique among products, offered as a filter, and its choices. Its
+ * How a property behaves: per language or not, unique among products, and its choices. Its
  * kind's settings arrive as fields of their own and are added with `withSettings()`. Null keeps what it has.
  *
  * @internal
@@ -21,7 +21,6 @@ final readonly class AttributeBehaviourInput
     public function __construct(
         public ?bool $translatable = null,
         public ?bool $uniqueValues = null,
-        public ?bool $filterable = null,
         public ?string $externalId = null,
         #[Assert\Valid]
         public ?array $choices = null,
@@ -34,6 +33,6 @@ final readonly class AttributeBehaviourInput
      */
     public function withSettings(array $settings): self
     {
-        return new self($this->translatable, $this->uniqueValues, $this->filterable, $this->externalId, $this->choices, $settings);
+        return new self($this->translatable, $this->uniqueValues, $this->externalId, $this->choices, $settings);
     }
 }

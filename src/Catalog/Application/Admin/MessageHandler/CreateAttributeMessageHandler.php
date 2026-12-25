@@ -28,7 +28,7 @@ final readonly class CreateAttributeMessageHandler
 
     public function __invoke(CreateAttributeMessage $message): Attribute
     {
-        $entity = $this->mapper->create($message->input, $message->behaviour, $message->locale);
+        $entity = $this->mapper->create($message->input, $message->behaviour, $message->filtering, $message->locale);
         $this->attributes->add($entity);
 
         $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale, true));

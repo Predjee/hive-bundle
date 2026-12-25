@@ -30,7 +30,7 @@ final readonly class ModifyAttributeMessageHandler
     public function __invoke(ModifyAttributeMessage $message): Attribute
     {
         $entity = $this->attributes->get($message->id) ?? throw CatalogItemNotFound::of('property', $message->id);
-        $this->mapper->apply($entity, $message->input, $message->behaviour, $message->locale);
+        $this->mapper->apply($entity, $message->input, $message->behaviour, $message->filtering, $message->locale);
 
         $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale));
         return $entity;

@@ -16,6 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\AttributeFormData;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeFilteringInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyAttributeMessage;
@@ -71,21 +72,21 @@ final class AttributeAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_properties_create', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
-    public function create(#[MapRequestPayload] AttributeInput $input, #[MapRequestPayload] AttributeBehaviourInput $behaviour, Request $request): JsonResponse
+    public function create(#[MapRequestPayload] AttributeInput $input, #[MapRequestPayload] AttributeBehaviourInput $behaviour, #[MapRequestPayload] AttributeFilteringInput $filtering, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $attribute = $this->writer->write(new CreateAttributeMessage($input, $behaviour->withSettings(AttributeFormData::settings($request->toArray())), $locale), Attribute::class);
+        $attribute = $this->writer->write(new CreateAttributeMessage($input, $behaviour->withSettings(AttributeFormData::settings($request->toArray())), $locale, $filtering), Attribute::class);
 
         return new JsonResponse(AttributeFormData::of($attribute, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_properties_update', methods: ['PUT'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, #[MapRequestPayload] AttributeInput $input, #[MapRequestPayload] AttributeBehaviourInput $behaviour, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] AttributeInput $input, #[MapRequestPayload] AttributeBehaviourInput $behaviour, #[MapRequestPayload] AttributeFilteringInput $filtering, Request $request): JsonResponse
     {
         $current = $this->attributes->get($id) ?? throw new NotFoundHttpException();
         $locale = ContentLocale::of($request);
-        $attribute = $this->writer->write(new ModifyAttributeMessage($id, $input, $behaviour->withSettings(AttributeFormData::settings($request->toArray(), $current->getType())), $locale), Attribute::class);
+        $attribute = $this->writer->write(new ModifyAttributeMessage($id, $input, $behaviour->withSettings(AttributeFormData::settings($request->toArray(), $current->getType())), $locale, $filtering), Attribute::class);
 
         return new JsonResponse(AttributeFormData::of($attribute, $locale));
     }

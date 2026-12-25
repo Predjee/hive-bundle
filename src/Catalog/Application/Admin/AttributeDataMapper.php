@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Admin;
 
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeFilteringInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeTypeInterface;
@@ -39,14 +40,14 @@ final readonly class AttributeDataMapper
     /**
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
-    public function create(AttributeInput $input, AttributeBehaviourInput $behaviour, string $locale): Attribute
+    public function create(AttributeInput $input, AttributeBehaviourInput $behaviour, AttributeFilteringInput $filtering, string $locale): Attribute
     {
         $labels = SetupFields::label(Labels::of([]), $locale, $input->label, 'label');
         $code = Code::chosen($input->code, $labels, fn (string $code): bool => $this->attributes->getByCode($code) instanceof Attribute);
         $typeKey = SetupFields::text($input->type) ?? throw CatalogRuleViolation::at('type', 'yiggle_hive.catalog.error.type_required');
         $type = $this->types->get($typeKey);
         $attribute = Attribute::define($code, $typeKey, $this->group($input), $labels, $type->normaliseSettings($behaviour->settings ?? []), $behaviour->translatable ?? false);
-        $this->apply($attribute, $input, $behaviour, $locale);
+        $this->apply($attribute, $input, $behaviour, $filtering, $locale);
 
         return $attribute;
     }
@@ -54,7 +55,7 @@ final readonly class AttributeDataMapper
     /**
      * @throws CatalogRuleViolation|InvalidAttributeInput
      */
-    public function apply(Attribute $attribute, AttributeInput $input, AttributeBehaviourInput $behaviour, string $locale): void
+    public function apply(Attribute $attribute, AttributeInput $input, AttributeBehaviourInput $behaviour, AttributeFilteringInput $filtering, string $locale): void
     {
         $attribute->relabel(
             SetupFields::label($attribute->getLabels(), $locale, $input->label, 'label'),
@@ -69,6 +70,7 @@ final readonly class AttributeDataMapper
             $attribute->makeTranslatable($behaviour->translatable);
         }
         $this->applyRules($attribute, $type, $behaviour);
+        $this->applyFiltering($attribute, $type, $filtering);
         if (SetupFields::given($behaviour->externalId)) {
             $attribute->identifyExternally(SetupFields::text($behaviour->externalId));
         }
@@ -120,8 +122,11 @@ final readonly class AttributeDataMapper
             throw CatalogRuleViolation::at('uniqueValues', 'yiggle_hive.catalog.error.cannot_be_unique');
         }
         $attribute->requireUniqueValues($unique);
+    }
 
-        $filterable = $behaviour->filterable ?? $attribute->getFiltering()->isOn();
+    private function applyFiltering(Attribute $attribute, AttributeTypeInterface $type, AttributeFilteringInput $filtering): void
+    {
+        $filterable = $filtering->filterable ?? $attribute->getFiltering()->isOn();
         if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::None) {
             throw CatalogRuleViolation::at('filterable', 'yiggle_hive.catalog.error.cannot_be_filtered');
         }
