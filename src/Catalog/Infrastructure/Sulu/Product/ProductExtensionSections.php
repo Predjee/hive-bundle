@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Product;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\ItemMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -45,8 +47,8 @@ final readonly class ProductExtensionSections
     {
         $sections = [];
         foreach ($this->extensions as $extension) {
-            $form = $this->forms->getMetadata($extension::key(), $locale, []);
-            if (! $form instanceof FormMetadata) {
+            $form = $this->form($extension::key(), $locale);
+            if ($form === null) {
                 continue;
             }
             $section = new SectionMetadata($extension::key());
@@ -71,12 +73,53 @@ final readonly class ProductExtensionSections
     {
         $fields = [];
         foreach ($this->itemFields as $extension) {
-            $form = $this->forms->getMetadata($extension::key(), $locale, []);
-            $items = $form instanceof FormMetadata ? array_filter($form->getItems(), static fn (object $item): bool => $item instanceof FieldMetadata) : [];
+            $form = $this->form($extension::key(), $locale);
+            $items = $form !== null ? array_filter($form->getItems(), static fn (object $item): bool => $item instanceof FieldMetadata) : [];
             array_push($fields, ...array_map(static fn (FieldMetadata $field): FieldMetadata => self::withHelp($field, $help, $locale), array_values($items)));
         }
 
         return $fields;
+    }
+
+    private function form(string $key, string $locale): ?FormMetadata
+    {
+        $form = $this->forms->getMetadata($key, $locale, []);
+        if (! $form instanceof FormMetadata) {
+            return null;
+        }
+        self::settle($form->getItems());
+
+        return $form;
+    }
+
+    /**
+     * Sulu has worked out the choices that come from a service and would do so again with the page these fields go
+     * into, taking the choices for the expression that gives them.
+     *
+     * @param array<array-key, ItemMetadata> $items
+     */
+    private static function settle(array $items): void
+    {
+        foreach ($items as $item) {
+            if ($item instanceof SectionMetadata) {
+                self::settle($item->getItems());
+            }
+            if ($item instanceof FieldMetadata) {
+                self::settleField($item);
+            }
+        }
+    }
+
+    private static function settleField(FieldMetadata $field): void
+    {
+        foreach ($field->getTypes() as $type) {
+            self::settle($type->getItems());
+        }
+        foreach ($field->getOptions() as $option) {
+            if ($option->getType() === OptionMetadata::TYPE_EXPRESSION && \is_array($option->getValue())) {
+                $option->setType(OptionMetadata::TYPE_COLLECTION);
+            }
+        }
     }
 
     private static function withHelp(FieldMetadata $field, ?string $help, string $locale): FieldMetadata

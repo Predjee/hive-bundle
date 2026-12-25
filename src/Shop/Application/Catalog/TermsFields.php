@@ -46,14 +46,14 @@ final readonly class TermsFields implements ItemFieldsInterface
     #[\Override]
     public function build(AdminFormBuilder $form): void
     {
-        $form->singleSelect(self::TAX, self::LABEL . 'tax')->choicesFrom(self::TAX_CHOICES)->colspan(4);
+        $form->singleSelect(self::TAX, self::LABEL . 'tax')->choicesFrom(self::TAX_CHOICES)->help(self::LABEL . 'tax_info')->colspan(4);
         $choices = [
             '' => self::LABEL . 'supply_default',
         ];
         foreach (SaleTerms::kinds() as $kind) {
             $choices[$kind->value] = self::LABEL . 'supply_' . $kind->value;
         }
-        $form->singleSelect(self::SUPPLY, self::LABEL . 'supply')->choices($choices)->colspan(4);
+        $form->singleSelect(self::SUPPLY, self::LABEL . 'supply')->choices($choices)->help(self::LABEL . 'supply_info')->colspan(4);
     }
 
     #[\Override]

@@ -1846,6 +1846,7 @@
 
     .hive-catalog-card {
         display: grid;
+        align-content: start;
         gap: 8px;
         height: 100%;
         color: var(--hive-text);

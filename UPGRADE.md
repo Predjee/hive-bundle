@@ -6,7 +6,8 @@
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
    the shop's tables (`hive_shop_*`), whether the shop is on or not. After switching the shop on, build the search index
-   again: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
+   again: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`. A category that offers chosen filters only
+   gets *Price* when an editor ticks it there.
 2. **Your own stock.** A class that implements `Catalog\Application\Stock\StockInterface` adds
    `putBack(string $itemId, int $quantity): void`, units that can be sold again and nothing for an item that is not
    counted, and `exclusively(string $itemId, callable $operation): mixed`, which runs the operation with the units on

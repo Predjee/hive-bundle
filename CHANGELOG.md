@@ -31,6 +31,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - An order whose stock is refused while it is placed leaves nothing behind, also for a form without a limit of its own;
   before, the refused registration could stay in the inbox and hold its other items.
 - A sale that takes the last unit clears the product's cached pages, so *Sold out* shows at once.
+- A product section of another slice (`ProductTabInterface`) can have choices that come from a service; the product page
+  failed to open with one.
 
 ## [0.9.0] - 2026-12-25
 
