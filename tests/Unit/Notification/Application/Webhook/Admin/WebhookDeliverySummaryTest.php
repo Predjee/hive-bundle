@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Application\Webhook\Admin;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookDeliverySummary;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Notification\Domain\Model\WebhookCall;
 
 final class WebhookDeliverySummaryTest extends TestCase
 {
@@ -59,7 +60,7 @@ final class WebhookDeliverySummaryTest extends TestCase
 
     private function deliveryAttempt(int $id, string $webhookId, string $at, ?int $status, ?string $error): WebhookAttempt
     {
-        $attempt = new WebhookAttempt('form', $webhookId, 'submission-' . $id, 'submission.completed', 'https://example.com/hook', $status, $error, 42);
+        $attempt = new WebhookAttempt(new WebhookCall('form', $webhookId, 'submission-' . $id, 'submission.completed', 'https://example.com/hook'), $status, $error, 42);
         $reflection = new \ReflectionObject($attempt);
         $reflection->getProperty('id')->setValue($attempt, $id);
         $reflection->getProperty('attemptedAt')->setValue($attempt, new \DateTimeImmutable($at, new \DateTimeZone('UTC')));

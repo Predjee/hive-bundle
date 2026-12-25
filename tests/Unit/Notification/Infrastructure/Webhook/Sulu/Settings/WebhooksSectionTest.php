@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Notification\Domain\Model\WebhookCall;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Tests\Support\Form\SummarySentences;
 use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
@@ -157,9 +158,9 @@ final class WebhooksSectionTest extends TestCase
 
         $repository = new InMemoryWebhookAttempts();
         foreach ($attempts as [$index, $status]) {
-            $repository->record(new WebhookAttempt($form->getUuid(), $webhooks[$index]->id ?? 'removed', 'submission', 'submission.created', 'https://hooks.example.com', $status, $status === null ? 'timeout' : null, 10));
+            $repository->record(new WebhookAttempt(new WebhookCall($form->getUuid(), $webhooks[$index]->id ?? 'removed', 'submission', 'submission.created', 'https://hooks.example.com'), $status, $status === null ? 'timeout' : null, 10));
         }
-        $repository->record(new WebhookAttempt('other-form', $webhooks[0]->id ?? 'removed', 'submission', 'submission.created', 'https://hooks.example.com', 500, null, 10));
+        $repository->record(new WebhookAttempt(new WebhookCall('other-form', $webhooks[0]->id ?? 'removed', 'submission', 'submission.created', 'https://hooks.example.com'), 500, null, 10));
 
         $summary = new WebhooksSection($repository)->summary($form);
 

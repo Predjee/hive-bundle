@@ -21,6 +21,7 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Notification\Domain\Model\WebhookCall;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
@@ -49,7 +50,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         /** @var WebhookAttemptRepository $attempts */
         $attempts = static::getContainer()->get(WebhookAttemptRepository::class);
-        $attempts->record(new WebhookAttempt('form', 'hook', 'submission', 'submission.completed', self::URL, 204, null, 12));
+        $attempts->record(new WebhookAttempt(new WebhookCall('form', 'hook', 'submission', 'submission.completed', self::URL), 204, null, 12));
 
         $this->client->request('GET', '/admin/api/hive/forms/form/webhook-deliveries');
 

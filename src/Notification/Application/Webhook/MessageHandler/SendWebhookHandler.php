@@ -16,6 +16,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Notification\Domain\Model\WebhookCall;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -52,11 +53,7 @@ final readonly class SendWebhookHandler
         $result = $this->sender->send($webhook, $event, $deliveryId, $payload);
 
         $this->attempts->record(new WebhookAttempt(
-            $submission->getForm()->getUuid(),
-            $message->webhookId,
-            $message->submissionUuid,
-            $message->event,
-            $webhook->url,
+            new WebhookCall($submission->getForm()->getUuid(), $message->webhookId, $message->submissionUuid, $message->event, $webhook->url),
             $result->statusCode,
             $result->error,
             $result->durationMs,

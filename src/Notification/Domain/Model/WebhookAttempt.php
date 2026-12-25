@@ -24,17 +24,23 @@ final class WebhookAttempt
     #[ORM\Column(name: 'attempted_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $attemptedAt;
 
+    #[ORM\Column(name: 'form_uuid', type: 'string', length: 36)]
+    private string $formUuid;
+
+    #[ORM\Column(name: 'webhook_id', type: 'string', length: 36)]
+    private string $webhookId;
+
+    #[ORM\Column(name: 'submission_uuid', type: 'string', length: 36)]
+    private string $submissionUuid;
+
+    #[ORM\Column(name: 'event', type: 'string', length: 40)]
+    private string $event;
+
+    #[ORM\Column(name: 'url', type: 'string', length: 2048)]
+    private string $url;
+
     public function __construct(
-        #[ORM\Column(name: 'form_uuid', type: 'string', length: 36)]
-        private string $formUuid,
-        #[ORM\Column(name: 'webhook_id', type: 'string', length: 36)]
-        private string $webhookId,
-        #[ORM\Column(name: 'submission_uuid', type: 'string', length: 36)]
-        private string $submissionUuid,
-        #[ORM\Column(name: 'event', type: 'string', length: 40)]
-        private string $event,
-        #[ORM\Column(name: 'url', type: 'string', length: 2048)]
-        private string $url,
+        WebhookCall $call,
         #[ORM\Column(name: 'status_code', type: 'integer', nullable: true)]
         private ?int $statusCode,
         #[ORM\Column(name: 'error', type: 'string', length: 500, nullable: true)]
@@ -42,6 +48,11 @@ final class WebhookAttempt
         #[ORM\Column(name: 'duration_ms', type: 'integer')]
         private int $durationMs,
     ) {
+        $this->formUuid = $call->formUuid;
+        $this->webhookId = $call->webhookId;
+        $this->submissionUuid = $call->submissionUuid;
+        $this->event = $call->event;
+        $this->url = $call->url;
         $this->attemptedAt = new \DateTimeImmutable();
     }
 
