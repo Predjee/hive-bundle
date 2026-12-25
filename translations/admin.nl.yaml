@@ -986,7 +986,9 @@ yiggle_hive:
       sku_pattern: 'Artikelnummers'
       sku_pattern_help: "'{sku}' is het modelnummer, '{axes}' de gekozen waarden, of noem er een: '{colour}'."
       count: '{made} nieuw, {existing} bestaan al'
-      make: 'Maak {count} varianten'
+      make: '{count, plural, =0 {Varianten maken} one {Maak # variant} other {Maak # varianten}}'
+      examples: 'Bijvoorbeeld: {examples}.'
+      no_model_number: 'Zonder modelnummer hierboven beginnen ze met een eigen code; vul het in en sla eerst op om met het jouwe te beginnen.'
       save_first: 'Sla eerst je wijzigingen op en maak dan varianten.'
       new_value: 'Nieuwe {axis}'
       add_value: Toevoegen
@@ -1045,7 +1047,7 @@ yiggle_hive:
       product_type: 'Producttype'
       name: 'Naam'
       sku: 'Artikelnummer'
-      sku_info: 'Verplicht als het product geen varianten heeft.'
+      sku_info: 'Zonder varianten: het artikelnummer. Met varianten: het modelnummer waarmee hun artikelnummers beginnen.'
       model_number: 'Modelnummer'
       stock: 'Op voorraad'
       stock_info: 'Leeg: de voorraad wordt niet geteld en het is altijd te bestellen.'

@@ -73,6 +73,22 @@ final class GenerateVariantsFunctionalTest extends CatalogFunctionalTestCase
         ])['variants']);
     }
 
+    public function testTheArticleNumbersAreShownBeforeTheVariantsAreMade(): void
+    {
+        self::assertSame([
+            'examples' => ['TS-RED-S', 'TS-RED-M'],
+            'modelNumber' => 'TS',
+        ], $this->post('/examples', [
+            'combinations' => [['red', 's'], ['red', 'm']],
+            'skuPattern' => '',
+        ]));
+        self::assertSame(['CLASSIC-S'], $this->post('/examples', [
+            'combinations' => [['red', 's']],
+            'skuPattern' => 'classic-{size}',
+        ])['examples']);
+        self::assertSame([], $this->em->getConnection()->fetchFirstColumn('SELECT id FROM hive_catalog_variants'), 'An example makes nothing.');
+    }
+
     public function testSeveralVariantsChangeAtOnce(): void
     {
         $variants = $this->post('/generate', [

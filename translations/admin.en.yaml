@@ -986,7 +986,9 @@ yiggle_hive:
       sku_pattern: 'Article numbers'
       sku_pattern_help: "'{sku}' is the model number, '{axes}' the chosen values, or name one: '{colour}'."
       count: '{made} new, {existing} exist already'
-      make: 'Make {count} variants'
+      make: '{count, plural, =0 {Make variants} one {Make # variant} other {Make # variants}}'
+      examples: 'For example: {examples}.'
+      no_model_number: 'Without a model number above they start with a code of their own; fill it in and save first to start with yours.'
       save_first: 'Save your changes first, then make variants.'
       new_value: 'New {axis}'
       add_value: Add
@@ -1045,7 +1047,7 @@ yiggle_hive:
       product_type: 'Product type'
       name: 'Name'
       sku: 'Article number'
-      sku_info: 'Required when the product has no variants.'
+      sku_info: 'Without variants: the article number. With variants: the model number their article numbers start with.'
       model_number: 'Model number'
       stock: 'In stock'
       stock_info: 'Empty: stock is not counted and it can always be ordered.'

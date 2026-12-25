@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, FieldLabel, Hint, Note, PillChoices, TextInput } from '../../shared/ui';
 import { createRights, offerChoice } from '../fields/createRequests';
-import { generateVariants, loadVariants } from './variantsRequests';
-import { generationCount, inAxisOrder } from './variantsModel';
+import { exampleSkus, generateVariants, loadVariants } from './variantsRequests';
+import { generationCount, inAxisOrder, newCombinations } from './variantsModel';
 import styles from './VariantMaker.scss';
 
 const h = React.createElement;
@@ -36,6 +36,45 @@ function useVariants(productId, locale) {
   return { data, setData, error, setError, run };
 }
 
+const EXAMPLES = 3;
+
+const EXAMPLE_DELAY_MS = 250;
+
+/** The article numbers the first new variants would get, asked again a moment after the choice or pattern changes. */
+function useExamples(productId, data, chosen, pattern) {
+  const [examples, setExamples] = useState(null);
+  const combinations = data ? newCombinations(data.axes, chosen, data.variants, EXAMPLES) : [];
+  const key = JSON.stringify([combinations, pattern]);
+  useEffect(() => {
+    if (combinations.length === 0) {
+      setExamples(null);
+
+      return undefined;
+    }
+    let current = true;
+    const timer = window.setTimeout(() => exampleSkus(productId, combinations, pattern)
+      .then((answer) => current && setExamples(answer))
+      .catch(() => current && setExamples(null)), EXAMPLE_DELAY_MS);
+
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [productId, key]);
+
+  return examples;
+}
+
+function ExampleLine({ examples }) {
+  if (!examples || examples.examples.length === 0) {
+    return null;
+  }
+
+  return h(Hint, null,
+    t('examples', { examples: examples.examples.join(', ') }),
+    examples.modelNumber ? null : ` ${t('no_model_number')}`);
+}
+
 /**
  * On a product's page: tick the values per axis, or add one that is missing, and make the variants that do not exist
  * yet. The page reloads them, so it asks to save other changes first.
@@ -48,6 +87,7 @@ export default function VariantMaker({ formInspector }) {
   const [chosen, setChosen] = useState({});
   const [pattern, setPattern] = useState('');
   const [canAdd, setCanAdd] = useState(false);
+  const examples = useExamples(productId, data, chosen, pattern);
   useEffect(() => {
     createRights().then((rights) => setCanAdd(rights.choices === true));
   }, []);
@@ -81,6 +121,7 @@ export default function VariantMaker({ formInspector }) {
     h(FieldLabel, { htmlFor: 'variant-sku-pattern' }, t('sku_pattern')),
     h(TextInput, { id: 'variant-sku-pattern', value: pattern, placeholder: '{sku}-{axes}', onChange: (event) => setPattern(event.target.value) }),
     h(Hint, null, t('sku_pattern_help')),
+    h(ExampleLine, { examples }),
     h('div', { className: styles.footer },
       h('span', null, dirty ? t('save_first') : t('count', { made: count.made, existing: count.existing })),
       h(Button, { variant: 'primary', disabled: dirty || count.made === 0, onClick: make }, t('make', { count: count.made }))));

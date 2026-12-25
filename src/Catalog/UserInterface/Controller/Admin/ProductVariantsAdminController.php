@@ -12,12 +12,15 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ExampleSkusInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\GenerateVariantsInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\SelectedIdsInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ChangeVariantsMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\GenerateVariantsMessage;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
+use Yiggle\Hive\Catalog\Application\Product\VariantSkuPattern;
 use Yiggle\Hive\Catalog\Domain\Model\AxisKey;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -39,6 +42,7 @@ final class ProductVariantsAdminController extends AbstractController
         private readonly ProductRepositoryInterface $products,
         private readonly CompletenessCalculator $completeness,
         private readonly CatalogAdminWriter $writer,
+        private readonly VariantSkuPattern $skus,
     ) {
     }
 
@@ -57,6 +61,30 @@ final class ProductVariantsAdminController extends AbstractController
         $product = $this->writer->write(new GenerateVariantsMessage($id, $input->axes, $input->skuPattern), Product::class);
 
         return new JsonResponse($this->data($product, ContentLocale::of($request)));
+    }
+
+    /**
+     * The article numbers the next variants would get, from the saved model number, so the editor sees them before
+     * making them.
+     */
+    #[Route(self::PATH . '/examples', name: 'hive_catalog_product_variants_examples', methods: ['POST'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
+    public function examples(string $id, #[MapRequestPayload] ExampleSkusInput $input): JsonResponse
+    {
+        $product = $this->products->get($id) ?? throw new NotFoundHttpException();
+        $examples = [];
+        foreach ($input->combinations as $codes) {
+            try {
+                $examples[] = $this->skus->sku($input->skuPattern, $product, array_values($codes))->value;
+            } catch (CatalogRuleViolation) {
+                continue;
+            }
+        }
+
+        return new JsonResponse([
+            'examples' => $examples,
+            'modelNumber' => $product->getSku(),
+        ]);
     }
 
     #[Route(self::PATH . '/{action}', name: 'hive_catalog_product_variants_change', methods: ['POST'], requirements: [
