@@ -35,7 +35,7 @@ stored until **Save**.
   products there.
 - On a product, *Categories* chooses the categories it is in. A product new to a category comes last.
 
-Change a URL part only before pages or other sites link to the category: the old address does not redirect.
+A new URL part moves the category's page, and those of its subcategories; their old addresses keep redirecting.
 
 ## On the website
 

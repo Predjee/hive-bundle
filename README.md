@@ -37,6 +37,9 @@ changes only come in a major release and are listed in
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
 - **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
+- **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
+  once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
+  house style, with fast search and filters. Off unless `catalog.enabled` is set.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
   reminder mails, all under one *Sales* menu (invoices, discount codes, shop settings, invoice layout). Off unless
   `commerce.enabled` is set.
@@ -92,9 +95,13 @@ explains why.
    bin/console yiggle:hive:check
    ```
 
-7. Grant the *Yiggle Hive* permissions to a role, add a form under *Forms*, build its
+7. For the catalogue, set `yiggle_hive.catalog.enabled: true` and migrate again. For search and filters, add a SEAL
+   engine (`composer require cmsig/seal-loupe-adapter` on shared hosting) and build the index with
+   `bin/console cmsig:seal:reindex --index=hive_catalog --drop`; see
+   [Search and filters](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/search.md).
+8. Grant the *Yiggle Hive* permissions to a role, add a form under *Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
-8. Add a form block to your page templates ([how](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
+9. Add a form block to your page templates ([how](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
 
 The [installation guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md) has every
 step in full, including the cron lines for shared hosting.
