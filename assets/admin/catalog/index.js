@@ -16,6 +16,7 @@ import ProductsView from './products/ProductsView';
 import SetupView from './setup/SetupView';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
+import VariantTable from './variants/VariantTable';
 import VariantMaker from './variants/VariantMaker';
 import SearchSnippetField from './search/SearchSnippetField';
 
@@ -26,6 +27,7 @@ export function registerCatalog() {
   fieldRegistry.add('hive_catalog_property_choice', PropertyField);
   blockPreviewTransformerRegistry.add('hive_catalog_property_choice', new PropertyBlockPreviewTransformer(), 1024);
   fieldRegistry.add('hive_variant_maker', VariantMaker);
+  fieldRegistry.add('hive_variant_table', VariantTable);
   fieldRegistry.add('hive_search_snippet', SearchSnippetField);
   listFieldTransformerRegistry.add('hive_completeness', new CompletenessFieldTransformer());
   listFieldTransformerRegistry.add('hive_thumbnail', new ThumbnailFieldTransformer());

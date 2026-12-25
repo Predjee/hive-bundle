@@ -27,8 +27,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   Adding products does not need the setup first. A developer adds a kind of property or measurement in PHP with
   `#[AsAttributeType]` and `#[AsMeasurementFamily]`. See [Setting up the catalogue](docs/user/catalog/setting-up.md).
 - **Products and variants on one page.** *Catalogue > Products* adds products of a product type with a form built
-  from that type, per language. The details, the variants (made by ticking values per axis, with their own article
-  numbers and values, a value set per variant falling back to the product's) and the sections other slices add are
+  from that type, per language. The details, the variants (made by ticking values per axis, with an example of their
+  article numbers first; listed as a table of values, article number, stock and active, edited in place, with their
+  other values per variant falling back to the product's) and the sections other slices add are
   one page with one save bar. Choosing a category, a choice or a product type creates a missing one by typing its
   name, within the right to create it; a product type made that way starts with a description and pictures. A slice
   or host adds a section with `ProductTabInterface`. See

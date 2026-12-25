@@ -55,6 +55,11 @@ final class CatalogAdminKeys
     public const string VARIANT_MAKER = 'hive_variant_maker';
 
     /**
+     * A product's variants as a table of their values, article numbers, stock and state, with Sulu's blocks for the rest.
+     */
+    public const string VARIANT_TABLE = 'hive_variant_table';
+
+    /**
      * The search result a product or category page gets, shown while its search engine texts are typed.
      */
     public const string SEARCH_SNIPPET = 'hive_search_snippet';

@@ -188,12 +188,34 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
             }
         }
         $variants = new FieldMetadata('variants');
-        $variants->setType('block');
+        $variants->setType(CatalogAdminKeys::VARIANT_TABLE);
         $variants->setLabel($this->trans('variants', $locale), $locale);
         $variants->setDefaultType(CatalogAdminKeys::VARIANT_BLOCK);
         $variants->addType($block);
+        $variants->addOption(self::axisFields($type));
+        $addButton = new OptionMetadata();
+        $addButton->setName('add_button_text');
+        $addButton->setTitle($this->trans('add_variant', $locale), $locale);
+        $variants->addOption($addButton);
 
         return $variants;
+    }
+
+    /**
+     * The fields of the values the variants differ in, the table's first columns.
+     */
+    private static function axisFields(ProductType $type): OptionMetadata
+    {
+        $axes = new OptionMetadata();
+        $axes->setName('axes');
+        $axes->setType('collection');
+        foreach ($type->getAxes() as $axis) {
+            $field = new OptionMetadata();
+            $field->setName(ProductFormData::field($axis->getAttribute()->getCode()->value));
+            $axes->addValueOption($field);
+        }
+
+        return $axes;
     }
 
     /**

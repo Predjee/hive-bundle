@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { autorun } from 'mobx';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, FieldLabel, Hint, Note, PillChoices, TextInput } from '../../shared/ui';
 import { createRights, offerChoice } from '../fields/createRequests';
@@ -88,6 +89,9 @@ export default function VariantMaker({ formInspector }) {
   const [pattern, setPattern] = useState('');
   const [canAdd, setCanAdd] = useState(false);
   const examples = useExamples(productId, data, chosen, pattern);
+  const [dirty, setDirty] = useState(false);
+  // The form's unsaved state changes outside this field, so it is followed instead of read once.
+  useEffect(() => autorun(() => setDirty(formStore?.dirty === true)), [formStore]);
   useEffect(() => {
     createRights().then((rights) => setCanAdd(rights.choices === true));
   }, []);
@@ -95,7 +99,6 @@ export default function VariantMaker({ formInspector }) {
     return error ? h(Note, { tone: 'attention' }, error) : null;
   }
   const count = generationCount(data.axes, chosen, data.variants);
-  const dirty = formStore?.dirty === true;
   const addValue = (axis, label) => offerChoice(axis.property, label, locale).then((choice) => {
     const value = { id: choice.value, code: choice.value, label: choice.label };
     setData({ ...data, axes: data.axes.map((one) => (one.code === axis.code ? { ...one, values: [...one.values.filter((v) => v.id !== value.id), value] } : one)) });

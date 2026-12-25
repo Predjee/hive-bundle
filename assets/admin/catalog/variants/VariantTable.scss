@@ -1,0 +1,40 @@
+@import '../../shared/ui/tokens.scss';
+
+.table {
+    display: grid;
+    gap: $space-m;
+    justify-items: start;
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th,
+    td {
+        border-top: 1px solid $color-line;
+        padding: $space-s $space-m $space-s 0;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    thead th {
+        border-top: 0;
+        color: $color-muted;
+        font-size: $font-size-small;
+        font-weight: 600;
+    }
+
+    tbody th {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
+.details {
+    justify-self: stretch;
+}
+
+.stock {
+    max-width: 120px;
+}
