@@ -159,7 +159,7 @@ bin/console yiggle:hive:purge-uploads --older-than=24
 
 ### Personal data requests
 
-When someone asks for their data, find, export or delete every submission that contains their e-mail address:
+With [Contacts](contacts.md#personal-data) on, do this from the contact. Otherwise, find, export or delete every submission that contains their e-mail address:
 
 ```bash
 bin/console yiggle:hive:personal-data jan@example.com

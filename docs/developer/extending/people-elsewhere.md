@@ -47,6 +47,13 @@ final readonly class HubSpotPeople implements PeopleInterface
         return new Person($contact->id, $contact->name, $contact->url, $contact->email);
     }
 
+    public function remove(string $id): bool
+    {
+        $this->crm->delete($id);
+
+        return true;
+    }
+
     private function person(?HubSpotContact $contact): ?Person
     {
         return $contact === null ? null : new Person($contact->id, $contact->name, $contact->url, $contact->email);
@@ -64,6 +71,7 @@ services:
 - `ofEmail()` and `add()` run on the queue. When they throw, Messenger tries again, so a CRM that is away holds up nobody.
 - `find()` runs when an editor opens a submission: remember its answer, and give the client a short timeout. When it throws, the
   submission shows without the contact and the log says why.
+- `remove()` runs when somebody asked to be forgotten, and from `yiggle:hive:forget-contacts`. Return `false` for who has to stay.
 - `search()` runs while an editor types a name or address, to choose whose submission it is.
 - The bundle stores the id only. *Activity* on the contact is a tab of Sulu, so with another CRM editors see who sent something and open it there.
 - To send the CRM more than who somebody is, use [webhooks](../../user/integrations.md) or a listener ([Events](events.md)).

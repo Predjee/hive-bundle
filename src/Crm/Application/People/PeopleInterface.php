@@ -30,4 +30,11 @@ interface PeopleInterface
     public function search(string $term, int $limit): array;
 
     public function add(NewPerson $person): Person;
+
+    /**
+     * For good, so also from a bin or a log that names them.
+     *
+     * @return bool false when they stay, such as an editor who logs in with it
+     */
+    public function remove(string $id): bool;
 }

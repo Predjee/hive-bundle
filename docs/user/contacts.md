@@ -74,10 +74,26 @@ It finds or makes the contact of every completed submission that has none. You c
 
 ## Personal data
 
-- Say in your privacy statement that you keep who sent what, and why.
-- Activity is read from the submissions themselves. Deleting them, or their retention, removes it.
-- A submission that was made anonymous no longer names its contact.
-- The contact itself stays in Sulu until you delete it there.
+Say in your privacy statement that you keep who sent what, and why.
+
+**Somebody asks what you know about them.** Open their *Activity* and choose *Personal data > Download everything*: a file with their
+contacts, their mailing choices and every submission.
+
+**Somebody asks to be forgotten.** Choose *Personal data > Erase everything…*. Submissions, uploads, mailing choices and the contact go for
+good, also from Sulu's trash and activity log. Orders with an invoice you must keep stay without answers. Somebody who logs in to this admin
+keeps their contact.
+
+Forms that make no contacts are not part of this. Search those with the command in [Submissions](submissions.md#personal-data-requests).
+
+**Nobody asks.** Submissions go after their retention. Their contact stays until you remove it, or run this now and then:
+
+```bash
+bin/console yiggle:hive:forget-contacts --dry-run    # see the number first
+bin/console yiggle:hive:forget-contacts --months=12
+```
+
+It removes contacts the bundle made at least that long ago, of whom no submission is left and who said no yes to mailings. Contacts an
+editor added stay.
 
 ## Contacts in another CRM
 

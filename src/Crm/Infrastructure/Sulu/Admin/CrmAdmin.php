@@ -74,6 +74,8 @@ final class CrmAdmin extends Admin
             ->setOption('tabOrder', self::TAB_ORDER)
             ->setOption('editable', $this->can(PermissionTypes::EDIT))
             ->setOption('mergeable', $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::EDIT))
+            ->setOption('downloadable', $this->canSeePeople())
+            ->setOption('erasable', $this->can(PermissionTypes::DELETE) && $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::DELETE))
             ->setParent(ContactAdmin::CONTACT_EDIT_FORM_VIEW));
     }
 

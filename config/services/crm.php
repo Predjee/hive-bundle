@@ -16,12 +16,14 @@ use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
+use Yiggle\Hive\Crm\Domain\Repository\ContactTracesInterface;
 use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactFacts;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactGroupRepository;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactLinkRepository;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactMergeRepository;
+use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactTraces;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineFormsWithoutContacts;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineMailConsentRepository;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluOrganisations;
@@ -50,6 +52,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Crm/Domain/',
             __DIR__ . '/../../src/Crm/Application/Admin/Message/',
             __DIR__ . '/../../src/Crm/Application/Admin/MessageHandler/',
+            __DIR__ . '/../../src/Crm/Application/Forgetting/Erased.php',
             __DIR__ . '/../../src/Crm/Application/Linking/Message/',
             __DIR__ . '/../../src/Crm/Application/Organisations/NewOrganisation.php',
             __DIR__ . '/../../src/Crm/Application/People/',
@@ -58,6 +61,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ContactLinkRepositoryInterface::class, DoctrineContactLinkRepository::class);
     $services->alias(ContactMergeRepositoryInterface::class, DoctrineContactMergeRepository::class);
     $services->alias(FormsWithoutContactsInterface::class, DoctrineFormsWithoutContacts::class);
+    $services->alias(ContactTracesInterface::class, DoctrineContactTraces::class);
     $services->alias(ContactGroupRepositoryInterface::class, DoctrineContactGroupRepository::class);
     $services->alias(ContactFactsInterface::class, DoctrineContactFacts::class);
     $services->alias(MailConsentRepositoryInterface::class, DoctrineMailConsentRepository::class);

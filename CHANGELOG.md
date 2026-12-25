@@ -19,6 +19,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   everybody withdraws it with one link. `MailConsentsInterface` and two events keep your mailing tool up to date.
 - **Groups of contacts.** Who bought a product, sent a form, spent an amount or has been away for months, always up to date, with a file
   for a mailing that holds only who may get one. Add conditions of your own with `GroupConditionInterface`.
+- **Requests about personal data from the contact.** Download everything about somebody, or erase it with one button, their contact in
+  Sulu included. `yiggle:hive:forget-contacts` removes contacts no submission is left of.
 - `PeopleInterface` and `OrganisationsInterface` keep both in another CRM.
 
 ---

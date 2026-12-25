@@ -1,6 +1,8 @@
 import React from 'react';
+import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
 import { withToolbar } from 'sulu-admin-bundle/containers';
+import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
 import { StatusBadge } from '../shared/ui';
@@ -9,8 +11,10 @@ import { moment } from '../shop/orders/orderListState';
 import SubmissionDetail from '../submission/SubmissionDetail';
 import ActivityStore from './ActivityStore';
 import ContactMerging from './ContactMerging';
+import EraseContactDialog from './EraseContactDialog';
 import MailConsentStatus from './MailConsentStatus';
 import { activityBadge } from './activityState';
+import { personalDataEndpoint } from './people';
 
 // Sulu's own list of people.
 const CONTACTS_VIEW = 'sulu_contact.contacts_list';
@@ -40,6 +44,10 @@ class ContactActivityView extends React.Component {
     super(props);
     this.store = new ActivityStore(props.router.attributes.id);
     this.selection = new WorkspaceSelection(props.router, 'submission', 'hive-contact-activity');
+    extendObservable(this, { erasing: false });
+    this.setErasing = action((erasing) => {
+      this.erasing = erasing;
+    });
   }
 
   componentDidMount() {
@@ -74,6 +82,18 @@ class ContactActivityView extends React.Component {
       h(MailConsentStatus, { ...shared, consent: mailConsent }));
   }
 
+  renderErasing() {
+    return h(EraseContactDialog, {
+      contactId: this.store.contactId,
+      onClose: () => this.setErasing(false),
+      onDone: (message) => {
+        this.setErasing(false);
+        snackbarStore.add({ type: 'success', text: message }, 6000);
+        this.props.router.navigate(CONTACTS_VIEW);
+      },
+    });
+  }
+
   render() {
     const { store, selection } = this;
     const hasRows = store.rows.length > 0;
@@ -81,17 +101,33 @@ class ContactActivityView extends React.Component {
     const row = store.rows.find((one) => one.id === id);
     const empty = !store.loading && !store.failed && !hasRows ? h(WorkspaceEmpty, { message: t('empty'), next: t('empty_next') }) : null;
 
-    return h(Workspace, {
+    return h(React.Fragment, null, this.erasing ? this.renderErasing() : null, h(Workspace, {
       selection,
       screen: 'contact-activity',
       hasRows,
       list: h(WorkspaceList, { store, label: t('list'), chipsLabel: t('views'), empty, tokens: this.renderPerson() }, this.renderRows(selection.showsPane(hasRows))),
       pane: h(WorkspacePane, { selection, label: row?.title ?? t('pane'), hint: t('pick_one'), hasRows },
         id ? h(SubmissionDetail, { key: id, id, name: row?.title ?? '', editable: this.props.router.route.options.editable === true, deletable: false, onChanged: () => store.load(1) }) : null),
-    });
+    }));
   }
 }
 
+const downloadPersonalData = (contactId) => window.location.assign(personalDataEndpoint(contactId));
+
+function personalDataOptions(view) {
+  const { downloadable, erasable } = view.props.router.route.options;
+
+  return [
+    ...(downloadable ? [{ label: translate('yiggle_hive.crm.personal_data.download'), onClick: () => downloadPersonalData(view.store.contactId) }] : []),
+    ...(erasable ? [{ label: translate('yiggle_hive.crm.personal_data.erase'), onClick: () => view.setErasing(true) }] : []),
+  ];
+}
+
 export default withToolbar(observer(ContactActivityView), function () {
-  return { backButton: { onClick: () => this.props.router.restore(CONTACTS_VIEW) } };
+  const options = personalDataOptions(this);
+
+  return {
+    backButton: { onClick: () => this.props.router.restore(CONTACTS_VIEW) },
+    items: options.length > 0 ? [{ type: 'dropdown', label: translate('yiggle_hive.crm.personal_data.menu'), icon: 'su-lock', options }] : [],
+  };
 });

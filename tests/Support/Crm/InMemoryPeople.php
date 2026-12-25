@@ -47,6 +47,14 @@ final class InMemoryPeople implements PeopleInterface
     }
 
     #[\Override]
+    public function remove(string $id): bool
+    {
+        unset($this->people[$id]);
+
+        return true;
+    }
+
+    #[\Override]
     public function add(NewPerson $person): Person
     {
         $id = 'c' . (\count($this->people) + 1);

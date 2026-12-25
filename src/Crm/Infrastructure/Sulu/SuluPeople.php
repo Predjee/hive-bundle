@@ -28,6 +28,7 @@ final readonly class SuluPeople implements PeopleInterface
         private ContactRepositoryInterface $contacts,
         #[Autowire(service: 'sulu_contact.contact_manager')]
         private ContactManager $manager,
+        private ErasedContact $erased,
     ) {
     }
 
@@ -99,6 +100,21 @@ final readonly class SuluPeople implements PeopleInterface
         ]);
 
         return self::person($contact);
+    }
+
+    #[\Override]
+    public function remove(string $id): bool
+    {
+        if ($this->find($id) === null) {
+            return true;
+        }
+        if ($this->erased->isKept((int) $id)) {
+            return false;
+        }
+        ($this->manager->delete())((int) $id);
+        $this->erased->clean((int) $id);
+
+        return true;
     }
 
     private static function person(ContactInterface $contact): Person

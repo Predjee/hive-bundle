@@ -18,10 +18,10 @@ export default function ContactMerging({ contactId, mergedInto, merged, editable
   const undo = (id) => send('DELETE', id).then(onChanged, (failure) => setError(failure.message || translate('yiggle_hive.crm.choose.failed')));
 
   if (mergedInto) {
-    return h(Note, null,
+    return h(Note, null, h('div', { className: styles.mergedInto },
       h('p', null, t('into', { name: mergedInto.name }), ' ', mergedInto.url ? h('a', { href: mergedInto.url }, t('open')) : null),
       editable ? h(Button, { small: true, onClick: () => undo(contactId) }, t('undo')) : null,
-      error ? h('p', { role: 'alert' }, error) : null);
+      error ? h('p', { role: 'alert' }, error) : null));
   }
 
   return h('div', { className: styles.merging },

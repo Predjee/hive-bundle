@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Infrastructure\Console;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -13,10 +12,10 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\Hive\Submission\Application\Privacy\PersonalDataInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\PersonalDataFinder;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * GDPR access and erasure requests. A submission whose invoice the law requires to keep stays as a record without
@@ -29,8 +28,7 @@ final class PersonalDataCommand extends Command
 {
     public function __construct(
         private readonly PersonalDataFinder $finder,
-        private readonly SubmissionPurger $purger,
-        private readonly EntityManagerInterface $em,
+        private readonly PersonalDataInterface $personalData,
         /**
          * @var iterable<PersonalDataSectionInterface>
          */
@@ -65,7 +63,7 @@ final class PersonalDataCommand extends Command
         $this->show($io, $found, $sections);
 
         $export = $input->getOption('export');
-        if (\is_string($export) && $export !== '' && ! $this->export($io, $found, $sections, $export)) {
+        if (\is_string($export) && $export !== '' && ! $this->export($io, $found, $export)) {
             return Command::FAILURE;
         }
         if ($input->getOption('delete') === true && $found !== []) {
@@ -95,22 +93,10 @@ final class PersonalDataCommand extends Command
 
     /**
      * @param list<SubmissionInterface> $found
-     * @param list<PersonalDataSectionInterface> $sections
      */
-    private function export(SymfonyStyle $io, array $found, array $sections, string $path): bool
+    private function export(SymfonyStyle $io, array $found, string $path): bool
     {
-        $json = json_encode(array_map(static fn (SubmissionInterface $submission): array => [
-            'form' => $submission->getForm()->getTitle(),
-            'submission' => $submission->getUuid(),
-            'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-            'status' => $submission->getStatus()->value,
-            ...array_combine(
-                array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
-                array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
-            ),
-            'total' => $submission->getTotalAmount(),
-            'answers' => $submission->getData(),
-        ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
+        $json = json_encode($this->personalData->export($found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
         if (@file_put_contents($path, $json) === false) {
             $io->error(\sprintf('Could not write %s.', $path));
 
@@ -129,14 +115,10 @@ final class PersonalDataCommand extends Command
         if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
             return;
         }
-        $deleted = 0;
-        foreach ($found as $submission) {
-            $deleted += $this->purger->erase($submission) ? 1 : 0;
-        }
-        $this->em->flush();
-        $io->success(\sprintf('Deleted %d submission(s).', $deleted));
-        if ($deleted < \count($found)) {
-            $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', \count($found) - $deleted));
+        $kept = $this->personalData->erase($found);
+        $io->success(\sprintf('Deleted %d submission(s).', \count($found) - $kept));
+        if ($kept > 0) {
+            $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', $kept));
         }
     }
 }

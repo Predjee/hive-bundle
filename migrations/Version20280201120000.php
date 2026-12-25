@@ -71,6 +71,16 @@ final class Version20280201120000 extends AbstractMigration
                 'FK_8F753BC3455E54B1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
             ],
         ],
+        'hive_crm_made_contacts' => [
+            'columns' => [
+                'contact_id' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'made_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['contact_id'],
+        ],
         'hive_crm_mail_consents' => [
             'columns' => [
                 'id' => [

@@ -18,6 +18,7 @@ use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Application\Privacy\PersonalDataInterface;
 use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -29,6 +30,7 @@ use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\FormDefinitionRecords;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\StoredPersonalData;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionAdminListQuery;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionExportQuery;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
@@ -104,6 +106,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
 
+    $services->alias(PersonalDataInterface::class, StoredPersonalData::class);
     $services->alias(VisitorAnswersInterface::class, SessionAnswers::class);
     $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
     $services->alias(SubmissionRepositoryInterface::class, SubmissionRepository::class);
