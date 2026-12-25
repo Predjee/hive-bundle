@@ -2,10 +2,10 @@
     the values chosen with it. Takes `axis` (`code`, `label` and `options` with `text`, `variantId`, `chosen`,
     `selected` and `available`). -#}
 <fieldset class="{{ hive_class('catalog_choice') }}">
-    <legend class="{{ hive_class('catalog_choice_label') }}">{{ axis.label }}</legend>
+    {% block choice_label %}<legend class="{{ hive_class('catalog_choice_label') }}">{{ axis.label }}</legend>{% endblock %}
     <ul class="{{ hive_class('catalog_choice_options') }}">
         {% for option in axis.options %}
-            <li><a class="{{ hive_class('catalog_chip', [option.selected ? 'is-selected', option.available ? '' : 'is-sold-out']|filter(class => class)|join(' ')) }}" href="?{{ option.variantId ? 'variant=' ~ option.variantId|url_encode : { choose: option.chosen }|url_encode }}" data-focus-key="{{ axis.code }}={{ option.text }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.text }}{% if not option.available %}<span class="hive-sr-only">, {{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</a></li>
+            <li>{% block choice_option %}<a class="{{ hive_class('catalog_chip', [option.selected ? 'is-selected', option.available ? '' : 'is-sold-out']|filter(class => class)|join(' ')) }}" href="?{{ option.variantId ? 'variant=' ~ option.variantId|url_encode : { choose: option.chosen }|url_encode }}" data-focus-key="{{ axis.code }}={{ option.text }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.text }}{% if not option.available %}<span class="hive-sr-only">, {{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}</a>{% endblock %}</li>
         {% endfor %}
     </ul>
 </fieldset>

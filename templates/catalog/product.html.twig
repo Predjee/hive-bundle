@@ -51,19 +51,19 @@
         {% endif %}
     {% endblock %}
     <turbo-frame id="hive-catalog-product" class="{{ hive_class('catalog_product_frame') }}" data-turbo-action="advance">
-    {% include '@YiggleHive/catalog/_gallery.html.twig' with { images: images, name: product.name } only %}
+    {% block catalog_product_gallery %}{% include '@YiggleHive/catalog/_gallery.html.twig' with { images: images, name: product.name } only %}{% endblock %}
     <div class="{{ hive_class('catalog_info') }}">
-        <h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>
+        {% block catalog_product_name %}<h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>{% endblock %}
         {#- Until a variant is chosen, the number is the model's, not one to order by. -#}
-        {% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
+        {% block catalog_product_number %}{% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}{% endblock %}
         {#- A product whose variants are not made yet has nothing to order, so it is not sold out either. -#}
-        {% if product.identity.axes is empty or product.shownVariants is not empty %}
+        {% block catalog_product_availability %}{% if product.identity.axes is empty or product.shownVariants is not empty %}
             {% if shown.available %}
                 <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
             {% else %}
                 <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
             {% endif %}
-        {% endif %}
+        {% endif %}{% endblock %}
         {% block selling %}{{ hive_product_selling(product, variant) }}{% endblock %}
         {% block choices %}
             {% for axis in product.variantChoices(variant, chosen ?? []) %}

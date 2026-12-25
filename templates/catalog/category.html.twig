@@ -31,7 +31,7 @@
         {% endif %}
     {% endblock %}
     <header class="{{ hive_class('catalog_header') }}">
-        <h1 class="{{ hive_class('catalog_title') }}">{{ category.name }}</h1>
+        {% block catalog_category_name %}<h1 class="{{ hive_class('catalog_title') }}">{{ category.name }}</h1>{% endblock %}
         {% block children %}
             {% if category.place.children is not empty %}
                 <nav class="{{ hive_class('catalog_children_nav') }}" aria-labelledby="hive-catalog-children-label">
@@ -46,10 +46,10 @@
             {% endif %}
         {% endblock %}
     </header>
-    {% include '@YiggleHive/catalog/_listing.html.twig' with {
+    {% block catalog_listing %}{% include '@YiggleHive/catalog/_listing.html.twig' with {
         products: category.products,
         total: category.total,
         filters: category.filters,
         empty: 'yiggle_hive.catalog.no_products'|trans({}, 'yiggle_hive'),
-    } only %}
+    } only %}{% endblock %}
 {% endblock %}

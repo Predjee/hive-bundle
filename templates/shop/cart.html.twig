@@ -13,28 +13,28 @@
 {% block catalog_content %}
     {% set locale = app.locale %}
     {% set controller = 'yiggle--hive-bundle--cart' %}
-    <h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</h1>
+    {% block cart_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
     <turbo-frame id="hive-cart" class="{{ hive_class('cart_frame') }}" tabindex="-1" data-controller="{{ controller }}" data-action="submit->{{ controller }}#send change->{{ controller }}#change turbo:before-frame-render->{{ controller }}#remember turbo:frame-render->{{ controller }}#render">
-        {% if result %}
+        {% block cart_notice %}{% if result %}
             <turbo-frame id="hive-cart-added">{% include '@YiggleHive/shop/_added.html.twig' with { result: result, line: changed, link: app.request.headers.get('Turbo-Frame') == 'hive-cart-added' } only %}</turbo-frame>
-        {% endif %}
+        {% endif %}{% endblock %}
         {% if cart.lines is empty %}
             {% block empty %}<p class="{{ hive_class('catalog_empty') }}">{{ 'yiggle_hive.shop.cart_empty'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
         {% else %}
             <form id="hive-cart-remove" method="post" action="{{ hive_cart_change_url() }}"></form>
             <form id="hive-cart-form" class="{{ hive_class('cart_form') }}" method="post" action="{{ hive_cart_change_url() }}">
-                <ul class="{{ hive_class('cart_lines') }}">
+                {% block cart_lines %}<ul class="{{ hive_class('cart_lines') }}">
                     {% for line in cart.lines %}{% include '@YiggleHive/shop/_cart_line.html.twig' with { line: line, locale: locale, max: constant('Yiggle\\Hive\\Shop\\Domain\\Model\\Cart::MAX_UNITS') } only %}{% endfor %}
-                </ul>
+                </ul>{% endblock %}
                 <button class="{{ hive_class('cart_update') }}" type="submit" data-{{ controller }}-target="submit">{{ 'yiggle_hive.shop.update'|trans({}, 'yiggle_hive') }}</button>
             </form>
             <div class="{{ hive_class('cart_summary') }}">
-                <p class="{{ hive_class('cart_total') }}">
+                {% block cart_total %}<p class="{{ hive_class('cart_total') }}">
                     <span>{{ 'yiggle_hive.shop.total'|trans({}, 'yiggle_hive') }}</span>
                     <strong aria-live="polite">{{ cart.total.minor|hive_money(cart.total.currency, locale) }}</strong>
-                </p>
-                {% if tax %}<p class="{{ hive_class('shop_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.shop.tax_included' : 'yiggle_hive.shop.tax_excluded')|trans({}, 'yiggle_hive') }}</p>{% endif %}
-                {% if delivery|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.delivery.later'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+                </p>{% endblock %}
+                {% block cart_notes %}{% if tax %}<p class="{{ hive_class('shop_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.shop.tax_included' : 'yiggle_hive.shop.tax_excluded')|trans({}, 'yiggle_hive') }}</p>{% endif %}
+                {% if delivery|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.delivery.later'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
                 {% block checkout %}
                     {% if checkout and cart.isOrderable %}<button class="{{ hive_class('catalog_button', hive_class('cart_checkout')) }}" type="submit" form="hive-cart-form" name="checkout" value="1" data-turbo-frame="_top">{{ 'yiggle_hive.shop.checkout.go'|trans({}, 'yiggle_hive') }}</button>{% endif %}
                 {% endblock %}

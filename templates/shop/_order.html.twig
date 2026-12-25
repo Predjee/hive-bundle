@@ -6,13 +6,13 @@
     <form class="{{ hive_class('shop_order') }}" method="post" action="{{ url }}" data-turbo-frame="hive-cart-added">
         <input type="hidden" name="product" value="{{ product.id }}">
         <input type="hidden" name="item" value="{{ item }}">
-        <label class="{{ hive_class('shop_order_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units'|trans({}, 'yiggle_hive') }}</span>
+        {% block order_units %}<label class="{{ hive_class('shop_order_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units'|trans({}, 'yiggle_hive') }}</span>
             <input class="{{ hive_class('catalog_input') }}" type="number" name="units" value="1" min="1" max="{{ max }}" required inputmode="numeric" data-focus-key="units">
-        </label>
-        <button class="{{ hive_class('catalog_button', hive_class('shop_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>
+        </label>{% endblock %}
+        {% block order_button %}<button class="{{ hive_class('catalog_button', hive_class('shop_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
     </form>
     <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>
 {% else %}
-    <p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>
+    {% block order_hint %}<p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
 {% endif %}
-{% if final|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+{% block order_note %}{% if final|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}

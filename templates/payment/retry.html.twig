@@ -7,7 +7,7 @@
 {% block body %}
 <main class="{{ hive_class('page') }}">
     <div class="{{ hive_class('page_card') }}">
-        <h1 class="{{ hive_class('page_title') }}">{{ hiveForm.title }}</h1>
+        {% block payment_retry_title %}<h1 class="{{ hive_class('page_title') }}">{{ hiveForm.title }}</h1>{% endblock %}
 
         {% if failed %}
             <p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.commerce.payment_retry.error'|trans }}</p>

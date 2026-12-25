@@ -26,8 +26,8 @@
     {%- set items -%}{{ _self.items(form) }}{%- endset -%}
     {%- if items|trim is not empty -%}
         <div class="{{ hive_class('error_summary') }}" tabindex="-1" autofocus aria-labelledby="{{ form.vars.id }}_error_summary" data-hive-error-summary>
-            <p class="{{ hive_class('error_summary_title') }}" id="{{ form.vars.id }}_error_summary">{{ 'yiggle_hive.submission.flow.error_summary'|trans }}</p>
-            <ul class="{{ hive_class('error_summary_list') }}">{{ items }}</ul>
+            {% block error_summary_title %}<p class="{{ hive_class('error_summary_title') }}" id="{{ form.vars.id }}_error_summary">{{ 'yiggle_hive.submission.flow.error_summary'|trans }}</p>{% endblock %}
+            {% block error_summary_items %}<ul class="{{ hive_class('error_summary_list') }}">{{ items }}</ul>{% endblock %}
         </div>
     {%- endif -%}
 {%- endif -%}

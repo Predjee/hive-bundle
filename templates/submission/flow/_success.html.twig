@@ -1,30 +1,30 @@
 {% trans_default_domain 'yiggle_hive' %}
 <div class="{{ hive_class('status') }}" role="status">
     <div class="{{ hive_class('status_card') }}">
-        <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.commerce.payment.success_title'|trans }}</{{ hive_heading() }}>
-        <div class="{{ hive_class('status_text') }}">
+        {% block success_title %}<{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.commerce.payment.success_title'|trans }}</{{ hive_heading() }}>{% endblock %}
+        {% block success_text %}<div class="{{ hive_class('status_text') }}">
             {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : (hive_form_defaults(hiveForm).successText ?? 'yiggle_hive.commerce.payment.success_text')|trans }}
-        </div>
+        </div>{% endblock %}
 
         {% set answers = answers|default(null) %}
-        {% if answers is not null and not answers.isEmpty() %}
+        {% block success_answers %}{% if answers is not null and not answers.isEmpty() %}
             {% include '@YiggleHive/submission/flow/_answers.html.twig' with { answers: answers, formId: formId } only %}
-        {% endif %}
+        {% endif %}{% endblock %}
 
-        {% if receipt|default(null) is not null and receipt.totalMinor > 0 %}
+        {% block success_receipt %}{% if receipt|default(null) is not null and receipt.totalMinor > 0 %}
             <div class="{{ hive_class('summary') }}">
                 <{{ hive_heading(1) }} class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.details_title'|trans }}</{{ hive_heading(1) }}>
                 {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false } only %}
             </div>
-        {% endif %}
+        {% endif %}{% endblock %}
 
         {% set successLink = hiveForm.completionMessages.successLink.href|default(null) %}
         {% set again = hive_form_defaults(hiveForm) ? null : formAction|default(null) %}
-        {% if successLink or again %}
+        {% block success_actions %}{% if successLink or again %}
             <div class="{{ hive_class('status_actions') }}">
                 {% if successLink %}<sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ successLink }}" type="button" />{% endif %}
                 {% if again %}<a class="{{ hive_class('button_secondary') }}" href="{{ again }}">{{ 'yiggle_hive.submission.flow.fill_in_again'|trans }}</a>{% endif %}
             </div>
-        {% endif %}
+        {% endif %}{% endblock %}
     </div>
 </div>

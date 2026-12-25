@@ -10,8 +10,8 @@
         {% set slider = filter.kind == 'range' and filter.range.display == 'slider' and filter.range.lowest is not null and filter.range.highest is not null and filter.range.lowest != filter.range.highest %}
         <fieldset class="{{ hive_class('catalog_filter') }}"
             {%- if slider %} data-controller="{{ range_controller }}" data-{{ range_controller }}-lowest-value="{{ filter.range.lowest }}" data-{{ range_controller }}-highest-value="{{ filter.range.highest }}" data-{{ range_controller }}-handle-class-value="{{ hive_class('catalog_slider_handle') }}"{% endif %}>
-            <legend class="{{ hive_class('catalog_filter_legend') }}">{{ filter.label }}</legend>
-            {% if filter.kind == 'available' %}
+            {% block filters_label %}<legend class="{{ hive_class('catalog_filter_legend') }}">{{ filter.label }}</legend>{% endblock %}
+            {% block filters_control %}{% if filter.kind == 'available' %}
                 <label class="{{ hive_class('catalog_filter_option') }}"><input class="{{ hive_class('catalog_checkbox') }}" type="checkbox" name="available" value="1"{% if filter.choices.yes.selected %} checked{% endif %}> {{ filter.choices.yes.label }}</label>
             {% elseif filter.kind == 'sort' %}
                 <select class="{{ hive_class('catalog_input') }}" name="sort" aria-label="{{ filter.label }}">
@@ -29,9 +29,9 @@
                 <label class="{{ hive_class('catalog_range') }}">{{ 'yiggle_hive.catalog.to'|trans({}, 'yiggle_hive') }}
                     <input class="{{ hive_class('catalog_input') }}" type="number"{% if filter.range.step != '1' %} step="{{ filter.range.step }}"{% endif %} name="range[{{ filter.code }}][max]"{% if slider %} data-{{ range_controller }}-target="max"{% endif %} value="{{ filter.range.max }}" placeholder="{{ filter.range.highest }}" aria-label="{{ 'yiggle_hive.catalog.range_to'|trans({ '{label}': filter.label }, 'yiggle_hive') }}">
                 </label>
-            {% endif %}
+            {% endif %}{% endblock %}
         </fieldset>
     {% endfor %}
-    <button class="{{ hive_class('catalog_button') }}" type="submit" data-yiggle--hive-bundle--catalog-search-target="submit">{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}</button>
+    {% block filters_submit %}<button class="{{ hive_class('catalog_button') }}" type="submit" data-yiggle--hive-bundle--catalog-search-target="submit">{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
 </form>
 {% endif %}

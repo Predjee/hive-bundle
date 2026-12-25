@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **Overriding one block.** The templates of the catalogue, the shop and the forms are cut into blocks, and
+  `yiggle:hive:template` starts an override with only the block you want to change. After an update `yiggle:hive:check`
+  names the overrides whose original changed. See [Templates](docs/developer/extending/templates.md).
+
 ---
 
 ## [0.10.0] - 2026-12-25

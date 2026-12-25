@@ -3,6 +3,6 @@
     the visitor's browser; without JavaScript the link has none. -#}
 {% set controller = 'yiggle--hive-bundle--cart-count' %}
 <a class="{{ hive_class('cart_link') }}" href="{{ url }}" data-turbo-frame="_top" data-controller="{{ controller }}" data-{{ controller }}-cookie-value="{{ cookie }}" data-{{ controller }}-label-value="{{ 'yiggle_hive.shop.cart_link'|trans({}, 'yiggle_hive') }}" data-action="turbo:frame-render@document->{{ controller }}#show turbo:load@document->{{ controller }}#show pageshow@window->{{ controller }}#show">
-    <span>{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</span>
-    <span class="{{ hive_class('cart_link_count') }}" data-{{ controller }}-target="count" hidden></span>
+    {% block cart_link_label %}<span>{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</span>{% endblock %}
+    {% block cart_link_count %}<span class="{{ hive_class('cart_link_count') }}" data-{{ controller }}-target="count" hidden></span>{% endblock %}
 </a>

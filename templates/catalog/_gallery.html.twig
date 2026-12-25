@@ -4,7 +4,7 @@
 {% if images is not empty %}
 <div class="{{ hive_class('catalog_gallery') }}">
     {% for image in images %}
-        <img class="{{ hive_class('catalog_gallery_image') }}" src="{{ image.thumbnails['sulu-400x400']|default(image.url) }}" alt="{{ image.title|default(name) }}" width="400" height="400" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">
+        {% block gallery_image %}<img class="{{ hive_class('catalog_gallery_image') }}" src="{{ image.thumbnails['sulu-400x400']|default(image.url) }}" alt="{{ image.title|default(name) }}" width="400" height="400" loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async">{% endblock %}
     {% endfor %}
 </div>
 {% endif %}

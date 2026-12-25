@@ -9,6 +9,6 @@
 {% block title %}{{ 'yiggle_hive.shop.withdrawal.title'|trans({}, 'yiggle_hive') }}{% endblock %}
 
 {% block catalog_content %}
-    <h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.withdrawal.title'|trans({}, 'yiggle_hive') }}</h1>
+    {% block withdrawal_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.withdrawal.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
     {% block form %}{{ hive_form(formId) }}{% endblock %}
 {% endblock %}

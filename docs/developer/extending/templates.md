@@ -21,7 +21,26 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 
    With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
 2. **Bundle stylesheet.** `assets/styles/hive.css` styles the hook classes with CSS custom properties (`--hive-primary`, `--hive-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
-3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleHiveBundle/…` instead of copying everything (list below).
+3. **Override one block.** Nearly every template is cut into blocks. Let the bundle start the override, so your site
+   holds only what you change and the rest keeps following updates:
+
+   ```bash
+   bin/console yiggle:hive:template                                        # every template and its blocks
+   bin/console yiggle:hive:template shop/_cart_line --block=cart_line_name
+   ```
+
+   That puts this in `templates/bundles/YiggleHiveBundle/shop/_cart_line.html.twig`, with the original code to edit:
+
+   ```twig
+   {#- yiggle:hive:template cart_line_name=9f2c41d07a -#}
+   {% extends '@!YiggleHive/shop/_cart_line.html.twig' %}
+
+   {% block cart_line_name %}…{% endblock %}
+   ```
+
+   `--whole` copies a template when you want to change its structure. After an update `bin/console yiggle:hive:check` warns
+   when an original you replaced changed, naming the block. Compare the two, then run the command with `--accept`. An
+   override you wrote yourself has no first line to compare with; `--accept` adds it.
 
 ## Templates and blocks
 
@@ -59,7 +78,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 
-The templates, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
+The templates, their blocks, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
 and the hook classes are an extension point under the backward compatibility promise
 ([ADR 020](../../adr/020-frontend-contract.md) rule 10): a minor release does not rename or remove them. The markup
 inside a template is not covered, so an override can still need a change after an upgrade.

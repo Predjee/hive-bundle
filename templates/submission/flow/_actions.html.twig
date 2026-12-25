@@ -1,17 +1,17 @@
 {% set nav = form.navigator ?? null %}
 {% set finishHint = nav.vars.finish_hint ?? null %}
 {% set captcha = nav.finish is defined or finishHint ? hive_captcha(hiveForm ?? null) : null %}
-{% if captcha %}
+{% block actions_captcha %}{% if captcha %}
     {% include captcha.template with { site_key: captcha.site_key } only %}
-{% endif %}
+{% endif %}{% endblock %}
 <footer class="{{ hive_class('actions') }}">
     <div class="{{ hive_class('actions_start') }}">
-        {% if nav.back is defined %}
+        {% block actions_back %}{% if nav.back is defined %}
             {{ form_widget(nav.back, { attr: nav.back.vars.attr|merge({ class: hive_class('button_secondary') }) }) }}
-        {% endif %}
+        {% endif %}{% endblock %}
     </div>
     <div class="{{ hive_class('actions_end') }}">
-        {% if nav.next is defined %}
+        {% block actions_next %}{% if nav.next is defined %}
             {% set nextAttr = nav.next.vars.attr|merge({ class: hive_class('button_primary') }) %}
             {% if finishHint %}
                 {% set nextAttr = nextAttr|merge({
@@ -21,15 +21,15 @@
                 }) %}
             {% endif %}
             {{ form_widget(nav.next, { attr: nextAttr }) }}
-        {% endif %}
-        {% if nav.finish is defined %}
+        {% endif %}{% endblock %}
+        {% block actions_finish %}{% if nav.finish is defined %}
             {{ form_widget(nav.finish, { attr: nav.finish.vars.attr|merge({ class: hive_class('button_primary') }) }) }}
-        {% endif %}
+        {% endif %}{% endblock %}
     </div>
 </footer>
 
-{% if nav.reset is defined %}
+{% block actions_reset %}{% if nav.reset is defined %}
     <div class="{{ hive_class('reset') }}">
         {{ form_widget(nav.reset, { attr: nav.reset.vars.attr|merge({ class: hive_class('button_link') }) }) }}
     </div>
-{% endif %}
+{% endif %}{% endblock %}

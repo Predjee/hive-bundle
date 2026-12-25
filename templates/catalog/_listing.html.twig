@@ -4,19 +4,19 @@
     submit into, so only this part is drawn again. -#}
 <turbo-frame id="hive-catalog-listing" data-turbo-action="replace">
 <div class="{{ hive_class('catalog_listing', filters is empty ? 'is-unfiltered') }}">
-    {% include '@YiggleHive/catalog/_filters.html.twig' with { filters: filters, q: q|default(null) } only %}
+    {% block listing_filters %}{% include '@YiggleHive/catalog/_filters.html.twig' with { filters: filters, q: q|default(null) } only %}{% endblock %}
     <div class="{{ hive_class('catalog_results') }}">
         {% if products is empty %}
-            <p class="{{ hive_class('catalog_empty') }}">{{ empty }}</p>
+            {% block listing_empty %}<p class="{{ hive_class('catalog_empty') }}">{{ empty }}</p>{% endblock %}
         {% else %}
-            <p class="{{ hive_class('catalog_count') }}" data-yiggle--hive-bundle--catalog-search-target="count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': total }, 'yiggle_hive') }}</p>
+            {% block listing_count %}<p class="{{ hive_class('catalog_count') }}" data-yiggle--hive-bundle--catalog-search-target="count">{{ 'yiggle_hive.catalog.found'|trans({ '%count%': total }, 'yiggle_hive') }}</p>{% endblock %}
             {% set cards = hive_product_cards(products) %}
-            <ul class="{{ hive_class('catalog_products') }}">
+            {% block listing_products %}<ul class="{{ hive_class('catalog_products') }}">
                 {% for product in products %}
-                    <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product, extra: cards[product.id]|default('') } only %}</li>
+                    <li>{% block listing_card %}{% include '@YiggleHive/catalog/_card.html.twig' with { product: product, extra: cards[product.id]|default('') } only %}{% endblock %}</li>
                 {% endfor %}
-            </ul>
-            {% include '@YiggleHive/catalog/_paging.html.twig' with { total: total } only %}
+            </ul>{% endblock %}
+            {% block listing_paging %}{% include '@YiggleHive/catalog/_paging.html.twig' with { total: total } only %}{% endblock %}
         {% endif %}
     </div>
 </div>

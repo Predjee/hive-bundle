@@ -25,13 +25,13 @@
 {% endmacro %}
 
 <section class="{{ hive_class('answers') }}" aria-labelledby="hive-answers-{{ formId }}">
-    <{{ hive_heading(1) }} id="hive-answers-{{ formId }}" class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.title'|trans }}</{{ hive_heading(1) }}>
+    {% block answers_title %}<{{ hive_heading(1) }} id="hive-answers-{{ formId }}" class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.title'|trans }}</{{ hive_heading(1) }}>{% endblock %}
     {% for step in answers.steps %}
-        <section class="{{ hive_class('answers_step') }}">
+        {% block answers_step %}<section class="{{ hive_class('answers_step') }}">
             {% if step.title is not empty %}
                 <{{ hive_heading(2) }} class="{{ hive_class('answers_step_title') }}">{{ step.title }}</{{ hive_heading(2) }}>
             {% endif %}
             {{ _self.rows(step.questions) }}
-        </section>
+        </section>{% endblock %}
     {% endfor %}
 </section>

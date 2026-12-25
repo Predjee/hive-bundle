@@ -10,6 +10,6 @@
 
 {% block catalog_content %}
     {% block back %}<nav class="{{ hive_class('catalog_back') }}" aria-label="{{ 'yiggle_hive.shop.checkout.back'|trans({}, 'yiggle_hive') }}"><a href="{{ hive_cart_url() }}">{{ 'yiggle_hive.shop.checkout.back'|trans({}, 'yiggle_hive') }}</a></nav>{% endblock %}
-    <h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.checkout.title'|trans({}, 'yiggle_hive') }}</h1>
+    {% block checkout_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.checkout.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
     {% block form %}{{ hive_form(formId) }}{% endblock %}
 {% endblock %}

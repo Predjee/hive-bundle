@@ -1,0 +1,298 @@
+{
+    "catalog/_card.html.twig": [
+        "card_picture",
+        "card_name",
+        "card_extra",
+        "card_badge"
+    ],
+    "catalog/_choice.html.twig": [
+        "choice_label",
+        "choice_option"
+    ],
+    "catalog/_filters.html.twig": [
+        "filters_label",
+        "filters_control",
+        "filters_submit"
+    ],
+    "catalog/_gallery.html.twig": [
+        "gallery_image"
+    ],
+    "catalog/_listing.html.twig": [
+        "listing_filters",
+        "listing_empty",
+        "listing_count",
+        "listing_products",
+        "listing_card",
+        "listing_paging"
+    ],
+    "catalog/_page.html.twig": [
+        "robots",
+        "catalog_live",
+        "body",
+        "catalog_content"
+    ],
+    "catalog/_paging.html.twig": [
+        "paging_previous",
+        "paging_current",
+        "paging_next"
+    ],
+    "catalog/_preview.html.twig": [
+        "body"
+    ],
+    "catalog/category.html.twig": [
+        "catalog_live",
+        "catalog_element",
+        "title",
+        "meta",
+        "catalog_content",
+        "back",
+        "catalog_category_name",
+        "children",
+        "catalog_listing"
+    ],
+    "catalog/product.html.twig": [
+        "catalog_element",
+        "catalog_live",
+        "title",
+        "meta",
+        "catalog_content",
+        "preview_notice",
+        "back",
+        "catalog_product_gallery",
+        "catalog_product_name",
+        "catalog_product_number",
+        "catalog_product_availability",
+        "selling",
+        "choices",
+        "description",
+        "details"
+    ],
+    "catalog/search.html.twig": [
+        "catalog_live",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "catalog_search_title",
+        "catalog_search_form",
+        "catalog_listing"
+    ],
+    "invoicing/page.html.twig": [
+        "hive_invoice_styles",
+        "hive_invoice_head"
+    ],
+    "notification/mail/_layout.html.twig": [
+        "hive_mail_head",
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_answers",
+        "hive_mail_receipt",
+        "hive_mail_footer"
+    ],
+    "notification/mail/admin_digest.html.twig": [
+        "hive_mail_intro",
+        "hive_mail_answers",
+        "hive_mail_footer"
+    ],
+    "notification/mail/form_mail.html.twig": [
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_answers",
+        "hive_mail_receipt"
+    ],
+    "payment/fake.html.twig": [
+        "title",
+        "body"
+    ],
+    "payment/flow/_payment_result.html.twig": [
+        "payment_result_message",
+        "payment_result_actions"
+    ],
+    "payment/retry.html.twig": [
+        "title",
+        "body",
+        "payment_retry_title"
+    ],
+    "pricing/order_summary/_order_summary.html.twig": [
+        "order_summary_title",
+        "order_summary_notices",
+        "order_summary_lines",
+        "order_summary_discount",
+        "order_summary_subtotal",
+        "order_summary_tax_lines",
+        "order_summary_reverse_charge",
+        "order_summary_total",
+        "order_summary_tax_included"
+    ],
+    "shared/pages/_standalone.html.twig": [
+        "robots",
+        "title",
+        "meta",
+        "stylesheets",
+        "javascripts",
+        "body"
+    ],
+    "shop/_added.html.twig": [
+        "added_text",
+        "added_link"
+    ],
+    "shop/_cart_line.html.twig": [
+        "cart_line_picture",
+        "cart_line_name",
+        "cart_line_price",
+        "cart_line_notes",
+        "cart_line_units",
+        "cart_line_total",
+        "cart_line_remove"
+    ],
+    "shop/_cart_link.html.twig": [
+        "cart_link_label",
+        "cart_link_count"
+    ],
+    "shop/_order.html.twig": [
+        "order_units",
+        "order_button",
+        "order_hint",
+        "order_note"
+    ],
+    "shop/_price.html.twig": [
+        "price_amount",
+        "price_before",
+        "price_tax"
+    ],
+    "shop/_withdrawal_link.html.twig": [
+        "withdrawal_link_label"
+    ],
+    "shop/cart.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "cart_title",
+        "cart_notice",
+        "empty",
+        "cart_lines",
+        "cart_total",
+        "cart_notes",
+        "checkout",
+        "withdrawal"
+    ],
+    "shop/checkout.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "back",
+        "checkout_title",
+        "form"
+    ],
+    "shop/packing_slip.html.twig": [
+        "hive_packing_slip_styles",
+        "hive_packing_slip_head",
+        "hive_packing_slip_foot"
+    ],
+    "shop/withdrawal.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "withdrawal_title",
+        "form"
+    ],
+    "submission/flow/_actions.html.twig": [
+        "actions_captcha",
+        "actions_back",
+        "actions_next",
+        "actions_finish",
+        "actions_reset"
+    ],
+    "submission/flow/_answers.html.twig": [
+        "answers_title",
+        "answers_step"
+    ],
+    "submission/flow/_error_summary.html.twig": [
+        "error_summary_title",
+        "error_summary_items"
+    ],
+    "submission/flow/_fields.html.twig": [
+        "fields_field"
+    ],
+    "submission/flow/_header.html.twig": [
+        "header_progress",
+        "header_steps",
+        "header_step_marker",
+        "header_step_label"
+    ],
+    "submission/flow/_leave.html.twig": [
+        "leave_link"
+    ],
+    "submission/flow/_sidebar.html.twig": [
+        "sidebar_receipt",
+        "sidebar_mobile"
+    ],
+    "submission/flow/_step_intro.html.twig": [
+        "step_intro_title",
+        "step_intro_text"
+    ],
+    "submission/flow/_success.html.twig": [
+        "success_title",
+        "success_text",
+        "success_answers",
+        "success_receipt",
+        "success_actions"
+    ],
+    "submission/flow/_unavailable.html.twig": [
+        "unavailable_title",
+        "unavailable_text"
+    ],
+    "submission/flow/variants/card.html.twig": [
+        "form_header",
+        "form_errors",
+        "form_intro",
+        "form_fields",
+        "form_actions",
+        "form_receipt"
+    ],
+    "submission/flow/variants/inline.html.twig": [
+        "form_header",
+        "form_errors",
+        "form_intro",
+        "form_fields",
+        "form_receipt",
+        "form_actions"
+    ],
+    "submission/form/form_theme.html.twig": [
+        "hive_width",
+        "hive_describedby",
+        "hive_condition_row_attributes",
+        "form_row",
+        "form_label_content",
+        "form_label",
+        "form_widget_simple",
+        "textarea_widget",
+        "choice_widget_collapsed",
+        "choice_row",
+        "choice_widget_expanded",
+        "checkbox_row",
+        "form_help",
+        "form_errors",
+        "hive_repeatable_group_row",
+        "hive_repeatable_row",
+        "hive_content_block_row",
+        "hive_file_upload_row"
+    ],
+    "submission/pages/form_flow_page.html.twig": [
+        "title",
+        "body"
+    ],
+    "submission/pages/form_page.html.twig": [
+        "content"
+    ],
+    "submission/pages/form_preview.html.twig": [
+        "title",
+        "body"
+    ],
+    "submission/pages/form_preview_page.html.twig": [
+        "content"
+    ]
+}

@@ -2,11 +2,11 @@
     are written in and `tax`: `included`, `excluded` or null for no word about VAT. -#}
 {% set price = offer.price.minor|hive_money(offer.price.currency, locale) %}
 <span class="{{ hive_class('shop_price', offer.before ? 'is-reduced') }}">
-    <span class="{{ hive_class('shop_price_amount') }}">{{ offer.from ? 'yiggle_hive.shop.from'|trans({ '{price}': price }, 'yiggle_hive') : price }}</span>
-    {%- if offer.before %}
+    {% block price_amount %}<span class="{{ hive_class('shop_price_amount') }}">{{ offer.from ? 'yiggle_hive.shop.from'|trans({ '{price}': price }, 'yiggle_hive') : price }}</span>{% endblock %}
+    {%- block price_before %}{%- if offer.before %}
         <span class="{{ hive_class('shop_price_before') }}">{{ 'yiggle_hive.shop.before'|trans({ '{price}': offer.before.minor|hive_money(offer.before.currency, locale) }, 'yiggle_hive') }}</span>
-    {%- endif %}
-    {%- if tax %}
+    {%- endif %}{% endblock %}
+    {%- block price_tax %}{%- if tax %}
         <span class="{{ hive_class('shop_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.shop.tax_included' : 'yiggle_hive.shop.tax_excluded')|trans({}, 'yiggle_hive') }}</span>
-    {%- endif %}
+    {%- endif %}{% endblock %}
 </span>

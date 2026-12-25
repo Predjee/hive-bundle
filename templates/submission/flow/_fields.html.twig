@@ -8,7 +8,7 @@
 <div class="{{ hive_class('fields') }}" role="group">
     {% for field in stepGroup ?? form %}
         {% if field.vars.name not in ['navigator', '_token'] %}
-            {{ form_row(field) }}
+            {% block fields_field %}{{ form_row(field) }}{% endblock %}
         {% endif %}
     {% endfor %}
 </div>
