@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 
 /**
  * An administrator sets up T-shirts through the admin API, in English and then in Dutch.
@@ -86,6 +87,23 @@ final class CatalogSetupAdminFunctionalTest extends CatalogFunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertInvalid('type', 'yiggle_hive.catalog.error.type_required');
+    }
+
+    public function testAPropertyIsMadeWithItsKindWhereAProductTypeChoosesIt(): void
+    {
+        $kinds = array_column($this->get('property-kinds', 'en'), 'labelKey', 'value');
+        self::assertSame('yiggle_hive.catalog.type.media', $kinds['media'] ?? null);
+        self::assertTrue($this->get('create-rights', 'en')['properties'] ?? null);
+
+        $property = $this->post('properties', [
+            'label' => 'Capacity',
+            'type' => 'whole_number',
+        ]);
+
+        self::assertSame('Capacity', $property['label']);
+        $attribute = $this->em->find(Attribute::class, $property['id']);
+        self::assertInstanceOf(Attribute::class, $attribute);
+        self::assertSame('whole_number', $attribute->getType());
     }
 
     /**

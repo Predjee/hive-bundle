@@ -83,7 +83,7 @@ function ComboInput({ id, label, text, placeholder, busy, items, combobox, onKey
 
 /**
  * Choose one or several of `options` by typing, or create one that is missing (*New "…"*) when `onCreate` is given:
- * it resolves to the new `{value, label}`, which is then chosen. A combobox: arrow keys move, Enter picks, Escape
+ * it resolves to the new `{value, label}`, which is then chosen, or to nothing when the editor cancelled. A combobox: arrow keys move, Enter picks, Escape
  * closes, Backspace on an empty text takes the last choice away. A single choice, once made, shows only itself with
  * its remove button, so the field does not look as if it took another; removing it brings the text field back.
  */
@@ -119,8 +119,9 @@ export default function CreatableChoice({ id, label, options, value, multiple = 
     }
     setBusy(true);
     setFailure(null);
+    combobox.setOpen(false);
     onCreate(item.text)
-      .then((created) => choose(created.value))
+      .then((created) => created && choose(created.value))
       .catch((error) => setFailure(error?.message || texts.failed))
       .finally(() => setBusy(false));
   };

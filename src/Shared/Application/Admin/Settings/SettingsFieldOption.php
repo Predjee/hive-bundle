@@ -16,6 +16,11 @@ final readonly class SettingsFieldOption
     public const string COLLECTION = 'collection';
 
     /**
+     * Text the editor reads; its value is a translation key.
+     */
+    public const string TRANSLATED = 'translated';
+
+    /**
      * @param list<array{name: string|int, value: string|null, title: string|null}> $entries title is a translation key
      */
     private function __construct(
@@ -29,6 +34,11 @@ final readonly class SettingsFieldOption
     public static function value(string $name, string|int|bool $value): self
     {
         return new self($name, self::STRING, $value);
+    }
+
+    public static function translated(string $name, string $translationKey): self
+    {
+        return new self($name, self::TRANSLATED, $translationKey);
     }
 
     public static function expression(string $name, string $expression): self

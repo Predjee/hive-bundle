@@ -75,6 +75,11 @@ final class CatalogAdminKeys
     public const string PRODUCT_TYPE_FIELD = 'hive_product_type_choice';
 
     /**
+     * A product type's property, chosen or made where it is chosen.
+     */
+    public const string PROPERTY_FIELD = 'hive_catalog_property_choice';
+
+    /**
      * The admin's product selection field; variants are linked through the API.
      */
     public const string PRODUCT_SELECTION = 'hive_catalog_product_selection';

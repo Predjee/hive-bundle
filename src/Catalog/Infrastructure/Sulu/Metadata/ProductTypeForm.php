@@ -37,9 +37,9 @@ final readonly class ProductTypeForm implements AdminFormInterface
         }
 
         $form->text('label', self::LABEL . 'product_type_label')->required();
-        $form->blocks('attributes', self::LABEL . 'properties')->help(self::LABEL . 'properties_info')
+        $form->blocks('attributes', self::LABEL . 'properties')->help(self::LABEL . 'properties_info')->translatedParam('add_button_text', self::LABEL . 'add_property')
             ->blockType(CatalogAdminKeys::ATTRIBUTE_BLOCK, self::LABEL . 'property', static function (SettingsBlockType $block) use ($modes): void {
-                $block->singleSelect('attribute', self::LABEL . 'property')->required()->colspan(6)->choicesFrom(PropertyValuesProvider::class);
+                $block->field('attribute', CatalogAdminKeys::PROPERTY_FIELD, self::LABEL . 'property')->required()->colspan(6)->choicesFrom(PropertyValuesProvider::class);
                 $block->singleSelect('mode', self::LABEL . 'mode')->colspan(4)->choices($modes)->defaultValue(AttributeMode::Shared->value);
                 $block->switch('required', self::LABEL . 'required')->colspan(2);
             });

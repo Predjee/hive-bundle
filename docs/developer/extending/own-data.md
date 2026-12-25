@@ -128,11 +128,13 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 - **`isAvailable()`** may depend on installation and configuration, never on the current user: Sulu caches form
   metadata. Check permissions on the tab view and in `write()`.
 - **`build()`** adds the title, a one-line help text and the fields. `$section->colspan(6)` lets two short sections
-  share a row; keep rich text, mail text and blocks at full width (ADR 017). Labels are translation keys in the `admin`
+  share a row; keep rich text, mail text and blocks at full width (ADR 017). `$section->visibleIf('jexl condition')`
+  shows the whole section, title and divider included, only while the condition holds. Labels are translation keys in the `admin`
   domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
   `image`, `switch` (every on/off setting), `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
   Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
-  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`. A
+  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)`, `param()` and
+  `translatedParam()` for a text parameter in the editor's language, such as a blocks field's `add_button_text`. A
   `singleSelect` with a few choices that have consequences takes `cards([...])` instead of `choices()`: each value
   maps to a `SettingsChoiceCard` with a label, a one-line explanation and an icon of the admin icon set, drawn as
   cards side by side.

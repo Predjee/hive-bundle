@@ -118,6 +118,14 @@ final class SettingsField
     }
 
     /**
+     * A text parameter in the editor's language, e.g. `add_button_text` of a blocks field.
+     */
+    public function translatedParam(string $name, string $translationKey): self
+    {
+        return $this->option(SettingsFieldOption::translated($name, $translationKey));
+    }
+
+    /**
      * E.g. `schemes` of a url field.
      *
      * @param array<string|int, string|null> $entries entry name => value

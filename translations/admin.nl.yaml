@@ -1019,6 +1019,10 @@ yiggle_hive:
       new_category: 'Nieuwe categorie “{text}”'
       new_choice: '“{text}” toevoegen'
       new_type: 'Nieuw producttype “{text}”'
+      new_property: 'Nieuwe eigenschap “{text}”'
+      property_kind: 'Wat “{text}” bevat'
+      property_create: 'Eigenschap maken'
+      property_cancel: 'Annuleren'
       none: 'Niets gevonden; typ een naam.'
       failed: 'Dit kon niet worden toegevoegd. Probeer het opnieuw.'
       chosen: Gekozen
@@ -1026,6 +1030,7 @@ yiggle_hive:
       placeholder_category: 'Typ om een categorie te zoeken of toe te voegen'
       placeholder_choice: 'Typ om een keuze te zoeken of toe te voegen'
       placeholder_type: 'Typ om een producttype te zoeken of toe te voegen'
+      placeholder_property: 'Typ om een eigenschap te zoeken of toe te voegen'
     product:
       make_variants: 'Varianten maken'
       picture: 'Afbeelding'
@@ -1093,6 +1098,7 @@ yiggle_hive:
       low_stock_at_info: 'Producten met zoveel of minder over krijgen in de productlijst het label Bijna op. Leeg: nooit.'
       product_types: 'Producttypes'
       properties: 'Eigenschappen'
+      add_property: 'Eigenschap toevoegen'
       tabs: 'Tabbladen'
       advanced: 'Geavanceerd'
       choice: 'Keuze'

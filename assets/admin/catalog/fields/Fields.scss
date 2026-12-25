@@ -9,3 +9,8 @@
     border-radius: $radius-card;
     background: $color-canvas;
 }
+
+.actions {
+    display: flex;
+    gap: $space-s;
+}

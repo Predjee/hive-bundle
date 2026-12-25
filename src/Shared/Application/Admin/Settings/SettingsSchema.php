@@ -174,6 +174,7 @@ final readonly class SettingsSchema
                 'value' => $entry['value'],
                 'title' => $this->trans($entry['title'], $locale),
             ], $option->entries),
+            SettingsFieldOption::TRANSLATED => $this->trans((string) $option->value, $locale),
             default => $option->value,
         };
     }

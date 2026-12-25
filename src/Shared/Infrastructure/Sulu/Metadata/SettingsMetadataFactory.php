@@ -117,6 +117,12 @@ final readonly class SettingsMetadataFactory
         $metadata = new OptionMetadata();
         $metadata->setName($option->name);
         $metadata->setType($option->type);
+        if ($option->type === SettingsFieldOption::TRANSLATED) {
+            $metadata->setType(SettingsFieldOption::STRING);
+            $metadata->setTitle($this->trans((string) $option->value, $locale), $locale);
+
+            return $metadata;
+        }
 
         if ($option->type !== SettingsFieldOption::COLLECTION) {
             $metadata->setValue($option->value);

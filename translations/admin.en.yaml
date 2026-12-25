@@ -1019,6 +1019,10 @@ yiggle_hive:
       new_category: 'New category “{text}”'
       new_choice: 'Add “{text}”'
       new_type: 'New product type “{text}”'
+      new_property: 'New property “{text}”'
+      property_kind: 'What “{text}” holds'
+      property_create: 'Make the property'
+      property_cancel: 'Cancel'
       none: 'Nothing matches; type a name.'
       failed: 'This could not be added. Please try again.'
       chosen: Chosen
@@ -1026,6 +1030,7 @@ yiggle_hive:
       placeholder_category: 'Type to find or add a category'
       placeholder_choice: 'Type to find or add a choice'
       placeholder_type: 'Type to find or add a product type'
+      placeholder_property: 'Type to find or add a property'
     product:
       make_variants: 'Make variants'
       picture: 'Picture'
@@ -1093,6 +1098,7 @@ yiggle_hive:
       low_stock_at_info: 'Products with this many or fewer left get the badge Low in the product list. Empty: never.'
       product_types: 'Product types'
       properties: 'Properties'
+      add_property: 'Add property'
       tabs: 'Property tabs'
       advanced: 'Advanced'
       choice: 'Choice'

@@ -26,6 +26,12 @@ export const offerChoice = (propertyId, label, locale) => post(`properties/${enc
 
 export const createCategory = (name, locale) => post('categories', locale, { name }).then((category) => ({ value: category.id, label: category.name }));
 
+/** A new property of the general tab, with its kind. */
+export const createProperty = (label, type, locale) => post('properties', locale, { label, type }).then((property) => ({ value: property.id, label: property.label ?? label }));
+
+/** The kinds a new property can have, as `{value, labelKey}`. */
+export const loadPropertyKinds = (locale) => get('property-kinds', locale);
+
 export const createProductType = (label, locale) => post('product-types', locale, { label }).then((type) => ({ value: type.id, label: type.label }));
 
 export const loadCategoryOptions = (locale) => get('categories?outline=1', locale)

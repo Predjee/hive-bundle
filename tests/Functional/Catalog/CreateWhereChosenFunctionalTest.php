@@ -50,6 +50,7 @@ final class CreateWhereChosenFunctionalTest extends CatalogFunctionalTestCase
             'categories' => true,
             'productTypes' => true,
             'choices' => true,
+            'properties' => true,
         ], $this->json());
 
         $checker->deny(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT);
@@ -58,6 +59,7 @@ final class CreateWhereChosenFunctionalTest extends CatalogFunctionalTestCase
             'categories' => true,
             'productTypes' => true,
             'choices' => false,
+            'properties' => true,
         ], $this->json());
         $this->client->jsonRequest('POST', '/admin/api/hive/catalog/properties/' . $colour->getId() . '/choices?locale=en', [
             'label' => 'Mint',
