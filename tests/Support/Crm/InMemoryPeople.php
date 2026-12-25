@@ -27,7 +27,7 @@ final class InMemoryPeople implements PeopleInterface
             throw new \RuntimeException('No answer.');
         }
 
-        return isset($this->people[$id]) ? new Person($id, $this->people[$id]->name(), '#/contacts/' . $id . '/activity') : null;
+        return isset($this->people[$id]) ? new Person($id, $this->people[$id]->name(), '#/contacts/' . $id . '/activity', $this->people[$id]->email) : null;
     }
 
     #[\Override]
@@ -39,11 +39,19 @@ final class InMemoryPeople implements PeopleInterface
     }
 
     #[\Override]
+    public function search(string $term, int $limit): array
+    {
+        $found = array_filter($this->people, static fn (NewPerson $person): bool => str_contains(mb_strtolower($person->name() . ' ' . $person->email), mb_strtolower($term)));
+
+        return \array_slice(array_values(array_filter(array_map(fn (string $id): ?Person => $this->find($id), array_map(strval(...), array_keys($found))))), 0, $limit);
+    }
+
+    #[\Override]
     public function add(NewPerson $person): Person
     {
         $id = 'c' . (\count($this->people) + 1);
         $this->people[$id] = $person;
 
-        return new Person($id, $person->name(), '#/contacts/' . $id . '/activity');
+        return new Person($id, $person->name(), '#/contacts/' . $id . '/activity', $person->email);
     }
 }

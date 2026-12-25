@@ -11,7 +11,8 @@ use Doctrine\Migrations\AbstractMigration;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * 0.12 to 0.13 in one migration, as every release ships at most one: which contact sent a submission.
+ * 0.12 to 0.13 in one migration, as every release ships at most one: which contact sent a submission, which contacts are one
+ * person, and which forms make none.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
  */
@@ -19,12 +20,43 @@ final class Version20280201120000 extends AbstractMigration
 {
     private const string SUBMISSIONS = 'hive_submission';
 
+    private const string FORMS = 'hive_forms';
+
     private const string LINKS = 'hive_crm_contact_links';
 
     /**
      * @var array<string, TableSpec>
      */
     private const array TABLES = [
+        'hive_crm_contact_merges' => [
+            'columns' => [
+                'contact_id' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'into_id' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'merged_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['contact_id'],
+            'indexes' => [
+                'hive_crm_contact_merges_into' => ['into_id'],
+            ],
+        ],
+        'hive_crm_forms_without_contacts' => [
+            'columns' => [
+                'form_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+            ],
+            'primary' => ['form_uuid'],
+            'foreignKeys' => [
+                'FK_8F753BC3455E54B1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+            ],
+        ],
         self::LINKS => [
             'columns' => [
                 'submission_uuid' => [

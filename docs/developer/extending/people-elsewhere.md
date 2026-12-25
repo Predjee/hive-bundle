@@ -35,16 +35,21 @@ final readonly class HubSpotPeople implements PeopleInterface
         return $this->person($this->crm->contactWithEmail($email));
     }
 
+    public function search(string $term, int $limit): array
+    {
+        return array_map(static fn (HubSpotContact $contact): Person => new Person($contact->id, $contact->name, $contact->url, $contact->email), $this->crm->search($term, $limit));
+    }
+
     public function add(NewPerson $person): Person
     {
         $contact = $this->crm->create($person->email, $person->firstName, $person->lastName);
 
-        return new Person($contact->id, $contact->name, $contact->url);
+        return new Person($contact->id, $contact->name, $contact->url, $contact->email);
     }
 
     private function person(?HubSpotContact $contact): ?Person
     {
-        return $contact === null ? null : new Person($contact->id, $contact->name, $contact->url);
+        return $contact === null ? null : new Person($contact->id, $contact->name, $contact->url, $contact->email);
     }
 }
 ```
@@ -59,5 +64,6 @@ services:
 - `ofEmail()` and `add()` run on the queue. When they throw, Messenger tries again, so a CRM that is away holds up nobody.
 - `find()` runs when an editor opens a submission: remember its answer, and give the client a short timeout. When it throws, the
   submission shows without the contact and the log says why.
+- `search()` runs while an editor types a name or address, to choose whose submission it is.
 - The bundle stores the id only. *Activity* on the contact is a tab of Sulu, so with another CRM editors see who sent something and open it there.
 - To send the CRM more than who somebody is, use [webhooks](../../user/integrations.md) or a listener ([Events](events.md)).

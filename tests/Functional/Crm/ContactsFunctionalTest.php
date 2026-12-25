@@ -8,6 +8,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\Hive\Crm\Application\People\NewPerson;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
@@ -94,7 +96,104 @@ final class ContactsFunctionalTest extends ShopFunctionalTestCase
         $this->json('/admin/api/hive/submissions/' . $uuid);
         $this->people()->down = false;
         $this->people()->people = [];
-        self::assertStringNotContainsString('contact', json_encode($this->json('/admin/api/hive/submissions/' . $uuid)['sections'], \JSON_THROW_ON_ERROR));
+        self::assertSame('No contact is linked to this.', $this->contactNotice($uuid)['text']);
+    }
+
+    public function testTwoContactsOfOnePersonAreMergedAndTakenApartAgain(): void
+    {
+        $this->checkout();
+        $this->place();
+        $this->pay('Paid');
+        $this->client->getCookieJar()->clear();
+        $this->place([
+            'email' => 'jan@work.example.test',
+        ]);
+        $this->pay('Paid');
+        self::assertSame([1, 1], [$this->total('c1'), $this->total('c2')]);
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/contacts/c2/merge', [
+            'into' => 'c1',
+        ]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(2, $this->total('c1'));
+        $merged = $this->json('/admin/api/hive/contacts/c2/activity');
+        self::assertSame('Jan Bakker', $merged['mergedInto']['name']);
+        self::assertSame(['jan@work.example.test'], array_column($this->json('/admin/api/hive/contacts/c1/activity')['merged'], 'email'));
+        $notice = $this->contactNotice($merged['_embedded']['hive_contact_activity'][0]['id']);
+        self::assertSame(['Jan Bakker was here once before.', '#/contacts/c1/activity'], [$notice['text'], $notice['link']['url']]);
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/contacts/c1/merge', [
+            'into' => 'c2',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('the same contact already', (string) $this->client->getResponse()->getContent());
+
+        $this->client->jsonRequest('DELETE', '/admin/api/hive/contacts/c2/merge');
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame([1, 1], [$this->total('c1'), $this->total('c2')]);
+    }
+
+    public function testAnEditorChoosesWhoseSubmissionItIs(): void
+    {
+        $this->checkout();
+        $this->place();
+        $this->pay('Paid');
+        $this->people()->people['c9'] = new NewPerson('mia@example.test', 'Mia', 'Smit');
+        $uuid = $this->onlyOrder()->getSubmission()->getUuid();
+
+        self::assertSame([], $this->json('/admin/api/hive/people?search=m')['people']);
+        self::assertSame(['c9'], array_column($this->json('/admin/api/hive/people?search=mia')['people'], 'id'));
+        $action = $this->contactNotice($uuid)['actions'][0];
+        self::assertSame(['Another contact…', 'choose_contact'], [$action['label'], $action['dialog']]);
+        $this->client->jsonRequest('POST', $action['endpoint'], [
+            'contactId' => 'c9',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Linked to Mia Smit.', (string) $this->client->getResponse()->getContent());
+        self::assertSame([0, 1], [$this->total('c1'), $this->total('c9')]);
+
+        $this->client->jsonRequest('POST', $action['endpoint'], [
+            'contactId' => 'nobody',
+        ]);
+        self::assertResponseStatusCodeSame(404);
+        $this->expectLoggedErrors('/NotFoundHttpException/');
+    }
+
+    public function testAFormCanLeaveItsSendersOut(): void
+    {
+        $this->checkout();
+        $section = self::getContainer()->get('test.contacts_section');
+        self::assertInstanceOf(ContactsSection::class, $section);
+        $form = $this->em->find(Form::class, 'checkout');
+        self::assertInstanceOf(Form::class, $form);
+        self::assertSame([
+            'makesContacts' => true,
+        ], $section->read($form));
+        $section->write($form, [
+            'makesContacts' => false,
+        ]);
+        $this->em->flush();
+        self::assertSame([
+            'makesContacts' => false,
+        ], $section->read($form));
+
+        $this->place();
+        $this->pay('Paid');
+        self::assertSame([], $this->people()->people);
+        self::assertSame('No contact is linked to this.', $this->contactNotice($this->onlyOrder()->getSubmission()->getUuid())['text']);
+    }
+
+    private function total(string $contactId): int
+    {
+        return $this->json('/admin/api/hive/contacts/' . $contactId . '/activity')['total'];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function contactNotice(string $uuid): array
+    {
+        return array_values(array_filter($this->json('/admin/api/hive/submissions/' . $uuid)['sections'], static fn (array $section): bool => array_column($section['actions'], 'dialog') === ['choose_contact']))[0];
     }
 
     /**

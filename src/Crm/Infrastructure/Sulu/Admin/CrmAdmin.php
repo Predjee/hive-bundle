@@ -52,6 +52,7 @@ final class CrmAdmin extends Admin
             ->setOption('tabTitle', 'yiggle_hive.crm.activity.tab')
             ->setOption('tabOrder', self::TAB_ORDER)
             ->setOption('editable', $this->can(PermissionTypes::EDIT))
+            ->setOption('mergeable', $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::EDIT))
             ->setParent(ContactAdmin::CONTACT_EDIT_FORM_VIEW));
     }
 

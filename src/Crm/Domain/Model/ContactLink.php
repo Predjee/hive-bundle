@@ -40,6 +40,12 @@ final class ContactLink
         return $this->contactId;
     }
 
+    public function moveTo(string $contactId, \DateTimeImmutable $at): void
+    {
+        $this->contactId = $contactId;
+        $this->linkedAt = $at;
+    }
+
     public function getLinkedAt(): \DateTimeImmutable
     {
         return $this->linkedAt;

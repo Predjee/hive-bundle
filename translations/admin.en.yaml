@@ -2320,10 +2320,40 @@ yiggle_hive:
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
   crm:
     contact:
+      none: 'No contact is linked to this.'
+      choose: 'Choose a contact…'
+      choose_other: 'Another contact…'
       first: '{name} is a contact. This is the first time.'
       once: '{name} was here once before.'
       more: '{name} was here {count} times before.'
       open: 'Open the contact'
+    choose:
+      title: 'Whose is it?'
+      search: 'Name or email address'
+      results: 'Contacts'
+      type: 'Type at least two letters.'
+      nothing: 'No contact found. Add one under Contacts > People first.'
+      confirm: 'Link'
+      cancel: 'Cancel'
+      failed: 'That did not work. Try again.'
+      done: 'Linked to {name}.'
+    merge:
+      action: 'Same person as…'
+      title: 'Which contact is the same person?'
+      consequence: 'Everything of this contact then shows with the one you choose, now and later. You can undo it.'
+      confirm: 'Merge'
+      into: 'This is the same person as {name}. What they send shows there.'
+      open: 'Open that contact'
+      merged: 'Also this person: {names}.'
+      undo: 'Undo the merge'
+      error:
+        same: 'These are the same contact already.'
+        unknown: 'That contact does not exist any more.'
+    form:
+      title: 'Contacts'
+      info: 'Whether who sends this form becomes a contact.'
+      label: 'Keep senders as contacts'
+      hint: 'You then see everything a person sent and bought together. Switch it off for a poll or anything else that should stand on its own.'
     activity:
       tab: 'Activity'
       list: 'What this contact sent'

@@ -2320,10 +2320,40 @@ yiggle_hive:
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
   crm:
     contact:
+      none: 'Hier is geen contact aan gekoppeld.'
+      choose: 'Contact kiezen…'
+      choose_other: 'Ander contact…'
       first: '{name} is een contact. Dit is de eerste keer.'
       once: '{name} was hier één keer eerder.'
       more: '{name} was hier {count} keer eerder.'
       open: 'Contact openen'
+    choose:
+      title: 'Van wie is dit?'
+      search: 'Naam of e-mailadres'
+      results: 'Contacten'
+      type: 'Typ minstens twee letters.'
+      nothing: 'Geen contact gevonden. Voeg het eerst toe onder Contacten > Personen.'
+      confirm: 'Koppelen'
+      cancel: 'Annuleren'
+      failed: 'Dat lukte niet. Probeer het opnieuw.'
+      done: 'Gekoppeld aan {name}.'
+    merge:
+      action: 'Zelfde persoon als…'
+      title: 'Welk contact is dezelfde persoon?'
+      consequence: 'Alles van dit contact staat dan bij het contact dat je kiest, nu en later. Je kunt het ongedaan maken.'
+      confirm: 'Samenvoegen'
+      into: 'Dit is dezelfde persoon als {name}. Wat deze persoon stuurt, staat daar.'
+      open: 'Dat contact openen'
+      merged: 'Ook deze persoon: {names}.'
+      undo: 'Samenvoegen ongedaan maken'
+      error:
+        same: 'Dit is al hetzelfde contact.'
+        unknown: 'Dat contact bestaat niet meer.'
+    form:
+      title: 'Contacten'
+      info: 'Of wie dit formulier stuurt een contact wordt.'
+      label: 'Afzenders als contact bewaren'
+      hint: 'Je ziet dan alles wat iemand stuurde en kocht bij elkaar. Zet het uit voor een poll of iets anders dat op zichzelf moet staan.'
     activity:
       tab: 'Activiteit'
       list: 'Wat dit contact stuurde'

@@ -5,7 +5,7 @@
 ### Steps
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
-   `hive_crm_contact_links`, whether the CRM is on or not.
+   `hive_crm_contact_links`, `hive_crm_contact_merges` and `hive_crm_forms_without_contacts`, whether the CRM is on or not.
 2. **To see who sent what,** set `crm.enabled: true` and route its message as in [Installation](docs/user/installation.md). Build Sulu's
    admin again, as for every release.
 

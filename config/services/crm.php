@@ -8,7 +8,11 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Crm\Application\Linking\Message\LinkContact;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
+use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
+use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactLinkRepository;
+use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineContactMergeRepository;
+use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineFormsWithoutContacts;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluPeople;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -31,15 +35,21 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Crm\\', '../../src/Crm/')
         ->exclude([
             __DIR__ . '/../../src/Crm/Domain/',
+            __DIR__ . '/../../src/Crm/Application/Admin/Message/',
+            __DIR__ . '/../../src/Crm/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Crm/Application/Linking/Message/',
             __DIR__ . '/../../src/Crm/Application/People/',
             __DIR__ . '/../../src/Crm/Infrastructure/Sulu/',
         ]);
     $services->alias(ContactLinkRepositoryInterface::class, DoctrineContactLinkRepository::class);
+    $services->alias(ContactMergeRepositoryInterface::class, DoctrineContactMergeRepository::class);
+    $services->alias(FormsWithoutContactsInterface::class, DoctrineFormsWithoutContacts::class);
     SetupCheckParameters::addQueuedMessages($builder, LinkContact::class);
     ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
+        // Admin writes are messages on Sulu's bus, which only exists with Sulu.
+        $services->load('Yiggle\\Hive\\Crm\\Application\\Admin\\MessageHandler\\', '../../src/Crm/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Crm\\Infrastructure\\Sulu\\', '../../src/Crm/Infrastructure/Sulu/');
         $services->alias(PeopleInterface::class, SuluPeople::class);
     }

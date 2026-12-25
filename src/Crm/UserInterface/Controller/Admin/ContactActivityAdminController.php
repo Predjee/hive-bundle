@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Crm\Application\Admin\ContactActivity;
+use Yiggle\Hive\Crm\Application\Admin\ContactFamily;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -29,6 +30,7 @@ final readonly class ContactActivityAdminController
 
     public function __construct(
         private ContactActivity $activity,
+        private ContactFamily $family,
         private FormAccessInterface $formAccess,
     ) {
     }
@@ -51,6 +53,7 @@ final readonly class ContactActivityAdminController
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
             'counts' => $result['counts'],
+            ...$this->family->of($id),
         ]);
     }
 }

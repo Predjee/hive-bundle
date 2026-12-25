@@ -12,6 +12,7 @@ use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
+use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -32,6 +33,7 @@ final readonly class ContactLinker
         #[Autowire(service: 'lock.factory')]
         private LockFactory $locks,
         private ClockInterface $clock,
+        private FormsWithoutContactsInterface $without,
     ) {
     }
 
@@ -40,7 +42,8 @@ final readonly class ContactLinker
      */
     public function link(SubmissionInterface $submission): bool
     {
-        $sender = $this->links->ofSubmission($submission->getUuid()) === null ? $this->senders->of($submission) : null;
+        $isWanted = ! $this->without->contains($submission->getForm()) && $this->links->ofSubmission($submission->getUuid()) === null;
+        $sender = $isWanted ? $this->senders->of($submission) : null;
         if ($sender === null) {
             return false;
         }

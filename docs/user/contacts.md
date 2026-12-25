@@ -22,6 +22,18 @@ You see activity only on forms you may see the submissions of.
 - With the first and last name from the form. A contact that exists keeps its name, so a correction of yours stays.
 - Without an email address nobody is linked, as a name does not tell who somebody is.
 
+## Leave a form out
+
+A poll or a complaint may have to stand on its own. Switch off *Settings > Contacts > Keep senders as contacts* on that form. Contacts it
+made before stay.
+
+## Correct who somebody is
+
+- **The wrong contact.** Open the submission and choose *Another contact…*. Only that submission moves.
+- **Nobody linked.** The same button there is called *Choose a contact…*.
+- **One person, two contacts.** Open one of them, choose *Same person as…* on the tab *Activity* and pick the other. Everything of both
+  shows with the one you picked, also what comes in later. Nothing is thrown away: *Undo the merge* takes them apart again.
+
 ## What was sent before
 
 ```bash

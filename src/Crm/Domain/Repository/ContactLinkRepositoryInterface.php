@@ -17,24 +17,21 @@ interface ContactLinkRepositoryInterface
     public function save(ContactLink $link): void;
 
     /**
-     * How many submissions the contact sent.
-     */
-    public function count(string $contactId): int;
-
-    /**
+     * @param list<string> $contactIds  of one person
      * @param list<string> $deniedForms uuids
      *
      * @return list<Submission> newest first
      */
-    public function submissionsOf(string $contactId, bool $onlyOrders, array $deniedForms, int $page, int $limit): array;
+    public function submissionsOf(array $contactIds, bool $onlyOrders, array $deniedForms, int $page, int $limit): array;
 
     /**
+     * @param list<string> $contactIds  of one person
      * @param list<string> $deniedForms uuids
      */
-    public function countOf(string $contactId, bool $onlyOrders, array $deniedForms): int;
+    public function countOf(array $contactIds, bool $onlyOrders, array $deniedForms): int;
 
     /**
-     * Completed ones no contact is linked to, oldest first, after the given one.
+     * Completed ones no contact is linked to, on forms that make contacts, oldest first, after the given one.
      *
      * @return list<string> uuids
      */

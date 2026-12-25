@@ -16,6 +16,15 @@ final class CrmAdminKeys
      */
     public const string ACTIVITY_PATH = '/activity';
 
+    /**
+     * Sulu's own permission on people.
+     */
+    public const string CONTACTS_SECURITY_CONTEXT = 'sulu.contact.people';
+
+    public const string CHOOSE_ROUTE = 'hive_contact_choose';
+
+    public const string CHOOSE_DIALOG = 'choose_contact';
+
     private function __construct()
     {
     }

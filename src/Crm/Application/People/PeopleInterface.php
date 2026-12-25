@@ -22,5 +22,12 @@ interface PeopleInterface
      */
     public function ofEmail(string $email): ?Person;
 
+    /**
+     * For an editor who picks a contact by a part of the name or address.
+     *
+     * @return list<Person> best first, at most the limit
+     */
+    public function search(string $term, int $limit): array;
+
     public function add(NewPerson $person): Person;
 }

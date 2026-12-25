@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Application\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
@@ -26,6 +27,7 @@ final readonly class ContactActivity
 
     public function __construct(
         private ContactLinkRepositoryInterface $links,
+        private MergedContacts $merged,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
         private ?OrdersOfSubmissionsInterface $orders = null,
@@ -39,13 +41,14 @@ final readonly class ContactActivity
      */
     public function page(string $contactId, string $view, array $deniedForms, int $page, int $limit, string $locale): array
     {
+        $contactIds = $this->merged->allOf($contactId);
         // Without prices there is nothing to choose from.
         $counts = array_map(fn (string $key): array => [
             'key' => $key,
             'label' => $this->translator->trans('yiggle_hive.crm.activity.view.' . $key, [], 'admin', $locale),
-            'count' => $this->links->countOf($contactId, $key === self::ORDERS, $deniedForms),
+            'count' => $this->links->countOf($contactIds, $key === self::ORDERS, $deniedForms),
         ], $this->orders === null ? [self::ALL] : [self::ALL, self::ORDERS]);
-        $submissions = $this->links->submissionsOf($contactId, $view === self::ORDERS, $deniedForms, $page, $limit);
+        $submissions = $this->links->submissionsOf($contactIds, $view === self::ORDERS, $deniedForms, $page, $limit);
         $orders = $this->orders?->ordersOf(array_map(static fn (Submission $submission): string => $submission->getUuid(), $submissions)) ?? [];
 
         return [

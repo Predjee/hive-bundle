@@ -8,6 +8,7 @@ import { Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, 
 import { moment } from '../shop/orders/orderListState';
 import SubmissionDetail from '../submission/SubmissionDetail';
 import ActivityStore from './ActivityStore';
+import ContactMerging from './ContactMerging';
 import { activityBadge } from './activityState';
 
 // Sulu's own list of people.
@@ -63,6 +64,12 @@ class ContactActivityView extends React.Component {
     });
   }
 
+  renderMerging() {
+    const { contactId, mergedInto, merged } = this.store;
+
+    return h(ContactMerging, { contactId, mergedInto, merged, editable: this.props.router.route.options.mergeable === true, onChanged: () => this.store.load(1) });
+  }
+
   render() {
     const { store, selection } = this;
     const hasRows = store.rows.length > 0;
@@ -74,7 +81,7 @@ class ContactActivityView extends React.Component {
       selection,
       screen: 'contact-activity',
       hasRows,
-      list: h(WorkspaceList, { store, label: t('list'), chipsLabel: t('views'), empty }, this.renderRows(selection.showsPane(hasRows))),
+      list: h(WorkspaceList, { store, label: t('list'), chipsLabel: t('views'), empty, tokens: this.renderMerging() }, this.renderRows(selection.showsPane(hasRows))),
       pane: h(WorkspacePane, { selection, label: row?.title ?? t('pane'), hint: t('pick_one'), hasRows },
         id ? h(SubmissionDetail, { key: id, id, name: row?.title ?? '', editable: this.props.router.route.options.editable === true, deletable: false, onChanged: () => store.load(1) }) : null),
     });

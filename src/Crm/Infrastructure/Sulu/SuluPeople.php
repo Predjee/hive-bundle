@@ -57,6 +57,26 @@ final readonly class SuluPeople implements PeopleInterface
         return $found === [] ? null : self::person($found[0]);
     }
 
+    #[\Override]
+    public function search(string $term, int $limit): array
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('DISTINCT contact')
+            ->from($this->contacts->getClassName(), 'contact')
+            ->leftJoin('contact.emails', 'address')
+            ->orderBy('contact.lastName', 'ASC')
+            ->addOrderBy('contact.id', 'ASC')
+            ->setMaxResults($limit);
+        // The words in the order they were typed: `jan bak` finds Jan de Bakker.
+        $words = implode('%', array_filter(explode(' ', addcslashes(mb_strtolower($term), '%_\\'))));
+        $query->andWhere("LOWER(CONCAT(contact.firstName, ' ', contact.lastName)) LIKE :words OR LOWER(contact.mainEmail) LIKE :words OR LOWER(address.email) LIKE :words")
+            ->setParameter('words', '%' . $words . '%');
+        /** @var list<ContactInterface> $found */
+        $found = $query->getQuery()->getResult();
+
+        return array_map(self::person(...), $found);
+    }
+
     /**
      * Through Sulu's manager, so it is in the activity log and the search like one an editor adds.
      */
@@ -85,6 +105,6 @@ final readonly class SuluPeople implements PeopleInterface
     {
         $name = trim($contact->getFirstName() . ' ' . $contact->getLastName());
 
-        return new Person((string) $contact->getId(), $name === '' ? (string) $contact->getMainEmail() : $name, '#/contacts/' . $contact->getId() . CrmAdminKeys::ACTIVITY_PATH);
+        return new Person((string) $contact->getId(), $name === '' ? (string) $contact->getMainEmail() : $name, '#/contacts/' . $contact->getId() . CrmAdminKeys::ACTIVITY_PATH, $contact->getMainEmail());
     }
 }

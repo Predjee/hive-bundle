@@ -1,0 +1,51 @@
+.text {
+  margin: 0 0 12px;
+}
+
+.results {
+  min-height: 120px;
+  margin-top: 12px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--hive-muted, #5b6475);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+
+.person {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.email {
+  display: block;
+}
+
+.error {
+  margin: 12px 0 0;
+}
+
+.merging {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+
+  p {
+    margin: 0;
+  }
+}
