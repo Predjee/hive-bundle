@@ -31,13 +31,6 @@ interface StockRepositoryInterface
     public function onHandOf(array $itemIds): array;
 
     /**
-     * @param list<string> $itemIds
-     *
-     * @return array<string, int> by item id, at how many left it runs low, for the items whose product type says so
-     */
-    public function lowLevelsOf(array $itemIds): array;
-
-    /**
      * Whether any item is counted, so lists only offer to leave out what is sold out when there can be any.
      */
     public function anyCounted(): bool;

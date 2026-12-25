@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Catalog\Domain\Model;
 /**
  * Texts per locale; a locale without text is left out.
  *
- * @internal
+ * @api
  */
 final readonly class Labels
 {

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Stock;
 
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
-use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
+use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
@@ -28,8 +26,7 @@ final readonly class StockWriter
         private SellableItems $items,
         private StockRepositoryInterface $stock,
         private EventDispatcherInterface $events,
-        private MessageBusInterface $bus,
-        private WebsitePublicationInterface $website,
+        private OfferChangesInterface $offers,
     ) {
     }
 
@@ -93,7 +90,6 @@ final readonly class StockWriter
     public function changed(string $itemId, array $changed): void
     {
         $this->events->dispatch(new StockChangedEvent($changed['productId'], $itemId, $changed['onHand'], $changed['previous']));
-        $this->website->offerChanged($changed['productId']);
-        $this->bus->dispatch(new ProductsChanged([$changed['productId']]));
+        $this->offers->changed($changed['productId']);
     }
 }

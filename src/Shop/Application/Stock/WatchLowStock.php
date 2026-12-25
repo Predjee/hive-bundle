@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Shop\Application\Stock;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\Hive\Catalog\Application\Stock\LowStockLevelsInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
-use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Event\StockRanLowEvent;
@@ -27,7 +27,7 @@ final readonly class WatchLowStock
     public function __construct(
         private ReservationRepositoryInterface $reservations,
         private StockInterface $stock,
-        private StockRepositoryInterface $levels,
+        private LowStockLevelsInterface $levels,
         private OrderRepositoryInterface $orders,
         private EventDispatcherInterface $events,
     ) {

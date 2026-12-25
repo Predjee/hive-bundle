@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Symfony\Component\Mime\Email;
+use Yiggle\Hive\Catalog\Application\Stock\LowStockLevelsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Shop\Domain\Event\StockRanLowEvent;
 
@@ -40,6 +41,18 @@ final class LowStockFunctionalTest extends ShopFunctionalTestCase
         $this->place();
         $this->pay('Paid');
         self::assertCount(1, $told);
+    }
+
+    public function testAnItemHasItsNumberAlsoWhenTheCatalogueDoesNotCountIt(): void
+    {
+        $this->shirt->getProductType()->markLowStockAt(2);
+        $this->em->flush();
+        $levels = self::getContainer()->get(LowStockLevelsInterface::class);
+        self::assertInstanceOf(LowStockLevelsInterface::class, $levels);
+
+        self::assertSame([
+            $this->small => 2,
+        ], $levels->lowLevelsOf([$this->small, 'unknown']));
     }
 
     private function place(): void

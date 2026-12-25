@@ -12,6 +12,18 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Overriding one block.** The templates of the catalogue, the shop and the forms are cut into blocks, and
   `yiggle:hive:template` starts an override with only the block you want to change. After an update `yiggle:hive:check`
   names the overrides whose original changed. See [Templates](docs/developer/extending/templates.md).
+- **Ports beside the catalogue.** `ProductDirectoryInterface`, `ProductCollectionsInterface`, `OfferChangesInterface` and
+  `LowStockLevelsInterface` give your code what the shop uses: the product of a variant, categories and types to choose
+  from, telling that a price changed elsewhere, and from which number an item runs low. `ProductViewProviderInterface`
+  reads many products at once.
+
+### Changed
+
+- The shop uses only the public types of the catalogue.
+
+### Fixed
+
+- With stock kept in another system, an item never ran low: the number was only read for items the catalogue counts.
 
 ---
 

@@ -67,23 +67,6 @@ final class DoctrineStockRepository extends ServiceEntityRepository implements S
     }
 
     #[\Override]
-    public function lowLevelsOf(array $itemIds): array
-    {
-        /** @var list<array{id: string, low: int}> $rows */
-        $rows = $itemIds === [] ? [] : $this->createQueryBuilder('stock')
-            ->select('stock.itemId AS id', 'type.lowStockAt AS low')
-            ->join('stock.product', 'product')
-            ->join('product.productType', 'type')
-            ->where('stock.itemId IN (:items)')
-            ->andWhere('type.lowStockAt IS NOT NULL')
-            ->setParameter('items', $itemIds)
-            ->getQuery()
-            ->getArrayResult();
-
-        return array_column($rows, 'low', 'id');
-    }
-
-    #[\Override]
     public function anyCounted(): bool
     {
         return $this->getEntityManager()->getConnection()->fetchOne('SELECT 1 FROM hive_catalog_stock LIMIT 1') !== false;

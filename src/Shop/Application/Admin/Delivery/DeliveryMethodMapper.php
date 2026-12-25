@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Admin\Delivery;
 
-use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -30,7 +29,7 @@ final readonly class DeliveryMethodMapper
      */
     public function create(DeliveryMethodInput $input, string $locale): DeliveryMethod
     {
-        $names = SetupFields::label(Labels::of([]), $locale, $input->name, 'name');
+        $names = self::named(Labels::of([]), $locale, $input->name);
         $method = new DeliveryMethod($names, DeliveryWay::tryFrom($input->way ?? '') ?? DeliveryWay::Send, $this->prices->currency->code);
         $this->apply($method, $input, $locale);
 
@@ -42,7 +41,7 @@ final readonly class DeliveryMethodMapper
      */
     public function apply(DeliveryMethod $method, DeliveryMethodInput $input, string $locale): void
     {
-        $method->rename(SetupFields::label($method->getNames(), $locale, $input->name, 'name'));
+        $method->rename(self::named($method->getNames(), $locale, $input->name));
         $method->deliverBy(DeliveryWay::tryFrom($input->way ?? '') ?? $method->getWay());
         $method->activate($input->active ?? $method->isActive());
         $method->startBeforePayment($input->beforePayment ?? $method->isBeforePayment());
@@ -55,6 +54,18 @@ final readonly class DeliveryMethodMapper
         }
         if ($method->getWay() === DeliveryWay::Send && $method->getRates() === []) {
             throw CatalogRuleViolation::at('rates', self::ERROR . 'rate_required');
+        }
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    private static function named(Labels $names, string $locale, ?string $entered): Labels
+    {
+        try {
+            return Labels::required($names->withText($locale, $entered)->all());
+        } catch (CatalogRuleViolation $violation) {
+            throw $violation->on('name');
         }
     }
 

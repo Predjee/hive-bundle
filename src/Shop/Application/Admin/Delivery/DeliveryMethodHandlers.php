@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Admin\Delivery;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 
@@ -46,6 +45,6 @@ final readonly class DeliveryMethodHandlers
 
     private function get(string $id): DeliveryMethod
     {
-        return $this->methods->get($id) ?? throw CatalogItemNotFound::of('delivery method', $id);
+        return $this->methods->get($id) ?? throw DeliveryMethodNotFound::of($id);
     }
 }

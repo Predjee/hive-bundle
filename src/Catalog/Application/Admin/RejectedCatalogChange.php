@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Application\Admin\Input\RejectedInputInterface;
 /**
  * A change the editor sent that a catalogue rule or a property's type refuses.
  *
- * @internal
+ * @api
  */
 final class RejectedCatalogChange extends \InvalidArgumentException implements RejectedInputInterface
 {

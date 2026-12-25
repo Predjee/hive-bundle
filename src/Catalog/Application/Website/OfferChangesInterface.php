@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\Website;
+
+/**
+ * Tell it when something shown with a product but kept elsewhere changed, such as its price or how many are left. Its
+ * cached pages go and its search document is written again.
+ *
+ * @api
+ */
+interface OfferChangesInterface
+{
+    public function changed(string $productId): void;
+}

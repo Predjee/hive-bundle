@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Catalog\Application\Product;
+
+use Yiggle\Hive\Catalog\Application\Activity\CatalogTrashInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+
+/**
+ * @internal
+ */
+final readonly class ProductDirectory implements ProductDirectoryInterface
+{
+    public function __construct(
+        private ProductRepositoryInterface $products,
+        private CatalogTrashInterface $trash,
+    ) {
+    }
+
+    #[\Override]
+    public function productIdOf(string $itemId): ?string
+    {
+        return ($this->products->get($itemId) ?? $this->products->ofVariant($itemId))?->getId();
+    }
+
+    #[\Override]
+    public function goneForGood(array $productIds): array
+    {
+        return $productIds === [] ? [] : array_values(array_diff($productIds, $this->products->ids(), $this->trash->productIds()));
+    }
+}

@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.10 to 0.11
+
+### Steps
+
+1. **Your own `Catalog\Application\View\ProductViewProviderInterface`.** Add
+   `products(array $productIds, string $locale): array`: the views by product id, in the order asked, leaving out an id
+   without a product.
+
 ## 0.9 to 0.10
 
 ### Steps

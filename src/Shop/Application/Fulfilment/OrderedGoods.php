@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
-use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
@@ -21,7 +21,7 @@ use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 final readonly class OrderedGoods
 {
     public function __construct(
-        private ProductRepositoryInterface $products,
+        private ProductDirectoryInterface $products,
         private TermsRepositoryInterface $terms,
     ) {
     }
@@ -65,12 +65,12 @@ final readonly class OrderedGoods
     private function termsOf(OrderLineInterface $line): ?SaleTerms
     {
         $itemId = $line->getItemReference() === null ? null : ShopAvailability::itemId(new ItemReference($line->getItemReference()));
-        $product = $itemId === null ? null : $this->products->get($itemId) ?? $this->products->ofVariant($itemId);
-        if ($product === null) {
+        $productId = $itemId === null ? null : $this->products->productIdOf($itemId);
+        if ($productId === null) {
             return null;
         }
-        $terms = $this->terms->ofProduct($product->getId());
+        $terms = $this->terms->ofProduct($productId);
 
-        return SaleTerms::of($terms[$itemId] ?? null, $terms[$product->getId()] ?? null);
+        return SaleTerms::of($terms[$itemId] ?? null, $terms[$productId] ?? null);
     }
 }

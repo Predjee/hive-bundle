@@ -10,10 +10,17 @@
 [![Downloads](https://img.shields.io/packagist/dt/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
 [![License](https://img.shields.io/github/license/Predjee/hive-bundle.svg)](https://github.com/Predjee/hive-bundle/blob/main/LICENSE)
 
-Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
-fields, drag them into place and say when a field or step shows, without touching code. The website renders them
-with Symfony Forms. Submissions, mails and webhooks are handled in the background, so the bundle runs on shared
-hosting. Payments are optional (`commerce.enabled`): a form without prices is a plain form.
+Forms, payments, a product catalogue and a shop for **Sulu 3**, each switched on only when you need it. It starts with
+forms: editors build them in a visual form builder in the Sulu admin, add steps and fields, drag them into place and say
+when a field or step shows, without touching code. The website renders them with Symfony Forms. Submissions, mails and
+webhooks are handled in the background, so the bundle runs on shared hosting.
+
+| Block | Switch on with | Gives you |
+|-------|----------------|-----------|
+| **Forms** | always on | Multi-step forms, submissions, mails, webhooks |
+| **Money** | `commerce.enabled` | Prices, Mollie or payment afterwards, VAT, discount codes, invoices, refunds |
+| **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
+| **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
@@ -36,13 +43,21 @@ changes only come in a major release and are listed in
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
-- **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
+- **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners, each with a
+  documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
+- **Your own markup:** `bin/console yiggle:hive:template` starts an override with only the block you want to change, and
+  the setup check tells you when an update changed its original
+  ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
 - **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
   house style, with fast search and filters. Off unless `catalog.enabled` is set.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
   reminder mails, all under one *Sales* menu (invoices, discount codes, shop settings, invoice layout). Off unless
   `commerce.enabled` is set.
+- **Shop (optional):** a price per product and variant with the lowest price of the last 30 days beside a reduction, a
+  cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with
+  a packing slip and tracking link, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
+  Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).
@@ -99,6 +114,8 @@ explains why.
    engine (`composer require cmsig/seal-loupe-adapter` on shared hosting) and build the index with
    `bin/console cmsig:seal:reindex --index=hive_catalog --drop`; see
    [Search and filters](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/search.md).
+   For the shop, also set `commerce.enabled` and `shop.enabled`; [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md)
+   takes you from a price to the first order.
 8. Grant the *Yiggle Hive* permissions to a role, add a form under *Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
 9. Add a form block to your page templates ([how](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.

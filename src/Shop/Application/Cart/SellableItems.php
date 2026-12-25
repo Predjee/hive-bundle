@@ -6,8 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
-use Yiggle\Hive\Catalog\Application\View\ProductViewBuilder;
-use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
@@ -20,8 +19,7 @@ use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 final readonly class SellableItems
 {
     public function __construct(
-        private ProductRepositoryInterface $products,
-        private ProductViewBuilder $views,
+        private ProductViewProviderInterface $products,
         private Prices $prices,
         private ShopAvailability $availability,
         private ClockInterface $clock,
@@ -43,7 +41,7 @@ final readonly class SellableItems
      */
     public function all(array $items, string $locale, ?string $ownOrder = null): array
     {
-        return $this->sellable($items, $this->views(array_values(array_unique($items)), $locale), $ownOrder);
+        return $this->sellable($items, $this->products->products(array_values(array_unique($items)), $locale), $ownOrder);
     }
 
     /**
@@ -55,7 +53,7 @@ final readonly class SellableItems
      */
     public function ofProducts(array $productIds, string $locale): array
     {
-        $products = $this->views($productIds, $locale);
+        $products = $this->products->products($productIds, $locale);
         $items = [];
         foreach ($products as $id => $product) {
             $itemIds = $product->identity->axes === [] ? [$id] : array_filter(array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $product->shownVariants()));
@@ -63,16 +61,6 @@ final readonly class SellableItems
         }
 
         return $this->sellable($items, $products, null);
-    }
-
-    /**
-     * @param list<string> $productIds
-     *
-     * @return array<string, ProductView> by product id
-     */
-    private function views(array $productIds, string $locale): array
-    {
-        return $this->views->buildAll([...$this->products->ofIds($productIds)], $locale);
     }
 
     /**

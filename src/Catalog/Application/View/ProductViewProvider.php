@@ -34,4 +34,10 @@ final readonly class ProductViewProvider implements ProductViewProviderInterface
 
         return $product === null || $variant === null ? null : $this->builder->build($product, $variant, $locale);
     }
+
+    #[\Override]
+    public function products(array $productIds, string $locale): array
+    {
+        return $this->builder->buildAll([...$this->products->ofIds($productIds)], $locale);
+    }
 }

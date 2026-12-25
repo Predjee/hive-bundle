@@ -17,7 +17,6 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\RejectedCatalogChange;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -26,6 +25,7 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\CreateDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\DeliveryMethodInput;
+use Yiggle\Hive\Shop\Application\Admin\Delivery\DeliveryMethodNotFound;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\ModifyDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\RemoveDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
@@ -125,7 +125,7 @@ final class DeliveryMethodAdminController
     {
         try {
             return $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
-        } catch (CatalogItemNotFound) {
+        } catch (DeliveryMethodNotFound) {
             throw new NotFoundHttpException();
         } catch (CatalogRuleViolation $refusal) {
             throw RejectedCatalogChange::of($refusal);

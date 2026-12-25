@@ -3,9 +3,9 @@
 > **Who is this for:** developers implementing or reviewing the `Shop` context.
 > **What you will know:** its tables, how long a cart lives, and where every line of an order comes from.
 
-This describes the shop as it is designed; of its tables, `hive_shop_prices`,
-`hive_shop_terms`, `hive_shop_carts`, `hive_shop_cart_lines` and `hive_reservations` are in the code. Terms are those of the
-[glossary](glossary.md).
+Terms are those of the [glossary](glossary.md). The shop reads the catalogue through `@api` types only: products as
+`ProductViewProviderInterface` gives them, ids through `ProductDirectoryInterface`, stock through `StockInterface` and
+`LowStockLevelsInterface`. It never queries the catalogue's tables.
 
 ## Tables
 
@@ -16,8 +16,7 @@ erDiagram
     catalogue_item ||--o{ hive_reservations : "held"
     hive_shop_carts ||--o{ hive_shop_cart_lines : "holds"
     catalogue_item ||--o{ hive_shop_cart_lines : "wanted"
-    hive_shop_shipping_methods ||--o{ hive_shop_shipping_rates : "costs per zone"
-    hive_shop_zones ||--o{ hive_shop_shipping_rates : "applies to"
+    hive_shop_delivery_methods ||--o{ order : "delivers"
     order ||--o| hive_shop_fulfilments : "is sent"
     order ||--o{ hive_shop_withdrawals : "is withdrawn from"
 ```
@@ -29,7 +28,7 @@ erDiagram
 | `hive_reservations` | the forms' own table, with `shop:` and the item's id: submission, units, held until, state, units short |
 | `hive_shop_carts` | hash of the random token in the visitor's cookie, last changed, and the submission and moment of the last order placed with it |
 | `hive_shop_cart_lines` | cart, product, item, units, and the name and price the visitor saw: to name what is gone and to say that a price changed, never to charge; one line per item |
-| `hive_shop_zones`, `hive_shop_shipping_methods`, `hive_shop_shipping_rates` | countries, ways to deliver, price per zone and from which order amount it is free |
+| `hive_shop_delivery_methods` | name per language, send or pick up, VAT category, and the prices as JSON: countries, price and from which amount it is free |
 | `hive_shop_fulfilments` | order, state, tracking link, moments |
 | `hive_shop_withdrawals` | order, what is withdrawn, moment received |
 
@@ -58,7 +57,7 @@ again.
 | Line | From | Priced |
 |------|------|--------|
 | Product | cart line | at the moment of ordering, never from the browser |
-| Shipping | chosen method and the country of delivery | from the zone's rate |
+| Delivery | chosen method and the country of delivery | from the method's price for that country |
 | Fee or extra | a price field on the checkout form | as in any form |
 | Discount | a discount code | over products and extras |
 

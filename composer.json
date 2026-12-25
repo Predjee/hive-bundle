@@ -1,7 +1,7 @@
 {
   "name": "yiggle/hive-bundle",
   "type": "symfony-bundle",
-  "description": "Multi-step forms for Sulu 3: visual builder, conditional fields, Mollie payments, email notifications and CSV export.",
+  "description": "Forms, payments, a product catalogue and a shop for Sulu 3: visual form builder, Mollie, invoices, search, cart and checkout.",
   "license": "MIT",
   "keywords": [
     "symfony-ux",
@@ -10,6 +10,9 @@
     "form-wizard",
     "multi-step-form",
     "form-builder",
+    "catalog",
+    "pim",
+    "webshop",
     "mollie"
   ],
   "homepage": "https://github.com/Predjee/hive-bundle",

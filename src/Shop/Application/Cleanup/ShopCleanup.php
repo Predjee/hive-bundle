@@ -6,8 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cleanup;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Catalog\Application\Activity\CatalogTrashInterface;
-use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 
@@ -22,8 +21,7 @@ final readonly class ShopCleanup
     public function __construct(
         private CartRepositoryInterface $carts,
         private OfferRepositoryInterface $offers,
-        private ProductRepositoryInterface $products,
-        private CatalogTrashInterface $trash,
+        private ProductDirectoryInterface $products,
         private ClockInterface $clock,
         #[Autowire(param: 'yiggle_hive.shop.cart_days')]
         private int $days,
@@ -37,7 +35,7 @@ final readonly class ShopCleanup
     {
         $carts = $this->carts->removeUnusedSince($this->clock->now()->modify(\sprintf('-%d days', $this->days)));
         // The offers are read first, so a product added meanwhile is never taken for a removed one.
-        $gone = array_values(array_diff($this->offers->productIds(), $this->products->ids(), $this->trash->productIds()));
+        $gone = $this->products->goneForGood($this->offers->productIds());
         $this->offers->removeOf($gone);
 
         return [
