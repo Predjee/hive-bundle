@@ -1662,18 +1662,17 @@
             position: sticky;
             top: 24px;
         }
+
+        .hive-catalog-product:not(:has(.hive-catalog-gallery)) {
+            grid-template-columns: minmax(0, 760px);
+            justify-content: center;
+        }
     }
 
     .hive-catalog-gallery {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
-    }
-
-    .hive-catalog-gallery.is-empty {
-        aspect-ratio: 1;
-        border-radius: var(--hive-radius-lg);
-        background: var(--hive-primary-soft);
     }
 
     .hive-catalog-gallery__image {
@@ -1845,6 +1844,24 @@
         overflow: hidden;
         border-radius: var(--hive-radius-md);
         background: var(--hive-primary-soft);
+    }
+
+    .hive-catalog-card__picture.is-empty {
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--hive-border);
+        background: var(--hive-bg);
+        color: var(--hive-muted);
+    }
+
+    /* A quiet picture sign, so an empty square reads as "no picture yet" rather than as a coloured block. */
+    .hive-catalog-card__picture.is-empty::after {
+        content: "";
+        width: 28%;
+        aspect-ratio: 1;
+        background: currentColor;
+        opacity: 0.35;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2'/%3E%3Cpath d='m21 16-5-5-9 9'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
     .hive-catalog-card__picture img {
