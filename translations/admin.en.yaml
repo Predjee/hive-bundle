@@ -1133,26 +1133,28 @@ yiggle_hive:
         enabled: 'No product is active.'
         disabled: 'No product is switched off.'
         incomplete: 'Every product is complete in this language.'
+        low: 'No product is running low.'
         sold_out: 'Nothing is sold out.'
       view:
         all: All
         enabled: Active
         disabled: 'Switched off'
         incomplete: 'Incomplete'
+        low: 'Running low'
         sold_out: 'Sold out'
       badge_disabled: 'Switched off'
       badge_incomplete: 'Incomplete: {filled} of {required}'
       badge_missing: 'Missing: {names}{more, plural, =0 {} other { and # more}}'
       badge_no_variant: 'No complete variant yet'
       badge_sold_out: 'Sold out'
-      badge_low: 'Low: {onHand} left'
+      badge_low: 'Low: {left} left'
       variant_count: '{count, plural, one {# variant} other {# variants}}'
       no_name: 'No name in this language'
     setup:
       page: 'On the product page'
       stock: 'Stock'
       low_stock_at: 'Running low at'
-      low_stock_at_info: 'Products with this many or fewer left get the badge Low in the product list. Empty: never.'
+      low_stock_at_info: 'A product or variant with this many or fewer left is under Running low in the product list. With the shop on you also get a mail as soon as an order reaches that number. Empty: never.'
       product_types: 'Product types'
       properties: 'Properties'
       add_property: 'Add property'
@@ -2296,6 +2298,11 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {There are no products yet.} one {# product} other {# products}}{incomplete, plural, =0 {, all complete in {locale}.} other {; # not complete yet in {locale}.}}'
         types: '{types, plural, =0 {No product types yet: adding a product creates its type.} one {Products use # product type; a new one is made when you add a product.} other {Products use # product types; a new one is made when you add a product.}}'
   shop:
+    low_stock:
+      subject: 'Running low: {name}'
+      subject_more: 'Running low: {name} and more'
+      body: "After a new order only a few are left of:\n\n{items}\n\nIn the catalogue, Running low lists everything to order again. The product type says from which number you get this message."
+      line: '{name}: {left} left'
     mails:
       title: 'Mails about the order'
       info: 'Go to the customer when you send an order or get it ready and leave "Tell the customer by email" on.'

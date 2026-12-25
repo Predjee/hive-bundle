@@ -120,6 +120,7 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
                 'enabled' => 3,
                 'disabled' => 1,
                 'incomplete' => 0,
+                'low' => 0,
                 'sold_out' => 0,
             ],
             array_column($data['counts'], 'count', 'key'),

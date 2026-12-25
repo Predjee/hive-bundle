@@ -12,7 +12,7 @@ const LOOKS = {
   missing: ({ names, more }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_missing', { names, more }) }),
   no_variant: () => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_no_variant') }),
   sold_out: () => ({ tone: 'danger', label: translate('yiggle_hive.catalog.product.badge_sold_out') }),
-  low: ({ onHand }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_low', { onHand }) }),
+  low: ({ left }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_low', { left }) }),
 };
 
 /** *Switched off*, *Missing: Description*, *Sold out* or *Low: 2 left*, the flags a product carries. */

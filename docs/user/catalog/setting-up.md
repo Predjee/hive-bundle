@@ -58,7 +58,8 @@ A product type says which properties its products have, such as *T-shirt*.
    properties instead, or take them out of the type if its products need neither. Neither is listed again among the
    product's details, and neither are the values a variant is chosen by. Search engine texts are on each product, see
    [Products and variants](products.md#search-engines).
-5. Under **Stock**, **Running low at** marks products of this type with that many units or fewer left as *Low* in the
-   product list. Leave it empty to never mark them.
+5. Under **Stock**, **Running low at** puts products and variants of this type with that many units or fewer left under
+   *Running low* in the product list. With the shop on, the order that reaches the number also sends a mail to *Email
+   address for invoices* in the shop settings. Leave it empty for neither.
 
 Saved changes apply at once. A refused change says what to do instead, in the admin's language.

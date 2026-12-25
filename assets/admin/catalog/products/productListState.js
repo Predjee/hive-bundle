@@ -1,6 +1,6 @@
 // No React or Sulu, so node tests cover it.
 
-export const KNOWN_CHIPS = ['all', 'enabled', 'disabled', 'incomplete', 'sold_out'];
+export const KNOWN_CHIPS = ['all', 'enabled', 'disabled', 'incomplete', 'low', 'sold_out'];
 
 export const NO_FILTERS = Object.freeze({});
 
@@ -9,6 +9,7 @@ const VIEW_FILTERS = {
   enabled: { enabled: 'yes' },
   disabled: { enabled: 'no' },
   incomplete: { complete: 'no' },
+  low: { stock: ['low'] },
   sold_out: { stock: ['sold_out'] },
 };
 
@@ -82,8 +83,8 @@ export function rowBadges(row) {
   }
   if (row?.stock === 'sold_out') {
     badges.push({ kind: 'sold_out' });
-  } else if (row?.stock === 'low' && Number.isInteger(row.onHand)) {
-    badges.push({ kind: 'low', onHand: row.onHand });
+  } else if (row?.stock === 'low' && Number.isInteger(row.lowLeft)) {
+    badges.push({ kind: 'low', left: row.lowLeft });
   }
 
   return badges;

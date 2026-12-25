@@ -1133,26 +1133,28 @@ yiggle_hive:
         enabled: 'Geen product staat aan.'
         disabled: 'Geen product staat uit.'
         incomplete: 'Elk product is compleet in deze taal.'
+        low: 'Geen product is bijna op.'
         sold_out: 'Niets is uitverkocht.'
       view:
         all: Alle
         enabled: Actief
         disabled: 'Uitgezet'
         incomplete: 'Onvolledig'
+        low: 'Bijna op'
         sold_out: 'Uitverkocht'
       badge_disabled: 'Uitgezet'
       badge_incomplete: 'Onvolledig: {filled} van {required}'
       badge_missing: 'Ontbreekt: {names}{more, plural, =0 {} other { en nog #}}'
       badge_no_variant: 'Nog geen complete variant'
       badge_sold_out: 'Uitverkocht'
-      badge_low: 'Bijna op: nog {onHand}'
+      badge_low: 'Bijna op: nog {left}'
       variant_count: '{count, plural, one {# variant} other {# varianten}}'
       no_name: 'Geen naam in deze taal'
     setup:
       page: 'Op de productpagina'
       stock: 'Voorraad'
       low_stock_at: 'Bijna op bij'
-      low_stock_at_info: 'Producten met zoveel of minder over krijgen in de productlijst het label Bijna op. Leeg: nooit.'
+      low_stock_at_info: 'Een product of variant met zoveel of minder over staat in de productlijst onder Bijna op. Met de winkel aan krijg je er ook een mail over zodra een bestelling dat aantal bereikt. Leeg: nooit.'
       product_types: 'Producttypes'
       properties: 'Eigenschappen'
       add_property: 'Eigenschap toevoegen'
@@ -2296,6 +2298,11 @@ yiggle_hive:
         incomplete: '{total, plural, =0 {Er zijn nog geen producten.} one {# product} other {# producten}}{incomplete, plural, =0 {, allemaal compleet in {locale}.} other {; # nog niet compleet in {locale}.}}'
         types: '{types, plural, =0 {Nog geen producttypen: een nieuw product maakt zijn type aan.} one {Producten gebruiken # producttype; een nieuw maak je bij het toevoegen van een product.} other {Producten gebruiken # producttypen; een nieuw maak je bij het toevoegen van een product.}}'
   shop:
+    low_stock:
+      subject: 'Bijna op: {name}'
+      subject_more: 'Bijna op: {name} en meer'
+      body: "Na een nieuwe bestelling is er nog maar weinig van:\n\n{items}\n\nIn de catalogus staat onder Bijna op alles wat je kunt bijbestellen. Bij het producttype stel je in vanaf welk aantal je dit bericht krijgt."
+      line: '{name}: nog {left}'
     mails:
       title: 'Mails over de bestelling'
       info: 'Gaan naar de klant als je een bestelling verstuurt of klaarzet en "Laat het de klant per e-mail weten" aan laat staan.'

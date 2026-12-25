@@ -12,6 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
+use Yiggle\Hive\Shop\Application\Stock\LowStockMailerInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
@@ -32,6 +33,7 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
+use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
 
@@ -68,6 +70,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(DeliveryMethodRepositoryInterface::class, DoctrineDeliveryMethodRepository::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
     $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);
+    $services->alias(LowStockMailerInterface::class, LowStockMailer::class);
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);

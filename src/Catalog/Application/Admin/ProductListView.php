@@ -15,6 +15,7 @@ enum ProductListView: string
     case Enabled = 'enabled';
     case Disabled = 'disabled';
     case Incomplete = 'incomplete';
+    case Low = 'low';
     case SoldOut = 'sold_out';
 
     public static function fromQuery(string $chip): self
@@ -34,7 +35,8 @@ enum ProductListView: string
             self::Enabled => $filter->standing(true, null),
             self::Disabled => $filter->standing(false, null),
             self::Incomplete => $filter->standing(null, false),
-            self::SoldOut => $filter->onlySoldOut(),
+            self::Low => $filter->inStock(StockStanding::Low),
+            self::SoldOut => $filter->inStock(StockStanding::SoldOut),
         };
     }
 }

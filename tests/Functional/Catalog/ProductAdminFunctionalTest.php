@@ -149,6 +149,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
             'imageId' => null,
             'onHand' => null,
             'stock' => null,
+            'lowLeft' => null,
         ]], $list['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS], 'The product holds one required value, its name; its variants count their own.');
     }
 

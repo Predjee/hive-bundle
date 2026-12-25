@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
+use Yiggle\Hive\Catalog\Application\Admin\StockStanding;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
@@ -29,6 +30,15 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
         . ' AND NOT EXISTS (SELECT remaining.itemId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock remaining WHERE remaining.product = product AND remaining.onHand > 0)'
         . ' AND NOT EXISTS (SELECT uncounted.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Variant uncounted WHERE uncounted.product = product AND NOT EXISTS (SELECT own.itemId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock own WHERE own.variant = uncounted))';
 
+    /**
+     * An item at or below its type's number.
+     */
+    private const string LOW = 'EXISTS (SELECT low.itemId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock low, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType lowType'
+        . ' WHERE low.product = product AND lowType = product.productType AND low.onHand <= lowType.lowStockAt)';
+
+    private const string LEAST_LEFT = '(SELECT MIN(lowest.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock lowest, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType lowestType'
+        . ' WHERE lowest.product = product AND lowestType = product.productType AND lowest.onHand <= lowestType.lowStockAt) AS lowLeft';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -43,7 +53,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             ->addSelect('completeness.filled AS filled', 'completeness.required AS required', 'completeness.complete AS complete', 'completeness.missing AS missing')
             ->addSelect('(SELECT SUM(stock.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stock WHERE stock.product = product) AS onHand')
             ->addSelect('(SELECT COUNT(stockItem.itemId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stockItem WHERE stockItem.product = product) AS counted')
-            ->addSelect('(SELECT type.lowStockAt FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType type WHERE type = product.productType) AS lowStockAt')
+            ->addSelect(self::LEAST_LEFT)
             ->addSelect('(SELECT MIN(image.referenceId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ValueRow image, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductTypeAttribute imageRole WHERE image.product = product AND image.variant IS NULL AND image.position = 0 AND image.locale IN (:locale, :allLocales) AND imageRole.productType = product.productType AND imageRole.attribute = image.attribute AND imageRole.role = :imageRole) AS imageId')
             ->setParameter('allLocales', ValueKey::ALL_LOCALES)
             ->setParameter('imageRole', AttributeRole::Image->value)
@@ -80,7 +90,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     /**
      * @param array<array-key, mixed> $rows
      *
-     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, missing: list<string>, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string}>
+     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, missing: list<string>, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string, lowLeft: ?int}>
      */
     private function rows(array $rows): array
     {
@@ -113,26 +123,27 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     }
 
     /**
-     * What is left of a product whose every item is counted, and whether that is none or running low.
+     * What is left of a product whose every item is counted, whether that is none, and the least left of an item that
+     * runs low.
      *
      * @param array<array-key, mixed> $row
      *
-     * @return array{onHand: ?int, stock: ?string}
+     * @return array{onHand: ?int, stock: ?string, lowLeft: ?int}
      */
     private static function stock(array $row): array
     {
         $allCounted = (int) $row['counted'] > 0 && (int) $row['counted'] >= max(1, (int) $row['variants']);
         $onHand = $allCounted ? (int) $row['onHand'] : null;
-        $low = is_numeric($row['lowStockAt'] ?? null) ? (int) $row['lowStockAt'] : null;
+        $lowLeft = is_numeric($row['lowLeft'] ?? null) ? (int) $row['lowLeft'] : null;
 
         return [
             'onHand' => $onHand,
             'stock' => match (true) {
-                $onHand === null => null,
-                $onHand === 0 => 'sold_out',
-                $low !== null && $onHand <= $low => 'low',
+                $onHand === 0 => StockStanding::SoldOut->value,
+                $lowLeft !== null => StockStanding::Low->value,
                 default => null,
             },
+            'lowLeft' => $lowLeft,
         ];
     }
 
@@ -184,9 +195,11 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
 
     private function narrow(QueryBuilder $query, ProductListFilter $filter): void
     {
-        if ($filter->soldOut) {
-            $query->andWhere(self::SOLD_OUT);
-        }
+        match ($filter->stock) {
+            StockStanding::SoldOut => $query->andWhere(self::SOLD_OUT),
+            StockStanding::Low => $query->andWhere(self::LOW),
+            null => null,
+        };
         if ($filter->complete !== null) {
             $query->andWhere('COALESCE(completeness.complete, false) = :complete')->setParameter('complete', $filter->complete);
         }

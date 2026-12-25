@@ -189,6 +189,13 @@ final class StockFunctionalTest extends CatalogFunctionalTestCase
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame(['SOLD'], array_column($data['_embedded']['hive_catalog_products'], 'sku'));
         self::assertSame(1, array_column($data['counts'], 'count', 'key')['sold_out']);
+
+        $this->client->request('GET', '/admin/api/hive/catalog/products?locale=en&chip=low');
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame([
+            'LOW' => 2,
+            'SOLD' => 0,
+        ], array_column($data['_embedded']['hive_catalog_products'], 'lowLeft', 'sku'), 'What is sold out has to be ordered again too.');
     }
 
     /**

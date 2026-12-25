@@ -62,9 +62,10 @@ open it; *Delete* is on the product.
 
 - **Search** finds a product by name or article number, and by the texts of every property when the search index is
   on.
-- **Show** picks *All*, *Active*, *Switched off*, *Incomplete* or *Sold out*, each with how many products there are.
-- A product whose stock is counted says *Sold out* when nothing is left, and *Low: 2 left* when no more are left than
-  its product type's *Running low at*. A product with variants is sold out only when every variant is counted and
+- **Show** picks *All*, *Active*, *Switched off*, *Incomplete*, *Running low* or *Sold out*, each with how many products there are.
+- A product whose stock is counted says *Sold out* when nothing is left, and *Low: 2 left* when no more are left of it,
+  or of one of its variants, than its product type's *Running low at*. *Running low* lists all of those, sold out ones
+  included: what to order again. A product with variants is sold out only when every variant is counted and
   none is left.
 - **Filter** narrows the list by **product type**, **category** (a category also finds the products in its
   subcategories) and every property marked *Use as filter* that has choices, such as *Colour*. Pick several values of

@@ -37,6 +37,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   much more to order. `SourceOption::asSurcharge()` marks a price of your own as one that comes on top.
 - **Your own words in the mails about an order.** The *Emails* tab of a form that sells products holds the subject and
   text of the mails that say an order was sent or is ready. `StatusMailFields` gives a mail of your own the same fields.
+- **Low stock.** The product list has a view *Running low* with everything to order again, a variant included, and the
+  order that reaches the number mails the shop. Your code can listen to `StockRanLowEvent`.
 - **Own messages above the order summary.** Implement
   `Pricing\Application\OrderSummary\OrderSummaryNoticeProviderInterface`.
 - **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes. Two new
