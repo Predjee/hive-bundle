@@ -2374,6 +2374,14 @@
         cursor: pointer;
     }
 
+    /* A connected shop's button is a link to that shop. */
+    a.hive-catalog-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
     .hive-catalog-button:hover {
         background: var(--hive-primary-dark);
     }
