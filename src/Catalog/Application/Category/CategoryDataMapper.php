@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Category;
 
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategorySeoInput;
 use Yiggle\Hive\Catalog\Application\Admin\SetupFields;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilter;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -55,11 +56,11 @@ final readonly class CategoryDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function create(CategoryInput $input, string $locale, ?string $parentId = null): Category
+    public function create(CategoryInput $input, CategorySeoInput $seo, string $locale, ?string $parentId = null): Category
     {
         $names = SetupFields::label(Labels::of([]), $locale, $input->name, 'name');
         $category = Category::create($this->parent($parentId), $names, $this->slugs($input, $locale, []));
-        $this->apply($category, $input, $locale);
+        $this->apply($category, $input, $seo, $locale);
 
         return $category;
     }
@@ -67,10 +68,10 @@ final readonly class CategoryDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(Category $category, CategoryInput $input, string $locale): void
+    public function apply(Category $category, CategoryInput $input, CategorySeoInput $seo, string $locale): void
     {
         $category->rename(SetupFields::label($category->getNames(), $locale, $input->name, 'name'), $this->slugs($input, $locale, $category->getSlugs()));
-        $category->describeForSearch($locale, SearchAppearance::of($input->seoTitle, $input->seoDescription, $input->seoNoIndex, $input->seoHideInSitemap));
+        $category->describeForSearch($locale, SearchAppearance::of($seo->seoTitle, $seo->seoDescription, $seo->seoNoIndex, $seo->seoHideInSitemap));
         if ($input->position !== null) {
             $category->moveTo($input->position);
         }

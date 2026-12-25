@@ -15,6 +15,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeRolesInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductTypeMessage;
@@ -67,20 +68,20 @@ final class ProductTypeAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_product_types_create', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::ADD)]
-    public function create(#[MapRequestPayload] ProductTypeInput $input, Request $request): JsonResponse
+    public function create(#[MapRequestPayload] ProductTypeInput $input, #[MapRequestPayload] ProductTypeRolesInput $roles, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new CreateProductTypeMessage($input, $locale), ProductType::class);
+        $type = $this->writer->write(new CreateProductTypeMessage($input, $locale, $roles), ProductType::class);
 
         return new JsonResponse($this->data($type, $locale), Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_update', methods: ['PUT'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, #[MapRequestPayload] ProductTypeInput $input, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] ProductTypeInput $input, #[MapRequestPayload] ProductTypeRolesInput $roles, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new ModifyProductTypeMessage($id, $input, $locale), ProductType::class);
+        $type = $this->writer->write(new ModifyProductTypeMessage($id, $input, $locale, $roles), ProductType::class);
         $response = new JsonResponse($this->data($type, $locale));
         // Once the change is saved, as a worker or this request counts the products against it.
         $this->bus->dispatch(new RefreshCompleteness($id));

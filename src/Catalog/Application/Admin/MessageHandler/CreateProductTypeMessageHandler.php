@@ -28,7 +28,7 @@ final readonly class CreateProductTypeMessageHandler
 
     public function __invoke(CreateProductTypeMessage $message): ProductType
     {
-        $entity = $this->mapper->create($message->input, $message->locale);
+        $entity = $this->mapper->create($message->input, $message->roles, $message->locale);
         $this->productTypes->add($entity);
 
         $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale, true));

@@ -155,7 +155,7 @@ final class Product
     {
         $this->productType->guardValue($attribute, $variant === null ? $this->productType->productLevel() : ProductLevel::Variant, $locale);
         $key = new ValueKey($variant?->getId() ?? $this->id, $attribute->getId(), $locale);
-        ValueRows::replace($this->values, $key, $value, $parts, fn (string $part, int $position): ValueRow => new ValueRow($this, $variant, $key->ownerId, $attribute, $locale, $part, $position), $option);
+        ValueRows::replace($this->values, $key, $value, $parts, fn (string $part, int $position): ValueRow => new ValueRow($this, $variant, $key, $attribute, $part, $position), $option);
     }
 
     /**

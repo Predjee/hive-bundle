@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Admin\Input;
 
-use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
-use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 
 /**
- * A product type: its properties in order, the axes its variants differ in, and which property plays which role.
- * A list left out keeps what the type has; the roles are always the ones sent.
+ * A product type: its properties in order and the axes its variants differ in. A list left out keeps what the type has.
  *
  * @internal
  */
@@ -28,22 +25,7 @@ final readonly class ProductTypeInput
         #[Assert\All([new Assert\Type('string')])]
         public ?array $axes = null,
         public ?string $externalId = null,
-        #[SerializedName('role_image')]
-        public ?string $imageRole = null,
-        #[SerializedName('role_description')]
-        public ?string $descriptionRole = null,
         public int|string|null $lowStockAt = null,
     ) {
-    }
-
-    /**
-     * @return array<string, string> the property id per role, for the roles given
-     */
-    public function roles(): array
-    {
-        return array_filter([
-            AttributeRole::Image->value => $this->imageRole,
-            AttributeRole::Description->value => $this->descriptionRole,
-        ], static fn (?string $id): bool => $id !== null && $id !== '');
     }
 }

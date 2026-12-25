@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Catalog;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeRolesInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
@@ -83,8 +84,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'attributes' => [[
                 'attribute' => $story->getId(),
             ]],
-            'role_description' => $story->getId(),
-        ]), 'en'));
+        ]), 'en', new ProductTypeRolesInput(descriptionRole: $story->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $book = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'BK-1',
@@ -115,8 +115,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'attributes' => [[
                 'attribute' => $note->getId(),
             ]],
-            'role_description' => $note->getId(),
-        ]), 'en'));
+        ]), 'en', new ProductTypeRolesInput(descriptionRole: $note->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $card = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'CA-1',

@@ -29,7 +29,7 @@ final readonly class ModifyCategoryMessageHandler
     public function __invoke(ModifyCategoryMessage $message): Category
     {
         $category = $this->categories->get($message->id) ?? throw CatalogItemNotFound::of('category', $message->id);
-        $this->mapper->apply($category, $message->input, $message->locale);
+        $this->mapper->apply($category, $message->input, $message->seo, $message->locale);
         $this->mapper->offerFilters($category, $message->filters);
         $this->events->dispatch(new CategoryChangedEvent($category->getId(), $message->locale));
         return $category;

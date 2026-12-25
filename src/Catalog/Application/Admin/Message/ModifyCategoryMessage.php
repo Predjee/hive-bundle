@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Message;
 
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryFiltersInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategorySeoInput;
 
 /**
  * The handler returns the changed category.
@@ -19,6 +20,7 @@ final readonly class ModifyCategoryMessage
         public CategoryInput $input,
         public string $locale,
         public CategoryFiltersInput $filters = new CategoryFiltersInput(),
+        public CategorySeoInput $seo = new CategorySeoInput(),
     ) {
     }
 }

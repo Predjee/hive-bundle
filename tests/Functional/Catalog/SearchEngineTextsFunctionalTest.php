@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
 use Yiggle\Hive\Catalog\Application\Admin\Input\CategoryInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\CategorySeoInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
@@ -98,14 +99,11 @@ final class SearchEngineTextsFunctionalTest extends CatalogFunctionalTestCase
     {
         $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [
             'name' => 'Prints',
-            'seoTitle' => 'Art prints',
-            'seoHideInSitemap' => true,
-        ]), 'en'));
+        ]), 'en', seo: new CategorySeoInput(seoTitle: 'Art prints', seoHideInSitemap: true)));
         self::assertInstanceOf(Category::class, $category);
         $this->dispatch(new ModifyCategoryMessage($category->getId(), $this->input(CategoryInput::class, [
             'name' => 'Prints',
-            'seoDescription' => 'Posters and prints',
-        ]), 'en'));
+        ]), 'en', seo: new CategorySeoInput(seoDescription: 'Posters and prints')));
 
         $this->client->request('GET', '/admin/api/hive/catalog/categories/' . $category->getId() . '?locale=en');
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);

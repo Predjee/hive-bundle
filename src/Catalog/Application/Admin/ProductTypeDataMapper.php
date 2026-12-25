@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Admin;
 
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeAttributeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
+use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeRolesInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -38,13 +39,13 @@ final readonly class ProductTypeDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function create(ProductTypeInput $input, string $locale): ProductType
+    public function create(ProductTypeInput $input, ProductTypeRolesInput $roles, string $locale): ProductType
     {
         $labels = SetupFields::label(Labels::of([]), $locale, $input->label, 'label');
         $code = Code::chosen($input->code, $labels, fn (string $code): bool => $this->productTypes->getByCode($code) instanceof ProductType);
         $name = $this->basics->name();
         $productType = ProductType::define($code, $labels, $name);
-        $this->apply($productType, $input, $locale);
+        $this->apply($productType, $input, $roles, $locale);
         $this->startWithBasics($productType);
 
         return $productType;
@@ -81,7 +82,7 @@ final readonly class ProductTypeDataMapper
     /**
      * @throws CatalogRuleViolation
      */
-    public function apply(ProductType $productType, ProductTypeInput $input, string $locale): void
+    public function apply(ProductType $productType, ProductTypeInput $input, ProductTypeRolesInput $roles, string $locale): void
     {
         $productType->relabel(SetupFields::label($productType->getLabels(), $locale, $input->label, 'label'));
         if ($input->attributes !== null) {
@@ -90,7 +91,7 @@ final readonly class ProductTypeDataMapper
         if ($input->axes !== null) {
             $this->varyIn($productType, array_map($this->axis(...), $input->axes));
         }
-        $productType->assignRoles(array_map($this->attribute(...), $input->roles()));
+        $productType->assignRoles(array_map($this->attribute(...), $roles->roles()));
         // The setup form always sends the whole type, and Sulu leaves an emptied number out: missing is empty.
         $productType->markLowStockAt(ChangeFields::count([
             'lowStockAt' => $input->lowStockAt,

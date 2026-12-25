@@ -27,7 +27,7 @@ final readonly class CreateCategoryMessageHandler
 
     public function __invoke(CreateCategoryMessage $message): Category
     {
-        $category = $this->mapper->create($message->input, $message->locale, $message->parentId);
+        $category = $this->mapper->create($message->input, $message->seo, $message->locale, $message->parentId);
         $this->mapper->offerFilters($category, $message->filters);
         $this->categories->add($category);
         $this->events->dispatch(new CategoryCreatedEvent($category->getId(), $message->locale));

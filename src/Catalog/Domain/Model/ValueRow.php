@@ -64,6 +64,12 @@ final class ValueRow
     #[ORM\Column(name: 'json_value', type: Types::JSON, nullable: true)]
     private ?array $jsonValue = null;
 
+    #[ORM\Column(name: 'owner_id', length: 36)]
+    private string $ownerId;
+
+    #[ORM\Column(length: 15)]
+    private string $locale;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Product::class, inversedBy: 'values')]
         #[ORM\JoinColumn(name: 'product_id', nullable: false, onDelete: 'CASCADE')]
@@ -71,18 +77,17 @@ final class ValueRow
         #[ORM\ManyToOne(targetEntity: Variant::class)]
         #[ORM\JoinColumn(name: 'variant_id', nullable: true, onDelete: 'CASCADE')]
         private ?Variant $variant,
-        #[ORM\Column(name: 'owner_id', length: 36)]
-        private string $ownerId,
+        ValueKey $key,
         #[ORM\ManyToOne(targetEntity: Attribute::class)]
         #[ORM\JoinColumn(name: 'attribute_id', nullable: false, onDelete: 'RESTRICT')]
         private Attribute $attribute,
-        #[ORM\Column(length: 15)]
-        private string $locale,
         #[ORM\Column(length: 30)]
         private string $part,
         #[ORM\Column(type: Types::SMALLINT)]
         private int $position,
     ) {
+        $this->ownerId = $key->ownerId;
+        $this->locale = $key->locale;
     }
 
     /**

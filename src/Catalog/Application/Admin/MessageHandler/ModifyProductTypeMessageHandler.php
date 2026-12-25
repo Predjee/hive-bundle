@@ -30,7 +30,7 @@ final readonly class ModifyProductTypeMessageHandler
     public function __invoke(ModifyProductTypeMessage $message): ProductType
     {
         $entity = $this->productTypes->get($message->id) ?? throw CatalogItemNotFound::of('product type', $message->id);
-        $this->mapper->apply($entity, $message->input, $message->locale);
+        $this->mapper->apply($entity, $message->input, $message->roles, $message->locale);
 
         $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale));
         return $entity;
