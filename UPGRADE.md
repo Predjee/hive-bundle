@@ -18,6 +18,11 @@
 4. **Your own `catalog/_listing.html.twig`, `_card.html.twig` or `product.html.twig`.** To show prices, a list passes
    `extra: hive_product_cards(products)[product.id]|default('')` to its cards, a card prints `extra`, and the block
    `selling` prints `hive_product_selling(product, variant)`.
+5. **The cart, with the shop on.** Add the Stimulus controllers `cart` and `cart-count` of `@yiggle/hive-bundle` to
+   `assets/controllers.json` (Symfony Flex does it on `composer update`), and print `{{ hive_cart_link() }}` in your
+   site's header. Without `symfony/scheduler`, run `yiggle:hive:clean-shop` daily.
+6. **Links to the product search** on a site in several languages: use `/_hive/<language>/catalog/search`. The address
+   without a language keeps working and answers in the default one.
 
 ## 0.8 to 0.9
 

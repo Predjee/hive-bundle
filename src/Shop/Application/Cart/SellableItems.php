@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Application\Cart;
+
+use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Catalog\Application\View\ProductViewBuilder;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Price\Prices;
+use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
+
+/**
+ * What is for sale now: shown on the website in the language, with a price. Everything a cart shows or orders is
+ * looked up here, never taken from the browser.
+ *
+ * @internal
+ */
+final readonly class SellableItems
+{
+    public function __construct(
+        private ProductRepositoryInterface $products,
+        private ProductViewBuilder $views,
+        private Prices $prices,
+        private ShopAvailability $availability,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    public function one(string $productId, string $itemId, string $locale): ?SellableItem
+    {
+        return $this->all([
+            $itemId => $productId,
+        ], $locale)[$itemId] ?? null;
+    }
+
+    /**
+     * @param array<string, string> $items product id by item id
+     *
+     * @return array<string, SellableItem> by item id; one that is not for sale is left out
+     */
+    public function all(array $items, string $locale): array
+    {
+        $productIds = array_values(array_unique($items));
+        $products = [];
+        foreach ($this->products->ofIds($productIds) as $product) {
+            $products[$product->getId()] = $this->views->build($product, null, $locale);
+        }
+        $histories = $this->prices->histories($productIds);
+        $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)));
+
+        $sellable = [];
+        foreach ($items as $itemId => $productId) {
+            $product = $products[$productId] ?? null;
+            $shown = $product === null ? null : self::shown($product, $itemId);
+            $price = $histories[$productId]->of($itemId, $this->clock->now());
+            if ($product !== null && $shown !== null && $price !== null) {
+                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price, $left[$itemId] ?? null);
+            }
+        }
+
+        return $sellable;
+    }
+
+    private static function shown(ProductView $product, string $itemId): ?ProductView
+    {
+        if (! $product->isShown()) {
+            return null;
+        }
+        if ($product->identity->axes === []) {
+            return $product->id() === $itemId ? $product : null;
+        }
+
+        return array_find($product->shownVariants(), static fn (ProductView $variant): bool => $variant->identity->variantId === $itemId);
+    }
+}

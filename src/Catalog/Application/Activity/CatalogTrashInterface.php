@@ -17,4 +17,9 @@ interface CatalogTrashInterface
     public function product(Product $product, string $title): void;
 
     public function category(Category $category): void;
+
+    /**
+     * @return list<string> the products that can still be restored
+     */
+    public function productIds(): array;
 }

@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Application\Cart;
+
+use Yiggle\Hive\Shop\Domain\Model\Cart;
+use Yiggle\Hive\Shop\Domain\Model\CartLine;
+use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
+
+/**
+ * Changes a cart. The browser says which item and how many; name, price and what is left are looked up.
+ *
+ * @internal
+ */
+final readonly class CartEditor
+{
+    public function __construct(
+        private CartRepositoryInterface $carts,
+        private SellableItems $items,
+    ) {
+    }
+
+    /**
+     * Adds units to those already in the cart.
+     */
+    public function add(string $token, string $productId, string $itemId, int $units, string $locale): AddedToCart
+    {
+        $item = $this->items->one($productId, $itemId, $locale);
+        if ($item === null || $item->isSoldOut()) {
+            return AddedToCart::Unavailable;
+        }
+
+        return $this->carts->change($token, static function (Cart $cart) use ($item, $units): AddedToCart {
+            $line = $cart->line($item->id);
+            if ($line === null && $cart->isFull()) {
+                return AddedToCart::Full;
+            }
+            $wanted = ($line?->getUnits() ?? 0) + self::within($units);
+            $possible = $item->atMost(self::within($wanted));
+            $cart->want($item->product->id(), $item->id, $item->name(), $possible, $item->price);
+
+            return $possible < $wanted ? AddedToCart::Fewer : AddedToCart::Added;
+        });
+    }
+
+    /**
+     * Sets the units of the lines the visitor changed; zero removes one. More than is left becomes what is left. A line
+     * that is not for sale can only be removed. The price shown with it counts as seen from now on.
+     *
+     * @param array<string, int> $units by item id
+     */
+    public function change(string $token, array $units, string $locale): void
+    {
+        $cart = $this->carts->find($token);
+        if ($cart === null) {
+            return;
+        }
+        $items = $this->items->all(self::itemsOf($cart), $locale);
+        $this->carts->change($token, static function (Cart $cart) use ($units, $items): void {
+            foreach (array_intersect_key($units, self::itemsOf($cart)) as $itemId => $wanted) {
+                $item = $items[$itemId] ?? null;
+                if ($wanted < 1) {
+                    $cart->remove($itemId);
+                } elseif ($item !== null && ! $item->isSoldOut()) {
+                    $cart->want($item->product->id(), $itemId, $item->name(), $item->atMost(self::within($wanted)), $item->price);
+                }
+            }
+        });
+    }
+
+    /**
+     * @return array<string, string> product id by item id
+     */
+    private static function itemsOf(Cart $cart): array
+    {
+        $lines = $cart->getLines();
+
+        return array_combine(array_map(static fn (CartLine $line): string => $line->getItemId(), $lines), array_map(static fn (CartLine $line): string => $line->getProductId(), $lines));
+    }
+
+    private static function within(int $units): int
+    {
+        return max(1, min(Cart::MAX_UNITS, $units));
+    }
+}

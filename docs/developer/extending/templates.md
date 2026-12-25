@@ -47,6 +47,10 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value. The list is the Turbo frame `hive-catalog-listing`: the filters inside it and a search form with `data-turbo-frame="hive-catalog-listing"` submit into it, a page that sets block `catalog_live` to `true` gets the `catalog-search` controller that submits them as the visitor types or ticks, and a link that leaves the list carries `data-turbo-frame="_top"`. The count keeps `data-yiggle--hive-bundle--catalog-search-target="count"` so it is read out |
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
 | `shop/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
+| `shop/_order.html.twig` | *Add to cart* on a product's page, or the hint to choose a variant first: `url`, `product`, `item` and `max`. The page is cached for every visitor, so show nothing of one visitor in it. The form submits into the Turbo frame `hive-cart-added` |
+| `shop/cart.html.twig`, `shop/_cart_line.html.twig` | The cart: `cart` is a `CartView` (`lines`, `total`, `units`, `orderable`), a line a `CartLineView` (`name`, `units`, `item`, `total`, `was` when the price changed, `onlyLeft`, `tooMany`, `forSale`). Blocks `empty` and `checkout`. A changed number redraws the Turbo frame `hive-cart` |
+| `shop/_added.html.twig` | What came of adding to or changing the cart, below the button and on the cart |
+| `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
@@ -313,6 +317,30 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `shop_price_amount` | `hive-shop-price__amount` |
 | `shop_price_before` | `hive-shop-price__before` |
 | `shop_price_note` | `hive-shop-price__note` |
+| `shop_order` | `hive-shop-order` |
+| `shop_order_units` | `hive-shop-order__units` |
+| `shop_order_button` | `hive-shop-order__button` |
+| `shop_order_hint` | `hive-shop-order__hint` |
+| `shop_added` | `hive-shop-order__added` |
+| `shop_notice` | `hive-shop-notice` |
+| `cart` | `hive-cart` |
+| `cart_frame` | `hive-cart__frame` |
+| `cart_form` | `hive-cart__form` |
+| `cart_lines` | `hive-cart__lines` |
+| `cart_line` | `hive-cart__line` |
+| `cart_picture` | `hive-cart__picture` |
+| `cart_item` | `hive-cart__item` |
+| `cart_name` | `hive-cart__name` |
+| `cart_unit_price` | `hive-cart__unit-price` |
+| `cart_note` | `hive-cart__note` |
+| `cart_units` | `hive-cart__units` |
+| `cart_line_total` | `hive-cart__line-total` |
+| `cart_remove` | `hive-cart__remove` |
+| `cart_update` | `hive-cart__update` |
+| `cart_summary` | `hive-cart__summary` |
+| `cart_total` | `hive-cart__total` |
+| `cart_link` | `hive-cart-link` |
+| `cart_link_count` | `hive-cart-link__count` |
 | `catalog_paging` | `hive-catalog-paging` |
 | `catalog_search_form` | `hive-catalog-search__form` |
 | `catalog_filters` | `hive-catalog-filters` |

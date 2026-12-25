@@ -4,7 +4,7 @@
 > **What you will know:** its tables, how long a cart lives, and where every line of an order comes from.
 
 This describes the shop as it is designed; of its tables, `hive_shop_prices`,
-`hive_shop_terms` and `hive_reservations` are in the code. Terms are those of the
+`hive_shop_terms`, `hive_shop_carts`, `hive_shop_cart_lines` and `hive_reservations` are in the code. Terms are those of the
 [glossary](glossary.md).
 
 ## Tables
@@ -27,8 +27,8 @@ erDiagram
 | `hive_shop_prices` | product, item, currency, amount in cents (empty: the price ended), start. The newest row that has started is the price; older rows are the history. Rows are only added. |
 | `hive_shop_terms` | per product, and per variant where it differs: tax category and what kind of supply it is; only goods are sent |
 | `hive_reservations` | the forms' own table, with `shop:` and the item's id: submission, units, held until, state, units short |
-| `hive_shop_carts` | hash of a random token, locale, last used |
-| `hive_shop_cart_lines` | cart, item, units; one line per item |
+| `hive_shop_carts` | hash of the random token in the visitor's cookie, last changed |
+| `hive_shop_cart_lines` | cart, product, item, units, and the name and price the visitor saw: to name what is gone and to say that a price changed, never to charge; one line per item |
 | `hive_shop_zones`, `hive_shop_shipping_methods`, `hive_shop_shipping_rates` | countries, ways to deliver, price per zone and from which order amount it is free |
 | `hive_shop_fulfilments` | order, state, tracking link, moments |
 | `hive_shop_withdrawals` | order, what is withdrawn, moment received |
@@ -68,9 +68,9 @@ The order copies label, price and tax, so later changes in catalogue or shop nev
 
 | What | How long |
 |------|----------|
-| Cart | 30 days after it was last used, then removed by the scheduler |
+| Cart | 30 days (`shop.cart_days`) after its last change, then removed by the scheduler |
 | Hold | the reservation period forms use |
-| Price history | as long as the item exists |
+| Price history | until the product is gone from the catalogue and its trash |
 
 The cart is emptied when its order is paid, or placed to be paid later.
 

@@ -1,0 +1,27 @@
+{#- One line of the cart. Takes `line` (a CartLineView), the `locale` and `max`, the most units of a line. -#}
+{% set item = line.item %}
+{% set address = item ? hive_product_url(item.product.id) : null %}
+{% set url = address ? address ~ (item.shown.isVariant ? '?variant=' ~ item.id|url_encode : '') : null %}
+{% set picture = item ? hive_product_thumbnail(item.shown) ?? hive_product_thumbnail(item.product) : null %}
+<li class="{{ hive_class('cart_line', line.isForSale ? '' : 'is-unavailable') }}">
+    <span class="{{ hive_class('cart_picture', hive_class('catalog_card_picture', picture ? '' : 'is-empty')) }}">{% if picture %}<img src="{{ picture }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% endif %}</span>
+    <div class="{{ hive_class('cart_item') }}">
+        {% if url %}<a class="{{ hive_class('cart_name') }}" href="{{ url }}" data-turbo-frame="_top">{{ line.name }}</a>{% else %}<span class="{{ hive_class('cart_name') }}">{{ line.name }}</span>{% endif %}
+        {% if line.isForSale %}<span class="{{ hive_class('cart_unit_price') }}">{{ 'yiggle_hive.shop.each'|trans({ '{price}': item.price.minor|hive_money(item.price.currency, locale) }, 'yiggle_hive') }}</span>{% endif %}
+        {% if not item %}
+            <span class="{{ hive_class('cart_note') }}">{{ 'yiggle_hive.shop.gone'|trans({}, 'yiggle_hive') }}</span>
+        {% elseif not line.isForSale %}
+            <span class="{{ hive_class('cart_note') }}">{{ 'yiggle_hive.shop.sold_out'|trans({}, 'yiggle_hive') }}</span>
+        {% else %}
+            {% if line.was %}<span class="{{ hive_class('cart_note') }}">{{ 'yiggle_hive.shop.price_changed'|trans({ '{before}': line.was.minor|hive_money(line.was.currency, locale), '{price}': item.price.minor|hive_money(item.price.currency, locale) }, 'yiggle_hive') }}</span>{% endif %}
+            {% if line.onlyLeft is not null %}<span class="{{ hive_class('cart_note') }}">{{ (line.isTooMany ? 'yiggle_hive.shop.too_many' : 'yiggle_hive.shop.only_left')|trans({ '{left}': line.onlyLeft }, 'yiggle_hive') }}</span>{% endif %}
+        {% endif %}
+    </div>
+    {% if line.isForSale %}
+        <label class="{{ hive_class('cart_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units_of'|trans({ '{name}': line.name }, 'yiggle_hive') }}</span>
+            <input class="{{ hive_class('catalog_input') }}" type="number" name="units[{{ line.itemId }}]" value="{{ line.units }}" min="0" max="{{ item.atMost(max) }}" inputmode="numeric">
+        </label>
+        <span class="{{ hive_class('cart_line_total') }}">{{ line.total.minor|hive_money(line.total.currency, locale) }}</span>
+    {% endif %}
+    <button class="{{ hive_class('cart_remove') }}" type="submit" form="hive-cart-remove" name="units[{{ line.itemId }}]" value="0" data-focus-key="remove-{{ line.itemId }}" aria-label="{{ 'yiggle_hive.shop.remove_item'|trans({ '{name}': line.name }, 'yiggle_hive') }}">{{ 'yiggle_hive.shop.remove'|trans({}, 'yiggle_hive') }}</button>
+</li>

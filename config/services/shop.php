@@ -2,23 +2,34 @@
 
 declare(strict_types=1);
 
+namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
+use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
+use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 
 /*
  * Shop context: selling catalogue items. Registers nothing while yiggle_hive.shop.enabled is false.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, currency: string}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, currency: string, cart_days: int}, spam_protection: array{max_cart_changes: int, interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.enabled', $config['shop']['enabled']);
     $builder->setParameter('yiggle_hive.shop.currency', $config['shop']['currency']);
+    $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     if (! $config['shop']['enabled']) {
         return;
     }
@@ -30,10 +41,25 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shop\\', '../../src/Shop/')
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
+            __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartView,SellableItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
+            __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
         ]);
+    $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
+    $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);
+    $services->set(CartGuard::LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(CartGuard::LIMITER, $config['spam_protection']['max_cart_changes'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Website/']);
+    if (interface_exists(ScheduleProviderInterface::class)) {
+        $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Scheduler\\', '../../src/Shop/Infrastructure/Scheduler/');
+    }
 
     if (! $config['enable_sulu']) {
         return;

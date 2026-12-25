@@ -17,6 +17,8 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `step-focus` | `yiggle--hive-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
 | `captcha` | `yiggle--hive-bundle--captcha` | lazy | Loads and renders the Turnstile widget. |
 | `catalog-search` | `yiggle--hive-bundle--catalog-search` | lazy | Submits the catalogue's search field and filters into the list's Turbo frame as the visitor types or ticks, keeps focus on the control used and reads out the new count. Catalogue only. |
+| `cart` | `yiggle--hive-bundle--cart` | lazy | Sends a changed number in the cart at once and keeps the visitor's place when the cart is drawn again. Shop only. |
+| `cart-count` | `yiggle--hive-bundle--cart-count` | lazy | Shows how many units are in the cart in the link from `hive_cart_link()`, read from the cookie `hive_cart_units`. Shop only. |
 
 `hive_form_attributes()` puts the first three on the form's `<form>`; the others sit on their own elements.
 

@@ -52,7 +52,8 @@ Every save of a product, its variants, its categories or its completeness queues
   *Availability* that
   leaves out what is sold out (`?available=1`). A product with variants stays while one active variant can be
   ordered. Product pages say *Sold out* for a product or variant with nothing left; the count itself is not shown.
-- **Product search** at `/_hive/catalog/search?q=…` finds texts in the visitor's language, with the same filters.
+- **Product search** at `/_hive/nl/catalog/search?q=…`, with the visitor's language in the address, finds texts in that
+  language, with the same filters. Without a language, `/_hive/catalog/search` answers in the site's default one.
 - **The admin product list** searches the texts of every property in the list's language.
 
 Only active products complete in a language are found on the website; the admin finds all products. The sitemap

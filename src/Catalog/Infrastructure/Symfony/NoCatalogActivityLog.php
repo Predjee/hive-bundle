@@ -31,4 +31,10 @@ final readonly class NoCatalogActivityLog implements CatalogActivityLogInterface
     public function category(Category $category): void
     {
     }
+
+    #[\Override]
+    public function productIds(): array
+    {
+        return [];
+    }
 }

@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Shop\UserInterface\Website;
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
-use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Website\Offer;
 use Yiggle\Hive\Shop\Application\Website\Offers;
@@ -25,7 +23,7 @@ final readonly class ProductPrices implements ProductDisplayInterface
     public function __construct(
         private Offers $offers,
         private Prices $prices,
-        private ShopSettingsRepositoryInterface $settings,
+        private ShownTax $tax,
         private Environment $twig,
     ) {
     }
@@ -76,21 +74,7 @@ final readonly class ProductPrices implements ProductDisplayInterface
         return $this->twig->render(self::TEMPLATE, [
             'offer' => $offer,
             'locale' => $locale,
-            'tax' => $page ? $this->tax() : null,
+            'tax' => $page ? $this->tax->shown() : null,
         ]);
-    }
-
-    /**
-     * Consumers read prices with VAT; only a shop that sells to businesses alone shows them without. Null for a seller
-     * who charges no VAT.
-     */
-    private function tax(): ?string
-    {
-        $tax = $this->settings->find()?->tax();
-        if ($tax !== null && ! $tax->chargesTax()) {
-            return null;
-        }
-
-        return $tax?->buyers() === Buyers::Businesses ? 'excluded' : 'included';
     }
 }

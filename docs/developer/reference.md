@@ -129,6 +129,7 @@ Templates, form-theme blocks and the `hive-*` element keys are listed in [Templa
 | `debug:hive` | Shows the registered field types, module sections such as payment providers, and the configuration. |
 | `yiggle:hive:purge` | Deletes or anonymises submissions older than their retention period. |
 | `yiggle:hive:purge-uploads` | Deletes uploads of forms that were never finished. |
+| `yiggle:hive:clean-shop` | Deletes unused carts, and prices of products that no longer exist. |
 | `yiggle:hive:personal-data` | Finds, exports or deletes the submissions that contain an e-mail address. |
 | `make:hive-field-type`, `make:hive-payment-provider` | Generate a field type or payment provider (needs `symfony/maker-bundle`). |
 

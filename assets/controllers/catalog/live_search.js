@@ -5,13 +5,14 @@
 export const TYPING_DELAY_MS = 300;
 
 /**
- * Whether a change answers at once or after the visitor stopped typing.
+ * Whether a change answers at once or after the visitor stopped typing. A form that changes something, such as *Add to
+ * cart*, waits for its button.
  *
  * @param {Element|null} control
  * @returns {'now'|'later'|'none'}
  */
 export function timingOf(control) {
-  if (!control || !('type' in control)) {
+  if (!control || !('type' in control) || control.form?.method === 'post') {
     return 'none';
   }
   if (control.type === 'checkbox' || control.type === 'radio' || control.tagName === 'SELECT') {

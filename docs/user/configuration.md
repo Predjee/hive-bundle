@@ -204,6 +204,7 @@ See [Retention and purging](submissions.md#retention-and-purging).
 | `spam_protection.max_previews` | `600` | Long forms with many priced fields hit the limit. |
 | `spam_protection.max_discount_attempts` | `10` | You see guessing of discount codes (lower) or visitors complain (higher). |
 | `spam_protection.max_vat_checks` | `10` | Many VAT numbers are left "still to be checked" although the EU VAT register is up (higher). |
+| `spam_protection.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `spam_protection.max_customer_mails` | `5` | One person legitimately registers many times, for example a parent for several children. |
 | `spam_protection.interval` | `3600` | The window the limits above count in, in seconds (at least 60). |
 | `spam_protection.captcha.provider` | `null` | Bots get through the checks above. Set `turnstile`. |
@@ -232,6 +233,7 @@ before anything is stored.
 | `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Catalogue > Setup*; see [Setting up the catalogue](catalog/setting-up.md). |
 | `shop.enabled` | `false` | You sell what is in the catalogue. Needs `catalog.enabled` and `commerce.enabled`; the container build says so when one is off. |
 | `shop.currency` | `EUR` | You sell in another currency. Every price is in this one; prices entered before a change are kept but no longer used. |
+| `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
 | `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the shop settings; it never changes a rate. |

@@ -13,6 +13,11 @@ test('a choice answers at once, typing waits, other controls do nothing', () => 
   assert.equal(timingOf(null), 'none');
 });
 
+test('a form that changes something is never sent by typing in it', () => {
+  assert.equal(timingOf({ ...control('number', 'units', '2'), form: { method: 'post' } }), 'none');
+  assert.equal(timingOf({ ...control('number', 'range[weight][min]'), form: { method: 'get' } }), 'later');
+});
+
 test('focus finds the same checkbox again by its name and value', () => {
   const red = control('checkbox', 'filter[colour][]', 'red');
   const blue = control('checkbox', 'filter[colour][]', 'blue');

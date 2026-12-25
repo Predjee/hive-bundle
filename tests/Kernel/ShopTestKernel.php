@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 
@@ -18,6 +19,13 @@ final class ShopTestKernel extends CatalogSearchTestKernel
     public function getCacheDir(): string
     {
         return parent::getCacheDir() . '_shop';
+    }
+
+    #[\Override]
+    protected function configureRoutes(RoutingConfigurator $routes): void
+    {
+        parent::configureRoutes($routes);
+        $routes->import(\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Website/', 'attribute');
     }
 
     #[\Override]

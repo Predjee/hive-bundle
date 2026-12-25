@@ -13,6 +13,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   table and in import and export files. Every change is kept, so what something cost before stays known. Visitors see it
   on lists and product pages, with the lowest price of the last 30 days beside a reduction, and filter and sort on it. Units are held while an order is being paid, leave the stock when it is paid and come back with a
   refund. Ordering follows in the next steps of this release.
+- **A cart.** *Add to cart* on the product page, a cart to change numbers in, and `{{ hive_cart_link() }}` for the site's
+  header with the number of products. It works without JavaScript and beside a shared cache, says when a price changed or
+  fewer are left, and is kept for `shop.cart_days` days. `yiggle:hive:clean-shop` deletes carts nobody uses. See
+  [Selling products](docs/user/shop.md).
 - **Stock can be put back.** `Catalog\Application\Stock\StockInterface::putBack()` adds units that can be sold again,
   safe beside parallel sales.
 - **Own fields on every product and variant.** `Catalog\Application\Admin\ItemFieldsInterface` adds fields to the product
@@ -26,6 +30,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- The product search was always in the site's default language on a site in several languages. Its address can name one
+  now: `/_hive/nl/catalog/search`.
 - What a product section of another slice (`ProductTabInterface`) holds is copied with the product and comes back from
   the trash.
 - An order whose stock is refused while it is placed leaves nothing behind, also for a form without a limit of its own;

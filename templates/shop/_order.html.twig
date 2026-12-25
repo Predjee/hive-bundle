@@ -1,0 +1,16 @@
+{#- *Add to cart* on a product's page. Takes the `url` to post to, the `product`, the `item` to order, which is null
+    until the visitor chose a variant, and `max`, the most units of one order line. A plain form, so it works without
+    JavaScript, which then opens the cart; with Turbo the answer fills the frame below the button. -#}
+{% if item %}
+    <form class="{{ hive_class('shop_order') }}" method="post" action="{{ url }}" data-turbo-frame="hive-cart-added">
+        <input type="hidden" name="product" value="{{ product.id }}">
+        <input type="hidden" name="item" value="{{ item }}">
+        <label class="{{ hive_class('shop_order_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units'|trans({}, 'yiggle_hive') }}</span>
+            <input class="{{ hive_class('catalog_input') }}" type="number" name="units" value="1" min="1" max="{{ max }}" required inputmode="numeric" data-focus-key="units">
+        </label>
+        <button class="{{ hive_class('catalog_button', hive_class('shop_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>
+    </form>
+    <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>
+{% else %}
+    <p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>
+{% endif %}

@@ -53,6 +53,23 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         return $onHand === null ? null : max(0, $onHand - ($this->reservations->waitingByItem($item->value, $this->clock->now())[$item->value] ?? 0));
     }
 
+    /**
+     * @param list<string> $itemIds
+     *
+     * @return array<string, int> by item, of those whose stock is counted
+     */
+    public function leftOf(array $itemIds): array
+    {
+        $onHand = $this->stock->onHandOf($itemIds);
+        $waiting = $onHand === [] ? [] : $this->reservations->waitingByItem(self::PREFIX, $this->clock->now());
+        $left = [];
+        foreach ($onHand as $itemId => $units) {
+            $left[$itemId] = max(0, $units - ($waiting[self::PREFIX . $itemId] ?? 0));
+        }
+
+        return $left;
+    }
+
     #[\Override]
     public function reserve(ItemReference $item, int $quantity, string $submissionUuid, \DateTimeImmutable $until): void
     {

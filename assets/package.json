@@ -51,6 +51,16 @@
         "main": "controllers/catalog/range_controller.js",
         "fetch": "lazy",
         "enabled": true
+      },
+      "cart": {
+        "main": "controllers/shop/cart_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "cart-count": {
+        "main": "controllers/shop/cart_count_controller.js",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {

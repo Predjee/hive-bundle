@@ -1,0 +1,8 @@
+{#- The link to the cart for the site's header, from hive_cart_link(). Takes the `url` and the name of the `cookie`
+    that holds how many units are in the cart. The page may be cached for every visitor, so the number is filled in by
+    the visitor's browser; without JavaScript the link has none. -#}
+{% set controller = 'yiggle--hive-bundle--cart-count' %}
+<a class="{{ hive_class('cart_link') }}" href="{{ url }}" data-turbo-frame="_top" data-controller="{{ controller }}" data-{{ controller }}-cookie-value="{{ cookie }}" data-{{ controller }}-label-value="{{ 'yiggle_hive.shop.cart_link'|trans({}, 'yiggle_hive') }}" data-action="turbo:frame-render@document->{{ controller }}#show turbo:load@document->{{ controller }}#show pageshow@window->{{ controller }}#show">
+    <span>{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</span>
+    <span class="{{ hive_class('cart_link_count') }}" data-{{ controller }}-target="count" hidden></span>
+</a>

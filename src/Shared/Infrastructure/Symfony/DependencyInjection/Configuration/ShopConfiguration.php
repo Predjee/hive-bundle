@@ -37,6 +37,12 @@ final class ShopConfiguration
             ->ifTrue(static fn (mixed $code): bool => ! \is_string($code) || preg_match('/^[A-Z]{3}$/D', $code) !== 1)
             ->thenInvalid('%s is not a currency code of three capitals, such as EUR.')
             ->end()
+            ->end()
+            ->integerNode('cart_days')
+            ->info('Days after its last change that a cart is kept, in the visitor\'s cookie and in the database.')
+            ->defaultValue(30)
+            ->min(1)
+            ->max(365)
             ->end();
 
         return $node;

@@ -12,7 +12,8 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogSearchPages;
 use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
 
 /**
- * The product search, `?q=` with the same filters as a category page.
+ * The product search, `?q=` with the same filters as a category page. The address names the language; the one without
+ * it answers in the site's default language.
  *
  * @internal
  */
@@ -26,6 +27,9 @@ final class SearchPageController extends AbstractController
     }
 
     #[Route('/_hive/catalog/search', name: 'hive_catalog_search', methods: ['GET'])]
+    #[Route('/_hive/{_locale}/catalog/search', name: 'hive_catalog_search_in', requirements: [
+        '_locale' => '[a-zA-Z]{2,3}(?:[_-][a-zA-Z]{2,4})?',
+    ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
         $text = mb_substr(trim($request->query->getString('q')), 0, 200);

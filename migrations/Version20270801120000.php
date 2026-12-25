@@ -69,6 +69,51 @@ final class Version20270801120000 extends AbstractMigration
                 'hive_shop_terms_product' => ['product_id'],
             ],
         ],
+        'hive_shop_carts' => [
+            'columns' => [
+                'id' => self::UUID,
+                'token_hash' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'used_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_shop_carts_token' => ['token_hash'],
+            ],
+            'indexes' => [
+                'hive_shop_carts_used' => ['used_at'],
+            ],
+        ],
+        'hive_shop_cart_lines' => [
+            'columns' => [
+                'id' => self::UUID,
+                'cart_id' => self::UUID,
+                'product_id' => self::UUID,
+                'item_id' => self::UUID,
+                'name' => [
+                    Types::STRING, [
+                        'length' => 255,
+                    ]],
+                'units' => [Types::INTEGER, []],
+                'seen_cents' => [Types::INTEGER, []],
+                'seen_currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_shop_cart_lines_item' => ['cart_id', 'item_id'],
+            ],
+            'indexes' => [
+                'IDX_B362898D1AD5CDBF' => ['cart_id'],
+            ],
+            'foreignKeys' => [
+                'FK_B362898D1AD5CDBF' => ['cart_id', 'hive_shop_carts', 'id', 'CASCADE'],
+            ],
+        ],
     ];
 
     #[\Override]
