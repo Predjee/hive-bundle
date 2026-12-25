@@ -548,8 +548,8 @@ yiggle_hive:
     open_until: 'Open tot'
     closed_message: 'Melding bij vol of gesloten'
     closed_message_info: 'Leeg laten voor de standaardtekst.'
-    places: 'Plekken bezet'
-    places_taken: '{taken} van {max}'
+    places: 'Inschrijvingen'
+    places_taken: '{taken} van {max} plekken'
   brand:
     navigation:
       house_style: Huisstijl

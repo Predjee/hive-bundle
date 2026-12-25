@@ -548,8 +548,8 @@ yiggle_hive:
     open_until: 'Open until'
     closed_message: 'Message when full or closed'
     closed_message_info: 'Leave empty for the standard text.'
-    places: 'Places taken'
-    places_taken: '{taken} of {max}'
+    places: 'Registrations'
+    places_taken: '{taken} of {max} places'
   brand:
     navigation:
       house_style: 'House style'
