@@ -22,7 +22,7 @@ reopen settled questions without new arguments.
 | [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted, amended by 059 | `Catalog`, `Shop` |
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
-| [065](065-one-cart-port-for-the-large-shops.md) | One cart port that fits the large shops, each in a package of its own | Proposed | `Catalog`, `Shop` |
+| [065](065-hive-sells-the-other-system-is-reached-by-its-api.md) | Hive sells, the other system is reached by its API | Proposed | `Catalog`, `Ordering`, `Shop` |
 | [064](064-ask-hive-first-then-what-is-connected.md) | Ask Hive first, then whatever is connected | Accepted | `Catalog`, `Shop` |
 | [063](063-a-crm-is-told-and-asked.md) | A CRM is told what people did and asked who they are | Proposed | `Submission`, `Shop`, `Shared` |
 | [062](062-move-between-blocks-in-steps.md) | Move from one block to another in steps, with the old one finishing its work | Accepted | `Catalog`, `Shop` |
