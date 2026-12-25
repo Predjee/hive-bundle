@@ -15,7 +15,7 @@ export function dateOf(iso) {
 }
 
 export function formatDate(iso) {
-  return dateOf(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
+  return dateOf(iso).toLocaleDateString(userStore.systemLocale || undefined, { dateStyle: 'medium' });
 }
 
 /** In the language of the admin, as the heading around it. */

@@ -1,5 +1,6 @@
 import { translate } from 'sulu-admin-bundle/utils';
 import { day } from './invoiceListState';
+import { interfaceLocale } from '../../shared/interfaceLocale';
 
 const t = (key) => translate(`yiggle_hive.commerce.invoices.${key}`);
 
@@ -15,7 +16,7 @@ const FACTS = [
 
 /** What the list knows of the invoice as `[label, value]` pairs; a fact the invoice does not have is left out. */
 export function invoiceFacts(row) {
-  const locale = document.documentElement.lang || undefined;
+  const locale = interfaceLocale();
 
   return FACTS.map(([key, value]) => [t(key), value(row, locale)]).filter(([, value]) => value);
 }

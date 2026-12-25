@@ -92,6 +92,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
 
         self::assertSame(1, $latest['total']);
         self::assertSame(['latest', 'Anna de Vries'], [$latest['items'][0]['id'], $latest['items'][0]['person']]);
+        self::assertSame($latest['items'][0]['status'], $latest['items'][0]['row']['submissionStatus'], 'The overview shows the badge the inbox shows, from the same row.');
     }
 
     public function testNoSubmissionDataWithoutTheSubmissionsViewPermission(): void

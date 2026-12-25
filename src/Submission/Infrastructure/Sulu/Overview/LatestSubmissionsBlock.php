@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListRows;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionRowLabel;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -27,7 +27,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
     public function __construct(
         private SubmissionAdminQueryInterface $submissions,
         private SecurityCheckerInterface $securityChecker,
-        private SubmissionListColumns $columns,
+        private SubmissionListRows $rows,
         private FormLocale $locales,
     ) {
     }
@@ -39,7 +39,9 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
     }
 
     /**
-     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: string}>}|null
+     * Each item carries the inbox's row, so the overview shows the same badge as the inbox.
+     *
+     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: string, row: array<string, mixed>}>}|null
      */
     #[\Override]
     public function read(FormInterface $form): ?array
@@ -49,7 +51,10 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
         }
 
         $page = $this->submissions->findPageForForm($form->getUuid(), 1, self::LIMIT, null);
-        $columns = $this->columns->for($page['items'], $this->locales->of($form));
+        $rows = [];
+        foreach ($this->rows->of($page['items'], $this->locales->of($form)) as $row) {
+            $rows[(string) $row['id']] = $row;
+        }
 
         return [
             'total' => $page['total'],
@@ -57,7 +62,8 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'person' => (string) ($columns[$submission->getUuid()][SubmissionRowLabel::TITLE] ?? ''),
+                'person' => (string) ($rows[$submission->getUuid()][SubmissionRowLabel::TITLE] ?? ''),
+                'row' => $rows[$submission->getUuid()] ?? [],
             ], $page['items']),
         ];
     }

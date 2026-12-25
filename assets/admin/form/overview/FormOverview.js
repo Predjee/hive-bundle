@@ -16,8 +16,10 @@ import {
   viewOf,
   warningsOf,
 } from './overviewModel';
+import RowBadge from '../../submission/inbox/RowBadge';
 import classes from './FormOverview.scss';
 import { withHelp } from '../../shared/help';
+import { interfaceLocale } from '../../shared/interfaceLocale';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.overview.${key}`, parameters);
@@ -31,7 +33,7 @@ const TAB_TITLES = {
 const formatDate = (value) => {
   const date = value ? new Date(value) : null;
 
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { dateStyle: 'medium' }) : '';
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(interfaceLocale(), { dateStyle: 'medium' }) : '';
 };
 
 // A tab the user may not open (e.g. *Payment* without payment rights) has no view, so it gets no link.
@@ -144,7 +146,7 @@ class FormOverview extends React.Component {
             typeof item.person === 'string'
               ? h('span', { className: classes.submissionDate }, formatDate(item.createdAt))
               : null),
-          h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
+          h(RowBadge, { row: item.row ?? { submissionStatus: item.status } })))),
       latest.total > 0 && canOpen
         ? h('div', { className: classes.more }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), variant: 'secondary', onClick: () => this.open(SUBMISSIONS_VIEW) }))
         : null);

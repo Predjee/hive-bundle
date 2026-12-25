@@ -14,6 +14,7 @@ import InboxStore from './InboxStore';
 import { exportList } from './inboxExport';
 import { removeSubmission } from './inboxRequests';
 import { rowTitle } from './inboxState';
+import { interfaceLocale } from '../../shared/interfaceLocale';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, parameters);
@@ -54,8 +55,9 @@ class InboxView extends React.Component {
     return this.props.router.route.options;
   }
 
+  /** For dates and amounts: the language the editor works in. */
   get locale() {
-    return this.props.router.attributes.locale || document.documentElement.lang || undefined;
+    return interfaceLocale();
   }
 
   get selectedRow() {

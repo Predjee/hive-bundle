@@ -54,7 +54,6 @@ const BUILT = {
   'assets/admin/form/builder/BuilderDialogs.js|texts.conditions': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_conditions`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.mails': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_mails`),
   'assets/admin/form/builder/BuilderDialogs.js|texts.prefill': each(IMPACT_DIALOGS, (dialog) => `yiggle_hive.form.builder.${dialog}_prefill`),
-  'assets/admin/form/overview/FormOverview.js|`yiggle_hive.submission.filter.status.${item.status}`': each(enumValues('src/Submission/Domain/Model/SubmissionStatus.php'), (status) => `yiggle_hive.submission.filter.status.${status}`),
   'assets/admin/invoicing/invoices/InvoiceDetail.js|`e_invoice_gap.${gap}`': each(
     enumValues('src/Invoicing/Domain/EInvoice/EInvoiceGap.php').filter((gap) => gap !== 'buyer_is_consumer'),
     (gap) => `yiggle_hive.commerce.invoices.view.e_invoice_gap.${gap}`,

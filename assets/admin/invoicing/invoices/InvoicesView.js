@@ -7,6 +7,7 @@ import InvoiceDetail from './InvoiceDetail';
 import InvoiceList from './InvoiceList';
 import InvoiceRow from './InvoiceRow';
 import InvoiceStore from './InvoiceStore';
+import { interfaceLocale } from '../../shared/interfaceLocale';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.commerce.invoices.${key}`, parameters);
@@ -29,8 +30,9 @@ class InvoicesView extends React.Component {
     this.store.dispose();
   }
 
+  /** For dates and amounts: the language the editor works in. */
   get locale() {
-    return this.props.router.attributes.locale || document.documentElement.lang || undefined;
+    return interfaceLocale();
   }
 
   get selectedRow() {
