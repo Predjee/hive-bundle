@@ -26,8 +26,9 @@ final readonly class ExportQuestions
     /**
      * @param list<FormDefinition> $definitions newest first
      * @param \Closure(string): bool $takesAnswer whether a field type takes answers; display-only fields have no column
+     * @param list<string> $taken the other columns, whose names a question never gets
      */
-    public static function of(array $definitions, \Closure $takesAnswer): self
+    public static function of(array $definitions, \Closure $takesAnswer, array $taken = []): self
     {
         $questions = [];
         foreach (self::fields($definitions) as [$stepUuid, $field]) {
@@ -36,7 +37,31 @@ final readonly class ExportQuestions
             }
         }
 
-        return new self(array_values($questions));
+        return new self(self::distinct(array_values($questions), $taken));
+    }
+
+    /**
+     * Cells are found by the name of their column, so two questions with one label each keep their answer: *City* and
+     * *City (2)*.
+     *
+     * @param list<array{string, FieldDefinition}> $questions
+     * @param list<string> $taken
+     *
+     * @return list<array{string, FieldDefinition}>
+     */
+    private static function distinct(array $questions, array $taken): array
+    {
+        $used = array_fill_keys($taken, true);
+        foreach ($questions as $i => [$stepUuid, $field]) {
+            $label = $name = $field->label ?: $field->name;
+            for ($number = 2; isset($used[$name]); ++$number) {
+                $name = \sprintf('%s (%d)', $label, $number);
+            }
+            $used[$name] = true;
+            $questions[$i] = [$stepUuid, $name === $label ? $field : $field->labelled($name)];
+        }
+
+        return $questions;
     }
 
     /**

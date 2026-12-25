@@ -53,6 +53,22 @@ final readonly class FieldDefinition
     }
 
     /**
+     * The same question under another label.
+     *
+     * @internal
+     */
+    public function labelled(string $label): self
+    {
+        return new self(
+            $this->uuid,
+            new FieldQuestion($this->name, $label, $this->type, $this->config),
+            new FieldPlacement($this->required, $this->width, $this->includeInAdminMail, $this->includeInCustomerMail),
+            $this->basePrice,
+            $this->conditions,
+        );
+    }
+
+    /**
      * @internal
      */
     public static function of(StepField $stepField): self

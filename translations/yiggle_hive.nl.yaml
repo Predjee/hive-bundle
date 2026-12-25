@@ -124,6 +124,7 @@ yiggle_hive:
       help: 'Betalen na de factuur is voor bedrijven: vul je bedrijfsnaam en btw-nummer in.'
       online: 'Online, nu'
       offline: 'Per overboeking, na ontvangst van de factuur'
+      afterwards: 'Achteraf, per overboeking of contant'
       businesses_only: 'Alleen bedrijven met een bedrijfsnaam en een geldig btw-nummer kunnen per overboeking betalen. Vul ze in of kies voor online betalen.'
     receipt:
       discount: 'Korting (%code%)'
@@ -335,6 +336,17 @@ yiggle_hive:
         email: 'E-mailadres waarmee je bestelde'
         products: 'Alleen een deel van de producten? Schrijf welke'
         explanation: 'Je staat op het punt je aankoop te herroepen. Druk op de knop om dit te bevestigen.'
+    export:
+      products: 'Producten'
+      delivery: 'Bezorging'
+      delivery_state: 'Status bezorging'
+      delivery_changed: 'Bezorging gewijzigd op'
+      state:
+        send_open: 'Te versturen'
+        send_sent: 'Verstuurd'
+        pick_up_open: 'Klaar te zetten'
+        pick_up_ready: 'Klaar'
+        pick_up_picked_up: 'Afgehaald'
     packing_slip:
       title: 'Pakbon'
       order: 'Bestelling %reference% van %date%'

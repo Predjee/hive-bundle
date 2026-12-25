@@ -193,6 +193,27 @@
                 "types": []
             },
             {
+                "name": "consumerTransfer",
+                "kind": "field",
+                "label": "yiggle_hive.commerce.payment.consumer_transfer",
+                "description": "yiggle_hive.commerce.payment.consumer_transfer_info",
+                "colspan": 8,
+                "visibleCondition": "(pricedFields == true || fixedAmount > 0) && paymentMode == \"online\" && businessTransfer == true",
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "currency",
                 "kind": "field",
                 "label": "yiggle_hive.commerce.currency",

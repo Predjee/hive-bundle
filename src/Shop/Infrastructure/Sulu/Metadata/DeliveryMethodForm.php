@@ -46,6 +46,7 @@ final readonly class DeliveryMethodForm implements AdminFormInterface
             ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))
             ->help(self::LABEL . 'tax_info')
             ->choicesFrom(DeliveryTaxValuesProvider::class);
+        $form->switch('beforePayment', self::LABEL . 'before_payment')->colspan(12)->help(self::LABEL . 'before_payment_info');
         $form->number('position', self::LABEL . 'position')->colspan(6)->param('min', 0)->help(self::LABEL . 'position_info');
     }
 }

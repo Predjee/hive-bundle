@@ -6,7 +6,9 @@ namespace Yiggle\Hive\Tests\Unit\Payment\Infrastructure\Mollie;
 
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\Http\Data\Money;
+use Mollie\Api\Http\Data\OrderLine as MollieLine;
 use Mollie\Api\Http\Requests\CreatePaymentRefundRequest;
+use Mollie\Api\Http\Requests\CreatePaymentRequest;
 use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use Mollie\Api\Resources\Refund;
@@ -15,18 +17,38 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieOrderDetails;
+use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentRequests;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentUrls;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 
 final class MollieProviderTest extends TestCase
 {
@@ -36,7 +58,7 @@ final class MollieProviderTest extends TestCase
         $provider = new MollieProvider(
             $this->createStub(MollieApiClient::class),
             new MolliePaymentUrls($this->createStub(UrlGeneratorInterface::class), $this->createStub(ReturnUrlServiceInterface::class)),
-            new PaymentDescription(new IdentityTranslator()),
+            new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator())),
             enabled: $enabled,
             apiKey: $apiKey,
         );
@@ -132,7 +154,7 @@ final class MollieProviderTest extends TestCase
         $submission->price(1000, 'EUR');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
-        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $this->createStub(ReturnUrlServiceInterface::class)), new PaymentDescription(new IdentityTranslator()), logger: $logger);
+        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $this->createStub(ReturnUrlServiceInterface::class)), new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator())), logger: $logger);
 
         $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
@@ -156,9 +178,53 @@ final class MollieProviderTest extends TestCase
         $submission = new Submission($form, 'refused');
         $submission->returnTo('https://shop.example/form');
 
-        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $returnUrls), new PaymentDescription(new IdentityTranslator()), logger: $logger);
+        $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $returnUrls), new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator())), logger: $logger);
 
         self::assertNull($provider->startPayment(new SubmissionPayment($submission, 1000, 'EUR', 'mollie')));
+    }
+
+    public function testAnOrderIsSentWithItsLinesAndAddressAndWithoutThemWhenMollieRefuses(): void
+    {
+        $form = new Form('form');
+        $step = new Step('step');
+        $email = new Field('email');
+        $email->rename('email')->changeType('email');
+        $step->addStepField(new StepField($step, $email));
+        $form->formSteps()->add($step);
+        $submission = new Submission($form, 'order');
+        $submission->returnTo('https://shop.example/form');
+        $submission->recordAnswers([
+            'step' => [
+                'email' => 'jan@example.test',
+            ],
+        ], SearchText::none(), AnswerKeys::none());
+        $vat = new TaxDecision(TaxCategory::Standard, 210_000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
+        $order = new Order($submission, 'EUR', [
+            new OrderLine(0, OrderLineKind::Item, new OrderLineText('Shirt'), new OrderLineAmounts(2, 1000, true, 1653, 347, 2000), $vat),
+            new OrderLine(1, OrderLineKind::Discount, new OrderLineText('Discount'), new OrderLineAmounts(1, -500, true, -413, -87, -500), $vat),
+        ], new \DateTimeImmutable(), new OrderBuyer(billing: new BillingDetails('Jan de Vries', 'Damrak 1', '1012 AB', 'Amsterdam')));
+        $orders = $this->createStub(OrderRepositoryInterface::class);
+        $orders->method('findBySubmission')->willReturn($order);
+        $sent = [];
+        $client = $this->createStub(MollieApiClient::class);
+        $client->method('send')->willReturnCallback(function (CreatePaymentRequest $request) use (&$sent): never {
+            $sent[] = $request->payload()->all();
+            throw $this->createStub(ApiException::class);
+        });
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturn('https://shop.example/_hive/webhook/mollie');
+        $returnUrls = $this->createStub(ReturnUrlServiceInterface::class);
+        $returnUrls->method('buildSignedFinalUrl')->willReturn('https://shop.example/thanks');
+        $requests = new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator()), new MollieOrderDetails($orders, new InMemoryShopSettings()));
+
+        self::assertNull(new MollieProvider($client, new MolliePaymentUrls($urls, $returnUrls), $requests)->startPayment(new SubmissionPayment($submission, 1500, 'EUR', 'mollie')));
+
+        self::assertCount(2, $sent);
+        [$full, $plain] = $sent;
+        self::assertSame([['Shirt', 2, '10.00', '20.00', '3.47'], ['Discount', 1, '-5.00', '-5.00', '-0.87']], array_map(static fn (MollieLine $line): array => [$line->description, $line->quantity, $line->unitPrice->value, $line->totalAmount->value, $line->vatAmount?->value], $full['lines']->items));
+        self::assertSame(['Jan', 'de Vries', 'Damrak 1', 'NL', 'jan@example.test'], [$full['billingAddress']->givenName, $full['billingAddress']->familyName, $full['billingAddress']->streetAndNumber, $full['billingAddress']->country, $full['billingAddress']->email]);
+        self::assertNull($plain['lines']);
+        self::assertNull($plain['billingAddress']);
     }
 
     public function testARefundSendsTheAmountAndTheIdempotencyKey(): void
@@ -239,7 +305,7 @@ final class MollieProviderTest extends TestCase
         return new MollieProvider(
             $client,
             new MolliePaymentUrls($this->createStub(UrlGeneratorInterface::class), $this->createStub(ReturnUrlServiceInterface::class)),
-            new PaymentDescription(new IdentityTranslator()),
+            new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator())),
         );
     }
 }

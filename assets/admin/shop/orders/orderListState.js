@@ -13,8 +13,9 @@ export function rowBadge(row) {
     return { kind: 'delivery', status: 'withdrawn' };
   }
   const settled = ['paid', 'partially_refunded'].includes(row?.stateKey);
+  const waits = row?.mayGoOut === true && String(row.fulfilmentKey).endsWith('_open');
 
-  return settled && row.fulfilmentKey ? { kind: 'delivery', status: row.fulfilmentKey } : { kind: 'order', status: row?.stateKey ?? 'placed' };
+  return (settled || waits) && row.fulfilmentKey ? { kind: 'delivery', status: row.fulfilmentKey } : { kind: 'order', status: row?.stateKey ?? 'placed' };
 }
 
 /** "Home delivery · 1A2B3C", leaving out what is missing. */

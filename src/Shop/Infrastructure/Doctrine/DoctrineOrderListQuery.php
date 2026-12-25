@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
@@ -85,8 +86,8 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
 
         return match ($view) {
             OrderListView::All => $query,
-            OrderListView::Unpaid => $query->andWhere('o.lifecycle.state = :state')->setParameter('state', OrderState::Placed->value),
-            OrderListView::ToDo => $query->andWhere('(f.state = :open AND o.lifecycle.state IN (:paid) AND submission.progress.status <> :cancelled) OR (o.lifecycle.state IN (:kept) AND EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o AND w.settledAt IS NULL))')->setParameter('cancelled', SubmissionStatus::Cancelled->value)->setParameter('kept', [OrderState::Placed->value, ...$paid])->setParameter('open', FulfilmentState::Open->value)->setParameter('paid', $paid),
+            OrderListView::Unpaid => $query->andWhere('o.lifecycle.state = :state AND o.totalMinor > 0')->setParameter('state', OrderState::Placed->value),
+            OrderListView::ToDo => $query->andWhere('(f.state = :open AND submission.progress.status <> :cancelled AND (o.lifecycle.state IN (:paid) OR (o.lifecycle.state = :placed AND (o.totalMinor = 0 OR (f.beforePayment = true AND o.paymentMethod = :offline))))) OR (o.lifecycle.state IN (:kept) AND EXISTS (SELECT 1 FROM ' . Withdrawal::class . ' w WHERE w.order = o AND w.settledAt IS NULL))')->setParameter('placed', OrderState::Placed->value)->setParameter('offline', OrderPaymentMethod::Offline->value)->setParameter('cancelled', SubmissionStatus::Cancelled->value)->setParameter('kept', [OrderState::Placed->value, ...$paid])->setParameter('open', FulfilmentState::Open->value)->setParameter('paid', $paid),
             OrderListView::Ready => $query->andWhere('f.state = :ready')->setParameter('ready', FulfilmentState::Ready->value),
             OrderListView::Done => $query->andWhere('f.state IN (:done)')->setParameter('done', FulfilmentState::done()),
         };

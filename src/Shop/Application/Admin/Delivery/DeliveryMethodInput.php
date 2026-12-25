@@ -9,18 +9,22 @@ namespace Yiggle\Hive\Shop\Application\Admin\Delivery;
  *
  * @internal
  */
-final readonly class DeliveryMethodInput
+final class DeliveryMethodInput
 {
+    public ?string $name = null;
+
+    public ?string $way = null;
+
+    public ?bool $active = null;
+
+    public ?bool $beforePayment = null;
+
+    public ?int $position = null;
+
+    public ?string $taxCategory = null;
+
     /**
-     * @param list<array<string, mixed>>|null $rates each with `countries`, `price` and `freeFrom`
+     * @var list<array<string, mixed>>|null each with `countries`, `price` and `freeFrom`
      */
-    public function __construct(
-        public ?string $name = null,
-        public ?string $way = null,
-        public ?bool $active = null,
-        public ?int $position = null,
-        public ?string $taxCategory = null,
-        public ?array $rates = null,
-    ) {
-    }
+    public ?array $rates = null;
 }

@@ -12,7 +12,7 @@ use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
- * Paying by transfer gives the buyer credit, so only an identified business gets it; the choice is kept only where
+ * Paying by transfer gives the buyer credit, so only an identified business gets it, unless the form gives it to everyone; the choice is kept only where
  * the form offers it.
  *
  * @internal
@@ -38,7 +38,7 @@ final readonly class PaymentMethodProcessor implements SubmittedDataProcessorInt
         if ($answer !== OrderPaymentMethod::Offline || ! $this->methods->offersTransfer($form)) {
             return $submittedData;
         }
-        if (! $this->customers->read($form, $this->sales->of($form), $submittedData)->isIdentifiedBusiness()) {
+        if (! $this->methods->offersTransferToEveryone($form) && ! $this->customers->read($form, $this->sales->of($form), $submittedData)->isIdentifiedBusiness()) {
             throw new SubmittedDataRejected(self::BUSINESSES_ONLY);
         }
 

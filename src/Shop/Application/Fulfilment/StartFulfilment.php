@@ -43,6 +43,7 @@ final readonly class StartFulfilment
             $submission->getUuid(),
             $method?->getWay() ?? DeliveryWay::Send,
             $method?->getNames()->shownIn($this->locale->of($form)),
+            $method?->isBeforePayment() ?? false,
         ));
     }
 }

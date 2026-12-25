@@ -62,6 +62,23 @@ meaning when you choose other words. Have your terms and these texts checked for
 
 Orders come in under *Forms*' submissions of the checkout, like any paid form.
 
+## Let customers pay afterwards
+
+In several countries, the Netherlands among them, a shop may not make a consumer pay everything in advance. Have it
+checked for yours, and offer at least one of these:
+
+- **Through Mollie: Klarna, Billie or in3.** Switch the method on in your Mollie dashboard. The checkout sends Mollie what
+  is bought and the customer's name, address and email address, which these methods ask for; Mollie then offers them by
+  itself. You are paid by Mollie. Riverty and Billink, which are paid only once you confirm the parcel, are not supported.
+- **By bank transfer or in cash.** On the checkout's *Payment* tab, switch on *Businesses may pay by bank transfer after the
+  invoice*, and below it *Everyone may, also consumers*. You carry the risk. *Mark as paid…* on the order once the money is
+  in. With *Send an invoice?* on *When the order is placed* the customer gets an invoice with a payment term, and
+  reminders if you want.
+- **When it is collected.** The same, with a pick-up method that has *Get it ready before it is paid*.
+
+An order waits under *Not paid* until its money is in. With *Get it ready before it is paid* on the delivery method, an
+order by transfer or in cash is also under *To do* at once. An order paid online always waits for its payment.
+
 ## Choose how goods are delivered
 
 Under *Sales > Delivery*, add a method for each choice a customer has, such as *Home delivery, 1 to 2 days* and *Pick up
@@ -73,6 +90,7 @@ in Utrecht*. The checkout asks for one when something in the cart has to be sent
 - **VAT.** Delivery follows the products, the highest rate among them when they differ. Choose a rate yourself when your
   country has other rules.
 - **Pick up** costs nothing. Goods collected in your shop carry your own VAT, whoever buys them.
+- **Discount codes** lower the whole order, delivery included.
 - **Turn off** a method you stop with instead of deleting it: earlier orders then keep showing its name.
 
 Without a method, goods are sent for free and nothing is asked. `yiggle:hive:check` says so, and warns when a checkout
@@ -83,6 +101,9 @@ does not ask for delivery.
 *Sales > Orders* opens with what you still have to do: paid orders to send or to get ready. The other views are *Not paid*,
 *Ready for pick-up*, *Done* and *All*. Search by name, email address or order number. An order from any form shows here
 once it holds a product.
+
+For your bookkeeping, *Export* on the checkout's *Submissions* gives a file with the products, amounts, VAT, payment and
+delivery of every order.
 
 Choose an order to see what was bought, where it goes and what the customer wrote. *Packing slip* opens a page to print,
 in the customer's language and without prices.

@@ -28,6 +28,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Delivery.** *Sales > Delivery* holds the ways goods get to a customer, each with a price per group of countries and an
   amount from which it is free, or as pick-up. The checkout offers those that go to the customer's address and asks
   nothing when nothing has to be sent. See [Selling products](docs/user/shop.md#choose-how-goods-are-delivered).
+- **Paying afterwards.** Mollie gets the lines, address and language of an order, so it can offer Klarna, Billie and in3.
+  A form that is paid online can offer everyone, not only businesses, to pay by bank transfer afterwards. A delivery
+  method can have orders got ready before they are paid, such as for paying when collecting. See
+  [Selling products](docs/user/shop.md#let-customers-pay-afterwards).
+- **Products and delivery in the webhook.** The payload says how many of what was ordered and where it goes.
+- **Products and delivery in the export.** The export of a form that sells products says what was ordered, how it is
+  delivered and whether it was sent.
 - **Orders.** *Sales > Orders* shows what still has to be sent or got ready, with a packing slip, a mail when an order is
   sent or ready, and a link to follow the parcel. Orders of services never wait there. Cancelling and refunding speak of
   stock instead of places, and an order that was paid after the last one was sold names the product that is short. See
@@ -63,6 +70,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 
+- Two questions with the same label, such as *City* for billing and for delivery, each keep their column in the export;
+  before, only the answer to the last one was in it. The second is called *City (2)*.
 - An answer to a field with an option source showed the stored value instead of its label in the inbox, mails and
   exports.
 - The inbox no longer lists questions the person never saw.

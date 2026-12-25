@@ -45,6 +45,7 @@ final readonly class DeliveryMethodMapper
         $method->rename(SetupFields::label($method->getNames(), $locale, $input->name, 'name'));
         $method->deliverBy(DeliveryWay::tryFrom($input->way ?? '') ?? $method->getWay());
         $method->activate($input->active ?? $method->isActive());
+        $method->startBeforePayment($input->beforePayment ?? $method->isBeforePayment());
         $method->moveTo($input->position ?? $method->getPosition());
         if ($input->taxCategory !== null) {
             $method->tax(TaxCategory::tryFrom($input->taxCategory));

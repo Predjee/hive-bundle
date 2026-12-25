@@ -27,7 +27,8 @@ With prices the tab asks **How do visitors pay?**:
   step, *By bank transfer, after receiving the invoice* instead of paying online. Only a buyer who fills in a company
   name and a VAT number gets it; anyone else is asked to fill them in or to pay online. Such an order is followed up
   like one paid [in cash or by transfer](#payments-in-cash-or-by-transfer), and with *Send an invoice?* set to *When
-  the order is placed* it gets its invoice at once.
+  the order is placed* it gets its invoice at once. **Everyone may, also consumers** gives this choice to every buyer,
+  without a company name or VAT number.
 
 A form whose payment settings were never saved pays **online** through the site's payment provider when exactly one is
 set up, such as Mollie, and **themselves** otherwise. Once the settings are saved the form keeps its choice, also when

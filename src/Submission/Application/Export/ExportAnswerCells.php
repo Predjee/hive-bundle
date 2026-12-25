@@ -41,10 +41,11 @@ final readonly class ExportAnswerCells
 
     /**
      * @param list<FormDefinition> $answeredAgainst newest first
+     * @param list<string>         $taken           the names of the other columns
      */
-    public function questions(FormInterface $form, array $answeredAgainst): ExportQuestions
+    public function questions(FormInterface $form, array $answeredAgainst, array $taken = []): ExportQuestions
     {
-        return ExportQuestions::of([FormDefinition::of($form), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...));
+        return ExportQuestions::of([FormDefinition::of($form), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...), $taken);
     }
 
     /**

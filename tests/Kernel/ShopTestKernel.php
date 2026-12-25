@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Fulfilment\DeliveryWebhookSection;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
@@ -43,6 +44,7 @@ final class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 
+        $container->setAlias('test.delivery_webhook_section', DeliveryWebhookSection::class)->setPublic(true);
         $container->setAlias('test.withdrawal_form_kind', WithdrawalFormKind::class)->setPublic(true);
 
         // Sulu's admin classes stay out of the test kernels; these need none of Sulu.

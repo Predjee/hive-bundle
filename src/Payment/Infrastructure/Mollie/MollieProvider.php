@@ -18,7 +18,6 @@ use Mollie\Api\Resources\Refund;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
-use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
@@ -41,7 +40,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     public function __construct(
         private ?MollieApiClient $mollie,
         private MolliePaymentUrls $urls,
-        private PaymentDescription $description,
+        private MolliePaymentRequests $requests,
         private ?bool $enabled = true,
         private LoggerInterface $logger = new NullLogger(),
         private ?string $apiKey = null,
@@ -76,7 +75,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
             return null;
         }
 
-        $molliePayment = $this->send($submission, $this->paymentRequest($submission, $payment->getAmountMinor(), $payment->getCurrency(), $redirectUrl, $webhookUrl));
+        $molliePayment = $this->send($submission, $this->requests->for($payment, $redirectUrl, $webhookUrl));
         if ($molliePayment === null) {
             return null;
         }
@@ -93,17 +92,26 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     /**
-     * A refusal is logged and starts nothing, so the customer sees the payment failed.
+     * The last refusal is logged and starts nothing, so the customer sees the payment failed.
+     *
+     * @param non-empty-list<CreatePaymentRequest> $requests
      */
-    private function send(SubmissionInterface $submission, CreatePaymentRequest $request): ?Payment
+    private function send(SubmissionInterface $submission, array $requests): ?Payment
     {
+        $request = array_shift($requests);
         try {
             return $this->client()->send($request);
         } catch (ApiException|LogicException|MollieException $exception) {
-            $this->logger->error('Mollie refused to start a payment.', [
+            $context = [
                 'submission' => $submission->getUuid(),
                 'exception' => $exception,
-            ]);
+            ];
+            if ($requests !== []) {
+                $this->logger->warning('Mollie refused the details of an order, so this payment cannot be paid later.', $context);
+
+                return $this->send($submission, $requests);
+            }
+            $this->logger->error('Mollie refused to start a payment.', $context);
 
             return null;
         }
@@ -181,20 +189,6 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         } catch (ApiException|LogicException|MollieException $exception) {
             throw new \RuntimeException('Could not refresh the refund status.', 0, $exception);
         }
-    }
-
-    private function paymentRequest(SubmissionInterface $submission, int $cents, string $currency, string $redirectUrl, string $webhookUrl): CreatePaymentRequest
-    {
-        return new CreatePaymentRequest(
-            description: $this->description->for($submission),
-            amount: new Money(currency: $currency, value: Currency::of($currency)->toDecimal($cents)),
-            redirectUrl: $redirectUrl,
-            webhookUrl: $webhookUrl,
-            metadata: [
-                'submission_uuid' => $submission->getUuid(),
-                'created_at' => $submission->getCreatedAt()->format(\DateTimeInterface::ATOM),
-            ],
-        );
     }
 
     private function refundStatus(Refund $refund): RefundStatus

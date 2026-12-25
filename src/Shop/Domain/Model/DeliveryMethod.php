@@ -48,6 +48,9 @@ final class DeliveryMethod
     #[ORM\Column(name: 'is_active', type: 'boolean')]
     private bool $active = true;
 
+    #[ORM\Column(name: 'before_payment', type: 'boolean')]
+    private bool $beforePayment = false;
+
     public function __construct(
         Labels $names,
         #[ORM\Column(name: 'way', length: 20, enumType: DeliveryWay::class)]
@@ -134,6 +137,20 @@ final class DeliveryMethod
     public function activate(bool $active): void
     {
         $this->active = $active;
+    }
+
+    /**
+     * Whether an order to be paid by transfer or in cash is got ready before the money is in, such as one paid for when
+     * it is collected.
+     */
+    public function isBeforePayment(): bool
+    {
+        return $this->beforePayment;
+    }
+
+    public function startBeforePayment(bool $before): void
+    {
+        $this->beforePayment = $before;
     }
 
     /**

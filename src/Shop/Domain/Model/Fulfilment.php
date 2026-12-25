@@ -43,6 +43,8 @@ final class Fulfilment
         private DeliveryWay $way = DeliveryWay::Send,
         #[ORM\Column(name: 'method', length: 255, nullable: true)]
         private ?string $method = null,
+        #[ORM\Column(name: 'before_payment', type: 'boolean')]
+        private bool $beforePayment = false,
     ) {
     }
 
@@ -67,6 +69,14 @@ final class Fulfilment
     public function getMethod(): ?string
     {
         return $this->method;
+    }
+
+    /**
+     * Whether it is got ready before an order by transfer or in cash is paid.
+     */
+    public function isBeforePayment(): bool
+    {
+        return $this->beforePayment;
     }
 
     public function getState(): FulfilmentState

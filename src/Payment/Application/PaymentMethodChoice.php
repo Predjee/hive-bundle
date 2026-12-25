@@ -11,7 +11,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 
 /**
  * An offline form's orders are always paid offline; on an online form the visitor may choose transfer only where the
- * form allows it to businesses, which {@see PaymentMethodProcessor} enforces before anything is stored.
+ * form allows it, to businesses or to everyone, which {@see PaymentMethodProcessor} enforces before anything is stored.
  *
  * @internal
  */
@@ -27,6 +27,14 @@ final readonly class PaymentMethodChoice
     public function offersTransfer(FormInterface $form): bool
     {
         return $this->settings->settingsFor($form)->allowsBusinessTransfer();
+    }
+
+    /**
+     * Whether a buyer needs no company name and tax number for it.
+     */
+    public function offersTransferToEveryone(FormInterface $form): bool
+    {
+        return $this->offersTransfer($form) && $this->settings->settingsFor($form)->getTransfer()->toEveryone;
     }
 
     /**

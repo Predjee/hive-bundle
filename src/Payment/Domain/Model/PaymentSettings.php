@@ -41,10 +41,8 @@ final class PaymentSettings
     #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
     private ?SalesRegion $salesRegion = null;
 
-    #[ORM\Column(name: 'business_transfer_allowed', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $businessTransferAllowed = false;
+    #[ORM\Embedded(class: TransferOffer::class, columnPrefix: false)]
+    private TransferOffer $transfer;
 
     /**
      * The mode and the money; what else a form decides follows with its own `with*()`.
@@ -59,6 +57,7 @@ final class PaymentSettings
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = new FixedAmount($fixedAmount);
+        $this->transfer = new TransferOffer();
     }
 
     /**
@@ -138,7 +137,12 @@ final class PaymentSettings
      */
     public function allowsBusinessTransfer(): bool
     {
-        return $this->paymentMode === PaymentMode::Online && $this->businessTransferAllowed;
+        return $this->paymentMode === PaymentMode::Online && $this->transfer->toBusinesses;
+    }
+
+    public function getTransfer(): TransferOffer
+    {
+        return $this->transfer;
     }
 
     /**
@@ -151,7 +155,7 @@ final class PaymentSettings
 
     public function isBusinessTransferAllowed(): bool
     {
-        return $this->businessTransferAllowed;
+        return $this->transfer->toBusinesses;
     }
 
     public function hasOwnCustomers(): bool
@@ -177,8 +181,13 @@ final class PaymentSettings
 
     public function withBusinessTransferAllowed(bool $allowed): self
     {
+        return $this->withTransfer(new TransferOffer($allowed, $this->transfer->toEveryone));
+    }
+
+    public function withTransfer(TransferOffer $transfer): self
+    {
         $clone = clone $this;
-        $clone->businessTransferAllowed = $allowed;
+        $clone->transfer = $transfer;
 
         return $clone;
     }

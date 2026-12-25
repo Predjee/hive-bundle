@@ -66,6 +66,7 @@ final class DeliveryMethodAdminController
             'name' => $method->getNames()->shownIn($locale),
             'way' => $this->translator->trans('yiggle_hive.shop.delivery.way.' . $method->getWay()->value, [], 'admin', $request->getLocale()),
             'active' => $method->isActive(),
+            'beforePayment' => $method->isBeforePayment(),
         ], $this->methods->all());
 
         return new JsonResponse([

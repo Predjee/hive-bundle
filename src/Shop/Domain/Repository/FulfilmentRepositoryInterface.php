@@ -16,5 +16,11 @@ interface FulfilmentRepositoryInterface
     /**
      * Stores it at once: an order is placed outside the admin's message bus.
      */
+    /**
+     * @param list<string> $submissionUuids
+     * @return array<string, Fulfilment> by submission
+     */
+    public function ofSubmissions(array $submissionUuids): array;
+
     public function start(Fulfilment $fulfilment): void;
 }

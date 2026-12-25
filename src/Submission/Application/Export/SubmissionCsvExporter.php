@@ -41,7 +41,7 @@ final readonly class SubmissionCsvExporter
      */
     public function questions(FormInterface $form, array $answeredAgainst): ExportQuestions
     {
-        return $this->answerCells->questions($form, $answeredAgainst);
+        return $this->answerCells->questions($form, $answeredAgainst, $this->fixedHeaders($form));
     }
 
     /**
@@ -49,12 +49,20 @@ final readonly class SubmissionCsvExporter
      */
     public function buildHeaders(FormInterface $form, ?ExportQuestions $questions = null): array
     {
+        return [...$this->fixedHeaders($form), ...$this->answerCells->headers($questions ?? $this->questions($form, []), $this->payments->costsMoney($form))];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function fixedHeaders(FormInterface $form): array
+    {
         $headers = $this->summaryCells->headers($form);
         foreach ($this->columns as $columns) {
             array_push($headers, ...$columns->headers($form));
         }
 
-        return [...$headers, ...$this->answerCells->headers($questions ?? $this->questions($form, []), $this->payments->costsMoney($form))];
+        return $headers;
     }
 
     /**

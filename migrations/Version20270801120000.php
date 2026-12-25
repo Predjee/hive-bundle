@@ -25,6 +25,8 @@ final class Version20270801120000 extends AbstractMigration
 
     private const string ORDERS = 'hive_orders';
 
+    private const string PAYMENT_SETTINGS = 'hive_form_payment_settings';
+
     private const array UUID = [
         Types::STRING, [
             'length' => 36,
@@ -71,6 +73,7 @@ final class Version20270801120000 extends AbstractMigration
                         'length' => 255,
                         'notnull' => false,
                     ]],
+                'before_payment' => [Types::BOOLEAN, []],
                 'state' => [
                     Types::STRING, [
                         'length' => 20,
@@ -112,6 +115,7 @@ final class Version20270801120000 extends AbstractMigration
                 'rates' => [Types::JSON, []],
                 'position' => [Types::INTEGER, []],
                 'is_active' => [Types::BOOLEAN, []],
+                'before_payment' => [Types::BOOLEAN, []],
             ],
             'primary' => ['id'],
         ],
@@ -236,6 +240,16 @@ final class Version20270801120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array PAYMENT_COLUMNS = [
+        'consumer_transfer_allowed' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
@@ -251,6 +265,9 @@ final class Version20270801120000 extends AbstractMigration
         $to = $missing === [] ? $schema : MigrationSchema::withTables($schema, $missing, $this->tableOptions($schema->getTable(self::FORMS)));
         if (! $schema->getTable(self::ORDERS)->hasColumn('delivery_street')) {
             $to = MigrationSchema::withColumns($to, self::ORDERS, self::ORDER_DELIVERY_COLUMNS);
+        }
+        if ($schema->hasTable(self::PAYMENT_SETTINGS) && ! $schema->getTable(self::PAYMENT_SETTINGS)->hasColumn('consumer_transfer_allowed')) {
+            $to = MigrationSchema::withColumns($to, self::PAYMENT_SETTINGS, self::PAYMENT_COLUMNS);
         }
         $this->migrateTo($schema, $to);
     }

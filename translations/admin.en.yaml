@@ -1492,6 +1492,8 @@ yiggle_hive:
       no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
       business_transfer: 'Businesses may pay by bank transfer after the invoice'
       business_transfer_info: 'A business buyer with a company name and VAT number may choose to pay later, by transfer. You then follow up the payment yourself.'
+      consumer_transfer: 'Everyone may, also consumers'
+      consumer_transfer_info: 'Offers paying afterwards without a company name and VAT number. You carry the risk that somebody does not pay.'
     customers:
       title: 'Customers'
       info: 'Who buys and where they live decide the VAT each customer pays. The shop settings answer it for every form; a form can differ.'
@@ -2366,6 +2368,8 @@ yiggle_hive:
       tax: 'Tax rate'
       tax_info: 'In most countries delivery is taxed like the goods.'
       tax_as_goods: 'The same as the products'
+      before_payment: 'Get it ready before it is paid'
+      before_payment_info: 'For orders paid by transfer or in cash, such as paying when it is collected or on account. They are then under To do at once. An order paid online always waits for its payment.'
       position: 'Position'
       position_info: 'Low numbers come first.'
       error:

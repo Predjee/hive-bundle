@@ -19,6 +19,7 @@ use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Payment\Application\PaymentMethodProcessor;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\TransferOffer;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\FormSales;
@@ -75,6 +76,15 @@ final class PaymentMethodProcessorTest extends TestCase
         $this->expectExceptionMessage(PaymentMethodProcessor::BUSINESSES_ONLY);
 
         $this->processor()->process($this->form, $this->answers('Acme BV', '', 'offline'));
+    }
+
+    public function testEveryoneMayPayByTransferWhereTheFormSaysSo(): void
+    {
+        $this->settings->save($this->form, $this->online(true)->withTransfer(new TransferOffer(true, true)));
+
+        $data = $this->processor()->process($this->form, $this->answers(null, null, 'offline'));
+
+        self::assertSame(OrderPaymentMethod::Offline, $this->choice()->chosen($this->form, $data));
     }
 
     public function testAFormThatDoesNotOfferTransferIgnoresTheAnswer(): void

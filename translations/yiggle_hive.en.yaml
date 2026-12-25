@@ -124,6 +124,7 @@ yiggle_hive:
       help: 'Paying after the invoice is for businesses: fill in your company name and VAT number.'
       online: 'Online, now'
       offline: 'By bank transfer, after receiving the invoice'
+      afterwards: 'Afterwards, by bank transfer or in cash'
       businesses_only: 'Only businesses with a company name and a valid VAT number can pay by bank transfer. Fill them in or choose to pay online.'
     receipt:
       discount: 'Discount (%code%)'
@@ -335,6 +336,17 @@ yiggle_hive:
         email: 'Email address you ordered with'
         products: 'Only some of the products? Write which'
         explanation: 'You are about to withdraw from your purchase. Press the button to confirm it.'
+    export:
+      products: 'Products'
+      delivery: 'Delivery'
+      delivery_state: 'Delivery status'
+      delivery_changed: 'Delivery changed on'
+      state:
+        send_open: 'To send'
+        send_sent: 'Sent'
+        pick_up_open: 'To get ready'
+        pick_up_ready: 'Ready'
+        pick_up_picked_up: 'Picked up'
     packing_slip:
       title: 'Packing slip'
       order: 'Order %reference% of %date%'

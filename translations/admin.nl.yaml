@@ -1492,6 +1492,8 @@ yiggle_hive:
       no_provider: 'Kies een betaalmanier die klaar is, anders kunnen bezoekers niet betalen.'
       business_transfer: 'Bedrijven mogen na de factuur per overboeking betalen'
       business_transfer_info: 'Een zakelijke koper met bedrijfsnaam en btw-nummer mag kiezen om later per overboeking te betalen. Je volgt de betaling dan zelf op.'
+      consumer_transfer: 'Iedereen mag dit, ook consumenten'
+      consumer_transfer_info: 'Biedt achteraf betalen aan zonder bedrijfsnaam en btw-nummer. Jij loopt het risico dat iemand niet betaalt.'
     customers:
       title: 'Klanten'
       info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De winkelinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'
@@ -2366,6 +2368,8 @@ yiggle_hive:
       tax: 'Btw-tarief'
       tax_info: 'In de meeste landen volgt bezorging de btw van de producten.'
       tax_as_goods: 'Hetzelfde als de producten'
+      before_payment: 'Al klaarmaken voordat er betaald is'
+      before_payment_info: 'Voor bestellingen die per overboeking of contant betaald worden, zoals betalen bij afhalen of op rekening. Ze staan dan meteen onder Te doen. Een bestelling die online betaald wordt, wacht altijd op de betaling.'
       position: 'Positie'
       position_info: 'Lage nummers komen eerst.'
       error:

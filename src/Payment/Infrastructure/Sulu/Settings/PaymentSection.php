@@ -14,6 +14,7 @@ use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\TransferOffer;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
@@ -52,7 +53,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['paymentMode', 'fixedAmount', ...FixedAmountTaxFields::PAYLOAD_KEYS, 'paymentProvider', 'currency', 'showReceipt', 'businessTransfer'];
+        return ['paymentMode', 'fixedAmount', ...FixedAmountTaxFields::PAYLOAD_KEYS, 'paymentProvider', 'currency', 'showReceipt', 'businessTransfer', 'consumerTransfer'];
     }
 
     #[\Override]
@@ -93,6 +94,9 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->switch('businessTransfer', 'yiggle_hive.commerce.payment.business_transfer')->colspan(8)
             ->visibleIf(PaymentConditions::ONLINE)
             ->help('yiggle_hive.commerce.payment.business_transfer_info');
+        $section->switch('consumerTransfer', 'yiggle_hive.commerce.payment.consumer_transfer')->colspan(8)
+            ->visibleIf(PaymentConditions::ONLINE . ' && businessTransfer == true')
+            ->help('yiggle_hive.commerce.payment.consumer_transfer_info');
         $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
             ->help('yiggle_hive.commerce.currency_info')
             ->visibleIf(PaymentConditions::COSTS_MONEY)
@@ -128,6 +132,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ...FixedAmountTaxFields::read($settings),
             'showReceipt' => $settings->getShowReceipt(),
             'businessTransfer' => $settings->isBusinessTransferAllowed(),
+            'consumerTransfer' => $settings->getTransfer()->toEveryone,
         ];
     }
 
@@ -167,7 +172,10 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->withCurrency(\is_string($currency) && preg_match(self::CURRENCY, $currency) === 1 ? $currency : $current->getCurrency())
             ->withFixedAmount(\is_scalar($fixedAmount) ? (string) $fixedAmount : null)
             ->withShowReceipt(self::flag($payload, 'showReceipt', $current->getShowReceipt()))
-            ->withBusinessTransferAllowed(self::flag($payload, 'businessTransfer', $current->isBusinessTransferAllowed()));
+            ->withTransfer(new TransferOffer(
+                self::flag($payload, 'businessTransfer', $current->getTransfer()->toBusinesses),
+                self::flag($payload, 'consumerTransfer', $current->getTransfer()->toEveryone),
+            ));
     }
 
     /**

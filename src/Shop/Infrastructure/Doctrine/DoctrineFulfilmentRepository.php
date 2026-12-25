@@ -30,6 +30,19 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
+    public function ofSubmissions(array $submissionUuids): array
+    {
+        $fulfilments = [];
+        foreach ($this->findBy([
+            'submissionUuid' => $submissionUuids,
+        ]) as $fulfilment) {
+            $fulfilments[$fulfilment->getSubmissionUuid()] = $fulfilment;
+        }
+
+        return $fulfilments;
+    }
+
+    #[\Override]
     public function start(Fulfilment $fulfilment): void
     {
         $this->getEntityManager()->persist($fulfilment);

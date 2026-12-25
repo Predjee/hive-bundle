@@ -39,13 +39,14 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
             return;
         }
 
+        $everyone = $this->methods->offersTransferToEveryone($step->getForm());
         $choices = [
             self::LABEL . 'online' => OrderPaymentMethod::Online->value,
-            self::LABEL . 'offline' => OrderPaymentMethod::Offline->value,
+            self::LABEL . ($everyone ? 'afterwards' : 'offline') => OrderPaymentMethod::Offline->value,
         ];
         $builder->add(PaymentMethodChoice::FIELD, ChoiceType::class, [
             'label' => self::LABEL . 'label',
-            'help' => self::LABEL . 'help',
+            'help' => $everyone ? null : self::LABEL . 'help',
             'translation_domain' => 'yiggle_hive',
             'choices' => $choices,
             'expanded' => true,

@@ -10,7 +10,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Shop\Application\Fulfilment\EndedOrder;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderProgress;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -45,7 +45,7 @@ final readonly class MoveOrderMessageHandler
         if ($fulfilment === null || $order === null) {
             throw FulfilmentNotPossible::alreadyMoved();
         }
-        if ($message->state !== FulfilmentState::Open && EndedOrder::is($order)) {
+        if ($message->state !== FulfilmentState::Open && OrderProgress::hasEnded($order)) {
             throw FulfilmentNotPossible::orderEnded();
         }
         $now = $this->clock->now();

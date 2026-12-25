@@ -56,6 +56,8 @@ Checking the code against the shop's needs shows these gaps:
 7. **Fulfilment is a state of its own beside payment:** to send, sent, or ready for pick-up and picked up; nothing to
    send for services. The rules live in an enum, by [ADR 043](043-use-a-symfony-component-where-it-solves-a-generic-problem.md):
    nobody configures these states. One parcel per order in the first version.
+   Goods go out once the order is paid or costs nothing; a delivery method may start before the money of a transfer or
+   cash is in, never before an online payment.
 8. **Every price change is kept from the first day.** An announced reduction is compared with the lowest price of the
    thirty days before it, and history that was not kept cannot be made afterwards. The editor enters the new price;
    the shop works out the earlier one.

@@ -76,6 +76,8 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
             'description' => 'Fish',
             'group' => null,
             'item' => null,
+            'quantity' => 1,
+            'itemReference' => null,
             'amountMinor' => 1800,
         ]], $payload['receipt']['lines']);
     }

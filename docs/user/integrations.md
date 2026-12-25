@@ -88,7 +88,7 @@ A `POST` with `Content-Type: application/json` and these headers:
     "receipt": {
         "currency": "EUR",
         "lines": [
-            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountMinor": 1500 }
+            { "label": "Distance", "description": "10 km", "group": null, "item": null, "quantity": 1, "itemReference": null, "amountMinor": 1500 }
         ],
         "subtotalMinor": 1376,
         "vat": [ { "rate": "9", "jurisdiction": "NL", "scheme": "origin", "netMinor": 1376, "vatMinor": 124 } ],
@@ -114,6 +114,10 @@ A `POST` with `Content-Type: application/json` and these headers:
   paid too much), both `null` otherwise.
   `submission.paymentStatus` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`,
   `charged_back`.
+- With the shop switched on, a line of a product has its `quantity`, the article number in `description` and its
+  `itemReference`, and `delivery` says where the goods go: `way` (`send`, `pick_up`), `method`, `state` (`open`, `sent`,
+  `ready`, `picked_up`), `trackingUrl`, `name`, `street`, `postalCode`, `city` and `country`. It is `null` when nothing
+  is delivered. No message goes out when an order is marked as sent.
 - New keys may be added within version 1; existing keys keep their meaning.
 
 ### Checking the signature

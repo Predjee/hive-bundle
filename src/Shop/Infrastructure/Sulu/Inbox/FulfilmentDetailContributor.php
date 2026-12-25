@@ -12,7 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
-use Yiggle\Hive\Shop\Application\Fulfilment\EndedOrder;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderProgress;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
@@ -103,12 +103,12 @@ final readonly class FulfilmentDetailContributor implements SubmissionDetailCont
      */
     private static function hasEnded(OrderInterface $order, Fulfilment $fulfilment): bool
     {
-        return $fulfilment->getState() === FulfilmentState::Open && EndedOrder::is($order);
+        return $fulfilment->getState() === FulfilmentState::Open && OrderProgress::hasEnded($order);
     }
 
     private function tone(OrderInterface $order, Fulfilment $fulfilment): NoticeTone
     {
-        return $fulfilment->getState() === FulfilmentState::Open && $order->getState() === OrderState::Placed ? NoticeTone::Pending : NoticeTone::Info;
+        return $fulfilment->getState() === FulfilmentState::Open && $order->getState() === OrderState::Placed && $order->getTotal()->minor > 0 ? NoticeTone::Pending : NoticeTone::Info;
     }
 
     private function text(OrderInterface $order, Fulfilment $fulfilment, string $locale): string

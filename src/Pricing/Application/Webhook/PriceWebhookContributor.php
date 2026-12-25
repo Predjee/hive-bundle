@@ -45,6 +45,8 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
                     'description' => $line->description,
                     'group' => $line->groupTitle,
                     'item' => $line->itemTitle,
+                    'quantity' => $line->quantity,
+                    'itemReference' => $line->itemReference,
                     'amountMinor' => $line->amountMinor,
                 ], $receipt->getLines()),
                 'subtotalMinor' => $receipt->getSubtotalMinor(),
