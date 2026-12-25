@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -33,7 +34,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
             'showData' => false,
             'receipt' => new Receipt([
                 new ReceiptLine('Registration fee', 1000),
-                new ReceiptLine('Lunch', 750, groupKey: 'participants', groupTitle: 'Participants', itemTitle: '# 1'),
+                new ReceiptLine('Lunch', 750, context: new ReceiptLineContext(groupKey: 'participants', groupTitle: 'Participants', itemTitle: '# 1')),
             ], 1750),
             'currency' => 'EUR',
             'reference' => 'ref-123',

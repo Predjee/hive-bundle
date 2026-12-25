@@ -41,7 +41,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
             return;
         }
         $buyer = $this->buyers->read($submission);
-        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $buyer->customer, billing: $buyer->billing, paymentMethod: $buyer->paymentMethod);
+        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), $buyer);
         if ($order->getTotal()->minor !== $receipt->getTotalMinor()) {
             throw new \LogicException(\sprintf('The order lines add up to %d, the receipt to %d.', $order->getTotal()->minor, $receipt->getTotalMinor()));
         }

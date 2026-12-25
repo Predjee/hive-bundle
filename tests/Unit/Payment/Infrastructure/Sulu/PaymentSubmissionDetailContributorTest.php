@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -93,7 +94,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
     public function testPendingVatNumberCheckIsANotice(): void
     {
         $submission = $this->submission(false);
-        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1000, true, 1000, 0, 1000))], new \DateTimeImmutable(), customer: new CustomerTaxProfile('BE', true, taxId: 'BE0123456789', taxIdCheck: TaxIdCheck::Unavailable));
+        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(1, 1000, true, 1000, 0, 1000))], new \DateTimeImmutable(), new OrderBuyer(customer: new CustomerTaxProfile('BE', true, taxId: 'BE0123456789', taxIdCheck: TaxIdCheck::Unavailable)));
 
         $types = array_map(static fn (\Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
 

@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
@@ -59,8 +60,8 @@ final class RepeatableGroupExportTest extends TestCase
         $submission->complete();
 
         $exporter = $this->exporter($form, new Receipt([
-            new ReceiptLine('Adult', 1500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 1'),
-            new ReceiptLine('Child', 500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 2'),
+            new ReceiptLine('Adult', 1500, context: new ReceiptLineContext(groupKey: 'people', groupTitle: 'People', itemTitle: '# 1')),
+            new ReceiptLine('Child', 500, context: new ReceiptLineContext(groupKey: 'people', groupTitle: 'People', itemTitle: '# 2')),
         ], 2000, 'EUR'));
 
         self::assertSame(['date', 'reference', 'total', 'total_excl_vat', 'vat', 'Team', 'People - Name', 'People - Age', 'People - row_price'], $exporter->buildHeaders($form));

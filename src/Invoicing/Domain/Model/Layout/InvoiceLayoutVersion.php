@@ -24,34 +24,47 @@ final class InvoiceLayoutVersion
     private string $id;
 
     /**
-     * @param DefinitionArray      $definition
-     * @param resource|string|null $logo       Doctrine hydrates a blob as a stream
+     * @var DefinitionArray
      */
+    #[ORM\Column(name: 'definition', type: 'json')]
+    private array $definition;
+
+    /**
+     * @var resource|string|null Doctrine hydrates a blob as a stream
+     */
+    #[ORM\Column(name: 'logo', type: 'blob', length: 16777215, nullable: true)]
+    private mixed $logo;
+
+    #[ORM\Column(name: 'logo_type', type: 'string', length: 20, nullable: true)]
+    private ?string $logoType;
+
+    /**
+     * @var array<string, mixed>
+     */
+    #[ORM\Column(name: 'brand', type: 'json')]
+    private array $brand;
+
+    #[ORM\Column(name: 'hash', type: 'string', length: 64)]
+    private string $hash;
+
     private function __construct(
         #[ORM\ManyToOne(targetEntity: InvoiceLayout::class)]
         #[ORM\JoinColumn(name: 'layout_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
         private InvoiceLayout $layout,
         #[ORM\Column(name: 'number', type: 'integer')]
         private int $number,
-        #[ORM\Column(name: 'definition', type: 'json')]
-        private array $definition,
-        #[ORM\Column(name: 'logo', type: 'blob', length: 16777215, nullable: true)]
-        private mixed $logo,
-        #[ORM\Column(name: 'logo_type', type: 'string', length: 20, nullable: true)]
-        private ?string $logoType,
-        /**
-         * @var array<string, mixed>
-         */
-        #[ORM\Column(name: 'brand', type: 'json')]
-        private array $brand,
-        #[ORM\Column(name: 'hash', type: 'string', length: 64)]
-        private string $hash,
+        InvoiceDesign $design,
         #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
         private \DateTimeImmutable $createdAt,
         #[ORM\Column(name: 'created_by', type: 'integer', nullable: true)]
         private ?int $createdBy,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
+        $this->definition = $design->definition->toArray();
+        $this->logo = $design->logo?->bytes;
+        $this->logoType = $design->logo?->type;
+        $this->brand = $design->brand->toArray();
+        $this->hash = $design->hash();
     }
 
     /**
@@ -60,30 +73,14 @@ final class InvoiceLayoutVersion
      *
      * @throws InvalidInvoiceLayout
      */
-    public static function create(
-        InvoiceLayout $layout,
-        int $number,
-        InvoiceLayoutDefinition $definition,
-        ?InvoiceLogo $logo,
-        InvoiceBrand $brand,
-        InvoiceBlockCatalogInterface $catalog,
-        ?self $previous,
-        ?int $createdBy,
-        \DateTimeImmutable $now,
-    ): self {
-        $violations = self::violations($definition, $catalog, $previous?->definition()->blockKeys() ?? []);
+    public static function create(InvoiceLayout $layout, InvoiceDesign $design, InvoiceBlockCatalogInterface $catalog, ?self $previous, ?int $createdBy, \DateTimeImmutable $now): self
+    {
+        $violations = self::violations($design->definition, $catalog, $previous?->definition()->blockKeys() ?? []);
         if ($violations !== []) {
             throw new InvalidInvoiceLayout($violations);
         }
 
-        return new self($layout, $number, $definition->toArray(), $logo?->bytes, $logo?->type, $brand->toArray(), self::hashOf($definition, $logo, $brand), $now, $createdBy);
-    }
-
-    public static function hashOf(InvoiceLayoutDefinition $definition, ?InvoiceLogo $logo, InvoiceBrand $brand): string
-    {
-        $json = json_encode([$definition->toArray(), $brand->toArray()], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
-
-        return hash('sha256', $json . "\0" . ($logo->bytes ?? ''));
+        return new self($layout, ($previous->number ?? 0) + 1, $design, $now, $createdBy);
     }
 
     public function getId(): string

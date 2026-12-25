@@ -115,11 +115,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('priced');
         $hiveForm->rename('Priced');
-        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(
-            paymentMode: PaymentMode::Online,
-            paymentProvider: FakePaymentProvider::ALIAS,
-            discountCodesEnabled: true,
-        )));
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)->withDiscountCodesEnabled(true)));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('only');

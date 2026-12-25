@@ -47,21 +47,12 @@ final class InvoiceLayout
         \DateTimeImmutable $now,
     ): InvoiceLayoutVersion {
         $current = $this->currentVersion;
-        if ($current instanceof InvoiceLayoutVersion && $current->getHash() === InvoiceLayoutVersion::hashOf($definition, $logo, $brand)) {
+        $design = new InvoiceDesign($definition, $logo, $brand);
+        if ($current instanceof InvoiceLayoutVersion && $current->getHash() === $design->hash()) {
             return $current;
         }
 
-        $this->currentVersion = InvoiceLayoutVersion::create(
-            $this,
-            ($current?->getNumber() ?? 0) + 1,
-            $definition,
-            $logo,
-            $brand,
-            $catalog,
-            $current,
-            $createdBy,
-            $now,
-        );
+        $this->currentVersion = InvoiceLayoutVersion::create($this, $design, $catalog, $current, $createdBy, $now);
         $this->updatedAt = $now;
 
         return $this->currentVersion;

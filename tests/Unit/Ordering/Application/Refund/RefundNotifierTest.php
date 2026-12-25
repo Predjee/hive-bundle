@@ -15,6 +15,7 @@ use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotifier;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
@@ -31,7 +32,7 @@ final class RefundNotifierTest extends TestCase
             new Webhook('completed', 'https://hooks.example/completed', [WebhookEvent::Completed], 'secret'),
         ]);
         $plan = RefundCalculator::plan($order, [], null);
-        $refund = new Refund($order, $payment, 2, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
+        $refund = new Refund($order, $payment, 2, new RefundRequest('dialog', new \DateTimeImmutable()), $plan->amount->minor, $plan->lines);
         $bus = new RecordingBus();
 
         new RefundNotifier($bus, new WebhookTrigger($bus))(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));
@@ -46,7 +47,7 @@ final class RefundNotifierTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $plan = RefundCalculator::plan($order, [], null);
-        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
+        $refund = new Refund($order, $payment, 1, new RefundRequest('dialog', new \DateTimeImmutable()), $plan->amount->minor, $plan->lines);
         $bus = new RecordingBus();
 
         new RefundNotifier($bus, new WebhookTrigger($bus))(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));

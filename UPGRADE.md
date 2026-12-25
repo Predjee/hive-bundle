@@ -33,6 +33,8 @@
    | `Form\Domain\Definition\StepDefinition` | `title`, `instruction` | `new StepText($title, $instruction)` |
    | `Invoicing\Application\Layout\View\InvoiceView` | locale, title, number, date, lines and totals | `new InvoiceDocumentView(…)`, `new InvoiceAmountsView(…)` |
    | `InvoiceSellerView`, `InvoiceBuyerView` | address parts, bank details | `new InvoiceAddressView(…)`, `new InvoiceBankView(…)` |
+   | `Payment\Domain\Model\PaymentSettings` | `discountCodesEnabled:`, `showReceipt:`, `buyers:`, `salesRegion:`, `businessTransferAllowed:` | `withDiscountCodesEnabled()`, `withShowReceipt()`, `withOwnCustomers()`, `withBusinessTransferAllowed()` |
+   | `Tax\Domain\Model\CustomerTaxProfile` | `subdivision:`, `postalCode:` | `region: new CustomerRegion($subdivision, $postalCode)` |
    | `InvoicePaymentView` | `bankAccount`, `accountHolder`, `transferCode` | `new InvoiceTransferView(…)` |
 
    `SourceLine::MAX_UNIT_MINOR` is now `SourcePrice::MAX_UNIT_MINOR`.

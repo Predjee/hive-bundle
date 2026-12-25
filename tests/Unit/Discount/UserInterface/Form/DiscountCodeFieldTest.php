@@ -82,7 +82,7 @@ final class DiscountCodeFieldTest extends TestCase
             new DiscountCode()->changeCode('SPRING')->changeValue(10),
             new DiscountCode()->changeCode('EXPIRED')->changeValue(10)->changeValidity(null, new \DateTimeImmutable('2026-05-31')),
             new DiscountCode()->changeCode('OTHERFORM')->changeValue(10)->restrictToForms(['other']),
-        ), new MockClock('2026-06-01 12:00:00'), InMemoryFormPaymentSettings::with($form, new PaymentSettings(discountCodesEnabled: true)));
+        ), new MockClock('2026-06-01 12:00:00'), InMemoryFormPaymentSettings::with($form, new PaymentSettings()->withDiscountCodesEnabled(true)));
 
         $requests = new RequestStack();
         $requests->push(Request::create('/', server: [

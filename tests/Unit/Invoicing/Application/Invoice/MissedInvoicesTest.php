@@ -18,6 +18,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -124,7 +125,7 @@ final class MissedInvoicesTest extends TestCase
             RefundFixtures::TICKETS => 1,
             RefundFixtures::BOOK => 1,
         ]);
-        $refund = new Refund($order, $payment, \count($this->refunds->refunds) + 1, 'dialog-' . $status->value, $plan->amount->minor, $plan->lines, new \DateTimeImmutable('2027-03-05'));
+        $refund = new Refund($order, $payment, \count($this->refunds->refunds) + 1, new RefundRequest('dialog-' . $status->value, new \DateTimeImmutable('2027-03-05')), $plan->amount->minor, $plan->lines);
         $refund->follow($status, null, new \DateTimeImmutable('2027-03-05'));
         $this->refunds->refunds[] = $refund;
         if ($status === RefundStatus::Refunded) {

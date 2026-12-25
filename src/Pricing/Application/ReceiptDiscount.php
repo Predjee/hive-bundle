@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 
 /**
@@ -38,6 +39,6 @@ final readonly class ReceiptDiscount
         $label = $this->translator?->trans('yiggle_hive.commerce.receipt.discount', [
             '%code%' => $discount->code,
         ], 'yiggle_hive') ?? 'Discount ' . $discount->code;
-        $receipt->add(new ReceiptLine($label, -$discountMinor, vatParts: DiscountVat::parts($receipt->lines(), $discountMinor, $totalMinor), discountCode: $discount->code));
+        $receipt->add(new ReceiptLine($label, -$discountMinor, vatParts: DiscountVat::parts($receipt->lines(), $discountMinor, $totalMinor), origin: new ReceiptLineOrigin(discountCode: $discount->code)));
     }
 }

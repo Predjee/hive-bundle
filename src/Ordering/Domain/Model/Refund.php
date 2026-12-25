@@ -33,6 +33,17 @@ final class Refund implements RefundInterface
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
     private string $id;
 
+    #[ORM\Column(name: 'idempotency_key', type: 'string', length: 64)]
+    private string $idempotencyKey;
+
+    #[ORM\Column(name: 'requested_at', type: 'datetime_immutable')]
+    private \DateTimeImmutable $requestedAt;
+
+    #[ORM\Column(name: 'releases_places', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $releasesPlaces;
+
     #[ORM\Column(name: 'currency', type: 'string', length: 3)]
     private string $currency;
 
@@ -59,18 +70,11 @@ final class Refund implements RefundInterface
         private SubmissionPayment $payment,
         #[ORM\Column(name: 'sequence', type: 'integer')]
         private int $sequence,
-        #[ORM\Column(name: 'idempotency_key', type: 'string', length: 64)]
-        private string $idempotencyKey,
+        RefundRequest $request,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
         private int $amountMinor,
         #[ORM\Column(name: 'line_items', type: 'json')]
         private array $lines,
-        #[ORM\Column(name: 'requested_at', type: 'datetime_immutable')]
-        private \DateTimeImmutable $requestedAt,
-        #[ORM\Column(name: 'releases_places', type: 'boolean', options: [
-            'default' => false,
-        ])]
-        private bool $releasesPlaces = false,
     ) {
         if ($sequence < 1) {
             throw new \InvalidArgumentException('A refund sequence starts at one.');
@@ -78,6 +82,9 @@ final class Refund implements RefundInterface
         self::assertAmount($order, $payment, $amountMinor, $lines);
         $this->id = Uuid::v7()->toRfc4122();
         $this->currency = $order->getCurrency();
+        $this->idempotencyKey = $request->idempotencyKey;
+        $this->requestedAt = $request->requestedAt;
+        $this->releasesPlaces = $request->releasesPlaces;
     }
 
     /**
@@ -105,7 +112,7 @@ final class Refund implements RefundInterface
      */
     public static function ofExtraPayment(Order $order, SubmissionPayment $payment, int $sequence, string $idempotencyKey, \DateTimeImmutable $requestedAt): self
     {
-        return new self($order, $payment, $sequence, $idempotencyKey, $payment->getAmountMinor(), [], $requestedAt);
+        return new self($order, $payment, $sequence, new RefundRequest($idempotencyKey, $requestedAt), $payment->getAmountMinor(), []);
     }
 
     /**

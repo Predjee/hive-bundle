@@ -12,6 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
@@ -186,7 +187,7 @@ final readonly class OrderRefunds
             $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
                 $plan = ProviderRefundPlan::of($order, $earlier, ProviderRefundPlan::unreportedMinor($order, $earlier, $refundedAtProviderMinor));
 
-                return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now());
+                return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, new RefundRequest($key, $this->clock->now()), $plan->amount->minor, $plan->lines);
             });
         } catch (RefundNotPossible) {
             // Another request recorded the same money between the check and the lock.
@@ -205,7 +206,7 @@ final readonly class OrderRefunds
     {
         $plan = RefundCalculator::plan($order, $earlier, $selection);
 
-        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now(), $releasePlaces);
+        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, new RefundRequest($key, $this->clock->now(), $releasePlaces), $plan->amount->minor, $plan->lines);
     }
 
     /**

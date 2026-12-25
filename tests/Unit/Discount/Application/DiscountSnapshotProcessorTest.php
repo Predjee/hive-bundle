@@ -40,7 +40,7 @@ final class DiscountSnapshotProcessorTest extends TestCase
         $this->holder = new FixedDiscountHolder();
         $this->paymentSettings = new InMemoryFormPaymentSettings();
         $this->form = new Form('form');
-        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: true));
+        $this->paymentSettings->save($this->form, new PaymentSettings()->withDiscountCodesEnabled(true));
         $this->processor = new DiscountSnapshotProcessor(
             new DiscountResolver($this->codes, $clock, $this->paymentSettings, $this->holder),
             new DiscountCodeHolds($this->codes, $this->holder, 30, $clock),
@@ -90,7 +90,7 @@ final class DiscountSnapshotProcessorTest extends TestCase
 
     public function testCodesAreIgnoredOnAFormWithoutDiscountCodes(): void
     {
-        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: false));
+        $this->paymentSettings->save($this->form, new PaymentSettings()->withDiscountCodesEnabled(false));
 
         self::assertSame([
             'step' => [

@@ -63,7 +63,7 @@ final class DiscountReceiptTest extends TestCase
     public function testNoDiscountLineWhenTheFormHasDiscountCodesOff(): void
     {
         $form = $this->form();
-        $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: false));
+        $this->paymentSettings->save($form, new PaymentSettings()->withDiscountCodesEnabled(false));
 
         $receipt = $this->calculator()->getReceipt($form, $this->data(new AppliedDiscount('HALF', DiscountType::Percentage, 50)));
 
@@ -80,7 +80,7 @@ final class DiscountReceiptTest extends TestCase
     private function form(): Form
     {
         $form = new Form('form');
-        $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
+        $this->paymentSettings->save($form, new PaymentSettings()->withDiscountCodesEnabled(true));
         $step = new Step('step');
         $form->formSteps()->add($step);
         foreach ([

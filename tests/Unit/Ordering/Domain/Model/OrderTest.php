@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -286,6 +287,6 @@ final class OrderTest extends TestCase
     {
         return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
             new OrderLine(0, OrderLineKind::Item, new OrderLineText('Ticket'), new OrderLineAmounts(2, 500, true, 1000, 0, 1000)),
-        ], new \DateTimeImmutable($at), paymentMethod: OrderPaymentMethod::Offline);
+        ], new \DateTimeImmutable($at), new OrderBuyer(paymentMethod: OrderPaymentMethod::Offline));
     }
 }

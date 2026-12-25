@@ -215,7 +215,7 @@ final class OrderLinesTest extends TestCase
     private function receipt(array $answers, ?AppliedDiscount $discount = null): ReceiptInterface
     {
         $form = new Form('form');
-        $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
+        $this->paymentSettings->save($form, new PaymentSettings()->withDiscountCodesEnabled(true));
         $step = new Step('step');
         $form->formSteps()->add($step);
         foreach ([

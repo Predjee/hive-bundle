@@ -37,6 +37,17 @@ final class Order implements OrderInterface
     #[ORM\Embedded(class: OrderLifecycle::class, columnPrefix: false)]
     private OrderLifecycle $lifecycle;
 
+    #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
+    private CustomerTaxProfile $customer;
+
+    #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
+    private BillingDetails $billing;
+
+    #[ORM\Column(name: 'payment_method', length: 20, enumType: OrderPaymentMethod::class, options: [
+        'default' => 'online',
+    ])]
+    private OrderPaymentMethod $paymentMethod;
+
     /**
      * @var Collection<int, OrderLine>
      */
@@ -66,17 +77,12 @@ final class Order implements OrderInterface
         array $lines,
         #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
         private \DateTimeImmutable $placedAt,
-        ?string $id = null,
-        #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
-        private CustomerTaxProfile $customer = new CustomerTaxProfile(),
-        #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
-        private BillingDetails $billing = new BillingDetails(),
-        #[ORM\Column(name: 'payment_method', length: 20, enumType: OrderPaymentMethod::class, options: [
-            'default' => 'online',
-        ])]
-        private OrderPaymentMethod $paymentMethod = OrderPaymentMethod::Online,
+        OrderBuyer $buyer = new OrderBuyer(),
     ) {
-        $this->id = $id ?? Uuid::v7()->toRfc4122();
+        $this->id = Uuid::v7()->toRfc4122();
+        $this->customer = $buyer->customer;
+        $this->billing = $buyer->billing;
+        $this->paymentMethod = $buyer->paymentMethod;
         $this->currency = new Money(0, $currency)->currency;
         $this->lines = new ArrayCollection();
         $this->receivedPayments = new ArrayCollection();

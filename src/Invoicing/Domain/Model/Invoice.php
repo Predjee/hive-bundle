@@ -39,37 +39,42 @@ final class Invoice implements InvoiceInterface
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
     private string $id;
 
-    /**
-     * @param Seller   $seller
-     * @param Customer $customer
-     */
+    #[ORM\Column(name: 'number', type: 'string', length: 32)]
+    private string $number;
+
+    #[ORM\Column(name: 'issue_key', type: 'string', length: 64)]
+    private string $issueKey;
+
+    #[ORM\Column(name: 'issued_at', type: 'datetime_immutable')]
+    private \DateTimeImmutable $issuedAt;
+
+    #[ORM\ManyToOne(targetEntity: InvoiceLayoutVersion::class)]
+    #[ORM\JoinColumn(name: 'layout_version_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
+    private InvoiceLayoutVersion $layoutVersion;
+
+    #[ORM\Column(name: 'credited_invoice_number', type: 'string', length: 32, nullable: true)]
+    private ?string $creditedInvoiceNumber;
+
     private function __construct(
         #[ORM\Column(name: 'type', length: 20, enumType: InvoiceType::class)]
         private InvoiceType $type,
-        #[ORM\Column(name: 'number', type: 'string', length: 32)]
-        private string $number,
         #[ORM\ManyToOne(targetEntity: Order::class)]
         #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
         private ?Order $order,
-        #[ORM\Column(name: 'issue_key', type: 'string', length: 64)]
-        private string $issueKey,
-        #[ORM\Column(name: 'issued_at', type: 'datetime_immutable')]
-        private \DateTimeImmutable $issuedAt,
-        #[ORM\Column(name: 'seller', type: 'json')]
-        private array $seller,
-        #[ORM\Column(name: 'customer', type: 'json')]
-        private array $customer,
+        InvoiceIssue $issue,
+        #[ORM\Embedded(class: InvoiceParties::class, columnPrefix: false)]
+        private InvoiceParties $parties,
         #[ORM\Embedded(class: InvoiceLines::class, columnPrefix: false)]
         private InvoiceLines $lines,
-        #[ORM\ManyToOne(targetEntity: InvoiceLayoutVersion::class)]
-        #[ORM\JoinColumn(name: 'layout_version_id', referencedColumnName: 'id', nullable: false, onDelete: 'RESTRICT')]
-        private InvoiceLayoutVersion $layoutVersion,
         #[ORM\Embedded(class: InvoicePaymentTerms::class, columnPrefix: false)]
         private InvoicePaymentTerms $paymentTerms,
-        #[ORM\Column(name: 'credited_invoice_number', type: 'string', length: 32, nullable: true)]
-        private ?string $creditedInvoiceNumber = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
+        $this->number = $issue->number;
+        $this->issueKey = $issue->key;
+        $this->issuedAt = $issue->at;
+        $this->layoutVersion = $issue->layoutVersion;
+        $this->creditedInvoiceNumber = $issue->creditedNumber;
     }
 
     /**
@@ -86,9 +91,7 @@ final class Invoice implements InvoiceInterface
      */
     public static function forOrder(Order $order, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, \DateTimeImmutable $issuedAt, ?PaymentRequest $request = null): self
     {
-        $terms = InvoicePaymentTerms::on($shop->calendarDay($issuedAt), $order->getTotal()->minor, $request);
-
-        return new self(InvoiceType::Invoice, $number, $order, self::INVOICE_KEY, $issuedAt, InvoiceParty::seller($shop), InvoiceParty::customer($order, $shop), InvoiceLines::ofOrder($order), $layoutVersion, $terms);
+        return new self(InvoiceType::Invoice, $order, new InvoiceIssue($number, self::INVOICE_KEY, $issuedAt, $layoutVersion), InvoiceParties::ofOrder($order, $shop), InvoiceLines::ofOrder($order), InvoicePaymentTerms::on($shop->calendarDay($issuedAt), $order->getTotal()->minor, $request));
     }
 
     /**
@@ -96,7 +99,7 @@ final class Invoice implements InvoiceInterface
      */
     public static function creditNoteFor(self $invoice, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
     {
-        return $invoice->credit($invoice->lines->negated(), $shop, $layoutVersion, $number, $issueKey, $issuedAt);
+        return $invoice->credit($invoice->lines->negated(), $shop, new InvoiceIssue($number, $issueKey, $issuedAt, $layoutVersion, $invoice->number));
     }
 
     /**
@@ -104,7 +107,7 @@ final class Invoice implements InvoiceInterface
      */
     public static function creditNoteForRefund(self $invoice, Refund $refund, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
     {
-        return $invoice->credit(InvoiceLines::ofRefund($refund), $shop, $layoutVersion, $number, $issueKey, $issuedAt);
+        return $invoice->credit(InvoiceLines::ofRefund($refund), $shop, new InvoiceIssue($number, $issueKey, $issuedAt, $layoutVersion, $invoice->number));
     }
 
     public function getId(): string
@@ -162,7 +165,7 @@ final class Invoice implements InvoiceInterface
      */
     public function getSeller(): array
     {
-        return $this->seller;
+        return $this->parties->seller;
     }
 
     /**
@@ -170,7 +173,7 @@ final class Invoice implements InvoiceInterface
      */
     public function getCustomer(): array
     {
-        return $this->customer;
+        return $this->parties->customer;
     }
 
     /**
@@ -264,13 +267,12 @@ final class Invoice implements InvoiceInterface
         return $this->layoutVersion;
     }
 
-    private function credit(InvoiceLines $lines, ShopSettings $shop, InvoiceLayoutVersion $layoutVersion, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
+    private function credit(InvoiceLines $lines, ShopSettings $shop, InvoiceIssue $issue): self
     {
         if ($this->type !== InvoiceType::Invoice) {
             throw new \LogicException('A credit note corrects an invoice, not another credit note.');
         }
-        $terms = InvoicePaymentTerms::on($shop->calendarDay($issuedAt), 0);
 
-        return new self(InvoiceType::CreditNote, $number, $this->order, $issueKey, $issuedAt, InvoiceParty::seller($shop), $this->customer, $lines, $layoutVersion, $terms, $this->number);
+        return new self(InvoiceType::CreditNote, $this->order, $issue, $this->parties->soldBy($shop), $lines, InvoicePaymentTerms::on($shop->calendarDay($issue->at), 0));
     }
 }

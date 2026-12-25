@@ -6,6 +6,9 @@ namespace Yiggle\Hive\Pricing\Application;
 
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Types;
@@ -106,19 +109,12 @@ final readonly class FieldPriceLines
                 continue;
             }
             $receipt->addTaxed($item->totalMinor(), $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
-                label: $label,
-                amountMinor: $amount->grossMinor,
-                description: self::description($item->description, $label),
-                groupKey: $place->group?->key,
-                groupTitle: $place->group?->title,
-                itemTitle: $place->itemTitle,
+                $label,
+                $amount->grossMinor,
+                context: new ReceiptLineContext(description: self::description($item->description, $label), groupKey: $place->group?->key, groupTitle: $place->group?->title, itemTitle: $place->itemTitle),
                 vatParts: $amount->vatParts,
-                quantity: $item->quantity,
-                unitMinor: $item->unitMinor,
-                unitIncludesVat: $amount->includesVat,
-                sourceField: $place->sourceField,
-                sourceKey: $place->sourceKey,
-                sourceOption: $item->optionValue,
+                unit: new ReceiptLineUnit(quantity: $item->quantity, minor: $item->unitMinor, includesVat: $amount->includesVat),
+                origin: new ReceiptLineOrigin(sourceField: $place->sourceField, sourceKey: $place->sourceKey, sourceOption: $item->optionValue),
             ), $item->taxCategory, $item->supplyKind);
         }
     }
@@ -135,14 +131,12 @@ final readonly class FieldPriceLines
 
         $sourceField = $stepField->getField()->getUuid();
         $receipt->addTaxed($baseMinor, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
-            label: (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback),
-            amountMinor: $amount->grossMinor,
-            groupKey: $group?->key,
-            groupTitle: $group?->title,
+            (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback),
+            $amount->grossMinor,
+            context: new ReceiptLineContext(groupKey: $group?->key, groupTitle: $group?->title),
             vatParts: $amount->vatParts,
-            unitMinor: $baseMinor,
-            unitIncludesVat: $amount->includesVat,
-            sourceField: $sourceField,
+            unit: new ReceiptLineUnit(minor: $baseMinor, includesVat: $amount->includesVat),
+            origin: new ReceiptLineOrigin(sourceField: $sourceField),
         ));
     }
 

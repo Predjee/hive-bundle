@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Ordering\Application\Refund\RefundPlacesReleaser;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
@@ -48,12 +49,12 @@ final class RefundPlacesReleaserTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $line = $order->getLines()[0];
-        $refund = new Refund($order, $payment, 1, 'key', $line->getGrossMinor(), [[
+        $refund = new Refund($order, $payment, 1, new RefundRequest('key', new \DateTimeImmutable(), $releasePlaces), $line->getGrossMinor(), [[
             'line' => $line->getPosition(),
             'quantity' => $line->getQuantity(),
             'grossMinor' => $line->getGrossMinor(),
             'taxMinor' => $line->getTaxMinor(),
-        ]], new \DateTimeImmutable(), $releasePlaces);
+        ]]);
 
         return [$order, 'refund:' . $refund->getId(), $refund];
     }

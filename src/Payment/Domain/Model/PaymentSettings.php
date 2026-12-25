@@ -27,6 +27,28 @@ final class PaymentSettings
     #[ORM\Embedded(class: FixedAmount::class, columnPrefix: false)]
     private FixedAmount $fixedAmount;
 
+    #[ORM\Column(name: 'discount_codes_enabled', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $discountCodesEnabled = false;
+
+    #[ORM\Column(name: 'show_receipt', type: 'boolean')]
+    private bool $showReceipt = false;
+
+    #[ORM\Column(name: 'buyers', length: 30, nullable: true, enumType: Buyers::class)]
+    private ?Buyers $buyers = null;
+
+    #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
+    private ?SalesRegion $salesRegion = null;
+
+    #[ORM\Column(name: 'business_transfer_allowed', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $businessTransferAllowed = false;
+
+    /**
+     * The mode and the money; what else a form decides follows with its own `with*()`.
+     */
     public function __construct(
         #[ORM\Column(name: 'payment_mode', length: 50, enumType: PaymentMode::class)]
         private PaymentMode $paymentMode = PaymentMode::Offline,
@@ -34,20 +56,6 @@ final class PaymentSettings
         private ?string $paymentProvider = null,
         string $currency = 'EUR',
         ?string $fixedAmount = null,
-        #[ORM\Column(name: 'discount_codes_enabled', type: 'boolean', options: [
-            'default' => false,
-        ])]
-        private bool $discountCodesEnabled = false,
-        #[ORM\Column(name: 'show_receipt', type: 'boolean')]
-        private bool $showReceipt = false,
-        #[ORM\Column(name: 'buyers', length: 30, nullable: true, enumType: Buyers::class)]
-        private ?Buyers $buyers = null,
-        #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
-        private ?SalesRegion $salesRegion = null,
-        #[ORM\Column(name: 'business_transfer_allowed', type: 'boolean', options: [
-            'default' => false,
-        ])]
-        private bool $businessTransferAllowed = false,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = new FixedAmount($fixedAmount);

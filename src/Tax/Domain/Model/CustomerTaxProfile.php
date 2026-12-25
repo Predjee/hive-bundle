@@ -16,6 +16,12 @@ final readonly class CustomerTaxProfile
 {
     public const int MAX_TAX_ID_LENGTH = 20;
 
+    #[ORM\Column(name: 'subdivision', type: 'string', length: 3, nullable: true)]
+    public ?string $subdivision;
+
+    #[ORM\Column(name: 'postal_code', type: 'string', length: 20, nullable: true)]
+    public ?string $postalCode;
+
     public function __construct(
         #[ORM\Column(name: 'country', type: 'string', length: 2, nullable: true)]
         public ?string $country = null,
@@ -31,13 +37,12 @@ final readonly class CustomerTaxProfile
             'default' => 'not_given',
         ])]
         public TaxIdCheck $taxIdCheck = TaxIdCheck::NotGiven,
-        #[ORM\Column(name: 'subdivision', type: 'string', length: 3, nullable: true)]
-        public ?string $subdivision = null,
-        #[ORM\Column(name: 'postal_code', type: 'string', length: 20, nullable: true)]
-        public ?string $postalCode = null,
+        CustomerRegion $region = new CustomerRegion(),
     ) {
-        self::assertAddress($country, $subdivision, $postalCode);
+        self::assertAddress($country, $region->subdivision, $region->postalCode);
         self::assertTaxId($taxId, $taxIdCheck);
+        $this->subdivision = $region->subdivision;
+        $this->postalCode = $region->postalCode;
     }
 
     private static function assertAddress(?string $country, ?string $subdivision, ?string $postalCode): void

@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Payment\Application\Export\PaymentStatusExportColumns;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -133,11 +134,9 @@ final class SubmissionCsvExporterTest extends TestCase
         $receipt = new Receipt(
             lines: [
                 new ReceiptLine(
-                    label: 'Registration',
-                    amountMinor: 1250,
-                    groupKey: 'participants',
-                    groupTitle: 'Participants',
-                    itemTitle: '# 1',
+                    'Registration',
+                    1250,
+                    context: new ReceiptLineContext(groupKey: 'participants', groupTitle: 'Participants', itemTitle: '# 1'),
                 ),
             ],
             totalInMinor: 1250,

@@ -32,12 +32,12 @@ final class DiscountResolverTest extends TestCase
         ), new MockClock('2026-06-01 12:00:00'), $this->paymentSettings);
 
         $this->form = new Form('form');
-        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: true));
+        $this->paymentSettings->save($this->form, new PaymentSettings()->withDiscountCodesEnabled(true));
     }
 
     public function testNothingWhenTheFormHasNoDiscountCodes(): void
     {
-        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: false));
+        $this->paymentSettings->save($this->form, new PaymentSettings()->withDiscountCodesEnabled(false));
 
         self::assertNull($this->resolver->resolve($this->form, $this->typed('SPRING')));
     }

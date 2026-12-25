@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
+use Yiggle\Hive\Tax\Domain\Model\CustomerRegion;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
@@ -54,8 +55,7 @@ final readonly class CustomerTaxProfileReader
             companyName: $business ? $companyName : null,
             taxId: $taxId?->value,
             taxIdCheck: $taxId->check ?? TaxIdCheck::NotGiven,
-            subdivision: $address?->subdivision,
-            postalCode: $address?->postalCode,
+            region: new CustomerRegion(subdivision: $address?->subdivision, postalCode: $address?->postalCode),
         );
     }
 

@@ -40,7 +40,7 @@ final class DiscountCodeCurrencyFunctionalTest extends FunctionalTestCase
     {
         $form = new Form($name);
         $this->em->persist($form);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(currency: $currency, discountCodesEnabled: $codes)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(currency: $currency)->withDiscountCodesEnabled($codes)));
         $this->em->flush();
     }
 

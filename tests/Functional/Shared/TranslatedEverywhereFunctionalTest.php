@@ -141,7 +141,7 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
     private function save(Form $form): void
     {
         $this->em->persist($form);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS, showReceipt: true)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)->withShowReceipt(true)));
         $this->em->flush();
     }
 

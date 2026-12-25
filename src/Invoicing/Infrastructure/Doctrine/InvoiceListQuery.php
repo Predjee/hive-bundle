@@ -124,7 +124,7 @@ final readonly class InvoiceListQuery implements InvoiceListQueryInterface
             $query->andWhere('invoice.issuedAt < :until')->setParameter('until', $criteria->issued->until);
         }
         if ($criteria->search !== null) {
-            $query->andWhere('LOWER(invoice.number) LIKE :search OR LOWER(invoice.customer) LIKE :search')
+            $query->andWhere('LOWER(invoice.number) LIKE :search OR LOWER(invoice.parties.customer) LIKE :search')
                 ->setParameter('search', '%' . addcslashes(mb_strtolower($criteria->search), '%_\\') . '%');
         }
 

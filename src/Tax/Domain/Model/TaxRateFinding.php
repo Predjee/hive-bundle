@@ -22,9 +22,14 @@ final class TaxRateFinding
     private ?int $id = null;
 
     /**
-     * @param list<int> $officialRates official rates in basis points: the one that applies for a standard rate, the
-     *                                 ones listed for an ambiguous or a reduced rate
+     * @var list<int>
      */
+    #[ORM\Column(name: 'official_rates', type: 'json')]
+    private array $officialRates;
+
+    #[ORM\Column(name: 'shop_rate_basis_points', type: 'integer', nullable: true)]
+    private ?int $shopRateBasisPoints;
+
     public function __construct(
         #[ORM\Column(name: 'country', type: 'string', length: 2)]
         private string $country,
@@ -34,19 +39,15 @@ final class TaxRateFinding
         private TaxRateFindingKind $kind,
         #[ORM\Column(name: 'applies_on', type: 'date_immutable')]
         private \DateTimeImmutable $appliesOn,
-        #[ORM\Column(name: 'official_rates', type: 'json')]
-        private array $officialRates,
-        #[ORM\Column(name: 'shop_rate_basis_points', type: 'integer', nullable: true)]
-        private ?int $shopRateBasisPoints,
+        RateDifference $rates,
         #[ORM\Column(name: 'found_at', type: 'datetime_immutable')]
         private \DateTimeImmutable $foundAt,
     ) {
         if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
             throw new \InvalidArgumentException('A VAT country is a two-letter ISO 3166 code.');
         }
-        if ($officialRates === []) {
-            throw new \InvalidArgumentException('A finding names at least one official rate.');
-        }
+        $this->officialRates = $rates->official;
+        $this->shopRateBasisPoints = $rates->shop;
     }
 
     public function getId(): ?int

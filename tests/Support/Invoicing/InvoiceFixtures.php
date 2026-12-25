@@ -20,6 +20,7 @@ use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCo
 use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\CreditorReference;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -76,7 +77,7 @@ final class InvoiceFixtures
                 new OrderLine(2, OrderLineKind::Discount, new OrderLineText('Discount'), new OrderLineAmounts(1, -200, true, -165, -35, -200), $standard),
             ];
 
-        return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing, paymentMethod: $paymentMethod);
+        return new Order(Submission::of($submission), 'EUR', $lines, $placedAt, new OrderBuyer(customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing, paymentMethod: $paymentMethod));
     }
 
     /**

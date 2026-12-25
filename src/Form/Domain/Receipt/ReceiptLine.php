@@ -15,30 +15,55 @@ use Yiggle\Hive\Form\Domain\Vat\VatPart;
  */
 final readonly class ReceiptLine
 {
+    public ?string $description;
+
+    public ?string $groupKey;
+
+    public ?string $groupTitle;
+
+    public ?string $itemTitle;
+
+    public int $quantity;
+
+    public ?int $unitMinor;
+
+    public bool $unitIncludesVat;
+
+    public ?string $sourceField;
+
+    public ?string $sourceKey;
+
+    public ?string $sourceOption;
+
+    public ?string $discountCode;
+
+    public ?string $itemReference;
+
+    /**
+     * @param list<VatPart> $vatParts empty when no rate is configured
+     */
     public function __construct(
         #[Assert\NotBlank]
         public string $label,
         #[Assert\NotNull]
         public int $amountMinor,
-        public ?string $description = null,
-        public ?string $groupKey = null,
-        public ?string $groupTitle = null,
-        public ?string $itemTitle = null,
-        /**
-         * Empty when no rate is configured.
-         *
-         * @var list<VatPart>
-         */
+        ReceiptLineContext $context = new ReceiptLineContext(),
         public array $vatParts = [],
-        public int $quantity = 1,
-        public ?int $unitMinor = null,
-        public bool $unitIncludesVat = true,
-        public ?string $sourceField = null,
-        public ?string $sourceKey = null,
-        public ?string $sourceOption = null,
-        public ?string $discountCode = null,
-        public ?string $itemReference = null,
+        ReceiptLineUnit $unit = new ReceiptLineUnit(),
+        ReceiptLineOrigin $origin = new ReceiptLineOrigin(),
     ) {
+        $this->description = $context->description;
+        $this->groupKey = $context->groupKey;
+        $this->groupTitle = $context->groupTitle;
+        $this->itemTitle = $context->itemTitle;
+        $this->quantity = $unit->quantity;
+        $this->unitMinor = $unit->minor;
+        $this->unitIncludesVat = $unit->includesVat;
+        $this->sourceField = $origin->sourceField;
+        $this->sourceKey = $origin->sourceKey;
+        $this->sourceOption = $origin->sourceOption;
+        $this->discountCode = $origin->discountCode;
+        $this->itemReference = $origin->itemReference;
     }
 
     /**

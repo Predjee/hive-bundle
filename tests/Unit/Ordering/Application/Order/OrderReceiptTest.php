@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Ordering\Application\Order\OrderLineFactory;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
@@ -28,6 +29,6 @@ final class OrderReceiptTest extends TestCase
         $lines = OrderLineFactory::fromReceipt(new Receipt([new ReceiptLine('Ticket', 1000)], 1000));
         self::assertNotSame([], $lines);
 
-        return new Order(new Submission(new Form()), 'EUR', $lines, new \DateTimeImmutable(), customer: $customer);
+        return new Order(new Submission(new Form()), 'EUR', $lines, new \DateTimeImmutable(), new OrderBuyer(customer: $customer));
     }
 }

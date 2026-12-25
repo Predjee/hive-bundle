@@ -12,6 +12,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -220,7 +221,7 @@ final class InvoiceTest extends TestCase
             RefundFixtures::TICKETS => 1,
             RefundFixtures::BOOK => 1,
         ]);
-        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable('2027-03-05'));
+        $refund = new Refund($order, $payment, 1, new RefundRequest('dialog', new \DateTimeImmutable('2027-03-05')), $plan->amount->minor, $plan->lines);
 
         $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, InvoiceFixtures::layoutVersion(), '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
 

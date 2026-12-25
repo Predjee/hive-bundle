@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
@@ -35,7 +36,7 @@ try {
         $plan = RefundCalculator::plan($order, $earlier, null);
         $created = true;
 
-        return new Refund($order, $payment, count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, new DateTimeImmutable());
+        return new Refund($order, $payment, count($earlier) + 1, new RefundRequest($key, new DateTimeImmutable()), $plan->amount->minor, $plan->lines);
     });
     echo $created ? 'created' : 'existing';
 } catch (RefundNotPossible) {

@@ -10,6 +10,7 @@ use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
@@ -103,7 +104,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat');
         $summary = $this->render(self::forBusiness(self::receipt(
             self::line('Ticket', 12100, $tax),
-            new ReceiptLine('Discount (SPRING)', -2420, vatParts: [new VatPart($tax, -2420, -420)], discountCode: 'SPRING'),
+            new ReceiptLine('Discount (SPRING)', -2420, vatParts: [new VatPart($tax, -2420, -420)], origin: new ReceiptLineOrigin(discountCode: 'SPRING')),
         )), 'en');
 
         self::assertSame(['Ticket', 'Discount (SPRING)', 'Subtotal excl. VAT', 'VAT 21%', 'Total'], self::labels($summary));

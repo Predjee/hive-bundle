@@ -18,6 +18,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderBuyer;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -129,7 +130,7 @@ final class InvoiceReminderFunctionalTest extends FunctionalTestCase
         $submission->complete();
         $order = new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, new OrderLineText('Walk'), new OrderLineAmounts(1, 1500, true, 1500, 0, 1500)),
-        ], new \DateTimeImmutable('-2 days'), paymentMethod: OrderPaymentMethod::Offline);
+        ], new \DateTimeImmutable('-2 days'), new OrderBuyer(paymentMethod: OrderPaymentMethod::Offline));
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Offline)));

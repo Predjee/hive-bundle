@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Support\Notification;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -88,8 +89,8 @@ final class MailSnapshotContext
                 ],
             ],
             'receipt' => new Receipt([
-                new ReceiptLine('Ticket', 1210, 'Adult', vatParts: [VatPart::forLine($vat, 1210, true)]),
-                new ReceiptLine('Shirt', 1000, null, 'merch', 'Merchandise', 'Shirt M', [VatPart::forLine($vat, 1000, true)]),
+                new ReceiptLine('Ticket', 1210, context: new ReceiptLineContext(description: 'Adult'), vatParts: [VatPart::forLine($vat, 1210, true)]),
+                new ReceiptLine('Shirt', 1000, context: new ReceiptLineContext(groupKey: 'merch', groupTitle: 'Merchandise', itemTitle: 'Shirt M'), vatParts: [VatPart::forLine($vat, 1000, true)]),
             ], 2210),
             'currency' => 'EUR',
             'reference' => 'ref-1',

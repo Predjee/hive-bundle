@@ -12,6 +12,8 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
 use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
 
@@ -67,6 +69,6 @@ final class PriceChangeWatchTest extends TestCase
 
     private static function receipt(int $unitMinor): Receipt
     {
-        return new Receipt([new ReceiptLine('Meal', $unitMinor, unitMinor: $unitMinor, sourceField: 'meal', sourceOption: 'fish')], $unitMinor);
+        return new Receipt([new ReceiptLine('Meal', $unitMinor, unit: new ReceiptLineUnit(minor: $unitMinor), origin: new ReceiptLineOrigin(sourceField: 'meal', sourceOption: 'fish'))], $unitMinor);
     }
 }

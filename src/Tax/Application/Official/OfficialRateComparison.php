@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tax\Application\Official;
 
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\TaxRates;
+use Yiggle\Hive\Tax\Domain\Model\RateDifference;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateFinding;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateFindingKind;
 
@@ -65,9 +66,9 @@ final readonly class OfficialRateComparison
             $values = array_values(array_unique(array_map(static fn (OfficialTaxRate $rate): int => $rate->rateBasisPoints, $applying)));
             $shop = $this->rates->rateFor($country, TaxCategory::Standard, $day)?->basisPoints();
             if (\count($values) > 1) {
-                $findings[] = new TaxRateFinding($country, TaxCategory::Standard, TaxRateFindingKind::StandardAmbiguous, $day, self::sorted($values), $shop, $today);
+                $findings[] = new TaxRateFinding($country, TaxCategory::Standard, TaxRateFindingKind::StandardAmbiguous, $day, new RateDifference(self::sorted($values), $shop), $today);
             } elseif ($values[0] !== $shop) {
-                $findings[] = new TaxRateFinding($country, TaxCategory::Standard, TaxRateFindingKind::StandardDiffers, $day, $values, $shop, $today);
+                $findings[] = new TaxRateFinding($country, TaxCategory::Standard, TaxRateFindingKind::StandardDiffers, $day, new RateDifference($values, $shop), $today);
             }
         }
 
@@ -91,7 +92,7 @@ final readonly class OfficialRateComparison
                 $shop = $this->rates->rateFor($country, $category, $day)?->basisPoints();
                 $values = array_values(array_unique(array_map(static fn (OfficialTaxRate $rate): int => $rate->rateBasisPoints, self::latestOn($reduced, $day))));
                 if ($shop !== null && $values !== [] && ! \in_array($shop, $values, true)) {
-                    $findings[] = new TaxRateFinding($country, $category, TaxRateFindingKind::ReducedNotOfficial, $day, self::sorted($values), $shop, $today);
+                    $findings[] = new TaxRateFinding($country, $category, TaxRateFindingKind::ReducedNotOfficial, $day, new RateDifference(self::sorted($values), $shop), $today);
                 }
             }
         }

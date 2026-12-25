@@ -14,8 +14,8 @@ use Psr\Log\NullLogger;
 use Yiggle\Hive\Invoicing\Application\Layout\StandardInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockPlacement;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBrand;
+use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceDesign;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutDefinition;
-use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Migrations\Version20270301120000;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -115,7 +115,7 @@ final class Version20270301120000Test extends TestCase
         self::assertSame([], $definition->placementsIn(InvoiceZone::Footer));
         $brand = InvoiceBrand::fromArray(json_decode((string) $version['brand'], true, flags: \JSON_THROW_ON_ERROR));
         self::assertTrue(StandardInvoiceLayout::brand()->equals($brand));
-        self::assertSame(InvoiceLayoutVersion::hashOf($definition, null, $brand), $version['hash']);
+        self::assertSame(new InvoiceDesign($definition, null, $brand)->hash(), $version['hash']);
         self::assertSame($version['id'], $this->connection->fetchOne("SELECT layout_version_id FROM hive_invoices WHERE id = 'i-a'"));
 
         $this->connection->executeStatement('PRAGMA foreign_keys = ON');

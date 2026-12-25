@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Tests\Unit\Pricing\Application\OrderSummary;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Pricing\Application\OrderSummary\QuotedPrices;
 
 final class QuotedPricesTest extends TestCase
@@ -39,7 +41,7 @@ final class QuotedPricesTest extends TestCase
     {
         $quote = QuotedPrices::of(self::receipt(
             new ReceiptLine('Registration', 1000),
-            new ReceiptLine('Discount (SPRING)', -500, sourceField: 'code', discountCode: 'SPRING'),
+            new ReceiptLine('Discount (SPRING)', -500, origin: new ReceiptLineOrigin(sourceField: 'code', discountCode: 'SPRING')),
         ));
 
         self::assertSame([], $quote->unitMinor);
@@ -47,7 +49,7 @@ final class QuotedPricesTest extends TestCase
 
     private static function meal(string $option, int $quantity, int $unitMinor): ReceiptLine
     {
-        return new ReceiptLine('Meal', $quantity * $unitMinor, quantity: $quantity, unitMinor: $unitMinor, sourceField: 'meal', sourceOption: $option);
+        return new ReceiptLine('Meal', $quantity * $unitMinor, unit: new ReceiptLineUnit(quantity: $quantity, minor: $unitMinor), origin: new ReceiptLineOrigin(sourceField: 'meal', sourceOption: $option));
     }
 
     private static function receipt(ReceiptLine ...$lines): Receipt

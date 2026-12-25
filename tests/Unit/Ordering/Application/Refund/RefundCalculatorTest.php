@@ -16,6 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineAmounts;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineText;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -156,7 +157,7 @@ final class RefundCalculatorTest extends TestCase
 
     private function refund(Order $order, SubmissionPayment $payment, int $sequence, RefundPlan $plan): Refund
     {
-        return new Refund($order, $payment, $sequence, 'key-' . $sequence, $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
+        return new Refund($order, $payment, $sequence, new RefundRequest('key-' . $sequence, new \DateTimeImmutable()), $plan->amount->minor, $plan->lines);
     }
 
     private function expectRefusal(string $reason): void

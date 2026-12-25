@@ -10,6 +10,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\FixedAmount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -87,11 +90,10 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $receipt->addTaxed($minor, [
             TaxCategory::PRICES_EXCLUDE_TAX_KEY => $fixed->pricesExcludeTax(),
         ], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
-            label: $label,
-            amountMinor: $amount->grossMinor,
+            $label,
+            $amount->grossMinor,
             vatParts: $amount->vatParts,
-            unitMinor: $minor,
-            unitIncludesVat: $amount->includesVat,
+            unit: new ReceiptLineUnit(minor: $minor, includesVat: $amount->includesVat),
         ), $fixed->taxCategory());
     }
 
@@ -100,15 +102,12 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
                 $receipt->addTaxed($line->totalMinor(), [], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
-                    label: $line->label,
-                    amountMinor: $amount->grossMinor,
-                    description: $line->description,
+                    $line->label,
+                    $amount->grossMinor,
+                    context: new ReceiptLineContext(description: $line->description),
                     vatParts: $amount->vatParts,
-                    quantity: $line->quantity,
-                    unitMinor: $line->unitMinor,
-                    unitIncludesVat: $amount->includesVat,
-                    sourceKey: self::LINE_SOURCE_PREFIX . $key,
-                    itemReference: $line->itemReference,
+                    unit: new ReceiptLineUnit(quantity: $line->quantity, minor: $line->unitMinor, includesVat: $amount->includesVat),
+                    origin: new ReceiptLineOrigin(sourceKey: self::LINE_SOURCE_PREFIX . $key, itemReference: $line->itemReference),
                 ), $line->taxCategory, $line->supplyKind);
             }
         }

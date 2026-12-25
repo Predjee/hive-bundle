@@ -58,7 +58,7 @@ final class PaymentTabSummariesTest extends TestCase
     public function testDiscountCodes(bool $enabled, string $en, string $nl): void
     {
         $form = new Form('form');
-        $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(discountCodesEnabled: $enabled));
+        $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings()->withDiscountCodesEnabled($enabled));
 
         $this->assertSentences(new DiscountCodesSection($settings)->summary($form), $en, $nl);
     }
