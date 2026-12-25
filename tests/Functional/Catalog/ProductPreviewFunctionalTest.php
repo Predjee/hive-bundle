@@ -16,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -122,5 +123,44 @@ final class ProductPreviewFunctionalTest extends CatalogFunctionalTestCase
         $part = (string) $update->getContent();
         self::assertStringContainsString('Night', $part);
         self::assertStringNotContainsString('<html', $part, 'An update sends only the part that changes.');
+    }
+
+    public function testAProductWhoseVariantsAreNotMadeYetIsNotCalledSoldOut(): void
+    {
+        $colour = $this->dispatch($this->createAttribute([
+            'label' => 'Colour',
+            'type' => 'choice',
+            'choices' => [[
+                'label' => 'Red',
+            ]],
+        ]));
+        self::assertInstanceOf(Attribute::class, $colour);
+        $shirt = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Shirt',
+            'attributes' => [[
+                'attribute' => $colour->getId(),
+                'mode' => 'per_variant',
+            ]],
+            'axes' => [$colour->getId()],
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $shirt);
+        $product = $this->dispatch(new CreateProductMessage($shirt->getId(), ProductChange::of([
+            'sku' => 'TS',
+            'values' => [
+                'name' => 'Tee',
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $product);
+        $defaults = CatalogPreviewDefaults::products();
+        $context = new PreviewContext($product->getId(), 'en');
+        $request = new Request(attributes: $defaults->updateValues($context, $defaults->getDefaults($context), []));
+        $request->setLocale('en');
+        $kernel = self::getContainer()->get('http_kernel');
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+
+        $page = (string) $kernel->handle($request, HttpKernelInterface::SUB_REQUEST)->getContent();
+
+        self::assertStringNotContainsString('Sold out', $page);
+        self::assertStringContainsString('none of its variants is complete and active', $page);
     }
 }

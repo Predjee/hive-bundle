@@ -56,10 +56,13 @@
         <h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>
         {#- Until a variant is chosen, the number is the model's, not one to order by. -#}
         {% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}
-        {% if shown.available %}
-            <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
-        {% else %}
-            <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
+        {#- A product whose variants are not made yet has nothing to order, so it is not sold out either. -#}
+        {% if product.identity.axes is empty or product.shownVariants is not empty %}
+            {% if shown.available %}
+                <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
+            {% else %}
+                <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
+            {% endif %}
         {% endif %}
         {% block selling %}{% endblock %}
         {% block choices %}
