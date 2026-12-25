@@ -4,14 +4,15 @@
 > **What you will know:** how to add a product, fill in each language, and make and change its variants.
 
 *Catalogue > Products* needs the permission *Catalogue products* (`yiggle.hive.catalog.products`). Products follow
-their product type; set those up first, see [Setting up the catalogue](setting-up.md).
+their product type. You can make a product type while adding a product; for more properties or tabs, see
+[Setting up the catalogue](setting-up.md).
 
 ## Add a product
 
 1. *Products > Add*: choose the product type (type a name that does not exist yet to create it as *New product
-   type*, then tick what its variants differ in, such as *Size*, or nothing for a product without variants), fill in
-   the name and, for a product without variants, the article
-   number. **Save** in the bar under the form.
+   type*, then tick what its variants differ in, such as *Size*, or nothing for a product without variants; a new
+   type starts with a *Description* and *Pictures*, shown as the product's picture), fill in the name and, for a
+   product without variants, the article number. **Save** in the bar under the form.
 2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save in the
    same bar; *Undo changes* brings back what was saved.
    - A product without variants needs an article number; a product with variants may have a model number.

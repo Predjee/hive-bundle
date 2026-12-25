@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Product\ChangeFields;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Code;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
@@ -44,8 +45,29 @@ final readonly class ProductTypeDataMapper
         $name = $this->basics->name();
         $productType = ProductType::define($code, $labels, $name);
         $this->apply($productType, $input, $locale);
+        if ($input->attributes === null || $input->attributes === []) {
+            $this->startWithBasics($productType);
+        }
 
         return $productType;
+    }
+
+    /**
+     * A type made without properties, such as one made while adding a product, starts with a description and pictures,
+     * and shows those pictures on the product page.
+     *
+     * @throws CatalogRuleViolation
+     */
+    private function startWithBasics(ProductType $productType): void
+    {
+        $pictures = $this->basics->pictures();
+        $productType->include($this->basics->description(), AttributeMode::Shared, false);
+        $productType->include($pictures, AttributeMode::Shared, false);
+        if ($productType->withRole(AttributeRole::Image) === null) {
+            $productType->assignRoles([
+                AttributeRole::Image->value => $pictures,
+            ]);
+        }
     }
 
     /**
@@ -80,15 +102,15 @@ final readonly class ProductTypeDataMapper
             $attribute = $this->attribute($row->attribute);
             $this->guardMode($productType, $attribute, $row->mode);
             $productType->include($attribute, $row->mode, $attribute->isName() || $row->required);
-            $kept[] = $attribute->getId();
+            $kept[$attribute->getId()] = true;
         }
         foreach ($productType->getAttributes() as $link) {
-            if (! $link->getAttribute()->isName() && ! \in_array($link->getAttribute()->getId(), $kept, true)) {
+            if (! $link->getAttribute()->isName() && ! isset($kept[$link->getAttribute()->getId()])) {
                 $this->guardNoValues($productType, $link->getAttribute());
                 $productType->exclude($link->getAttribute());
             }
         }
-        $productType->order($kept);
+        $productType->order(array_keys($kept));
     }
 
     /**

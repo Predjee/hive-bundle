@@ -892,6 +892,8 @@ yiggle_hive:
     basics:
       general: 'General'
       name: 'Name'
+      description: 'Description'
+      pictures: 'Pictures'
     bulk:
       button: 'Change products'
       title: 'Change products'

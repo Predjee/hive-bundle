@@ -892,6 +892,8 @@ yiggle_hive:
     basics:
       general: 'Algemeen'
       name: 'Naam'
+      description: 'Omschrijving'
+      pictures: 'Afbeeldingen'
     bulk:
       button: 'Producten wijzigen'
       title: 'Producten wijzigen'

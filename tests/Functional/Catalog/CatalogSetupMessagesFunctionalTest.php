@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Catalog;
 
+use Yiggle\Hive\Catalog\Application\Admin\CatalogBasics;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeGroupInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateAttributeGroupMessage;
@@ -16,6 +17,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
@@ -31,6 +33,26 @@ final class CatalogSetupMessagesFunctionalTest extends CatalogFunctionalTestCase
 
         self::assertCount(15, $types->all());
         self::assertSame(['length', 'volume', 'weight'], $this->sorted(array_keys($families->all())));
+    }
+
+    public function testATypeMadeWithoutPropertiesStartsWithADescriptionAndPictures(): void
+    {
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Mug',
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+
+        self::assertSame(
+            [Attribute::NAME, CatalogBasics::DESCRIPTION, CatalogBasics::PICTURES],
+            array_map(static fn (ProductTypeAttribute $link): string => $link->getAttribute()->getCode()->value, $type->getAttributes()),
+        );
+        self::assertSame(CatalogBasics::PICTURES, $type->withRole(AttributeRole::Image)?->getCode()->value);
+
+        $second = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Plate',
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $second);
+        self::assertSame($type->withRole(AttributeRole::Image)->getId(), $second->withRole(AttributeRole::Image)?->getId(), 'The pictures property is made once.');
     }
 
     public function testAnAdministratorSetsUpAProductType(): void

@@ -30,7 +30,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   from that type, per language. The details, the variants (made by ticking values per axis, with their own article
   numbers and values, a value set per variant falling back to the product's) and the sections other slices add are
   one page with one save bar. Choosing a category, a choice or a product type creates a missing one by typing its
-  name, within the right to create it. A slice or host adds a section with `ProductTabInterface`. See
+  name, within the right to create it; a product type made that way starts with a description and pictures. A slice
+  or host adds a section with `ProductTabInterface`. See
   [Products and variants](docs/user/catalog/products.md).
 - **Completeness per language.** The product list shows how complete each product is in its language and filters on
   it, and the form marks missing required fields. Developers read a product or variant for the website as a

@@ -22,6 +22,12 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
  */
 final readonly class CatalogBasics
 {
+    public const string DESCRIPTION = 'description';
+
+    public const string PICTURES = 'pictures';
+
+    private const int MAX_PICTURES = 20;
+
     public function __construct(
         private AttributeGroupRepositoryInterface $groups,
         private AttributeRepositoryInterface $attributes,
@@ -44,14 +50,38 @@ final readonly class CatalogBasics
 
     public function name(): Attribute
     {
-        $name = $this->attributes->getByCode(Attribute::NAME);
-        if ($name !== null) {
-            return $name;
-        }
-        $name = Attribute::define(Code::of(Attribute::NAME), 'text', $this->general(), $this->labels('yiggle_hive.catalog.basics.name'), AttributeSettings::none(), true);
-        $this->attributes->add($name);
+        return $this->ensure(Attribute::NAME, 'text', 'yiggle_hive.catalog.basics.name', AttributeSettings::none(), true);
+    }
 
-        return $name;
+    /**
+     * The product description: translated rich text.
+     */
+    public function description(): Attribute
+    {
+        return $this->ensure(self::DESCRIPTION, 'rich_text', 'yiggle_hive.catalog.basics.description', AttributeSettings::none(), true);
+    }
+
+    /**
+     * The product's pictures, the same in every language.
+     */
+    public function pictures(): Attribute
+    {
+        return $this->ensure(self::PICTURES, 'media', 'yiggle_hive.catalog.basics.pictures', AttributeSettings::of([
+            'imagesOnly' => true,
+            'max' => self::MAX_PICTURES,
+        ]), false);
+    }
+
+    private function ensure(string $code, string $type, string $labelKey, AttributeSettings $settings, bool $translatable): Attribute
+    {
+        $attribute = $this->attributes->getByCode($code);
+        if ($attribute !== null) {
+            return $attribute;
+        }
+        $attribute = Attribute::define(Code::of($code), $type, $this->general(), $this->labels($labelKey), $settings, $translatable);
+        $this->attributes->add($attribute);
+
+        return $attribute;
     }
 
     private function labels(string $key): Labels
