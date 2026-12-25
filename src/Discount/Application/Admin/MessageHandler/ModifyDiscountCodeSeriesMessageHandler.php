@@ -28,7 +28,7 @@ final readonly class ModifyDiscountCodeSeriesMessageHandler
     public function __invoke(ModifyDiscountCodeSeriesMessage $message): DiscountCodeSeries
     {
         $series = $this->series->findByUuid($message->uuid) ?? throw DiscountCodeSeriesNotFound::withUuid($message->uuid);
-        $this->mapper->apply($series, $message->input);
+        $this->mapper->apply($series, $message->input, $message->terms);
 
         $count = $this->mapper->count('addCodes', $message->input->addCodes, required: false);
         if ($count > 0) {

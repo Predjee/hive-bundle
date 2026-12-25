@@ -20,6 +20,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Application\Admin\DiscountCodeNotFound;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeInput;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Application\Admin\Message\CreateDiscountCodeMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\ModifyDiscountCodeMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeMessage;
@@ -93,21 +94,21 @@ final class DiscountCodeAdminController extends AbstractController
 
     #[Route('/admin/api/hive/discount-codes', name: 'hive_discount_codes_create', methods: ['POST'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function create(#[MapRequestPayload] DiscountCodeInput $input): JsonResponse
+    public function create(#[MapRequestPayload] DiscountCodeInput $input, #[MapRequestPayload] DiscountTermsInput $terms): JsonResponse
     {
-        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
-        $code = $this->write(new CreateDiscountCodeMessage($input));
+        $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
+        $code = $this->write(new CreateDiscountCodeMessage($input, $terms));
 
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
     }
 
     #[Route('/admin/api/hive/discount-codes/{id}', name: 'hive_discount_codes_update', methods: ['PUT'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, #[MapRequestPayload] DiscountCodeInput $input): JsonResponse
+    public function update(string $id, #[MapRequestPayload] DiscountCodeInput $input, #[MapRequestPayload] DiscountTermsInput $terms): JsonResponse
     {
         $this->find($id, PermissionTypes::EDIT);
-        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
-        $code = $this->write(new ModifyDiscountCodeMessage($id, $input));
+        $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
+        $code = $this->write(new ModifyDiscountCodeMessage($id, $input, $terms));
 
         return new JsonResponse($this->serialize($code));
     }

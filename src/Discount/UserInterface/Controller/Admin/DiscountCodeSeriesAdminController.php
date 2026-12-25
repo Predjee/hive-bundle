@@ -20,6 +20,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Discount\Application\Admin\DiscountCodeSeriesNotFound;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Application\Admin\Message\CreateDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\ModifyDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeSeriesMessage;
@@ -31,7 +32,6 @@ use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 
 /**
  * @internal Series of single-use discount codes in the Sulu admin, guarded by the payment permission like single codes:
@@ -49,8 +49,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     public function __construct(
         private readonly DiscountCodeSeriesRepositoryInterface $series,
         private readonly DiscountCodeRepositoryInterface $codes,
-        private readonly DiscountCodeUsage $usage,
-        private readonly ExportDownload $download,
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
@@ -90,21 +88,21 @@ final class DiscountCodeSeriesAdminController extends AbstractController
 
     #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_create', methods: ['POST'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function create(#[MapRequestPayload] DiscountCodeSeriesInput $input, Request $request): JsonResponse
+    public function create(#[MapRequestPayload] DiscountCodeSeriesInput $input, #[MapRequestPayload] DiscountTermsInput $terms, Request $request): JsonResponse
     {
-        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
-        $series = $this->write(new CreateDiscountCodeSeriesMessage($input));
+        $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
+        $series = $this->write(new CreateDiscountCodeSeriesMessage($input, $terms));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()), Response::HTTP_CREATED);
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_update', methods: ['PUT'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function update(string $id, #[MapRequestPayload] DiscountCodeSeriesInput $input, Request $request): JsonResponse
+    public function update(string $id, #[MapRequestPayload] DiscountCodeSeriesInput $input, #[MapRequestPayload] DiscountTermsInput $terms, Request $request): JsonResponse
     {
         $this->find($id, PermissionTypes::EDIT);
-        $this->formAccess->require($input->forms(), PermissionTypes::EDIT);
-        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $input));
+        $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
+        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $input, $terms));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()));
     }
@@ -122,24 +120,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         }
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
-    }
-
-    #[Route('/admin/api/hive/discount-code-series/{id}/download', name: 'hive_discount_code_series_download', methods: ['GET'])]
-    #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function download(string $id, Request $request): Response
-    {
-        $series = $this->find($id, PermissionTypes::VIEW);
-        $locale = $request->getLocale();
-        $headers = array_map(fn (string $key): string => $this->trans('yiggle_hive.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
-        $yes = $this->trans('yiggle_hive.commerce.discount_series.export_yes', $locale);
-        $no = $this->trans('yiggle_hive.commerce.discount_series.export_no', $locale);
-        $rows = (function () use ($series, $yes, $no): \Generator {
-            foreach ($this->codes->iterateSeries($series->getUuid()) as $code) {
-                yield [$code->getCode(), $code->usage()->uses() > 0 ? $yes : $no, $this->usage->usedOn($code)['label'] ?? null];
-            }
-        })();
-
-        return $this->download->send('codes', $series->getName(), $series->getUuid(), $headers, $rows);
     }
 
     private function find(string $id, string $permission): DiscountCodeSeries
@@ -224,10 +204,5 @@ final class DiscountCodeSeriesAdminController extends AbstractController
             '{used}' => $used,
             '{left}' => $total - $used,
         ], 'admin', $locale);
-    }
-
-    private function trans(string $key, ?string $locale = null): string
-    {
-        return $this->translator->trans($key, [], 'admin', $locale);
     }
 }

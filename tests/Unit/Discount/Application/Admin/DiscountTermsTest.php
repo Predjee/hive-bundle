@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Discount\Application\Admin;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Discount\Application\Admin\DiscountTerms;
-use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeInput;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Application\Admin\InvalidDiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 
@@ -15,11 +15,11 @@ final class DiscountTermsTest extends TestCase
 {
     public function testAPercentageIsWholeAndAFixedAmountIsInMinor(): void
     {
-        self::assertSame(15, DiscountTerms::fromInput(new DiscountCodeInput(
+        self::assertSame(15, DiscountTerms::fromInput(new DiscountTermsInput(
             type: DiscountType::Percentage,
             value: '14.6',
         ))->value);
-        $fixed = DiscountTerms::fromInput(new DiscountCodeInput(
+        $fixed = DiscountTerms::fromInput(new DiscountTermsInput(
             type: DiscountType::Fixed,
             value: '12.50',
         ));
@@ -29,7 +29,7 @@ final class DiscountTermsTest extends TestCase
 
     public function testFormsActiveStateAndDatesAreRead(): void
     {
-        $terms = DiscountTerms::fromInput(new DiscountCodeInput(
+        $terms = DiscountTerms::fromInput(new DiscountTermsInput(
             value: 10,
             forms: ['a', '', 7, 'b'],
             active: false,
@@ -41,7 +41,7 @@ final class DiscountTermsTest extends TestCase
         self::assertFalse($terms->active);
         self::assertEquals(new \DateTimeImmutable('2027-01-01'), $terms->validFrom);
         self::assertNull($terms->validUntil);
-        self::assertTrue(DiscountTerms::fromInput(new DiscountCodeInput(
+        self::assertTrue(DiscountTerms::fromInput(new DiscountTermsInput(
             value: 10,
         ))->active, 'A new code is active unless the editor says otherwise.');
     }
@@ -80,7 +80,7 @@ final class DiscountTermsTest extends TestCase
     public function testRefusesWhatCannotWork(array $data, string $property, string $reason): void
     {
         try {
-            DiscountTerms::fromInput(new DiscountCodeInput(...$data));
+            DiscountTerms::fromInput(new DiscountTermsInput(...$data));
             self::fail('The terms must be refused.');
         } catch (InvalidDiscountCode $exception) {
             self::assertSame($property, $exception->property);

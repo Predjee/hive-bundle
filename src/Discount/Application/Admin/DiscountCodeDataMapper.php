@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin;
 
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeInput;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 
@@ -21,11 +22,11 @@ final readonly class DiscountCodeDataMapper
     /**
      * @throws InvalidDiscountCode
      */
-    public function apply(DiscountCode $code, DiscountCodeInput $input): void
+    public function apply(DiscountCode $code, DiscountCodeInput $input, DiscountTermsInput $termsInput): void
     {
         // A code of a series takes everything from its series; it can only be switched off on its own.
         if ($code->getSeries() !== null) {
-            $input->isActive() ? $code->activate() : $code->deactivate();
+            $termsInput->isActive() ? $code->activate() : $code->deactivate();
 
             return;
         }
@@ -39,7 +40,7 @@ final readonly class DiscountCodeDataMapper
             throw InvalidDiscountCode::at('code', 'yiggle_hive.commerce.discount_codes.duplicate_code');
         }
 
-        $terms = DiscountTerms::fromInput($input);
+        $terms = DiscountTerms::fromInput($termsInput);
         $code->changeCode($value)
             ->changeType($terms->type)
             ->changeValue($terms->value)

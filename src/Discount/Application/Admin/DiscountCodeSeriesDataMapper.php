@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Discount\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
+use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 
@@ -23,9 +24,9 @@ final readonly class DiscountCodeSeriesDataMapper
     /**
      * @throws InvalidDiscountCode
      */
-    public function apply(DiscountCodeSeries $series, DiscountCodeSeriesInput $input): void
+    public function apply(DiscountCodeSeries $series, DiscountCodeSeriesInput $input, DiscountTermsInput $termsInput): void
     {
-        $terms = DiscountTerms::fromInput($input);
+        $terms = DiscountTerms::fromInput($termsInput);
         $series->rename(trim($input->name ?? ''))
             ->changeType($terms->type)
             ->changeValue($terms->value)

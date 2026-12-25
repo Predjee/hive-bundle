@@ -29,7 +29,7 @@ final readonly class CreateDiscountCodeSeriesMessageHandler
     public function __invoke(CreateDiscountCodeSeriesMessage $message): DiscountCodeSeries
     {
         $series = new DiscountCodeSeries();
-        $this->mapper->apply($series, $message->input);
+        $this->mapper->apply($series, $message->input, $message->terms);
         $this->mapper->applyCodeFormat($series, $message->input);
         $count = $this->mapper->count('count', $message->input->count, required: true);
 

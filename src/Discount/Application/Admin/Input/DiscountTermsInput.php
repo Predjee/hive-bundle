@@ -11,7 +11,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountType;
  *
  * @internal
  */
-abstract readonly class DiscountTermsInput
+final readonly class DiscountTermsInput
 {
     /**
      * @param string|int|float|null $value a percentage or an amount in the currency, as the editor entered it
