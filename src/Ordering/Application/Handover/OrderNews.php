@@ -58,7 +58,7 @@ final readonly class OrderNews
 
     public function tell(string $orderId): void
     {
-        if ($this->systems->keys() !== []) {
+        if ($this->systems->names() !== []) {
             $this->bus->dispatch(new TellOtherSystems($orderId));
         }
     }

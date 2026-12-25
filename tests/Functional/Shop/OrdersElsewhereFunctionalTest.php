@@ -107,7 +107,7 @@ final class OrdersElsewhereFunctionalTest extends ShopFunctionalTestCase
         $endpoint = $notice['actions'][0]['endpoint'];
         $this->client->jsonRequest('POST', $endpoint);
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('sent to Back office again', (string) $this->client->getResponse()->getContent());
+        self::assertStringContainsString('on its way again', (string) $this->client->getResponse()->getContent());
         self::assertCount(1, $this->office()->orders);
         self::assertSame('info', $this->notice()['tone']);
 

@@ -27,7 +27,7 @@ final readonly class OrderOutbox
 
     public function note(Order $order): void
     {
-        foreach ($this->systems->keys() as $system) {
+        foreach ($this->systems->names() as $system) {
             $this->handovers->add(new OrderHandover($order, $system, $this->clock->now()));
         }
     }

@@ -18,7 +18,7 @@ use Yiggle\Hive\Shop\Application\Price\Prices;
  */
 final readonly class PriceFields implements ItemFieldsInterface
 {
-    public const string FIELD = 'shopPrice';
+    public const string FIELD = Prices::FIELD;
 
     private const string LABEL = 'yiggle_hive.shop.price.label';
 

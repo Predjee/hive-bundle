@@ -140,7 +140,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.tax.in_sentence.' => ['yiggle_hive', $taxNames],
             'yiggle_hive.tax.number.' => ['yiggle_hive', $taxNames],
             'yiggle_hive.commerce.discount_series.' => ['admin', ['export_code', 'export_used', 'export_used_on']],
-            'yiggle_hive.catalog.sync.' => ['admin', ['field', 'gone', 'variants']],
+            'yiggle_hive.catalog.sync.' => ['admin', ['fed', 'field', 'gone', 'variants']],
             'yiggle_hive.catalog.sync.error.' => ['admin', ['no_property', 'not_at_level']],
             'yiggle_hive.catalog.transfer.column.' => ['admin', TransferColumn::IDENTITY],
             'yiggle_hive.commerce.extra_payment.dialog.' => ['admin', ['done', 'on_its_way']],

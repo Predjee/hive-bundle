@@ -13,7 +13,12 @@ Sell on your own site and have everything in the system you already use.
 
 - **Orders in another system.** Implement `ConnectedOrdersInterface` and every order is also in the back office of a webshop, an ERP
   or a till: placed, paid, cancelled and refunded. It is told in the background and never forgotten, editors see where an order is known
-  and try again when it was refused. See [Orders in another system](docs/developer/extending/orders-elsewhere.md).
+  and try again when it was refused. See
+  [Orders, stock and prices of another system](docs/developer/extending/orders-elsewhere.md).
+- **Stock and prices from another system.** `StockFeedInterface` and `PriceFeedInterface` keep the catalogue's stock and the shop's
+  prices equal to a system that has them. Hive has its own copy, so no visitor waits, and takes off what it sold before the system
+  knew. Editors read these fields and see where to change them. `ItemFeedsInterface` does the same for fields of your own.
+- **Sent by another system.** `OrderHandlingInterface` moves an order on, with the customer's mail and a link to follow the parcel.
 - Order lines know the article number of what was sold: `OrderLineInterface::getArticleNumber()`, and `articleNumber` on
   `SourceLine` for lines of your own.
 

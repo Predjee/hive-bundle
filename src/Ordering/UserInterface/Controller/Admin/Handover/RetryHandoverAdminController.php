@@ -14,7 +14,6 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Admin\Message\RetryHandoverMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Ordering\Application\Connection\ConnectedOrders;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -31,7 +30,6 @@ final class RetryHandoverAdminController
 
     public function __construct(
         private readonly GrantedOrders $orders,
-        private readonly ConnectedOrders $systems,
         private readonly AdminAnswers $answers,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
@@ -39,15 +37,13 @@ final class RetryHandoverAdminController
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/hive/submissions/{uuid}/handovers/{system}', name: OrderingAdminKeys::HANDOVER_ROUTE, methods: ['POST'])]
+    #[Route('/admin/api/hive/submissions/{uuid}/handovers/{handover}', name: OrderingAdminKeys::HANDOVER_ROUTE, methods: ['POST'])]
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
-    public function __invoke(string $uuid, string $system, Request $request): JsonResponse
+    public function __invoke(string $uuid, string $handover, Request $request): JsonResponse
     {
         $order = $this->orders->forSubmissionEditor($uuid);
-        $this->handleSynchronously(new Envelope(new RetryHandoverMessage($order->getId(), $system)));
+        $this->handleSynchronously(new Envelope(new RetryHandoverMessage($order->getId(), $handover)));
 
-        return $this->answers->message('yiggle_hive.commerce.handover.trying', [
-            '%system%' => $this->systems->nameOf($system),
-        ], $request->getLocale());
+        return $this->answers->message('yiggle_hive.commerce.handover.trying', [], $request->getLocale());
     }
 }

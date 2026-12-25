@@ -1,12 +1,23 @@
-# Orders in another system
+# Orders, stock and prices of another system
 
-> **Who is this for:** developers whose orders also have to be in the back office of a webshop, an ERP or a till.
-> **What you will know:** the one class that takes, what Hive does for you, and how to test it.
+> **Who is this for:** developers of a site that sells with Hive while a webshop's back office, an ERP or a till keeps the books.
+> **What you will know:** how orders go there, how stock, prices and *sent* come back, and what Hive does for you.
 
 Hive handles the sale: cart, checkout, payment, mails and invoice. The other system is told about each order through its API, so
-visitors never leave the site ([ADR 065](../../adr/065-hive-sells-the-other-system-is-reached-by-its-api.md)).
+visitors never leave the site. Use only the parts your system needs ([ADR 065](../../adr/065-hive-sells-the-other-system-is-reached-by-its-api.md)).
 
-## The class
+| What | Direction | You |
+|------|-----------|-----|
+| Products | in | Call [`ProductSyncInterface`](products-from-elsewhere.md) |
+| [Orders](#orders) | out | Implement `Ordering\Application\Connection\ConnectedOrdersInterface` |
+| [Stock](#stock) | in | Call `Catalog\Application\Feed\StockFeedInterface` |
+| [Prices](#prices) | in | Call `Shop\Application\Price\PriceFeedInterface` |
+| [Sent, with track and trace](#sent) | in | Call `Shop\Application\Fulfilment\OrderHandlingInterface` |
+
+Use the same name for the system everywhere, such as `WooCommerce`: editors see it, and Hive knows by it which orders a stock count
+already holds.
+
+## Orders
 
 ```php
 // src/Orders/WooCommerceOrders.php
@@ -26,11 +37,6 @@ final readonly class WooCommerceOrders implements ConnectedOrdersInterface
     public function __construct(
         private WooCommerceClient $shop,
     ) {
-    }
-
-    public function key(): string
-    {
-        return 'woocommerce';
     }
 
     public function name(): string
@@ -63,7 +69,7 @@ final readonly class WooCommerceOrders implements ConnectedOrdersInterface
 
 `App\Orders\WooCommerceClient` is your own class around the API. The interface is found by itself; connect several and each is told.
 
-## When it is called
+### When it is called
 
 | Moment | `state()` |
 |--------|-----------|
@@ -76,7 +82,7 @@ final readonly class WooCommerceOrders implements ConnectedOrdersInterface
 An order waiting for its online payment is not told. You always get the order as it is now, so when *placed* got lost, *paid* alone is
 enough. Orders from before you connected the system are left out.
 
-## What Hive takes care of
+### What Hive takes care of
 
 - **Nothing gets lost.** What has to be told is stored in the same write as the order. After a crash or a restart it still goes out.
 - **The visitor never waits.** It runs on the queue; `yiggle:hive:check` tells you which message to route to it. A schedule goes round
@@ -85,18 +91,66 @@ enough. Orders from before you connected the system are left out.
 - **Telling editors.** The order shows where it is known, with a link. After three tries, or at once when you throw `OrderRefused`, it is
   under *To do* with your reason and *Try again now*. `yiggle:hive:check` and the dashboard count them.
 
-## What you take care of
+### What you take care of
 
 1. **Never make an order twice.** When an answer gets lost, the call comes again without a reference. Store `$order->id()` with the
    order there and look for it first.
 2. **Take the amounts as they are.** VAT, discount and delivery are lines of the order with final amounts. Do not let the other
    system calculate them again.
-3. **Lower the stock once.** Many shops lower their stock by the order itself. Then only read it: leave `take()` and
-   `putBack()` of your [`ConnectedStockInterface`](another-shop.md#the-stock) empty.
+3. **Lower the stock once.** Many shops lower their stock by the order itself. Bring that stock in with the [feed](#stock) and Hive keeps
+   both equal.
 4. **Write reasons for editors.** "Article TS-1 does not exist." helps; "HTTP 422" does not.
 5. **Give your client a timeout** well under ten minutes; after that another worker takes the order.
+
+## Stock
+
+Tell Hive what the system counts, every few minutes or from its webhook:
+
+```php
+$countedAt = $this->clock->now();
+$report = $this->stock->recount('WooCommerce', $this->shop->stock(), $countedAt); // ['TS-1' => 12, …]
+```
+
+- Hive keeps its own copy, so no page and no order waits for the other system, and it goes on selling while that is down.
+- Pass the moment **before** you asked for the numbers. What Hive sold and the system did not know at that moment is taken off, so the same
+  unit is not sold twice.
+- Editors see the number in grey with the system's name. `release('WooCommerce')` gives it back to them.
+- Article numbers the catalogue does not have are in `$report->unknown`.
+
+Between two counts the other system may sell the last one itself. Then the order says it is sold out, and an editor solves it with the
+customer. When that may never happen, let the system answer live instead with
+[`ConnectedStockInterface`](another-shop.md#the-stock); orders then wait for it.
+
+## Prices
+
+```php
+$this->prices->reprice('WooCommerce', $this->shop->prices()); // ['TS-1' => 1995, …], in cents
+```
+
+They become prices of Hive's shop: with or without VAT as the shop settings say, in the filter, and kept for the lowest price of the last 30 days.
+Null takes an item's own price away; a variant then costs what its product does.
+
+## Sent
+
+When the system sends the goods, report it and the customer gets Hive's own mail:
+
+```php
+$orderId = $this->orders->orderIdOf('WooCommerce', $webhook->orderNumber);
+if ($orderId !== null) {
+    $this->handling->move($orderId, FulfilmentState::Sent, $webhook->trackingUrl);
+}
+```
+
+`$this->orders` is an `Ordering\Application\Connection\OrdersElsewhereInterface`. A webhook that comes twice does nothing the second time.
+
+## A field of your own
+
+Fields you add with [`ItemFieldsInterface`](property-types.md#fields-on-every-sellable-item) can be kept up to date the same way:
+`Catalog\Application\Feed\ItemFeedsInterface` finds the items by article number, saves in batches and makes the field read-only.
+Call its `guard()` before you store what an editor typed.
 
 ## Test it
 
 `tests/Support/Bridge/OutsideOrders.php` in the bundle is a small back office, and `OrdersElsewhereFunctionalTest` shows what a bridge has to
 stand: no answer, an answer that gets lost, a refusal, an order it has nothing to do with, and a refund.
+`FeedsFunctionalTest` does so for stock, prices and *sent*.

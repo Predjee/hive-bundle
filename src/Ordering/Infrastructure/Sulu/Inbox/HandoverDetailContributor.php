@@ -84,16 +84,16 @@ final readonly class HandoverDetailContributor implements SubmissionDetailContri
             return $notice;
         }
 
-        return $notice->withActions(new SectionAction('hand_over_' . $handover->getSystem(), $this->trans('try_again', $handover, $locale), OrderingAdminKeys::HANDOVER_ROUTE, [
+        return $notice->withActions(new SectionAction('hand_over_' . $handover->getId(), $this->trans('try_again', $handover, $locale), OrderingAdminKeys::HANDOVER_ROUTE, [
             'uuid' => $submission->getUuid(),
-            'system' => $handover->getSystem(),
+            'handover' => $handover->getId(),
         ]));
     }
 
     private function trans(string $key, OrderHandover $handover, string $locale): string
     {
         return $this->translator->trans('yiggle_hive.commerce.handover.' . $key, [
-            '%system%' => $this->systems->nameOf($handover->getSystem()),
+            '%system%' => $handover->getSystem(),
             '%reference%' => (string) $handover->getReference(),
             '%reason%' => (string) $handover->getProblem(),
         ], 'admin', $locale);

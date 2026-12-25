@@ -1011,6 +1011,7 @@ yiggle_hive:
       with_variants: 'Met de varianten'
       confirm: 'Dupliceren'
     sync:
+      fed: 'Wat grijs is, komt uit {source}; wijzig het daar.'
       variants: '{source} bepaalt welke varianten er zijn. Wat niet grijs is, vul je hier in.'
       field: 'Komt uit {source}; wijzig het daar.'
       gone: '{source} heeft dit product niet meer, daarom staat het uit. Zet het aan om het zonder {source} te blijven verkopen.'
@@ -1856,7 +1857,7 @@ yiggle_hive:
       refused: '%system% nam deze bestelling niet aan: %reason%'
       no_answer: '%system% antwoordt niet en kent deze bestelling dus niet zoals ze nu is. Hive blijft het proberen.'
       try_again: 'Nu opnieuw proberen'
-      trying: 'De bestelling gaat opnieuw naar %system%. Open haar zo weer om het antwoord te zien.'
+      trying: 'De bestelling is opnieuw onderweg. Open haar zo weer om het antwoord te zien.'
     extra_payment:
       notice:
         paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'

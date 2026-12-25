@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Mailer\MailerInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
@@ -23,6 +24,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ExtraPaymentQuery;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderHandoverRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrdersElsewhereQuery;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeOrderLineSource;
@@ -100,6 +102,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(OrderStoreInterface::class, OrderRepository::class);
+    $services->alias(OrdersElsewhereInterface::class, OrdersElsewhereQuery::class);
     $services->alias(OrderHandoverRepositoryInterface::class, OrderHandoverRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
     $services->alias(ExtraPaymentsInterface::class, ExtraPaymentQuery::class);

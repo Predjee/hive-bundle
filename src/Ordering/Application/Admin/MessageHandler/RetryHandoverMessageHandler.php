@@ -31,7 +31,7 @@ final readonly class RetryHandoverMessageHandler
     public function __invoke(RetryHandoverMessage $message): void
     {
         foreach ($this->handovers->ofOrder($message->orderId) as $handover) {
-            if ($handover->getSystem() === $message->system && $handover->isStuck()) {
+            if ($handover->getId() === $message->handoverId && $handover->isStuck()) {
                 $handover->tryAgain($this->clock->now());
                 $this->handovers->save($handover);
                 $this->news->tell($message->orderId);

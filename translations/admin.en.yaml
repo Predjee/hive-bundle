@@ -1011,6 +1011,7 @@ yiggle_hive:
       with_variants: 'With its variants'
       confirm: 'Duplicate'
     sync:
+      fed: 'What is grey comes from {source}; change it there.'
       variants: '{source} says which variants there are. What is not grey you fill in here.'
       field: 'Comes from {source}; change it there.'
       gone: '{source} no longer has this product, so it was switched off. Switch it on to go on selling it without {source}.'
@@ -1856,7 +1857,7 @@ yiggle_hive:
       refused: '%system% did not take this order: %reason%'
       no_answer: '%system% gives no answer, so it does not know this order as it is now. Hive keeps trying.'
       try_again: 'Try again now'
-      trying: 'It is sent to %system% again. Open this order again in a moment to see the answer.'
+      trying: 'It is on its way again. Open this order again in a moment to see the answer.'
     extra_payment:
       notice:
         paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'

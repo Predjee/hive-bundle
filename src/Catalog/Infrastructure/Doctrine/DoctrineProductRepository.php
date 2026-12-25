@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\SkuClaim;
+use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 
 /**
@@ -148,6 +150,29 @@ final class DoctrineProductRepository extends ServiceEntityRepository implements
             ->getArrayResult();
 
         return array_column($rows, 'sku', 'ownerId');
+    }
+
+    #[\Override]
+    public function itemsBySku(array $skus): array
+    {
+        /** @var list<array{ownerId: string, sku: string, productId: string|null}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('claim.ownerId', 'claim.sku', 'IDENTITY(variant.product) AS productId')
+            ->from(SkuClaim::class, 'claim')
+            ->leftJoin(Variant::class, 'variant', Join::WITH, 'variant.id = claim.ownerId')
+            ->andWhere('claim.sku IN (:skus)')
+            ->setParameter('skus', $skus)
+            ->getQuery()
+            ->getArrayResult();
+        $items = [];
+        foreach ($rows as $row) {
+            $items[mb_strtolower($row['sku'])] = [
+                'itemId' => $row['ownerId'],
+                'productId' => $row['productId'] ?? $row['ownerId'],
+            ];
+        }
+
+        return $items;
     }
 
     #[\Override]

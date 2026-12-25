@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shop\Application;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductIdentity;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
@@ -55,7 +56,7 @@ final class SellableItemsTest extends TestCase
 
         return new SellableItems(
             $source,
-            new Prices($prices, $clock, self::createStub(OfferChangesInterface::class), 'EUR'),
+            new Prices($prices, $clock, self::createStub(OfferChangesInterface::class), self::createStub(ItemFeedsInterface::class), 'EUR'),
             new ShopAvailability(new InMemoryStock([
                 'mug' => 4,
             ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock),

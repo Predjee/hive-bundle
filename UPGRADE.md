@@ -5,7 +5,7 @@
 ### Steps
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates
-   `hive_order_handovers` and adds `article_number` to `hive_order_lines`. Earlier orders have no article number.
+   `hive_order_handovers` and `hive_catalog_item_feeds`, and adds `article_number` to `hive_order_lines`. Earlier orders have no article number.
 2. **When you connect a system for orders,** route its message to the queue as in [Installation](docs/user/installation.md);
    `yiggle:hive:check` says so while it is missing. Without one there is nothing to do.
 

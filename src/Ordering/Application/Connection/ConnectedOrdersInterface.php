@@ -19,12 +19,8 @@ interface ConnectedOrdersInterface
     public const string TAG = 'yiggle_hive.connected_orders';
 
     /**
-     * Stored with the orders it was told about, so it never changes: at most 64 characters, such as `woocommerce`.
-     */
-    public function key(): string;
-
-    /**
-     * What editors call the system.
+     * The system's name as editors know it, such as `WooCommerce`: at most 64 characters and always the same, as it is
+     * stored with the orders. Use it as the source of its products, prices and stock too.
      */
     public function name(): string;
 

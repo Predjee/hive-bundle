@@ -25,13 +25,13 @@ final readonly class OrderHandoverCheck implements DashboardSetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        $systems = $this->systems->keys();
+        $systems = $this->systems->names();
         if ($systems === []) {
             return [];
         }
         $stuck = $this->handovers->countStuck();
 
-        return array_map(fn (string $system): CheckResult => $this->result($this->systems->nameOf($system), $stuck[$system] ?? 0), $systems);
+        return array_map(fn (string $system): CheckResult => $this->result($system, $stuck[$system] ?? 0), $systems);
     }
 
     private function result(string $name, int $stuck): CheckResult

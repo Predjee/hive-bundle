@@ -38,7 +38,7 @@ final readonly class TellOtherSystemsHandler
 
     public function __invoke(TellOtherSystems $message): void
     {
-        foreach ($this->handovers->due($this->systems->keys(), $this->clock->now(), $message->orderId) as $handover) {
+        foreach ($this->handovers->due($this->systems->names(), $this->clock->now(), $message->orderId) as $handover) {
             if ($this->handovers->claim($handover, $this->clock->now()->modify(self::CLAIM))) {
                 $this->tell($handover);
             }

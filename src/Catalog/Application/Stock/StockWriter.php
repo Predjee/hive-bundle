@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Stock;
 
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
 use Yiggle\Hive\Catalog\Domain\Event\StockChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
@@ -22,11 +23,14 @@ use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
  */
 final readonly class StockWriter
 {
+    public const string FIELD = 'stock';
+
     public function __construct(
         private SellableItems $items,
         private StockRepositoryInterface $stock,
         private EventDispatcherInterface $events,
         private OfferChangesInterface $offers,
+        private ItemFeedsInterface $feeds,
     ) {
     }
 
@@ -49,6 +53,31 @@ final readonly class StockWriter
     public function count(Product $product, ?Variant $variant, ?int $onHand): void
     {
         $itemId = $variant?->getId() ?? $product->getId();
+        if ($this->stock->get($itemId)?->getOnHand() !== $onHand) {
+            $this->feeds->guard($itemId, self::FIELD);
+            $this->write($product, $variant, $onHand);
+        }
+    }
+
+    /**
+     * What a system that counts the item says, also where editors cannot change it.
+     *
+     * @return bool whether it was different
+     */
+    public function follow(string $itemId, int $onHand): bool
+    {
+        if ($this->stock->onHand($itemId) === $onHand) {
+            return false;
+        }
+        [$product, $variant] = $this->items->resolve($itemId);
+        $this->write($product, $variant, $onHand);
+
+        return true;
+    }
+
+    private function write(Product $product, ?Variant $variant, ?int $onHand): void
+    {
+        $itemId = $variant?->getId() ?? $product->getId();
         $stock = $this->stock->get($itemId);
         $previous = $stock?->getOnHand();
         if ($onHand === null) {
@@ -58,9 +87,7 @@ final readonly class StockWriter
         } else {
             $stock->recount($onHand);
         }
-        if ($previous !== $onHand) {
-            $this->events->dispatch(new StockChangedEvent($product->getId(), $itemId, $onHand, $previous));
-        }
+        $this->events->dispatch(new StockChangedEvent($product->getId(), $itemId, $onHand, $previous));
     }
 
     /**
@@ -71,6 +98,7 @@ final readonly class StockWriter
     public function adjust(string $itemId, int $delta): int
     {
         $this->items->resolve($itemId);
+        $this->feeds->guard($itemId, self::FIELD);
         try {
             $changed = $this->stock->adjust($itemId, $delta);
         } catch (NotEnoughStock) {

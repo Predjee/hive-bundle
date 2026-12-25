@@ -41,7 +41,7 @@ const TYPED = ['text_line', 'number'];
  */
 export const addedColumns = (form, names) => names
   .filter((name) => TYPED.includes(form?.[name]?.type))
-  .map((name) => ({ name, label: form[name].label ?? name, type: form[name].type }));
+  .map((name) => ({ name, label: form[name].label ?? name, type: form[name].type, locked: isLocked(form, name) }));
 
 /** An added field as typed: empty is null, which reads the product's value. */
 export function addedValueOf(column, text) {
@@ -56,8 +56,11 @@ export function addedValueOf(column, text) {
 /** The variants with one field of one of them changed. */
 export const withChange = (variants, index, field, value) => variants.map((variant, at) => (at === index ? { ...variant, [field]: value } : variant));
 
+/** Whether another system fills in the field, so it is only read here. */
+export const isLocked = (form, field) => form?.[field]?.disabledCondition === 'true';
+
 /** Whether another system says which variants there are: then their article number and whether they are offered are its own. */
-export const isSourced = (form) => form?.sku?.disabledCondition === 'true';
+export const isSourced = (form) => isLocked(form, 'sku');
 
 /** Whether stock is filled in here; another system may count it. */
 export const countsStock = (form) => form?.stock?.visibleCondition !== 'false';

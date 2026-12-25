@@ -6,7 +6,9 @@ namespace Yiggle\Hive\Shop\Application\Price;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
+use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\Model\Price;
@@ -21,6 +23,11 @@ use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 final readonly class Prices
 {
     /**
+     * The form field that holds an item's own price.
+     */
+    public const string FIELD = 'shopPrice';
+
+    /**
      * What a database integer holds in cents.
      */
     private const int MAX_WHOLE_DIGITS = 7;
@@ -31,6 +38,7 @@ final readonly class Prices
         private PriceRepositoryInterface $prices,
         private ClockInterface $clock,
         private OfferChangesInterface $offers,
+        private ItemFeedsInterface $feeds,
         #[Autowire(param: 'yiggle_hive.shop.currency')]
         string $currency,
     ) {
@@ -113,13 +121,39 @@ final readonly class Prices
 
     /**
      * From now on; the same price as before adds nothing. Null ends the item's own price.
+     *
+     * @throws CatalogRuleViolation when another system keeps the price
      */
     public function change(string $productId, string $itemId, ?int $minor): void
     {
-        $current = $this->own($productId, [$itemId])[$itemId] ?? null;
-        if ($current?->minor === $minor) {
-            return;
+        if (! $this->isNow($productId, $itemId, $minor)) {
+            $this->feeds->guard($itemId, self::FIELD);
+            $this->write($productId, $itemId, $minor);
         }
+    }
+
+    /**
+     * What the system that keeps the price says, also where editors cannot change it.
+     *
+     * @return bool whether it was different
+     */
+    public function follow(string $productId, string $itemId, ?int $minor): bool
+    {
+        if ($this->isNow($productId, $itemId, $minor)) {
+            return false;
+        }
+        $this->write($productId, $itemId, $minor);
+
+        return true;
+    }
+
+    private function isNow(string $productId, string $itemId, ?int $minor): bool
+    {
+        return ($this->own($productId, [$itemId])[$itemId] ?? null)?->minor === $minor;
+    }
+
+    private function write(string $productId, string $itemId, ?int $minor): void
+    {
         $this->prices->add(new Price($productId, $itemId, $this->currency->code, $minor, $this->clock->now()));
         $this->offers->changed($productId);
     }

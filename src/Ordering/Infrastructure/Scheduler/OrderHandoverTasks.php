@@ -24,6 +24,6 @@ final readonly class OrderHandoverTasks implements ScheduledTasksInterface
     #[\Override]
     public function tasks(): array
     {
-        return $this->systems->keys() === [] ? [] : [new ScheduledTask('*/5 * * * *', new TellOtherSystems())];
+        return $this->systems->names() === [] ? [] : [new ScheduledTask('*/5 * * * *', new TellOtherSystems())];
     }
 }

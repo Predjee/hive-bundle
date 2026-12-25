@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-25). Prices, stock and handling are still to be built. Extends
+Accepted (2026-12-25). The bridges themselves are still to be built. Extends
 [ADR 064](064-ask-hive-first-then-what-is-connected.md).
 
 ## Context
@@ -31,19 +31,20 @@ Accepted (2026-12-25). Prices, stock and handling are still to be built. Extends
 
    | Moment | Direction | Port |
    |--------|-----------|------|
-   | Products | in | exists |
-   | Prices | in, kept as prices of Hive's shop and locked for editors like other fields from outside | new |
-   | Stock | asked and taken at the order | exists |
+   | Products | in | `ProductSyncInterface` |
+   | Prices | in, kept as prices of Hive's shop | `PriceFeedInterface` |
+   | Stock | in, kept as the catalogue's own; or asked live | `StockFeedInterface`, `ConnectedStockInterface` |
    | Orders | out, as they are now: placed, paid, cancelled, refunded | `ConnectedOrdersInterface` |
-   | Handling: sent, with a track and trace code | in | new |
+   | Handling: sent, with a track and trace link | in | `OrderHandlingInterface` |
 
 4. **An order goes out in the background, from an outbox:** `OrderHandover` is written together with the order and holds which state each
    system knows. While that differs from the order's own state it is due, so a lost event, a crash or a restart heals by itself. Events
    only make it quicker. The other system being down never stops a visitor. What keeps failing is shown at the order, with a button to
    try again.
 5. **Every fact has one owner.** Nothing is kept up to date in two directions.
-6. **The site reads its own copy.** No page waits for another system; only an order checks the stock there, briefly.
-7. **Stock goes down once.** A bridge whose system lowers stock by the order itself says so, and Hive then only asks.
+6. **The site reads its own copy,** for orders too. Which system keeps a field is stored per item (`ItemFeed`), so editors read it.
+7. **Stock goes down once.** The other system lowers its own stock by the order. A count from before it knew an order would put the units
+   back here, so what it did not know at that moment is taken off the count. That is why orders and stock carry the same name.
 8. **Without a bridge nothing changes:** Hive is the shop, the catalogue and the CRM.
 9. **Each bridge is a package:** `yiggle/hive-shopify`, `yiggle/hive-woocommerce` and so on. The ports are frozen after both work.
 
@@ -58,7 +59,8 @@ Accepted (2026-12-25). Prices, stock and handling are still to be built. Extends
 
 - Discount codes and customer prices of the other shop do not count; Hive's do.
 - Money arrives through Hive's payment provider, so a refund made in the other system has to be made in Hive as well.
-- Between two orders the other shop may sell the last piece. Hive asks again at the order, which makes that rare, not impossible.
+- Between two counts the other shop may sell the last piece. A system that must never oversell can be asked live, at the cost of
+  waiting for it.
 
 ## Alternatives considered
 

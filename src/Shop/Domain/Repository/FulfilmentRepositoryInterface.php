@@ -13,6 +13,8 @@ interface FulfilmentRepositoryInterface
 {
     public function ofSubmission(string $submissionUuid): ?Fulfilment;
 
+    public function ofOrder(string $orderId): ?Fulfilment;
+
     /**
      * @param list<string> $submissionUuids
      * @return array<string, Fulfilment> by submission

@@ -22,6 +22,12 @@ use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffers;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
 use Yiggle\Hive\Catalog\Application\Connection\NothingSoldHere;
 use Yiggle\Hive\Catalog\Application\Connection\SoldHereInterface;
+use Yiggle\Hive\Catalog\Application\Feed\ItemFeeds;
+use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
+use Yiggle\Hive\Catalog\Application\Feed\NothingUnseen;
+use Yiggle\Hive\Catalog\Application\Feed\StockFeed;
+use Yiggle\Hive\Catalog\Application\Feed\StockFeedInterface;
+use Yiggle\Hive\Catalog\Application\Feed\UnseenSalesInterface;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
@@ -58,6 +64,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CompletenessRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ItemFeedRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\PlacementRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
@@ -72,6 +79,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineItemFeedRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineLowStockLevels;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductListQuery;
@@ -156,6 +164,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
             __DIR__ . '/../../src/Catalog/Application/Connection/ConnectedOffer.php',
+            __DIR__ . '/../../src/Catalog/Application/Feed/{FedItem,FeedReport}.php',
             __DIR__ . '/../../src/Catalog/Application/Stock/ConnectedCount.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Symfony/UnusedConnectionsPass.php',
             __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
@@ -183,6 +192,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class);
     $services->alias(ProductSeoRepositoryInterface::class, DoctrineProductSeoRepository::class);
     $services->alias(StockInterface::class, StockProxy::class);
+    $services->alias(ItemFeedsInterface::class, ItemFeeds::class);
+    $services->alias(ItemFeedRepositoryInterface::class, DoctrineItemFeedRepository::class);
+    $services->alias(StockFeedInterface::class, StockFeed::class);
+    $services->alias(UnseenSalesInterface::class, NothingUnseen::class);
     $services->alias(LowStockLevelsInterface::class, DoctrineLowStockLevels::class);
     $services->alias(ProductDirectoryInterface::class, ProductDirectory::class);
     $services->alias(ProductCollectionsInterface::class, ProductCollections::class);

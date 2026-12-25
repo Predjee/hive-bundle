@@ -15,7 +15,8 @@ use Symfony\Component\Uid\Uuid;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_order_handovers')]
-#[ORM\UniqueConstraint(name: 'hive_order_handovers_system', columns: ['order_id', 'system_key'])]
+#[ORM\UniqueConstraint(name: 'hive_order_handovers_system', columns: ['order_id', 'system_name'])]
+#[ORM\Index(name: 'hive_order_handovers_reference', columns: ['system_name', 'reference'])]
 #[ORM\Index(name: 'hive_order_handovers_next_try', columns: ['next_try_at'])]
 final class OrderHandover
 {
@@ -36,6 +37,9 @@ final class OrderHandover
 
     #[ORM\Column(name: 'told_state', length: 20, nullable: true, enumType: OrderState::class)]
     private ?OrderState $told = null;
+
+    #[ORM\Column(name: 'known_since', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $knownSince = null;
 
     #[ORM\Column(name: 'reference', length: 255, nullable: true)]
     private ?string $reference = null;
@@ -59,7 +63,7 @@ final class OrderHandover
         #[ORM\ManyToOne(targetEntity: Order::class)]
         #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
         private Order $order,
-        #[ORM\Column(name: 'system_key', length: 64)]
+        #[ORM\Column(name: 'system_name', length: 64)]
         private string $system,
         #[ORM\Column(name: 'next_try_at', type: 'datetime_immutable')]
         private \DateTimeImmutable $nextTryAt,
@@ -127,6 +131,7 @@ final class OrderHandover
     public function taken(OrderState $state, string $reference, ?string $url, \DateTimeImmutable $at): void
     {
         $this->told = $state;
+        $this->knownSince ??= $at;
         $this->reference = $reference;
         $this->url = $url;
         $this->attempts = 0;

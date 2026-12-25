@@ -11,7 +11,7 @@ final readonly class RetryHandoverMessage
 {
     public function __construct(
         public string $orderId,
-        public string $system,
+        public string $handoverId,
     ) {
     }
 }

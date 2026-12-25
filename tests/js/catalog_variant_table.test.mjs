@@ -28,11 +28,11 @@ test('a change touches one variant only', () => {
 });
 
 test('what another slice adds is a column when its value is typed', () => {
-  const added = { price: { type: 'text_line', label: 'Price' }, weight: { type: 'number' }, tax: { type: 'single_select', label: 'Tax' } };
+  const added = { price: { type: 'text_line', label: 'Price', disabledCondition: 'true' }, weight: { type: 'number' }, tax: { type: 'single_select', label: 'Tax' } };
 
   assert.deepEqual(addedColumns(added, ['price', 'weight', 'tax', 'gone']), [
-    { name: 'price', label: 'Price', type: 'text_line' },
-    { name: 'weight', label: 'weight', type: 'number' },
+    { name: 'price', label: 'Price', type: 'text_line', locked: true },
+    { name: 'weight', label: 'weight', type: 'number', locked: false },
   ]);
   assert.deepEqual(addedColumns({}, []), []);
 });

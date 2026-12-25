@@ -22,6 +22,12 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
+    public function ofOrder(string $orderId): ?Fulfilment
+    {
+        return $this->find($orderId);
+    }
+
+    #[\Override]
     public function ofSubmission(string $submissionUuid): ?Fulfilment
     {
         return $this->findOneBy([

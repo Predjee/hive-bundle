@@ -62,6 +62,13 @@ interface ProductRepositoryInterface
      */
     public function skusOf(array $ownerIds): array;
 
+    /**
+     * @param list<string> $skus
+     *
+     * @return array<string, array{itemId: string, productId: string}> by article number in lower case
+     */
+    public function itemsBySku(array $skus): array;
+
     public function byExternalId(string $externalId): ?Product;
 
     /**

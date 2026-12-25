@@ -34,12 +34,6 @@ final class OutsideOrders implements ConnectedOrdersInterface
     public bool $wantsNothing = false;
 
     #[\Override]
-    public function key(): string
-    {
-        return 'back_office';
-    }
-
-    #[\Override]
     public function name(): string
     {
         return 'Back office';
