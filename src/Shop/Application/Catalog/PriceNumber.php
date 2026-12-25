@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Catalog;
 
 use Symfony\Component\Intl\Currencies;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogNumberInterface;
 use Yiggle\Hive\Catalog\Domain\Model\FilterDisplay;
 use Yiggle\Hive\Shared\Domain\Money\Money;
@@ -21,6 +22,7 @@ final readonly class PriceNumber implements CatalogNumberInterface
     public function __construct(
         private Prices $prices,
         private TranslatorInterface $translator,
+        private ConnectedOffersInterface $connected,
     ) {
     }
 
@@ -53,6 +55,8 @@ final readonly class PriceNumber implements CatalogNumberInterface
     #[\Override]
     public function of(string $productId, array $itemIds): array
     {
-        return array_values(array_map(static fn (Money $price): int => $price->minor, $this->prices->of($productId, $itemIds)));
+        $own = array_values(array_map(static fn (Money $price): int => $price->minor, $this->prices->of($productId, $itemIds)));
+
+        return $own === [] ? $this->connected->pricesOf($productId, $this->prices->currency->code) : $own;
     }
 }

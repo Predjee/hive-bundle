@@ -60,8 +60,9 @@ changes only come in a major release and are listed in
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Your own systems:** products from a PIM such as Akeneo come in through one service, with what the PIM fills in read-only
   for editors ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).
-  Another shop, such as Sylius, takes the place of the bundle's own: its prices, stock and order button show in the
-  catalogue ([Another shop](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/another-shop.md)).
+  Any other shop, ERP or till can be connected with one small class, several at once. Hive always comes first and asks them
+  only about what it does not price or count itself; what they answer looks like the rest of your site
+  ([Connecting another shop or stock](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/another-shop.md)).
   A running site moves in steps, with the old shop finishing its orders
   ([Moving to another PIM or shop](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/switching.md)).
 

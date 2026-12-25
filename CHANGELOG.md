@@ -28,9 +28,10 @@ Choose per block: products, shop and templates from this bundle, from your own s
   read-only for editors, the rest stays theirs, and a product that is gone there is switched off. See
   [Products from another system](docs/developer/extending/products-from-elsewhere.md).
 
-- **Another shop.** With `shop.enabled` off, a shop such as Sylius puts its prices, stock and order button in the catalogue.
-  See [Another shop](docs/developer/extending/another-shop.md).
-
+- **Any other system, with Hive first.** `ConnectedShopInterface` and `ConnectedStockInterface` connect another shop, an ERP or a till
+  with one class each, several at once. They are asked only about products the bundle's shop has no price for and items the
+  catalogue does not count. Their prices get the site's own look, a filter and an order button, and the bundle's shop sells from
+  their stock. See [Connecting another shop or stock](docs/developer/extending/another-shop.md).
 - **An installer that asks.** `yiggle:hive:install` asks where you keep products, what you sell them with and whether forms
   take payments, writes the configuration, refuses what does not go together and lists what is left to do. A bridge adds
   itself to the answers with `InstallChoiceInterface`.

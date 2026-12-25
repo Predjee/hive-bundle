@@ -94,8 +94,9 @@ Inject these by interface. They are the supported way to read and act on forms a
 
 Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface`
 ([Completion gates](extending/completion-gates.md)), `Submission\Application\Security\CaptchaVerifierInterface`
-([Captcha](extending/captcha.md)), `ReturnUrlServiceInterface`, and `StockInterface` with
-`LowStockLevelsInterface`, to keep stock in another system.
+([Captcha](extending/captcha.md)), `ReturnUrlServiceInterface`, `StockInterface` and
+`LowStockLevelsInterface`. To add a system beside Hive's own instead of replacing it, see
+[Connecting another shop or stock](extending/another-shop.md).
 
 ## Tags
 
@@ -103,6 +104,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 
 | Tag | Added by |
 |-----|----------|
+| `yiggle_hive.connected_shop`, `yiggle_hive.connected_stock` | `ConnectedShopInterface`, `ConnectedStockInterface` |
 | `yiggle_hive.install_choice` | `InstallChoiceInterface` |
 | `yiggle_hive.field_type_handler` | `#[AsFieldType]` |
 | `yiggle_hive.payment_provider` | `#[AsPaymentProvider]` |

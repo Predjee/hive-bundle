@@ -18,7 +18,8 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\FormFields;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\UncountedStockVisitor;
 use Yiggle\Hive\Tests\Kernel\ShopElsewhereTestKernel;
-use Yiggle\Hive\Tests\Support\Bridge\OutsideShopApi;
+use Yiggle\Hive\Tests\Support\Bridge\OutsideShop;
+use Yiggle\Hive\Tests\Support\Bridge\OutsideStock;
 
 /**
  * A mug of the catalogue that another shop sells.
@@ -65,12 +66,12 @@ final class ShopElsewhereFunctionalTest extends CatalogFunctionalTestCase
 
         $page = $this->client->request('GET', '/test-catalog/products/' . $this->mug->getId());
         self::assertResponseIsSuccessful();
-        self::assertSame('€12.50', $page->filter('.outside-price')->text());
-        self::assertSame('https://shop.example.test/mug-1', $page->filter('.outside-order')->attr('href'));
+        self::assertSame('€12.50', $page->filter('.hive-shop-price')->text());
+        self::assertSame('https://shop.example.test/mug-1', $page->filter('.hive-shop-order__button')->attr('href'));
         self::assertStringContainsString('"price":"12.50","priceCurrency":"EUR"', (string) $this->client->getResponse()->getContent());
 
         $list = $this->client->request('GET', '/test-catalog/categories/' . $this->kitchen->getId());
-        self::assertSame('€12.50', $list->filter('.outside-price')->text());
+        self::assertSame('€12.50', $list->filter('.hive-shop-price')->text());
     }
 
     public function testWhatIsSoldOutThereIsSoldOutHere(): void
@@ -100,14 +101,36 @@ final class ShopElsewhereFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['stock'], array_keys(array_filter($hidden)));
     }
 
+    public function testAShopThatDoesNotAnswerLeavesThePageAsItIs(): void
+    {
+        $this->sells(1250, 3);
+        $this->shop()->down = true;
+        $this->outsideStock()->down = true;
+
+        $this->client->request('GET', '/test-catalog/products/' . $this->mug->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.hive-shop-price');
+        $this->expectLoggedErrors('/A connected (stock|shop)/', '/A connected (stock|shop)/');
+    }
+
     private function sells(int $cents, int $left): void
     {
-        $api = self::getContainer()->get(OutsideShopApi::class);
-        self::assertInstanceOf(OutsideShopApi::class, $api);
-        $api->offers['MUG-1'] = [
-            'cents' => $cents,
-            'left' => $left,
-            'url' => 'https://shop.example.test/mug-1',
-        ];
+        $this->shop()->prices['MUG-1'] = $cents;
+        $this->outsideStock()->units['MUG-1'] = $left;
+    }
+
+    private function shop(): OutsideShop
+    {
+        $shop = self::getContainer()->get(OutsideShop::class);
+
+        return $shop instanceof OutsideShop ? $shop : self::fail('No shop.');
+    }
+
+    private function outsideStock(): OutsideStock
+    {
+        $stock = self::getContainer()->get(OutsideStock::class);
+
+        return $stock instanceof OutsideStock ? $stock : self::fail('No stock.');
     }
 }

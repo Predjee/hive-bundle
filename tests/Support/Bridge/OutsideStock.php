@@ -4,53 +4,39 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Bridge;
 
-use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
-use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedStockInterface;
+use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
 
 /**
- * The other shop counts the stock and sells it, so here it is only read.
+ * An ERP or till outside the site that counts some of the items.
  */
-final readonly class OutsideStock implements StockInterface
+final class OutsideStock implements ConnectedStockInterface
 {
-    public function __construct(
-        private OutsideShopApi $api,
-        private ProductDirectoryInterface $directory,
-    ) {
+    /**
+     * @var array<string, int> units by article number
+     */
+    public array $units = [];
+
+    public bool $down = false;
+
+    #[\Override]
+    public function countsOf(array $skus): array
+    {
+        return $this->down ? throw new \RuntimeException('No answer.') : array_intersect_key($this->units, array_flip($skus));
     }
 
     #[\Override]
-    public function onHand(string $itemId): ?int
+    public function take(string $sku, int $quantity): void
     {
-        return $this->onHandOf([$itemId])[$itemId] ?? null;
-    }
-
-    #[\Override]
-    public function onHandOf(array $itemIds): array
-    {
-        $counts = [];
-        foreach ($this->directory->skusOf($itemIds) as $itemId => $sku) {
-            $left = $this->api->offer($sku)['left'] ?? null;
-            if ($left !== null) {
-                $counts[$itemId] = $left;
-            }
+        if ($this->units[$sku] < $quantity) {
+            throw NotEnoughStock::of($sku, $quantity);
         }
-
-        return $counts;
+        $this->units[$sku] -= $quantity;
     }
 
     #[\Override]
-    public function take(string $itemId, int $quantity): void
+    public function putBack(string $sku, int $quantity): void
     {
-    }
-
-    #[\Override]
-    public function putBack(string $itemId, int $quantity): void
-    {
-    }
-
-    #[\Override]
-    public function exclusively(string $itemId, callable $operation): mixed
-    {
-        return $operation($this->onHand($itemId));
+        $this->units[$sku] += $quantity;
     }
 }

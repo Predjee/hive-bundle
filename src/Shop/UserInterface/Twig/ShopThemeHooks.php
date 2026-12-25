@@ -17,14 +17,8 @@ final readonly class ShopThemeHooks implements ThemeHooksInterface
      * Part of the documented markup contract.
      */
     private const array HOOKS = [
-        'shop_price' => 'hive-shop-price',
-        'shop_price_amount' => 'hive-shop-price__amount',
-        'shop_price_before' => 'hive-shop-price__before',
-        'shop_price_note' => 'hive-shop-price__note',
         'shop_order' => 'hive-shop-order',
         'shop_order_units' => 'hive-shop-order__units',
-        'shop_order_button' => 'hive-shop-order__button',
-        'shop_order_hint' => 'hive-shop-order__hint',
         'shop_added' => 'hive-shop-order__added',
         'shop_notice' => 'hive-shop-notice',
         'cart' => 'hive-cart',

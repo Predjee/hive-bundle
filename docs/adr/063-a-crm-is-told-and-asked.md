@@ -18,7 +18,8 @@ the [CRM model](../developer/crm/model.md).
 
 1. **Two questions, one small interface.** The rest of the bundle *tells* a CRM what a person did, and *asks* who belongs to a
    submission or order: a name and a link to open. Nothing else is needed, so any CRM can stand behind it.
-2. **Three answers to choose from:** the bundle's own CRM, another one behind a bridge, or none. The installer asks.
+2. **Hive first, any number beside it** ([ADR 064](064-ask-hive-first-then-what-is-connected.md)). With the bundle's own CRM on, it
+   answers who somebody is; else the first connected one that knows. Every CRM that is on is told. None at all is fine too.
 3. **Telling goes one way, in the background, and can be repeated.** Each fact carries its own id, so telling it twice changes
    nothing. A CRM that does not answer never holds up a visitor; the attempt is repeated like a webhook.
 4. **The link to an outside contact is kept by its id there,** not by email address, as addresses change and are shared.

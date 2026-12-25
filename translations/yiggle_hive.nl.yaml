@@ -265,6 +265,7 @@ yiggle_hive:
     total: Totaal
     reference: Referentie
   catalog:
+    order: 'Bestellen'
     filter: 'Filteren'
     available_only: 'Alleen wat leverbaar is'
     sold_out: 'Uitverkocht'

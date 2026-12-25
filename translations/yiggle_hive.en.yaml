@@ -265,6 +265,7 @@ yiggle_hive:
     total: Total
     reference: Reference
   catalog:
+    order: 'Order'
     filter: 'Filter'
     available_only: 'Only what is available'
     sold_out: 'Sold out'

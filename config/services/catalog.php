@@ -18,6 +18,10 @@ use Yiggle\Hive\Catalog\Application\Bulk\Operation\AddStockOperation;
 use Yiggle\Hive\Catalog\Application\Bulk\Operation\SetStockOperation;
 use Yiggle\Hive\Catalog\Application\Bulk\Operation\TakeStockOperation;
 use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffers;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
+use Yiggle\Hive\Catalog\Application\Connection\NothingSoldHere;
+use Yiggle\Hive\Catalog\Application\Connection\SoldHereInterface;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
@@ -27,9 +31,9 @@ use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\Product\UniqueValuesInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexInterface;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
-use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\LowStockLevelsInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Catalog\Application\Sync\ProductSynchroniser;
 use Yiggle\Hive\Catalog\Application\Sync\ProductSyncInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
@@ -151,6 +155,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Connection/ConnectedOffer.php',
+            __DIR__ . '/../../src/Catalog/Application/Stock/ConnectedCount.php',
+            __DIR__ . '/../../src/Catalog/Infrastructure/Symfony/UnusedConnectionsPass.php',
             __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
             __DIR__ . '/../../src/Catalog/Application/Transfer/Message/',
             __DIR__ . '/../../src/Catalog/Application/Transfer/MessageHandler/',
@@ -175,10 +182,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class);
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class);
     $services->alias(ProductSeoRepositoryInterface::class, DoctrineProductSeoRepository::class);
-    $services->alias(StockInterface::class, CatalogStock::class);
+    $services->alias(StockInterface::class, StockProxy::class);
     $services->alias(LowStockLevelsInterface::class, DoctrineLowStockLevels::class);
     $services->alias(ProductDirectoryInterface::class, ProductDirectory::class);
     $services->alias(ProductCollectionsInterface::class, ProductCollections::class);
+    $services->alias(SoldHereInterface::class, NothingSoldHere::class);
+    $services->alias(ConnectedOffersInterface::class, ConnectedOffers::class);
     $services->alias(ProductSyncInterface::class, ProductSynchroniser::class);
     $services->alias(ProductSyncRepositoryInterface::class, DoctrineProductSyncRepository::class);
     $services->alias(OfferChangesInterface::class, OfferChanges::class);

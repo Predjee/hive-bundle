@@ -7,6 +7,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedPrice;
+use Yiggle\Hive\Catalog\Application\Connection\SoldHereInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
@@ -16,6 +18,7 @@ use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
 use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
+use Yiggle\Hive\Shop\Application\Price\SoldHere;
 use Yiggle\Hive\Shop\Application\Stock\LowStockMailerInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
@@ -78,6 +81,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // What sells, as opposed to what handles an order that was placed.
     foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {
         $services->remove($unused);
+    }
+    if ($config['shop']['selling']) {
+        $services->alias(SoldHereInterface::class, SoldHere::class);
+        // The shop's own price filter takes the prices of connected shops in.
+        $services->remove(ConnectedPrice::class);
     }
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
     $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);

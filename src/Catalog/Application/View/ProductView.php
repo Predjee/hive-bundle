@@ -37,6 +37,24 @@ final readonly class ProductView
         return $this->identity->productId;
     }
 
+    /**
+     * What is priced, counted and ordered: the variant, or the product itself.
+     */
+    public function itemId(): string
+    {
+        return $this->identity->variantId ?? $this->identity->productId;
+    }
+
+    /**
+     * What is sold of a product: its variants on the website, or itself when it has none.
+     *
+     * @return list<self>
+     */
+    public function items(): array
+    {
+        return $this->identity->axes === [] || $this->identity->variantId !== null ? [$this] : $this->shownVariants();
+    }
+
     public function sku(): ?string
     {
         return $this->identity->sku;

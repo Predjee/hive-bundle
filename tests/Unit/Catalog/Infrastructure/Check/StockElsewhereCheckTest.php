@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Check;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Catalog\Infrastructure\Check\StockElsewhereCheck;
 use Yiggle\Hive\Tests\Support\Shop\InMemoryStock;
 
@@ -14,7 +18,7 @@ final class StockElsewhereCheckTest extends TestCase
 {
     public function testTheStockThatIsFilledInIsTheOneThatIsRead(): void
     {
-        $own = new \ReflectionClass(CatalogStock::class)->newLazyGhost(static fn (): null => null);
+        $own = new StockProxy(new \ReflectionClass(CatalogStock::class)->newLazyGhost(static fn (): null => null), self::createStub(ProductDirectoryInterface::class), new LockFactory(new InMemoryStore()));
         $elsewhere = new InMemoryStock([]);
 
         self::assertSame([], $this->messages($own, true));

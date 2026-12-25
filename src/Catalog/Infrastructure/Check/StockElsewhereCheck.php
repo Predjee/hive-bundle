@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
+use Yiggle\Hive\Catalog\Application\Connection\ConnectedStockInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
@@ -29,11 +30,14 @@ final readonly class StockElsewhereCheck implements SetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        $own = $this->stock instanceof CatalogStock;
+        if ($this->stock instanceof StockProxy && $this->stock->hasConnections()) {
+            return [];
+        }
+        $own = $this->stock instanceof StockProxy;
 
         return match (true) {
             $own === $this->counted => [],
-            $own => [CheckResult::warning(self::LABEL, 'catalog.count_stock is false, but no other system counts, so nothing ever sells out: point ' . StockInterface::class . ' to your own service.')],
+            $own => [CheckResult::warning(self::LABEL, 'catalog.count_stock is false, but no other system counts, so nothing ever sells out: connect one with ' . ConnectedStockInterface::class . '.')],
             default => [CheckResult::warning(self::LABEL, \sprintf('%s reads the stock, while editors still have a field for it. Set catalog.count_stock to false, unless it adds to what they fill in.', $this->stock::class))],
         };
     }

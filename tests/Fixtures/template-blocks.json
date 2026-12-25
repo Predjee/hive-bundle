@@ -9,6 +9,10 @@
         "choice_label",
         "choice_option"
     ],
+    "catalog/_connected_order.html.twig": [
+        "connected_order_hint",
+        "connected_order_button"
+    ],
     "catalog/_filters.html.twig": [
         "filters_label",
         "filters_control",

@@ -18,8 +18,8 @@ use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
-use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
+use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Catalog\Application\Sync\ProductSynchroniser;
 use Yiggle\Hive\Catalog\Application\Sync\ProductSyncInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
@@ -76,7 +76,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(DoctrineProductReferenceRows::class)->autowire()->public();
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class)->public();
     $services->alias(ProductRepositoryInterface::class, DoctrineProductRepository::class)->public();
-    $services->alias(StockInterface::class, CatalogStock::class)->public();
+    $services->alias(StockInterface::class, StockProxy::class)->public();
     $services->set(RecordingWebsite::class)->public();
     $services->alias(WebsitePublicationInterface::class, RecordingWebsite::class);
     $services->alias(ProductSyncInterface::class, ProductSynchroniser::class)->public();

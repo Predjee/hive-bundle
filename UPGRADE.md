@@ -9,7 +9,8 @@
 2. **Your own templates.** Nothing has to change. To make them shorter, `bin/console yiggle:hive:template` starts an override
    with one block; run `yiggle:hive:check` afterwards, and once `yiggle:hive:template <name> --accept` for overrides you made
    before, so the next update can say what changed.
-3. **Your own `StockInterface`.** Set `catalog.count_stock: false` when editors should no longer see fields for stock. Items
+3. **Your own `StockInterface`.** It keeps working. A `ConnectedStockInterface` is shorter, and leaves items the catalogue counts to
+   the catalogue. Set `catalog.count_stock: false` when editors should no longer see fields for stock. Items
    now also run low when your service counts them; implement `LowStockLevelsInterface` to give the numbers yourself.
 
 ## 0.9 to 0.10
