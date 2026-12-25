@@ -25,6 +25,7 @@ final readonly class FormStatusListColumn implements FormListColumnInterface
                 $form->isPublished() ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft',
                 domain: 'admin',
             ),
+            'online' => $form->isPublished(),
         ];
     }
 }

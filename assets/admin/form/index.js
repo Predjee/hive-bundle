@@ -8,6 +8,7 @@ import MoneySetting from './builder/MoneySetting';
 import OptionCapacityField from './builder/OptionCapacityField';
 import { MONEY_SETTING, SWITCH_SETTING } from './builder/settingsGroups';
 import SwitchSetting from './builder/SwitchSetting';
+import FormsView from './list/FormsView';
 import FormOverview from './overview/FormOverview';
 import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry';
 import { FORM_SETTINGS_EXTENSIONS } from './settings/formSettingsExtensions';
@@ -22,6 +23,7 @@ export function registerForm() {
   fieldRegistry.add(SWITCH_SETTING, SwitchSetting);
   fieldRegistry.add(MONEY_SETTING, MoneySetting);
   viewRegistry.add('yiggle_hive.form_overview', FormOverview);
+  viewRegistry.add('yiggle_hive.forms_workspace', FormsView);
   formToolbarActionRegistry.add('yiggle_hive.form_preview', FormPreviewToolbarAction);
   blockPreviewTransformerRegistry.add('hive_condition', new ConditionBlockPreviewTransformer(), 2048);
   Object.entries(FORM_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => {

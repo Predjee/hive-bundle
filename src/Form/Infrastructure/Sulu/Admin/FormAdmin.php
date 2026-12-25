@@ -23,6 +23,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormKindViews;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormListViews;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsCheck;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormPermissionsView;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormsWorkspace;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormViewConfiguratorInterface;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
@@ -64,9 +65,10 @@ final class FormAdmin extends Admin
         FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
         $permissions = new FormPermissionsCheck($securityChecker);
-        $this->kindViews = new FormKindViews($viewBuilderFactory, $permissions, $kinds);
+        $workspace = new FormsWorkspace($viewBuilderFactory, $permissions);
+        $this->kindViews = new FormKindViews($viewBuilderFactory, $workspace, $kinds);
         $this->configurators = [
-            new FormListViews($viewBuilderFactory, $permissions),
+            new FormListViews($viewBuilderFactory, $workspace),
             new FormEditTabs($viewBuilderFactory, $permissions),
             new FormInsightsViews($viewBuilderFactory, $activityViewBuilderFactory, $referenceViewBuilderFactory),
             new FormPermissionsView($viewBuilderFactory, $permissions),

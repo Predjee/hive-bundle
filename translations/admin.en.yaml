@@ -22,6 +22,12 @@ yiggle_hive:
     list_empty: 'No forms yet'
     list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
     list_add_first: 'Add the first form'
+    no_title: 'Form without a title'
+    row_places: 'Registrations: {places}'
+    list_search: 'Search forms'
+    list_search_placeholder: 'Title of a form'
+    list_nothing_found: 'No form found for “{search}”.'
+    list_show_all: 'Show all forms'
     navigation:
       forms: Forms
     tabs:

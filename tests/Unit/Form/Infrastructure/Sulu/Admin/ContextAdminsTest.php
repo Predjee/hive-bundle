@@ -263,14 +263,13 @@ final class ContextAdminsTest extends TestCase
         self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
 
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
-        self::assertSame(['sulu_admin.delete'], $this->toolbarActions($views[FormAdminKeys::LIST_VIEW]));
+        self::assertNull($views[FormAdminKeys::LIST_VIEW]->getOption('addView'), 'The forms workspace offers no add.');
         self::assertNotContains('yiggle_hive.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
     }
 
     public function testEveryListSaysWhatToDoWhenEmptyAndOffersAddOnlyToWhoMayAdd(): void
     {
         $lists = [
-            FormAdminKeys::LIST_VIEW,
             ProcessingAdminKeys::VIEW . '.failed',
             ProcessingAdminKeys::VIEW . '.unconfirmed',
             DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes',
@@ -281,9 +280,8 @@ final class ContextAdminsTest extends TestCase
             self::assertArrayHasKey('next', $views[$list]->getOption('adapterOptions')[EmptyListState::ADAPTER], $list);
         }
 
-        self::assertSame('yiggle_hive.form.list_add_first', $views[FormAdminKeys::LIST_VIEW]->getOption('adapterOptions')[EmptyListState::ADAPTER]['add'] ?? null);
-        $viewOnly = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
-        self::assertArrayNotHasKey('add', $viewOnly[FormAdminKeys::LIST_VIEW]->getOption('adapterOptions')[EmptyListState::ADAPTER]);
+        self::assertSame(FormAdminKeys::LIST_VIEW_TYPE, $views[FormAdminKeys::LIST_VIEW]->getType(), 'The forms are a workspace with its own empty state.');
+        self::assertSame(FormAdminKeys::ADD_VIEW, $views[FormAdminKeys::LIST_VIEW]->getOption('addView'));
     }
 
     public function testThePaymentTabNeedsTheEditPermission(): void

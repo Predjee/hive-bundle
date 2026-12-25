@@ -110,7 +110,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   carry `X-Requested-With: XMLHttpRequest`, as Sulu's admin sends it, so CSRF protection no longer depends on the
   session cookie's SameSite setting. A script of the host that posts form data there adds the header.
 - **The invoice layout preview shows the latest invoice only to who may see invoices**, as every other invoice screen.
-- **A list that failed to load no longer looks empty.** The forms list and the other Sulu lists drawn by the Hive
+- **A list that failed to load no longer looks empty.** The Sulu lists drawn by the Hive
   table say when the login ended or the load failed, with a button to log in again or reload.
 - **The setup check no longer fails after Sulu's own build.** When `sulu:build` created the schema, the bundle's
   migrations skip themselves and Doctrine does not record them; `yiggle:hive:check` now counts a migration older than
@@ -127,6 +127,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   actions, delete, help.
 - **A list says why it is empty.** When the login has ended, a Hive list asks to log in again instead of saying it
   could not be loaded.
+- **The forms are a workspace.** *Forms* lists each form with its registrations and whether it is online, searches
+  titles, and opens a form with one click, as products, invoices and discount codes do; a form is deleted from its own
+  page.
 - **Views in one menu.** The inbox, invoices and discount codes choose their view (*To do*, *Overdue*, *Can be
   used*, …) in one *Show* menu with the counts next to the search instead of a block of chips, so the list starts higher.
 - **Settings show only real changes.** A settings page no longer says a part changed when a field only filled in its

@@ -7,12 +7,10 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
-use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
  * A list and an add view per form kind with a navigation item of its own; editing uses the form's own views.
@@ -23,7 +21,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
 {
     public function __construct(
         private ViewBuilderFactoryInterface $viewBuilderFactory,
-        private FormPermissionsCheck $permissions,
+        private FormsWorkspace $workspace,
         private FormKindRegistry $kinds,
     ) {
     }
@@ -57,24 +55,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
 
     private function addList(ViewCollection $views, string $key, FormKindInterface $kind): void
     {
-        $views->add(
-            $this->viewBuilderFactory
-                ->createListViewBuilder(self::listView($key), '/form-kinds/' . $key)
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setListKey(FormAdminKeys::LIST_KEY)
-                ->setTitle($kind->label())
-                ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions($this->permissions->emptyFormList()->adapterOptions())
-                ->addRequestParameters([
-                    'kind' => $key,
-                ])
-                ->addToolbarActions($this->permissions->actions([
-                    PermissionTypes::ADD => 'sulu_admin.add',
-                    PermissionTypes::DELETE => 'sulu_admin.delete',
-                ]))
-                ->setAddView(self::addView($key))
-                ->setEditView(FormAdminKeys::EDIT_VIEW)
-        );
+        $views->add($this->workspace->view(self::listView($key), '/form-kinds/' . $key, $kind->label(), self::addView($key), $key));
     }
 
     private function addAdd(ViewCollection $views, string $key): void

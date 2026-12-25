@@ -18,10 +18,12 @@ final class FormStatusListColumnTest extends TestCase
 
         self::assertSame([
             'status' => 'yiggle_hive.form.status_online',
+            'online' => true,
         ], $column->columns($form));
         $form->unpublish();
         self::assertSame([
             'status' => 'yiggle_hive.form.status_draft',
+            'online' => false,
         ], $column->columns($form));
     }
 }

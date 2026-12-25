@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View;
 
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
-use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
  * What the current user may do with forms, as the views need it: the toolbar actions they offer and the empty list.
@@ -44,14 +42,5 @@ final readonly class FormPermissionsCheck
         }
 
         return $actions;
-    }
-
-    public function emptyFormList(): EmptyListState
-    {
-        return new EmptyListState(
-            'yiggle_hive.form.list_empty',
-            'yiggle_hive.form.list_empty_next',
-            $this->may(PermissionTypes::ADD) ? 'yiggle_hive.form.list_add_first' : null,
-        );
     }
 }

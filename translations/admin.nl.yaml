@@ -22,6 +22,12 @@ yiggle_hive:
     list_empty: 'Nog geen formulieren'
     list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
     list_add_first: 'Voeg het eerste formulier toe'
+    no_title: 'Formulier zonder titel'
+    row_places: 'Inschrijvingen: {places}'
+    list_search: 'Formulieren zoeken'
+    list_search_placeholder: 'Titel van een formulier'
+    list_nothing_found: 'Geen formulier gevonden voor “{search}”.'
+    list_show_all: 'Alle formulieren tonen'
     navigation:
       forms: Formulieren
     tabs:

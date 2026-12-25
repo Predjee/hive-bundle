@@ -29,6 +29,8 @@ final class FormAdminKeys
 
     public const string LIST_VIEW = 'yiggle_hive.forms_list';
 
+    public const string LIST_VIEW_TYPE = 'yiggle_hive.forms_workspace';
+
     public const string ADD_VIEW = 'yiggle_hive.form_add';
 
     public const string EDIT_VIEW = 'yiggle_hive.form_edit';

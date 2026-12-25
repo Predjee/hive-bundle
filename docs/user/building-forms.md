@@ -4,7 +4,8 @@
 > **What you will know:** how to set up steps, fields, conditions, mails, places and webhooks, and how a visitor moves through the form.
 > Prices and payments are in [Payments](payments.md).
 
-Forms live under *Forms* in the admin menu. A form has steps, a step has fields, and every finished form becomes a
+Forms live under *Forms* in the admin menu, a list with each form's registrations and whether it is online; click a
+form to open it, and delete it from its own page. A form has steps, a step has fields, and every finished form becomes a
 submission:
 
 ```mermaid
