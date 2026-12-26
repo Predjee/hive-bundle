@@ -4,33 +4,28 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Account\Application\Section;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Account\Application\Customer\Customer;
-use Yiggle\Hive\Crm\Application\Linking\ContactSubmissionsInterface;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLink;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinksInterface;
-use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
-use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
-use Yiggle\Hive\Shop\Application\Fulfilment\Delivery;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Shop\Application\Customer\OrderAftercareInterface;
 
 /**
- * What somebody ordered, from the checkout and from forms with prices.
+ * What somebody ordered: the latest on the first page, all of them on their own, and each with what they can still do with it.
  *
  * @internal
  */
-final readonly class OrdersSection implements AccountSectionInterface
+final readonly class OrdersSection implements AccountPageInterface
 {
-    private const int LATEST = 50;
+    public const string SLUG = 'orders';
+
+    private const int ON_FIRST_PAGE = 3;
+
+    private const string LIST = '@YiggleHive/account/_orders.html.twig';
 
     public function __construct(
-        private ContactSubmissionsInterface $sent,
-        private OrderPayLink $payLink,
-        private ?OrdersOfSubmissionsInterface $orders = null,
-        private ?InvoiceLinksInterface $invoices = null,
-        private ?DeliveriesInterface $deliveries = null,
+        private OrdersOfCustomer $orders,
+        private TranslatorInterface $translator,
+        private ?OrderAftercareInterface $aftercare = null,
     ) {
     }
 
@@ -47,77 +42,60 @@ final readonly class OrdersSection implements AccountSectionInterface
     }
 
     #[\Override]
+    public function slug(): string
+    {
+        return self::SLUG;
+    }
+
+    #[\Override]
+    public function title(string $locale): string
+    {
+        return $this->translator->trans('yiggle_hive.account.orders.title', [], 'yiggle_hive', $locale);
+    }
+
+    #[\Override]
     public function template(): string
     {
-        return '@YiggleHive/account/_orders.html.twig';
+        return self::LIST;
     }
 
     #[\Override]
     public function view(Customer $customer, string $locale): ?array
     {
-        if ($this->orders === null) {
-            return null;
-        }
-        $submissions = $this->sent->latestOf($customer->contactIds, true, self::LATEST);
-        $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);
-        $orders = $this->orders->ordersOf($uuids);
-        $invoices = $this->invoices?->ofSubmissions($uuids) ?? [];
-        $deliveries = $this->deliveries?->ofSubmissions($uuids) ?? [];
+        $orders = $this->orders->latest($customer, self::ON_FIRST_PAGE + 1);
 
-        return [
-            'orders' => array_values(array_map(fn (string $uuid): array => $this->row($orders[$uuid], $invoices[$uuid] ?? [], $deliveries[$uuid] ?? null), array_values(array_intersect($uuids, array_keys($orders))))),
+        return $orders === null ? null : [
+            'orders' => \array_slice($orders, 0, self::ON_FIRST_PAGE),
+            'hasMore' => \count($orders) > self::ON_FIRST_PAGE,
         ];
     }
 
-    /**
-     * @param list<InvoiceLink> $invoices
-     *
-     * @return array<string, mixed>
-     */
-    private function row(OrderInterface $order, array $invoices, ?Delivery $delivery): array
+    #[\Override]
+    public function page(Customer $customer, string $locale, ?string $item): ?AccountPage
     {
-        $submission = $order->getSubmission();
-
-        return [
-            'reference' => $submission->getReference(),
-            'placedAt' => $order->getPlacedAt(),
-            'items' => self::items($order),
-            'total' => $order->getTotal(),
-            'state' => $order->getState()->value,
-            'payUrl' => $this->payLink->of($order),
-            'delivery' => $delivery?->state->value,
-            'trackingUrl' => $delivery?->trackingUrl,
-            'invoices' => $invoices,
-        ];
-    }
-
-    /**
-     * What was bought by name, without delivery beside it.
-     *
-     * @return list<string>
-     */
-    private static function items(OrderInterface $order): array
-    {
-        $lines = array_filter($order->getLines(), static fn (OrderLineInterface $line): bool => $line->getKind() === OrderLineKind::Item);
-        $goods = array_filter($lines, static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null);
-
-        return array_values(array_map(static fn (OrderLineInterface $line): string => $line->getItemTitle() ?? $line->getDescription() ?? $line->getLabel(), $goods === [] ? $lines : self::oncePerProduct($goods)));
-    }
-
-    /**
-     * Units a promotion gave for less are on a line of their own.
-     *
-     * @param array<OrderLineInterface> $goods
-     *
-     * @return list<OrderLineInterface>
-     */
-    private static function oncePerProduct(array $goods): array
-    {
-        $products = [];
-        foreach ($goods as $line) {
-            $products[$line->getItemReference()] ??= $line;
+        if ($item !== null) {
+            return $this->order($customer, $locale, $item);
         }
+        $orders = $this->orders->latest($customer, OrdersOfCustomer::LATEST);
 
-        return array_values($products);
+        return $orders === null ? null : new AccountPage(self::LIST, [
+            'orders' => $orders,
+            'hasMore' => false,
+        ]);
+    }
+
+    private function order(Customer $customer, string $locale, string $reference): ?AccountPage
+    {
+        $row = $this->orders->one($customer, $reference);
+        $order = $row['order'] ?? null;
+
+        return $row === null || ! $order instanceof OrderInterface ? null : new AccountPage('@YiggleHive/account/_order.html.twig', [
+            'order' => $row,
+            'lines' => $order->getLines(),
+            'billing' => $order->getBilling(),
+            'deliveryAddress' => $order->getDeliveryAddress(),
+            'again' => $this->aftercare?->orderAgain($order, $locale),
+            'withdrawalUrl' => $this->aftercare?->withdrawalUrl($order, $locale),
+        ]);
     }
 }

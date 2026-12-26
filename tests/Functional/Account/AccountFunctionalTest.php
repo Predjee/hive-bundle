@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Tests\Functional\Account;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Twig\Environment;
+use Twig\Error\RuntimeError;
 use Yiggle\Hive\Account\Application\Customer\CustomerGroups;
 use Yiggle\Hive\Account\Domain\Model\AccountKey;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\ContactGroupRule;
@@ -78,6 +80,75 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         self::assertResponseNotHasCookie('hive_account');
         $this->client->request('GET', self::PAGE . '/my-data');
         self::assertResponseRedirects(self::PAGE);
+    }
+
+    public function testAnOrderHasAPageWhereItIsOrderedAgain(): void
+    {
+        $this->janOrders();
+        $reference = $this->onlyOrder()->getSubmission()->getReference();
+        $this->client->request('GET', self::PAGE . '/orders/' . $reference);
+        self::assertSelectorExists('input[type=email]', 'Who is not logged in sees nothing of it.');
+        self::assertInputValueSame('back', self::PAGE . '/orders/' . $reference);
+
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->client->followRedirect();
+        self::assertSelectorTextSame('nav.hive-account__menu [aria-current]', 'Overview');
+        $this->client->request('GET', self::PAGE . '/orders');
+        self::assertSelectorTextSame('h1', 'Orders');
+        self::assertSelectorTextContains('.hive-account__row-title a', 'Classic', 'The product, not its number.');
+        $this->client->click($this->client->getCrawler()->filter('.hive-account__row-title a')->link());
+        self::assertSelectorTextContains('h1', $reference);
+        self::assertSelectorTextContains('address', 'Damrak 1');
+
+        $this->client->submitForm('Order again');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.hive-shop-notice', 'Your earlier order is in your cart');
+        self::assertSelectorTextContains('.hive-cart__total', '€20.00');
+
+        $gone = ['/orders/not-mine', '/details/anything', '/nothing'];
+        $this->expectLoggedErrors(...array_fill(0, \count($gone), '/Not Found/'));
+        foreach ($gone as $page) {
+            $this->client->request('GET', self::PAGE . $page);
+            self::assertResponseStatusCodeSame(404);
+        }
+    }
+
+    /**
+     * The account as parts of an ordinary, cached page of the site.
+     */
+    public function testAPageOfTheSiteIsTheAccount(): void
+    {
+        $this->janOrders();
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        self::assertStringContainsString('src="/_hive/en/account/part/orders"', $twig->createTemplate("{{ hive_account_part('orders') }}")->render());
+        $part = self::PAGE . '/part/';
+
+        $this->client->request('GET', $part . 'orders?back=/en/mine');
+        self::assertSame('', trim($this->client->getCrawler()->filter('turbo-frame#hive-account-orders')->text()));
+        $this->client->request('GET', $part . 'login?back=/en/mine');
+        $this->client->submitForm('Mail me a link', [
+            'email' => 'jan@example.test',
+        ]);
+        $mail = self::getMailerMessage();
+        self::assertNotNull($mail);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('turbo-frame#hive-account-login [role=status]', 'If we know this address');
+
+        self::assertSame(1, preg_match('#/_hive/en/account/open/[0-9a-f]{64}\?back=[\w/%]+#', (string) quoted_printable_decode($mail->toString()), $link));
+        $this->client->request('GET', $link[0]);
+        $this->client->submitForm('Log in');
+        self::assertResponseRedirects('/en/mine');
+        $this->client->request('GET', $part . 'orders');
+        self::assertSelectorTextContains('turbo-frame', '€20.00');
+        $this->client->request('GET', $part . 'login?back=/en/mine');
+        $this->client->submitForm('Log out');
+        self::assertResponseRedirects('/en/mine');
+
+        $this->expectException(RuntimeError::class);
+        $this->expectExceptionMessage('It has: login, orders, sent, details');
+        $twig->createTemplate("{{ hive_account_part('ordres') }}")->render();
     }
 
     public function testAnUnknownAddressGetsTheSameAnswerAndNoMail(): void

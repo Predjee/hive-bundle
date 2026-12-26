@@ -1,0 +1,3 @@
+{#- A part of the account on a page of your own, from hive_account_part(). Takes the `part`, the `url` that answers with it, and the
+    `account`, for a browser without JavaScript. The page stays the same for everybody, so it can be cached. -#}
+<turbo-frame id="hive-account-{{ part }}" class="{{ hive_class('account_part') }}" src="{{ url }}" target="_top">{% if part == 'login' %}<noscript><a href="{{ account }}">{{ 'yiggle_hive.account.title'|trans({}, 'yiggle_hive') }}</a></noscript>{% endif %}</turbo-frame>

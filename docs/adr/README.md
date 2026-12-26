@@ -33,6 +33,7 @@ reopen settled questions without new arguments.
 | [078](078-a-form-is-worked-on-beside-what-visitors-see.md) | A form is worked on beside what visitors see | Accepted | Form, Submission, Pricing, Shop |
 | [079](079-one-agreement-for-groups-and-quantities.md) | One agreement for groups and quantities, and pages that stay the same for everybody | Accepted | Shop, Catalog, Account |
 | [080](080-a-promotion-splits-the-line.md) | A promotion splits the order line | Accepted | Shop, Account |
+| [081](081-the-account-is-made-of-parts.md) | The account is made of parts a site places | Accepted | Account, Shop |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

@@ -5,6 +5,7 @@ yiggle_hive:
     title: 'My account'
     hello: 'Hello %name%'
     leave: 'Log out'
+    overview: 'Overview'
     login:
       title: 'Log in'
       intro: 'Fill in the address you ordered or signed up with. We mail you a link, so you need no password.'
@@ -18,6 +19,15 @@ yiggle_hive:
       open: 'Log in'
       expired: 'This link was used already or is too old.'
     orders:
+      all: 'All orders'
+      back: 'Back to your orders'
+      one: 'Order %reference%'
+      again: 'Order again'
+      total: 'Total'
+      withdraw: 'Withdraw from this order'
+      address:
+        delivery: 'Delivered to'
+        billing: 'Billed to'
       title: 'Orders'
       empty: 'You have not ordered anything yet.'
       pay: 'Pay now'
@@ -35,6 +45,7 @@ yiggle_hive:
         ready: 'Ready for you'
         picked_up: 'Picked up'
     registrations:
+      all: 'Everything you sent us'
       title: 'What you sent us'
     details:
       title: 'My details'
@@ -421,6 +432,8 @@ yiggle_hive:
     units_of: 'Quantity of {name}'
     add: 'Add to cart'
     added: '{name} is in your cart ({units}).'
+    added_all: 'Your earlier order is in your cart, at today''s prices.'
+    added_some: 'Not everything of your earlier order is still for sale. What is, is in your cart.'
     added_fewer: 'There are no more than {units} of {name} left, so that is what is in your cart.'
     unavailable: 'This product cannot be ordered at the moment.'
     cart_full: 'Your cart is full. Remove something to add another product.'

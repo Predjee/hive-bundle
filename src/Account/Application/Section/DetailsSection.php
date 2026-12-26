@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Account\Application\Section;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Account\Application\Customer\Customer;
 use Yiggle\Hive\Crm\Application\Consent\MailingsInterface;
 
@@ -12,10 +13,11 @@ use Yiggle\Hive\Crm\Application\Consent\MailingsInterface;
  *
  * @internal
  */
-final readonly class DetailsSection implements AccountSectionInterface
+final readonly class DetailsSection implements AccountPageInterface
 {
     public function __construct(
         private MailingsInterface $mailings,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -32,6 +34,18 @@ final readonly class DetailsSection implements AccountSectionInterface
     }
 
     #[\Override]
+    public function slug(): string
+    {
+        return 'details';
+    }
+
+    #[\Override]
+    public function title(string $locale): string
+    {
+        return $this->translator->trans('yiggle_hive.account.details.title', [], 'yiggle_hive', $locale);
+    }
+
+    #[\Override]
     public function template(): string
     {
         return '@YiggleHive/account/_details.html.twig';
@@ -43,5 +57,11 @@ final readonly class DetailsSection implements AccountSectionInterface
         return [
             'mailing' => $this->mailings->of($customer->contactId),
         ];
+    }
+
+    #[\Override]
+    public function page(Customer $customer, string $locale, ?string $item): ?AccountPage
+    {
+        return $item === null ? new AccountPage($this->template(), $this->view($customer, $locale)) : null;
     }
 }

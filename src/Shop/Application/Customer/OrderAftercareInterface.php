@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shop\Application\Customer;
+
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+
+/**
+ * What a customer can still do with an order they placed.
+ *
+ * @api
+ *
+ * @use-only
+ */
+interface OrderAftercareInterface
+{
+    /**
+     * Null when nothing of it is for sale any more.
+     */
+    public function orderAgain(OrderInterface $order, string $locale): ?OrderAgain;
+
+    /**
+     * Where they withdraw from it; null when they cannot do so online.
+     */
+    public function withdrawalUrl(OrderInterface $order, string $locale): ?string;
+}

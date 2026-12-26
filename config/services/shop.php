@@ -20,6 +20,8 @@ use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
 use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Application\Checkout\CartContents;
+use Yiggle\Hive\Shop\Application\Customer\OrderAftercare;
+use Yiggle\Hive\Shop\Application\Customer\OrderAftercareInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
@@ -95,6 +97,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,ReducedUnits,SellableItem}.php',
             __DIR__ . '/../../src/Shop/Application/Fulfilment/{Delivery,PackedItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Customer/OrderAgain.php',
             __DIR__ . '/../../src/Shop/Application/Market/SellingFacts.php',
             __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
@@ -130,6 +133,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CurrentCartInterface::class, RequestCart::class);
     $services->alias(DeliveryMethodRepositoryInterface::class, DoctrineDeliveryMethodRepository::class);
     $services->alias(DeliveriesInterface::class, Deliveries::class);
+    $services->alias(OrderAftercareInterface::class, OrderAftercare::class);
     $services->alias(OrderHandlingInterface::class, OrderHandling::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
     $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);

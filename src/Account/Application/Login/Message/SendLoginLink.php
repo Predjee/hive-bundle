@@ -16,12 +16,14 @@ final readonly class SendLoginLink implements QueuedMessageInterface
     /**
      * @internal sent by the login page
      *
-     * @param string $site scheme and host the link goes to
+     * @param string      $site scheme and host the link goes to
+     * @param string|null $back the page of the site to go to afterwards; the account when null
      */
     public function __construct(
         public string $email,
         public string $locale,
         public string $site,
+        public ?string $back = null,
     ) {
     }
 

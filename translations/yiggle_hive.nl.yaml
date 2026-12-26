@@ -5,6 +5,7 @@ yiggle_hive:
     title: 'Mijn account'
     hello: 'Hallo %name%'
     leave: 'Uitloggen'
+    overview: 'Overzicht'
     login:
       title: 'Inloggen'
       intro: 'Vul het adres in waarmee je bestelde of je aanmeldde. We mailen je een link, dus je hebt geen wachtwoord nodig.'
@@ -18,6 +19,15 @@ yiggle_hive:
       open: 'Inloggen'
       expired: 'Deze link is al gebruikt of te oud.'
     orders:
+      all: 'Alle bestellingen'
+      back: 'Terug naar je bestellingen'
+      one: 'Bestelling %reference%'
+      again: 'Opnieuw bestellen'
+      total: 'Totaal'
+      withdraw: 'Deze bestelling herroepen'
+      address:
+        delivery: 'Bezorgadres'
+        billing: 'Factuuradres'
       title: 'Bestellingen'
       empty: 'Je hebt nog niets besteld.'
       pay: 'Nu betalen'
@@ -35,6 +45,7 @@ yiggle_hive:
         ready: 'Ligt klaar'
         picked_up: 'Opgehaald'
     registrations:
+      all: 'Alles wat je ons stuurde'
       title: 'Wat je ons stuurde'
     details:
       title: 'Mijn gegevens'
@@ -421,6 +432,8 @@ yiggle_hive:
     units_of: 'Aantal van {name}'
     add: 'In winkelwagen'
     added: '{name} zit in je winkelwagen ({units}).'
+    added_all: 'Je eerdere bestelling ligt in je winkelwagen, tegen de prijzen van nu.'
+    added_some: 'Niet alles uit je eerdere bestelling is nog te koop. Wat er nog is, ligt in je winkelwagen.'
     added_fewer: 'Er zijn niet meer dan {units} van {name}, dus dat aantal zit in je winkelwagen.'
     unavailable: 'Dit product is nu niet te bestellen.'
     cart_full: 'Je winkelwagen is vol. Verwijder iets om een ander product toe te voegen.'

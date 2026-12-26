@@ -1,5 +1,6 @@
 {#- Who is logged in. Read `customer`, and `mailing` (`words` and `url`) or null. -#}
-<h2 class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.details.title'|trans({}, 'yiggle_hive') }}</h2>
+{% set heading = isPage|default(false) ? 'h1' : 'h2' %}
+<{{ heading }} class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.details.title'|trans({}, 'yiggle_hive') }}</{{ heading }}>
 {% block details_email %}<p>{{ 'yiggle_hive.account.details.email'|trans({ '%email%': customer.email }, 'yiggle_hive') }}</p>{% endblock %}
 {% if mailing and mailing.url %}{% block details_mailing %}<p>{{ 'yiggle_hive.account.details.mailing'|trans({ '%words%': mailing.words }, 'yiggle_hive') }} <a href="{{ mailing.url }}">{{ 'yiggle_hive.account.details.stop'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}{% endif %}
 {% block details_data %}<p><a href="{{ path('hive_account_data', { _locale: app.locale }) }}" data-turbo="false" download>{{ 'yiggle_hive.account.details.data'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}

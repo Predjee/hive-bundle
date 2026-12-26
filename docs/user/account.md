@@ -16,7 +16,9 @@ A browser stays logged in for 30 days (`account.days`), or until the customer lo
 
 ## What they see
 
-- **Orders:** what, when, how much, whether it is paid and sent, with *Pay now*, *Follow the parcel* and their invoices.
+- **Orders:** what, when, how much, whether it is paid and sent, with *Pay now*, *Follow the parcel* and their invoices. An order has a page with
+  its lines and addresses, *Order again*, and the way to withdraw from it when that is possible. *Order again* puts what is still for sale in the cart,
+  at today's prices.
 - **What you sent us:** other forms, but only those you choose. Turn on *Settings > Customer account > Show in the account of who sent it* on
   the form. Leave it off when a form is about somebody else, such as a report about a colleague: whoever has that email address would see it.
 - **My details:** their address, stopping mailings, and everything you keep about them as a file.
@@ -31,6 +33,10 @@ account.
 ## Put it on your site
 
 Your developer adds `{{ hive_account_link() }}` to the header. The page itself is at `/_hive/en/account`, with your own language.
+
+It takes the look of your site. When you want more of your own, ask your developer to put the parts of the account on an ordinary page: you then write the
+texts, choose the pictures and decide what comes where, as on any page
+([Make it your own](../developer/extending/account.md#make-it-your-own)).
 
 ## Show content by what somebody bought
 

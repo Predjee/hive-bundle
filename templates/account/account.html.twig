@@ -1,4 +1,5 @@
-{#- The account. Read `customer` and `sections`, each with its `key`, `template` and `view`. -#}
+{#- The account. Read `customer` and `sections`, each with its `key`, `slug`, `title`, `template` and `view`. The pages of the
+    sections extend it, so what you change in `account_title` or `account_menu` counts for all. -#}
 {% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 
 {% block title %}{{ 'yiggle_hive.account.title'|trans({}, 'yiggle_hive') }}{% endblock %}
@@ -7,8 +8,12 @@
 <div class="{{ hive_class('account') }}">
     <header class="{{ hive_class('account_head') }}">
         {% block account_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.hello'|trans({ '%name%': customer.name }, 'yiggle_hive') }}</h1>{% endblock %}
-        {% block account_leave %}<form method="post" action="{{ path('hive_account_leave', { _locale: app.locale }) }}"><button type="submit" class="{{ hive_class('button_secondary') }}">{{ 'yiggle_hive.account.leave'|trans({}, 'yiggle_hive') }}</button></form>{% endblock %}
+        {% block account_leave %}{% include '@YiggleHive/account/_leave.html.twig' only %}{% endblock %}
     </header>
+    {% block account_menu %}{% set pages = sections|filter(section => section.slug) %}{% if pages|length > 1 %}<nav class="{{ hive_class('account_menu') }}" aria-label="{{ 'yiggle_hive.account.title'|trans({}, 'yiggle_hive') }}">
+        <a class="{{ hive_class('account_menu_link') }}" href="{{ hive_account_url() }}"{% if slug is not defined %} aria-current="page"{% endif %}>{{ 'yiggle_hive.account.overview'|trans({}, 'yiggle_hive') }}</a>
+        {% for section in pages %}<a class="{{ hive_class('account_menu_link') }}" href="{{ hive_account_url(section.slug) }}"{% if slug is defined and slug == section.slug %} aria-current="page"{% endif %}>{{ section.title }}</a>{% endfor %}
+    </nav>{% endif %}{% endblock %}
     {% block account_sections %}{% for section in sections %}
         <section class="{{ hive_class('account_section') }}">{% include section.template with section.view|merge({ customer: customer }) only %}</section>
     {% endfor %}{% endblock %}

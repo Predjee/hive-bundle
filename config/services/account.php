@@ -41,7 +41,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Account/Domain/',
             __DIR__ . '/../../src/Account/Application/Customer/Customer.php',
-            __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message}',
+            __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message,ReturnPath.php}',
+            __DIR__ . '/../../src/Account/Application/Section/AccountPage.php',
             __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
             // An interface of the shop, which may not be installed.
             __DIR__ . '/../../src/Account/Application/Customer/CustomerBuyerGroups.php',

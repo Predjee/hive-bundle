@@ -1,5 +1,6 @@
-{#- What somebody sent. Read `registrations`, each with `title`, `reference`, `sentAt` and `status`. -#}
-<h2 class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.registrations.title'|trans({}, 'yiggle_hive') }}</h2>
+{#- What somebody sent. Read `registrations`, each with `title`, `reference`, `sentAt` and `status`, and `hasMore` when these are not all. -#}
+{% set heading = isPage|default(false) ? 'h1' : 'h2' %}
+<{{ heading }} class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.registrations.title'|trans({}, 'yiggle_hive') }}</{{ heading }}>
 <ul class="{{ hive_class('account_rows') }}">
     {% for registration in registrations %}<li class="{{ hive_class('account_row') }}">
         <div class="{{ hive_class('account_row_main') }}">
@@ -9,3 +10,4 @@
         {% if registration.status == 'cancelled' %}<div class="{{ hive_class('account_row_side') }}"><span class="{{ hive_class('account_state') }}">{{ 'yiggle_hive.account.orders.state.cancelled'|trans({}, 'yiggle_hive') }}</span></div>{% endif %}
     </li>{% endfor %}
 </ul>
+{% block registrations_more %}{% if hasMore|default(false) %}<p><a href="{{ hive_account_url('sent') }}">{{ 'yiggle_hive.account.registrations.all'|trans({}, 'yiggle_hive') }}</a></p>{% endif %}{% endblock %}

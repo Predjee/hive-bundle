@@ -81,7 +81,7 @@ changes only come in a major release and are listed in
   somebody. Off unless `crm.enabled` is set. See
   [Contacts](https://github.com/Predjee/hive-bundle/blob/main/docs/user/contacts.md).
 - **Customer account (optional):** customers log in with a link in a mail, no password, and see their orders, invoices and parcels, those from
-  before included. Blocks of a page can be shown by what somebody bought, with Sulu's own target groups. Off unless `account.enabled` is
+  before included, order again, or withdraw. Put its parts on pages of your own, so no two sites look alike. Blocks of a page can be shown by what somebody bought, with Sulu's own target groups. Off unless `account.enabled` is
   set. See [Customer account](https://github.com/Predjee/hive-bundle/blob/main/docs/user/account.md).
 - **Your own systems:** products from a PIM such as Akeneo come in through one service, with what the PIM fills in read-only
   for editors ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).

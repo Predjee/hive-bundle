@@ -28,6 +28,15 @@ final class AccountPageController extends AbstractController
 
     public const string PATH = '/_hive/{_locale}/account';
 
+    public const string SECTION = 'hive_account_section';
+
+    public const string SLUG = '[a-z0-9-]{1,40}';
+
+    /**
+     * The addresses to log in with come first.
+     */
+    private const int AFTER_THE_REST = -10;
+
     public function __construct(
         private readonly CurrentCustomerInterface $customer,
         private readonly AccountSections $sections,
@@ -49,6 +58,36 @@ final class AccountPageController extends AbstractController
         ]);
 
         return self::personal($response);
+    }
+
+    /**
+     * A page of a section, or of one thing in it. Who has to log in first comes back here.
+     */
+    #[Route(self::PATH . '/{slug}/{item}', name: self::SECTION, requirements: [
+        '_locale' => PageRoute::LOCALE,
+        'slug' => self::SLUG,
+        'item' => '[\w-]{1,64}',
+    ], defaults: [
+        'item' => null,
+    ], methods: ['GET'], priority: self::AFTER_THE_REST)]
+    public function section(Request $request, string $slug, ?string $item): Response
+    {
+        $section = $this->sections->page($slug) ?? throw $this->createNotFoundException();
+        $customer = $this->customer->get();
+        if ($customer === null) {
+            return self::personal($this->render('@YiggleHive/account/login.html.twig', [
+                'result' => '',
+                'back' => $request->getPathInfo(),
+            ]));
+        }
+
+        return self::personal($this->render('@YiggleHive/account/page.html.twig', [
+            'customer' => $customer,
+            'sections' => $this->sections->of($customer, $request->getLocale()),
+            'slug' => $slug,
+            'title' => $section->title($request->getLocale()),
+            'page' => $section->page($customer, $request->getLocale(), $item) ?? throw $this->createNotFoundException(),
+        ]));
     }
 
     /**

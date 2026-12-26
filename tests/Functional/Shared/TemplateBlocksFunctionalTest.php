@@ -12,7 +12,7 @@ use Twig\Loader\ChainLoader;
 use Yiggle\Hive\Shared\Infrastructure\Template\BundleTemplates;
 use Yiggle\Hive\Shared\Infrastructure\Template\TemplateOverride;
 use Yiggle\Hive\Shared\Infrastructure\Template\TemplateSource;
-use Yiggle\Hive\Tests\Kernel\ShopTestKernel;
+use Yiggle\Hive\Tests\Kernel\AccountTestKernel;
 
 /**
  * The blocks are a contract with every site that overrides one.
@@ -39,7 +39,7 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
     #[\Override]
     protected static function getKernelClass(): string
     {
-        return ShopTestKernel::class;
+        return AccountTestKernel::class;
     }
 
     public function testNoBlockDisappears(): void

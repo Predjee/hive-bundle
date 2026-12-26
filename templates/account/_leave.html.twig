@@ -1,0 +1,5 @@
+{#- The button to log out. `back` is the page to go to afterwards; the account when it is empty. -#}
+<form method="post" action="{{ path('hive_account_leave', { _locale: app.locale }) }}" data-turbo="false">
+    {% if back|default(null) %}<input type="hidden" name="back" value="{{ back }}">{% endif %}
+    {% block leave_button %}<button type="submit" class="{{ hive_class('button_secondary') }}">{{ 'yiggle_hive.account.leave'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
+</form>

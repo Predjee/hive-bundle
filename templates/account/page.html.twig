@@ -1,0 +1,8 @@
+{#- A page of the account. Read `page` (its `template` and `view`), its `title` and `slug`, and what `account.html.twig` reads. -#}
+{% extends '@YiggleHive/account/account.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block account_title %}<p class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.hello'|trans({ '%name%': customer.name }, 'yiggle_hive') }}</p>{% endblock %}
+
+{% block account_sections %}<section class="{{ hive_class('account_section') }}">{% include page.template with page.view|merge({ customer: customer, isPage: true }) only %}</section>{% endblock %}

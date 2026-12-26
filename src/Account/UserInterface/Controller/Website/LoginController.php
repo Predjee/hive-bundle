@@ -12,6 +12,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Account\Application\Login\AccountKeys;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
+use Yiggle\Hive\Account\Application\Login\ReturnPath;
 use Yiggle\Hive\Account\UserInterface\Website\AccountCookie;
 use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
 use Yiggle\Hive\Account\UserInterface\Website\LoginSite;
@@ -59,7 +60,7 @@ final class LoginController extends AbstractController
             return $this->backToLogin($request, self::BUSY);
         }
         if ($this->guard->allowsAddress($email)) {
-            $this->bus->dispatch(new SendLoginLink($email, $request->getLocale(), $this->site->of($request)));
+            $this->bus->dispatch(new SendLoginLink($email, $request->getLocale(), $this->site->of($request), self::back($request)));
         }
 
         return $this->backToLogin($request, self::SENT);
@@ -79,9 +80,9 @@ final class LoginController extends AbstractController
             SameSite::require($request);
             $visit = $this->keys->enter($token);
             if ($visit !== null) {
-                $response = $this->redirectToRoute(AccountPageController::ROUTE, [
+                $response = $this->redirect(ReturnPath::of($request->query->getString(ReturnPath::KEY)) ?? $this->generateUrl(AccountPageController::ROUTE, [
                     '_locale' => $request->getLocale(),
-                ], Response::HTTP_SEE_OTHER);
+                ]), Response::HTTP_SEE_OTHER);
                 $this->cookie->keep($request, $response, $visit);
 
                 return $response;
@@ -105,7 +106,8 @@ final class LoginController extends AbstractController
         SameSite::require($request);
         $token = $this->cookie->token($request);
         $token === null || $this->keys->leave($token);
-        $response = $this->backToLogin($request);
+        $back = self::back($request);
+        $response = $back === null ? $this->backToLogin($request) : $this->redirect($back, Response::HTTP_SEE_OTHER);
         $this->cookie->forget($response);
 
         return $response;
@@ -113,11 +115,21 @@ final class LoginController extends AbstractController
 
     private function backToLogin(Request $request, ?string $result = null): \Symfony\Component\HttpFoundation\RedirectResponse
     {
-        return $this->redirectToRoute(AccountPageController::ROUTE, [
+        $back = $result === null ? null : self::back($request);
+
+        return $this->redirectToRoute($back === null ? AccountPageController::ROUTE : AccountPartController::ROUTE, array_filter([
             '_locale' => $request->getLocale(),
-            ...($result === null ? [] : [
-                'result' => $result,
-            ]),
-        ], Response::HTTP_SEE_OTHER);
+            'slug' => $back === null ? null : AccountPartController::LOGIN,
+            ReturnPath::KEY => $back,
+            'result' => $result,
+        ]), Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * Set by the form that is part of a page of the site.
+     */
+    private static function back(Request $request): ?string
+    {
+        return ReturnPath::of($request->getPayload()->getString(ReturnPath::KEY));
     }
 }

@@ -79,7 +79,10 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `shared/pages/_site_page.html.twig` | The frame of pages that belong to no form, such as the account, in your house style: `hive_site_brand()` |
 | `account/login.html.twig`, `account/open.html.twig` | Where somebody asks a link to log in, and where that link goes |
-| `account/account.html.twig` | The customer account; each section has its own template, such as `account/_orders.html.twig` |
+| `account/account.html.twig` | The first page of the customer account; each section has its own template, such as `account/_orders.html.twig`. The blocks `account_title` and `account_menu` count for all its pages |
+| `account/page.html.twig` | The page of one section; `account/_order.html.twig` is the one of an order |
+| `account/_login.html.twig`, `account/_leave.html.twig` | The form to log in and the button to log out, on the pages of the account and on yours |
+| `account/_frame.html.twig`, `account/part.html.twig` | A part of the account on a page of your own, from `{{ hive_account_part('orders') }}`: the frame on the page, and what fills it |
 | `account/_link.html.twig` | The link to the account, for your site's header: `{{ hive_account_link() }}` |
 | `account/mail/login.html.twig`, `account/mail/login.txt.twig` | The mail with the link |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
@@ -445,6 +448,12 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `account_state` | `hive-account__state` |
 | `account_actions` | `hive-account__actions` |
 | `account_empty` | `hive-account__empty` |
+| `account_menu` | `hive-account__menu` |
+| `account_menu_link` | `hive-account__menu-link` |
+| `account_lines` | `hive-account__lines` |
+| `account_line` | `hive-account__line` |
+| `account_addresses` | `hive-account__addresses` |
+| `account_part` | `hive-account-part` |
 | `account_link` | `hive-account-link` |
 | `catalog_paging` | `hive-catalog-paging` |
 | `catalog_search_form` | `hive-catalog-search__form` |

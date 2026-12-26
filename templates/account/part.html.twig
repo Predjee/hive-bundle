@@ -1,0 +1,16 @@
+{#- What a frame of hive_account_part() is filled with. Read `slug`, `customer` (null for who is not logged in), `page` (its `template` and
+    `view`, or null when there is nothing to show), `back` (the page it is on) and `result`. -#}
+<turbo-frame id="hive-account-{{ slug }}">
+{% if slug == 'login' %}
+    {% if customer %}
+        {% block part_customer %}<div class="{{ hive_class('account_head') }}">
+            <p>{{ 'yiggle_hive.account.hello'|trans({ '%name%': customer.name }, 'yiggle_hive') }}</p>
+            {% include '@YiggleHive/account/_leave.html.twig' with { back: back } only %}
+        </div>{% endblock %}
+    {% else %}
+        {% block part_login %}{% include '@YiggleHive/account/_login.html.twig' with { result: result, back: back, isPart: true } only %}{% endblock %}
+    {% endif %}
+{% elseif page %}
+    {% block part_page %}{% include page.template with page.view|merge({ customer: customer, isPage: false }) only %}{% endblock %}
+{% endif %}
+</turbo-frame>

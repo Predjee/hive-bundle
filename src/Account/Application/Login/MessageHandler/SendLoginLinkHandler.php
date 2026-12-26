@@ -8,6 +8,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Account\Application\Login\AccountKeys;
 use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
+use Yiggle\Hive\Account\Application\Login\ReturnPath;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 
@@ -36,7 +37,9 @@ final readonly class SendLoginLinkHandler
         $url = $message->site . $this->paths->path('hive_account_open', [
             '_locale' => $message->locale,
             'token' => $this->keys->link($person->id),
-        ]);
+        ] + ($message->back === null ? [] : [
+            ReturnPath::KEY => $message->back,
+        ]));
         $this->mailer->send($message->email, $person, $url, $message->site, $message->locale);
     }
 }

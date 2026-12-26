@@ -1,14 +1,16 @@
-{#- What came of a change to the cart, below *Add to cart* and on the cart itself. Takes `result` (`added`, `fewer`,
+{#- What came of a change to the cart, below *Add to cart* and on the cart itself. Takes `result` (`added`, `added_all`, `added_some`, `fewer`,
     `unavailable`, `full` or `busy`), the `line` it is about, if any, and `link`: whether to link to the cart. -#}
 {% set texts = {
     added: 'yiggle_hive.shop.added',
     fewer: 'yiggle_hive.shop.added_fewer',
+    added_all: 'yiggle_hive.shop.added_all',
+    added_some: 'yiggle_hive.shop.added_some',
     unavailable: 'yiggle_hive.shop.unavailable',
     full: 'yiggle_hive.shop.cart_full',
     busy: 'yiggle_hive.shop.busy',
 } %}
 {% if texts[result] is defined and (line or result not in ['added', 'fewer']) %}
-    <p class="{{ hive_class('shop_notice', result == 'added' ? 'is-success' : 'is-warning') }}">
+    <p class="{{ hive_class('shop_notice', result in ['added', 'added_all'] ? 'is-success' : 'is-warning') }}">
         {% block added_text %}<span>{{ texts[result]|trans({ '{name}': line.name|default(''), '{units}': line.units|default(0) }, 'yiggle_hive') }}</span>{% endblock %}
         {% block added_link %}{% if link %}<a href="{{ hive_cart_url() }}" data-turbo-frame="_top">{{ 'yiggle_hive.shop.to_cart'|trans({}, 'yiggle_hive') }}</a>{% endif %}{% endblock %}
     </p>

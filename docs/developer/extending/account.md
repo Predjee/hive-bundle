@@ -1,13 +1,67 @@
 # The customer account
 
 > **Who is this for:** developers who add to the customer account, or whose site has a login of its own.
-> **What you will know:** how to add a section, use another login, and know in your own code who is looking.
+> **What you will know:** how to make the account look like your site, add a section, use another login, and know in your own code who is looking.
 
 | `@api` type | Role |
 |-------------|------|
 | `Account\Application\Section\AccountSectionInterface` | One part of the account page (autoconfigured). |
+| `Account\Application\Section\AccountPageInterface` | A section with a page and a place in the menu. |
+| `Account\Application\Section\AccountPage` | What that page shows. |
 | `Account\Application\Customer\CurrentCustomerInterface` | Who is logged in. |
 | `Account\Application\Customer\Customer` | Their contact, name and address. |
+
+## Make it your own
+
+Go as far as your site needs. Each step works without the next.
+
+1. **Colours and shapes** come from your house style, and `theme.classes` puts your own CSS classes on every element.
+2. **One block of a template.** The frame, the title and the menu are blocks of `account/account.html.twig` and count for all pages;
+   `yiggle:hive:template` starts an override with only the block you change.
+3. **Your own page.** Make an ordinary page in Sulu, with the texts, pictures and layout an editor likes, and put the parts where you want them:
+
+```twig
+{# templates/pages/my-account.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    <h1>{{ content.title }}</h1>
+    {{ hive_account_part('login') }}
+    <div class="two-columns">
+        {{ hive_account_part('orders') }}
+        {{ hive_account_part('details') }}
+    </div>
+{% endblock %}
+```
+
+`login` shows the form to who is not logged in, and a name and *Log out* to who is. The other parts stay empty until somebody logs in. After the link in the
+mail people are back on your page. The parts load in frames of their own, so the page is the same for everybody and stays in the cache. They
+need Turbo and JavaScript; a browser without it gets a link to the account.
+
+To let editors choose the parts, offer them in a block:
+
+```xml
+<type name="account_part">
+    <meta><title lang="en">Part of the account</title></meta>
+    <properties>
+        <property name="part" type="single_select" mandatory="true">
+            <params>
+                <param name="default_value" value="orders"/>
+                <param name="values" type="collection">
+                    <param name="login"><meta><title lang="en">Log in and out</title></meta></param>
+                    <param name="orders"><meta><title lang="en">Orders</title></meta></param>
+                    <param name="sent"><meta><title lang="en">What they sent</title></meta></param>
+                    <param name="details"><meta><title lang="en">Their details</title></meta></param>
+                </param>
+            </params>
+        </property>
+    </properties>
+</type>
+```
+
+```twig
+{{ hive_account_part(block.part) }}
+```
 
 ## A section of your own
 
@@ -56,6 +110,36 @@ final readonly class Warranties implements AccountSectionInterface
 
 The bundle's sections are at 100 (orders), 200 (what somebody sent) and 900 (their details). Return `null` to leave the section out. Ask
 for `contactIds`, all contacts of the person, and never for more: nothing else checks what you return.
+
+### With a page
+
+Implement `AccountPageInterface` instead, and the section gets a place in the menu, a page at `/_hive/en/account/warranties`, and works as
+`hive_account_part('warranties')`:
+
+```php
+    public function slug(): string
+    {
+        return 'warranties';
+    }
+
+    public function title(string $locale): string
+    {
+        return $this->translator->trans('account.warranties', locale: $locale);
+    }
+
+    public function page(Customer $customer, string $locale, ?string $item): ?AccountPage
+    {
+        $warranties = $this->warranties->ofContacts($customer->contactIds);
+        if ($item === null) {
+            return new AccountPage('account/warranties.html.twig', ['warranties' => $warranties]);
+        }
+        $one = $warranties[$item] ?? null; // /_hive/en/account/warranties/W-1024
+
+        return $one === null ? null : new AccountPage('account/warranty.html.twig', ['warranty' => $one]);
+    }
+```
+
+`null` is a page that does not exist. Link to one with `hive_account_url('warranties', 'W-1024')`.
 
 ## Your site has its own login
 

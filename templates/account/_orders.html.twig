@@ -1,13 +1,14 @@
 {#- What somebody ordered. Read `orders`, each with `reference`, `placedAt`, `items`, `total`, `state`, `payUrl`, `delivery`,
-    `trackingUrl` and `invoices` (`number` and `url`). -#}
-{% block orders_title %}<h2 class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.orders.title'|trans({}, 'yiggle_hive') }}</h2>{% endblock %}
+    `trackingUrl` and `invoices` (`number` and `url`), and `hasMore` when these are not all. -#}
+{% set heading = isPage|default(false) ? 'h1' : 'h2' %}
+{% block orders_title %}<{{ heading }} class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.orders.title'|trans({}, 'yiggle_hive') }}</{{ heading }}>{% endblock %}
 {% if orders is empty %}
     <p class="{{ hive_class('account_empty') }}">{{ 'yiggle_hive.account.orders.empty'|trans({}, 'yiggle_hive') }}</p>
 {% else %}
     <ul class="{{ hive_class('account_rows') }}">
         {% for order in orders %}<li class="{{ hive_class('account_row') }}">
             {% block order_row %}<div class="{{ hive_class('account_row_main') }}">
-                <h3 class="{{ hive_class('account_row_title') }}">{{ order.items|slice(0, 3)|join(', ') }}{% if order.items|length > 3 %} …{% endif %}</h3>
+                <h3 class="{{ hive_class('account_row_title') }}"><a href="{{ hive_account_url('orders', order.reference) }}">{{ order.items|slice(0, 3)|join(', ') }}{% if order.items|length > 3 %} …{% endif %}</a></h3>
                 <p class="{{ hive_class('account_row_detail') }}">{{ order.reference }} · <time datetime="{{ order.placedAt|date('c') }}">{{ order.placedAt|hive_date(app.locale) }}</time></p>
                 <p class="{{ hive_class('account_actions') }}">
                     {% if order.payUrl %}<a class="{{ hive_class('button_primary') }}" href="{{ order.payUrl }}">{{ 'yiggle_hive.account.orders.pay'|trans({}, 'yiggle_hive') }}</a>{% endif %}
@@ -22,4 +23,5 @@
             </div>{% endblock %}
         </li>{% endfor %}
     </ul>
+    {% block orders_more %}{% if hasMore|default(false) %}<p><a href="{{ hive_account_url('orders') }}">{{ 'yiggle_hive.account.orders.all'|trans({}, 'yiggle_hive') }}</a></p>{% endif %}{% endblock %}
 {% endif %}
