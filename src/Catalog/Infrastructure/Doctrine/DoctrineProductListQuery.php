@@ -54,7 +54,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             ->addSelect('(SELECT SUM(stock.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stock WHERE stock.product = product) AS onHand')
             ->addSelect('(SELECT COUNT(stockItem.itemId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stockItem WHERE stockItem.product = product) AS counted')
             ->addSelect(self::LEAST_LEFT)
-            ->addSelect('(SELECT MIN(image.referenceId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ValueRow image, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductTypeAttribute imageRole WHERE image.product = product AND image.variant IS NULL AND image.position = 0 AND image.locale IN (:locale, :allLocales) AND imageRole.productType = product.productType AND imageRole.attribute = image.attribute AND imageRole.role = :imageRole) AS imageId')
+            ->addSelect('(SELECT MIN(image.referenceId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ValueRow image, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductTypeAttribute imageRole WHERE image.ownerId = product.id AND image.position = 0 AND image.locale IN (:locale, :allLocales) AND imageRole.productType = product.productType AND imageRole.attribute = image.attribute AND imageRole.role = :imageRole) AS imageId')
             ->setParameter('allLocales', ValueKey::ALL_LOCALES)
             ->setParameter('imageRole', AttributeRole::Image->value)
             ->orderBy('product.createdAt', 'DESC')
@@ -178,7 +178,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     {
         $query = $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
-            ->leftJoin(ValueRow::class, 'name', 'WITH', 'name.product = product AND name.variant IS NULL AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
+            ->leftJoin(ValueRow::class, 'name', 'WITH', 'name.ownerId = product.id AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
             ->leftJoin(Completeness::class, 'completeness', 'WITH', 'completeness.ownerId = product.id AND completeness.locale = :locale')
             ->setParameter('locale', $locale)
             ->setParameter('name', Attribute::NAME);

@@ -59,7 +59,7 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
         $query = $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
             ->join(Completeness::class, 'completeness', 'WITH', 'completeness.ownerId = product.id AND completeness.locale = :locale AND completeness.complete = true')
-            ->leftJoin(ValueRow::class, 'name', 'WITH', 'name.product = product AND name.variant IS NULL AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
+            ->leftJoin(ValueRow::class, 'name', 'WITH', 'name.ownerId = product.id AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
             ->leftJoin(ProductPlacement::class, 'placement', 'WITH', 'placement.product = product')
             ->leftJoin('placement.category', 'category')
             ->where('product.enabled = true')
