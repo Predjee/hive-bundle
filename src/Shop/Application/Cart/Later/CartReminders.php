@@ -24,7 +24,7 @@ final readonly class CartReminders
 
     public function __construct(
         private CartRepositoryInterface $carts,
-        private CartLinkInterface $link,
+        private CartLink $link,
         private CartMailerInterface $mailer,
         private MailableBuyersInterface $buyers,
         private ClockInterface $clock,

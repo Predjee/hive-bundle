@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Customer;
 
 use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Shop\Domain\Model\Review;
 use Yiggle\Hive\Shop\Domain\Model\StockAlert;
 use Yiggle\Hive\Shop\Domain\Model\Wish;
+use Yiggle\Hive\Shop\Domain\Repository\ReviewRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\StockAlertRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\WishRepositoryInterface;
 
@@ -23,6 +25,7 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
     public function __construct(
         private WishRepositoryInterface $wishes,
         private StockAlertRepositoryInterface $alerts,
+        private ReviewRepositoryInterface $reviews,
         private ClockInterface $clock,
     ) {
     }
@@ -40,6 +43,13 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
                 'email' => $alert->getEmail(),
                 'askedAt' => $alert->getAskedAt()->format(\DATE_ATOM),
             ], $this->alerts->ofAddresses(array_map(mb_strtolower(...), $emails))),
+            'reviews' => array_map(static fn (Review $review): array => [
+                'product' => $review->getProductId(),
+                'stars' => (string) $review->getStars(),
+                'name' => (string) $review->getAuthor()->name,
+                'text' => (string) $review->getText(),
+                'writtenAt' => $review->getWrittenAt()->format(\DATE_ATOM),
+            ], $this->reviews->ofAddresses(array_map(mb_strtolower(...), $emails))),
         ];
     }
 
@@ -50,6 +60,10 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
         foreach ($this->alerts->ofAddresses(array_map(mb_strtolower(...), $emails)) as $alert) {
             $this->alerts->remove($alert);
         }
+        foreach ($this->reviews->ofAddresses(array_map(mb_strtolower(...), $emails)) as $review) {
+            $review->forgetWho();
+        }
+        $this->reviews->flush();
     }
 
     public function forgetOld(): void

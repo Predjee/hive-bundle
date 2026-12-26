@@ -27,6 +27,7 @@ yiggle_hive:
       back: 'Terug naar je bestellingen'
       one: 'Bestelling %reference%'
       again: 'Opnieuw bestellen'
+      review: 'Schrijf een beoordeling'
       total: 'Totaal'
       withdraw: 'Deze bestelling herroepen'
       address:
@@ -467,6 +468,28 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    mail_why: 'Je krijgt deze mail omdat je akkoord ging met mailings.'
+    mail_stop: 'Stop deze mails'
+    review:
+      title: 'Wat klanten vinden'
+      rating: '{average} van {most} sterren, %count% beoordeling|{average} van {most} sterren, %count% beoordelingen'
+      stars: '{stars} van {most} sterren'
+      origin: 'Alleen klanten die dit product hier kochten, kunnen erover schrijven.'
+      nameless: 'Een klant'
+      answer: 'Ons antwoord'
+      write_title: 'Wat vind je ervan?'
+      write_note: 'Anderen lezen dit bij het product, zodra wij het gezien hebben.'
+      nothing: 'Hier valt niets te beoordelen. De link is te oud, of de bestelling is nog onderweg.'
+      thanks: 'Bedankt voor je beoordeling.'
+      no_stars: 'Kies hoeveel sterren je geeft.'
+      stars_label: 'Jouw sterren'
+      text_label: 'Je ervaring, als je iets wilt toevoegen'
+      name_label: 'Je naam, zoals anderen hem lezen'
+      send: 'Verstuur mijn beoordeling'
+      mail:
+        subject: 'Wat vind je van je bestelling?'
+        text: 'Je hebt hem nu een paar dagen. Wil je anderen vertellen hoe hij bevalt? Het kost je een minuut.'
+        button: 'Schrijf een beoordeling'
     cart_mail:
       summary: 'Later of op een ander apparaat verder'
       label: 'We mailen je een link naar deze winkelwagen'
@@ -481,8 +504,6 @@ yiggle_hive:
       reminder_subject: 'Er ligt nog iets in je winkelwagen'
       reminder_text: 'Je winkelwagen staat er nog. Open hem om te bestellen, of doe niets: we herinneren je één keer.'
       open: 'Open mijn winkelwagen'
-      why: 'Je krijgt deze mail omdat je akkoord ging met mailings.'
-      stop: 'Stop deze mails'
     stock_alert:
       label: 'Uitverkocht. Zullen we je mailen als het er weer is?'
       button: 'Mail mij'

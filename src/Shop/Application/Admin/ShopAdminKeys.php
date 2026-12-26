@@ -28,6 +28,12 @@ final class ShopAdminKeys
 
     public const string NAVIGATION_PROMOTIONS = 'yiggle_hive.shop.promotion.navigation';
 
+    public const string RESOURCE_KEY_REVIEWS = 'hive_shop_reviews';
+
+    public const string REVIEWS_LIST_VIEW = 'yiggle_hive.shop.reviews';
+
+    public const string NAVIGATION_REVIEWS = 'yiggle_hive.shop.review.navigation';
+
     public const string RESOURCE_KEY_ORDERS = 'hive_shop_orders';
 
     public const string ORDERS_VIEW = 'yiggle_hive.shop.orders';

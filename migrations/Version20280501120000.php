@@ -290,6 +290,57 @@ final class Version20280501120000 extends AbstractMigration
                 'hive_shop_stock_alerts_once' => ['item_id', 'email'],
             ],
         ],
+        'hive_shop_reviews' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'stars' => [Types::SMALLINT, []],
+                'text' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+                'name' => [
+                    Types::STRING, [
+                        'length' => 100,
+                        'notnull' => false,
+                    ]],
+                'email' => [
+                    Types::STRING, [
+                        'length' => 190,
+                        'notnull' => false,
+                    ]],
+                'locale' => [
+                    Types::STRING, [
+                        'length' => 16,
+                    ]],
+                'written_at' => [Types::DATETIME_IMMUTABLE, []],
+                'state' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'answer' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_shop_reviews_product' => ['product_id', 'state'],
+            ],
+            'unique' => [
+                'hive_shop_reviews_once' => ['submission_uuid', 'product_id'],
+            ],
+        ],
         'hive_shop_wishes' => [
             'columns' => [
                 'id' => [
@@ -403,6 +454,14 @@ final class Version20280501120000 extends AbstractMigration
                 'continue_later' => [
                     Types::BOOLEAN, [
                         'default' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_fulfilments')->hasColumn('review_asked_at')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_fulfilments', [
+                'review_asked_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
                     ]],
             ]);
         }

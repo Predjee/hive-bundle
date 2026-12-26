@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 /**
  * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
  * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
- * customer, *Sales > Promotions* and *Sales > Price agreements*, with the rights of the shop settings.
+ * customer, *Sales > Promotions*, *Sales > Price agreements* and *Sales > Reviews*, with the rights of the shop settings.
  *
  * @internal
  */
@@ -39,6 +39,8 @@ final class ShopAdmin extends Admin
     private const int POSITION_PROMOTIONS = 24;
 
     private const int POSITION_AGREEMENTS = 25;
+
+    private const int POSITION_REVIEWS = 26;
 
     private const int POSITION_CHECKOUT = 30;
 
@@ -55,6 +57,7 @@ final class ShopAdmin extends Admin
         private readonly DeliveryViews $delivery,
         private readonly PriceAgreementViews $agreements,
         private readonly PromotionViews $promotions,
+        private readonly ReviewViews $reviews,
         private readonly ViewBuilderFactoryInterface $views,
     ) {
     }
@@ -80,6 +83,7 @@ final class ShopAdmin extends Admin
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_PROMOTIONS, ShopAdminKeys::PROMOTIONS_LIST_VIEW, self::POSITION_PROMOTIONS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_AGREEMENTS, ShopAdminKeys::AGREEMENTS_LIST_VIEW, self::POSITION_AGREEMENTS);
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_REVIEWS, ShopAdminKeys::REVIEWS_LIST_VIEW, self::POSITION_REVIEWS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_DELIVERY, ShopAdminKeys::DELIVERY_LIST_VIEW, self::POSITION_DELIVERY);
         }
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
@@ -118,6 +122,7 @@ final class ShopAdmin extends Admin
             $this->delivery->add($viewCollection, $canEdit);
             $this->agreements->add($viewCollection, $canEdit);
             $this->promotions->add($viewCollection, $canEdit);
+            $this->reviews->add($viewCollection, $canEdit);
         }
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Symfony\Component\Mime\Email;
-use Yiggle\Hive\Shop\Application\Cart\Later\CartLinkInterface;
+use Yiggle\Hive\Shop\Application\Cart\Later\CartLink;
 use Yiggle\Hive\Shop\Application\Cart\Later\CartMailerInterface;
 use Yiggle\Hive\Shop\Application\Cart\Later\CartReminders;
 use Yiggle\Hive\Shop\Application\Customer\MailableBuyer;
@@ -80,7 +80,7 @@ final class CartForLaterFunctionalTest extends ShopFunctionalTestCase
             self::assertInstanceOf($id, $service);
 
             return $service;
-        }, [CartRepositoryInterface::class, CartLinkInterface::class, CartMailerInterface::class]);
+        }, [CartRepositoryInterface::class, CartLink::class, CartMailerInterface::class]);
         $buyers = self::createStub(MailableBuyersInterface::class);
         $buyers->method('find')->willReturn(new MailableBuyer('jan@example.test', 'https://shop.example.test/stop'));
 

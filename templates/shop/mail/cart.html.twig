@@ -11,7 +11,7 @@
 
 {% block hive_mail_actions %}
     <p style="{{ s.button_wrap }}"><a href="{{ url }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.cart_mail.open'|trans({}, 'yiggle_hive', language) }}</a></p>
-    {% if withdrawUrl %}<p style="{{ s.lead }}">{{ 'yiggle_hive.shop.cart_mail.why'|trans({}, 'yiggle_hive', language) }} <a href="{{ withdrawUrl }}">{{ 'yiggle_hive.shop.cart_mail.stop'|trans({}, 'yiggle_hive', language) }}</a></p>{% endif %}
+    {% if withdrawUrl %}<p style="{{ s.lead }}">{{ 'yiggle_hive.shop.mail_why'|trans({}, 'yiggle_hive', language) }} <a href="{{ withdrawUrl }}">{{ 'yiggle_hive.shop.mail_stop'|trans({}, 'yiggle_hive', language) }}</a></p>{% endif %}
 {% endblock %}
 
 {% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

@@ -11,6 +11,7 @@ use Twig\Markup;
 use Twig\TwigFunction;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductSectionInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 
 /**
@@ -23,6 +24,7 @@ final class ProductDisplayExtension extends AbstractExtension
     /**
      * @param iterable<ProductDisplayInterface> $displays
      * @param iterable<ProductOfferInterface> $offers
+     * @param iterable<ProductSectionInterface> $sections
      */
     public function __construct(
         #[AutowireIterator(ProductDisplayInterface::class)]
@@ -31,6 +33,8 @@ final class ProductDisplayExtension extends AbstractExtension
         private readonly iterable $offers = [],
         #[Autowire(param: 'yiggle_hive.catalog.is_sold')]
         private readonly bool $isSold = false,
+        #[AutowireIterator(ProductSectionInterface::class)]
+        private readonly iterable $sections = [],
     ) {
     }
 
@@ -41,6 +45,8 @@ final class ProductDisplayExtension extends AbstractExtension
             new TwigFunction('hive_product_cards', $this->cards(...)),
             new TwigFunction('hive_product_selling', $this->page(...)),
             new TwigFunction('hive_product_offer', $this->offer(...)),
+            new TwigFunction('hive_product_sections', $this->sections(...)),
+            new TwigFunction('hive_product_facts', $this->facts(...)),
             new TwigFunction('hive_sells_products', $this->sells(...)),
         ];
     }
@@ -70,6 +76,29 @@ final class ProductDisplayExtension extends AbstractExtension
         }
 
         return new Markup($html, 'UTF-8');
+    }
+
+    public function sections(ProductView $product): Markup
+    {
+        $html = '';
+        foreach ($this->sections as $section) {
+            $html .= $section->section($product);
+        }
+
+        return new Markup($html, 'UTF-8');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function facts(ProductView $product): array
+    {
+        $facts = [];
+        foreach ($this->sections as $section) {
+            $facts += $section->facts($product);
+        }
+
+        return $facts;
     }
 
     /**

@@ -17,11 +17,13 @@ interface KeptForBuyerInterface
      * @param list<string> $ids    as `KnownBuyerInterface` gives them
      * @param list<string> $emails
      *
-     * @return array{wishes: list<array<string, string>>, stockAlerts: list<array<string, string>>}
+     * @return array{wishes: list<array<string, string>>, stockAlerts: list<array<string, string>>, reviews: list<array<string, string>>}
      */
     public function export(array $ids, array $emails): array;
 
     /**
+     * A review stays without their name.
+     *
      * @param list<string> $ids
      * @param list<string> $emails
      */

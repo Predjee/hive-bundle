@@ -11,7 +11,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shared\UserInterface\Http\SiteOrigin;
-use Yiggle\Hive\Shop\Application\Cart\Later\CartLinkInterface;
+use Yiggle\Hive\Shop\Application\Cart\Later\CartLink;
 use Yiggle\Hive\Shop\Application\Cart\Later\CartsForLater;
 use Yiggle\Hive\Shop\UserInterface\Website\AskedMailGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
@@ -29,7 +29,7 @@ final readonly class CartForLaterController
 
     public function __construct(
         private CartsForLater $carts,
-        private CartLinkInterface $link,
+        private CartLink $link,
         private CartCookie $cookie,
         private AskedMailGuard $guard,
         private SiteOrigin $site,
@@ -53,7 +53,7 @@ final readonly class CartForLaterController
         });
     }
 
-    #[Route(CartPageController::PATH . '/open/{id}', name: CartLinkInterface::ROUTE, requirements: [
+    #[Route(CartPageController::PATH . '/open/{id}', name: CartLink::ROUTE, requirements: [
         '_locale' => PageRoute::LOCALE,
         'id' => '[0-9a-f-]{36}',
     ], methods: ['GET'])]

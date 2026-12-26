@@ -1,0 +1,4 @@
+{#- The stars of a product, on its card and its page. Read `rating` (`count` and `wholeStars`), `average` as text, `most` (five) and `on_page`, where it leads to
+    the reviews. -#}
+{% set words = 'yiggle_hive.shop.review.rating'|trans({ '{average}': average, '{most}': most, '%count%': rating.count }, 'yiggle_hive') %}
+{% block rating %}<{{ on_page ? 'a href="#hive-reviews"' : 'span' }} class="{{ hive_class('rating') }}" aria-label="{{ words }}"{% if not on_page %} role="img"{% endif %}><span class="{{ hive_class('stars') }}" aria-hidden="true">{% for star in 1..most %}{{ star <= rating.wholeStars ? '★' : '☆' }}{% endfor %}</span> <small aria-hidden="true">({{ rating.count }})</small></{{ on_page ? 'a' : 'span' }}>{% endblock %}

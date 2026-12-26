@@ -39,6 +39,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                     'detail' => 'hive_shop_price_agreements_detail',
                 ],
             ],
+            ShopAdminKeys::RESOURCE_KEY_REVIEWS => [
+                'routes' => [
+                    'list' => 'hive_shop_reviews_list',
+                    'detail' => 'hive_shop_reviews_detail',
+                ],
+            ],
             ShopAdminKeys::RESOURCE_KEY_DELIVERY => [
                 'routes' => [
                     'list' => 'hive_shop_delivery_methods_list',

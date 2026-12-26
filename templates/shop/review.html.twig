@@ -1,0 +1,42 @@
+{#- Where a customer writes about the products of one order. Read `products` (each with its `product`, a ProductView, and the `review` they wrote, or null),
+    `name` to start with, `most` (five), `url` to post to and `refused` (what was filled in without stars, or null). -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'cart' %}
+
+{% block title %}{{ 'yiggle_hive.shop.review.write_title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% block review_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.review.write_title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+    {% if products is empty %}
+        {% block review_nothing %}<div class="{{ hive_class('catalog_empty') }}">{{ 'yiggle_hive.shop.review.nothing'|trans({}, 'yiggle_hive') }}</div>{% endblock %}
+    {% else %}
+        {% block review_note %}<p>{{ 'yiggle_hive.shop.review.write_note'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+        {% for one in products %}
+            {% set id = 'hive-review-' ~ loop.index %}
+            {% set filled = refused and refused.productId == one.product.id ? refused : null %}
+            <section class="{{ hive_class('review_form') }}" aria-labelledby="{{ id }}">
+                <h2 id="{{ id }}" class="{{ hive_class('reviews_title') }}">{{ one.product.name }}</h2>
+                {% if one.review %}
+                    {% block review_done %}<p class="{{ hive_class('shop_notice', 'is-success') }}" role="status"><span aria-hidden="true">{% for star in 1..most %}{{ star <= one.review.stars ? '★' : '☆' }}{% endfor %}</span> {{ 'yiggle_hive.shop.review.thanks'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+                {% else %}
+                    <form method="post" action="{{ url }}">
+                        <input type="hidden" name="product" value="{{ one.product.id }}">
+                        {% if filled %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.shop.review.no_stars'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+                        {% block review_stars %}<fieldset class="{{ hive_class('review_stars') }}">
+                            <legend class="{{ hive_class('label') }}">{{ 'yiggle_hive.shop.review.stars_label'|trans({}, 'yiggle_hive') }}</legend>
+                            {% for star in 1..most %}<label><input type="radio" name="stars" value="{{ star }}" required><span aria-hidden="true">★</span><span class="hive-sr-only">{{ 'yiggle_hive.shop.review.stars'|trans({ '{stars}': star, '{most}': most }, 'yiggle_hive') }}</span></label>{% endfor %}
+                        </fieldset>{% endblock %}
+                        {% block review_text %}<label class="{{ hive_class('label') }}" for="{{ id }}-text">{{ 'yiggle_hive.shop.review.text_label'|trans({}, 'yiggle_hive') }}</label>
+                        <textarea class="{{ hive_class('catalog_input') }}" id="{{ id }}-text" name="text" rows="4" maxlength="5000">{{ filled ? filled.text }}</textarea>{% endblock %}
+                        {% block review_name %}<label class="{{ hive_class('label') }}" for="{{ id }}-name">{{ 'yiggle_hive.shop.review.name_label'|trans({}, 'yiggle_hive') }}</label>
+                        <input class="{{ hive_class('catalog_input') }}" id="{{ id }}-name" name="name" value="{{ filled ? filled.name : name }}" maxlength="100">{% endblock %}
+                        {% block review_send %}<p><button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.shop.review.send'|trans({}, 'yiggle_hive') }}</button></p>{% endblock %}
+                    </form>
+                {% endif %}
+            </section>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

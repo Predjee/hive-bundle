@@ -26,8 +26,15 @@ final readonly class MailableCustomers implements MailableBuyersInterface
     public function find(string $buyerId): ?MailableBuyer
     {
         $email = $this->people->find($buyerId)?->email;
-        $withdraw = $email !== null && $this->consents->mayBeMailed($email) ? $this->consents->withdrawUrl($email) : null;
 
-        return $email === null || $withdraw === null ? null : new MailableBuyer($email, $withdraw);
+        return $email === null ? null : $this->ofAddress($email);
+    }
+
+    #[\Override]
+    public function ofAddress(string $email): ?MailableBuyer
+    {
+        $withdraw = $this->consents->mayBeMailed($email) ? $this->consents->withdrawUrl($email) : null;
+
+        return $withdraw === null ? null : new MailableBuyer($email, $withdraw);
     }
 }

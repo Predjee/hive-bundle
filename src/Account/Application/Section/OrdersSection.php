@@ -96,6 +96,7 @@ final readonly class OrdersSection implements AccountPageInterface
             'deliveryAddress' => $order->getDeliveryAddress(),
             'again' => $this->aftercare?->orderAgain($order, $locale),
             'withdrawalUrl' => $this->aftercare?->withdrawalUrl($order, $locale),
+            'reviewUrl' => $this->aftercare?->reviewUrl($order, $locale),
         ]);
     }
 }

@@ -79,8 +79,9 @@ final class CatalogHeadExtension extends AbstractExtension
      * Escaped for a script element, so no text can close it.
      *
      * @param array<string, mixed> $offer fields other slices add to the offer, such as its price
+     * @param array<string, mixed> $facts and to the product, such as its rating
      */
-    public function productJsonLd(ProductView $product, ?string $url, ?string $image, array $offer = []): Markup
+    public function productJsonLd(ProductView $product, ?string $url, ?string $image, array $offer = [], array $facts = []): Markup
     {
         $data = array_filter([
             '@context' => 'https://schema.org',
@@ -94,7 +95,7 @@ final class CatalogHeadExtension extends AbstractExtension
                 '@type' => 'Offer',
                 'availability' => $product->isAvailable() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             ],
-        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        ] + $facts, static fn (mixed $value): bool => $value !== null && $value !== '');
         $json = json_encode($data, \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
 
         return new Markup('<script type="application/ld+json">' . $json . '</script>', 'UTF-8');

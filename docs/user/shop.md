@@ -149,6 +149,14 @@ It works one way: linking pads to a disc does not link the disc to the pads.
 Does something fit something else, such as a part a car? Then let visitors choose what they have: [Parts that fit a
 car](catalog/examples.md#parts-that-fit-a-car).
 
+## Reviews
+
+Only customers who bought a product write about it: from *Write a review* at an order in their account, once it is sent or collected, or from a mail. Switch that mail on
+with `shop.review_request_days`; it goes only to customers who agreed to mailings.
+
+*Sales > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
+from customers, and tells search engines the rating. Show critical reviews too: many countries forbid leaving them out. Switch it all off with `shop.reviews`.
+
 ## Let visitors order
 
 1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,

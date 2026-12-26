@@ -84,6 +84,13 @@ final class TranslationKeysTest extends TestCase
     /**
      * `trans('…')`, `'…'|trans`, `translate('…')`, and a label key a `match` arm or a choices array gives (`=> '…'`).
      */
+    public function testWebsiteTextsCountWithoutIcu(): void
+    {
+        foreach (['en', 'nl'] as $locale) {
+            self::assertStringNotContainsString(', plural,', (string) file_get_contents(self::ROOT . '/translations/yiggle_hive.' . $locale . '.yaml'), 'The website reads "one|many" with %count%; only the admin reads ICU.');
+        }
+    }
+
     public function testEveryKeyTheCodeTranslatesExists(): void
     {
         preg_match_all('/(?:trans\(\s*|translate\(\s*|=>\s*)[\'"`](yiggle_hive\.[a-z0-9_.]*[a-z0-9_])[\'"`]|[\'"](yiggle_hive\.[a-z0-9_.]*[a-z0-9_])[\'"]\s*\|\s*trans\b/', self::code(), $matches);

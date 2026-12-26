@@ -18,7 +18,7 @@ final readonly class CartsForLater
     public function __construct(
         private CartRepositoryInterface $carts,
         private CartEditor $editor,
-        private CartLinkInterface $link,
+        private CartLink $link,
         private CartMailerInterface $mailer,
     ) {
     }

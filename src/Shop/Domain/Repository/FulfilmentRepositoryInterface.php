@@ -24,5 +24,12 @@ interface FulfilmentRepositoryInterface
     /**
      * At once, so what listens to a change finds it stored.
      */
+    /**
+     * With the customer since a moment in this time, and never asked for a review.
+     *
+     * @return list<Fulfilment>
+     */
+    public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array;
+
     public function save(Fulfilment $fulfilment): void;
 }

@@ -32,6 +32,9 @@ final class Fulfilment
     #[ORM\Column(name: 'changed_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $changedAt = null;
 
+    #[ORM\Column(name: 'review_asked_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $reviewAskedAt = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\OneToOne(targetEntity: OrderInterface::class)]
@@ -92,6 +95,19 @@ final class Fulfilment
     public function getChangedAt(): ?\DateTimeImmutable
     {
         return $this->changedAt;
+    }
+
+    /**
+     * When the customer was asked what they think of it; once per order.
+     */
+    public function getReviewAskedAt(): ?\DateTimeImmutable
+    {
+        return $this->reviewAskedAt;
+    }
+
+    public function reviewAsked(\DateTimeImmutable $at): void
+    {
+        $this->reviewAskedAt = $at;
     }
 
     /**

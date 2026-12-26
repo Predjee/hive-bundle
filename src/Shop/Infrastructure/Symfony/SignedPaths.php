@@ -7,13 +7,12 @@ namespace Yiggle\Hive\Shop\Infrastructure\Symfony;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
-use Yiggle\Hive\Shop\Application\Cart\Later\CartLinkInterface;
-use Yiggle\Hive\Shop\Domain\Model\Cart;
+use Yiggle\Hive\Shop\Application\Website\SignedPathsInterface;
 
 /**
  * @internal
  */
-final readonly class SignedCartLink implements CartLinkInterface
+final readonly class SignedPaths implements SignedPathsInterface
 {
     public function __construct(
         private WebsitePathsInterface $paths,
@@ -23,12 +22,9 @@ final readonly class SignedCartLink implements CartLinkInterface
     }
 
     #[\Override]
-    public function to(Cart $cart, string $site, string $locale): string
+    public function path(string $route, array $parameters, int $days): string
     {
-        return $site . $this->signer->sign($this->paths->path(self::ROUTE, [
-            '_locale' => $locale,
-            'id' => $cart->getId(),
-        ]), new \DateInterval(\sprintf('P%dD', self::DAYS)));
+        return $this->signer->sign($this->paths->path($route, $parameters), new \DateInterval(\sprintf('P%dD', $days)));
     }
 
     #[\Override]

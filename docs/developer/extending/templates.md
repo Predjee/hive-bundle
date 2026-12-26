@@ -78,6 +78,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_stock_alert.html.twig`, `shop/stock_alert.html.twig`, `shop/mail/back_in_stock.html.twig`, `.txt.twig` | *Mail me when it is back*, what came of it and the mail |
 | `shop/mail/cart.html.twig`, `shop/mail/cart.txt.twig` | *Mail me this cart*, and the reminder of a cart that was left |
+| `shop/_rating.html.twig`, `shop/_reviews.html.twig`, `shop/review.html.twig`, `shop/mail/review.html.twig`, `shop/mail/review.txt.twig` | The stars of a product, its reviews, the page to write one and the mail that asks for it |
 | `shop/_wish.html.twig`, `shop/_wishes.html.twig`, `shop/wish_list.html.twig`, `account/_wishes.html.twig` | *Keep on my wish list*, the products of a list, and the list as a page and in the account |
 | `shop/_wish_list_link.html.twig` | The link to the wish list for your site's header: `{{ hive_wish_list_link() }}` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
@@ -124,7 +125,8 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_product_url(id)`, `hive_category_url(id)` – the page of a product or category in the current language, or
   null when it has none (catalogue on).
 - `hive_product_cards(products)` – what other slices show on the cards of these products, such as prices, by product id;
-  `hive_product_selling(product, variant)` the same for a product's page, `hive_product_offer(product, shown)` for its
+  `hive_product_selling(product, variant)` the same for a product's page, `hive_product_sections(product)` the parts at the end of it, such as reviews, `hive_product_facts(product)` what search engines read of those,
+  `hive_product_offer(product, shown)` for its
   schema.org offer, and `hive_sells_products()` whether anything sells at all (catalogue on).
 - `hive_finder(code, context = {})` – asks a visitor which car, printer or other thing they have, `hive_fit_url(code, productId)` the
   address of everything that fits one, `hive_fit_checks(product)` where to ask whether a product fits ([The finder](finder.md)). `hive_catalog_pages(total)` – how many pages a list has.

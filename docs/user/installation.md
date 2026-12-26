@@ -266,7 +266,7 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `yiggle:hive:tax-rates:check` | Weekly, only with `commerce.tax_rate_check.enabled` | Compares your VAT rates with the official rates, see [Business settings](shop-settings.md#checking-against-the-official-rates). |
 | `yiggle:hive:turn-sales` | Every 5 minutes, only with `shop.enabled` | Shows a sale or promotion that began or ended in lists, in the search and on cached pages. The cart and the checkout charge the right price without it. |
 | `yiggle:hive:clean-shop` | Daily, only with `shop.enabled` | Deletes carts nobody changed for `shop.cart_days` days, and the prices of products that are gone for good. |
-| `yiggle:hive:send-shop-mails` | Hourly, only with `shop.enabled` | Mails who waits for a product that is back in stock, and reminds customers of a cart they left. |
+| `yiggle:hive:send-shop-mails` | Hourly, only with `shop.enabled` | Mails who waits for a product that is back in stock, reminds customers of a cart they left and asks for reviews. |
 
 With `symfony/scheduler` installed, the bundle schedules the hourly upload purge (at minute 17), the nightly purge
 (03:17), the check for overdue invoices (06:00), the invoice reminders (06:30), the daily summaries (07:00) and, when

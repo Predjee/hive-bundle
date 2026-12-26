@@ -1,0 +1,17 @@
+{#- Asks what a customer thinks of what they ordered. Read `products` (names), `url`, `withdrawUrl`, `senderName`, `branding` and `language`. -#}
+{%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
+
+{% block hive_mail_header %}
+    {% if branding.logoUrl %}<p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName }}" style="{{ s.logo }}"></p>{% endif %}
+    <h1 style="{{ s.title }}">{{ 'yiggle_hive.shop.review.mail.subject'|trans({}, 'yiggle_hive', language) }}</h1>
+{% endblock %}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ 'yiggle_hive.shop.review.mail.text'|trans({}, 'yiggle_hive', language) }}</p>
+    <p style="{{ s.lead }}">{% for name in products %}{{ name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endblock %}
+
+{% block hive_mail_actions %}
+    <p style="{{ s.button_wrap }}"><a href="{{ url }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.review.mail.button'|trans({}, 'yiggle_hive', language) }}</a></p>
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.shop.mail_why'|trans({}, 'yiggle_hive', language) }} <a href="{{ withdrawUrl }}">{{ 'yiggle_hive.shop.mail_stop'|trans({}, 'yiggle_hive', language) }}</a></p>
+{% endblock %}
+
+{% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

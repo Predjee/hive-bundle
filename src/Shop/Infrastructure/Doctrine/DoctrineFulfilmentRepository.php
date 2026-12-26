@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 
@@ -44,6 +45,19 @@ final class DoctrineFulfilmentRepository extends ServiceEntityRepository impleme
         ]) as $fulfilment) {
             $fulfilments[$fulfilment->getSubmissionUuid()] = $fulfilment;
         }
+
+        return $fulfilments;
+    }
+
+    #[\Override]
+    public function toReview(\DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        /** @var list<Fulfilment> $fulfilments */
+        $fulfilments = $this->getEntityManager()->createQuery('SELECT fulfilment FROM ' . Fulfilment::class . ' fulfilment WHERE fulfilment.state IN (:done) AND fulfilment.changedAt >= :from AND fulfilment.changedAt < :until AND fulfilment.reviewAskedAt IS NULL ORDER BY fulfilment.changedAt')
+            ->setParameter('done', FulfilmentState::done())
+            ->setParameter('from', $from)
+            ->setParameter('until', $until)
+            ->getResult();
 
         return $fulfilments;
     }

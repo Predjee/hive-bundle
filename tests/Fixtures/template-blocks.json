@@ -196,6 +196,7 @@
         "details",
         "fits",
         "fitting",
+        "sections",
         "linked"
     ],
     "catalog/search.html.twig": [
@@ -310,6 +311,15 @@
         "order_hint",
         "order_note"
     ],
+    "shop/_rating.html.twig": [
+        "rating"
+    ],
+    "shop/_reviews.html.twig": [
+        "reviews_title",
+        "reviews_origin",
+        "reviews_list",
+        "review"
+    ],
     "shop/_stock_alert.html.twig": [
         "stock_alert_done",
         "stock_alert_field",
@@ -374,10 +384,30 @@
         "hive_mail_actions",
         "hive_mail_footer"
     ],
+    "shop/mail/review.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
     "shop/packing_slip.html.twig": [
         "hive_packing_slip_styles",
         "hive_packing_slip_head",
         "hive_packing_slip_foot"
+    ],
+    "shop/review.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "review_title",
+        "review_nothing",
+        "review_note",
+        "review_done",
+        "review_stars",
+        "review_text",
+        "review_name",
+        "review_send"
     ],
     "shop/stock_alert.html.twig": [
         "robots",

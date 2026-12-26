@@ -10,6 +10,8 @@ use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
+use Yiggle\Hive\Shop\Application\Review\ReviewLink;
+use Yiggle\Hive\Shop\Application\Review\Reviews;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalLink;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
@@ -26,6 +28,8 @@ final readonly class OrderAftercare implements OrderAftercareInterface
         private SellableItems $items,
         private WithdrawalLink $withdrawal,
         private UrlGeneratorInterface $urls,
+        private Reviews $reviews,
+        private ReviewLink $review,
     ) {
     }
 
@@ -51,6 +55,12 @@ final readonly class OrderAftercare implements OrderAftercareInterface
     public function withdrawalUrl(OrderInterface $order, string $locale): ?string
     {
         return $this->withdrawal->of($order->getSubmission(), $locale);
+    }
+
+    #[\Override]
+    public function reviewUrl(OrderInterface $order, string $locale): ?string
+    {
+        return $this->reviews->canWrite($order) ? $this->review->path($order->getSubmission()->getUuid(), $locale) : null;
     }
 
     /**

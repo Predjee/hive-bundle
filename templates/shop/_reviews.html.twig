@@ -1,0 +1,15 @@
+{#- What customers wrote about a product, at the end of its page. Read `rating` and `average` (see `_rating.html.twig`), `reviews` (each with `stars`, `text`, `author`,
+    `writtenAt` and `answer`, what the shop says to it) and `most` (five). -#}
+<section id="hive-reviews" class="{{ hive_class('reviews') }}" aria-labelledby="hive-reviews-title">
+    {% block reviews_title %}<h2 id="hive-reviews-title" class="{{ hive_class('reviews_title') }}">{{ 'yiggle_hive.shop.review.title'|trans({}, 'yiggle_hive') }}</h2>
+    <p>{{ 'yiggle_hive.shop.review.rating'|trans({ '{average}': average, '{most}': most, '%count%': rating.count }, 'yiggle_hive') }}</p>{% endblock %}
+    {% block reviews_origin %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.review.origin'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    {% block reviews_list %}<ul class="{{ hive_class('reviews_list') }}">
+        {% for review in reviews %}<li class="{{ hive_class('review') }}">
+            {% block review %}<p class="{{ hive_class('stars') }}" role="img" aria-label="{{ 'yiggle_hive.shop.review.stars'|trans({ '{stars}': review.stars, '{most}': most }, 'yiggle_hive') }}">{% for star in 1..most %}{{ star <= review.stars ? '★' : '☆' }}{% endfor %}</p>
+            {% if review.text %}<p>{{ review.text|nl2br }}</p>{% endif %}
+            <p class="{{ hive_class('review_who') }}">{{ review.author.name ?? 'yiggle_hive.shop.review.nameless'|trans({}, 'yiggle_hive') }} · <time datetime="{{ review.writtenAt|date('c') }}">{{ review.writtenAt|hive_date(app.locale) }}</time></p>
+            {% if review.answer %}<div class="{{ hive_class('review_answer') }}"><strong>{{ 'yiggle_hive.shop.review.answer'|trans({}, 'yiggle_hive') }}</strong><p>{{ review.answer|nl2br }}</p></div>{% endif %}{% endblock %}
+        </li>{% endfor %}
+    </ul>{% endblock %}
+</section>

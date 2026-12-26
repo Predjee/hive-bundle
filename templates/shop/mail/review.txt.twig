@@ -1,0 +1,10 @@
+{{ 'yiggle_hive.shop.review.mail.subject'|trans({}, 'yiggle_hive', language) }}
+
+{{ 'yiggle_hive.shop.review.mail.text'|trans({}, 'yiggle_hive', language) }}
+
+{% for name in products %}{{ name }}
+{% endfor %}
+
+{{ url }}
+
+{{ 'yiggle_hive.shop.mail_why'|trans({}, 'yiggle_hive', language) }} {{ 'yiggle_hive.shop.mail_stop'|trans({}, 'yiggle_hive', language) }}: {{ withdrawUrl }}

@@ -24,4 +24,9 @@ interface OrderAftercareInterface
      * Where they withdraw from it; null when they cannot do so online.
      */
     public function withdrawalUrl(OrderInterface $order, string $locale): ?string;
+
+    /**
+     * Where they say what they think of the products; null while they do not have them, and once they did.
+     */
+    public function reviewUrl(OrderInterface $order, string $locale): ?string;
 }

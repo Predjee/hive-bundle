@@ -14,4 +14,10 @@ final readonly class NoMailableBuyers implements MailableBuyersInterface
     {
         return null;
     }
+
+    #[\Override]
+    public function ofAddress(string $email): ?MailableBuyer
+    {
+        return null;
+    }
 }
