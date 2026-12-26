@@ -102,7 +102,7 @@ load `{{ importmap('app') }}` in your base template; the
 [installation guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
 explains why.
 
-1. Install the bundle, add its routes and Stimulus controllers, and set the sender in `.env.local`
+1. Install the bundle, connect it and set the sender in `.env.local`
    (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`; without Flex, register `Yiggle\Hive\YiggleHiveBundle` in `config/bundles.php`):
 
    ```bash
@@ -110,26 +110,24 @@ explains why.
    bin/console yiggle:hive:install
    ```
 
-   It asks where you keep products, what you sell them with and whether forms take payments, and writes the
-   configuration. In a script: `yiggle:hive:install --pim=own --shop=own --payments`.
+   It asks what your site will use, writes the configuration, and adds the routes, the Stimulus controllers, the queue for
+   background messages and the admin. In a script: `yiggle:hive:install --pim=own --shop=own --crm=account --payments`.
 
 2. Create the tables:
 
    ```bash
    bin/console doctrine:migrations:migrate
+   bin/console messenger:setup-transports
    ```
 
-3. Add `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"` to the
-   dependencies in `assets/admin/package.json`, `import '@yiggle/hive-bundle';` to `assets/admin/app.js`, and
-   rebuild the admin:
+3. Rebuild the admin, and answer `n` when it asks to overwrite files:
 
    ```bash
    bin/adminconsole sulu:admin:update-build
    ```
 
 4. Check that `assets/app.js` imports `./stimulus_bootstrap.js`, so the controllers step 1 registered load.
-5. Route `ProcessSubmission`, `SendStatusMail` and `SendWebhook` to an async Messenger transport and run
-   `messenger:consume` (Supervisor, systemd or cron).
+5. Keep `bin/console messenger:consume async` running (Supervisor, systemd or cron); it sends the mails.
 6. Check the setup; every problem comes with its fix:
 
    ```bash
