@@ -6,8 +6,6 @@ namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
-use Yiggle\Hive\Catalog\Application\View\ProductView;
-use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -19,7 +17,7 @@ final readonly class CategoryPages
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
-        private ProductViewProviderInterface $views,
+        private ShownProducts $products,
         private CatalogSearchInterface $search,
         private CatalogFilters $filters,
         private ListPages $pages,
@@ -38,7 +36,7 @@ final readonly class CategoryPages
             return null;
         }
         if (! $this->search->available()) {
-            $products = $this->shown($this->placements->productsIn($category), $locale);
+            $products = $this->products->of($this->placements->productsIn($category), $locale);
 
             return new CategoryPage($category->getId(), $name, $products, $this->place($category, $locale), total: \count($products));
         }
@@ -46,25 +44,7 @@ final readonly class CategoryPages
         $query = $this->filters->query($locale, null, $category->getId(), $filters, $this->pages->paging($page), $offered);
         $result = $this->search->search($query);
 
-        return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result, $offered), $result->total);
-    }
-
-    /**
-     * @param list<string> $productIds
-     *
-     * @return list<ProductView>
-     */
-    public function shown(array $productIds, string $locale): array
-    {
-        $products = [];
-        foreach ($productIds as $productId) {
-            $view = $this->views->product($productId, $locale);
-            if ($view instanceof ProductView && $view->isShown()) {
-                $products[] = $view;
-            }
-        }
-
-        return $products;
+        return new CategoryPage($category->getId(), $name, $this->products->of($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result, $offered), $result->total);
     }
 
     private function place(Category $category, string $locale): CategoryPlace

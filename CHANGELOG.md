@@ -108,6 +108,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **Lists of products load faster.** A page with 24 products asked the database four or five times for each; now it asks as often for a hundred as for two.
 - **A discount code for a form that is deleted counts nowhere**, and its list says no form is left. Its forms are in a table of their own, so the
   database keeps them right.
 - An invoice made just after New Year, while the server was still in the old year, got a number of the old year.

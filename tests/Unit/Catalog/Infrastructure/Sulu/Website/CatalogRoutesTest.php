@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Catalog\Infrastructure\Sulu\Website;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Sulu\Route\Domain\Model\Route;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\CatalogRoutes;
@@ -14,7 +15,7 @@ final class CatalogRoutesTest extends TestCase
     public function testATakenAddressGetsANumber(): void
     {
         $repository = new InMemoryRouteRepository();
-        $routes = new CatalogRoutes($repository);
+        $routes = new CatalogRoutes($repository, self::createStub(EntityManagerInterface::class));
 
         $routes->set('products', 'a', 'en', '/products/sunset');
         $routes->set('products', 'b', 'en', '/products/sunset');
@@ -26,7 +27,7 @@ final class CatalogRoutesTest extends TestCase
     public function testAChangedNameMovesItsRouteAndNoNameRemovesIt(): void
     {
         $repository = new InMemoryRouteRepository();
-        $routes = new CatalogRoutes($repository);
+        $routes = new CatalogRoutes($repository, self::createStub(EntityManagerInterface::class));
         $routes->set('products', 'a', 'en', '/products/sunset');
 
         $routes->set('products', 'a', 'en', '/products/sunrise');

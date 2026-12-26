@@ -16,7 +16,7 @@ final readonly class CatalogSearchPages
     public function __construct(
         private CatalogSearchInterface $search,
         private CatalogFilters $filters,
-        private CategoryPages $categories,
+        private ShownProducts $products,
         private ListPages $pages,
     ) {
     }
@@ -29,6 +29,6 @@ final readonly class CatalogSearchPages
         $query = $this->filters->query($locale, $text === '' ? null : mb_substr($text, 0, self::MAX_TEXT), null, $filters, $this->pages->paging($page));
         $result = $this->search->search($query);
 
-        return new CatalogSearchPage($text, $this->categories->shown($result->productIds, $locale), $result->total, $this->filters->block($query, $result), true);
+        return new CatalogSearchPage($text, $this->products->of($result->productIds, $locale), $result->total, $this->filters->block($query, $result), true);
     }
 }

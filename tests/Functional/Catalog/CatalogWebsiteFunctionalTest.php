@@ -21,6 +21,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductSmartContentProvider;
+use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 
 /**
  * Posters in a category Prints; one of them has no description and is not shown.
@@ -204,6 +205,27 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'name' => 'Prints',
         ], $page?->place->parent, 'The page links up to it where it has an address.');
         self::assertSame([], $page->place->children);
+    }
+
+    public function testALongListAsksTheDatabaseNoMoreThanAShortOne(): void
+    {
+        $this->product('Sunset', 'A sunset');
+        $short = $this->queriesOfTheCategory();
+        foreach (['Dawn', 'Noon', 'Dusk', 'Night'] as $name) {
+            $this->product($name, 'A ' . $name);
+        }
+
+        self::assertSame($short, $this->queriesOfTheCategory());
+    }
+
+    private function queriesOfTheCategory(): int
+    {
+        $this->em->clear();
+        QueryCounter::reset();
+        $this->client->request('GET', '/test-catalog/categories/' . $this->prints->getId());
+        self::assertResponseIsSuccessful();
+
+        return QueryCounter::count();
     }
 
     public function testSmartContentFindsShownProductsOfACategory(): void

@@ -30,7 +30,7 @@ final class AttributeOption
     /**
      * @var Collection<int, AttributeOptionLabel>
      */
-    #[ORM\OneToMany(targetEntity: AttributeOptionLabel::class, mappedBy: 'option', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: AttributeOptionLabel::class, mappedBy: 'option', cascade: ['persist'], fetch: 'EAGER', orphanRemoval: true)]
     private Collection $labels;
 
     public function __construct(

@@ -49,3 +49,17 @@ test('an editor keeps a change back, publishes it, and puts the first version ba
   await save('Save and publish');
   expect((await fetchForm(page, id)).steps[0].fields).toHaveLength(1);
 });
+
+test('an editor fills in a form for somebody and is back at the submission', async ({ page, context }) => {
+  await logInToAdmin(page);
+  const id = await createForm(page, 'Browser smoke by phone', [['About you', 'Full name']]);
+
+  await page.goto(`/admin/#/forms/${id}/submissions`);
+  const [form] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Fill in for somebody' }).click()]);
+  await expect(form.getByText('For a customer.')).toBeVisible();
+  await form.getByLabel('Full name').fill('Tess Telefoon');
+  await form.locator('button[name$="[finish]"]').click();
+
+  await form.waitForURL(/\/admin\/#\/forms\/.+submission=/);
+  await expect(form.getByText(/Entered by .+, for the customer\./)).toBeVisible();
+});

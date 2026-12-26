@@ -19,7 +19,9 @@ use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
+use Yiggle\Hive\Catalog\Application\Website\ShownProducts;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
@@ -71,7 +73,7 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
     public function testLinksAndTeasersOnlyOfferProductsTheWebsiteShows(): void
     {
         $links = new ProductLinkProvider($this->service(ProductViewProviderInterface::class), $this->urls(), $this->service(TranslatorInterface::class));
-        $teasers = new ProductTeaserProvider($this->service(ProductViewProviderInterface::class), $this->urls(), $this->service(TranslatorInterface::class));
+        $teasers = new ProductTeaserProvider(new ShownProducts($this->service(ProductViewsInterface::class), $this->urls()), $this->urls(), $this->service(TranslatorInterface::class));
 
         $items = [...$links->preload([$this->shown, $this->hidden], 'en')];
         self::assertCount(1, $items);
@@ -142,6 +144,10 @@ final class SuluProvidersFunctionalTest extends CatalogFunctionalTestCase
             public function url(string $resourceKey, string $id, string $locale): ?string
             {
                 return $resourceKey === 'hive_catalog_products' ? '/products/' . $id : null;
+            }
+
+            public function prepare(string $resourceKey, array $ids, string $locale): void
+            {
             }
         };
     }

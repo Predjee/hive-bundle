@@ -18,4 +18,9 @@ final readonly class NoCatalogUrls implements CatalogUrlsInterface
     {
         return null;
     }
+
+    #[\Override]
+    public function prepare(string $resourceKey, array $ids, string $locale): void
+    {
+    }
 }

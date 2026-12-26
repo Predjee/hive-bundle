@@ -9,8 +9,8 @@ use Sulu\Bundle\AdminBundle\Teaser\Provider\TeaserProviderInterface;
 use Sulu\Bundle\AdminBundle\Teaser\Teaser;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
-use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
+use Yiggle\Hive\Catalog\Application\Website\ShownProducts;
 
 /**
  * A product as a teaser on a page: its name, its description for search engines, its picture and its page. A product
@@ -21,7 +21,7 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
 final readonly class ProductTeaserProvider implements TeaserProviderInterface
 {
     public function __construct(
-        private ProductViewProviderInterface $views,
+        private ShownProducts $products,
         private CatalogUrlsInterface $urls,
         private TranslatorInterface $translator,
     ) {
@@ -46,13 +46,13 @@ final readonly class ProductTeaserProvider implements TeaserProviderInterface
     public function find(array $ids, $locale): array
     {
         $teasers = [];
-        foreach ($ids as $id) {
-            $view = $this->views->product((string) $id, (string) $locale);
-            $url = $view?->isShown() === true ? $this->urls->url(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, (string) $id, (string) $locale) : null;
-            if ($view === null || $url === null) {
+        foreach ($this->products->of(array_values(array_map(strval(...), $ids)), (string) $locale) as $view) {
+            $id = $view->id();
+            $url = $this->urls->url(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $id, (string) $locale);
+            if ($url === null) {
                 continue;
             }
-            $teasers[] = new Teaser((string) $id, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $locale, $view->name(), $view->seoDescription(), '', $url, $view->imageIds()[0] ?? null);
+            $teasers[] = new Teaser($id, CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $locale, $view->name(), $view->seoDescription(), '', $url, $view->imageIds()[0] ?? null);
         }
 
         return $teasers;
