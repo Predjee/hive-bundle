@@ -1,0 +1,21 @@
+{#- What came of asking a link to go on later, in the frame of the form. Read `result` (`sent`, `invalid` or `busy`), `email`, `days` and `formId`. -#}
+{% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.submission.later.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block page_content %}<turbo-frame id="hive-frame-{{ formId }}">
+    <div class="{{ hive_class('page_card') }}">
+        {% block later_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.submission.later.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+        {% if result == 'sent' %}
+            {% block later_sent %}<p role="status">{{ 'yiggle_hive.submission.later.sent'|trans({ '%email%': email, '%days%': days }, 'yiggle_hive') }}</p>{% endblock %}
+        {% else %}
+            {% block later_again %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ (result == 'busy' ? 'yiggle_hive.submission.later.busy' : 'yiggle_hive.submission.later.invalid')|trans({}, 'yiggle_hive') }}</p>
+            <form method="post" action="{{ path('hive_form_later', { id: formId, _locale: app.locale }) }}">
+                <label class="{{ hive_class('label') }}" for="hive-later-email">{{ 'yiggle_hive.submission.later.email'|trans({}, 'yiggle_hive') }}</label>
+                <input class="{{ hive_class('input') }}" id="hive-later-email" type="email" name="hive_later_email" value="{{ email }}" autocomplete="email" required>
+                <button class="{{ hive_class('button_primary') }}" type="submit">{{ 'yiggle_hive.submission.later.send'|trans({}, 'yiggle_hive') }}</button>
+            </form>{% endblock %}
+        {% endif %}
+        {% block later_back %}<p><a href="{{ path('hive_form', { id: formId, _locale: app.locale }) }}">{{ 'yiggle_hive.submission.later.back'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}
+    </div>
+</turbo-frame>{% endblock %}

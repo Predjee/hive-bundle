@@ -159,6 +159,23 @@ yiggle_hive:
       'yes': Ja
       'no': Nee
   submission:
+    later:
+      action: 'Opslaan en later verdergaan'
+      title: 'Later verdergaan'
+      info: 'We mailen je een link naar wat je tot nu toe invulde. Bestanden kies je dan opnieuw.'
+      email: 'Je e-mailadres'
+      send: 'Mail me de link'
+      sent: 'Er is een link onderweg naar %email%. Hij werkt %days% dagen.'
+      invalid: 'Dit is geen e-mailadres. Kijk of er een typefout in staat.'
+      busy: 'Je vroeg te vaak om een link. Probeer het over een uur opnieuw.'
+      back: 'Nu verdergaan met het formulier'
+      expired: 'Deze link is te oud. Wat je invulde bewaren we niet meer.'
+      start: 'Opnieuw beginnen'
+      mail:
+        subject: 'Verdergaan met %form%'
+        text: 'Klik op de knop om verder te gaan waar je stopte. Hij werkt %days% dagen. Stuur deze mail niet door: hij opent wat je invulde.'
+        button: 'Verdergaan'
+        not_you: 'Heb je hier niet om gevraagd? Dan kun je deze mail weggooien.'
     assisted:
       label: 'Voor een klant.'
       notice: 'Je vult dit in voor iemand anders. Daarna kom je terug in de admin.'

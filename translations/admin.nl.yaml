@@ -758,6 +758,11 @@ yiggle_hive:
       answers_hint: 'Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen.'
       add_filter: 'Filter op veld toevoegen'
       options_error: 'De exportopties konden niet worden geladen.'
+    continue_later:
+      title: 'Later verdergaan'
+      info: 'Voor een lang formulier.'
+      label: 'Bezoekers mogen opslaan en later verdergaan'
+      hint: 'Ze vullen hun e-mailadres in en krijgen een link die 30 dagen werkt. Wat ze invulden is alleen met die link te openen: jij ziet het pas als ze het formulier versturen. Bestanden worden niet bewaard.'
     follow_up:
       title: 'Opvolging'
       info: 'Of iemand in je organisatie iets doet met elke inzending.'

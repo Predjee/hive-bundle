@@ -1,0 +1,10 @@
+{#- Stop here and go on later. It is part of the form, so what was just typed is kept too. Takes the `formId`. -#}
+<details class="{{ hive_class('later') }}">
+    <summary>{% block later_summary %}{{ 'yiggle_hive.submission.later.action'|trans({}, 'yiggle_hive') }}{% endblock %}</summary>
+    {% block later_form %}<p>{{ 'yiggle_hive.submission.later.info'|trans({}, 'yiggle_hive') }}</p>
+    <div class="{{ hive_class('later_row') }}">
+        <label class="{{ hive_class('label') }}" for="hive-later-{{ formId }}">{{ 'yiggle_hive.submission.later.email'|trans({}, 'yiggle_hive') }}</label>
+        <input class="{{ hive_class('input') }}" id="hive-later-{{ formId }}" type="email" name="hive_later_email" autocomplete="email">
+        <button class="{{ hive_class('button_secondary') }}" type="submit" formnovalidate formaction="{{ path('hive_form_later', { id: formId, _locale: app.locale }) }}">{{ 'yiggle_hive.submission.later.send'|trans({}, 'yiggle_hive') }}</button>
+    </div>{% endblock %}
+</details>

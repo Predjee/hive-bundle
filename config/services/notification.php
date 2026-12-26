@@ -27,6 +27,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailDocuments;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluSubmissionAdminLink;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\LaterMailer;
 use Yiggle\Hive\Notification\Infrastructure\Monitoring\DoctrineDeliveryQuery;
 use Yiggle\Hive\Notification\Infrastructure\Scheduler\AdminDigestTasks;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
@@ -34,6 +35,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Submission\Application\Later\LaterMailerInterface;
 
 /*
  * Notification context: lifecycle mails with their sender, branding and templates, and outgoing webhooks.
@@ -85,6 +87,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(SiteBrandingInterface::class, MailBrandingResolver::class);
+    $services->alias(LaterMailerInterface::class, LaterMailer::class);
     $services->alias(WebhooksInterface::class, WebhookTrigger::class);
     $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
     $services->alias(DeliveryQueryInterface::class, DoctrineDeliveryQuery::class);

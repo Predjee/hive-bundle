@@ -67,6 +67,7 @@
     "ext-filter": "*",
     "ext-intl": "*",
     "ext-mbstring": "*",
+    "ext-openssl": "*",
     "doctrine/collections": "^2.2 || ^3.0",
     "doctrine/migrations": "^3.8",
     "doctrine/persistence": "^3.4 || ^4.0",

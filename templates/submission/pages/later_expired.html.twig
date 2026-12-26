@@ -1,0 +1,12 @@
+{#- A link to go on that is too old. Read `formUrl`, where the form starts. -#}
+{% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.submission.later.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block page_content %}
+    <div class="{{ hive_class('page_card') }}">
+        <h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.submission.later.title'|trans({}, 'yiggle_hive') }}</h1>
+        <p role="alert">{{ 'yiggle_hive.submission.later.expired'|trans({}, 'yiggle_hive') }}</p>
+        <p><a class="{{ hive_class('button_primary') }}" href="{{ formUrl }}">{{ 'yiggle_hive.submission.later.start'|trans({}, 'yiggle_hive') }}</a></p>
+    </div>
+{% endblock %}

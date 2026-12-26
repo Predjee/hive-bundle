@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * How a form takes and keeps its submissions: its language, the captcha, the summary after sending, follow-up by the
- * editors and how many months submissions are kept (null: for ever).
+ * editors, whether visitors may go on later and how many months submissions are kept (null: for ever).
  *
  * @api
  */
@@ -32,6 +32,10 @@ final class SubmissionSettings
         private bool $followUp = false,
         #[ORM\Column(name: 'retention_months', type: 'integer', nullable: true)]
         private ?int $retentionMonths = self::DEFAULT_RETENTION_MONTHS,
+        #[ORM\Column(name: 'continue_later', type: 'boolean', options: [
+            'default' => false,
+        ])]
+        private bool $continueLater = false,
     ) {
         if ($retentionMonths !== null && $retentionMonths < 0) {
             throw new \InvalidArgumentException('Submissions cannot be kept for less than no time.');
@@ -63,28 +67,56 @@ final class SubmissionSettings
         return $this->retentionMonths;
     }
 
+    /**
+     * Whether visitors may stop halfway and go on with a link in a mail.
+     */
+    public function continuesLater(): bool
+    {
+        return $this->continueLater;
+    }
+
     public function withLocale(?string $locale): self
     {
-        return new self($locale, $this->captchaEnabled, $this->showSummary, $this->followUp, $this->retentionMonths);
+        $changed = clone $this;
+        $changed->locale = $locale;
+
+        return $changed;
     }
 
     public function withCaptcha(bool $captchaEnabled): self
     {
-        return new self($this->locale, $captchaEnabled, $this->showSummary, $this->followUp, $this->retentionMonths);
+        $changed = clone $this;
+        $changed->captchaEnabled = $captchaEnabled;
+
+        return $changed;
     }
 
     public function withSummary(bool $showSummary): self
     {
-        return new self($this->locale, $this->captchaEnabled, $showSummary, $this->followUp, $this->retentionMonths);
+        $changed = clone $this;
+        $changed->showSummary = $showSummary;
+
+        return $changed;
     }
 
     public function withFollowUp(bool $followUp): self
     {
-        return new self($this->locale, $this->captchaEnabled, $this->showSummary, $followUp, $this->retentionMonths);
+        $changed = clone $this;
+        $changed->followUp = $followUp;
+
+        return $changed;
+    }
+
+    public function withContinueLater(bool $continueLater): self
+    {
+        $changed = clone $this;
+        $changed->continueLater = $continueLater;
+
+        return $changed;
     }
 
     public function withRetentionMonths(?int $retentionMonths): self
     {
-        return new self($this->locale, $this->captchaEnabled, $this->showSummary, $this->followUp, $retentionMonths);
+        return new self($this->locale, $this->captchaEnabled, $this->showSummary, $this->followUp, $retentionMonths, $this->continueLater);
     }
 }

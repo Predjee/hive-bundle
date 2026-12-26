@@ -224,6 +224,16 @@ What a hidden field means:
 The server checks every rule again when the visitor finishes, so changing an earlier answer can never leave hidden
 answers behind.
 
+## Let visitors stop and go on later
+
+A long form, such as an application or a claim, is not always done in one go. Switch on *Settings > Go on later > Let visitors save and go on later*. Below the
+buttons visitors then find *Save and go on later*: they fill in their email address and get a link that works for 30 days, also on another device.
+
+- What they had typed in the step comes along, as far as it is right.
+- It is sealed: only the link opens it. You see nothing until they send the form, and neither does somebody with a copy of the database.
+- Files are not kept; they choose those again. The form says so.
+- When you change the form meanwhile, they go on with the form as it is then.
+
 ## Emails
 
 The *Emails* tab is one page with the same list on the left as *Settings*. Each mail says who gets it, for example

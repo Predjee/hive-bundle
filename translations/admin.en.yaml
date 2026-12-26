@@ -758,6 +758,11 @@ yiggle_hive:
       answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
       add_filter: 'Add a field filter'
       options_error: 'The export options could not be loaded.'
+    continue_later:
+      title: 'Go on later'
+      info: 'For a long form.'
+      label: 'Let visitors save and go on later'
+      hint: 'They fill in their email address and get a link that works for 30 days. What they filled in is kept so that only the link opens it: you do not see it until they send the form. Files are not kept.'
     follow_up:
       title: 'Follow-up'
       info: 'Whether someone in your organisation takes action on each submission.'

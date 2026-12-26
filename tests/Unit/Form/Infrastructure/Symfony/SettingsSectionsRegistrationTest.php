@@ -51,6 +51,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
 use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\ContinueLaterSection;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
@@ -62,6 +63,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class,
         FormPrivacySection::class, FormAppearanceSection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class,
         MailBrandingSection::class, AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
+        ContinueLaterSection::class,
         FollowUpSection::class,
     ];
 

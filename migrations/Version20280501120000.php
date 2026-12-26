@@ -27,6 +27,8 @@ final class Version20280501120000 extends AbstractMigration
 
     private const string VERSIONS = 'hive_form_versions';
 
+    private const string SAVED = 'hive_saved_answers';
+
     private const string SALES = 'hive_shop_sales';
 
     private const string AGREEMENTS = 'hive_shop_price_agreements';
@@ -200,6 +202,34 @@ final class Version20280501120000 extends AbstractMigration
     ];
 
     /**
+     * @var array<string, TableSpec>
+     */
+    private const array SAVED_TABLE = [
+        self::SAVED => [
+            'columns' => [
+                'hash' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'form_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'sealed' => [Types::TEXT, []],
+                'expires_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['hash'],
+            'indexes' => [
+                'idx_dca66b2f455e54b1' => ['form_uuid'],
+                'hive_saved_answers_expires' => ['expires_at'],
+            ],
+            'foreignKeys' => [
+                'fk_dca66b2f455e54b1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+            ],
+        ],
+    ];
+
+    /**
      * Those that lean on no other table.
      *
      * @var array<string, TableSpec>
@@ -284,6 +314,17 @@ final class Version20280501120000 extends AbstractMigration
                         'notnull' => false,
                     ]],
             ]);
+        }
+        if (! $schema->getTable(self::FORMS)->hasColumn('continue_later')) {
+            $to = MigrationSchema::withColumns($to, self::FORMS, [
+                'continue_later' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->hasTable(self::SAVED)) {
+            $to = MigrationSchema::withTables($to, self::SAVED_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));
         }
         if (! $schema->getTable(self::FORMS)->hasColumn('changes_waiting')) {
             $to = MigrationSchema::withColumns($to, self::FORMS, [

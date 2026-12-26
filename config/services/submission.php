@@ -28,9 +28,11 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\Hive\Submission\Domain\Repository\FormDefinitionRecordsInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SavedAnswersRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineSavedAnswersRepository;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\FormDefinitionRecords;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\StoredPersonalData;
@@ -47,6 +49,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\SessionAnswers;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Security\LaterGuard;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 use Yiggle\Hive\Submission\UserInterface\Twig\Component\HiveForm;
 
@@ -123,6 +126,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->get(ReturnUrlService::class)
         ->arg('$uriSigner', service('yiggle_hive.uri_signer'));
+
+    $services->alias(SavedAnswersRepositoryInterface::class, DoctrineSavedAnswersRepository::class);
+    foreach ([
+        LaterGuard::PER_VISITOR => 10,
+        LaterGuard::PER_ADDRESS => 4,
+    ] as $limiter => $max) {
+        $services->set($limiter, RateLimiterFactory::class)
+            ->args([RateLimitPolicy::of($limiter, $max, 3600), service(RateLimitPolicy::STORAGE), service('lock.factory')]);
+    }
 
     // Payment replaces this alias with its payment gate.
     $services->alias(CompletionGateInterface::class, DirectCompletionGate::class);

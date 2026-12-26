@@ -8,6 +8,7 @@ use League\Flysystem\FilesystemOperator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineSavedAnswersRepository;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
@@ -201,7 +203,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->persistSubmission($form, 'old', '-4 months', SubmissionStatus::Completed);
         $this->persistSubmission($form, 'new', '-1 month');
 
-        $handler = new PurgeExpiredSubmissionsHandler($this->purger(null), new NullLogger(), true);
+        $handler = new PurgeExpiredSubmissionsHandler($this->purger(null), new NullLogger(), new DoctrineSavedAnswersRepository($this->em), new MockClock(), true);
         $handler(new PurgeExpiredSubmissions());
 
         $this->em->clear();

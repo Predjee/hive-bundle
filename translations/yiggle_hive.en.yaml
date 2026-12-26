@@ -159,6 +159,23 @@ yiggle_hive:
       'yes': 'Yes'
       'no': 'No'
   submission:
+    later:
+      action: 'Save and go on later'
+      title: 'Go on later'
+      info: 'We mail you a link to what you filled in so far. Files you added you choose again.'
+      email: 'Your email address'
+      send: 'Mail me the link'
+      sent: 'A link is on its way to %email%. It works for %days% days.'
+      invalid: 'This is no email address. See whether there is a typo in it.'
+      busy: 'You asked for too many links. Try again in an hour.'
+      back: 'Go on with the form now'
+      expired: 'This link is too old. What you filled in is no longer kept.'
+      start: 'Start again'
+      mail:
+        subject: 'Go on with %form%'
+        text: 'Choose the button to go on where you stopped. It works for %days% days. Do not pass this mail on: it opens what you filled in.'
+        button: 'Go on'
+        not_you: 'You did not ask for this? Then you can delete this mail.'
     assisted:
       label: 'For a customer.'
       notice: 'You fill this in for somebody else. After it you are back in the admin.'

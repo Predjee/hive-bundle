@@ -78,6 +78,9 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `shared/pages/_site_page.html.twig` | The frame of pages that belong to no form, such as the account, in your house style: `hive_site_brand()` |
+| `submission/flow/_later.html.twig` | *Save and go on later* below the buttons, when the form offers it |
+| `submission/pages/later.html.twig`, `submission/pages/later_expired.html.twig` | What came of asking that link, and a link that is too old |
+| `submission/mail/later.html.twig`, `submission/mail/later.txt.twig` | The mail with the link to go on |
 | `account/login.html.twig`, `account/open.html.twig` | Where somebody asks a link to log in, and where that link goes |
 | `account/account.html.twig` | The first page of the customer account; each section has its own template, such as `account/_orders.html.twig`. The blocks `account_title` and `account_menu` count for all its pages |
 | `account/page.html.twig` | The page of one section; `account/_order.html.twig` is the one of an order |
@@ -254,6 +257,8 @@ stay auto-escaped.
 | `choice` | `hive-selection-card` |
 | `choice_input` | `hive-selection-input` |
 | `choice_label` | `hive-selection-label` |
+| `later` | `hive-later` |
+| `later_row` | `hive-later__row` |
 | `actions` | `hive-actions` |
 | `actions_start` | `hive-actions-left` |
 | `actions_end` | `hive-actions-right` |
