@@ -33,6 +33,7 @@ There is no migration in this version. Coming from an earlier one, do the steps 
 4. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
 5. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
 6. **Your own code.**
+   - `AttributeRole` has a case `GoesWith`: a `match` on every role needs it too.
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such
      as `yiggle_hive.admin.settings_section`, use the name of the interface:
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
