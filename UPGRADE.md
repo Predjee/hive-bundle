@@ -14,6 +14,7 @@ There is no migration in this version. Coming from an earlier one, do the steps 
      no longer in `product.details`. An override without that block shows them nowhere, so add it.
    - `catalog/product.html.twig` also has the blocks `fits_check`, `fits` and `fitting`, `catalog/_listing.html.twig` a block `listing_fit`, and
      `catalog/_filters.html.twig` keeps what is chosen there with `fits`.
+   - `catalog/_finder.html.twig` marks its answer with `data-fits` and `data-fit-text`, and `shop/_cart_line.html.twig` has a block `cart_line_fits`.
    - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.

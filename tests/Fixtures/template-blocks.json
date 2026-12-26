@@ -242,6 +242,7 @@
         "cart_line_name",
         "cart_line_price",
         "cart_line_notes",
+        "cart_line_fits",
         "cart_line_units",
         "cart_line_total",
         "cart_line_remove"

@@ -67,6 +67,7 @@ What visitors get:
 - **Above a list**: *Choose: Car*. After that the list shows only what fits, with *Show everything* beside it. Their browser remembers the
   car, so the next category starts with it.
 - **On a part**: *Does it fit?* with a yes or no for their car, and everything it fits.
+- **In the cart**: a note on a part that does not fit their car. They can still order it, as it may be for another car.
 - **On a car**: every part that fits it, also for search engines.
 - **In the search**: numbers of the maker, with or without spaces.
 

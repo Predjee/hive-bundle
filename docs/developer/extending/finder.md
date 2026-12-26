@@ -30,7 +30,8 @@ To let editors choose where it stands, make it a block in your page template and
 </type>
 ```
 
-`hive_fit_url(code, productId)` gives the address of everything that fits one product.
+`hive_fit_url(code, productId)` gives the address of everything that fits one product, and `hive_fit_checks(product)` the addresses that say
+whether a product fits, by the code of the property.
 
 ## Start with a licence plate
 
@@ -113,7 +114,8 @@ final class DutchLicencePlate implements FinderLookupInterface
 
 Override a template or one of its blocks as any other ([Templates and styling](templates.md)). The texts are `yiggle_hive.catalog.finder.*`.
 
-The Stimulus controllers `catalog-finder` and `catalog-fit` keep the id of the product found in the browser, in `localStorage` under
+In the cart, `cart-fit` warns on the line of a product that does not fit what the visitor chose; the visitor can still order it, as it may be
+for another car. The Stimulus controllers `catalog-finder` and `catalog-fit` keep the id of the product found in the browser, in `localStorage` under
 `hive_fit`, by the code of the property. A category then starts with what fits; the search and other pages offer it. It holds no personal
 data and never leaves the browser except in the address of the pages above. Switch both controllers off in `assets/controllers.json` to
 remember nothing.

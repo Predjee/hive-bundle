@@ -1,14 +1,14 @@
 {#- Asks a visitor which one they have, a question at a time, and says what fits it. Takes `finder` (a FinderView), the `context` it stands
     in, the `locale`, and once one is found its `url` and, on the page of a product, whether that one `fits`. It is a Turbo frame, so an
     answer redraws only this part; without JavaScript every answer is a page. The controller remembers the one found in the visitor's
-    browser: keep `data-fit-item`. -#}
+    browser and a cart warns with the answer: keep `data-fit-item`, `data-fits` and `data-fit-text`. -#}
 {% set controller = 'yiggle--hive-bundle--catalog-finder' %}
 {% set action = path('hive_catalog_finder', { _locale: locale, code: finder.code }) %}
 {% set again = action ~ (context is empty ? '' : '?' ~ context|url_encode) %}
 <turbo-frame id="hive-finder-{{ finder.code }}" class="{{ hive_class('finder') }}" data-controller="{{ controller }}" data-{{ controller }}-code-value="{{ finder.code }}" data-{{ controller }}-url-value="{{ again }}">
 {% if finder.found %}
-    {% block finder_found %}<div class="{{ hive_class('finder_found', fits is same as(true) ? 'is-fitting' : (fits is same as(false) ? 'is-not-fitting' : '')) }}" data-fit-item="{{ finder.found.id }}" role="status">
-        {% block finder_answer %}<p class="{{ hive_class('finder_answer') }}">
+    {% block finder_found %}<div class="{{ hive_class('finder_found', fits is same as(true) ? 'is-fitting' : (fits is same as(false) ? 'is-not-fitting' : '')) }}" data-fit-item="{{ finder.found.id }}"{% if fits is not null %} data-fits="{{ fits ? 'yes' : 'no' }}"{% endif %} role="status">
+        {% block finder_answer %}<p class="{{ hive_class('finder_answer') }}" data-fit-text>
             {%- if fits is null %}{{ 'yiggle_hive.catalog.finder.yours'|trans({ '{asks}': finder.asks }, 'yiggle_hive') }} <strong>{{ finder.found.name }}</strong>
             {%- else %}{{ (fits ? 'yiggle_hive.catalog.finder.fits' : 'yiggle_hive.catalog.finder.fits_not')|trans({ '{name}': finder.found.name }, 'yiggle_hive') }}{% endif -%}
         </p>{% endblock %}

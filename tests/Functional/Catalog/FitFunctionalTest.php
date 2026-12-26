@@ -229,6 +229,7 @@ final class FitFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorTextContains('.is-fitting', 'Fits: Golf VI');
         $this->client->request('GET', self::FINDER . '?product=' . $this->ids['Brake pads'] . '&item=' . $this->ids['Polo']);
         self::assertSelectorTextContains('.is-not-fitting', 'Does not fit: Polo');
+        self::assertSelectorTextContains('[data-fits=no] [data-fit-text]', 'Does not fit: Polo', 'What the cart reads.');
     }
 
     public function testThePageOfACarShowsItsParts(): void

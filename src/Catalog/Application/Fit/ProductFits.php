@@ -45,6 +45,14 @@ final readonly class ProductFits
         return $views;
     }
 
+    /**
+     * @return list<string> the codes of the properties that say what a product fits
+     */
+    public function codes(): array
+    {
+        return array_keys($this->fits->all());
+    }
+
     public function fits(ProductView $product, string $code, string $subjectId): bool
     {
         $attribute = $this->fits->all([$code])[$code] ?? null;

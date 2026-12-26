@@ -73,6 +73,45 @@ final class CrossSellFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(['Classic'], $this->offered());
     }
 
+    public function testTheCartAsksWhetherItFitsWhatTheVisitorHas(): void
+    {
+        $fits = $this->dispatch($this->createAttribute([
+            'label' => 'Fits',
+            'type' => 'product',
+            'filterable' => true,
+            'settings' => [
+                'productTypes' => [$this->shirt->getProductType()->getId()],
+            ],
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $fits);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Badge',
+            'attributes' => [[
+                'attribute' => $fits->getId(),
+            ]],
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        $badge = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
+            'sku' => 'BADGE',
+            'values' => [
+                'name' => 'Badge',
+                'fits' => [$this->shirt->getId()],
+            ],
+        ], 'en')));
+        self::assertInstanceOf(Product::class, $badge);
+        $this->price($badge->getId(), 500);
+        $this->em->clear();
+
+        foreach ([$badge->getId(), $this->pads->getId()] as $product) {
+            $this->client->request('GET', '/test-catalog/products/' . $product);
+            $this->client->submitForm('Add to cart');
+        }
+        $this->client->followRedirect();
+
+        self::assertSelectorCount(1, '[data-controller="yiggle--hive-bundle--cart-fit"]');
+        self::assertSelectorExists('[data-yiggle--hive-bundle--cart-fit-url-value="/_hive/en/catalog/finder/fits?product=' . $badge->getId() . '"]');
+    }
+
     public function testWhatIsSoldOutIsNotOffered(): void
     {
         $pads = $this->em->find(Product::class, $this->pads->getId());

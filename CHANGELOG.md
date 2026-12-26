@@ -14,7 +14,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
   copies a form you have. Add your own examples with `FormTemplateInterface`.
 - **What fits my car?** Or my printer, my phone, my machine. Say per product what it fits, and visitors choose make, model and engine once: lists
-  show what fits, each product says yes or no, and the page of the car shows its parts. A licence plate or serial number can start it with
+  show what fits, each product says yes or no, the cart warns, and the page of the car shows its parts. A licence plate or serial number can start it with
   `FinderLookupInterface`. It is a kind of property, so it works for everything that fits something. See the
   [examples](docs/user/catalog/examples.md) for this and other shops.
 - **A checkout that asks only what this order needs.** *What we already know* is a field for the rules of a form: what is in the cart, or the
