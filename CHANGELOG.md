@@ -19,6 +19,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   shop, answer with your own `OrganisationMailboxInterface`.
 - A warning about a missing tax rate only comes when something you sell uses that rate. Your own order lines say so with `TaxedOrderLinesInterface`.
 - The product search shows every product until a visitor types something, under the title *Products*.
+- *Help* says what each screen of the shop and the contact groups is for.
 - **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
   copies a form you have. Add your own examples with `FormTemplateInterface`.
 - **What fits my car?** Or my printer, my phone, my machine. Say per product what it fits, and visitors choose make, model and engine once: lists

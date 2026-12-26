@@ -216,7 +216,7 @@
     }
 }
 
-// The buttons of a notice are in the grid of the sections themselves.
+/* The buttons of a notice are in the grid of the sections themselves. */
 .notice + .sectionActions {
     grid-column: 1 / -1;
     margin-top: 0;

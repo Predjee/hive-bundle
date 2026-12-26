@@ -40,7 +40,11 @@ test('a view that draws its own toolbar finds its help in the route options', ()
 });
 
 test('a screen says what it is for when the route names an intro', () => {
-  assert.equal(introOf({ intro: 'yiggle_hive.help.views.forms_list' }), 'yiggle_hive.help.views.forms_list');
-  assert.equal(introOf({ intro: '' }), null);
-  assert.equal(introOf({}), null);
+  const translate = (key) => (key === 'known' ? 'Every form.' : key);
+
+  assert.equal(introOf({ intro: 'known' }, translate), 'Every form.');
+  assert.equal(introOf({ intro: 'yiggle_hive.help.views.of_the_project' }, translate), null, 'A key is never shown.');
+  assert.equal(introOf({ intro: '' }, translate), null);
+  assert.equal(introOf({}, translate), null);
+  assert.equal(introOf(null, translate), null);
 });

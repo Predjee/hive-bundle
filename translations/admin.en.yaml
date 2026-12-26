@@ -2388,6 +2388,18 @@ yiggle_hive:
       catalog_setup_tabs: 'The tabs of the product form; each property shows on one of them.'
       catalog_setup_tabs_add_details: 'A new tab of the product form.'
       catalog_setup_tabs_edit_details: 'The name and place of this tab of the product form.'
+      forms_list_kind_checkout: 'The forms customers order with. One per language; the cart leads to the one that is online in the visitor''s language.'
+      form_add_kind_checkout_details: 'A new checkout. Give it a name: the questions an order needs are in it already. It stays a draft until you put it online.'
+      forms_list_kind_withdrawal: 'The forms customers cancel a purchase with, without giving a reason. Put a link to it in the footer of your site.'
+      form_add_kind_withdrawal_details: 'A new withdrawal form. Give it a name: it asks what is needed and nothing more. It stays a draft until you put it online.'
+      shop_orders: 'What customers ordered, starting with what you still have to send or get ready. Choose an order to see it, print its packing slip or finish it; select several to do that at once.'
+      shop_delivery: 'How customers get their goods: sent or collected, what it costs and to which countries. The checkout offers those that are on.'
+      shop_delivery_add_details: 'A new way to deliver. Give it the name customers read and a price per group of countries.'
+      shop_delivery_edit_details: 'One way to deliver: its name, its price per group of countries and whether customers can choose it now. Orders placed already keep what they were.'
+      contact_groups: 'Groups of contacts that keep themselves up to date, such as who bought a product or has been away for months.'
+      contact_groups_add_details: 'A new group. Say who belongs in it; the right people are in it at once, and later too.'
+      contact_groups_edit_details: 'Who belongs in this group. Download it for a mailing, with only those who agreed to get one, or with everybody.'
+      contact_groups_edit_people: 'Who is in this group right now. Choose somebody to open the contact.'
     button: Help
     title: 'Help with this screen'
     close: Close

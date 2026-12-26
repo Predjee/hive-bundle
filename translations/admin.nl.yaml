@@ -2388,6 +2388,18 @@ yiggle_hive:
       catalog_setup_tabs: 'De tabbladen van het productformulier; elke eigenschap staat op één ervan.'
       catalog_setup_tabs_add_details: 'Een nieuw tabblad van het productformulier.'
       catalog_setup_tabs_edit_details: 'De naam en plaats van dit tabblad van het productformulier.'
+      forms_list_kind_checkout: 'De formulieren waarmee klanten bestellen. Eén per taal; de winkelwagen leidt naar het formulier dat online staat in de taal van de bezoeker.'
+      form_add_kind_checkout_details: 'Een nieuwe checkout. Geef hem een naam: de vragen die een bestelling nodig heeft staan er al in. Hij blijft een concept tot je hem online zet.'
+      forms_list_kind_withdrawal: 'De formulieren waarmee klanten een aankoop herroepen, zonder reden te geven. Zet een link ernaartoe in de voettekst van je site.'
+      form_add_kind_withdrawal_details: 'Een nieuw herroepingsformulier. Geef het een naam: het vraagt wat nodig is en niet meer. Het blijft een concept tot je het online zet.'
+      shop_orders: 'Wat klanten bestelden, te beginnen met wat je nog moet versturen of klaarzetten. Kies een bestelling om hem te bekijken, de pakbon te printen of hem af te ronden; selecteer er meer om dat in één keer te doen.'
+      shop_delivery: 'Hoe klanten hun spullen krijgen: verstuurd of opgehaald, wat het kost en naar welke landen. De checkout biedt aan wat aan staat.'
+      shop_delivery_add_details: 'Een nieuwe manier van leveren. Geef hem de naam die klanten lezen en een prijs per groep landen.'
+      shop_delivery_edit_details: 'Eén manier van leveren: de naam, de prijs per groep landen en of klanten hem nu kunnen kiezen. Bestellingen die er al zijn blijven zoals ze waren.'
+      contact_groups: 'Groepen contacten die zichzelf bijhouden, zoals wie een product kocht of al maanden niet is geweest.'
+      contact_groups_add_details: 'Een nieuwe groep. Zeg wie erin hoort; de juiste mensen komen er vanzelf in, nu en later.'
+      contact_groups_edit_details: 'Wie er in deze groep hoort. Download hem voor een mailing, met alleen wie daar toestemming voor gaf, of met iedereen.'
+      contact_groups_edit_people: 'Wie er nu in deze groep zit. Kies iemand om het contact te openen.'
     button: Hulp
     title: 'Hulp bij dit scherm'
     close: Sluiten

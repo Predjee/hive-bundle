@@ -44,7 +44,7 @@ class HelpPanel extends React.Component {
       h('div', { className: styles.header },
         h('h2', { id: TITLE_ID, ref: this.title, tabIndex: -1, className: styles.title }, t('title')),
         h(Button, { small: true, variant: 'ghost', icon: 'x', onClick: closeHelp }, t('close'))),
-      answer && introOf(answer) ? h('p', { className: styles.intro }, translate(introOf(answer))) : null,
+      introOf(answer, translate) === null ? null : h('p', { className: styles.intro }, introOf(answer, translate)),
       outline?.length > 0
         ? h('section', { className: styles.part },
           h('h3', { className: styles.heading }, t('on_this_screen')),

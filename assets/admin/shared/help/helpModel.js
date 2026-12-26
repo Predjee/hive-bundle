@@ -28,9 +28,12 @@ export function factsOf(answer) {
     }));
 }
 
-/** What the screen is for: a translation key, or null when the route gave none. */
-export function introOf(answer) {
-  return typeof answer?.intro === 'string' && answer.intro !== '' ? answer.intro : null;
+/** What the screen is for, or null when nobody wrote it, such as for a form kind of the project itself. */
+export function introOf(answer, translate) {
+  const key = answer?.intro;
+  const text = typeof key === 'string' && key !== '' ? translate(key) : null;
+
+  return text === key ? null : text;
 }
 
 export function topicsOf(answer) {

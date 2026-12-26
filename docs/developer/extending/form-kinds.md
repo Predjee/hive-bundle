@@ -21,7 +21,7 @@ their own menu item.
 | `Form\Application\Kind\StarterField` | One such field: step, name, type, label, settings. |
 | `Form\Application\Kind\StarterPlacement` | Whether it is required, its width and the checkbox it shows with. |
 | `Form\Application\Kind\RequiredStep` | A step every form of the kind keeps: a stable key, a first title and optionally its translation key. |
-| `Form\Application\Kind\FormKindNavigation` | The admin menu item: label translation key, Sulu icon, position. With `inMenu: false` your own Sulu admin places it. `emptyTitle` and `emptyText` are what its list says while there is no such form. |
+| `Form\Application\Kind\FormKindNavigation` | The admin menu item: label translation key, Sulu icon, position. With `inMenu: false` your own Sulu admin places it. `emptyTitle` and `emptyText` are what its list says while there is no such form. Its *Help* shows the `admin` translation `yiggle_hive.help.views.forms_list_kind_<key>`, once you add it. |
 | `Form\Domain\Model\FormInterface::getKind()` | The key of a form's kind, for your own code. |
 
 ## Registering a kind

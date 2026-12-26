@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\View\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\Loader\YamlFileLoader;
 use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
@@ -16,18 +17,27 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogAdmin;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogSetupViews;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CategoryViews;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\ProductViews;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\Admin\ContactGroupViews;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\Admin\CrmAdmin;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountViews;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Admin\InvoicingAdmin;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Admin\OrderingAdmin;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandAdmin;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Help\HelpAdmin;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\DeliveryViews;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\ShopAdmin;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Admin\HiveScreensAssertions;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 
 final class HiveScreensTest extends TestCase
 {
@@ -46,7 +56,7 @@ final class HiveScreensTest extends TestCase
         $locales = $this->createStub(ContentLocalesInterface::class);
         $locales->method('all')->willReturn(['en']);
         $admins = [
-            new FormAdmin($factory, $security),
+            new FormAdmin($factory, $security, kinds: self::kinds()),
             new SubmissionAdmin($factory, $security),
             new PaymentAdmin($factory, $security),
             new DiscountAdmin(new DiscountViews($factory), $security),
@@ -55,6 +65,8 @@ final class HiveScreensTest extends TestCase
             new ProcessingAdmin($factory, $security),
             new BrandAdmin($factory, $security),
             new CatalogAdmin($security, new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales)),
+            new ShopAdmin($security, new DeliveryViews($factory, $locales), $factory),
+            new CrmAdmin($security, $factory, new ContactGroupViews($factory)),
             new HelpAdmin(),
         ];
         usort($admins, static fn (Admin $a, Admin $b): int => $b::getPriority() <=> $a::getPriority());
@@ -64,6 +76,14 @@ final class HiveScreensTest extends TestCase
         }
 
         return array_map(static fn (\Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface $builder): View => $builder->getView(), array_values($collection->all()));
+    }
+
+    private static function kinds(): FormKindRegistry
+    {
+        return new FormKindRegistry(new ServiceLocator([
+            CheckoutFormKind::KEY => static fn (): CheckoutFormKind => new CheckoutFormKind(new BusinessProfile(new InMemoryShopSettings())),
+            WithdrawalFormKind::KEY => static fn (): WithdrawalFormKind => new WithdrawalFormKind(),
+        ]));
     }
 
     private static function translator(): Translator
