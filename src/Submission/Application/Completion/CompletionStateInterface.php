@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Completion;
 /**
  * @internal
  */
-interface CompletionStateInterface
+interface CompletionStateInterface extends FormEndedInterface
 {
     public function markCompleted(string $formId, ?CompletionSummary $summary = null): void;
 
@@ -22,11 +22,6 @@ interface CompletionStateInterface
     public function consumeHeldStatus(string $formId): ?CompletionStatus;
 
     public function getSummary(string $formId): ?CompletionSummary;
-
-    /**
-     * Whether the form shows how it ended instead of its steps; reading it forgets nothing.
-     */
-    public function hasEnded(string $formId): bool;
 
     /**
      * Forgets it once read.

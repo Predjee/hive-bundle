@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -34,9 +34,9 @@ final class Fulfilment
 
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: Order::class)]
+        #[ORM\OneToOne(targetEntity: OrderInterface::class)]
         #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        private Order $order,
+        private OrderInterface $order,
         #[ORM\Column(name: 'submission_uuid', length: 36)]
         private string $submissionUuid,
         #[ORM\Column(name: 'way', length: 20, enumType: DeliveryWay::class)]

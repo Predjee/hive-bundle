@@ -6,12 +6,11 @@ namespace Yiggle\Hive\Shop\Application\Withdrawal;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Domain\Event\OrderWithdrawnEvent;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionReference;
 
@@ -33,7 +32,7 @@ final readonly class RecordWithdrawal
     public function completed(SubmissionCompletedEvent $event): void
     {
         $submission = $event->submission;
-        if ($event->form->getKind() !== WithdrawalFormKind::KEY || ! $submission instanceof Submission) {
+        if ($event->form->getKind() !== WithdrawalFormKind::KEY) {
             return;
         }
         $order = $this->orderIn($submission);
@@ -46,7 +45,7 @@ final readonly class RecordWithdrawal
     /**
      * From any answer, so it does not matter how the editor names the fields.
      */
-    private function orderIn(SubmissionInterface $submission): ?Order
+    private function orderIn(SubmissionInterface $submission): ?OrderInterface
     {
         $emails = self::emails($submission);
         foreach (array_unique(array_filter(array_map(SubmissionReference::normalize(...), self::answers($submission)))) as $reference) {

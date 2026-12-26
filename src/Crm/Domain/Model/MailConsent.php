@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Crm\Domain\Model;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Somebody said yes to mailings: when, and to which words. It stays after a withdrawal, as proof of both.
@@ -32,9 +32,9 @@ final class MailConsent
     public function __construct(
         #[ORM\Column(name: 'contact_id', length: 64)]
         private string $contactId,
-        #[ORM\ManyToOne(targetEntity: Submission::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'SET NULL')]
-        private ?Submission $submission,
+        private ?SubmissionInterface $submission,
         #[ORM\Column(name: 'words', type: Types::TEXT)]
         private string $words,
         #[ORM\Column(name: 'locale', length: 15)]

@@ -43,6 +43,10 @@ class FormCostCenter
 Delete your rows when a form is removed for good, for example in a listener on the form's removal, or give the
 column a foreign key to `hive_forms.uuid` with `ON DELETE CASCADE` in your migration.
 
+Would you rather have a Doctrine relation? Name the interface as its target, and Doctrine finds the entity:
+`#[ORM\ManyToOne(targetEntity: FormInterface::class)]` with `#[ORM\JoinColumn(referencedColumnName: 'uuid', onDelete: 'CASCADE')]`.
+`SubmissionInterface` goes by `uuid` too, and `OrderInterface` and `OrderLineInterface` by `id`.
+
 ## Own settings in the form admin
 
 Every section on a form settings tab is a `Form\Application\Admin\Settings\FormSettingsSectionInterface` service

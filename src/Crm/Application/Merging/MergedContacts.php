@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Crm\Application\Merging;
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
+use Yiggle\Hive\Crm\Application\People\SamePersonInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactMerge;
 use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
 
@@ -15,7 +16,7 @@ use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
  *
  * @internal
  */
-final readonly class MergedContacts
+final readonly class MergedContacts implements SamePersonInterface
 {
     public function __construct(
         private ContactMergeRepositoryInterface $merges,
@@ -24,9 +25,7 @@ final readonly class MergedContacts
     ) {
     }
 
-    /**
-     * The contact that stands for the person: itself, or the one it was merged into.
-     */
+    #[\Override]
     public function headOf(string $contactId): string
     {
         while (($merge = $this->merges->of($contactId)) !== null) {
@@ -56,9 +55,7 @@ final readonly class MergedContacts
         return $heads;
     }
 
-    /**
-     * @return non-empty-list<string> the contact first, then all that were merged into it
-     */
+    #[\Override]
     public function allOf(string $contactId): array
     {
         $all = [$contactId];

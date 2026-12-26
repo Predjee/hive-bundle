@@ -9,6 +9,7 @@ use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Notification\Application\Mail\Admin\ConfirmationSubmissionListColumn;
 use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
+use Yiggle\Hive\Submission\Application\Answers\AnswersByRoleInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -23,7 +24,7 @@ final readonly class SenderOfSubmission
 
     public function __construct(
         private ConfirmationSubmissionListColumn $addresses,
-        private SubmissionAnswers $answers,
+        private AnswersByRoleInterface $answers,
         private PersonNameSubmissionListColumn $names,
         private FormsWithoutContactsInterface $without,
     ) {
@@ -51,7 +52,7 @@ final readonly class SenderOfSubmission
      */
     private function byRole(SubmissionInterface $submission): ?array
     {
-        $answers = $this->answers->byRole($submission);
+        $answers = $this->answers->of($submission);
         $first = $answers->text(FieldRole::FirstName, self::MAX_NAME_LENGTH);
         $last = $answers->text(FieldRole::LastName, self::MAX_NAME_LENGTH);
 

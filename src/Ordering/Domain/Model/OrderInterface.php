@@ -31,6 +31,8 @@ interface OrderInterface
      */
     public function getDeliveryAddress(): ?DeliveryAddress;
 
+    public function getBilling(): BillingDetails;
+
     public function getCurrency(): string;
 
     /**

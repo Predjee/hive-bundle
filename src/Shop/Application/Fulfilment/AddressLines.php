@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Symfony\Component\Intl\Countries;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
@@ -21,7 +20,7 @@ final readonly class AddressLines
     public static function of(OrderInterface $order, string $locale): array
     {
         $delivery = $order->getDeliveryAddress();
-        $billing = Order::of($order)->getBilling();
+        $billing = $order->getBilling();
         $country = $delivery->country ?? $order->getCustomer()->country;
         $lines = $delivery === null
             ? [$order->getCustomer()->companyName, $billing->name, $billing->street, trim($billing->postalCode . ' ' . $billing->city)]

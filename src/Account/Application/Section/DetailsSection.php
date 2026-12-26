@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Account\Application\Section;
 
 use Yiggle\Hive\Account\Application\Customer\Customer;
-use Yiggle\Hive\Crm\Application\Consent\MailConsents;
+use Yiggle\Hive\Crm\Application\Consent\MailingsInterface;
 
 /**
  * Who is logged in, whether they get mailings, and what is kept about them.
@@ -15,7 +15,7 @@ use Yiggle\Hive\Crm\Application\Consent\MailConsents;
 final readonly class DetailsSection implements AccountSectionInterface
 {
     public function __construct(
-        private MailConsents $consents,
+        private MailingsInterface $mailings,
     ) {
     }
 
@@ -40,13 +40,8 @@ final readonly class DetailsSection implements AccountSectionInterface
     #[\Override]
     public function view(Customer $customer, string $locale): array
     {
-        $consent = $this->consents->lastOf($customer->contactId);
-
         return [
-            'mailing' => $consent === null || $consent->getWithdrawnAt() !== null ? null : [
-                'words' => $consent->getWords(),
-                'url' => $this->consents->linkOf($customer->contactId),
-            ],
+            'mailing' => $this->mailings->of($customer->contactId),
         ];
     }
 }

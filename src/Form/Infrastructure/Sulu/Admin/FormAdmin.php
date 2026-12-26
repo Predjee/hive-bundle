@@ -16,6 +16,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormEditTabs;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormInsightsViews;
@@ -111,8 +112,8 @@ final class FormAdmin extends Admin
             $item = new NavigationItem($navigation->label);
             $item->setIcon($navigation->icon);
             $item->setPosition($navigation->position);
-            $item->setView(FormKindViews::listView($key));
-            $item->setChildViews([FormKindViews::addView($key), FormKindViews::addView($key) . '.details']);
+            $item->setView(FormKindScreens::listView($key));
+            $item->setChildViews([FormKindScreens::addView($key), FormKindScreens::addView($key) . '.details']);
             $navigationItemCollection->add($item);
         }
     }

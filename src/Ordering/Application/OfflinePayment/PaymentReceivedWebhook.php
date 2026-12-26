@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaymentReceivedEvent;
 
 /**
@@ -15,7 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPaymentReceivedEvent;
 final readonly class PaymentReceivedWebhook
 {
     public function __construct(
-        private WebhookTrigger $webhooks,
+        private WebhooksInterface $webhooks,
     ) {
     }
 

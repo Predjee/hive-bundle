@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Crm\Application\Linking;
 
 use Yiggle\Hive\Crm\Application\Organisations\NewOrganisation;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Submission\Application\Answers\AnswersByRoleInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -18,7 +19,7 @@ final readonly class OrganisationOfSender
     private const int MAX_NUMBER_LENGTH = 50;
 
     public function __construct(
-        private SubmissionAnswers $answers,
+        private AnswersByRoleInterface $answers,
     ) {
     }
 
@@ -27,7 +28,7 @@ final readonly class OrganisationOfSender
      */
     public function of(SubmissionInterface $submission): ?NewOrganisation
     {
-        $answers = $this->answers->byRole($submission);
+        $answers = $this->answers->of($submission);
         $name = $answers->text(FieldRole::CompanyName, self::MAX_NAME_LENGTH);
         $taxId = self::number($answers->text(FieldRole::TaxId, self::MAX_NUMBER_LENGTH));
         $registration = self::number($answers->text(FieldRole::ChamberOfCommerceNumber, self::MAX_NUMBER_LENGTH));

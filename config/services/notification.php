@@ -8,6 +8,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
+use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
+use Yiggle\Hive\Notification\Application\Mail\Branding\SiteBrandingInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
@@ -16,7 +18,9 @@ use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionAdminLinkInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Monitoring\DeliveryQueryInterface;
+use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
@@ -80,6 +84,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Notification/UserInterface/',
         ]);
 
+    $services->alias(SiteBrandingInterface::class, MailBrandingResolver::class);
+    $services->alias(WebhooksInterface::class, WebhookTrigger::class);
     $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
     $services->alias(DeliveryQueryInterface::class, DoctrineDeliveryQuery::class);
 

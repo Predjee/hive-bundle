@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
+            // Other parts of the bundle, and yours, relate to the interface.
+            'resolve_target_entities' => [
+                SubmissionInterface::class => Submission::class,
+            ],
             'mappings' => [
                 'YiggleHiveBundleSubmission' => [
                     'is_bundle' => false,

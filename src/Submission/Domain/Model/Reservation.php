@@ -48,9 +48,9 @@ final class Reservation
     private int $overLimit;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: Submission::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Submission $submission,
+        private SubmissionInterface $submission,
         ItemReference $item,
         int $quantity,
         \DateTimeImmutable $until,

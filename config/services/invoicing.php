@@ -16,6 +16,8 @@ use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoic
 use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinks;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinksInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
@@ -133,6 +135,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ]),
         ]);
 
+    $services->alias(InvoiceLinksInterface::class, InvoiceLinks::class);
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(EInvoiceDeliveryRepositoryInterface::class, EInvoiceDeliveryRepository::class);
     $services->alias(InvoiceListQueryInterface::class, InvoiceListQuery::class);

@@ -13,7 +13,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormKindViews;
+use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
@@ -88,8 +88,8 @@ final class ShopAdmin extends Admin
     {
         $item = new NavigationItem($label);
         $item->setPosition($position);
-        $item->setView(FormKindViews::listView($kind));
-        $item->setChildViews([FormKindViews::addView($kind), FormKindViews::addView($kind) . '.details']);
+        $item->setView(FormKindScreens::listView($kind));
+        $item->setChildViews([FormKindScreens::addView($kind), FormKindScreens::addView($kind) . '.details']);
         SalesNavigation::in($navigation)->addChild($item);
     }
 

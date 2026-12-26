@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Stock;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Shop\Domain\Event\StockRanLowEvent;
 
 /**
@@ -19,7 +19,7 @@ final readonly class TellAboutLowStock
 {
     public function __construct(
         private LowStockMailerInterface $mailer,
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
         private FormLocaleInterface $locale,
         private LoggerInterface $logger,
     ) {
@@ -28,8 +28,8 @@ final readonly class TellAboutLowStock
     #[AsEventListener]
     public function ranLow(StockRanLowEvent $event): void
     {
-        $to = $this->settings->find()?->invoicing()->invoiceEmail() ?? '';
-        if ($to === '') {
+        $to = $this->business->email();
+        if ($to === null) {
             return;
         }
 

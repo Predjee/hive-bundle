@@ -25,6 +25,10 @@ parameters:
         function: 8
 
     ignoreErrors:
+        # Relations between slices name the interface; doctrine.orm.resolve_target_entities fills in the entity.
+        -
+            identifier: doctrine.associationType
+            message: '#can contain Yiggle\\Hive\\\w+\\Domain\\Model\\(Form|Submission|Order)Interface(\|null)? but#'
         -
             identifiers:
                 - complexity.functionLike

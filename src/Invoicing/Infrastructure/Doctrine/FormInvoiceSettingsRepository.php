@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
@@ -42,7 +41,7 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
     {
         $entry = $this->entry($form);
         if ($entry === null) {
-            $this->getEntityManager()->persist(new FormInvoiceSettings(Form::of($form), $mode, $paymentTermDays));
+            $this->getEntityManager()->persist(new FormInvoiceSettings($form, $mode, $paymentTermDays));
 
             return;
         }
@@ -65,7 +64,7 @@ final class FormInvoiceSettingsRepository extends ServiceEntityRepository implem
             if ($reminders->isEmpty()) {
                 return;
             }
-            $entry = new FormInvoiceSettings(Form::of($form));
+            $entry = new FormInvoiceSettings($form);
             $this->getEntityManager()->persist($entry);
         }
 

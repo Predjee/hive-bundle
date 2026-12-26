@@ -12,7 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Account\Application\Login\AccountKeys;
 use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
-use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
+use Yiggle\Hive\Notification\Application\Mail\Branding\SiteBrandingInterface;
 
 /**
  * @internal
@@ -22,7 +22,7 @@ final readonly class LoginMailer implements LoginMailerInterface
     public function __construct(
         private MailerInterface $mailer,
         private TranslatorInterface $translator,
-        private MailBrandingResolver $branding,
+        private SiteBrandingInterface $branding,
         #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_email')]
         private string $fromEmail,
         #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_name')]

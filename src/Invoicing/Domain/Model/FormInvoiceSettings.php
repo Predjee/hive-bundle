@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -19,9 +18,9 @@ final class FormInvoiceSettings
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: Form::class)]
+        #[ORM\OneToOne(targetEntity: FormInterface::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Form $form,
+        private FormInterface $form,
         #[ORM\Column(name: 'invoice_mode', length: 20, enumType: InvoiceMode::class)]
         private InvoiceMode $mode = InvoiceMode::Off,
         // Empty for the shop's payment term.

@@ -8,9 +8,7 @@ use Sulu\Bundle\AudienceTargetingBundle\Rule\RuleInterface;
 use Sulu\Bundle\AudienceTargetingBundle\Rule\Type\SingleSelect;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
-use Yiggle\Hive\Crm\Application\Groups\GroupMembers;
-use Yiggle\Hive\Crm\Domain\Model\ContactGroup;
-use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
+use Yiggle\Hive\Crm\Application\Groups\ContactGroupsInterface;
 
 /**
  * For a target group of Sulu: whether the visitor is in a group of contacts, such as who bought a product.
@@ -23,8 +21,7 @@ final readonly class ContactGroupRule implements RuleInterface
 
     public function __construct(
         private CurrentCustomerInterface $customer,
-        private ContactGroupRepositoryInterface $groups,
-        private GroupMembers $members,
+        private ContactGroupsInterface $groups,
         private TranslatorInterface $translator,
     ) {
     }
@@ -37,9 +34,8 @@ final readonly class ContactGroupRule implements RuleInterface
     {
         $id = $options[self::ALIAS] ?? null;
         $customer = \is_string($id) ? $this->customer->get() : null;
-        $group = $customer === null ? null : $this->groups->get($id);
 
-        return $customer !== null && $group !== null && $this->members->has($group, $customer->contactId);
+        return $customer !== null && $this->groups->has($id, $customer->contactId);
     }
 
     #[\Override]
@@ -51,9 +47,9 @@ final readonly class ContactGroupRule implements RuleInterface
     #[\Override]
     public function getType(): SingleSelect
     {
-        return new SingleSelect(self::ALIAS, array_map(static fn (ContactGroup $group): array => [
-            'id' => $group->getId(),
-            'name' => $group->getName(),
-        ], $this->groups->all()));
+        return new SingleSelect(self::ALIAS, array_map(static fn (string $id, string $name): array => [
+            'id' => $id,
+            'name' => $name,
+        ], array_keys($this->groups->names()), $this->groups->names()));
     }
 }

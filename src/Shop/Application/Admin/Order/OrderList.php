@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Shop\Application\Admin\Order;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
@@ -68,7 +67,7 @@ final readonly class OrderList
         return [
             'id' => $submission->getUuid(),
             'reference' => $submission->getReference(),
-            'customer' => $order->getCustomer()->companyName ?? Order::of($order)->getBilling()->name,
+            'customer' => $order->getCustomer()->companyName ?? $order->getBilling()->name,
             'placedAt' => $order->getPlacedAt()->format(\DATE_ATOM),
             'amount' => $this->money->format($order->getTotal()->minor, $order->getCurrency(), $locale),
             'method' => $fulfilment?->getMethod(),

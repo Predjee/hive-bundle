@@ -11,8 +11,8 @@ use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\Answers\AnswersByRoleInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -23,7 +23,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class ConsentOfSender
 {
     public function __construct(
-        private SubmissionAnswers $answers,
+        private AnswersByRoleInterface $answers,
         private MailConsents $consents,
         private MailConsentRepositoryInterface $stored,
         private FormLocaleInterface $locale,
@@ -32,14 +32,14 @@ final readonly class ConsentOfSender
 
     public function keep(SubmissionInterface $submission, Person $person): void
     {
-        $isTicked = \in_array($this->answers->byRole($submission)->answer(FieldRole::MailConsent), [true, 1, '1', 'true', 'on', 'yes'], true);
+        $isTicked = \in_array($this->answers->of($submission)->answer(FieldRole::MailConsent), [true, 1, '1', 'true', 'on', 'yes'], true);
         if (! $isTicked || $this->isKept($submission, $person)) {
             return;
         }
         $form = $submission->answeredForm();
         $this->consents->give(new MailConsent(
             $person->id,
-            Submission::of($submission),
+            $submission,
             self::words($form),
             $this->locale->of($submission->getForm()),
             UrlOrigin::of($submission->getReturnUrl()),

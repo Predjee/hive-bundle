@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Account\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Account\Domain\Model\FormShownInAccount;
 use Yiggle\Hive\Account\Domain\Repository\ShownFormsInterface;
-use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -30,7 +29,7 @@ final readonly class DoctrineShownForms implements ShownFormsInterface
     public function add(FormInterface $form): void
     {
         if (! $this->contains($form)) {
-            $this->em->persist(new FormShownInAccount(Form::of($form)));
+            $this->em->persist(new FormShownInAccount($form));
         }
     }
 

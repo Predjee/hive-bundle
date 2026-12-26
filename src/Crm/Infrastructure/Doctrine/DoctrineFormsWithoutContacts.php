@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Crm\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Crm\Domain\Model\FormWithoutContacts;
 use Yiggle\Hive\Crm\Domain\Repository\FormsWithoutContactsInterface;
-use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -30,7 +29,7 @@ final readonly class DoctrineFormsWithoutContacts implements FormsWithoutContact
     public function add(FormInterface $form): void
     {
         if (! $this->contains($form)) {
-            $this->em->persist(new FormWithoutContacts(Form::of($form)));
+            $this->em->persist(new FormWithoutContacts($form));
         }
     }
 

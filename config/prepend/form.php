@@ -6,10 +6,15 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
+            // Other parts of the bundle, and yours, relate to the interface.
+            'resolve_target_entities' => [
+                FormInterface::class => Form::class,
+            ],
             'mappings' => [
                 'YiggleHiveBundleForm' => [
                     'is_bundle' => false,

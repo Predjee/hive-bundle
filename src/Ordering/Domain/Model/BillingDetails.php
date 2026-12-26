@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * Each part is null when the form did not ask it.
  *
- * @internal
+ * @api
  */
 #[ORM\Embeddable]
 final readonly class BillingDetails

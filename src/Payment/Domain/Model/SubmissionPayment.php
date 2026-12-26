@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Shared\Domain\Money\Money;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -54,9 +53,9 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     private ?\DateTimeImmutable $chargedBackAt = null;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: Submission::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Submission $submission,
+        private SubmissionInterface $submission,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
         private int $amountMinor,
         string $currency,

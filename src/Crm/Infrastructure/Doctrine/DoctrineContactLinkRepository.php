@@ -6,17 +6,18 @@ namespace Yiggle\Hive\Crm\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Yiggle\Hive\Crm\Application\Linking\ContactSubmissionsInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Model\FormWithoutContacts;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal
  */
-final readonly class DoctrineContactLinkRepository implements ContactLinkRepositoryInterface
+final readonly class DoctrineContactLinkRepository implements ContactLinkRepositoryInterface, ContactSubmissionsInterface
 {
     public function __construct(
         private EntityManagerInterface $em,
@@ -39,7 +40,7 @@ final readonly class DoctrineContactLinkRepository implements ContactLinkReposit
     #[\Override]
     public function submissionsOf(array $contactIds, bool $onlyOrders, array $deniedForms, int $page, int $limit): array
     {
-        /** @var list<Submission> $submissions */
+        /** @var list<SubmissionInterface> $submissions */
         $submissions = $this->sent($contactIds, $onlyOrders, $deniedForms)
             ->select('submission', 'form')
             ->orderBy('submission.createdAt', 'DESC')
@@ -63,7 +64,7 @@ final readonly class DoctrineContactLinkRepository implements ContactLinkReposit
     {
         $query = $this->em->createQueryBuilder()
             ->select('submission.uuid')
-            ->from(Submission::class, 'submission')
+            ->from(SubmissionInterface::class, 'submission')
             ->andWhere('submission.progress.status = :completed')
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . ContactLink::class . ' link WHERE link.submission = submission)')
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . FormWithoutContacts::class . ' without WHERE without.form = submission.form)')
@@ -84,18 +85,24 @@ final readonly class DoctrineContactLinkRepository implements ContactLinkReposit
     private function sent(array $contactIds, bool $onlyOrders, array $deniedForms): QueryBuilder
     {
         $query = $this->em->createQueryBuilder()
-            ->from(Submission::class, 'submission')
+            ->from(SubmissionInterface::class, 'submission')
             ->join('submission.form', 'form')
             ->join(ContactLink::class, 'link', 'WITH', 'link.submission = submission')
             ->andWhere('link.contactId IN (:contacts)')
             ->setParameter('contacts', $contactIds);
         if ($onlyOrders) {
-            $query->andWhere('EXISTS (SELECT 1 FROM ' . Order::class . ' o WHERE o.submission = submission)');
+            $query->andWhere('EXISTS (SELECT 1 FROM ' . OrderInterface::class . ' o WHERE o.submission = submission)');
         }
         if ($deniedForms !== []) {
             $query->andWhere('form.uuid NOT IN (:denied)')->setParameter('denied', $deniedForms);
         }
 
         return $query;
+    }
+
+    #[\Override]
+    public function latestOf(array $contactIds, bool $onlyOrders, int $limit): array
+    {
+        return $this->submissionsOf($contactIds, $onlyOrders, [], 1, $limit);
     }
 }

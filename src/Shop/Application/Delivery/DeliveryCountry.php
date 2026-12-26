@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Delivery;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Shop\BusinessDetails;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 
 /**
  * Where the goods go: the delivery address, else the billing address, else the shop's own country.
@@ -18,7 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 final readonly class DeliveryCountry
 {
     public function __construct(
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
     ) {
     }
 
@@ -34,6 +33,6 @@ final readonly class DeliveryCountry
 
     public function own(): string
     {
-        return $this->settings->find()?->business()->country() ?? BusinessDetails::DEFAULT_COUNTRY;
+        return $this->business->country();
     }
 }

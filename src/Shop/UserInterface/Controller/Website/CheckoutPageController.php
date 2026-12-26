@@ -17,7 +17,7 @@ use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
-use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
+use Yiggle\Hive\Submission\Application\Completion\FormEndedInterface;
 
 /**
  * The checkout form on a page of its own. A cart with something left to tell goes back to the cart, except while the
@@ -35,7 +35,7 @@ final class CheckoutPageController extends AbstractController
     public function __construct(
         private readonly ShopFormsInterface $forms,
         private readonly CartReader $carts,
-        private readonly CompletionStateInterface $completion,
+        private readonly FormEndedInterface $completion,
         private readonly CartCookie $cookie,
         private readonly CartUrls $urls,
     ) {

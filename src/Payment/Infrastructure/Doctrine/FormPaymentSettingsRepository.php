@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Payment\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
@@ -78,7 +77,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     {
         $entry = $this->entry($form);
         if ($entry === null) {
-            $this->getEntityManager()->persist(new FormPaymentSettings(Form::of($form), $settings));
+            $this->getEntityManager()->persist(new FormPaymentSettings($form, $settings));
 
             return;
         }

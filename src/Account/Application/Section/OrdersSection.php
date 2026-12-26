@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Account\Application\Section;
 
 use Yiggle\Hive\Account\Application\Customer\Customer;
-use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Crm\Application\Linking\ContactSubmissionsInterface;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLink;
+use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinksInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\Delivery;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * What somebody ordered, from the checkout and from forms with prices.
@@ -26,11 +26,10 @@ final readonly class OrdersSection implements AccountSectionInterface
     private const int LATEST = 50;
 
     public function __construct(
-        private ContactLinkRepositoryInterface $links,
+        private ContactSubmissionsInterface $sent,
         private OrderPayLink $payLink,
         private ?OrdersOfSubmissionsInterface $orders = null,
-        private ?InvoiceRepositoryInterface $invoices = null,
-        private ?InvoiceLinkGeneratorInterface $invoiceLinks = null,
+        private ?InvoiceLinksInterface $invoices = null,
         private ?DeliveriesInterface $deliveries = null,
     ) {
     }
@@ -59,10 +58,10 @@ final readonly class OrdersSection implements AccountSectionInterface
         if ($this->orders === null) {
             return null;
         }
-        $submissions = $this->links->submissionsOf($customer->contactIds, true, [], 1, self::LATEST);
-        $uuids = array_map(static fn (\Yiggle\Hive\Submission\Domain\Model\Submission $submission): string => $submission->getUuid(), $submissions);
+        $submissions = $this->sent->latestOf($customer->contactIds, true, self::LATEST);
+        $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);
         $orders = $this->orders->ordersOf($uuids);
-        $invoices = $this->invoices?->forSubmissions($uuids) ?? [];
+        $invoices = $this->invoices?->ofSubmissions($uuids) ?? [];
         $deliveries = $this->deliveries?->ofSubmissions($uuids) ?? [];
 
         return [
@@ -71,7 +70,7 @@ final readonly class OrdersSection implements AccountSectionInterface
     }
 
     /**
-     * @param list<InvoiceInterface> $invoices
+     * @param list<InvoiceLink> $invoices
      *
      * @return array<string, mixed>
      */
@@ -88,10 +87,7 @@ final readonly class OrdersSection implements AccountSectionInterface
             'payUrl' => $this->payLink->of($order),
             'delivery' => $delivery?->state->value,
             'trackingUrl' => $delivery?->trackingUrl,
-            'invoices' => array_values(array_filter(array_map(fn (InvoiceInterface $invoice): array => [
-                'number' => $invoice->getNumber(),
-                'url' => $this->invoiceLinks?->generate($invoice),
-            ], $invoices), static fn (array $invoice): bool => $invoice['url'] !== null)),
+            'invoices' => $invoices,
         ];
     }
 

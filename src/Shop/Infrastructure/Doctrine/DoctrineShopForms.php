@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
@@ -37,7 +37,7 @@ final readonly class DoctrineShopForms implements ShopFormsInterface
         /** @var list<array{id: string, title: string, locale: ?string, currency: ?string}> $rows */
         $rows = $this->em->createQueryBuilder()
             ->select('form.uuid AS id', 'form.title AS title', 'form.submissionSettings.locale AS locale', 'payment.settings.currency AS currency')
-            ->from(Form::class, 'form')
+            ->from(FormInterface::class, 'form')
             ->leftJoin(FormPaymentSettings::class, 'payment', 'WITH', 'payment.form = form')
             ->where('form.kind = :kind')
             ->andWhere('form.published = true')

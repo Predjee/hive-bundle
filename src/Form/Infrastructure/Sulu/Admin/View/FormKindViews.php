@@ -8,6 +8,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
@@ -24,16 +25,6 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
         private FormsWorkspace $workspace,
         private FormKindRegistry $kinds,
     ) {
-    }
-
-    public static function listView(string $key): string
-    {
-        return FormAdminKeys::LIST_VIEW . '.kind.' . $key;
-    }
-
-    public static function addView(string $key): string
-    {
-        return FormAdminKeys::ADD_VIEW . '.kind.' . $key;
     }
 
     /**
@@ -55,20 +46,20 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
 
     private function addList(ViewCollection $views, string $key, FormKindInterface $kind): void
     {
-        $views->add($this->workspace->view(self::listView($key), '/form-kinds/' . $key, $kind->label(), self::addView($key), $key));
+        $views->add($this->workspace->view(FormKindScreens::listView($key), '/form-kinds/' . $key, $kind->label(), FormKindScreens::addView($key), $key));
     }
 
     private function addAdd(ViewCollection $views, string $key): void
     {
         $views->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(self::addView($key), '/form-kinds/' . $key . '/add', 'sulu_admin.resource_tabs')
+                ->createViewBuilder(FormKindScreens::addView($key), '/form-kinds/' . $key . '/add', 'sulu_admin.resource_tabs')
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
-                ->setOption('backView', self::listView($key))
+                ->setOption('backView', FormKindScreens::listView($key))
         );
         $views->add(
             $this->viewBuilderFactory
-                ->createFormViewBuilder(self::addView($key) . '.details', '/details')
+                ->createFormViewBuilder(FormKindScreens::addView($key) . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_ADD_OF_KIND)
                 ->setTabTitle('yiggle_hive.form.tabs.settings')
@@ -77,7 +68,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
                 ])
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
-                ->setParent(self::addView($key))
+                ->setParent(FormKindScreens::addView($key))
         );
     }
 }

@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
 use Yiggle\Hive\Notification\Application\Webhook\Port\OfferedWebhookEventsInterface;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 use Yiggle\Hive\Shop\Domain\Event\OrderFulfilmentChangedEvent;
 use Yiggle\Hive\Shop\Domain\Event\OrderWithdrawnEvent;
 
@@ -17,7 +17,7 @@ use Yiggle\Hive\Shop\Domain\Event\OrderWithdrawnEvent;
 final readonly class ShopWebhooks implements OfferedWebhookEventsInterface
 {
     public function __construct(
-        private WebhookTrigger $webhooks,
+        private WebhooksInterface $webhooks,
     ) {
     }
 

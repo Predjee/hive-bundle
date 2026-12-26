@@ -11,14 +11,14 @@ use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactTracesInterface;
 use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataInterface;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Everything that is kept about one person, whichever of their contacts it is with: to show them, or to erase.
  *
  * @internal
  */
-final readonly class PersonalDataOfContact
+final readonly class PersonalDataOfContact implements PersonalDataExportInterface
 {
     public function __construct(
         private MergedContacts $merged,
@@ -31,7 +31,7 @@ final readonly class PersonalDataOfContact
     }
 
     /**
-     * @return list<Submission>
+     * @return list<SubmissionInterface>
      */
     public function submissionsOf(string $contactId): array
     {
@@ -41,6 +41,7 @@ final readonly class PersonalDataOfContact
     /**
      * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, submissions: list<array<string, mixed>>}
      */
+    #[\Override]
     public function export(string $contactId): array
     {
         $contacts = $this->contactsOf($contactId);

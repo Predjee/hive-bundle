@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Submission\Domain\Model;
  * Random rather than a sequence, so it does not reveal how many people registered; the alphabet leaves out look-alikes
  * (0/O, 1/I/L, U/V).
  *
- * @internal
+ * @api
  */
 final readonly class SubmissionReference implements \Stringable
 {

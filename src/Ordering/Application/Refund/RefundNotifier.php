@@ -8,7 +8,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
@@ -21,7 +21,7 @@ final readonly class RefundNotifier
 {
     public function __construct(
         private MessageBusInterface $bus,
-        private WebhookTrigger $webhooks,
+        private WebhooksInterface $webhooks,
     ) {
     }
 

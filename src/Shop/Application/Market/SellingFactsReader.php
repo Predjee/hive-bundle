@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Shop\Application\Market;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutQuestions;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
@@ -25,7 +25,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 final readonly class SellingFactsReader
 {
     public function __construct(
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
         private DeliveryMethodRepositoryInterface $delivery,
         private ShopFormsInterface $shopForms,
         private FormRepositoryInterface $forms,
@@ -39,15 +39,14 @@ final readonly class SellingFactsReader
      */
     public function read(): ?SellingFacts
     {
-        $settings = $this->settings->find();
         $checkouts = array_keys($this->shopForms->online(CheckoutFormKind::KEY));
-        if ($settings === null || $checkouts === []) {
+        if (! $this->business->isSetUp() || $checkouts === []) {
             return null;
         }
 
         return new SellingFacts(
-            $this->countries($settings->business()->country(), $settings->tax()->salesRegion()),
-            $settings->tax()->buyers() !== Buyers::Businesses,
+            $this->countries($this->business->country(), $this->business->salesRegion()),
+            $this->business->buyers() !== Buyers::Businesses,
             $this->shopForms->online(WithdrawalFormKind::KEY) !== [],
             array_all($checkouts, $this->mailsDocuments(...)),
             $this->lowestPriceDays,
@@ -57,7 +56,7 @@ final readonly class SellingFactsReader
     /**
      * @return list<string>
      */
-    private function countries(string $home, ?SalesRegion $region): array
+    private function countries(string $home, SalesRegion $region): array
     {
         if ($region !== SalesRegion::Abroad) {
             return [$home];

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Crm\Domain\Model;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Which contact sent a submission. What they did is read from the submissions and orders themselves, so it goes when those go.
@@ -20,9 +20,9 @@ final class ContactLink
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: Submission::class)]
+        #[ORM\OneToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Submission $submission,
+        private SubmissionInterface $submission,
         #[ORM\Column(name: 'contact_id', length: 64)]
         private string $contactId,
         #[ORM\Column(name: 'linked_at', type: Types::DATETIME_IMMUTABLE)]
@@ -30,7 +30,7 @@ final class ContactLink
     ) {
     }
 
-    public function getSubmission(): Submission
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }

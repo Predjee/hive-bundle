@@ -9,8 +9,8 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Crm\Application\Groups\ContactFactsInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 
 /**
@@ -50,7 +50,7 @@ final readonly class DoctrineContactFacts implements ContactFactsInterface
     {
         $query = $this->links($among)
             ->select('link.contactId AS contact', 'purchase.currency AS currency', 'SUM(purchase.totalMinor) AS minor')
-            ->innerJoin(Order::class, 'purchase', Join::WITH, 'purchase.submission = submission')
+            ->innerJoin(OrderInterface::class, 'purchase', Join::WITH, 'purchase.submission = submission')
             ->andWhere('purchase.lifecycle.state IN (:bought)')
             ->setParameter('bought', [OrderState::Paid, OrderState::PartiallyRefunded])
             ->groupBy('link.contactId', 'purchase.currency');
@@ -58,7 +58,7 @@ final readonly class DoctrineContactFacts implements ContactFactsInterface
             $query->andWhere('purchase.placedAt >= :since')->setParameter('since', $since);
         }
         if ($itemReferences !== null) {
-            $query->andWhere('EXISTS (SELECT 1 FROM ' . OrderLine::class . ' line WHERE line.order = purchase AND line.origin.itemReference IN (:items))')
+            $query->andWhere('EXISTS (SELECT 1 FROM ' . OrderLineInterface::class . ' line WHERE line.order = purchase AND line.origin.itemReference IN (:items))')
                 ->setParameter('items', $itemReferences);
         }
         /** @var list<array{contact: string, currency: string, minor: int|string}> $rows */

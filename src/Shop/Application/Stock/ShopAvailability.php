@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Application\Availability\ReleasesUnitsInterface;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -150,9 +150,9 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         return $reservation;
     }
 
-    private function submission(string $uuid): Submission
+    private function submission(string $uuid): SubmissionInterface
     {
-        return Submission::of($this->submissions->findByUuid($uuid) ?? throw new \InvalidArgumentException(\sprintf('Submission "%s" is not stored.', $uuid)));
+        return $this->submissions->findByUuid($uuid) ?? throw new \InvalidArgumentException(\sprintf('Submission "%s" is not stored.', $uuid));
     }
 
     private function giveBack(Reservation $reservation, string $itemId, int $quantity): void

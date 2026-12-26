@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
@@ -47,12 +47,12 @@ final class DoctrineWithdrawalRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
-    public function orderWithReference(string $reference): ?Order
+    public function orderWithReference(string $reference): ?OrderInterface
     {
-        /** @var Order|null */
+        /** @var OrderInterface|null */
         return $this->getEntityManager()->createQueryBuilder()
             ->select('o', 'submission')
-            ->from(Order::class, 'o')
+            ->from(OrderInterface::class, 'o')
             ->join('o.submission', 'submission')
             ->where('submission.reference = :reference')
             ->setParameter('reference', $reference)

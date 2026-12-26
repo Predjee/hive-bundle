@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\UserInterface\Website;
 
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
  * What a visitor reads about VAT beside a price.
@@ -15,7 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 final readonly class ShownTax
 {
     public function __construct(
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
     ) {
     }
 
@@ -27,11 +27,10 @@ final readonly class ShownTax
      */
     public function shown(): ?string
     {
-        $tax = $this->settings->find()?->tax();
-        if ($tax !== null && ! $tax->chargesTax()) {
+        if (! $this->business->chargesTax()) {
             return null;
         }
 
-        return $tax?->buyers() === Buyers::Businesses ? 'excluded' : 'included';
+        return $this->business->buyers() === Buyers::Businesses ? 'excluded' : 'included';
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * A customer who withdrew from an order, or from part of it: the submission of the withdrawal form holds their words.
@@ -30,21 +30,21 @@ final class Withdrawal
 
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: Submission::class)]
+        #[ORM\OneToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Submission $submission,
-        #[ORM\ManyToOne(targetEntity: Order::class)]
+        private SubmissionInterface $submission,
+        #[ORM\ManyToOne(targetEntity: OrderInterface::class)]
         #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-        private Order $order,
+        private OrderInterface $order,
     ) {
     }
 
-    public function getSubmission(): Submission
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }
 
-    public function getOrder(): Order
+    public function getOrder(): OrderInterface
     {
         return $this->order;
     }

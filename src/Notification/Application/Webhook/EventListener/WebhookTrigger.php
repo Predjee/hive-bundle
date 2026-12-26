@@ -9,6 +9,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCancelledEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
@@ -19,7 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class WebhookTrigger
+final readonly class WebhookTrigger implements WebhooksInterface
 {
     public function __construct(
         private MessageBusInterface $bus,
@@ -44,11 +45,7 @@ final readonly class WebhookTrigger
         $this->queue($event->form, $event->submission, WebhookEvent::Cancelled);
     }
 
-    /**
-     * Other contexts call this for their events.
-     *
-     * @param string|null $occurrence tells repeated events of one submission apart, such as the second refund
-     */
+    #[\Override]
     public function queue(FormInterface $form, SubmissionInterface $submission, WebhookEvent $event, ?string $occurrence = null): void
     {
         foreach ($form->getWebhooks() as $webhook) {

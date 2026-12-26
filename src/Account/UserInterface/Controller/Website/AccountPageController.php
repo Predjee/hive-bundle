@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
 use Yiggle\Hive\Account\Application\Section\AccountSections;
-use Yiggle\Hive\Crm\Application\Forgetting\PersonalDataOfContact;
+use Yiggle\Hive\Crm\Application\Forgetting\PersonalDataExportInterface;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
@@ -31,7 +31,7 @@ final class AccountPageController extends AbstractController
     public function __construct(
         private readonly CurrentCustomerInterface $customer,
         private readonly AccountSections $sections,
-        private readonly PersonalDataOfContact $personalData,
+        private readonly PersonalDataExportInterface $personalData,
     ) {
     }
 

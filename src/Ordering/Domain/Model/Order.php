@@ -10,7 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
@@ -73,9 +72,9 @@ final class Order implements OrderInterface
      * @internal orders are placed by the bundle together with their submission
      */
     public function __construct(
-        #[ORM\OneToOne(targetEntity: Submission::class)]
+        #[ORM\OneToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', unique: true, nullable: false, onDelete: 'CASCADE')]
-        private Submission $submission,
+        private SubmissionInterface $submission,
         string $currency,
         array $lines,
         #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
@@ -104,9 +103,6 @@ final class Order implements OrderInterface
         $this->totalMinor += $line->getGrossMinor();
     }
 
-    /**
-     * Only the bundle implements the interface.
-     */
     public static function of(OrderInterface $order): self
     {
         return $order instanceof self ? $order : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $order::class));
@@ -127,6 +123,7 @@ final class Order implements OrderInterface
         return $this->customer;
     }
 
+    #[\Override]
     public function getBilling(): BillingDetails
     {
         return $this->billing;

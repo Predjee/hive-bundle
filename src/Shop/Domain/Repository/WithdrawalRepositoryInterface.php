@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Domain\Repository;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
 
 /**
@@ -22,7 +22,7 @@ interface WithdrawalRepositoryInterface
      */
     public function of(string $submissionUuid): ?Withdrawal;
 
-    public function orderWithReference(string $reference): ?Order;
+    public function orderWithReference(string $reference): ?OrderInterface;
 
     /**
      * @param list<string> $orderIds

@@ -25,6 +25,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **The price per kilo, litre or metre**, beside the price in lists and on the product's page.
 - **On a phone the whole order is right above the last button**, with delivery in it, instead of on top.
 - `shop.lowest_price_days` and `shop.price_units`, for markets with other habits.
+- **More answers to ask for.** What the business settings say (`BusinessProfileInterface`), who is in a group of contacts (`ContactGroupsInterface`),
+  what somebody sent (`ContactSubmissionsInterface`), the invoices of an order (`InvoiceLinksInterface`), how far it is (`DeliveriesInterface`) and
+  where to pay again (`PayAgainInterface`). Your own Doctrine entities can relate to `FormInterface`, `SubmissionInterface` and `OrderInterface`.
 - **Properties only you see**, such as a supplier or a note, with *Visitors see it* off.
 - **An import that takes names.** Choices are read by name too, and new ones are added when you ask. A refusal says which value and column.
 - **Your own numbers.** `catalog.page_size`, `catalog.linked_products`, `catalog.picture_format` and `shop.cart_offers`.

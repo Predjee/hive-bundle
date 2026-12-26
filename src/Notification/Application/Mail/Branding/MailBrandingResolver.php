@@ -17,7 +17,7 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandLogo;
 /**
  * @internal The brand of a form's mails, with its footer text and template.
  */
-final readonly class MailBrandingResolver
+final readonly class MailBrandingResolver implements SiteBrandingInterface
 {
     public function __construct(
         private MailTemplateRegistry $templates,
@@ -50,9 +50,7 @@ final readonly class MailBrandingResolver
         );
     }
 
-    /**
-     * For a mail that is about no form.
-     */
+    #[\Override]
     public function ofSite(?string $origin, string $locale): ResolvedMailBranding
     {
         $brand = $this->brands->resolve(new BrandContext(BrandChannel::Mail));

@@ -11,7 +11,6 @@ use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\Person;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -40,7 +39,7 @@ final readonly class ChooseContactMessageHandler
         if ($submission === null || $person === null) {
             return null;
         }
-        $link = $this->links->ofSubmission($message->submissionUuid) ?? new ContactLink(Submission::of($submission), $person->id, $this->clock->now());
+        $link = $this->links->ofSubmission($message->submissionUuid) ?? new ContactLink($submission, $person->id, $this->clock->now());
         $link->moveTo($person->id, $this->clock->now());
         $this->links->save($link);
 

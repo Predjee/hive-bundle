@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Domain\Repository;
 
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -20,7 +20,7 @@ interface ContactLinkRepositoryInterface
      * @param list<string> $contactIds  of one person
      * @param list<string> $deniedForms uuids
      *
-     * @return list<Submission> newest first
+     * @return list<SubmissionInterface> newest first
      */
     public function submissionsOf(array $contactIds, bool $onlyOrders, array $deniedForms, int $page, int $limit): array;
 

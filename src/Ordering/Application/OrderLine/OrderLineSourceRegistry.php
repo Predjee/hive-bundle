@@ -19,7 +19,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-final class OrderLineSourceRegistry implements ResetInterface
+final class OrderLineSourceRegistry implements OrderLinesInterface, ResetInterface
 {
     public const string KINDS_PARAMETER = 'yiggle_hive.order_line_source_kinds';
 
@@ -46,11 +46,7 @@ final class OrderLineSourceRegistry implements ResetInterface
         return array_any($this->kinds, fn (string $sourceKind, $key): bool => $sourceKind === $kind && $this->sources->has($key));
     }
 
-    /**
-     * @param array<string, mixed>|null $answers per step uuid, without the answers of hidden fields
-     *
-     * @return array<string, list<SourceLine>>
-     */
+    #[\Override]
     public function linesFor(FormInterface $form, string $currency, ?array $answers = null): array
     {
         $key = $form->getUuid() . '|' . $currency;

@@ -2,25 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Crm\Application\Linking;
+namespace Yiggle\Hive\Submission\Application\Answers;
 
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * What a submission answered to the fields the sender saw.
- *
  * @internal
  */
-final readonly class SubmissionAnswers
+final readonly class AnswersByRole implements AnswersByRoleInterface
 {
     public function __construct(
         private ConditionEvaluatorInterface $conditions,
     ) {
     }
 
-    public function byRole(SubmissionInterface $submission): RoleAnswers
+    #[\Override]
+    public function of(SubmissionInterface $submission): RoleAnswers
     {
         $form = $submission->getForm();
         $data = $submission->getData();

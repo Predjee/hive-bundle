@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLinesInterface;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CartView;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
@@ -38,7 +38,7 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
     public function __construct(
         private CurrentCartInterface $current,
         private CartReader $carts,
-        private OrderLineSourceRegistry $lines,
+        private OrderLinesInterface $lines,
         private FormLocaleInterface $locale,
         private FormPaymentProfileInterface $payments,
         private LoggerInterface $logger,

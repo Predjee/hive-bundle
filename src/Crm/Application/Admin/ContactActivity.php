@@ -10,7 +10,6 @@ use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -49,10 +48,10 @@ final readonly class ContactActivity
             'count' => $this->links->countOf($contactIds, $key === self::ORDERS, $deniedForms),
         ], $this->orders === null ? [self::ALL] : [self::ALL, self::ORDERS]);
         $submissions = $this->links->submissionsOf($contactIds, $view === self::ORDERS, $deniedForms, $page, $limit);
-        $orders = $this->orders?->ordersOf(array_map(static fn (Submission $submission): string => $submission->getUuid(), $submissions)) ?? [];
+        $orders = $this->orders?->ordersOf(array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions)) ?? [];
 
         return [
-            'rows' => array_map(fn (Submission $submission): array => $this->row($submission, $orders[$submission->getUuid()] ?? null, $locale), $submissions),
+            'rows' => array_map(fn (SubmissionInterface $submission): array => $this->row($submission, $orders[$submission->getUuid()] ?? null, $locale), $submissions),
             'total' => array_column($counts, 'count', 'key')[$view] ?? 0,
             'counts' => $counts,
         ];

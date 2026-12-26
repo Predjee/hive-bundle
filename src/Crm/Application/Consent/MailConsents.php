@@ -19,7 +19,7 @@ use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
  *
  * @internal
  */
-final readonly class MailConsents implements MailConsentsInterface
+final readonly class MailConsents implements MailConsentsInterface, MailingsInterface
 {
     public function __construct(
         private MailConsentRepositoryInterface $consents,
@@ -61,6 +61,14 @@ final readonly class MailConsents implements MailConsentsInterface
         $consent = $this->lastOf($contactId);
 
         return $consent === null ? null : $this->link->of($consent);
+    }
+
+    #[\Override]
+    public function of(string $contactId): ?Mailing
+    {
+        $consent = $this->lastOf($contactId);
+
+        return $consent === null || $consent->getWithdrawnAt() !== null ? null : new Mailing($consent->getWords(), $this->link->of($consent));
     }
 
     public function give(MailConsent $consent, Person $person): void

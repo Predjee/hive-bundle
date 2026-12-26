@@ -7,12 +7,20 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Crm\Application\Consent\MailConsents;
 use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
+use Yiggle\Hive\Crm\Application\Consent\MailingsInterface;
 use Yiggle\Hive\Crm\Application\Consent\WithdrawLinkInterface;
+use Yiggle\Hive\Crm\Application\Forgetting\PersonalDataExportInterface;
+use Yiggle\Hive\Crm\Application\Forgetting\PersonalDataOfContact;
 use Yiggle\Hive\Crm\Application\Groups\ContactFactsInterface;
+use Yiggle\Hive\Crm\Application\Groups\ContactGroups;
+use Yiggle\Hive\Crm\Application\Groups\ContactGroupsInterface;
+use Yiggle\Hive\Crm\Application\Linking\ContactSubmissionsInterface;
 use Yiggle\Hive\Crm\Application\Linking\Message\LinkContact;
+use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Application\Organisations\NoOrganisations;
 use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
+use Yiggle\Hive\Crm\Application\People\SamePersonInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactMergeRepositoryInterface;
@@ -54,6 +62,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Crm/Infrastructure/Sulu/',
             ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Crm/UserInterface/Controller/Admin/']),
         ]);
+    $services->alias(MailingsInterface::class, MailConsents::class);
+    $services->alias(PersonalDataExportInterface::class, PersonalDataOfContact::class);
+    $services->alias(ContactGroupsInterface::class, ContactGroups::class);
+    $services->alias(ContactSubmissionsInterface::class, DoctrineContactLinkRepository::class);
+    $services->alias(SamePersonInterface::class, MergedContacts::class);
     $services->alias(ContactLinkRepositoryInterface::class, DoctrineContactLinkRepository::class);
     $services->alias(ContactMergeRepositoryInterface::class, DoctrineContactMergeRepository::class);
     $services->alias(FormsWithoutContactsInterface::class, DoctrineFormsWithoutContacts::class);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * A form whose senders become no contacts, such as a poll or a complaint. A form without one does make contacts.
@@ -18,13 +18,13 @@ final class FormWithoutContacts
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: Form::class)]
+        #[ORM\OneToOne(targetEntity: FormInterface::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private Form $form,
+        private FormInterface $form,
     ) {
     }
 
-    public function getForm(): Form
+    public function getForm(): FormInterface
     {
         return $this->form;
     }

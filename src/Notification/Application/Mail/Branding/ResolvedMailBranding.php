@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Branding;
 
 /**
- * @internal
+ * @api
  */
 final readonly class ResolvedMailBranding
 {

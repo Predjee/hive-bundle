@@ -9,12 +9,16 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Mailer\MailerInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLinesInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderHandoverRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
@@ -95,6 +99,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ordering/UserInterface/Controller/Admin/',
         ]);
 
+    $services->alias(OrderLinesInterface::class, OrderLineSourceRegistry::class);
+    $services->alias(BusinessProfileInterface::class, BusinessProfile::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(OrderStoreInterface::class, OrderRepository::class);
     $services->alias(OrdersElsewhereInterface::class, OrdersElsewhereQuery::class);

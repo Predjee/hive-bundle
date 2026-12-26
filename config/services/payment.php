@@ -13,6 +13,8 @@ use Yiggle\Hive\Payment\Application\Admin\Inbox\ChargedBackSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
+use Yiggle\Hive\Payment\Application\PayAgain;
+use Yiggle\Hive\Payment\Application\PayAgainInterface;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiator;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
@@ -93,6 +95,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->set(PaymentProviderRegistry::class)->public();
 
+    $services->alias(PayAgainInterface::class, PayAgain::class);
     $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
     $services->alias(FormPaymentProfileInterface::class, FormPaymentProfile::class);
     $services->alias(PaymentInitiatorInterface::class, PaymentInitiator::class);

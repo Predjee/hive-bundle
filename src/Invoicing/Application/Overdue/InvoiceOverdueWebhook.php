@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Invoicing\Application\Overdue;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceOverdueEvent;
-use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
+use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
 
 /**
  * @internal
@@ -15,7 +15,7 @@ use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
 final readonly class InvoiceOverdueWebhook
 {
     public function __construct(
-        private WebhookTrigger $webhooks,
+        private WebhooksInterface $webhooks,
     ) {
     }
 

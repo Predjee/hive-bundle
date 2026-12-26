@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
@@ -33,7 +33,7 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
     #[\Override]
     public function page(OrderListView $view, string $search, array $deniedForms, int $page, int $limit): array
     {
-        /** @var list<Order> $orders */
+        /** @var list<OrderInterface> $orders */
         $orders = $this->filtered($view, $search, $deniedForms)
             ->select('o', 'submission')
             ->orderBy('o.placedAt', $view === OrderListView::ToDo ? 'ASC' : 'DESC')
@@ -47,7 +47,7 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
         ]);
         $byOrder = array_combine(array_map(static fn (Fulfilment $fulfilment): string => $fulfilment->getOrderId(), $fulfilments), $fulfilments);
 
-        return array_map(static fn (Order $order): array => [
+        return array_map(static fn (OrderInterface $order): array => [
             'order' => $order,
             'fulfilment' => $byOrder[$order->getId()] ?? null,
         ], $orders);
@@ -65,7 +65,7 @@ final readonly class DoctrineOrderListQuery implements OrderListQueryInterface
     private function filtered(OrderListView $view, string $search, array $deniedForms): QueryBuilder
     {
         $query = $this->em->createQueryBuilder()
-            ->from(Order::class, 'o')
+            ->from(OrderInterface::class, 'o')
             ->join('o.submission', 'submission')
             ->join('submission.form', 'form')
             ->leftJoin(Fulfilment::class, 'f', Join::WITH, 'f.order = o')

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Cart;
 
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\SaleTerms;
 
@@ -18,7 +18,7 @@ final readonly class ItemTerms
 {
     public function __construct(
         private TermsRepositoryInterface $terms,
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
     ) {
     }
 
@@ -43,6 +43,6 @@ final readonly class ItemTerms
      */
     public function pricesIncludeTax(): bool
     {
-        return $this->settings->find()?->tax()->buyers() !== Buyers::Businesses;
+        return $this->business->buyers() !== Buyers::Businesses;
     }
 }

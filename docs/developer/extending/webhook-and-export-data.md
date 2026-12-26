@@ -91,8 +91,3 @@ final readonly class CrmExportColumns implements SubmissionExportColumnsInterfac
     }
 }
 ```
-
-## Events of your own
-
-Editors choose per webhook which events it is sent for. `Notification\Application\Webhook\Port\OfferedWebhookEventsInterface` (autoconfigured) adds
-yours to that list: return them as `Form\Domain\Webhook\WebhookEvent`s.

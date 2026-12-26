@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Crm\Application\Linking;
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -38,7 +37,7 @@ final readonly class ContactLinker
         $person = $this->contacts->of($sender);
         // Last, so a failure before it is tried again as a whole.
         $this->details->keep($submission, $person);
-        $this->links->save(new ContactLink(Submission::of($submission), $person->id, $this->clock->now()));
+        $this->links->save(new ContactLink($submission, $person->id, $this->clock->now()));
 
         return true;
     }

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\DeliveryAddress;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -40,7 +39,7 @@ final readonly class DeliveryWebhookSection implements WebhookPayloadContributor
                 'delivery' => null,
             ];
         }
-        $billing = Order::of($order)->getBilling();
+        $billing = $order->getBilling();
         $address = $order->getDeliveryAddress() ?? new DeliveryAddress($billing->name, $billing->street, $billing->postalCode, $billing->city, $order->getCustomer()->country);
 
         return [

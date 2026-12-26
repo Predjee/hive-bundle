@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  * The choices of a tax rate, "Standard rate (21%)" where the seller's country has a rate. The empty value carries no
  * tax; the second reduced rate only where the country has one.
  *
- * @internal
+ * @api
  */
 final readonly class TaxRateLabels
 {

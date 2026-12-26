@@ -6,8 +6,7 @@ namespace Yiggle\Hive\Account\Application\Section;
 
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
-use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
-use Yiggle\Hive\Payment\Application\RetryablePayments;
+use Yiggle\Hive\Payment\Application\PayAgainInterface;
 
 /**
  * @internal
@@ -15,8 +14,7 @@ use Yiggle\Hive\Payment\Application\RetryablePayments;
 final readonly class OrderPayLink
 {
     public function __construct(
-        private ?PaymentRetryUrlGeneratorInterface $links = null,
-        private ?RetryablePayments $retryable = null,
+        private ?PayAgainInterface $payAgain = null,
     ) {
     }
 
@@ -25,8 +23,6 @@ final readonly class OrderPayLink
      */
     public function of(OrderInterface $order): ?string
     {
-        $isOpen = $order->getState() === OrderState::Placed && $this->retryable?->allows($order->getSubmission()) === true;
-
-        return $isOpen ? $this->links?->generate($order->getSubmission()) : null;
+        return $order->getState() === OrderState::Placed ? $this->payAgain?->urlFor($order->getSubmission()) : null;
     }
 }

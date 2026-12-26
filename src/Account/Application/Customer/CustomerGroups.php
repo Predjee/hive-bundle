@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Account\Application\Customer;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Crm\Application\Groups\GroupMembers;
-use Yiggle\Hive\Crm\Domain\Model\ContactGroup;
-use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
+use Yiggle\Hive\Crm\Application\Groups\ContactGroupsInterface;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Application\OptionSource\KnownChoicesInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionRequest;
@@ -27,8 +25,7 @@ final readonly class CustomerGroups implements KnownChoicesInterface
 
     public function __construct(
         private CurrentCustomerInterface $customer,
-        private ContactGroupRepositoryInterface $groups,
-        private GroupMembers $members,
+        private ContactGroupsInterface $groups,
         private TranslatorInterface $translator,
     ) {
     }
@@ -44,16 +41,15 @@ final readonly class CustomerGroups implements KnownChoicesInterface
     #[\Override]
     public function options(string $list, OptionRequest $request): array
     {
-        return $list === self::LIST ? array_values(array_map(static fn (ContactGroup $group): SourceOption => new SourceOption($group->getId(), mb_strcut($group->getName(), 0, SourceOption::MAX_LENGTH)), $this->groups->all())) : [];
+        return $list === self::LIST ? array_map(static fn (string $id, string $name): SourceOption => new SourceOption($id, mb_strcut($name, 0, SourceOption::MAX_LENGTH)), array_keys($this->groups->names()), $this->groups->names()) : [];
     }
 
     #[\Override]
     public function known(string $list, OptionRequest $request): array
     {
         $customer = $this->customer->get();
-        $groups = $customer === null ? [] : array_filter($this->groups->all(), fn (ContactGroup $group): bool => $this->members->has($group, $customer->contactId));
 
-        return array_values(array_map(static fn (ContactGroup $group): string => $group->getId(), $groups));
+        return $customer === null ? [] : array_values(array_filter(array_keys($this->groups->names()), fn (string $id): bool => $this->groups->has($id, $customer->contactId)));
     }
 
     #[\Override]

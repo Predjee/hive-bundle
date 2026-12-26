@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Application\Kind\StarterField;
 use Yiggle\Hive\Form\Application\Kind\StarterPlacement;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Shop\Application\Delivery\DeliveryOptions;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
@@ -36,7 +36,7 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface
     private const string DELIVER_ELSEWHERE = 'deliver_elsewhere';
 
     public function __construct(
-        private ShopSettingsRepositoryInterface $settings,
+        private BusinessProfileInterface $business,
     ) {
     }
 
@@ -88,15 +88,14 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface
     #[\Override]
     public function starterFields(): array
     {
-        $tax = $this->settings->find()?->tax();
-        $abroad = $tax?->salesRegion() === SalesRegion::Abroad;
+        $abroad = $this->business->salesRegion() === SalesRegion::Abroad;
 
         return [
             self::text(FieldRole::FirstName, 6),
             self::text(FieldRole::LastName, 6),
             new StarterField(self::CUSTOMER, 'email', CoreFieldType::EMAIL, self::LABELS . 'email', new StarterPlacement(true, 6)),
             new StarterField(self::CUSTOMER, 'phone', CoreFieldType::TEL, self::LABELS . 'phone', new StarterPlacement(width: 6)),
-            ...($tax?->buyers()->includesBusinesses() === true ? [
+            ...($this->business->buyers()->includesBusinesses() ? [
                 self::text(FieldRole::CompanyName, 6, false),
                 self::text(FieldRole::TaxId, 6, false),
             ] : []),
