@@ -65,6 +65,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Catalog\Application\Product\Message\ProductsChanged` | Async, with the catalogue | Indexes changed products again. |
 | `Crm\Application\Linking\Message\LinkContact` | Async, with contacts | Finds or makes the contact of one submission. |
 | `Account\Application\Login\Message\SendLoginLink` | Async, with the account | The mail with a link to log in. |
+| `Shop\Application\Stock\Message\TellBackInStock` | Async, with the shop | Mails who waits for an item that has stock again. |
 | `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml
@@ -152,6 +153,7 @@ deleting it.
 | `hive_flow_part(name, variables)` | What another slice shows there on a page of a form: `receipt` and `mobile_receipt` beside it, `review` above the last button, `ordered` after sending and `payment_result` after paying. Empty without payments. Keep it in your own copy of a template. |
 | `hive_fills_in_for_somebody(formId)` | Whether an editor fills in this form for a customer now, opened from the admin. |
 | `hive_page_template()` | `theme.page_template`, or `null`. |
+| `hive_wish_list_link()` | The link to the visitor's wish list with its number of products, for your site's header. |
 | `hive_cart_link()` | The link to the cart with its number of units, for your site's header. |
 | `hive_withdrawal_link()` | The link to withdraw from a purchase, for your site's footer. |
 | `hive_account_link()` | The link to the customer account, for your site's header. |

@@ -2395,6 +2395,7 @@ yiggle_hive:
       catalog_job: 'Import, export or bulk change of products'
       contact: 'Link the sender to a contact'
       login_link: 'Mail with a login link'
+      back_in_stock: 'Mail that something is back in stock'
     submission_gone: 'Submission no longer exists'
     retry:
       button: Retry

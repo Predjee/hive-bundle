@@ -13,11 +13,13 @@ use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalLink;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Controller\Website\ChangeCartController;
+use Yiggle\Hive\Shop\UserInterface\Controller\Website\WishListController;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
+use Yiggle\Hive\Shop\UserInterface\Website\WishCookie;
 
 /**
- * `hive_cart_link()` for the site's header, `hive_withdrawal_link()` for its footer, and the addresses the cart's own templates use.
+ * `hive_cart_link()` and `hive_wish_list_link()` for the site's header, `hive_withdrawal_link()` for its footer, and the addresses the cart's own templates use.
  *
  * @internal
  */
@@ -33,6 +35,8 @@ final class CartExtension extends AbstractExtension
         private readonly string $defaultLocale,
         #[Autowire(param: 'yiggle_hive.shop.selling')]
         private readonly bool $selling = true,
+        #[Autowire(param: 'yiggle_hive.shop.wish_list')]
+        private readonly bool $wishes = true,
     ) {
     }
 
@@ -41,6 +45,10 @@ final class CartExtension extends AbstractExtension
     {
         return [
             new TwigFunction('hive_cart_link', $this->link(...), [
+                'needs_environment' => true,
+                'is_safe' => ['html'],
+            ]),
+            new TwigFunction('hive_wish_list_link', $this->wishListLink(...), [
                 'needs_environment' => true,
                 'is_safe' => ['html'],
             ]),
@@ -60,6 +68,16 @@ final class CartExtension extends AbstractExtension
         return $url === null ? '' : $twig->render(self::TEMPLATE, [
             'url' => $url,
             'cookie' => CartCookie::UNITS,
+        ]);
+    }
+
+    public function wishListLink(Environment $twig): string
+    {
+        $url = $this->wishes ? $this->urls->to($this->locale(), WishListController::ROUTE) : null;
+
+        return $url === null ? '' : $twig->render('@YiggleHive/shop/_wish_list_link.html.twig', [
+            'url' => $url,
+            'cookie' => WishCookie::COUNT,
         ]);
     }
 

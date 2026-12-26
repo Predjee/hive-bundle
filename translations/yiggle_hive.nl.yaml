@@ -2,6 +2,10 @@ yiggle_hive:
   price:
     instead: 'In plaats van'
   account:
+    wishes:
+      title: 'Verlanglijst'
+      empty: 'Er staat nog niets op je verlanglijst.'
+      all: 'De hele verlanglijst'
     title: 'Mijn account'
     hello: 'Hallo %name%'
     leave: 'Uitloggen'
@@ -463,6 +467,28 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    stock_alert:
+      label: 'Uitverkocht. Zullen we je mailen als het er weer is?'
+      button: 'Mail mij'
+      note: 'Eén mail, daarna vergeten we je adres.'
+      invalid: 'Dit is geen e-mailadres. Kijk of er een typefout in zit.'
+      asked: 'We mailen {email} één keer, zodra het er weer is.'
+      gone: 'Je hoeft niet te wachten: het is weer te bestellen, of het wordt niet meer verkocht.'
+      mail:
+        subject: '{name} is er weer'
+        text: 'Je vroeg het ons te laten weten: {name} is weer te bestellen. We houden er geen voor je apart, dus wees er snel bij.'
+        button: 'Bekijken'
+        once: 'Je krijgt deze mail één keer. We hebben je adres verwijderd.'
+    wishes:
+      title: 'Verlanglijst'
+      link: 'Verlanglijst, {count} producten'
+      add: 'Bewaar op mijn verlanglijst'
+      added: 'Het staat op je verlanglijst.'
+      gone: 'Dit kan er nu niet bij.'
+      open: 'Bekijk mijn verlanglijst'
+      empty: 'Er staat nog niets op je verlanglijst.'
+      remove: 'Verwijderen'
+      look: 'Kiezen'
     units: 'Aantal'
     units_of: 'Aantal van {name}'
     add: 'In winkelwagen'

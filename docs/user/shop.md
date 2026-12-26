@@ -131,6 +131,15 @@ The product page shows each of these properties as a row of products with pictur
 that go with what is in it (`shop.cart_offers`). It leaves out what is in the cart already, sold out or not for sale. *Add* puts one in the cart at once;
 a product with variants says *Choose* and opens its page.
 
+### Not today: a wish list, and a mail when it is back
+
+- **Wish list.** Every product has *Keep on my wish list*. The list stays in the browser for 180 days, and belongs to the customer once they log in to the
+  [account](account.md), where it has a page of its own. Print `{{ hive_wish_list_link() }}` beside the cart in your site's header.
+- **Back in stock.** A product or variant that is sold out asks for an email address instead of an order. As soon as it has stock again, everybody who asked gets one
+  mail, and their address is gone. Units of an order that was never paid count too, within the hour.
+
+Both are part of what somebody downloads or has erased. Switch them off with `shop.wish_list` and `shop.stock_alerts`.
+
 It works one way: linking pads to a disc does not link the disc to the pads.
 
 Does something fit something else, such as a part a car? Then let visitors choose what they have: [Parts that fit a

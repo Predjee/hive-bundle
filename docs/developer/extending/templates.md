@@ -76,6 +76,9 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/withdrawal.html.twig` | The page around the withdrawal form: `formId`. Block `form` |
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
+| `shop/_stock_alert.html.twig`, `shop/stock_alert.html.twig`, `shop/mail/back_in_stock.html.twig`, `.txt.twig` | *Mail me when it is back*, what came of it and the mail |
+| `shop/_wish.html.twig`, `shop/_wishes.html.twig`, `shop/wish_list.html.twig`, `account/_wishes.html.twig` | *Keep on my wish list*, the products of a list, and the list as a page and in the account |
+| `shop/_wish_list_link.html.twig` | The link to the wish list for your site's header: `{{ hive_wish_list_link() }}` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `shared/pages/_site_page.html.twig` | The frame of pages that belong to no form, such as the account, in your house style: `hive_site_brand()` |
 | `submission/flow/_later.html.twig` | *Save and go on later* below the buttons, when the form offers it |
@@ -421,6 +424,12 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_order_hint` | `hive-catalog-order__hint` |
 | `shop_added` | `hive-shop-order__added` |
 | `shop_notice` | `hive-shop-notice` |
+| `stock_alert` | `hive-stock-alert` |
+| `stock_alert_row` | `hive-stock-alert__row` |
+| `wish` | `hive-wish` |
+| `wish_button` | `hive-wish__button` |
+| `wish_actions` | `hive-wish__actions` |
+| `wishes` | `hive-wishes` |
 | `cart` | `hive-cart` |
 | `cart_frame` | `hive-cart__frame` |
 | `cart_form` | `hive-cart__form` |

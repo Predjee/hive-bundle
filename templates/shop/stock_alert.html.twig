@@ -1,0 +1,12 @@
+{#- What came of *Mail me when it is back*: the frame on the product's page takes its place from here, and without JavaScript it is a page. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'cart' %}
+
+{% block title %}{{ 'yiggle_hive.shop.stock_alert.label'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% include '@YiggleHive/shop/_stock_alert.html.twig' with { url: path('hive_shop_stock_alert', { _locale: app.locale }), product: product, item: item, email: email, result: result } only %}
+{% endblock %}

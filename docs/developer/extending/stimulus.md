@@ -15,6 +15,8 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `receipt-trigger` | `yiggle--hive-bundle--receipt-trigger` | eager | Refreshes the receipt when a priced answer changes. Commerce only. |
 | `repeatable` | `hive-repeatable` | eager | Adds and removes rows of a repeatable group. |
 | `step-focus` | `yiggle--hive-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
+| `calculation` | `yiggle--hive-bundle--calculation` | lazy | Works a *Calculation* out while the visitor types; the server does it again. |
+| `signature` | `yiggle--hive-bundle--signature` | lazy | A pad to draw or type a signature on, instead of the file input. |
 | `captcha` | `yiggle--hive-bundle--captcha` | lazy | Loads and renders the Turnstile widget. |
 | `catalog-search` | `yiggle--hive-bundle--catalog-search` | lazy | Submits the catalogue's search field and filters into the list's Turbo frame as the visitor types or ticks, keeps focus on the control used and reads out the new count. Catalogue only. |
 | `catalog-finder` | `yiggle--hive-bundle--catalog-finder` | lazy | Asks the next question of a [finder](finder.md) at once and remembers in the browser what the visitor has. Catalogue only. |

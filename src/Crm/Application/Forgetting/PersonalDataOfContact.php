@@ -37,7 +37,7 @@ final readonly class PersonalDataOfContact implements PersonalDataExportInterfac
     }
 
     /**
-     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, notes: list<array<string, string>>, submissions: list<array<string, mixed>>}
+     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, notes: list<array<string, string>>, shop?: array<string, list<array<string, string>>>, submissions: list<array<string, mixed>>}
      */
     #[\Override]
     public function export(string $contactId): array
@@ -54,6 +54,7 @@ final readonly class PersonalDataOfContact implements PersonalDataExportInterfac
     {
         $contacts = $this->contactsOf($contactId);
         $keptSubmissions = $this->personalData->erase($this->submissionsOf($contactId));
+        $this->profile->eraseElsewhere($contacts);
         $this->traces->erase($contacts);
         $removed = array_map($this->people->remove(...), $contacts);
 

@@ -1,0 +1,8 @@
+{#- *Keep on my wish list* on a product's page. Takes the `url` to post to, the `product` and the `item`, null while no variant is chosen. The page is the
+    same for everybody, so the button does not know what is on the list; the answer fills the frame. -#}
+<form class="{{ hive_class('wish') }}" method="post" action="{{ url }}" data-turbo-frame="hive-wish-added">
+    <input type="hidden" name="product" value="{{ product.id }}">
+    <input type="hidden" name="item" value="{{ item }}">
+    {% block wish_button %}<button class="{{ hive_class('wish_button') }}" type="submit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1Z"/></svg>{{ 'yiggle_hive.shop.wishes.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
+</form>
+<turbo-frame id="hive-wish-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>

@@ -1,0 +1,5 @@
+{#- The wish list in the account. Read `wishes`, the template `list` that shows them, and `hasMore` when these are not all. -#}
+{% set heading = isPage|default(false) ? 'h1' : 'h2' %}
+<{{ heading }} class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.wishes.title'|trans({}, 'yiggle_hive') }}</{{ heading }}>
+{% block wishes_products %}{% if wishes is empty %}<p>{{ 'yiggle_hive.account.wishes.empty'|trans({}, 'yiggle_hive') }}</p>{% else %}{% include list with { wishes: wishes } only %}{% endif %}{% endblock %}
+{% block wishes_more %}{% if hasMore|default(false) %}<p><a href="{{ hive_account_url('wishes') }}">{{ 'yiggle_hive.account.wishes.all'|trans({}, 'yiggle_hive') }}</a></p>{% endif %}{% endblock %}

@@ -34,6 +34,10 @@
     "account/_registrations.html.twig": [
         "registrations_more"
     ],
+    "account/_wishes.html.twig": [
+        "wishes_products",
+        "wishes_more"
+    ],
     "account/account.html.twig": [
         "title",
         "page_content",
@@ -306,6 +310,26 @@
         "order_hint",
         "order_note"
     ],
+    "shop/_stock_alert.html.twig": [
+        "stock_alert_done",
+        "stock_alert_field",
+        "stock_alert_note"
+    ],
+    "shop/_wish.html.twig": [
+        "wish_button"
+    ],
+    "shop/_wish_list_link.html.twig": [
+        "wish_list_link_label",
+        "wish_list_link_count"
+    ],
+    "shop/_wishes.html.twig": [
+        "wish_picture",
+        "wish_name",
+        "wish_price",
+        "wish_state",
+        "wish_order",
+        "wish_remove"
+    ],
     "shop/_withdrawal_link.html.twig": [
         "withdrawal_link_label"
     ],
@@ -337,10 +361,32 @@
         "checkout_title",
         "form"
     ],
+    "shop/mail/back_in_stock.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
     "shop/packing_slip.html.twig": [
         "hive_packing_slip_styles",
         "hive_packing_slip_head",
         "hive_packing_slip_foot"
+    ],
+    "shop/stock_alert.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content"
+    ],
+    "shop/wish_list.html.twig": [
+        "robots",
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "wish_list_title",
+        "wish_list_notice",
+        "wish_list_empty",
+        "wish_list_products"
     ],
     "shop/withdrawal.html.twig": [
         "robots",

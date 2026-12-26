@@ -15,9 +15,9 @@ use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
 use Yiggle\Hive\Account\Application\Login\ReturnPath;
 use Yiggle\Hive\Account\UserInterface\Website\AccountCookie;
 use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
-use Yiggle\Hive\Account\UserInterface\Website\LoginSite;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
+use Yiggle\Hive\Shared\UserInterface\Http\SiteOrigin;
 
 /**
  * Log in with a link in a mail, and log out.
@@ -38,7 +38,7 @@ final class LoginController extends AbstractController
         private readonly LoginGuard $guard,
         private readonly AccountKeys $keys,
         private readonly AccountCookie $cookie,
-        private readonly LoginSite $site,
+        private readonly SiteOrigin $site,
         private readonly MessageBusInterface $bus,
     ) {
     }

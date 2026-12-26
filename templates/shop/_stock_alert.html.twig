@@ -1,0 +1,19 @@
+{#- *Mail me when it is back*, on the page of a product that is sold out. Takes the `url` to post to, the `product`, the `item` it is about, and on the
+    page that answers `email` and `result`: `asked`, `gone` (it is for sale again, or not at all), `invalid` or `busy`. -#}
+{% set result = result|default('') %}
+<turbo-frame id="hive-stock-alert" class="{{ hive_class('stock_alert') }}">
+    {% if result in ['asked', 'gone'] %}
+        {% block stock_alert_done %}<p class="{{ hive_class('shop_notice', result == 'asked' ? 'is-success' : 'is-warning') }}" role="status">{{ (result == 'asked' ? 'yiggle_hive.shop.stock_alert.asked' : 'yiggle_hive.shop.stock_alert.gone')|trans({ '{email}': email }, 'yiggle_hive') }}</p>{% endblock %}
+    {% else %}
+        <form method="post" action="{{ url }}">
+            <input type="hidden" name="product" value="{{ product.id|default(product) }}">
+            <input type="hidden" name="item" value="{{ item }}">
+            {% block stock_alert_field %}<label class="{{ hive_class('label') }}" for="hive-stock-alert-email">{{ 'yiggle_hive.shop.stock_alert.label'|trans({}, 'yiggle_hive') }}</label>
+            <div class="{{ hive_class('stock_alert_row') }}">
+                <input class="{{ hive_class('catalog_input') }}" id="hive-stock-alert-email" type="email" name="email" value="{{ email|default('') }}" autocomplete="email" maxlength="190" required aria-describedby="hive-stock-alert-note">
+                <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.shop.stock_alert.button'|trans({}, 'yiggle_hive') }}</button>
+            </div>{% endblock %}
+            {% block stock_alert_note %}<p id="hive-stock-alert-note" class="{{ result ? hive_class('alert_error') : hive_class('catalog_price_note') }}"{% if result %} role="alert"{% endif %}>{{ (result == 'invalid' ? 'yiggle_hive.shop.stock_alert.invalid' : (result == 'busy' ? 'yiggle_hive.shop.busy' : 'yiggle_hive.shop.stock_alert.note'))|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+        </form>
+    {% endif %}
+</turbo-frame>

@@ -71,7 +71,7 @@ changes only come in a major release and are listed in
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant, prices for a group of customers and for who orders more at once, promotions such as 3 for 2 without a code, the old price struck through beside every lower one, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
   cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and pick-up, paying afterwards, orders with
-  a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
+  a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, a wish list, *mail me when it is back*, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See

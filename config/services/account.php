@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
+use Yiggle\Hive\Account\Application\Customer\CustomerAsBuyer;
 use Yiggle\Hive\Account\Application\Customer\CustomerBuyerGroups;
 use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
@@ -24,6 +25,7 @@ use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shop\Application\Customer\KnownBuyerInterface;
 use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
 
 /*
@@ -44,8 +46,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message,ReturnPath.php}',
             __DIR__ . '/../../src/Account/Application/Section/AccountPage.php',
             __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
-            // An interface of the shop, which may not be installed.
-            __DIR__ . '/../../src/Account/Application/Customer/CustomerBuyerGroups.php',
+            // Interfaces of the shop, which may not be installed.
+            __DIR__ . '/../../src/Account/Application/Customer/{CustomerAsBuyer,CustomerBuyerGroups}.php',
         ]);
     $services->alias(AccountKeyRepositoryInterface::class, DoctrineAccountKeyRepository::class);
     $services->alias(ShownFormsInterface::class, DoctrineShownForms::class);
@@ -53,6 +55,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CurrentCustomerInterface::class, CustomerByCookie::class);
     if (interface_exists(BuyerGroupsInterface::class)) {
         $services->set(BuyerGroupsInterface::class, CustomerBuyerGroups::class);
+        $services->set(KnownBuyerInterface::class, CustomerAsBuyer::class);
     }
     // Enough for somebody who mistypes; too few to try a list of addresses or fill a mailbox.
     foreach ([

@@ -235,6 +235,67 @@ final class Version20280501120000 extends AbstractMigration
      * @var array<string, TableSpec>
      */
     private const array OWN_TABLES = [
+        'hive_shop_stock_alerts' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'item_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'email' => [
+                    Types::STRING, [
+                        'length' => 190,
+                    ]],
+                'locale' => [
+                    Types::STRING, [
+                        'length' => 16,
+                    ]],
+                'site' => [
+                    Types::STRING, [
+                        'length' => 255,
+                    ]],
+                'asked_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'hive_shop_stock_alerts_once' => ['item_id', 'email'],
+            ],
+        ],
+        'hive_shop_wishes' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'owner' => [
+                    Types::STRING, [
+                        'length' => 80,
+                    ]],
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'item_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'added_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_shop_wishes_added' => ['added_at'],
+            ],
+            'unique' => [
+                'hive_shop_wishes_once' => ['owner', 'product_id', 'item_id'],
+            ],
+        ],
         'hive_crm_contact_notes' => [
             'columns' => [
                 'id' => [

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Account\UserInterface\Website;
+namespace Yiggle\Hive\Shared\UserInterface\Http;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * The site a login link goes to. The host in a request is whatever the sender typed, and a link to a stranger's host hands them the
- * account, so it is only used when Symfony checked it or it is the site's own.
+ * Scheme and host for a link in a mail. The host of a request is what the sender made of it, and a link with a key in it opens something of
+ * somebody, so it is only used when Symfony checked it or it is the site's own.
  *
  * @internal
  */
-final readonly class LoginSite
+final readonly class SiteOrigin
 {
     public function __construct(
         #[Autowire(param: 'router.request_context.scheme')]

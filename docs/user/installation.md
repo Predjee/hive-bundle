@@ -223,6 +223,7 @@ framework:
             'Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries': async  # with invoices
             'Yiggle\Hive\Crm\Application\Linking\Message\LinkContact': async  # with contacts
             'Yiggle\Hive\Account\Application\Login\Message\SendLoginLink': async  # with the account
+            'Yiggle\Hive\Shop\Application\Stock\Message\TellBackInStock': async  # with the shop
             'Yiggle\Hive\Ordering\Application\Handover\Message\TellOtherSystems': async  # with orders in another system
             'Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness': async  # with the catalogue
             'Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged': async  # with the catalogue

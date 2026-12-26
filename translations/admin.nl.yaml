@@ -2395,6 +2395,7 @@ yiggle_hive:
       catalog_job: 'Import, export of bulkwijziging van producten'
       contact: 'Afzender aan een contact koppelen'
       login_link: 'Mail met inloglink'
+      back_in_stock: 'Mail dat iets weer op voorraad is'
     submission_gone: 'Inzending bestaat niet meer'
     retry:
       button: 'Opnieuw proberen'

@@ -2259,6 +2259,50 @@
         color: var(--hive-muted);
     }
 
+    .hive-stock-alert {
+        display: block;
+    }
+
+    .hive-stock-alert__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .hive-stock-alert__row > :first-child {
+        flex: 1 1 220px;
+    }
+
+    .hive-wish__button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .hive-wish__button:hover {
+        text-decoration: underline;
+    }
+
+    .hive-wishes {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .hive-wish__actions {
+        display: grid;
+        gap: 8px;
+        justify-items: end;
+        margin-inline-start: auto;
+    }
+
     .hive-shop-order__added:empty {
         display: none;
     }

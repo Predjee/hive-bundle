@@ -36,6 +36,7 @@ final readonly class HostMessenger
         'Catalog\Application\Job\Message\RunCatalogJob',
         'Crm\Application\Linking\Message\LinkContact',
         'Account\Application\Login\Message\SendLoginLink',
+        'Shop\Application\Stock\Message\TellBackInStock',
     ];
 
     public const string BUNDLE = 'Yiggle\Hive\\';

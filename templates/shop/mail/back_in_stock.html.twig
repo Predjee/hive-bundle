@@ -1,0 +1,16 @@
+{#- The mail that something is back in stock. Read `name` (of the product), `url`, `senderName`, `branding` and `language`. -#}
+{%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
+
+{% block hive_mail_header %}
+    {% if branding.logoUrl %}<p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName }}" style="{{ s.logo }}"></p>{% endif %}
+    <h1 style="{{ s.title }}">{{ 'yiggle_hive.shop.stock_alert.mail.subject'|trans({ '{name}': name }, 'yiggle_hive', language) }}</h1>
+{% endblock %}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ 'yiggle_hive.shop.stock_alert.mail.text'|trans({ '{name}': name }, 'yiggle_hive', language) }}</p>{% endblock %}
+
+{% block hive_mail_actions %}
+    <p style="{{ s.button_wrap }}"><a href="{{ url }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.stock_alert.mail.button'|trans({}, 'yiggle_hive', language) }}</a></p>
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.shop.stock_alert.mail.once'|trans({}, 'yiggle_hive', language) }}</p>
+{% endblock %}
+
+{% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

@@ -56,6 +56,8 @@ use Yiggle\Hive\Catalog\Application\Website\OfferChanges;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ProductCollections;
 use Yiggle\Hive\Catalog\Application\Website\ProductCollectionsInterface;
+use Yiggle\Hive\Catalog\Application\Website\ProductPages;
+use Yiggle\Hive\Catalog\Application\Website\ProductPagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Application\Website\WebsitePublicationInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
@@ -201,6 +203,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(LowStockLevelsInterface::class, DoctrineLowStockLevels::class);
     $services->alias(ProductDirectoryInterface::class, ProductDirectory::class);
     $services->alias(ProductCollectionsInterface::class, ProductCollections::class);
+    $services->alias(ProductPagesInterface::class, ProductPages::class);
     $services->alias(SoldHereInterface::class, NothingSoldHere::class);
     $services->alias(ConnectedOffersInterface::class, ConnectedOffers::class);
     $services->alias(ProductSyncInterface::class, ProductSynchroniser::class);

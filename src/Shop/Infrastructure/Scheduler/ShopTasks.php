@@ -8,6 +8,7 @@ use Yiggle\Hive\Shared\Application\Schedule\ScheduledTask;
 use Yiggle\Hive\Shared\Application\Schedule\ScheduledTasksInterface;
 use Yiggle\Hive\Shop\Application\Cleanup\CleanUpShop;
 use Yiggle\Hive\Shop\Application\Sale\TurnSales;
+use Yiggle\Hive\Shop\Application\Stock\Message\TellBackInStock;
 
 /**
  * @internal
@@ -17,6 +18,6 @@ final readonly class ShopTasks implements ScheduledTasksInterface
     #[\Override]
     public function tasks(): array
     {
-        return [new ScheduledTask('43 3 * * *', new CleanUpShop()), new ScheduledTask('*/5 * * * *', new TurnSales())];
+        return [new ScheduledTask('43 3 * * *', new CleanUpShop()), new ScheduledTask('*/5 * * * *', new TurnSales()), new ScheduledTask('17 * * * *', new TellBackInStock())];
     }
 }

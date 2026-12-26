@@ -1,0 +1,28 @@
+{#- The products of a wish list. Read `wishes`, each a `WishedProduct`: `id`, `name`, `product` and `shown` (ProductViews), `item` (what can be ordered at once, or
+    null) and `orderable`. -#}
+{% set locale = app.locale %}
+<ul class="{{ hive_class('wishes') }}">
+    {% for wish in wishes %}
+        {% set url = hive_product_url(wish.product.id) %}
+        {% set picture = hive_product_thumbnail(wish.product) %}
+        <li class="{{ hive_class('cart_line') }}">
+            {% block wish_picture %}<span class="{{ hive_class('cart_picture', picture ? '' : 'is-empty') }}">{% if picture %}<img src="{{ picture }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% endif %}</span>{% endblock %}
+            <div class="{{ hive_class('cart_item') }}">
+                {% block wish_name %}<{{ url ? 'a' : 'span' }} class="{{ hive_class('cart_name') }}"{% if url %} href="{{ url }}{{ wish.shown.isVariant ? '?variant=' ~ wish.shown.identity.variantId : '' }}" data-turbo-frame="_top"{% endif %}>{{ wish.name }}</{{ url ? 'a' : 'span' }}>{% endblock %}
+                {% block wish_price %}{% if wish.item %}<span class="{{ hive_class('cart_unit_price') }}">{{ wish.item.price.minor|hive_money(wish.item.price.currency, locale) }}</span>{% endif %}{% endblock %}
+                {% block wish_state %}{% if wish.item and wish.item.isSoldOut %}<span class="{{ hive_class('cart_note') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</span>{% endif %}{% endblock %}
+            </div>
+            <div class="{{ hive_class('wish_actions') }}">
+                {% block wish_order %}{% if wish.isOrderable %}<form method="post" action="{{ path('hive_shop_cart_add', { _locale: locale }) }}" data-turbo-frame="_top">
+                    <input type="hidden" name="product" value="{{ wish.product.id }}">
+                    <input type="hidden" name="item" value="{{ wish.item.id }}">
+                    <button class="{{ hive_class('catalog_button') }}" type="submit" aria-label="{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}: {{ wish.name }}">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>
+                </form>{% elseif url %}<a class="{{ hive_class('catalog_button') }}" href="{{ url }}" data-turbo-frame="_top" aria-label="{{ 'yiggle_hive.shop.wishes.look'|trans({}, 'yiggle_hive') }}: {{ wish.name }}">{{ 'yiggle_hive.shop.wishes.look'|trans({}, 'yiggle_hive') }}</a>{% endif %}{% endblock %}
+                {% block wish_remove %}<form method="post" action="{{ path('hive_shop_wish_list_remove', { _locale: locale }) }}" data-turbo-frame="_top">
+                    <input type="hidden" name="wish" value="{{ wish.id }}">
+                    <button class="{{ hive_class('cart_remove') }}" type="submit" aria-label="{{ 'yiggle_hive.shop.wishes.remove'|trans({}, 'yiggle_hive') }}: {{ wish.name }}">{{ 'yiggle_hive.shop.wishes.remove'|trans({}, 'yiggle_hive') }}</button>
+                </form>{% endblock %}
+            </div>
+        </li>
+    {% endfor %}
+</ul>

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Shared\UserInterface\Http\SiteOrigin;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
@@ -21,7 +22,16 @@ final readonly class FlowReturnUrl
 
     public function __construct(
         private ReturnUrlServiceInterface $returnUrls,
+        private ?SiteOrigin $origin = null,
     ) {
+    }
+
+    /**
+     * A path of this site as a link in a mail.
+     */
+    public function inMail(Request $request, string $path): string
+    {
+        return ($this->origin?->of($request) ?? $request->getSchemeAndHttpHost()) . $path;
     }
 
     public function remember(Request $request, string $formId): void

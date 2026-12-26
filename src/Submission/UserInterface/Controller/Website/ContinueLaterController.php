@@ -9,7 +9,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Form\Application\Publishing\LiveForm;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
@@ -58,11 +57,11 @@ final class ContinueLaterController extends AbstractController
         if (! $this->guard->allows($request, $email)) {
             return $this->answer($form, 'busy', $email, Response::HTTP_TOO_MANY_REQUESTS);
         }
-        $this->mailer->send($email, $form, $this->generateUrl('hive_form_continue', [
+        $this->mailer->send($email, $form, $this->returnUrl->inMail($request, $this->generateUrl('hive_form_continue', [
             'id' => $id,
             'key' => $this->later->keep($form, $answers, $this->pageOf($request, $id)),
             '_locale' => $request->getLocale(),
-        ], UrlGeneratorInterface::ABSOLUTE_URL), $request->getLocale());
+        ])), $request->getLocale());
 
         return $this->answer($form, 'sent', $email, Response::HTTP_OK);
     }

@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Back in stock.** Who finds a product sold out leaves an address and gets one mail when it can be ordered again.
+- **Wish list.** Keep products for later, without an account; with one the list is the same on every device. `hive_wish_list_link()` goes in your site's header.
 - **A signature in a form**, drawn with a finger or mouse or typed as a name, kept as a picture.
 - **Calculations in a form.** Square metres, nights or the number of packs, worked out while somebody types and again on the server, also per row of a group and
   with a price per unit. Work something out your own way with `CalculatedFieldTypeInterface`.
@@ -103,6 +105,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Changed
 
+- A new form that costs money shows visitors the receipt, line by line; switch it off under *Payment*. A form that costs nothing never shows one.
 - **One clock for the whole site.** Every date and time you enter or read follows the *Time zone* of the business settings, now under *Business details*:
   when a discount code or a form ends, which VAT rate applies, the day money came in, filters, mails and exports. On most servers they followed UTC and were
   an hour or two off. Codes and forms that already have an end keep that moment, so their screen now shows it on your clock: check the ones still to come.

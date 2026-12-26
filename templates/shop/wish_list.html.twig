@@ -1,0 +1,26 @@
+{#- The visitor's wish list. Read `wishes` (see `_wishes.html.twig`) and after a change `result`: `added`, `gone` or `busy`. -#}
+{% extends '@YiggleHive/catalog/_page.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block catalog_element 'cart' %}
+
+{% block title %}{{ 'yiggle_hive.shop.wishes.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block catalog_content %}
+    {% set url = path('hive_shop_wish_list', { _locale: app.locale }) %}
+    {% block wish_list_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.wishes.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+    {% block wish_list_notice %}{% set texts = { added: 'yiggle_hive.shop.wishes.added', gone: 'yiggle_hive.shop.wishes.gone', busy: 'yiggle_hive.shop.busy' } %}
+    {% if texts[result] is defined %}<turbo-frame id="hive-wish-added"><p class="{{ hive_class('shop_notice', result == 'added' ? 'is-success' : 'is-warning') }}">
+        <span>{{ texts[result]|trans({}, 'yiggle_hive') }}</span>
+        {% if app.request.headers.get('Turbo-Frame') == 'hive-wish-added' %}<a href="{{ url }}" data-turbo-frame="_top">{{ 'yiggle_hive.shop.wishes.open'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+    </p></turbo-frame>{% endif %}{% endblock %}
+    {% if wishes is empty %}
+        {% block wish_list_empty %}<div class="{{ hive_class('catalog_empty') }}">
+            {{ 'yiggle_hive.shop.wishes.empty'|trans({}, 'yiggle_hive') }}
+            <a class="{{ hive_class('catalog_button') }}" href="{{ path('hive_catalog_search_in', { _locale: app.locale }) }}">{{ 'yiggle_hive.shop.all_products'|trans({}, 'yiggle_hive') }}</a>
+        </div>{% endblock %}
+    {% else %}
+        {% block wish_list_products %}{% include '@YiggleHive/shop/_wishes.html.twig' with { wishes: wishes } only %}{% endblock %}
+    {% endif %}
+{% endblock %}

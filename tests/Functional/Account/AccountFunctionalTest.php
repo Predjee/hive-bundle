@@ -22,6 +22,7 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Shop\Domain\AgreedStep;
 use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 use Yiggle\Hive\Shop\Domain\Model\SaleValue;
+use Yiggle\Hive\Shop\Domain\Model\Wish;
 use Yiggle\Hive\Tests\Functional\Crm\CrmFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\AccountTestKernel;
 
@@ -181,8 +182,35 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         self::assertResponseRedirects('/en/mine');
 
         $this->expectException(RuntimeError::class);
-        $this->expectExceptionMessage('It has: login, orders, sent, details');
+        $this->expectExceptionMessage('It has: login, orders, wishes, sent, details');
         $twig->createTemplate("{{ hive_account_part('ordres') }}")->render();
+    }
+
+    public function testAWishListFollowsWhoLogsIn(): void
+    {
+        $this->janOrders();
+        $product = (string) $this->em->getConnection()->fetchOne('SELECT id FROM hive_catalog_products');
+        $this->client->request('POST', '/_hive/en/wish-list/add', [
+            'product' => $product,
+        ]);
+        $kept = $this->em->getRepository(Wish::class)->findAll();
+        self::assertCount(1, $kept);
+        self::assertStringStartsWith('browser:', $kept[0]->getOwner());
+
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->client->request('GET', '/_hive/en/wish-list');
+        self::assertSelectorExists('.hive-wishes');
+        $this->em->clear();
+        $owner = $this->em->getRepository(Wish::class)->findAll()[0]->getOwner();
+        self::assertStringStartsWith('buyer:', $owner);
+        $this->client->request('GET', self::PAGE . '/wishes');
+        self::assertSelectorTextContains('h1', 'Wish list');
+        self::assertSelectorExists('.hive-wishes');
+
+        $this->client->getCookieJar()->clear();
+        $this->client->request('GET', '/_hive/en/wish-list');
+        self::assertSelectorNotExists('.hive-wishes');
     }
 
     public function testAnUnknownAddressGetsTheSameAnswerAndNoMail(): void
