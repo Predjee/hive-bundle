@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * 0.14 to 1.0 in one migration, as every release ships at most one: a property of the catalogue that visitors do not see,
- * sales, the forms of a discount as rows instead of a list in a column, the versions of a form, and
+ * sales, price agreements, the forms of a discount as rows instead of a list in a column, the versions of a form, and
  * who filled in a form for somebody else.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
@@ -28,6 +28,8 @@ final class Version20280501120000 extends AbstractMigration
     private const string VERSIONS = 'hive_form_versions';
 
     private const string SALES = 'hive_shop_sales';
+
+    private const string AGREEMENTS = 'hive_shop_price_agreements';
 
     /**
      * Discounts of either kind => the table with their forms, its column for them, and how Doctrine names the keys on both
@@ -84,6 +86,41 @@ final class Version20280501120000 extends AbstractMigration
     /**
      * @var array<string, TableSpec>
      */
+    private const array AGREEMENT_TABLE = [
+        self::AGREEMENTS => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'group_id' => [
+                    Types::STRING, [
+                        'length' => 190,
+                        'notnull' => false,
+                    ]],
+                'scope' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'covered' => [Types::JSON, []],
+                'steps' => [Types::JSON, []],
+                'is_active' => [Types::BOOLEAN, []],
+                'name' => [
+                    Types::STRING, [
+                        'length' => 190,
+                    ]],
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+            ],
+            'primary' => ['id'],
+        ],
+    ];
+
+    /**
+     * @var array<string, TableSpec>
+     */
     private const array VERSION_TABLE = [
         self::VERSIONS => [
             'columns' => [
@@ -122,7 +159,7 @@ final class Version20280501120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 1.0: properties visitors do not see, sales, the forms of a discount, the versions of a form, and who filled one in.';
+        return 'Yiggle Hive 1.0: properties visitors do not see, sales, price agreements, the forms of a discount, the versions of a form, and who filled one in.';
     }
 
     #[\Override]
@@ -141,6 +178,9 @@ final class Version20280501120000 extends AbstractMigration
         }
         if (! $schema->hasTable(self::SALES)) {
             $to = MigrationSchema::withTables($to, self::TABLES, $this->tableOptions($schema->getTable(self::PROPERTIES)));
+        }
+        if (! $schema->hasTable(self::AGREEMENTS)) {
+            $to = MigrationSchema::withTables($to, self::AGREEMENT_TABLE, $this->tableOptions($schema->getTable(self::PROPERTIES)));
         }
         if (! $schema->hasTable(self::VERSIONS)) {
             $to = MigrationSchema::withTables($to, self::VERSION_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));

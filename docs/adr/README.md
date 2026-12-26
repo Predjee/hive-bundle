@@ -31,6 +31,7 @@ reopen settled questions without new arguments.
 | [076](076-a-sale-is-a-record-of-its-own.md) | A sale is a record of its own | Accepted | Shop |
 | [077](077-one-clock-between-people-and-the-database.md) | One clock between people and the database | Accepted | All |
 | [078](078-a-form-is-worked-on-beside-what-visitors-see.md) | A form is worked on beside what visitors see | Accepted | Form, Submission, Pricing, Shop |
+| [079](079-one-agreement-for-groups-and-quantities.md) | One agreement for groups and quantities, and pages that stay the same for everybody | Accepted | Shop, Catalog, Account |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

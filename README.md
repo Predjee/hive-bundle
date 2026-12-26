@@ -67,7 +67,7 @@ changes only come in a major release and are listed in
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, revenue and VAT per period, country and rate, Mollie built in, retry and
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
-- **Shop (optional):** a price per product and variant, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
+- **Shop (optional):** a price per product and variant, prices for a group of customers and for who orders more at once, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
   cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and pick-up, paying afterwards, orders with
   a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).

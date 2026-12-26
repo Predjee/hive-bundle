@@ -20,6 +20,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `catalog-finder` | `yiggle--hive-bundle--catalog-finder` | lazy | Asks the next question of a [finder](finder.md) at once and remembers in the browser what the visitor has. Catalogue only. |
 | `catalog-fit` | `yiggle--hive-bundle--catalog-fit` | lazy | Narrows a category to what fits what the visitor has. Catalogue only. |
 | `cart-fit` | `yiggle--hive-bundle--cart-fit` | lazy | Says in the cart that a product does not fit what the visitor chose. Shop and catalogue. |
+| `own-price` | `yiggle--hive-bundle--own-price` | lazy | Asks what this visitor pays where [prices are agreed](../../user/shop.md#prices-for-a-group-or-for-more-at-once) with a group, so pages can be cached for everybody. Shop only. |
 | `cart` | `yiggle--hive-bundle--cart` | lazy | Sends a changed number in the cart at once and keeps the visitor's place when the cart is drawn again. Shop only. |
 | `cart-count` | `yiggle--hive-bundle--cart-count` | lazy | Shows how many units are in the cart in the link from `hive_cart_link()`, read from the cookie `hive_cart_units`. Shop only. |
 

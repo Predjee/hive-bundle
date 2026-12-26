@@ -26,6 +26,8 @@ use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
 use Yiggle\Hive\Shop\Application\Order\SoldItemsInterface;
+use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
+use Yiggle\Hive\Shop\Application\Price\NoBuyerGroups;
 use Yiggle\Hive\Shop\Application\Price\PriceFeed;
 use Yiggle\Hive\Shop\Application\Price\PriceFeedInterface;
 use Yiggle\Hive\Shop\Application\Price\SoldHere;
@@ -35,6 +37,7 @@ use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\SaleRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
@@ -50,13 +53,16 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceAgreementRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineSaleRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineShopForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\BuyerGroupValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ProductCollectionValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
@@ -88,14 +94,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Market/SellingFacts.php',
             __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Agreement/{PriceAgreementInput,CreatePriceAgreementMessage,ModifyPriceAgreementMessage,RemovePriceAgreementMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Application/Sale/{PlannedSale,TurnSales}.php',
+            __DIR__ . '/../../src/Shop/UserInterface/Website/PriceQuestion.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
             // Written through Sulu's bus.
             ...($config['enable_sulu'] ? [] : [
                 __DIR__ . '/../../src/Shop/Application/Admin/Delivery/DeliveryMethodHandlers.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/Agreement/PriceAgreementHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal}MessageHandler.php',
                 __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
             ]),
@@ -122,6 +131,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceFeedInterface::class, PriceFeed::class);
     $services->alias(UnseenSalesInterface::class, SoldButNotKnown::class);
+    $services->alias(PriceAgreementRepositoryInterface::class, DoctrinePriceAgreementRepository::class);
+    $services->alias(BuyerGroupsInterface::class, NoBuyerGroups::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
     $services->alias(SaleRepositoryInterface::class, DoctrineSaleRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);
@@ -146,4 +157,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(TermsFields::TAX_CHOICES, TaxChoicesProvider::class)->public();
     $services->set(DeliveryCountryValuesProvider::class)->public();
     $services->set(DeliveryTaxValuesProvider::class)->public();
+    $services->set(BuyerGroupValuesProvider::class)->public();
+    $services->set(ProductCollectionValuesProvider::class)->public();
 };

@@ -407,6 +407,8 @@ yiggle_hive:
     price_in: 'Prijs ({currency})'
     price_from: 'Vanaf {price}'
     price_before: 'Laagste prijs van de afgelopen {days} dagen: {price}'
+    price_own: 'Jouw prijs'
+    price_step: 'Vanaf {from} stuks: {price} per stuk'
     price_until: 'Tot en met {date}'
     price_per: '{price} per {unit}'
     tax_included: 'incl. btw'

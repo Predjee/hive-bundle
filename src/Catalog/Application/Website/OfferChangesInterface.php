@@ -15,4 +15,11 @@ namespace Yiggle\Hive\Catalog\Application\Website;
 interface OfferChangesInterface
 {
     public function changed(string $productId): void;
+
+    /**
+     * Many at once, such as after a price for everything.
+     *
+     * @param list<string> $productIds
+     */
+    public function allChanged(array $productIds): void;
 }

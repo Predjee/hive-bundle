@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
+use Yiggle\Hive\Account\Application\Customer\CustomerBuyerGroups;
 use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
 use Yiggle\Hive\Account\Domain\Repository\AccountKeyRepositoryInterface;
@@ -23,6 +24,7 @@ use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
 
 /*
  * Account context: what a customer sees of what is theirs.
@@ -41,11 +43,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Account/Application/Customer/Customer.php',
             __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message}',
             __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
+            // An interface of the shop, which may not be installed.
+            __DIR__ . '/../../src/Account/Application/Customer/CustomerBuyerGroups.php',
         ]);
     $services->alias(AccountKeyRepositoryInterface::class, DoctrineAccountKeyRepository::class);
     $services->alias(ShownFormsInterface::class, DoctrineShownForms::class);
     $services->alias(LoginMailerInterface::class, LoginMailer::class);
     $services->alias(CurrentCustomerInterface::class, CustomerByCookie::class);
+    if (interface_exists(BuyerGroupsInterface::class)) {
+        $services->set(BuyerGroupsInterface::class, CustomerBuyerGroups::class);
+    }
     // Enough for somebody who mistypes; too few to try a list of addresses or fill a mailbox.
     foreach ([
         LoginGuard::PER_VISITOR => 10,

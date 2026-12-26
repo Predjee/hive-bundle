@@ -103,7 +103,7 @@ test('mail rules on a field that changes step are reported', () => {
 test('a new field goes at the end of the step or below the selected field, with a unique name', () => {
   const end = addField(load(steps()), 'text', 'Text', 'new-1');
   assert.deepEqual(ids(save(end))[0], ['step-a', 'f-name', 'f-member', 'f-card', 'new-1']);
-  assert.deepEqual(save(end)[0].fields[3], { id: 'new-1', type: 'text', name: 'text', label: 'Text' });
+  assert.deepEqual(save(end)[0].fields[3], { id: 'new-1', type: 'text', name: 'text', label: 'Text', width: 12 });
   assert.equal(end.selectedField, 3);
 
   const below = addField(selectField(load(steps()), 0), 'text', 'Text', 'new-2');

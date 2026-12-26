@@ -11,6 +11,17 @@ final class ShopAdminKeys
 {
     public const string RESOURCE_KEY_DELIVERY = 'hive_shop_delivery_methods';
 
+    public const string RESOURCE_KEY_AGREEMENTS = 'hive_shop_price_agreements';
+
+    public const string AGREEMENTS_LIST_VIEW = 'yiggle_hive.shop.agreements';
+
+    public const string NAVIGATION_AGREEMENTS = 'yiggle_hive.shop.agreement.navigation';
+
+    /**
+     * No group, so none is stored; Sulu does not show a choice without a name as chosen.
+     */
+    public const string AGREEMENT_WITH_EVERYBODY = 'everybody';
+
     public const string RESOURCE_KEY_ORDERS = 'hive_shop_orders';
 
     public const string ORDERS_VIEW = 'yiggle_hive.shop.orders';

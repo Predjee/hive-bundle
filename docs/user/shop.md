@@ -42,6 +42,27 @@ and the last day. For many products at once: *Change products > Put in the sale*
 To end a sale, empty *Sale price or percentage*. A product has one sale at a time; plan the next one when this one is over. Lists and the search show
 a sale within five minutes after it begins or ends, and the cart and the checkout at once.
 
+## Prices for a group, or for more at once
+
+Under *Sales > Price agreements*, *Add* one:
+
+1. *For whom*: everybody, or a group from *Contacts > Groups*, such as wholesale customers. Groups need the
+   [contacts and the customer account](account.md) to be switched on.
+2. *On what*: everything you sell, some categories or kinds of products, or some products.
+3. *What it costs then*: a price such as `8.50`, or a percentage off such as `10%`. *From how many units* starts at one; add a line for who orders more
+   at once, such as 10% from 10 units and 20% from 50.
+
+The lowest price that counts for a customer wins: agreements do not add up, with each other or with a sale, and none makes a product dearer. A discount
+code comes off the agreed price.
+
+- **For everybody** the product's page says what one costs from how many units, and the cart counts with it. It starts at two units; for one unit, put
+  the product in the sale, so visitors read what it cost before.
+- **For a group** customers see *Your price* once they are logged in, on every page with prices, and pay it. Others keep seeing the usual price. Filters
+  on price and what search engines read go by the usual price too.
+
+Products in a [form](building-forms.md) that is no checkout cost the customer's price for one unit, whatever number is asked. An order you enter for a
+customer has the usual prices; give a discount code for a different one.
+
 ## What the visitor sees
 
 - **On a product's page**: the price, a quantity and *Add to cart*. With variants, the visitor chooses one first.

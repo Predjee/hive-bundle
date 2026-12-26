@@ -11,6 +11,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
+  everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
+  another system come in with `BuyerGroupsInterface`.
 - **Orders by phone.** *New order* above the orders opens the shop for a customer: choose products, fill in the checkout, and say whether they get a link to
   pay by mail or pay outside the site. *Fill in for somebody* above the submissions does the same for any form. Afterwards you are back in the admin,
   where it says who entered it.

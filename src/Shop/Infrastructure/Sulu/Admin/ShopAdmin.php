@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 /**
  * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
  * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
- * customer, with the rights of the shop settings.
+ * customer, and *Sales > Price agreements*, with the rights of the shop settings.
  *
  * @internal
  */
@@ -35,6 +35,8 @@ final class ShopAdmin extends Admin
      * First under *Sales*: what a shop does every day; what is set up once comes after the invoices and discount codes.
      */
     private const int POSITION_ORDERS = 5;
+
+    private const int POSITION_AGREEMENTS = 25;
 
     private const int POSITION_CHECKOUT = 30;
 
@@ -49,6 +51,7 @@ final class ShopAdmin extends Admin
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly DeliveryViews $delivery,
+        private readonly PriceAgreementViews $agreements,
         private readonly ViewBuilderFactoryInterface $views,
     ) {
     }
@@ -72,16 +75,22 @@ final class ShopAdmin extends Admin
             SalesNavigation::in($navigationItemCollection)->addChild($orders);
         }
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $delivery = new NavigationItem(ShopAdminKeys::NAVIGATION_DELIVERY);
-            $delivery->setPosition(self::POSITION_DELIVERY);
-            $delivery->setView(ShopAdminKeys::DELIVERY_LIST_VIEW);
-            SalesNavigation::in($navigationItemCollection)->addChild($delivery);
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_AGREEMENTS, ShopAdminKeys::AGREEMENTS_LIST_VIEW, self::POSITION_AGREEMENTS);
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_DELIVERY, ShopAdminKeys::DELIVERY_LIST_VIEW, self::POSITION_DELIVERY);
         }
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
         self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, self::POSITION_CHECKOUT);
         self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, self::POSITION_WITHDRAWAL);
+    }
+
+    private static function addList(NavigationItemCollection $navigation, string $label, string $view, int $position): void
+    {
+        $item = new NavigationItem($label);
+        $item->setPosition($position);
+        $item->setView($view);
+        SalesNavigation::in($navigation)->addChild($item);
     }
 
     private static function addForms(NavigationItemCollection $navigation, string $kind, string $label, int $position): void
@@ -101,7 +110,9 @@ final class ShopAdmin extends Admin
                 ->setOption('editable', $this->can(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)));
         }
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $this->delivery->add($viewCollection, $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT));
+            $canEdit = $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT);
+            $this->delivery->add($viewCollection, $canEdit);
+            $this->agreements->add($viewCollection, $canEdit);
         }
     }
 

@@ -38,7 +38,7 @@ final readonly class CartEditor
             }
             $wanted = ($line?->getUnits() ?? 0) + self::within($units);
             $possible = $item->atMost(self::within($wanted));
-            $cart->want($item->product->id(), $item->id, $item->name(), $possible, $item->price);
+            $cart->want($item->product->id(), $item->id, $item->name(), $possible, $item->inUnits($possible)->price);
 
             return $possible < $wanted ? AddedToCart::Fewer : AddedToCart::Added;
         });
@@ -90,7 +90,7 @@ final readonly class CartEditor
             return true;
         }
         $possible = $item->atMost(self::within($wanted));
-        $cart->want($item->product->id(), $itemId, $item->name(), $possible, $seenMinor === $item->price->minor ? $item->price : $line->getSeen());
+        $cart->want($item->product->id(), $itemId, $item->name(), $possible, $seenMinor === $item->inUnits($line->getUnits())->price->minor ? $item->inUnits($possible)->price : $line->getSeen());
 
         return $possible === $wanted;
     }

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\UserInterface\Website;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Application\Price\Prices;
-use Yiggle\Hive\Shop\Application\Website\Offer;
 use Yiggle\Hive\Shop\Application\Website\Offers;
 
 /**
@@ -21,16 +18,11 @@ use Yiggle\Hive\Shop\Application\Website\Offers;
  */
 final readonly class ProductPrices implements ProductDisplayInterface, ProductOfferInterface
 {
-    private const string TEMPLATE = '@YiggleHive/catalog/_price.html.twig';
-
     public function __construct(
         private Offers $offers,
         private Prices $prices,
-        private ShownTax $tax,
-        private Environment $twig,
+        private PriceMarkup $markup,
         private SiteClock $clock,
-        #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
-        private int $lowestPriceDays,
     ) {
     }
 
@@ -41,7 +33,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
         $html = [];
         foreach ($products as $product) {
             if (isset($offers[$product->id()])) {
-                $html[$product->id()] = $this->render($offers[$product->id()], $product->locale, false);
+                $html[$product->id()] = $this->markup->of($offers[$product->id()], $product, null, false);
             }
         }
 
@@ -53,7 +45,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
     {
         $offer = $this->offers->of($product, $variant);
 
-        return $offer === null ? '' : $this->render($offer, $product->locale, true);
+        return $offer === null ? '' : $this->markup->of($offer, $product, $variant, true);
     }
 
     #[\Override]
@@ -74,17 +66,6 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
             'priceCurrency' => $offer->price->currency,
         ] + ($offer->until === null ? [] : [
             'priceValidUntil' => $this->clock->lastDayBefore($offer->until)->format('Y-m-d'),
-        ]);
-    }
-
-    private function render(Offer $offer, string $locale, bool $page): string
-    {
-        return $this->twig->render(self::TEMPLATE, [
-            'offer' => $offer,
-            'locale' => $locale,
-            'days' => $this->lowestPriceDays,
-            'tax' => $page ? $this->tax->shown() : null,
-            'until' => $offer->until === null ? null : SiteClock::dayText($this->clock->lastDayBefore($offer->until), $locale),
         ]);
     }
 }

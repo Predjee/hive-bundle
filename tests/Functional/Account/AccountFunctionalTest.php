@@ -17,6 +17,9 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Shop\Domain\AgreedStep;
+use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
+use Yiggle\Hive\Shop\Domain\Model\SaleValue;
 use Yiggle\Hive\Tests\Functional\Crm\CrmFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\AccountTestKernel;
 
@@ -216,6 +219,44 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         $this->fillCart(1);
         $this->toCheckout();
         self::assertSame('["' . $buyers->getId() . '"]', $this->client->getCrawler()->filter('[data-hive-condition-name="group"]')->attr('data-hive-condition-value'));
+    }
+
+    public function testAGroupSeesAndPaysItsOwnPrices(): void
+    {
+        $this->janOrders();
+        $buyers = new ContactGroup('Wholesale', [
+            'groupBought' => 'products',
+            'groupProducts' => [$this->shirt->getId()],
+        ]);
+        $agreement = new PriceAgreement('Wholesale', 'EUR');
+        $agreement->agreeWith($buyers->getId());
+        $agreement->charge([new AgreedStep(1, SaleValue::percentOff(25))], 'EUR');
+        $this->em->persist($buyers);
+        $this->em->persist($agreement);
+        $this->em->flush();
+
+        $this->open($this->shirt->getVariants()[0]->getId());
+        self::assertSelectorTextContains('.hive-catalog-price__amount', '€20.00', 'The page is the same for everybody.');
+        $price = $this->client->getCrawler()->filter('[data-controller="yiggle--hive-bundle--own-price"]');
+        $question = $price->attr('data-yiggle--hive-bundle--own-price-url-value') . '?of[]=' . urlencode((string) $price->attr('data-yiggle--hive-bundle--own-price-key-value'));
+        $this->client->request('GET', $question);
+        self::assertSame('{}', $this->client->getResponse()->getContent());
+        $this->client->request('GET', '/_hive/en/own-prices?of=x&of[]=../y');
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->client->request('GET', $question);
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($answer);
+        self::assertCount(1, $answer);
+        self::assertStringContainsString('€15.00', (string) reset($answer));
+        self::assertStringContainsString('Your price', (string) reset($answer));
+        self::assertStringNotContainsString('data-controller', (string) reset($answer));
+
+        $this->fillCart(2);
+        self::assertSelectorTextContains('.hive-cart__total', '€30.00');
     }
 
     /**

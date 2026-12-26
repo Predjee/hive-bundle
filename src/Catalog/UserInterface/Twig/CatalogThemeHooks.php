@@ -92,6 +92,7 @@ final readonly class CatalogThemeHooks implements ThemeHooksInterface
         'catalog_price_before' => 'hive-catalog-price__before',
         'catalog_price_unit' => 'hive-catalog-price__unit',
         'catalog_price_note' => 'hive-catalog-price__note',
+        'catalog_price_step' => 'hive-catalog-price__step',
         'catalog_order_button' => 'hive-catalog-order__button',
         'catalog_order_hint' => 'hive-catalog-order__hint',
     ];

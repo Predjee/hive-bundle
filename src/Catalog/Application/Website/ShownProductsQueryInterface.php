@@ -28,7 +28,7 @@ interface ShownProductsQueryInterface
     /**
      * @param non-empty-list<string> $productIds
      *
-     * @return list<array{type: string, path: string}> the product type and the path of each category they are in, empty
+     * @return list<array{product: string, type: string, path: string}> the product type and the path of each category they are in, empty
      *                                                 for a product in none
      */
     public function places(array $productIds): array;

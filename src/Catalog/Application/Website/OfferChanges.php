@@ -21,7 +21,15 @@ final readonly class OfferChanges implements OfferChangesInterface
     #[\Override]
     public function changed(string $productId): void
     {
-        $this->website->offerChanged($productId);
-        $this->bus->dispatch(new ProductsChanged([$productId]));
+        $this->allChanged([$productId]);
+    }
+
+    #[\Override]
+    public function allChanged(array $productIds): void
+    {
+        array_walk($productIds, $this->website->offerChanged(...));
+        if ($productIds !== []) {
+            $this->bus->dispatch(new ProductsChanged($productIds));
+        }
     }
 }

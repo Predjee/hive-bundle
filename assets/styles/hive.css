@@ -2213,8 +2213,13 @@
         color: var(--hive-danger);
     }
 
+    .hive-catalog-price__step {
+        flex-basis: 100%;
+    }
+
     .hive-catalog-price__before,
     .hive-catalog-price__unit,
+    .hive-catalog-price__step,
     .hive-catalog-price__note {
         color: var(--hive-muted);
         font-size: 0.875rem;

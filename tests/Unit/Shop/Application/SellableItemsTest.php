@@ -11,12 +11,16 @@ use Yiggle\Hive\Catalog\Application\View\ProductIdentity;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
+use Yiggle\Hive\Catalog\Application\Website\ProductCollectionsInterface;
 use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
+use Yiggle\Hive\Shop\Application\Price\Agreements;
+use Yiggle\Hive\Shop\Application\Price\NoBuyerGroups;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\Model\Price;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
+use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Shop\InMemoryStock;
@@ -54,9 +58,12 @@ final class SellableItemsTest extends TestCase
         $prices = self::createStub(PriceRepositoryInterface::class);
         $prices->method('histories')->willReturnCallback(static fn (array $ids): array => array_combine($ids, array_map(static fn (string $id): PriceHistory => new PriceHistory($id, [new Price($id, $id, 'EUR', 1250, new \DateTimeImmutable('2027-01-01'))], 30), $ids)));
 
+        $current = new Prices($prices, $clock, self::createStub(OfferChangesInterface::class), self::createStub(ItemFeedsInterface::class), 'EUR');
+
         return new SellableItems(
             $source,
-            new Prices($prices, $clock, self::createStub(OfferChangesInterface::class), self::createStub(ItemFeedsInterface::class), 'EUR'),
+            $current,
+            new Agreements(self::createStub(PriceAgreementRepositoryInterface::class), self::createStub(ProductCollectionsInterface::class), new NoBuyerGroups(), $current),
             new ShopAvailability(new InMemoryStock([
                 'mug' => 4,
             ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock),

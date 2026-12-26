@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shop\Domain\PriceStep;
 
 /**
  * A product without variants or one variant, as it is for sale now.
@@ -19,7 +20,9 @@ final readonly class SellableItem
     /**
      * @param ProductView $product the product, also of a variant
      * @param ProductView $shown   the variant, else the product
+     * @param Money       $price   for the visitor; of one unit, or of the units `inUnits()` was asked for
      * @param int|null    $left    units nobody else is paying for; null when its stock is not counted
+     * @param list<PriceStep> $steps what one costs for who orders more, from few units to many
      */
     public function __construct(
         public string $id,
@@ -27,7 +30,18 @@ final readonly class SellableItem
         public ProductView $shown,
         public Money $price,
         public ?int $left = null,
+        public array $steps = [],
     ) {
+    }
+
+    /**
+     * The same item at what one unit costs for who orders this many.
+     */
+    public function inUnits(int $units): self
+    {
+        $step = array_find(array_reverse($this->steps), static fn (PriceStep $step): bool => $step->from <= $units);
+
+        return $step === null ? $this : new self($this->id, $this->product, $this->shown, $step->price, $this->left, $this->steps);
     }
 
     public function isSoldOut(): bool

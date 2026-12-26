@@ -103,3 +103,40 @@ services:
 Inject `CurrentCustomerInterface` and call `get()`. The answer is personal: make the response private, or everybody gets the page of the first
 visitor from the cache. To change content on cached pages, use Sulu's target groups
 ([Customer account](../../user/account.md#show-content-by-what-somebody-bought)).
+
+## Your own groups for prices
+
+[Prices are agreed](../../user/shop.md#prices-for-a-group-or-for-more-at-once) with groups, and `Shop\Application\Price\BuyerGroupsInterface` says which there
+are and which the visitor is in. The account answers with the groups of contacts. When your customers and their groups live in another system, alias it to
+a class of your own; the account can then stay off:
+
+```php
+use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
+
+final readonly class ErpCustomerGroups implements BuyerGroupsInterface
+{
+    public function __construct(private Security $security, private ErpClient $erp)
+    {
+    }
+
+    public function names(): array
+    {
+        return $this->erp->customerGroups(); // ['gold' => 'Gold', 'dealer' => 'Dealers']
+    }
+
+    public function ofVisitor(): array
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof Member ? [$user->customerGroup()] : [];
+    }
+}
+```
+
+```yaml
+# config/services.yaml
+services:
+    Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface: '@App\Shop\ErpCustomerGroups'
+```
+
+It is asked in the cart, the checkout and the request for a visitor's own prices, never while a page is made that is cached for others.

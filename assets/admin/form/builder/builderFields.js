@@ -8,6 +8,7 @@ import { nameFromLabel } from './fieldNames.js';
 const NAME_UNSAFE = /[^A-Za-z0-9_-]+/g;
 const NAME_MAX_LENGTH = 64;
 const NAME_SUFFIX_ROOM = 4;
+const FULL_WIDTH = 12;
 const LOCKED_FIELD_KEYS = ['id', 'type'];
 
 /** Mail variables and prefill links address fields by name. A taken name gets `_2`, `_3`, …. */
@@ -38,7 +39,7 @@ export function addField(state, type, label, newId) {
 
   const fields = fieldsOf(step);
   const position = state.selectedField === null ? fields.length : state.selectedField + 1;
-  const field = { id: newId, type, name: uniqueFieldName(state.steps, nameFromLabel(label) || type), label: textOf(label) };
+  const field = { id: newId, type, name: uniqueFieldName(state.steps, nameFromLabel(label) || type), label: textOf(label), width: FULL_WIDTH };
 
   return {
     ...state,

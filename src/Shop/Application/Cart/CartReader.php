@@ -41,6 +41,7 @@ final readonly class CartReader
     private static function view(CartLine $line, ?SellableItem $item): CartLineView
     {
         $seen = $line->getSeen();
+        $item = $item?->inUnits($line->getUnits());
 
         return new CartLineView($line->getItemId(), $item?->name() ?? $line->getName(), $line->getUnits(), $item, $item === null || $item->price->equals($seen) ? null : $seen);
     }

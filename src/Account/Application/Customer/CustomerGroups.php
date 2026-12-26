@@ -24,7 +24,7 @@ final readonly class CustomerGroups implements KnownChoicesInterface
     public const string LIST = 'groups';
 
     public function __construct(
-        private CurrentCustomerInterface $customer,
+        private GroupsOfCustomer $mine,
         private ContactGroupsInterface $groups,
         private TranslatorInterface $translator,
     ) {
@@ -47,9 +47,7 @@ final readonly class CustomerGroups implements KnownChoicesInterface
     #[\Override]
     public function known(string $list, OptionRequest $request): array
     {
-        $customer = $this->customer->get();
-
-        return $customer === null ? [] : array_values(array_filter(array_keys($this->groups->names()), fn (string $id): bool => $this->groups->has($id, $customer->contactId)));
+        return $this->mine->ids();
     }
 
     #[\Override]

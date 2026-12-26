@@ -47,15 +47,21 @@ final readonly class ProductCollections implements ProductCollectionsInterface
     #[\Override]
     public function containing(array $productIds): array
     {
+        return array_values(array_unique(array_merge(...array_values($this->ofEach($productIds)))));
+    }
+
+    #[\Override]
+    public function ofEach(array $productIds): array
+    {
         $keys = [];
-        foreach ($productIds === [] ? [] : $this->products->places($productIds) as ['type' => $type, 'path' => $path]) {
-            $keys[] = ProductCollectionKind::Type->value . '-' . $type;
+        foreach ($productIds === [] ? [] : $this->products->places($productIds) as ['product' => $product, 'type' => $type, 'path' => $path]) {
+            $keys[$product][] = ProductCollectionKind::Type->value . '-' . $type;
             foreach (array_filter(explode('/', $path)) as $category) {
-                $keys[] = ProductCollectionKind::Category->value . '-' . $category;
+                $keys[$product][] = ProductCollectionKind::Category->value . '-' . $category;
             }
         }
 
-        return array_values(array_unique($keys));
+        return array_map(static fn (array $all): array => array_values(array_unique($all)), $keys);
     }
 
     private static function collection(ProductCollectionKind $kind, string $id, string $name): ProductCollection

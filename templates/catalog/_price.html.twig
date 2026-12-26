@@ -1,9 +1,14 @@
 {#- What a product or variant costs, on its page and on its card. Takes `offer` (an Offer), the `locale` its amounts
     are written in and `tax`: `included`, `excluded` or null for no word about VAT; `days` says how far back `offer.before` looks
-    and `until` when a sale ends, as a date to read. -#}
+    and `until` when a sale ends, as a date to read. `steps` (PriceStep) is what one costs for who orders more, `own` says that it is the
+    price of this visitor only, and `ask` has the `url` and `key` the browser asks that one with. -#}
+{% set controller = 'yiggle--hive-bundle--own-price' %}
 {% set price = offer.price.minor|hive_money(offer.price.currency, locale) %}
-<span class="{{ hive_class('catalog_price', offer.before ? 'is-reduced') }}">
+<span class="{{ hive_class('catalog_price', offer.before ? 'is-reduced') }}"{% if ask|default(null) %} data-controller="{{ controller }}" data-{{ controller }}-url-value="{{ ask.url }}" data-{{ controller }}-key-value="{{ ask.key }}"{% endif %}>
     {% block price_amount %}<span class="{{ hive_class('catalog_price_amount') }}">{{ offer.from ? 'yiggle_hive.catalog.price_from'|trans({ '{price}': price }, 'yiggle_hive') : price }}</span>{% endblock %}
+    {%- block price_own %}{%- if own|default(false) %}
+        <span class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.catalog.price_own'|trans({}, 'yiggle_hive') }}</span>
+    {%- endif %}{% endblock %}
     {%- block price_before %}{%- if offer.before %}
         <span class="{{ hive_class('catalog_price_before') }}">{{ 'yiggle_hive.catalog.price_before'|trans({ '{price}': offer.before.minor|hive_money(offer.before.currency, locale), '{days}': days|default(30) }, 'yiggle_hive') }}</span>
     {%- endif %}{% endblock %}
@@ -16,4 +21,7 @@
     {%- block price_tax %}{%- if tax %}
         <span class="{{ hive_class('catalog_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.catalog.tax_included' : 'yiggle_hive.catalog.tax_excluded')|trans({}, 'yiggle_hive') }}</span>
     {%- endif %}{% endblock %}
+    {%- block price_steps %}{%- for step in steps|default([]) %}
+        <span class="{{ hive_class('catalog_price_step') }}">{{ 'yiggle_hive.catalog.price_step'|trans({ '{from}': step.from, '{price}': step.price.minor|hive_money(step.price.currency, locale) }, 'yiggle_hive') }}</span>
+    {%- endfor %}{% endblock %}
 </span>

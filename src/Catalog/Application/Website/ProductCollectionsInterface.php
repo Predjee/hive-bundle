@@ -29,4 +29,11 @@ interface ProductCollectionsInterface
      * @return list<string> the keys of every collection that holds at least one of them
      */
     public function containing(array $productIds): array;
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return array<string, list<string>> the keys of the collections each product is in, also those above its own; by product
+     */
+    public function ofEach(array $productIds): array;
 }

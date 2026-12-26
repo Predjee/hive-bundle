@@ -114,10 +114,12 @@
     ],
     "catalog/_price.html.twig": [
         "price_amount",
+        "price_own",
         "price_before",
         "price_until",
         "price_unit",
-        "price_tax"
+        "price_tax",
+        "price_steps"
     ],
     "catalog/category.html.twig": [
         "catalog_live",

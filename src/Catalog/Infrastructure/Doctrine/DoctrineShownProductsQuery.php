@@ -55,7 +55,7 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
     public function places(array $productIds): array
     {
         $rows = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT IDENTITY(product.productType) AS type', 'category.path AS path')
+            ->select('DISTINCT product.id AS productId', 'IDENTITY(product.productType) AS type', 'category.path AS path')
             ->from(Product::class, 'product')
             ->leftJoin(ProductPlacement::class, 'placement', 'WITH', 'placement.product = product')
             ->leftJoin('placement.category', 'category')
@@ -65,6 +65,7 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
             ->getArrayResult();
 
         return array_values(array_map(static fn (array $row): array => [
+            'product' => (string) $row['productId'],
             'type' => (string) $row['type'],
             'path' => (string) $row['path'],
         ], $rows));

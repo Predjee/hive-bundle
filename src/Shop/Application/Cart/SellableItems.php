@@ -8,11 +8,12 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
+use Yiggle\Hive\Shop\Application\Price\Agreements;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
 /**
- * What is for sale now, nothing when the shop stopped selling: shown on the website in the language, with a price. Everything a cart shows or orders is
+ * What is for sale now, nothing when the shop stopped selling: shown on the website in the language, at the visitor's price. Everything a cart shows or orders is
  * looked up here, never taken from the browser.
  *
  * @internal
@@ -22,6 +23,7 @@ final readonly class SellableItems
     public function __construct(
         private ProductViewsInterface $products,
         private Prices $prices,
+        private Agreements $agreements,
         private ShopAvailability $availability,
         private ClockInterface $clock,
         #[Autowire(param: 'yiggle_hive.shop.selling')]
@@ -76,15 +78,16 @@ final readonly class SellableItems
     {
         $productIds = array_values(array_unique($items));
         $histories = $this->prices->histories($productIds);
+        $agreed = $this->agreements->forVisitor($productIds);
         $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)), $ownOrder);
 
         $sellable = [];
         foreach ($items as $itemId => $productId) {
             $product = $products[$productId] ?? null;
             $shown = $product === null ? null : self::shown($product, $itemId);
-            $price = $histories[$productId]->of($itemId, $this->clock->now());
+            $price = $agreed->of($histories[$productId], $productId, $itemId, $this->clock->now());
             if ($product !== null && $shown !== null && $price !== null) {
-                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price, $left[$itemId] ?? null);
+                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price->one, $left[$itemId] ?? null, $price->steps);
             }
         }
 
