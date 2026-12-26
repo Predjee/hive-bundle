@@ -9,7 +9,7 @@ namespace Yiggle\Hive\Submission\Application\Message;
  *
  * @api class name is stable for messenger routing (`framework.messenger.routing`); constructing or dispatching it is internal
  */
-final class ProcessSubmission
+final class ProcessSubmission implements AboutSubmissionInterface
 {
     /**
      * @internal
@@ -17,5 +17,17 @@ final class ProcessSubmission
     public function __construct(
         public string $submissionUuid
     ) {
+    }
+
+    #[\Override]
+    public function label(): string
+    {
+        return 'yiggle_hive.processing.message.confirmation';
+    }
+
+    #[\Override]
+    public function submissionUuid(): string
+    {
+        return $this->submissionUuid;
     }
 }

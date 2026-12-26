@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\UserInterface\Controller\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -44,7 +42,7 @@ final readonly class FailedMessageRows
         return array_map(fn (FailedMessage $message): array => [
             'id' => $message->id,
             'failedAt' => $message->failure->failedAt?->format(\DATE_ATOM),
-            'message' => $this->messageLabel($message, $locale),
+            'message' => $this->translator->trans($message->label, [], self::DOMAIN, $locale),
             'form' => $message->submissionUuid !== null
                 ? ($submissions[$message->submissionUuid]?->getForm()->getTitle() ?? $this->translator->trans('yiggle_hive.processing.submission_gone', [], self::DOMAIN, $locale))
                 : null,
@@ -53,15 +51,6 @@ final readonly class FailedMessageRows
             'errorClass' => $message->failure->errorClass,
             'retries' => $message->failure->retries,
         ], $messages);
-    }
-
-    private function messageLabel(FailedMessage $message, string $locale): string
-    {
-        return match ($message->messageClass) {
-            ProcessSubmission::class => $this->translator->trans('yiggle_hive.processing.message.confirmation', [], self::DOMAIN, $locale),
-            SendStatusMail::class => $this->translator->trans('yiggle_hive.processing.message.' . ($message->mailType ?? 'status_mail'), [], self::DOMAIN, $locale),
-            default => $message->messageClass,
-        };
     }
 
     /**

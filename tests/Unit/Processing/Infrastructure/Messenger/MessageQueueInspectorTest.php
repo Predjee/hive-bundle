@@ -49,13 +49,13 @@ final class MessageQueueInspectorTest extends TestCase
         self::assertNotNull($messages);
         self::assertCount(2, $messages);
         self::assertSame('7', $messages[0]->id);
-        self::assertSame(ProcessSubmission::class, $messages[0]->messageClass);
+        self::assertSame('yiggle_hive.processing.message.confirmation', $messages[0]->label);
         self::assertSame('sub-1', $messages[0]->submissionUuid);
         self::assertSame('Connection refused', $messages[0]->failure->error);
         self::assertSame(\RuntimeException::class, $messages[0]->failure->errorClass);
         self::assertSame(5, $messages[0]->failure->retries);
         self::assertSame('2026-11-23 10:00', $messages[0]->failure->failedAt?->format('Y-m-d H:i'));
-        self::assertSame('payment_reminder', $messages[1]->mailType);
+        self::assertSame('yiggle_hive.processing.message.payment_reminder', $messages[1]->label);
         self::assertSame(0, $messages[1]->failure->retries);
     }
 

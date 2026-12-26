@@ -11,9 +11,8 @@ final readonly class FailedMessage
 {
     public function __construct(
         public string $id,
-        public string $messageClass,
+        public string $label,
         public ?string $submissionUuid,
-        public ?string $mailType,
         public MessageFailure $failure,
     ) {
     }

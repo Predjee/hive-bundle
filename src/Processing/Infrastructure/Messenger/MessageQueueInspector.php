@@ -16,11 +16,11 @@ use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
-use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageFailure;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
+use Yiggle\Hive\Submission\Application\Message\AboutSubmissionInterface;
 
 /**
  * @internal
@@ -143,9 +143,8 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
 
         return new FailedMessage(
             (string) $id,
-            $message::class,
-            $message instanceof ProcessSubmission || $message instanceof SendStatusMail ? $message->submissionUuid : null,
-            $message instanceof SendStatusMail ? $message->type : null,
+            $message instanceof QueuedMessageInterface ? $message->label() : $message::class,
+            $message instanceof AboutSubmissionInterface ? $message->submissionUuid() : null,
             new MessageFailure(
                 $error?->getExceptionMessage(),
                 $error?->getExceptionClass(),

@@ -16,7 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_catalog_completeness')]
 #[ORM\Index(name: 'hive_catalog_completeness_locale', columns: ['locale', 'complete'])]
-final class Completeness
+final class Completeness implements SearchedPartInterface
 {
     #[ORM\Column(type: Types::SMALLINT)]
     private int $filled = 0;
@@ -77,6 +77,7 @@ final class Completeness
         return $this->variant;
     }
 
+    #[\Override]
     public function getProduct(): Product
     {
         return $this->product;

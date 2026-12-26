@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_catalog_product_categories')]
 #[ORM\Index(name: 'hive_catalog_product_category_order', columns: ['category_id', 'position'])]
-final class ProductPlacement
+final class ProductPlacement implements SearchedPartInterface
 {
     public function __construct(
         #[ORM\Id]
@@ -36,6 +36,7 @@ final class ProductPlacement
         $this->position = $position;
     }
 
+    #[\Override]
     public function getProduct(): Product
     {
         return $this->product;

@@ -2172,6 +2172,17 @@ yiggle_hive:
       order_ready: 'Mail that the order is ready'
       registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'
+      admin_digest: 'Daily summary for the organisation'
+      webhook: 'Webhook'
+      missed_invoices: 'Issue missed invoices'
+      e_invoice: 'Send an e-invoice'
+      e_invoice_status: 'Check whether e-invoices arrived'
+      handover: 'Tell another system about an order'
+      completeness: 'Work out which products are complete'
+      search_index: 'Update products in the search'
+      catalog_job: 'Import, export or bulk change of products'
+      contact: 'Link the sender to a contact'
+      login_link: 'Mail with a login link'
     submission_gone: 'Registration no longer exists'
     retry:
       button: Retry

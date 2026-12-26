@@ -9,12 +9,8 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
-use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
-use Yiggle\Hive\Catalog\Domain\Model\ProductPlacement;
-use Yiggle\Hive\Catalog\Domain\Model\Stock;
-use Yiggle\Hive\Catalog\Domain\Model\ValueRow;
-use Yiggle\Hive\Catalog\Domain\Model\Variant;
+use Yiggle\Hive\Catalog\Domain\Model\SearchedPartInterface;
 
 /**
  * Notes every product a flush wrote, removed or changed through its parts, and queues their indexing once the flush
@@ -42,7 +38,7 @@ final class ProductChangeListener
         foreach ([...$work->getScheduledEntityInsertions(), ...$work->getScheduledEntityUpdates(), ...$work->getScheduledEntityDeletions()] as $entity) {
             $id = match (true) {
                 $entity instanceof Product => $entity->getId(),
-                $entity instanceof Variant, $entity instanceof ValueRow, $entity instanceof ProductPlacement, $entity instanceof Completeness, $entity instanceof Stock => $entity->getProduct()->getId(),
+                $entity instanceof SearchedPartInterface => $entity->getProduct()->getId(),
                 default => null,
             };
             if ($id !== null) {

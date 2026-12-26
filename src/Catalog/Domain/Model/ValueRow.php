@@ -23,7 +23,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
 #[ORM\Index(name: 'hive_catalog_value_date', columns: ['attribute_id', 'date_value'])]
 #[ORM\Index(name: 'hive_catalog_value_option', columns: ['attribute_id', 'option_id'])]
 #[ORM\Index(name: 'hive_catalog_value_reference', columns: ['reference_kind', 'reference_id'])]
-final class ValueRow
+final class ValueRow implements SearchedPartInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -154,6 +154,7 @@ final class ValueRow
         return $this->position;
     }
 
+    #[\Override]
     public function getProduct(): Product
     {
         return $this->product;

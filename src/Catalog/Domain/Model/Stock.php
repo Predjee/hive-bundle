@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_catalog_stock')]
-final class Stock
+final class Stock implements SearchedPartInterface
 {
     #[ORM\Id]
     #[ORM\Column(name: 'item_id', length: 36)]
@@ -59,6 +59,7 @@ final class Stock
         return $this->itemId;
     }
 
+    #[\Override]
     public function getProduct(): Product
     {
         return $this->product;

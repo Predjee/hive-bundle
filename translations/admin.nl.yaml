@@ -2172,6 +2172,17 @@ yiggle_hive:
       order_ready: 'Mail dat het klaarligt'
       registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail
+      admin_digest: 'Dagelijkse samenvatting voor de organisatie'
+      webhook: 'Webhook'
+      missed_invoices: 'Gemiste facturen maken'
+      e_invoice: 'E-factuur versturen'
+      e_invoice_status: 'Nagaan of e-facturen zijn aangekomen'
+      handover: 'Bestelling doorgeven aan een ander systeem'
+      completeness: 'Bepalen welke producten compleet zijn'
+      search_index: 'Producten bijwerken in de zoekfunctie'
+      catalog_job: 'Import, export of bulkwijziging van producten'
+      contact: 'Afzender aan een contact koppelen'
+      login_link: 'Mail met inloglink'
     submission_gone: 'Inschrijving bestaat niet meer'
     retry:
       button: 'Opnieuw proberen'

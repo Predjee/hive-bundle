@@ -9,6 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
+use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallCommand;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallQuestions;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
@@ -179,7 +180,7 @@ final class InstallCommandTest extends TestCase
 
         self::assertEqualsCanonicalizing($queued[1], $installed);
         foreach (HostMessenger::MESSAGES as $message) {
-            self::assertTrue(class_exists(HostMessenger::BUNDLE . $message), $message);
+            self::assertContains(QueuedMessageInterface::class, class_implements(HostMessenger::BUNDLE . $message) ?: [], $message . ' has to say what it does.');
         }
     }
 

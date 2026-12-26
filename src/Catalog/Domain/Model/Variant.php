@@ -17,7 +17,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'hive_catalog_variants')]
 #[ORM\UniqueConstraint(name: 'hive_catalog_variant_axes', columns: ['product_id', 'axis_key'])]
 #[ORM\UniqueConstraint(name: 'hive_catalog_variant_external', columns: ['external_id'])]
-final class Variant
+final class Variant implements SearchedPartInterface
 {
     #[ORM\Id]
     #[ORM\Column(length: 36)]
@@ -85,6 +85,7 @@ final class Variant
         return $this->id;
     }
 
+    #[\Override]
     public function getProduct(): Product
     {
         return $this->product;
