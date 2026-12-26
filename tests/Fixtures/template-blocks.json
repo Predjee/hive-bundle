@@ -224,6 +224,7 @@
         "catalog_element",
         "title",
         "catalog_content",
+        "back",
         "cart_title",
         "cart_notice",
         "empty",

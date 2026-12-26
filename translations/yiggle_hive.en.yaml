@@ -392,6 +392,7 @@ yiggle_hive:
     cart_link: 'Cart ({count})'
     cart_empty: 'Your cart is empty.'
     all_products: 'See all products'
+    keep_shopping: 'Continue shopping'
     each: '{price} each'
     gone: 'This product is no longer available. It is not in the total.'
     sold_out: 'Sold out. It is not in the total.'

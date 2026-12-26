@@ -265,8 +265,12 @@
         }
     }
 
+    .hive-shell .hive-title:has(+ .hive-lead) {
+        margin-bottom: 8px;
+    }
+
     .hive-shell .hive-title {
-        margin: 0 0 8px;
+        margin: 0 0 24px;
         font-family: var(--hive-font-heading);
         font-size: 28px;
         font-weight: 800;
@@ -650,6 +654,8 @@
         width: 100%;
         padding: 14px 24px;
         border-radius: var(--hive-radius-md);
+        font-family: inherit;
+        font-size: 0.9375rem;
         font-weight: 700;
         cursor: pointer;
         text-align: center;
@@ -1333,6 +1339,13 @@
         border-bottom: 1px solid var(--hive-border);
     }
 
+    /* One line above the total, not two. */
+    .hive-shell .hive-receipt > .hive-receipt-lines:has(+ .hive-receipt-total) {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
     .hive-shell .hive-receipt-total {
         margin-top: 24px;
         padding-top: 24px;
@@ -1757,6 +1770,11 @@
         color: var(--hive-muted);
         font-size: 0.875rem;
         font-weight: 600;
+    }
+
+    /* A legend is no item of its fieldset's grid, so the gap does not reach it. */
+    legend.hive-catalog-choice__label {
+        margin-bottom: 8px;
     }
 
     .hive-catalog-product__notice {
@@ -2436,7 +2454,7 @@
         min-height: 44px;
         padding: 0 24px;
         border: 0;
-        border-radius: 999px;
+        border-radius: var(--hive-radius-md);
         background: var(--hive-primary);
         color: var(--hive-on-primary);
         font: inherit;

@@ -13,6 +13,8 @@
 {% block catalog_content %}
     {% set locale = app.locale %}
     {% set controller = 'yiggle--hive-bundle--cart' %}
+    {% block back %}{% if cart.lines is not empty %}{% set label = 'yiggle_hive.shop.keep_shopping'|trans({}, 'yiggle_hive') %}
+        <nav class="{{ hive_class('catalog_back') }}" aria-label="{{ label }}"><a href="{{ path('hive_catalog_search_in', { _locale: locale }) }}">{{ label }}</a></nav>{% endif %}{% endblock %}
     {% block cart_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.shop.cart'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
     <turbo-frame id="hive-cart" class="{{ hive_class('cart_frame') }}" tabindex="-1" data-controller="{{ controller }}" data-action="submit->{{ controller }}#send change->{{ controller }}#change turbo:before-frame-render->{{ controller }}#remember turbo:frame-render->{{ controller }}#render">
         {% block cart_notice %}{% if result %}

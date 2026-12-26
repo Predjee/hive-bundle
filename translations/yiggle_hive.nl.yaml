@@ -392,6 +392,7 @@ yiggle_hive:
     cart_link: 'Winkelwagen ({count})'
     cart_empty: 'Je winkelwagen is leeg.'
     all_products: 'Bekijk alle producten'
+    keep_shopping: 'Verder winkelen'
     each: '{price} per stuk'
     gone: 'Dit product is niet meer verkrijgbaar en telt niet mee in het totaal.'
     sold_out: 'Uitverkocht. Telt niet mee in het totaal.'
