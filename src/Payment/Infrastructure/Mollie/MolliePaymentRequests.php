@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Mollie;
 
 use Mollie\Api\Http\Data\Money;
 use Mollie\Api\Http\Requests\CreatePaymentRequest;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
@@ -45,7 +45,7 @@ final readonly class MolliePaymentRequests
     public function __construct(
         private PaymentDescription $description,
         private ?MollieOrderDetails $details = null,
-        private ?FormLocale $locale = null,
+        private ?FormLocaleInterface $locale = null,
     ) {
     }
 

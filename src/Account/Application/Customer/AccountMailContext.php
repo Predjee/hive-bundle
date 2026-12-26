@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Account\Application\Customer;
 
 use Yiggle\Hive\Account\Domain\Repository\ShownFormsInterface;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
@@ -23,7 +23,7 @@ final readonly class AccountMailContext implements MailContextProviderInterface
 {
     public function __construct(
         private ShownFormsInterface $shown,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private WebsitePathsInterface $paths,
         private ?OrdersOfSubmissionsInterface $orders = null,
     ) {

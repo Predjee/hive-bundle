@@ -10,7 +10,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Validator\Constraints as Assert;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
@@ -27,7 +27,7 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
 
     public function __construct(
         private readonly PaymentMethodChoice $methods,
-        private readonly FormLocale $locale,
+        private readonly FormLocaleInterface $locale,
     ) {
     }
 

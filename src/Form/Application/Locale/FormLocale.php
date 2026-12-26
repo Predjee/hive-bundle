@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-final readonly class FormLocale
+final readonly class FormLocale implements FormLocaleInterface
 {
     public function __construct(
         private LocaleSwitcher $switcher,
@@ -23,6 +23,7 @@ final readonly class FormLocale
     ) {
     }
 
+    #[\Override]
     public function of(?FormInterface $form): string
     {
         return $form?->getSubmissionSettings()->getLocale() ?? $this->defaultLocale;
@@ -34,6 +35,7 @@ final readonly class FormLocale
      * @param callable(): T $callback
      * @return T
      */
+    #[\Override]
     public function run(FormInterface $form, callable $callback): mixed
     {
         return $this->switcher->runWithLocale($this->of($form), static fn (): mixed => $callback());

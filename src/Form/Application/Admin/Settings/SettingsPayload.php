@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 /**
  * A missing or null key reads as null; a value of the wrong type is rejected, as the request is never trusted.
  *
- * @internal
+ * @api
  */
 final readonly class SettingsPayload
 {

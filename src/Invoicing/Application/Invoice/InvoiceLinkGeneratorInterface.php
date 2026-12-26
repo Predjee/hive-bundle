@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Invoicing\Application\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 
 /**
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface InvoiceLinkGeneratorInterface
 {

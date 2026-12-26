@@ -24,9 +24,10 @@ final readonly class CheckoutWarnings implements FormOverviewWarningsInterface
             return [];
         }
 
-        return array_map(static fn (string $key): OverviewWarning => new OverviewWarning(self::PREFIX . $key, OverviewWarning::STEPS_TAB), array_keys(array_filter([
-            'no_delivery' => ! CheckoutQuestions::asksDelivery($form),
-            'no_terms_link' => CheckoutQuestions::hidesTheTerms($form),
-        ])));
+        return array_values(array_filter([
+            CheckoutQuestions::asksDelivery($form) ? null : new OverviewWarning(self::PREFIX . 'no_delivery', OverviewWarning::STEPS_TAB),
+            CheckoutQuestions::hidesTheTerms($form) ? new OverviewWarning(self::PREFIX . 'no_terms_link', OverviewWarning::STEPS_TAB) : null,
+            CheckoutQuestions::mailsDocuments($form) ? null : new OverviewWarning(self::PREFIX . 'no_documents', OverviewWarning::EMAILS_TAB),
+        ]));
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Checkout;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shop\Application\Delivery\ChosenDelivery;
 use Yiggle\Hive\Shop\Application\Delivery\DeliveryCountry;
@@ -28,7 +28,7 @@ final readonly class DeliveryCheck implements SubmittedDataProcessorInterface
         private ChosenDelivery $chosen,
         private DeliveryCountry $country,
         private DeliveryMethodRepositoryInterface $methods,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
     ) {
     }
 

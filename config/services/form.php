@@ -38,6 +38,8 @@ use Yiggle\Hive\Form\Application\Admin\Structure\FormTemplateStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\StarterFields;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
@@ -165,6 +167,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(FormHelpFacts::class);
 
     // The money contexts replace these aliases.
+    $services->alias(FormLocaleInterface::class, FormLocale::class);
     $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);
     $services->alias(FormPaymentProfileInterface::class, NoPaymentProfile::class);
     $services->alias(TaxRatePercentagesInterface::class, NoTaxRatePercentages::class);

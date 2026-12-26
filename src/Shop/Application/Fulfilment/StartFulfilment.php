@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPlacedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Shop\Application\Delivery\ChosenDelivery;
@@ -24,7 +24,7 @@ final readonly class StartFulfilment
         private OrderedGoods $goods,
         private ChosenDelivery $delivery,
         private FulfilmentRepositoryInterface $fulfilments,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
     ) {
     }
 

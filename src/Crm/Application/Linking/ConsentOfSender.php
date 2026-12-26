@@ -8,7 +8,7 @@ use Yiggle\Hive\Crm\Application\Consent\MailConsents;
 use Yiggle\Hive\Crm\Application\People\Person;
 use Yiggle\Hive\Crm\Domain\Model\MailConsent;
 use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
@@ -26,7 +26,7 @@ final readonly class ConsentOfSender
         private SubmissionAnswers $answers,
         private MailConsents $consents,
         private MailConsentRepositoryInterface $stored,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
     ) {
     }
 

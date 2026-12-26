@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Input\BatchInput;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -38,7 +38,7 @@ final readonly class PackingSlipAdminController
         private GrantedSubmissions $submissions,
         private OrderRepositoryInterface $orders,
         private OrderedGoods $goods,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private Environment $twig,
     ) {
     }

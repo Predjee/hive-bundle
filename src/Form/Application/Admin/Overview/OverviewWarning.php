@@ -17,6 +17,11 @@ final readonly class OverviewWarning
     public const string STEPS_TAB = 'steps';
 
     /**
+     * *Emails*.
+     */
+    public const string EMAILS_TAB = 'emails';
+
+    /**
      * @param array<string, string|int> $parameters
      * @param string|null               $view       the admin view where it is fixed, for one outside the form
      * @param array<string, string>     $attributes of the route of that view

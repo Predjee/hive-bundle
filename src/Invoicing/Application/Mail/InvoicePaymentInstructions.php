@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Mail;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
@@ -23,7 +23,7 @@ final readonly class InvoicePaymentInstructions
 {
     public function __construct(
         private InvoiceDocument $document,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private MoneyFormatter $money,
     ) {
     }

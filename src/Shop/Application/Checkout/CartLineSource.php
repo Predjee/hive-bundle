@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Checkout;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AnsweredOrderLinesInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
@@ -35,7 +35,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface
         private CurrentCartInterface $current,
         private CartReader $carts,
         private ItemTerms $terms,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private ChosenDelivery $delivery,
     ) {
     }

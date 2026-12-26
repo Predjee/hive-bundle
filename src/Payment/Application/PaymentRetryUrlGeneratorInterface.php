@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Payment\Application;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface PaymentRetryUrlGeneratorInterface
 {

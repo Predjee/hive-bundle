@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutQuestions;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
@@ -72,8 +73,8 @@ final readonly class SellingFactsReader
 
     private function mailsDocuments(string $formId): bool
     {
-        $mail = $this->forms->findByUuid($formId)?->getMailSettings()->customerMail();
+        $form = $this->forms->findByUuid($formId);
 
-        return $mail !== null && ! $mail->isDisabled() && array_any($mail->textBlocks(), static fn (array $block): bool => ($block['files'] ?? []) !== []);
+        return $form !== null && CheckoutQuestions::mailsDocuments($form);
     }
 }

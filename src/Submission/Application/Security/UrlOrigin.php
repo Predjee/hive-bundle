@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Security;
 /**
  * To build links in mails sent without a request.
  *
- * @internal
+ * @api
  */
 final class UrlOrigin
 {

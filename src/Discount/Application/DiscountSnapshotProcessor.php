@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Application;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
@@ -25,7 +25,7 @@ final readonly class DiscountSnapshotProcessor implements SubmittedDataProcessor
         private DiscountResolver $discounts,
         private DiscountCodeHolds $holds,
         private PriceCalculatorInterface $prices,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
     ) {
     }
 

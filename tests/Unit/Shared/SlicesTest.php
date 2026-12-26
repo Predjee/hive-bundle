@@ -38,6 +38,8 @@ final class SlicesTest extends TestCase
         yield 'forms and contacts' => [['forms', 'crm'], ['shared', 'submission', 'notification', 'crm']];
         yield 'forms and an account' => [['forms', 'crm', 'account'], ['shared', 'submission', 'notification', 'crm', 'account']];
         yield 'a shop' => [['forms', 'commerce', 'catalog', 'shop'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop']];
+        yield 'a shop with contacts' => [['forms', 'commerce', 'catalog', 'shop', 'crm'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm']];
+        yield 'everything' => [['forms', 'commerce', 'catalog', 'shop', 'crm', 'account'], ['shared', 'submission', 'notification', 'pricing', 'payment', 'invoicing', 'catalog', 'shop', 'crm', 'account']];
     }
 
     /**

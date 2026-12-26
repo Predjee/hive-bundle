@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\UserInterface\OrderSummary;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -21,7 +21,7 @@ final readonly class DiscountMinimumNotice
 {
     public function __construct(
         private MoneyFormatter $money,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
     ) {
     }
 

@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 /**
  * The first answered field with a role counts.
  *
- * @internal
+ * @api
  */
 final readonly class RoleAnswers
 {

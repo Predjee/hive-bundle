@@ -263,7 +263,7 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         self::assertSelectorTextContains('.hive-cart__total', '€40.00');
     }
 
-    public function testTheOverviewSaysThatNobodyCanReadTheTerms(): void
+    public function testTheOverviewSaysThatNobodyCanReadOrKeepTheTerms(): void
     {
         $this->checkout();
         $warnings = function (): array {
@@ -273,7 +273,7 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
 
             return array_map(static fn (OverviewWarning $warning): string => $warning->key, new CheckoutWarnings()->warnings($form));
         };
-        self::assertSame(['yiggle_hive.form.overview.warnings.checkout.no_terms_link'], $warnings());
+        self::assertSame(['yiggle_hive.form.overview.warnings.checkout.no_terms_link', 'yiggle_hive.form.overview.warnings.checkout.no_documents'], $warnings());
 
         $terms = $this->em->getRepository(Field::class)->findOneBy([
             'name' => 'terms',
@@ -283,6 +283,12 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
             ...$terms->getConfig(),
             'linkUrl' => '/terms',
         ]);
+        $form = $this->em->find(Form::class, 'checkout');
+        self::assertInstanceOf(Form::class, $form);
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withDisabled(false)->withTextBlocks([[
+            'text' => '',
+            'files' => [7],
+        ]])));
         $this->em->flush();
         self::assertSame([], $warnings());
     }

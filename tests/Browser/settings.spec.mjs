@@ -97,7 +97,8 @@ test('an editor adds an extra text with a condition and files to the mail', asyn
   const texts = page.locator('[data-field="customerTextBlocks"]');
   await texts.getByRole('button', { name: 'Add block' }).click();
   await expect(texts.getByText('Files to attach')).toBeVisible();
-  await texts.getByRole('button', { name: 'Only show if…' }).click();
-  await expect(texts.getByText('Choose a question').or(texts.getByText('Full name')).first()).toBeVisible();
+  await texts.getByRole('radio', { name: 'Only show if…' }).focus();
+  await page.keyboard.press('Space');
+  await expect(texts.getByRole('option', { name: 'Full name' })).toBeAttached();
   expect(errors).toEqual([]);
 });

@@ -52,7 +52,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   See its [README](packages/hive-woocommerce/README.md).
 - *Sales > Delivery* shows what each method costs where, and *Contacts > Groups* looks like every other list.
 - On a phone the filters of a product list are folded, so the products come first. An empty cart leads to all products.
-- The overview of a checkout says when it does not ask how to deliver, or lets customers agree to terms without a link. Your code can add its
+- The overview of a checkout says when it does not ask how to deliver, lets customers agree to terms without a link, or sends no files to keep. Your code can add its
   own warnings with `FormOverviewWarningsInterface`.
 - After ordering, a customer sees the number of the order, what was ordered and what was filled in. New checkouts have it; turn it on in others
   under *Settings > After sending*.
@@ -75,6 +75,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A large picture in a *Text / image* made the form wider than a phone.
 - A checkout in another language than the visitor's ordered nothing when the products had no name in it: the overview showed € 0. It now sells
   them in the visitor's language, and `yiggle:hive:check` names a language without a checkout.
 - Pictures of products in lists and in the cart were blurred: they were made for the admin's lists.

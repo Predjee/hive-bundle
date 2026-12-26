@@ -12,7 +12,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
  * Created by the first money admin that has an item for it, so the admins keep the priorities that order their
  * permissions in the role editor.
  *
- * @internal
+ * @api
  */
 final class SalesNavigation
 {

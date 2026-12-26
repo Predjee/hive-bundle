@@ -107,6 +107,7 @@ yiggle_hive:
         checkout:
           no_delivery: 'De bestelpagina vraagt niet hoe er bezorgd moet worden, dus niemand kan goederen bestellen. Voeg een "Keuze met prijs" toe met de bezorgmethoden als opties.'
           no_terms_link: 'Klanten gaan akkoord met je voorwaarden, maar er is geen link om ze te lezen. Zet die bij de vraag.'
+          no_documents: 'De bevestiging stuurt geen bestanden mee. In veel landen moet een klant je voorwaarden kunnen bewaren: zet ze als bijlage bij een extra tekst in de mail aan de klant.'
         draft: 'Het formulier is een concept: bezoekers zien het niet.'
         no_steps: 'Het formulier heeft nog geen vragen.'
         step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'

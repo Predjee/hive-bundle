@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Stock;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Event\StockRanLowEvent;
 
@@ -20,7 +20,7 @@ final readonly class TellAboutLowStock
     public function __construct(
         private LowStockMailerInterface $mailer,
         private ShopSettingsRepositoryInterface $settings,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private LoggerInterface $logger,
     ) {
     }

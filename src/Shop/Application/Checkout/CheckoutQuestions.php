@@ -42,6 +42,16 @@ final class CheckoutQuestions
     }
 
     /**
+     * Whether the confirmation carries a file, such as the terms, for the customer to keep.
+     */
+    public static function mailsDocuments(FormInterface $form): bool
+    {
+        $mail = $form->getMailSettings()->customerMail();
+
+        return ! $mail->isDisabled() && array_any($mail->textBlocks(), static fn (array $block): bool => ($block['files'] ?? []) !== []);
+    }
+
+    /**
      * @param \Closure(StepField): bool $matches
      */
     private static function has(FormInterface $form, \Closure $matches): bool

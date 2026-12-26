@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Checkout;
 
 use Psr\Log\LoggerInterface;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
@@ -39,7 +39,7 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
         private CurrentCartInterface $current,
         private CartReader $carts,
         private OrderLineSourceRegistry $lines,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private FormPaymentProfileInterface $payments,
         private LoggerInterface $logger,
     ) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
@@ -30,7 +30,7 @@ final readonly class PaymentMethodProcessor implements SubmittedDataProcessorInt
         private PaymentMethodChoice $methods,
         private FormSales $sales,
         private PriceCalculatorInterface $prices,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
     ) {
     }

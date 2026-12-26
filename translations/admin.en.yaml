@@ -107,6 +107,7 @@ yiggle_hive:
         checkout:
           no_delivery: 'The checkout does not ask how to deliver, so nobody can order goods. Add a "Choice with price" whose options are the delivery methods.'
           no_terms_link: 'Customers agree to your terms, but there is no link to read them. Add it to the question.'
+          no_documents: 'The confirmation carries no files. In many countries customers must get your terms to keep: attach them to an extra text of the mail to the customer.'
         draft: 'The form is a draft: visitors cannot see it.'
         no_steps: 'The form has no questions yet.'
         step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'

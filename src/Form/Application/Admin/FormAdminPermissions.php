@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * @internal
+ * @api
  */
 final class FormAdminPermissions
 {

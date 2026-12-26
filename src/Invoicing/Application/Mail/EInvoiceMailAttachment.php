@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Mail;
 
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Application\EInvoice\EInvoiceFiles;
 use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
@@ -32,7 +32,7 @@ final readonly class EInvoiceMailAttachment implements MailAttachmentProviderInt
         private OrderRepositoryInterface $orders,
         private InvoiceRepositoryInterface $invoices,
         private EInvoiceFiles $files,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private EInvoiceDeliveryRepositoryInterface $deliveries,
     ) {
     }

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Withdrawal;
 
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
@@ -29,7 +29,7 @@ final readonly class WithdrawalMailContext implements MailContextProviderInterfa
         private ShopFormsInterface $forms,
         private OrderRepositoryInterface $orders,
         private OrderedGoods $goods,
-        private FormLocale $locale,
+        private FormLocaleInterface $locale,
         private UrlGeneratorInterface $urls,
     ) {
     }
