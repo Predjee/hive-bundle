@@ -79,7 +79,7 @@ final readonly class MolliePaymentRequests
             locale: self::LOCALES[substr((string) $this->locale?->of($submission->getForm()), 0, 2)] ?? null,
             metadata: [
                 'submission_uuid' => $submission->getUuid(),
-                'created_at' => $submission->getCreatedAt()->format(\DateTimeInterface::ATOM),
+                'created_at' => $submission->getCreatedAt()->format(\DATE_ATOM),
             ],
         );
     }

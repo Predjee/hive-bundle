@@ -12,13 +12,12 @@ use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
 use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
-use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
 
 final class InvoiceRemindersTest extends TestCase
@@ -43,7 +42,7 @@ final class InvoiceRemindersTest extends TestCase
         $this->settings = new InMemoryFormInvoiceSettings();
         $this->bus = new RecordingBus();
         $this->clock = new MockClock('2027-03-15 06:30');
-        $this->reminders = new InvoiceReminders($this->invoices, $this->settings, new SellerCalendar(new InMemoryShopSettings(), $this->clock), $this->bus);
+        $this->reminders = new InvoiceReminders($this->invoices, $this->settings, new SiteClock(clock: $this->clock), $this->bus);
     }
 
     public function testEachReminderIsQueuedOnceOnItsDay(): void

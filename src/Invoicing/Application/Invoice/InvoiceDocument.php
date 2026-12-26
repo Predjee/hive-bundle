@@ -20,6 +20,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBodyMode;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -62,7 +63,7 @@ final readonly class InvoiceDocument
                 $this->defaultLocale,
                 $this->trans($invoice->getType() === InvoiceType::CreditNote ? 'credit_note' : 'invoice', [], $locale),
                 $invoice->getNumber(),
-                $this->date($invoice->getIssueDate(), $locale),
+                SiteClock::dayText($invoice->getIssueDate(), $locale),
                 $invoice->getCreditedInvoiceNumber(),
             ),
             seller: $this->parties->seller($seller, $locale),
@@ -141,7 +142,7 @@ final readonly class InvoiceDocument
             return null;
         }
         $seller = $invoice->getSeller();
-        $formattedDueDate = $this->date($dueDate, $locale);
+        $formattedDueDate = SiteClock::dayText($dueDate, $locale);
 
         return new InvoicePaymentView(
             amountDue: $this->money->format($invoice->getAmountDueMinor(), $invoice->getCurrency(), $locale),
@@ -214,11 +215,6 @@ final readonly class InvoiceDocument
         }
 
         return TaxDecision::TAX;
-    }
-
-    private function date(\DateTimeImmutable $day, string $locale): string
-    {
-        return (string) \IntlDateFormatter::formatObject($day, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale);
     }
 
     /**

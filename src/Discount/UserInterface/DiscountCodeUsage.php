@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Discount\UserInterface;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -18,6 +19,7 @@ final readonly class DiscountCodeUsage
 
     public function __construct(
         private SubmissionRepositoryInterface $submissions,
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -34,7 +36,7 @@ final readonly class DiscountCodeUsage
      *
      * @return array{label: string, form: string, at: \DateTimeImmutable}|null
      */
-    public function usedOn(DiscountCode $code): ?array
+    public function usedOn(DiscountCode $code, string $locale): ?array
     {
         $uuid = $code->usage()->usedBy();
         $submission = $uuid !== null ? $this->submissions->findByUuid($uuid) : null;
@@ -43,7 +45,7 @@ final readonly class DiscountCodeUsage
         }
 
         return [
-            'label' => \sprintf('%s, %s', $submission->getForm()->getTitle(), $submission->getCreatedAt()->format('d-m-Y H:i')),
+            'label' => \sprintf('%s, %s', $submission->getForm()->getTitle(), $this->clock->dateTimeText($submission->getCreatedAt(), $locale)),
             'form' => $submission->getForm()->getUuid(),
             'at' => $submission->getCreatedAt(),
         ];

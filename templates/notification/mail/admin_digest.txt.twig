@@ -1,13 +1,13 @@
 {%- trans_default_domain 'yiggle_hive' -%}
 {{ hiveForm.title }}
 
-{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|date('d-m-Y H:i'), '%until%': until|date('d-m-Y H:i')}) }}
+{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|hive_datetime, '%until%': until|hive_datetime}) }}
 
 {% for note in notes|default([]) %}
 {{ note|trans }}
 {% endfor %}
 
 {% for entry in entries %}
-- {{ entry.reference }}{% if entry.completedAt %}, {{ entry.completedAt|date('d-m-Y H:i') }}{% endif %}{% if entry.url %}: {{ entry.url }}{% endif %}
+- {{ entry.reference }}{% if entry.completedAt %}, {{ entry.completedAt|hive_datetime }}{% endif %}{% if entry.url %}: {{ entry.url }}{% endif %}
 
 {% endfor %}

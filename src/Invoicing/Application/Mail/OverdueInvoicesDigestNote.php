@@ -8,7 +8,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminDigestNoteInterface;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * @internal
@@ -17,7 +17,7 @@ final readonly class OverdueInvoicesDigestNote implements AdminDigestNoteInterfa
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
     ) {
     }
 

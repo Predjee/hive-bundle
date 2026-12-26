@@ -272,6 +272,8 @@ saved settings.
 
 ## Places and closing date
 
+The closing date and time are those of the [time zone](shop-settings.md#business-details) in the business settings.
+
 With *Limit the number of submissions* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
 full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"
 but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30

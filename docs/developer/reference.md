@@ -108,8 +108,9 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Catalog\Application\Product\ProductDirectoryInterface` | Find the product of a variant, the article numbers of items, and which of the products you keep data for are gone for good. |
 | `Catalog\Application\Website\ProductCollectionsInterface` | List categories and product types, and the ids of the products shown in one. |
 | `Catalog\Application\Website\OfferChangesInterface` | Tell that a price or number you keep yourself changed: the product's cached pages go and it is indexed again. |
+| `Shared\Application\Time\SiteClock` | Read and write a date and time as an editor means it, know which day it is where the business is, and write a date out for people. Use it instead of PHP's own clock, which is that of the server. |
 
-Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface`
+Replaceable by alias: `Shared\Application\Time\SiteTimeZoneInterface` (whose clock the site follows), `Submission\Application\Completion\CompletionGateInterface`
 ([Completion gates](extending/completion-gates.md)), `Submission\Application\Security\CaptchaVerifierInterface`
 ([Captcha](extending/captcha.md)), `ReturnUrlServiceInterface`, `StockInterface` and
 `LowStockLevelsInterface`. To add a system beside Hive's own instead of replacing it, see

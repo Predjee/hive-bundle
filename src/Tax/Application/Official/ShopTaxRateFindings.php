@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Official;
 
-use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateFinding;
@@ -26,7 +26,7 @@ final readonly class ShopTaxRateFindings
         private TaxRateFindingRepositoryInterface $findings,
         private SellerTaxProfileInterface $seller,
         private TaxRates $rates,
-        private ClockInterface $clock,
+        private SiteClock $clock,
         private ShopSettingsRepositoryInterface $shop,
     ) {
     }
@@ -42,7 +42,7 @@ final readonly class ShopTaxRateFindings
         $country = $this->seller->getJurisdiction()->country;
         $abroad = $this->shop->find()?->tax()->isAboveEuThreshold() ?? false;
         $this->rates->reset();
-        $today = $this->clock->now()->setTime(0, 0);
+        $today = $this->clock->today();
 
         return array_values(array_filter(
             $this->findings->findAll(),
@@ -73,7 +73,7 @@ final readonly class ShopTaxRateFindings
      */
     public function startOf(TaxRateFinding $finding): \DateTimeImmutable
     {
-        $today = $this->clock->now()->setTime(0, 0);
+        $today = $this->clock->today();
 
         return max($finding->getAppliesOn(), $today);
     }

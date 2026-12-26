@@ -58,13 +58,14 @@ final class OrderPayments
     }
 
     /**
-     * Not before the day the order was placed and not after today.
+     * Not before the day the order was placed and not after today, both in the time zone of `$day`: the seller's.
      */
     public function canReceiveOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
     {
         $date = $day->format('Y-m-d');
+        $sellers = $day->getTimezone();
 
-        return $date >= $this->order->getPlacedAt()->format('Y-m-d') && $date <= $now->format('Y-m-d');
+        return $date >= $this->order->getPlacedAt()->setTimezone($sellers)->format('Y-m-d') && $date <= $now->setTimezone($sellers)->format('Y-m-d');
     }
 
     /**
@@ -155,7 +156,8 @@ final class OrderPayments
     private function paidIfSettled(ReceivedPayment $payment, \DateTimeImmutable $day, \DateTimeImmutable $now): ReceivedPayment
     {
         if ($this->openMinor() <= 0) {
-            $this->moveTo($this->lifecycle->paid($day->format('Y-m-d') === $now->format('Y-m-d') ? $now : max($this->order->getPlacedAt(), $day->setTime(0, 0))));
+            $isToday = $day->format('Y-m-d') === $now->setTimezone($day->getTimezone())->format('Y-m-d');
+            $this->moveTo($this->lifecycle->paid($isToday ? $now : max($this->order->getPlacedAt(), $day->setTime(0, 0)->setTimezone($now->getTimezone()))));
         }
 
         return $payment;

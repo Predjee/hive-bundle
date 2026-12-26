@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Tax\Application\Regime;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -29,7 +30,7 @@ final class TaxQuoterTest extends TestCase
     public function testTheSellersRegimeQuotesTheWholeSaleOnce(): void
     {
         $regime = new FlatRegime('US', 72500);
-        $quote = new TaxQuoter(new TaxRegimeRegistry([$regime]), new FixedSellerTaxProfile('US', registeredIn: ['CA']), new MockClock('2026-12-10'))
+        $quote = new TaxQuoter(new TaxRegimeRegistry([$regime]), new FixedSellerTaxProfile('US', registeredIn: ['CA']), new SiteClock(clock: new MockClock('2026-12-10')))
             ->quote(new CustomerTaxProfile('US'), [self::line('a'), self::line('b')]);
 
         self::assertCount(1, $regime->transactions);
@@ -41,7 +42,7 @@ final class TaxQuoterTest extends TestCase
     public function testExemptLinesAndASellerWithoutTaxNeedNoRegime(): void
     {
         $regime = new FlatRegime('NL', 210000);
-        $quoter = new TaxQuoter(new TaxRegimeRegistry([$regime]), new FixedSellerTaxProfile('NL'), new MockClock());
+        $quoter = new TaxQuoter(new TaxRegimeRegistry([$regime]), new FixedSellerTaxProfile('NL'), new SiteClock(clock: new MockClock()));
 
         $quote = $quoter->quote(new CustomerTaxProfile(), [self::line('exempt', TaxCategory::Exempt), self::line('taxed')]);
 
@@ -49,7 +50,7 @@ final class TaxQuoterTest extends TestCase
         self::assertSame(210000, $quote->decisionFor('taxed')->ratePpm);
         self::assertSame(['taxed'], array_map(static fn (TaxLine $line): string => $line->key, $regime->transactions[0]->lines));
 
-        $quote = new TaxQuoter(new TaxRegimeRegistry(), new FixedSellerTaxProfile('JP', false), new MockClock())
+        $quote = new TaxQuoter(new TaxRegimeRegistry(), new FixedSellerTaxProfile('JP', false), new SiteClock(clock: new MockClock()))
             ->quote(new CustomerTaxProfile(), [self::line('a')]);
         self::assertSame([TaxScheme::Exempt, 'JP'], [$quote->decisionFor('a')->scheme, $quote->decisionFor('a')->jurisdiction->code()]);
     }

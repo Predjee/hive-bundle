@@ -9,7 +9,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceOverdueEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * Each invoice is stored as noticed before its event, so a missed or repeated run never tells it twice or not at all.
@@ -20,7 +20,7 @@ final readonly class OverdueNotices
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
     ) {

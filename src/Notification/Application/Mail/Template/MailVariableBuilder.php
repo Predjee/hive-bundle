@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -32,6 +33,7 @@ final readonly class MailVariableBuilder
         private MailAnswerText $answers,
         #[AutowireIterator(MailVariablesInterface::class)]
         private iterable $providers = [],
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -82,7 +84,7 @@ final readonly class MailVariableBuilder
     {
         $general = [
             self::REFERENCE => $submission->getReference(),
-            self::DATE => $submission->getCreatedAt()->format('d-m-Y'),
+            self::DATE => $this->clock->dayOf($submission->getCreatedAt())->format('d-m-Y'),
             self::FORM => $form->getTitle(),
         ];
         foreach ([

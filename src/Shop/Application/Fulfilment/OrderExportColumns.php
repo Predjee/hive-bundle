@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Application\Form\ProductForms;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
@@ -30,6 +31,7 @@ final readonly class OrderExportColumns implements SubmissionExportColumnsInterf
         private OrdersOfSubmissionsInterface $orders,
         private FulfilmentRepositoryInterface $fulfilments,
         private TranslatorInterface $translator,
+        private SiteClock $clock,
     ) {
     }
 
@@ -58,13 +60,14 @@ final readonly class OrderExportColumns implements SubmissionExportColumnsInterf
      */
     private function row(?OrderInterface $order, ?Fulfilment $fulfilment): array
     {
+        $changedAt = $fulfilment?->getChangedAt();
         $products = array_filter([...$order?->getLines() ?? []], static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null);
 
         return [
             implode('; ', array_map(static fn (OrderLineInterface $line): string => $line->getQuantity() . ' × ' . implode(' ', array_filter([$line->getLabel(), $line->getDescription()])), $products)),
             $fulfilment?->getMethod() ?? '',
             $fulfilment === null ? '' : $this->trans('state.' . $fulfilment->getWay()->value . '_' . $fulfilment->getState()->value),
-            $fulfilment?->getChangedAt()?->format('Y-m-d') ?? '',
+            $changedAt === null ? '' : $this->clock->dayOf($changedAt)->format('Y-m-d'),
         ];
     }
 

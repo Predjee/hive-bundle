@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldSetting;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
@@ -28,6 +29,7 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
 
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -68,11 +70,11 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     private function rangeConstraints(FieldConfig $settings): array
     {
         $constraints = [];
-        $min = $settings->has('min') ? \DateTimeImmutable::createFromFormat('Y-m-d', $settings->string('min')) : false;
+        $min = $settings->has('min') ? \DateTimeImmutable::createFromFormat('!Y-m-d', $settings->string('min')) : false;
         if ($min) {
             $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
         }
-        $max = $settings->has('max') ? \DateTimeImmutable::createFromFormat('Y-m-d', $settings->string('max')) : false;
+        $max = $settings->has('max') ? \DateTimeImmutable::createFromFormat('!Y-m-d', $settings->string('max')) : false;
         if ($max) {
             $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
         }
@@ -88,7 +90,7 @@ final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     private function ageConstraints(FieldConfig $settings): array
     {
         $constraints = [];
-        $today = new \DateTimeImmutable('today');
+        $today = $this->clock->today();
         $minAge = $this->years($settings->get('minAge'));
         if ($minAge !== null) {
             $constraints[] = new Assert\LessThanOrEqual(value: $today->modify(\sprintf('-%d years', $minAge)), message: $this->translator->trans('yiggle_hive.form.validation.age.min', [

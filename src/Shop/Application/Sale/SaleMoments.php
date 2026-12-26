@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Sale;
 
-use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
- * Between the clock on the wall of the business, which an editor means, and the time zone moments are stored in.
+ * The beginning and end of a sale as an editor enters them, with the field to blame when one cannot be read.
  *
  * @internal
  */
 final readonly class SaleMoments
 {
-    private const string FORMAT = 'Y-m-d\TH:i:s';
-
     public function __construct(
-        private BusinessProfileInterface $business,
+        private SiteClock $clock,
     ) {
     }
 
@@ -27,26 +25,15 @@ final readonly class SaleMoments
      */
     public function read(mixed $entered, string $field): ?\DateTimeImmutable
     {
-        if (! \is_string($entered) || $entered === '') {
-            return null;
-        }
         try {
-            return new \DateTimeImmutable($entered, $this->business->timeZone())->setTimezone(new \DateTimeZone(date_default_timezone_get()));
-        } catch (\DateMalformedStringException) {
+            return $this->clock->read($entered);
+        } catch (\InvalidArgumentException) {
             throw SaleRefused::at($field, 'no_date');
         }
     }
 
     public function write(?\DateTimeImmutable $moment): ?string
     {
-        return $moment?->setTimezone($this->business->timeZone())->format(self::FORMAT);
-    }
-
-    /**
-     * The last day of something that ends then: until midnight is the day before.
-     */
-    public function lastDay(\DateTimeImmutable $end): \DateTimeImmutable
-    {
-        return $end->modify('-1 second')->setTimezone($this->business->timeZone());
+        return $this->clock->write($moment);
     }
 }

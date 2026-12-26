@@ -12,13 +12,12 @@ use Yiggle\Hive\Invoicing\Application\Overdue\OverdueNotices;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceOverdueEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\PaymentRequest;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
-use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 
 final class OverdueNoticesTest extends TestCase
 {
@@ -42,7 +41,7 @@ final class OverdueNoticesTest extends TestCase
         });
         $this->invoices = new InMemoryInvoices();
         $this->clock = new MockClock('2027-03-15 06:00');
-        $this->notices = new OverdueNotices($this->invoices, new SellerCalendar(new InMemoryShopSettings(), $this->clock), $events, $this->clock);
+        $this->notices = new OverdueNotices($this->invoices, new SiteClock(clock: $this->clock), $events, $this->clock);
     }
 
     public function testAnInvoiceIsToldOverdueOnceAfterItIsStored(): void

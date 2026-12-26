@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Domain\Model\Withdrawal;
@@ -40,6 +41,7 @@ final readonly class WithdrawalDetailContributor implements SubmissionSectionsIn
         private OrderedGoods $goods,
         private FormAccessInterface $access,
         private TranslatorInterface $translator,
+        private SiteClock $clock,
     ) {
     }
 
@@ -87,7 +89,7 @@ final readonly class WithdrawalDetailContributor implements SubmissionSectionsIn
         $words = self::words($withdrawal);
         $sentences = [
             $this->trans('withdrew', [
-                '%date%' => (string) \IntlDateFormatter::formatObject($withdrawal->getReceivedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+                '%date%' => $this->clock->dateText($withdrawal->getReceivedAt(), $locale),
             ], $locale),
             $words === '' ? null : $this->trans('words', [
                 '%words%' => $words,

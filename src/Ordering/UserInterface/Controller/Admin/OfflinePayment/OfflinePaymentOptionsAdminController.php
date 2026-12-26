@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePayment;
 
-use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,6 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -30,7 +30,7 @@ final readonly class OfflinePaymentOptionsAdminController
         private GrantedOrders $orders,
         private OfflinePayments $offlinePayments,
         private InvoiceOnPayment $invoices,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -58,8 +58,8 @@ final readonly class OfflinePaymentOptionsAdminController
             ],
             'currency' => $order->getCurrency(),
             'locale' => $request->getLocale(),
-            'placedOn' => $order->getPlacedAt()->format(AdminDay::FORMAT),
-            'today' => $this->clock->now()->format(AdminDay::FORMAT),
+            'placedOn' => $this->clock->dayOf($order->getPlacedAt())->format(AdminDay::FORMAT),
+            'today' => $this->clock->today()->format(AdminDay::FORMAT),
             'consequences' => [
                 'invoice' => $this->invoices->sends($order),
             ],

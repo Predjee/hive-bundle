@@ -9,8 +9,8 @@ use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shop\Application\Price\Prices;
-use Yiggle\Hive\Shop\Application\Sale\SaleMoments;
 use Yiggle\Hive\Shop\Application\Website\Offer;
 use Yiggle\Hive\Shop\Application\Website\Offers;
 
@@ -28,7 +28,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
         private Prices $prices,
         private ShownTax $tax,
         private Environment $twig,
-        private SaleMoments $moments,
+        private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
         private int $lowestPriceDays,
     ) {
@@ -73,7 +73,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
         ]) + [
             'priceCurrency' => $offer->price->currency,
         ] + ($offer->until === null ? [] : [
-            'priceValidUntil' => $this->moments->lastDay($offer->until)->format('Y-m-d'),
+            'priceValidUntil' => $this->clock->lastDayBefore($offer->until)->format('Y-m-d'),
         ]);
     }
 
@@ -84,7 +84,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
             'locale' => $locale,
             'days' => $this->lowestPriceDays,
             'tax' => $page ? $this->tax->shown() : null,
-            'until' => $offer->until === null ? null : \IntlDateFormatter::formatObject($this->moments->lastDay($offer->until), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            'until' => $offer->until === null ? null : SiteClock::dayText($this->clock->lastDayBefore($offer->until), $locale),
         ]);
     }
 }

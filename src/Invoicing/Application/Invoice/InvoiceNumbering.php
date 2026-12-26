@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\Application\Invoice;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
@@ -14,6 +12,7 @@ use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * Gives a new document its number, date and layout, from the seller's complete business details.
@@ -26,7 +25,7 @@ final readonly class InvoiceNumbering
         private InvoiceRepositoryInterface $invoices,
         private ShopSettingsRepositoryInterface $shopSettings,
         private CurrentInvoiceLayout $layout,
-        private ClockInterface $clock = new NativeClock(),
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -49,9 +48,10 @@ final readonly class InvoiceNumbering
     public function numbered(ShopSettings $shop, \Closure $create): InvoiceInterface
     {
         $at = $this->clock->now();
+        $today = $this->clock->dayOf($at);
         $format = $shop->invoicing()->numberFormat();
-        $year = $format->withYear ? (int) $at->format('Y') : 0;
+        $year = $format->withYear ? (int) $today->format('Y') : 0;
 
-        return $this->invoices->issueNumbered(Invoice::SERIES, $year, fn (int $sequence): InvoiceInterface => $create($this->layout->version(), $format->format($sequence, $at), $at));
+        return $this->invoices->issueNumbered(Invoice::SERIES, $year, fn (int $sequence): InvoiceInterface => $create($this->layout->version(), $format->format($sequence, $today), $at));
     }
 }

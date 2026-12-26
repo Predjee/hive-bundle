@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Shared;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Finder\Finder;
+
+/**
+ * People and the server rarely share a time zone. A date that passes `SiteClock` is right for both; these are the ways
+ * around it, each of which once was a discount code ending an hour late or an invoice dated the day before.
+ */
+final class SiteTimeTest extends TestCase
+{
+    private const string ROOT = __DIR__ . '/../../../';
+
+    /**
+     * What it is => [pattern, files that may, as they handle calendar days or machines instead of people].
+     */
+    private const array WAYS_AROUND = [
+        'reads a date without a time zone' => ['/new \\\\DateTimeImmutable\(\$(?!day->format)/', [
+            'src/Invoicing/Domain/Model/InvoicePaymentTerms.php',
+            'src/Notification/Infrastructure/Mail/Doctrine/DoctrineAdminDigestLog.php',
+            'src/Tax/Application/TaxRates.php',
+        ]],
+        'fills a date and time field' => ['/Y-m-d\\\\TH:i/', []],
+        'takes the day of the server for today' => ['/now\(\)->setTime\(0, 0\)|[\'"](?:today|tomorrow|yesterday)[\'"]\)|now\(\)->format\((?!\\\\DATE_ATOM|self::DATE_FORMAT)/', []],
+        'takes the day of the server for the day of a moment' => ['/At\(\)\??->format\((?!\\\\DATE_ATOM)/', [
+            'src/Submission/Infrastructure/Console/PersonalDataCommand.php',
+        ]],
+        'writes a date out for people' => ['/IntlDateFormatter::formatObject|new \\\\IntlDateFormatter/', [
+            'src/Catalog/Infrastructure/AttributeType/DateType.php',
+        ]],
+        'asks for the time zone of the server' => ['/date_default_timezone_get/', [
+            'src/Ordering/Domain/Model/ShopSettings.php',
+        ]],
+    ];
+
+    public function testDatesForPeopleGoThroughTheSiteClock(): void
+    {
+        $found = [];
+        $unused = [];
+        foreach (self::WAYS_AROUND as $what => [$pattern, $allowed]) {
+            $files = self::matching(new Finder()->files()->in(self::ROOT . 'src')->name('*.php')->notPath('Shared/Application/Time'), $pattern);
+            foreach (array_diff($files, $allowed) as $file) {
+                $found[] = $file . ' ' . $what;
+            }
+            array_push($unused, ...array_diff($allowed, $files));
+        }
+
+        self::assertSame([], $found, 'Take SiteClock: read() and write() for a field, today() and dayOf() for a day, dateText() for a text.');
+        self::assertSame([], $unused, 'No longer needs an exception.');
+    }
+
+    public function testTemplatesShowMomentsWithTheHiveFilters(): void
+    {
+        $found = self::matching(
+            new Finder()->files()->in(self::ROOT . 'templates')->name('*.twig'),
+            '/(?<!"now"|\'now\')\|date\((?!\'c\'\))|\|format_(?:date|datetime|time)\b/',
+        );
+
+        self::assertSame([], $found, 'Use |hive_date or |hive_datetime.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function matching(Finder $files, string $pattern): array
+    {
+        $found = [];
+        foreach ($files as $file) {
+            if (preg_match($pattern, $file->getContents()) === 1) {
+                $found[] = substr($file->getPathname(), \strlen(self::ROOT));
+            }
+        }
+        sort($found);
+
+        return $found;
+    }
+}

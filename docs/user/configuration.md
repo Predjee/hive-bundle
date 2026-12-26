@@ -282,6 +282,13 @@ before anything is stored.
   `webhook_url_base` to its public URL and use a Mollie test key. Without a tunnel, starting a Mollie payment on
   `localhost` fails with a clear error.
 
+## Time zone
+
+Dates and times that administrators enter and people read follow the time zone in the
+[business settings](shop-settings.md#business-details). A site without payments has no business settings and follows PHP:
+set `date.timezone` in `php.ini`. To take it from elsewhere, implement `Shared\Application\Time\SiteTimeZoneInterface` and
+make it an alias of your service.
+
 ## Developer options
 
 `enable_sulu` switches the Sulu admin integration. Leave it out: it is on when `SuluAdminBundle` is registered and

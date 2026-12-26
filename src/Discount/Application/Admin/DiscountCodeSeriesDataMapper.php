@@ -9,6 +9,7 @@ use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * @internal
@@ -18,6 +19,7 @@ final readonly class DiscountCodeSeriesDataMapper
     public function __construct(
         #[Autowire(param: 'yiggle_hive.commerce.discount_codes.max_codes_per_run')]
         private int $maxCodesPerRun = 10000,
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -26,7 +28,7 @@ final readonly class DiscountCodeSeriesDataMapper
      */
     public function apply(DiscountCodeSeries $series, DiscountCodeSeriesInput $input, DiscountTermsInput $termsInput): void
     {
-        $terms = DiscountTerms::fromInput($termsInput);
+        $terms = DiscountTerms::fromInput($termsInput, $this->clock);
         $series->rename(trim($input->name ?? ''))
             ->changeType($terms->type)
             ->changeValue($terms->value)

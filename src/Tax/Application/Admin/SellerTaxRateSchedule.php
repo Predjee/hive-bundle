@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Admin;
 
-use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\ScheduledTaxRate;
 use Yiggle\Hive\Tax\Application\TaxRates;
@@ -24,7 +24,7 @@ final readonly class SellerTaxRateSchedule
 
     public function __construct(
         private TaxRates $rates,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -35,7 +35,7 @@ final readonly class SellerTaxRateSchedule
      */
     public function types(string $country): array
     {
-        $today = $this->clock->now();
+        $today = $this->clock->today();
 
         return array_map(fn (TaxCategory $category): array => [
             'category' => $category->value,
@@ -52,7 +52,7 @@ final readonly class SellerTaxRateSchedule
     {
         // Read right after a change was flushed, so the cached schedule may be outdated.
         $this->rates->reset();
-        $today = $this->clock->now()->setTime(0, 0);
+        $today = $this->clock->today();
 
         $categories = [];
         foreach (self::CATEGORIES as $category) {

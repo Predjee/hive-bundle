@@ -14,6 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -140,7 +141,7 @@ final class ShopSetupCheckTest extends TestCase
             new TaxRateEntry('NL', TaxCategory::Standard, 215000, new \DateTimeImmutable('2027-04-01')),
             new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01')),
         ]);
-        $schedule = new SellerTaxRateSchedule(new TaxRates($entries, self::BUNDLED), new MockClock(self::TODAY));
+        $schedule = new SellerTaxRateSchedule(new TaxRates($entries, self::BUNDLED), new SiteClock(clock: new MockClock(self::TODAY)));
 
         self::assertSame([
             [
@@ -234,7 +235,7 @@ final class ShopSetupCheckTest extends TestCase
                 }
             },
             new TaxRates(new InMemoryTaxRateEntries($entries), self::BUNDLED),
-            new MockClock(self::TODAY),
+            new SiteClock(clock: new MockClock(self::TODAY)),
             $invoices,
         );
     }

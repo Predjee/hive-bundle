@@ -11,7 +11,7 @@ use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
-use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalMailContext;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalLink;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 
 /**
@@ -29,7 +29,7 @@ final class WithdrawalPageController extends AbstractController
     ) {
     }
 
-    #[Route('/_hive/{_locale}/withdraw', name: WithdrawalMailContext::ROUTE, requirements: [
+    #[Route('/_hive/{_locale}/withdraw', name: WithdrawalLink::ROUTE, requirements: [
         '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function __invoke(Request $request): Response

@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\PlaceUnitValuesProvider;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * A maximum, what one place is, a closing date, and the message shown then.
@@ -21,6 +22,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 final readonly class FormRegisteringSection implements FormSettingsSectionInterface
 {
     private const string PLACE_UNIT = 'placeUnit';
+
+    public function __construct(
+        private SiteClock $clock = new SiteClock(),
+    ) {
+    }
 
     #[\Override]
     public static function key(): string
@@ -88,7 +94,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
             'maxRegistrations' => $availability->getMaxRegistrations(),
             self::PLACE_UNIT => $availability->getPlacePerRowOf() ?? PlaceUnitValuesProvider::REGISTRATION,
             'closeOnDate' => $availability->getOpenUntil() !== null,
-            'openUntil' => $availability->getOpenUntil()?->format('Y-m-d\TH:i:s'),
+            'openUntil' => $this->clock->write($availability->getOpenUntil()),
             'closedMessage' => $availability->getClosedMessage(),
         ];
     }
@@ -141,13 +147,9 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
 
     private function dateTime(?string $value): ?\DateTimeImmutable
     {
-        if ($value === null || trim($value) === '') {
-            return null;
-        }
-
         try {
-            return new \DateTimeImmutable($value);
-        } catch (\Exception) {
+            return $this->clock->read($value);
+        } catch (\InvalidArgumentException) {
             throw new InvalidFormDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: 'openUntil');
         }
     }

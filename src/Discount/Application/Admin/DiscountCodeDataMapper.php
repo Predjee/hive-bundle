@@ -8,6 +8,7 @@ use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeInput;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * @internal
@@ -16,6 +17,7 @@ final readonly class DiscountCodeDataMapper
 {
     public function __construct(
         private DiscountCodeRepositoryInterface $codes,
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class DiscountCodeDataMapper
             throw InvalidDiscountCode::at('code', 'yiggle_hive.commerce.discount_codes.duplicate_code');
         }
 
-        $terms = DiscountTerms::fromInput($termsInput);
+        $terms = DiscountTerms::fromInput($termsInput, $this->clock);
         $code->changeCode($value)
             ->changeType($terms->type)
             ->changeValue($terms->value)

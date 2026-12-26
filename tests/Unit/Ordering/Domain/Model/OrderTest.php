@@ -154,6 +154,19 @@ final class OrderTest extends TestCase
         self::assertEquals(new \DateTimeImmutable('2026-12-10 15:00'), $order->getPaidAt());
     }
 
+    public function testTheDayMoneyCameInIsADayOfTheSeller(): void
+    {
+        $order = $this->placedOn('2026-12-11 02:00 UTC');
+        $newYork = new \DateTimeZone('America/New_York');
+        $now = new \DateTimeImmutable('2026-12-14 02:00 UTC');
+
+        self::assertTrue($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-10', $newYork), $now), 'It was still the 10th in New York.');
+        self::assertFalse($order->offlinePayments()->canReceiveOn(new \DateTimeImmutable('2026-12-14', $newYork), $now), 'And it is still the 13th.');
+
+        $order->offlinePayments()->receive(1000, new \DateTimeImmutable('2026-12-12', $newYork), $now);
+        self::assertSame('2026-12-12T00:00:00-05:00', $order->getPaidAt()?->setTimezone($newYork)->format(\DATE_ATOM));
+    }
+
     public function testMoneyIsReceivedFromTheDayOfTheOrderUpToToday(): void
     {
         $order = $this->placedOn('2026-12-10 15:00');

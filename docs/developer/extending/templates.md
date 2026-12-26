@@ -105,6 +105,9 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_form_locale(hiveForm)` – the form's language, for `hive_money(currency, locale)`.
 - `amountMinor|hive_money(currency, locale = null)` – an amount in minor units with its currency's decimals:
   `€ 12,50`, `¥1,500`, `KWD 1.250`. Use it instead of `(amount / 100)|format_currency(...)`.
+- `moment|hive_date(locale = null)`, `moment|hive_datetime(locale = null)` – when something happened, written out in the
+  language and the time zone of the site: `31 December 2026`, `31 Dec 2026, 18:00`. Twig's own `|date` shows the clock of the
+  server.
 - `hive_order_notices(hiveForm, receipt)` – the messages the order summary shows (commerce only).
 - `hive_tax_label(row, locale = null)` – the name of a tax breakdown row: `VAT 21%`, `VAT 19% (Germany)`,
   `VAT reverse-charged`, `VAT exempt`, in the regime's name for the tax.

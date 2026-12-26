@@ -58,10 +58,10 @@ final class ExportFilterFactoryTest extends TestCase
     {
         yield 'a date in another format' => [[
             'from' => '01-02-2027',
-        ], 'Invalid date.'];
+        ], 'A day reads as 2026-12-31.'];
         yield 'a day the month does not have' => [[
             'to' => '2027-02-30',
-        ], 'Invalid date.'];
+        ], 'A day reads as 2026-12-31.'];
         yield 'an end before the start' => [[
             'from' => '2027-02-01',
             'to' => '2027-01-31',

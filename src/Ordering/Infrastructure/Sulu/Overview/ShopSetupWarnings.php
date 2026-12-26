@@ -15,6 +15,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\FormShopSetup;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * Only for who may see the shop settings.
@@ -67,8 +68,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     private function date(\DateTimeImmutable $date): string
     {
         $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? \Locale::getDefault();
-        $formatted = new \IntlDateFormatter($locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE, $date->getTimezone())->format($date);
 
-        return \is_string($formatted) ? $formatted : $date->format('Y-m-d');
+        return SiteClock::dayText($date, $locale);
     }
 }

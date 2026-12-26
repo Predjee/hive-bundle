@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -26,6 +27,7 @@ final readonly class ExportFilterFactory
         private TranslatorInterface $translator,
         private FormPaymentProfileInterface $payments,
         private SpreadsheetExportWriterInterface $spreadsheets,
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -81,9 +83,9 @@ final readonly class ExportFilterFactory
      */
     public function fromQuery(FormInterface $form, array $query): SubmissionExportFilter
     {
-        $from = $this->date($query['from'] ?? null);
-        $to = $this->date($query['to'] ?? null);
-        if ($from !== null && $to !== null && $to < $from) {
+        $from = self::edge($query['from'] ?? null, $this->clock->startOf(...));
+        $until = self::edge($query['to'] ?? null, $this->clock->endOf(...));
+        if ($from !== null && $until !== null && $until <= $from) {
             throw new \InvalidArgumentException('The period ends before it starts.');
         }
 
@@ -97,7 +99,7 @@ final readonly class ExportFilterFactory
 
         return new SubmissionExportFilter(
             from: $from,
-            until: $to?->modify('+1 day'),
+            until: $until,
             statuses: $statuses,
             minTotalMinor: $this->minor($query['minTotal'] ?? null, $currency = Currency::of($this->payments->currency($form))),
             maxTotalMinor: $this->minor($query['maxTotal'] ?? null, $currency),
@@ -149,18 +151,16 @@ final readonly class ExportFilterFactory
         return new ExportFieldFilter($field['step'], new ConditionRule($reference, $operator, $filter['value'] ?? null), $field['group']);
     }
 
-    private function date(mixed $value): ?\DateTimeImmutable
+    /**
+     * @param \Closure(string): \DateTimeImmutable $moment
+     */
+    private static function edge(mixed $day, \Closure $moment): ?\DateTimeImmutable
     {
-        if ($value === null || $value === '') {
+        if ($day === null || $day === '') {
             return null;
         }
-        $date = \is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
-        // createFromFormat() rolls 2027-02-30 over to March; only a date that reads back the same is one.
-        if ($date === false || $date->format('Y-m-d') !== $value) {
-            throw new \InvalidArgumentException('Invalid date.');
-        }
 
-        return $date;
+        return $moment(\is_string($day) ? $day : '');
     }
 
     private function minor(mixed $value, Currency $currency): ?int

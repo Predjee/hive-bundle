@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -32,7 +32,7 @@ final readonly class ShopSetupCheck
     public function __construct(
         private ShopSettingsRepositoryInterface $settings,
         private TaxRates $rates,
-        private ClockInterface $clock,
+        private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
         private ?ShopTaxRateFindings $officialRates = null,
@@ -90,7 +90,7 @@ final readonly class ShopSetupCheck
     private function rateIssues(string $country, ?array $categories): array
     {
         $this->rates->reset();
-        $today = $this->clock->now()->setTime(0, 0);
+        $today = $this->clock->today();
         $issues = [];
         foreach (SellerTaxRateSchedule::CATEGORIES as $category) {
             if ($categories === null || \in_array($category, $categories, true)) {

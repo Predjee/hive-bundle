@@ -10,7 +10,7 @@ use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
-use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalMailContext;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalLink;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Controller\Website\ChangeCartController;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
@@ -68,7 +68,7 @@ final class CartExtension extends AbstractExtension
      */
     public function withdrawalLink(Environment $twig): string
     {
-        $url = $this->forms->idFor(WithdrawalFormKind::KEY, $this->locale()) === null ? null : $this->urls->to($this->locale(), WithdrawalMailContext::ROUTE);
+        $url = $this->forms->idFor(WithdrawalFormKind::KEY, $this->locale()) === null ? null : $this->urls->to($this->locale(), WithdrawalLink::ROUTE);
 
         return $url === null ? '' : $twig->render('@YiggleHive/shop/_withdrawal_link.html.twig', [
             'url' => $url,

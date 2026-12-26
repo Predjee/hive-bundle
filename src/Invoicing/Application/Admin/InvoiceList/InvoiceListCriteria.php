@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Admin\InvoiceList;
 
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceType;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * What the editor narrowed the invoice list to: the filters `filter[form][]=<uuid>` and
@@ -34,13 +35,13 @@ final readonly class InvoiceListCriteria
      * @param array<mixed> $filter
      * @param list<string> $deniedForms
      */
-    public static function fromQuery(array $filter, string $search, array $deniedForms): self
+    public static function fromQuery(array $filter, string $search, array $deniedForms, SiteClock $clock): self
     {
         $period = \is_array($filter['issuedAt'] ?? null) ? $filter['issuedAt'] : [];
 
         return new self(
             forms: self::values($filter['form'] ?? null),
-            issued: new IssuedBetween(self::day($period['from'] ?? null), self::day($period['to'] ?? null)?->modify('+1 day')),
+            issued: new IssuedBetween(self::edge($period['from'] ?? null, $clock->startOf(...)), self::edge($period['to'] ?? null, $clock->endOf(...))),
             search: trim($search) === '' ? null : trim($search),
             deniedForms: $deniedForms,
         );
@@ -61,12 +62,15 @@ final readonly class InvoiceListCriteria
         return array_values(array_filter(array_map(static fn (mixed $one): string => \is_string($one) ? trim($one) : '', $values), static fn (string $one): bool => $one !== ''));
     }
 
-    private static function day(mixed $value): ?\DateTimeImmutable
+    /**
+     * @param \Closure(string): \DateTimeImmutable $moment
+     */
+    private static function edge(mixed $day, \Closure $moment): ?\DateTimeImmutable
     {
-        if (! \is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}/', $value) !== 1) {
+        try {
+            return \is_string($day) ? $moment(substr($day, 0, 10)) : null;
+        } catch (\InvalidArgumentException) {
             return null;
         }
-
-        return new \DateTimeImmutable(substr($value, 0, 10) . ' 00:00:00');
     }
 }

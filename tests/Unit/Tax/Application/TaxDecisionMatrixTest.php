@@ -21,6 +21,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -80,7 +81,7 @@ final class TaxDecisionMatrixTest extends TestCase
             date: $date,
             customer: new EuVatCustomer($case['customer'], $case['business'], $case['validVatNumber']),
             supplyKind: SupplyKind::from($case['supplyKind']),
-        )) : new TaxQuoter(self::regimes(), new FixedSellerTaxProfile($case['seller'], false), new MockClock($date))
+        )) : new TaxQuoter(self::regimes(), new FixedSellerTaxProfile($case['seller'], false), new SiteClock(clock: new MockClock($date)))
             ->quote(new CustomerTaxProfile($case['customer'], $case['business']), [
                 new TaxLine('line', TaxCategory::from($case['category']), SupplyKind::from($case['supplyKind']), 10000, true),
             ])->decisionFor('line');
@@ -152,7 +153,7 @@ final class TaxDecisionMatrixTest extends TestCase
             new FieldPriceRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: $paymentSettings,
-            taxes: new TaxQuoter(self::regimes($shop, $verifier), $seller, new MockClock($case['date'] . ' 14:30')),
+            taxes: new TaxQuoter(self::regimes($shop, $verifier), $seller, new SiteClock(clock: new MockClock($case['date'] . ' 14:30'))),
             sales: new FormSales($paymentSettings, $shop, new OptionSourceRegistry(), new OrderLineSourceRegistry()),
         );
 

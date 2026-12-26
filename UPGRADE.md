@@ -43,7 +43,12 @@ Coming from an earlier version, do the steps of every version in between.
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
 5. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
 6. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
-7. **Your own code.**
+7. **Look at what still has to end.** Every date and time now follows the *Time zone* in the business settings. A discount code or form with an end keeps
+   that moment, but its screen shows it on your own clock: on a server in UTC, what was entered as 18:00 reads 19:00 or 20:00 in Amsterdam, which is when
+   it ended all along. Set the ones still to come to what you mean. Check the time zone itself too; it moved from *Invoices* to *Business details*.
+8. **Your own code.**
+   - Your own templates of an account page or `notification/mail/admin_digest` show dates with `|hive_date` and `|hive_datetime` now; `|date` still works
+     and shows the clock of the server.
    - `AttributeRole` has the cases `GoesWith` and `Content`: a `match` on every role needs them too. `FilterKind` has a case `Fit`.
    - Labels of a filter on text are now as typed instead of in small letters, and so are their values in the address.
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such

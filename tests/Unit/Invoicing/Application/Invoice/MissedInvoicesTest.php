@@ -22,6 +22,7 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundRequest;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoiceLayouts;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoices;
@@ -108,7 +109,7 @@ final class MissedInvoicesTest extends TestCase
             $this->invoices,
             $invoiceSettings,
             $this->owed,
-            new InvoiceNumbering($this->invoices, $this->shop, new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new MockClock('2027-04-02 09:00')),
+            new InvoiceNumbering($this->invoices, $this->shop, new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new SiteClock(clock: new MockClock('2027-04-02 09:00'))),
             new EventDispatcher(),
             InvoiceFixtures::payOnInvoice($invoiceSettings),
         );

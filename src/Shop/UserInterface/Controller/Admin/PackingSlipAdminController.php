@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Input\BatchInput;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
@@ -40,6 +41,7 @@ final readonly class PackingSlipAdminController
         private OrderedGoods $goods,
         private FormLocaleInterface $locale,
         private Environment $twig,
+        private SiteClock $clock,
     ) {
     }
 
@@ -83,7 +85,7 @@ final readonly class PackingSlipAdminController
         return $order === null ? null : [
             'locale' => $locale,
             'reference' => $submission->getReference(),
-            'date' => (string) \IntlDateFormatter::formatObject($order->getPlacedAt(), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            'date' => $this->clock->dateText($order->getPlacedAt(), $locale),
             'address' => AddressLines::of($order, $locale),
             'lines' => $this->goods->linesOf($order),
         ];

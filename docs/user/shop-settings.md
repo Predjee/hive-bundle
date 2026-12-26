@@ -25,6 +25,7 @@ of the page; *Undo changes* goes back to what was saved. With *View* only, the p
 | State or province | Its code, for example `CA` for California or `ON` for Ontario. Only asked for a country whose taxes differ per state or province |
 | Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it. Only asked while you charge tax |
 | Chamber of commerce number | Optional |
+| Time zone | Where your clock hangs. Every date and time you enter or read on the site follows it: when a sale, a discount code or a form ends, the day of an invoice and when it falls due, when a VAT rate changes, and the dates in mails and exports. Empty is the time zone of the server, often UTC, which is one or two hours behind most of Europe |
 | Bank account | Your IBAN, checked for typing errors and shown in groups of four. Where banks have no IBAN, your account number. In the SEPA area (the EU, the EEA, Switzerland, the United Kingdom and a few more) only an IBAN is accepted |
 | BIC | Optional; also called SWIFT code. Payers from abroad need it |
 | Bank code, bank name | Only asked outside the SEPA area: the routing, sort or branch code payers need next to the account number, and the bank's name |
@@ -159,9 +160,6 @@ invoice number while you type, for example *Your next invoice: 2027-00001*.
 **Payment reference** is what customers who pay by transfer write in the payment, so you can match the money to the
 invoice: the international creditor reference (RF, the default, which banks across Europe and beyond recognise), the
 Belgian structured communication (`+++…+++`), or simply the invoice number.
-
-**Time zone** decides on which day an invoice is dated and when it falls due. Leave it empty to use the time zone of
-the website; set it when you sell from another time zone than your server runs in.
 
 
 ## The setup check on a form's overview

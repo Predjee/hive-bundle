@@ -43,6 +43,7 @@ final readonly class BusinessSectionMapper implements ShopSettingsSectionMapperI
         }
 
         $settings->changeBusiness($business);
+        self::applyTimeZone($settings, $input);
     }
 
     #[\Override]
@@ -59,7 +60,20 @@ final readonly class BusinessSectionMapper implements ShopSettingsSectionMapperI
             'subdivision' => $business->jurisdiction()->subdivision,
             'taxNumber' => $business->taxNumber(),
             'chamberOfCommerceNumber' => $business->chamberOfCommerceNumber(),
+            'timeZone' => $settings->getGivenTimeZone(),
         ];
+    }
+
+    private static function applyTimeZone(ShopSettings $settings, ShopSettingsInput $input): void
+    {
+        if (! $input->has('timeZone')) {
+            return;
+        }
+        $zone = $input->text('timeZone', 64);
+        if ($zone !== null && ! \in_array($zone, \DateTimeZone::listIdentifiers(), true)) {
+            throw ShopSettingsInput::invalid('timeZone', 'time_zone');
+        }
+        $settings->changeTimeZone($zone === null ? null : new \DateTimeZone($zone));
     }
 
     private static function home(BusinessDetails $current, ShopSettingsInput $input): TaxJurisdiction

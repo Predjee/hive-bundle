@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Regime;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -26,7 +25,7 @@ final readonly class TaxQuoter
     public function __construct(
         private TaxRegimeRegistry $regimes = new TaxRegimeRegistry(),
         private SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
-        private ClockInterface $clock = new NativeClock(),
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -98,7 +97,7 @@ final readonly class TaxQuoter
             return $quote;
         }
 
-        $transaction = new TaxTransaction($seller, $this->seller->registrations(), $customer, $this->clock->now(), $taxable, $delivery);
+        $transaction = new TaxTransaction($seller, $this->seller->registrations(), $customer, $this->clock->today(), $taxable, $delivery);
 
         return $quote->with($this->regime()->quote($transaction));
     }

@@ -1531,6 +1531,8 @@ yiggle_hive:
         vat_number: 'Belastingnummer'
         vat_number_info: 'Zoals het op je facturen staat. In de EU je btw-nummer met de landcode, bijvoorbeeld NL123456789B01.'
         chamber_of_commerce_number: 'KvK-nummer'
+        time_zone: 'Tijdzone'
+        time_zone_info: 'Datums en tijden die je invult en leest volgen deze klok: wanneer een aanbieding, kortingscode of formulier eindigt, de dag van een factuur en wanneer een btw-tarief verandert. Leeg laten voor de tijdzone van de website.'
         bank_account: 'Bankrekening'
         bank_account_info: 'Klanten die per overboeking betalen, betalen op deze rekening. Je IBAN, of waar banken geen IBAN kennen, je rekeningnummer.'
         bic: 'BIC'
@@ -1568,7 +1570,7 @@ yiggle_hive:
         registrations_outside_eu_info: 'Consumenten in deze landen betalen op iets digitaals de btw van hun eigen land, in het Verenigd Koninkrijk al vanaf je eerste verkoop. Noorwegen vraagt registratie vanaf NOK 50.000 per jaar, Zwitserland vanaf CHF 100.000 per jaar wereldwijd. Laat leeg als je niet geregistreerd bent: ze betalen dan geen btw.'
       invoices:
         title: 'Facturen'
-        info: 'Hoe je factuurnummers eruitzien, hoe betalers naar een factuur verwijzen en welke kalender de datums volgen.'
+        info: 'Hoe je factuurnummers eruitzien en hoe betalers naar een factuur verwijzen.'
         summary: 'Je volgende factuur: {number}'
         prefix: 'Tekst ervoor'
         prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
@@ -1579,8 +1581,6 @@ yiggle_hive:
         preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
         payment_reference: 'Betalingskenmerk'
         payment_reference_info: 'Wat klanten die per overboeking betalen bij de betaling vermelden, zodat je het geld aan de factuur kunt koppelen.'
-        time_zone: 'Tijdzone'
-        time_zone_info: 'Factuurdatums en vervaldatums volgen deze kalender. Leeg laten voor de tijdzone van de website.'
       tax_rates:
         title: 'Belastingtarieven in {country}'
         info: 'Deze tarieven gelden voor je prijzen. Officiële wijzigingen komen mee met updates van Yiggle Hive.'

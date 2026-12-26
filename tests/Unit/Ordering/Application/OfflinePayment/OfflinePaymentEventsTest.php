@@ -13,6 +13,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
@@ -41,7 +42,7 @@ final class OfflinePaymentEventsTest extends TestCase
             });
         }
         $this->today = new \DateTimeImmutable('2027-03-10');
-        $this->payments = new OfflinePayments($this->createStub(SubmissionRepositoryInterface::class), $events, new MockClock('2027-03-10 12:00'), new InMemoryOrders());
+        $this->payments = new OfflinePayments($this->createStub(SubmissionRepositoryInterface::class), $events, new SiteClock(clock: new MockClock('2027-03-10 12:00')), new InMemoryOrders());
 
         $submission = new Submission(new Form('form'), 'a');
         $submission->complete();

@@ -13,6 +13,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\Business\BusinessMailbox;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessTimeZone;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
@@ -40,6 +41,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\Hive\Shared\Application\Time\SiteTimeZoneInterface;
 use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -118,6 +120,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(UnpaidOfflineOrdersInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
+    $services->alias(SiteTimeZoneInterface::class, BusinessTimeZone::class);
     $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);
 
     if ($config['enable_sulu']) {

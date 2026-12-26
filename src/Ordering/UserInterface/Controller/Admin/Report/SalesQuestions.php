@@ -11,8 +11,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Application\Report\SalesBasis;
 use Yiggle\Hive\Ordering\Application\Report\SalesPeriod;
 use Yiggle\Hive\Ordering\Application\Report\SalesQuestion;
-use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -23,16 +22,15 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 final readonly class SalesQuestions
 {
     public function __construct(
-        private ShopSettingsRepositoryInterface $settings,
+        private SiteClock $clock,
         private FormAccessInterface $forms,
     ) {
     }
 
     public function from(Request $request): SalesQuestion
     {
-        $timeZone = ($this->settings->find() ?? new ShopSettings())->getTimeZone();
         try {
-            $period = SalesPeriod::between($request->query->getString('from'), $request->query->getString('until'), $timeZone);
+            $period = SalesPeriod::between($request->query->getString('from'), $request->query->getString('until'), $this->clock);
         } catch (\InvalidArgumentException $exception) {
             throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
         }

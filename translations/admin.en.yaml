@@ -1531,6 +1531,8 @@ yiggle_hive:
         vat_number: 'Tax number'
         vat_number_info: 'As it goes on your invoices. In the EU your VAT number with the country code, for example NL123456789B01.'
         chamber_of_commerce_number: 'Chamber of commerce number'
+        time_zone: 'Time zone'
+        time_zone_info: 'Dates and times you enter and read follow this clock: when a sale, a discount code or a form ends, the day of an invoice, and when a VAT rate changes. Leave empty for the time zone of the website.'
         bank_account: 'Bank account'
         bank_account_info: 'Customers who pay by bank transfer pay into this account. Your IBAN, or where banks have no IBAN, your account number.'
         bic: 'BIC'
@@ -1568,7 +1570,7 @@ yiggle_hive:
         registrations_outside_eu_info: 'Consumers in these countries pay their own country''s VAT on something digital, also from your first sale in the United Kingdom. Norway asks you to register from NOK 50,000 a year, Switzerland from CHF 100,000 a year worldwide. Leave empty if you are not registered: they then pay no VAT.'
       invoices:
         title: 'Invoices'
-        info: 'How your invoice numbers look, how payers refer to an invoice and which calendar the dates follow.'
+        info: 'How your invoice numbers look and how payers refer to an invoice.'
         summary: 'Your next invoice: {number}'
         prefix: 'Text in front'
         prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
@@ -1579,8 +1581,6 @@ yiggle_hive:
         preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
         payment_reference: 'Payment reference'
         payment_reference_info: 'What customers who pay by transfer write in the payment, so you can match the money to the invoice.'
-        time_zone: 'Time zone'
-        time_zone_info: 'Invoice dates and due dates follow this calendar. Leave empty for the time zone of the website.'
       tax_rates:
         title: 'Tax rates in {country}'
         info: 'These rates apply to your prices. Official changes arrive with Yiggle Hive updates.'

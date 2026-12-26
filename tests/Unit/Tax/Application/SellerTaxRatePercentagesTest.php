@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Tax\Application;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
 use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
@@ -62,7 +63,7 @@ final class SellerTaxRatePercentagesTest extends TestCase
     public function testEveryRateTypeCanBeAddedWithTheRateInForceAsSuggestion(): void
     {
         $entry = new TaxRateEntry('NL', TaxCategory::Reduced, 95000, new \DateTimeImmutable(self::TODAY));
-        $schedule = new SellerTaxRateSchedule($this->rates([$entry]), new MockClock(self::TODAY . ' 10:00'));
+        $schedule = new SellerTaxRateSchedule($this->rates([$entry]), new SiteClock(clock: new MockClock(self::TODAY . ' 10:00')));
 
         self::assertSame([
             [
@@ -85,7 +86,7 @@ final class SellerTaxRatePercentagesTest extends TestCase
      */
     private function percentages(array $entries): SellerTaxRatePercentages
     {
-        return new SellerTaxRatePercentages($this->rates($entries), new DefaultSellerTaxProfile(), new MockClock(self::TODAY . ' 10:00'));
+        return new SellerTaxRatePercentages($this->rates($entries), new DefaultSellerTaxProfile(), new SiteClock(clock: new MockClock(self::TODAY . ' 10:00')));
     }
 
     /**

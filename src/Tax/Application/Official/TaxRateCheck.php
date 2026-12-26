@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Official;
 
-use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Tax\Application\TaxRates;
 
@@ -22,7 +22,7 @@ final readonly class TaxRateCheck
         private OfficialRateComparison $comparison,
         private TaxRates $rates,
         private TaxRateCheckOutcome $outcome,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -32,7 +32,7 @@ final readonly class TaxRateCheck
     public function run(): ?int
     {
         $now = $this->clock->now();
-        $today = $now->setTime(0, 0);
+        $today = $this->clock->today();
         try {
             $official = $this->source->rates(EuMemberStates::CODES, $today, $today->modify(\sprintf('+%d days', self::DAYS_AHEAD)));
         } catch (OfficialTaxRatesUnavailable $exception) {
@@ -43,7 +43,7 @@ final readonly class TaxRateCheck
 
         // A long-running worker would otherwise compare with the rates it read at start.
         $this->rates->reset();
-        $findings = $this->comparison->findings($official, $now);
+        $findings = $this->comparison->findings($official, $today);
         $this->outcome->succeeded($now, $findings);
 
         return \count($findings);

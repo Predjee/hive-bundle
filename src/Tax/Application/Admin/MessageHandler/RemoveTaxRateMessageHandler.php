@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Admin\MessageHandler;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
 use Yiggle\Hive\Tax\Application\Admin\TaxRateNotFound;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
@@ -28,7 +28,7 @@ final readonly class RemoveTaxRateMessageHandler
         private ShopSettingsRepositoryInterface $settings,
         private OrderingActivityLogInterface $activityLog,
         private ShopSettingsAlertInterface $alert,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -39,7 +39,7 @@ final readonly class RemoveTaxRateMessageHandler
     public function __invoke(RemoveTaxRateMessage $message): void
     {
         $entry = $this->entries->findById($message->id) ?? throw TaxRateNotFound::withId($message->id);
-        if ($entry->hasTakenEffect($this->clock->now())) {
+        if ($entry->hasTakenEffect($this->clock->today())) {
             throw InvalidShopSettings::for('id', 'yiggle_hive.commerce.shop_settings.errors.tax_rate_in_force');
         }
 

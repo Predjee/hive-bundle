@@ -27,6 +27,7 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
@@ -44,6 +45,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly AdminCommands $commands,
         private readonly DiscountFormAccess $formAccess,
+        private readonly SiteClock $clock,
     ) {
     }
 
@@ -118,8 +120,8 @@ final class DiscountCodeSeriesAdminController extends AbstractController
             'type' => $series->getType()->value,
             'value' => $series->getType() === DiscountType::Percentage ? (string) $series->getValue() : number_format($series->getValue() / 100, 2, '.', ''),
             ...DiscountConditionFields::of($series->getConditions()),
-            'validFrom' => $series->getValidFrom()?->format('Y-m-d\TH:i:s'),
-            'validUntil' => $series->getValidUntil()?->format('Y-m-d\TH:i:s'),
+            'validFrom' => $this->clock->write($series->getValidFrom()),
+            'validUntil' => $this->clock->write($series->getValidUntil()),
             'forms' => $series->getForms(),
             'active' => $series->isActive(),
             'prefix' => $series->getPrefix(),

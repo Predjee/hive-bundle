@@ -13,6 +13,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -51,7 +52,7 @@ final readonly class InvoiceDocumentsDetailContributor implements SubmissionSect
         return [SubmissionDetailSection::documents(array_map(fn (InvoiceInterface $invoice): array => [
             'label' => $this->translator->trans('yiggle_hive.submission.inbox.detail.document.' . $invoice->getType()->value, [
                 '%number%' => $invoice->getNumber(),
-                '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
+                '%date%' => SiteClock::dayText($invoice->getIssueDate(), $locale, \IntlDateFormatter::MEDIUM),
                 '%amount%' => $this->money->format($invoice->getTotalMinor(), $invoice->getCurrency(), $locale),
             ], self::DOMAIN, $locale),
             'href' => $this->urls->generate('hive_invoice_download', [

@@ -19,6 +19,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
@@ -114,13 +115,13 @@ final readonly class PaymentMoneySection
         if ($awaited !== null) {
             return $this->awaitedText($awaited, $locale);
         }
-        $paidAt = $order->getPaidAt();
-        if ($paidAt === null || $this->offlinePayments?->isOffline($order) !== true) {
+        $paidOn = $this->offlinePayments?->paidOn($order);
+        if ($paidOn === null) {
             return null;
         }
 
         return $this->trans('paid_offline', [
-            '%date%' => \IntlDateFormatter::formatObject($paidAt, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            '%date%' => SiteClock::dayText($paidOn, $locale),
         ], $locale);
     }
 
@@ -135,7 +136,7 @@ final readonly class PaymentMoneySection
 
         return $this->trans('awaited_by', [
             '%amount%' => $amount,
-            '%date%' => \IntlDateFormatter::formatObject($awaited->dueDate, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+            '%date%' => SiteClock::dayText($awaited->dueDate, $locale),
         ], $locale);
     }
 

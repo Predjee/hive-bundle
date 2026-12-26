@@ -4,7 +4,7 @@
     {% for registration in registrations %}<li class="{{ hive_class('account_row') }}">
         <div class="{{ hive_class('account_row_main') }}">
             <h3 class="{{ hive_class('account_row_title') }}">{{ registration.title }}</h3>
-            <p class="{{ hive_class('account_row_detail') }}">{{ registration.reference }} · <time datetime="{{ registration.sentAt|date('c') }}">{{ registration.sentAt|format_date('long', locale: app.locale) }}</time></p>
+            <p class="{{ hive_class('account_row_detail') }}">{{ registration.reference }} · <time datetime="{{ registration.sentAt|date('c') }}">{{ registration.sentAt|hive_date(app.locale) }}</time></p>
         </div>
         {% if registration.status == 'cancelled' %}<div class="{{ hive_class('account_row_side') }}"><span class="{{ hive_class('account_state') }}">{{ 'yiggle_hive.account.orders.state.cancelled'|trans({}, 'yiggle_hive') }}</span></div>{% endif %}
     </li>{% endfor %}

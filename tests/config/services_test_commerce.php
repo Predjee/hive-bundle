@@ -9,6 +9,7 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\SuluDiscountActivityLog;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountAdminController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeAdminController;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeAnswers;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeSeriesDownloadController;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
@@ -121,6 +122,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(DiscountActivityLogInterface::class, SuluDiscountActivityLog::class);
 
     $services->set(DiscountFormAccess::class);
+    $services->set(DiscountCodeAnswers::class);
     $services->set(DiscountListRows::class);
     $services->set(DiscountAdminController::class)
         ->tag('controller.service_arguments');

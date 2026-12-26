@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application\Admin\MessageHandler;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
@@ -33,7 +33,7 @@ final readonly class AddTaxRateMessageHandler
         private ShopSettingsRepositoryInterface $settings,
         private OrderingActivityLogInterface $activityLog,
         private ShopSettingsAlertInterface $alert,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -80,7 +80,7 @@ final readonly class AddTaxRateMessageHandler
      */
     private function validFrom(\DateTimeImmutable $day): \DateTimeImmutable
     {
-        if ($day < $this->clock->now()->setTime(0, 0)) {
+        if ($day < $this->clock->today()) {
             throw InvalidShopSettings::for('validFrom', self::ERROR . 'tax_rate_date');
         }
 

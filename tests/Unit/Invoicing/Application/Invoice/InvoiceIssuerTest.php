@@ -14,6 +14,7 @@ use Yiggle\Hive\Invoicing\Application\Layout\CurrentInvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Ordering\Application\Business\BusinessTimeZone;
 use Yiggle\Hive\Ordering\Application\PaymentReference\Scheme\BelgianStructuredCommunication;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
@@ -22,6 +23,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryFormInvoiceSettings;
 use Yiggle\Hive\Tests\Support\Invoicing\InMemoryInvoiceLayouts;
@@ -99,6 +101,17 @@ final class InvoiceIssuerTest extends TestCase
         self::assertNotNull($invoice);
         self::assertSame('2027-03-02', $invoice->getIssueDate()->format('Y-m-d'));
         self::assertSame('2027-03-16', $invoice->getDueDate()?->format('Y-m-d'));
+    }
+
+    public function testTheYearInTheNumberIsTheSellersToo(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeTimeZone(new \DateTimeZone('Europe/Amsterdam'));
+        $order = InvoiceFixtures::order($this->submission('placed'), paymentMethod: OrderPaymentMethod::Offline);
+
+        $invoice = $this->issuer($order, $shop, InvoiceMode::OnPlacement, now: '2026-12-31 23:30 UTC')->invoiceOnPlacement($order);
+
+        self::assertSame(['2027-00001', '2027-01-01'], [$invoice?->getNumber(), $invoice?->getIssueDate()->format('Y-m-d')]);
     }
 
     public function testAnOrderPaidOnlineWaitsForItsPaymentAndIsThenInvoicedWithNothingDue(): void
@@ -235,11 +248,13 @@ final class InvoiceIssuerTest extends TestCase
         }
 
         $invoiceSettings = InMemoryFormInvoiceSettings::with($order->getSubmission()->getForm(), $mode, $paymentTermDays);
+        $settings = new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop());
+
         return new InvoiceIssuer(
             $this->invoices,
             $invoiceSettings,
             $this->owed,
-            new InvoiceNumbering($this->invoices, new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()), new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new MockClock($now)),
+            new InvoiceNumbering($this->invoices, $settings, new CurrentInvoiceLayout(new InMemoryInvoiceLayouts(), InvoiceFixtures::anyBlock(), InvoiceFixtures::houseStyle()), new SiteClock(new BusinessTimeZone($settings), new MockClock($now))),
             $events,
             InvoiceFixtures::payOnInvoice($invoiceSettings),
         );

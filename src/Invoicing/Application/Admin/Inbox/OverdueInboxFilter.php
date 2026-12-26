@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilterInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
@@ -20,7 +20,7 @@ final readonly class OverdueInboxFilter implements InboxFilterInterface
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
     ) {
     }
 

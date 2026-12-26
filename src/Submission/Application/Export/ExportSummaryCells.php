@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -24,6 +25,7 @@ final readonly class ExportSummaryCells
     public function __construct(
         private TranslatorInterface $translator,
         private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -49,7 +51,7 @@ final readonly class ExportSummaryCells
     public function of(FormInterface $form, SubmissionInterface $submission, ?ReceiptInterface $receipt): array
     {
         $cells = [
-            $this->trans('submission.csv.date') => $submission->getCreatedAt(),
+            $this->trans('submission.csv.date') => $this->clock->local($submission->getCreatedAt()),
             $this->trans('submission.csv.reference') => $submission->getReference(),
         ];
         if ($receipt !== null) {

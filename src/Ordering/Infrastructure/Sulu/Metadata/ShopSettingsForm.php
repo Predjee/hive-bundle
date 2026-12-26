@@ -86,6 +86,9 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.vat_number_info')
             ->visibleIf(self::CHARGED);
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
+        $business->singleSelect('timeZone', self::LABEL . 'business.time_zone')->colspan(6)
+            ->help(self::LABEL . 'business.time_zone_info')
+            ->choicesFrom(TimeZoneValuesProvider::class);
     }
 
     /**
@@ -197,8 +200,5 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'invoices.payment_reference_info')
             ->defaultValue(PaymentDetails::DEFAULT_PAYMENT_REFERENCE_SCHEME)
             ->choicesFrom(PaymentReferenceSchemeValuesProvider::class);
-        $invoices->singleSelect('timeZone', self::LABEL . 'invoices.time_zone')->colspan(6)
-            ->help(self::LABEL . 'invoices.time_zone_info')
-            ->choicesFrom(TimeZoneValuesProvider::class);
     }
 }

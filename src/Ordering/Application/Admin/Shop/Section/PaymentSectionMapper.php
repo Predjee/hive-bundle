@@ -12,7 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Shop\PaymentDetails;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
 /**
- * The bank account, the payment reference scheme and term, and the time zone the due dates are counted in.
+ * The bank account, and the payment reference scheme and term.
  *
  * @internal
  */
@@ -40,7 +40,6 @@ final readonly class PaymentSectionMapper implements ShopSettingsSectionMapperIn
             $payment = $payment->withPaymentTerm(self::termDays($input));
         }
         $settings->changePayment($payment);
-        self::applyTimeZone($settings, $input);
     }
 
     #[\Override]
@@ -55,7 +54,6 @@ final readonly class PaymentSectionMapper implements ShopSettingsSectionMapperIn
             'bankName' => $account?->bankName,
             'paymentTermDays' => $settings->payment()->paymentTermDays(),
             'paymentReferenceScheme' => $settings->payment()->paymentReferenceScheme(),
-            'timeZone' => $settings->getGivenTimeZone(),
         ];
     }
 
@@ -77,17 +75,5 @@ final readonly class PaymentSectionMapper implements ShopSettingsSectionMapperIn
         }
 
         return $days;
-    }
-
-    private static function applyTimeZone(ShopSettings $settings, ShopSettingsInput $input): void
-    {
-        if (! $input->has('timeZone')) {
-            return;
-        }
-        $zone = $input->text('timeZone', 64);
-        if ($zone !== null && ! \in_array($zone, \DateTimeZone::listIdentifiers(), true)) {
-            throw ShopSettingsInput::invalid('timeZone', 'time_zone');
-        }
-        $settings->changeTimeZone($zone === null ? null : new \DateTimeZone($zone));
     }
 }

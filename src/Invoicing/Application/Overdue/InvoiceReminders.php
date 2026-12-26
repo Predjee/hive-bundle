@@ -11,7 +11,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\ReminderSchedule;
 use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * The reminder is counted on the invoice before its mail is queued, and the mail log sends each number once, so a
@@ -24,7 +24,7 @@ final readonly class InvoiceReminders
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private FormInvoiceSettingsRepositoryInterface $settings,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
         private MessageBusInterface $bus,
     ) {
     }

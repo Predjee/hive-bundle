@@ -17,6 +17,8 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Application\Mail\MailVolumeInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
+use Yiggle\Hive\Shared\Application\Time\ServerTimeZone;
+use Yiggle\Hive\Shared\Application\Time\SiteTimeZoneInterface;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
 use Yiggle\Hive\Shared\Infrastructure\Check\MailVolumeCheck;
@@ -111,6 +113,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
     $services->alias(WebsitePathsInterface::class, WebsitePaths::class);
+    $services->alias(SiteTimeZoneInterface::class, ServerTimeZone::class);
     $services->alias(HouseStyleRepositoryInterface::class, HouseStyleRepository::class);
     $services->alias(PublicFilesInterface::class, PublicFiles::class);
     $services->alias(MailVolumeInterface::class, DoctrineMailVolume::class);

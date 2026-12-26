@@ -33,11 +33,6 @@ interface BusinessProfileInterface
     public function salesRegion(): SalesRegion;
 
     /**
-     * Where a day of the business begins and ends, whatever the server runs in.
-     */
-    public function timeZone(): \DateTimeZone;
-
-    /**
      * Where the business reads its mail; null when none is given.
      */
     public function email(): ?string;

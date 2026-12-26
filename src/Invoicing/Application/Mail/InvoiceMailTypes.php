@@ -9,8 +9,8 @@ use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -24,7 +24,7 @@ final readonly class InvoiceMailTypes implements LifecycleMailTypeProviderInterf
     public function __construct(
         private OrderRepositoryInterface $orders,
         private InvoiceRepositoryInterface $invoices,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
     ) {
     }
 

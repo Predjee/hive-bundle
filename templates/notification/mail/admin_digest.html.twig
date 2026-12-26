@@ -3,7 +3,7 @@
 {%- set title_gap = 12 -%}
 
 {% block hive_mail_intro %}
-    <p style="{{ s.lead }}">{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|date('d-m-Y H:i'), '%until%': until|date('d-m-Y H:i')}) }}</p>
+    <p style="{{ s.lead }}">{{ 'yiggle_hive.mail.digest.intro'|trans({'%count%': count, '%from%': from|hive_datetime, '%until%': until|hive_datetime}) }}</p>
     {% for note in notes|default([]) %}
         <p style="{{ s.note }}">{{ note|trans }}</p>
     {% endfor %}
@@ -14,7 +14,7 @@
         {% for entry in entries %}
             <tr>
                 <td style="{{ s.list_key }}">{{ entry.reference }}</td>
-                <td style="{{ s.list_detail }}">{{ entry.completedAt ? entry.completedAt|date('d-m-Y H:i') : '' }}</td>
+                <td style="{{ s.list_detail }}">{{ entry.completedAt ? entry.completedAt|hive_datetime : '' }}</td>
                 <td align="right" style="{{ s.list_action }}">
                     {% if entry.url %}<a href="{{ entry.url }}" style="{{ s.link_strong }}">{{ 'yiggle_hive.mail.digest.open'|trans }}</a>{% endif %}
                 </td>

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Sample;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
@@ -14,6 +12,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -29,7 +28,7 @@ final readonly class SampleSubmissionFactory
         private TranslatorInterface $translator,
         private FieldTypeRegistryInterface $fieldTypes,
         private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
-        private ClockInterface $clock = new NativeClock(),
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -71,7 +70,7 @@ final readonly class SampleSubmissionFactory
             'email' => $email,
             'checkbox', 'checkbox_with_price' => true,
             'integer', 'number' => 1,
-            'date' => $this->clock->now()->format('Y-m-d'),
+            'date' => $this->clock->today()->format('Y-m-d'),
             'tel' => '0612345678',
             'country' => 'NL',
             'repeatable_group' => [$this->row(FieldConfig::of($config)->namedRowFields(), $email)],

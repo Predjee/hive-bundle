@@ -16,6 +16,7 @@ use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListCriteria;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListView;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -34,6 +35,7 @@ final readonly class InvoiceListAdminController
     public function __construct(
         private InvoiceList $invoices,
         private FormAccessInterface $formAccess,
+        private SiteClock $clock,
     ) {
     }
 
@@ -41,7 +43,7 @@ final readonly class InvoiceListAdminController
     public function __invoke(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         $denied = $this->formAccess->deniedFormUuids(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $criteria = InvoiceListCriteria::fromQuery($list->filter, (string) $list->search(), $denied);
+        $criteria = InvoiceListCriteria::fromQuery($list->filter, (string) $list->search(), $denied, $this->clock);
         $view = InvoiceListView::fromQuery($list->chip);
         $result = $this->invoices->page($criteria, $view, $list->page(), $list->limit(), $request->getLocale());
 

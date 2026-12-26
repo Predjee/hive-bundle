@@ -78,6 +78,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Changed
 
+- **One clock for the whole site.** Every date and time you enter or read follows the *Time zone* of the business settings, now under *Business details*:
+  when a discount code or a form ends, which VAT rate applies, the day money came in, filters, mails and exports. On most servers they followed UTC and were
+  an hour or two off. Codes and forms that already have an end keep that moment, so their screen now shows it on your clock: check the ones still to come.
+  Scheduled tasks run on it as well. In your own code and templates, use `SiteClock`, `|hive_date` and `|hive_datetime`.
 - **Forms can be switched off** with `forms.enabled: false`, for a site that only shows its catalogue. Every part now brings its own fields, menus,
   mail lines and figures, and works without the code of the parts it does not need.
 - A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The
@@ -92,6 +96,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- An invoice made just after New Year, while the server was still in the old year, got a number of the old year.
+- A date field refused the first day it should accept.
 - A large picture in a *Text / image* made the form wider than a phone.
 - A checkout in another language than the visitor's ordered nothing when the products had no name in it: the overview showed € 0. It now sells
   them in the visitor's language, and `yiggle:hive:check` names a language without a checkout.

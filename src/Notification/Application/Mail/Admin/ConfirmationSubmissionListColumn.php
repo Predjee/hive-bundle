@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -27,6 +28,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
         private SentMailQueryInterface $sentMails,
         private TranslatorInterface $translator,
         private FieldTypeRegistryInterface $fieldTypes,
+        private SiteClock $clock = new SiteClock(),
     ) {
     }
 
@@ -55,7 +57,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     {
         if ($confirmedAt !== null) {
             return $this->translator->trans('yiggle_hive.submission.confirmation.sent', [
-                '%date%' => $confirmedAt->format('d-m-Y H:i'),
+                '%date%' => $this->clock->dateTimeText($confirmedAt, $locale),
             ], self::DOMAIN, $locale);
         }
 

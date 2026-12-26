@@ -13,6 +13,8 @@ use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Yiggle\Hive\Shared\Application\Schedule\ScheduledTasksInterface;
+use Yiggle\Hive\Shared\Application\Time\ServerTimeZone;
+use Yiggle\Hive\Shared\Application\Time\SiteTimeZoneInterface;
 
 /**
  * @internal
@@ -30,6 +32,7 @@ final readonly class YiggleHiveScheduleProvider implements ScheduleProviderInter
         private LockFactory $locks,
         #[AutowireIterator(ScheduledTasksInterface::class)]
         private iterable $tasks = [],
+        private SiteTimeZoneInterface $site = new ServerTimeZone(),
     ) {
     }
 
@@ -37,9 +40,10 @@ final readonly class YiggleHiveScheduleProvider implements ScheduleProviderInter
     public function getSchedule(): Schedule
     {
         $schedule = new Schedule();
+        $timeZone = $this->site->timeZone();
         foreach ($this->tasks as $provider) {
             foreach ($provider->tasks() as $task) {
-                $schedule->add(RecurringMessage::cron($task->cron, $task->message));
+                $schedule->add(RecurringMessage::cron($task->cron, $task->message, $timeZone));
             }
         }
 

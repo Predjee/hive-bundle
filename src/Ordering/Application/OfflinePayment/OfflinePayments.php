@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
@@ -16,6 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -31,7 +31,7 @@ final readonly class OfflinePayments
     public function __construct(
         private SubmissionRepositoryInterface $submissions,
         private EventDispatcherInterface $events,
-        private ClockInterface $clock,
+        private SiteClock $clock,
         private OrderStoreInterface $orders,
         private ?OrderDocumentsInterface $documents = null,
     ) {
@@ -59,6 +59,16 @@ final readonly class OfflinePayments
     public function awaited(OrderInterface $order): ?AwaitedPayment
     {
         return $this->canReceive($order) ? new AwaitedPayment($order->getOpenAmount(), $this->documents?->dueDate($order)) : null;
+    }
+
+    /**
+     * @return \DateTimeImmutable|null the day the money was in; null while it is not, or when it was paid online
+     */
+    public function paidOn(OrderInterface $order): ?\DateTimeImmutable
+    {
+        $paidAt = $this->isOffline($order) ? $order->getPaidAt() : null;
+
+        return $paidAt === null ? null : $this->clock->dayOf($paidAt);
     }
 
     /**
@@ -97,6 +107,8 @@ final readonly class OfflinePayments
      */
     public function receive(OrderInterface $order, ?int $amountMinor, \DateTimeImmutable $day): ?ReceivedPayment
     {
+        $day = $this->clock->midnight($day);
+
         return $this->orders->exclusively(Order::of($order), fn (Order $locked): ?ReceivedPayment => $this->changeLocked(
             $locked,
             $day,
@@ -119,6 +131,7 @@ final readonly class OfflinePayments
      */
     public function settleDifference(OrderInterface $order, string $reason, \DateTimeImmutable $day): ReceivedPayment
     {
+        $day = $this->clock->midnight($day);
         $payment = $this->orders->exclusively(Order::of($order), fn (Order $locked): ?ReceivedPayment => $this->changeLocked(
             $locked,
             $day,
@@ -143,6 +156,8 @@ final readonly class OfflinePayments
      */
     public function payBack(OrderInterface $order, int $amountMinor, \DateTimeImmutable $day): ReceivedPayment
     {
+        $day = $this->clock->midnight($day);
+
         return $this->orders->exclusively(Order::of($order), function (Order $locked) use ($amountMinor, $day): ReceivedPayment {
             if (! $this->canPayBack($locked)) {
                 throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OVERPAID);

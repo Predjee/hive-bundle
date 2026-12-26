@@ -11,16 +11,17 @@ use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Application\Admin\InvalidDiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 final class DiscountTermsTest extends TestCase
 {
     public function testAPercentageIsWholeAndAFixedAmountIsInMinor(): void
     {
-        self::assertSame(15, DiscountTerms::fromInput(self::input(
+        self::assertSame(15, self::terms(self::input(
             type: DiscountType::Percentage,
             value: '14.6',
         ))->value);
-        $fixed = DiscountTerms::fromInput(self::input(
+        $fixed = self::terms(self::input(
             type: DiscountType::Fixed,
             value: '12.50',
         ));
@@ -37,13 +38,18 @@ final class DiscountTermsTest extends TestCase
             validFrom: '2027-01-01T00:00:00',
             validUntil: ' ',
         );
-        $terms = DiscountTerms::fromInput($input);
+        $terms = self::terms($input);
 
         self::assertSame(['a', 'b'], $terms->forms);
         self::assertFalse($input->isActive());
         self::assertEquals(new \DateTimeImmutable('2027-01-01'), $terms->validFrom);
         self::assertNull($terms->validUntil);
         self::assertTrue(self::input(value: 10)->isActive(), 'A new code is active unless the editor says otherwise.');
+    }
+
+    private static function terms(DiscountTermsInput $input): DiscountTerms
+    {
+        return DiscountTerms::fromInput($input, new SiteClock());
     }
 
     /**
@@ -80,7 +86,7 @@ final class DiscountTermsTest extends TestCase
     public function testRefusesWhatCannotWork(array $data, string $property, string $reason): void
     {
         try {
-            DiscountTerms::fromInput(self::input(...$data));
+            self::terms(self::input(...$data));
             self::fail('The terms must be refused.');
         } catch (InvalidDiscountCode $exception) {
             self::assertSame($property, $exception->property);
@@ -90,12 +96,12 @@ final class DiscountTermsTest extends TestCase
 
     public function testTheAmountItCountsFromIsInMinorAndMayNotBeNegative(): void
     {
-        $terms = DiscountTerms::fromInput(self::input(value: 10, minimum: '49.95', skipsSurcharges: true));
+        $terms = self::terms(self::input(value: 10, minimum: '49.95', skipsSurcharges: true));
 
         self::assertSame([4995, false], [$terms->conditions->minimumMinor, $terms->conditions->coversSurcharges]);
-        self::assertEquals(new DiscountConditions(), DiscountTerms::fromInput(self::input(value: 10))->conditions);
+        self::assertEquals(new DiscountConditions(), self::terms(self::input(value: 10))->conditions);
         $this->expectExceptionMessage('yiggle_hive.commerce.discount_codes.invalid_minimum');
-        DiscountTerms::fromInput(self::input(value: 10, minimum: -1));
+        self::terms(self::input(value: 10, minimum: -1));
     }
 
     private static function input(mixed ...$values): DiscountTermsInput

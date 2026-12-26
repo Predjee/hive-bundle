@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\UserInterface\Http;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
 use Yiggle\Hive\Submission\Application\Export\ExportAmount;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
@@ -28,7 +27,7 @@ final readonly class ExportDownload
     public function __construct(
         private SpreadsheetExportWriterInterface $spreadsheets,
         private CsvCellSanitizer $cellSanitizer = new CsvCellSanitizer(),
-        private ClockInterface $clock = new NativeClock(),
+        private SiteClock $clock = new SiteClock(),
         private SluggerInterface $slugger = new AsciiSlugger(),
     ) {
     }
@@ -94,6 +93,6 @@ final readonly class ExportDownload
     {
         $slug = $this->slugger->slug($title)->lower()->toString();
 
-        return \sprintf('%s_%s_%s.%s', $prefix, $slug !== '' ? $slug : $fallback, $this->clock->now()->format('Ymd'), $extension);
+        return \sprintf('%s_%s_%s.%s', $prefix, $slug !== '' ? $slug : $fallback, $this->clock->today()->format('Ymd'), $extension);
     }
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettings;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Shop\BankAccount;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
 /**
@@ -23,7 +23,7 @@ final readonly class ShopSettingsFacts
     public function __construct(
         private FormPaymentSettingsStoreInterface $paymentSettings,
         private TaxQuoter $taxes,
-        private ClockInterface $clock,
+        private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
         private ?OrderDocumentsInterface $documents = null,
@@ -39,7 +39,7 @@ final readonly class ShopSettingsFacts
             'invoicesEnabled' => $this->invoices,
             'invoicesInUse' => $this->invoices && $this->documents?->anyFormSendsInvoices() === true,
             'nextInvoice' => [
-                'perYear' => $this->documents?->nextInvoiceSequence((int) $this->clock->now()->format('Y')) ?? 1,
+                'perYear' => $this->documents?->nextInvoiceSequence((int) $this->clock->today()->format('Y')) ?? 1,
                 'always' => $this->documents?->nextInvoiceSequence(null) ?? 1,
             ],
             'taxRegime' => $this->taxes->regimeAlias(),

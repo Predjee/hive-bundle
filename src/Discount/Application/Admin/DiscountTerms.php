@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Discount\Application\Admin;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * @internal
@@ -30,11 +31,11 @@ final readonly class DiscountTerms
     /**
      * @throws InvalidDiscountCode
      */
-    public static function fromInput(DiscountTermsInput $input): self
+    public static function fromInput(DiscountTermsInput $input, SiteClock $clock): self
     {
         $type = $input->type ?? DiscountType::Percentage;
-        $validFrom = self::date('validFrom', $input->validFrom);
-        $validUntil = self::date('validUntil', $input->validUntil);
+        $validFrom = self::moment('validFrom', $input->validFrom, $clock);
+        $validUntil = self::moment('validUntil', $input->validUntil, $clock);
         if ($validFrom !== null && $validUntil !== null && $validUntil < $validFrom) {
             throw InvalidDiscountCode::at('validUntil', 'yiggle_hive.commerce.discount_codes.until_before_from');
         }
@@ -71,15 +72,11 @@ final readonly class DiscountTerms
         return new DiscountConditions((int) round($minimum * 100), $input->skipsSurcharges !== true);
     }
 
-    private static function date(string $property, ?string $value): ?\DateTimeImmutable
+    private static function moment(string $property, ?string $value, SiteClock $clock): ?\DateTimeImmutable
     {
-        if ($value === null || trim($value) === '') {
-            return null;
-        }
-
         try {
-            return new \DateTimeImmutable($value);
-        } catch (\Exception) {
+            return $clock->read($value);
+        } catch (\InvalidArgumentException) {
             throw InvalidDiscountCode::at($property, 'yiggle_hive.commerce.discount_codes.invalid_date');
         }
     }

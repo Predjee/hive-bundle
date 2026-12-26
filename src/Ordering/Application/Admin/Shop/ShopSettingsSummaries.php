@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * @internal
@@ -26,7 +26,7 @@ final readonly class ShopSettingsSummaries
     private const string KEY = 'yiggle_hive.commerce.shop_settings.';
 
     public function __construct(
-        private ClockInterface $clock,
+        private SiteClock $clock,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
         private ?OrderDocumentsInterface $documents = null,
@@ -65,9 +65,9 @@ final readonly class ShopSettingsSummaries
     private function nextNumber(ShopSettings $settings): string
     {
         $format = $settings->invoicing()->numberFormat();
-        $now = $this->clock->now();
+        $today = $this->clock->today();
 
-        return $format->format($this->documents?->nextInvoiceSequence($format->withYear ? (int) $now->format('Y') : null) ?? 1, $now);
+        return $format->format($this->documents?->nextInvoiceSequence($format->withYear ? (int) $today->format('Y') : null) ?? 1, $today);
     }
 
     /**

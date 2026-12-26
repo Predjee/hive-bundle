@@ -45,9 +45,9 @@ final class DiscountCodeSeriesDownloadController extends AbstractController
         $headers = array_map(fn (string $key): string => $this->trans('yiggle_hive.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
         $yes = $this->trans('yiggle_hive.commerce.discount_series.export_yes', $locale);
         $no = $this->trans('yiggle_hive.commerce.discount_series.export_no', $locale);
-        $rows = (function () use ($series, $yes, $no): \Generator {
+        $rows = (function () use ($series, $yes, $no, $locale): \Generator {
             foreach ($this->codes->iterateSeries($series->getUuid()) as $code) {
-                yield [$code->getCode(), $code->usage()->uses() > 0 ? $yes : $no, $this->usage->usedOn($code)['label'] ?? null];
+                yield [$code->getCode(), $code->usage()->uses() > 0 ? $yes : $no, $this->usage->usedOn($code, $locale)['label'] ?? null];
             }
         })();
 

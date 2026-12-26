@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin\Transfer;
 
-use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Yiggle\Hive\Catalog\Application\Transfer\CatalogExport;
 use Yiggle\Hive\Catalog\Application\Transfer\CatalogFormatInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\TransferColumn;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * Written while it is sent, so a large catalogue never sits in memory.
@@ -20,7 +20,7 @@ final readonly class CatalogExportDownload
 {
     public function __construct(
         private CatalogExport $export,
-        private ClockInterface $clock,
+        private SiteClock $clock,
     ) {
     }
 
@@ -37,7 +37,7 @@ final readonly class CatalogExportDownload
             $this->export->write($format, $ids, $columns, $locales, $stream);
         });
         $response->headers->set('Content-Type', $format->mimeType() . '; charset=UTF-8');
-        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'products-' . $this->clock->now()->format('Y-m-d') . '.' . $format::key()));
+        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'products-' . $this->clock->today()->format('Y-m-d') . '.' . $format::key()));
 
         return $response;
     }

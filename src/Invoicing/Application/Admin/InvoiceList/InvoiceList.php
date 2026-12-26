@@ -8,8 +8,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Domain\EInvoice\EInvoiceDeliveryStatus;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
-use Yiggle\Hive\Ordering\Application\Shop\SellerCalendar;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
  * The rows of the *Invoices* list, read-only: an issued invoice never changes.
@@ -22,7 +22,7 @@ final readonly class InvoiceList
 
     public function __construct(
         private InvoiceListQueryInterface $query,
-        private SellerCalendar $calendar,
+        private SiteClock $calendar,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
         private EInvoiceDeliveryRepositoryInterface $deliveries,
