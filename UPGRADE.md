@@ -41,7 +41,7 @@ Coming from an earlier version, do the steps of every version in between.
 5. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
 6. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
 7. **Your own code.**
-   - `AttributeRole` has a case `GoesWith`: a `match` on every role needs it too. `FilterKind` has a case `Fit`.
+   - `AttributeRole` has the cases `GoesWith` and `Content`: a `match` on every role needs them too. `FilterKind` has a case `Fit`.
    - Labels of a filter on text are now as typed instead of in small letters, and so are their values in the address.
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such
      as `yiggle_hive.admin.settings_section`, use the name of the interface:
