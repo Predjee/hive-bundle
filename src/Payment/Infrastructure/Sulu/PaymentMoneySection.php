@@ -202,7 +202,7 @@ final readonly class PaymentMoneySection
 
     private function lineLabel(ReceiptLine $line): string
     {
-        return trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->getTitle() . ($line->description !== null ? ': ' . $line->description : ''));
+        return trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : ''));
     }
 
     private function providerName(string $alias, string $locale): string
