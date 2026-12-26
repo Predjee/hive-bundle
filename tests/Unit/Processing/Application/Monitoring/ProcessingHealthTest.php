@@ -23,7 +23,6 @@ final class ProcessingHealthTest extends TestCase
             ProcessingHealth::QUEUE => SignalStatus::Ok,
             ProcessingHealth::WORKER => SignalStatus::Ok,
             ProcessingHealth::FAILED => SignalStatus::Ok,
-            ProcessingHealth::UNCONFIRMED => SignalStatus::Ok,
         ], $this->statuses($signals));
         self::assertSame(SignalStatus::Ok, new ProcessingHealth()->overall($signals));
     }
@@ -62,13 +61,12 @@ final class ProcessingHealthTest extends TestCase
         self::assertSame(SignalStatus::Ok, $statuses[ProcessingHealth::QUEUE]);
     }
 
-    public function testFailedMessagesAreAnErrorAndMissingConfirmationsAWarning(): void
+    public function testFailedMessagesAreAnError(): void
     {
-        $signals = $this->evaluate(queued: 0, failed: 2, workerSeenAt: '-1 minute', unconfirmed: 1);
+        $signals = $this->evaluate(queued: 0, failed: 2, workerSeenAt: '-1 minute');
         $statuses = $this->statuses($signals);
 
         self::assertSame(SignalStatus::Error, $statuses[ProcessingHealth::FAILED]);
-        self::assertSame(SignalStatus::Warning, $statuses[ProcessingHealth::UNCONFIRMED]);
         self::assertSame(SignalStatus::Error, new ProcessingHealth()->overall($signals));
     }
 
@@ -85,7 +83,7 @@ final class ProcessingHealthTest extends TestCase
     /**
      * @return list<Signal>
      */
-    private function evaluate(?int $queued, ?int $failed, ?string $workerSeenAt, int $unconfirmed = 0): array
+    private function evaluate(?int $queued, ?int $failed, ?string $workerSeenAt): array
     {
         $now = new \DateTimeImmutable(self::NOW);
 
@@ -94,7 +92,6 @@ final class ProcessingHealthTest extends TestCase
             $queued,
             $failed,
             $workerSeenAt !== null ? $now->modify($workerSeenAt) : null,
-            $unconfirmed,
         ));
     }
 

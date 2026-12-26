@@ -311,7 +311,7 @@
                 },
                 {
                     "name": "form",
-                    "label": "yiggle_hive.processing.columns.form",
+                    "label": "yiggle_hive.processing.columns.subject",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -351,7 +351,7 @@
                 },
                 "form": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_hive.processing.columns.form",
+                    "translation": "yiggle_hive.processing.columns.subject",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -403,8 +403,8 @@
                     "width": "auto"
                 },
                 {
-                    "name": "form",
-                    "label": "yiggle_hive.processing.columns.form",
+                    "name": "subject",
+                    "label": "yiggle_hive.processing.columns.subject",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -483,9 +483,9 @@
                     "entityName": null,
                     "joins": null
                 },
-                "form": {
+                "subject": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_hive.processing.columns.form",
+                    "translation": "yiggle_hive.processing.columns.subject",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,

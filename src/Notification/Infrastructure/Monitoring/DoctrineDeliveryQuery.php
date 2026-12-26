@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Processing\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Notification\Infrastructure\Monitoring;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
+use Yiggle\Hive\Notification\Application\Monitoring\DeliveryQueryInterface;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
-use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal
  */
-final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
+final readonly class DoctrineDeliveryQuery implements DeliveryQueryInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,

@@ -26,7 +26,7 @@ final readonly class ProcessingOverviewAdminController
     ) {
     }
 
-    #[Route(ProcessingCollection::PATH, name: 'hive_processing_overview', methods: ['GET'])]
+    #[Route(ProcessingAdminKeys::API, name: 'hive_processing_overview', methods: ['GET'])]
     #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(): JsonResponse
     {

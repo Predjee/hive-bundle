@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Processing\UserInterface\Controller\Admin;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Processing\Application\Queue\MessageSubject;
+use Yiggle\Hive\Processing\Application\Queue\MessageSubjectsInterface;
 
 /**
  * The failed messages as the processing dashboard lists them: what it was about, never answers or addresses.
@@ -17,14 +18,16 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  */
 final readonly class FailedMessageRows
 {
-    public const int LIST_LIMIT = 100;
+    private const int LIMIT = 100;
 
-    private const string DOMAIN = 'admin';
-
+    /**
+     * @param iterable<MessageSubjectsInterface> $subjects
+     */
     public function __construct(
         private MessageQueueInterface $queue,
-        private SubmissionRepositoryInterface $submissions,
         private TranslatorInterface $translator,
+        #[AutowireIterator(MessageSubjectsInterface::class)]
+        private iterable $subjects = [],
     ) {
     }
 
@@ -33,37 +36,38 @@ final readonly class FailedMessageRows
      */
     public function rows(string $locale): array
     {
-        $messages = $this->queue->failedMessages(self::LIST_LIMIT) ?? [];
-        $submissions = $this->submissionsByUuid(array_values(array_filter(array_map(
-            static fn (FailedMessage $message): ?string => $message->submissionUuid,
-            $messages,
-        ))));
+        $messages = $this->queue->failedMessages(self::LIMIT) ?? [];
+        $subjects = $this->subjectsOf($messages, $locale);
+        $rows = [];
+        foreach ($messages as $index => $message) {
+            $rows[] = [
+                'id' => $message->id,
+                'failedAt' => $message->failure->failedAt?->format(\DATE_ATOM),
+                'message' => $this->translator->trans($message->label, [], 'admin', $locale),
+                'subject' => ($subjects[$index] ?? null)?->title,
+                'reference' => ($subjects[$index] ?? null)?->reference,
+                'error' => $message->failure->error,
+                'errorClass' => $message->failure->errorClass,
+                'retries' => $message->failure->retries,
+            ];
+        }
 
-        return array_map(fn (FailedMessage $message): array => [
-            'id' => $message->id,
-            'failedAt' => $message->failure->failedAt?->format(\DATE_ATOM),
-            'message' => $this->translator->trans($message->label, [], self::DOMAIN, $locale),
-            'form' => $message->submissionUuid !== null
-                ? ($submissions[$message->submissionUuid]?->getForm()->getTitle() ?? $this->translator->trans('yiggle_hive.processing.submission_gone', [], self::DOMAIN, $locale))
-                : null,
-            'reference' => $message->submissionUuid !== null ? $submissions[$message->submissionUuid]?->getReference() : null,
-            'error' => $message->failure->error,
-            'errorClass' => $message->failure->errorClass,
-            'retries' => $message->failure->retries,
-        ], $messages);
+        return $rows;
     }
 
     /**
-     * @param list<string> $uuids
-     * @return array<string, SubmissionInterface|null> by uuid, null for a submission that no longer exists
+     * @param list<FailedMessage> $failed
+     *
+     * @return array<int, MessageSubject>
      */
-    private function submissionsByUuid(array $uuids): array
+    private function subjectsOf(array $failed, string $locale): array
     {
-        $submissions = [];
-        foreach (array_unique($uuids) as $uuid) {
-            $submissions[$uuid] = $this->submissions->findByUuid($uuid);
+        $messages = array_map(static fn (FailedMessage $message): object => $message->message, $failed);
+        $subjects = [];
+        foreach ($this->subjects as $source) {
+            $subjects += $source->subjects($messages, $locale);
         }
 
-        return $submissions;
+        return $subjects;
     }
 }

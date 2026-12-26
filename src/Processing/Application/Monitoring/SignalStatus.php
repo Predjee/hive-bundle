@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 /**
- * @internal
+ * @api
  */
 enum SignalStatus: string
 {

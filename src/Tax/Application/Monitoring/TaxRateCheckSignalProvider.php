@@ -46,10 +46,4 @@ final readonly class TaxRateCheckSignalProvider implements ProcessingSignalProvi
 
         return [new Signal(self::TAX_RATE_CHECK, $status, $open, $last['at'] ?? null)];
     }
-
-    #[\Override]
-    public function thresholds(): array
-    {
-        return [];
-    }
 }

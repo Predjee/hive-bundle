@@ -2,19 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Processing\Application\Query;
+namespace Yiggle\Hive\Notification\Application\Monitoring;
 
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
+ * What came in and what went out.
+ *
  * @internal
  */
-interface ProcessingQueryInterface
+interface DeliveryQueryInterface
 {
     /**
      * Not done: never logged (still queued or failed), or claimed before the date and never sent (the worker died).
      *
      * @param non-empty-list<string> $mailTypes
+     *
      * @return list<SubmissionInterface>
      */
     public function findUnconfirmed(array $mailTypes, \DateTimeImmutable $before, int $limit): array;

@@ -26,7 +26,7 @@ final readonly class RemoveFailedMessageAdminController
     ) {
     }
 
-    #[Route(ProcessingCollection::PATH . '/failed-messages/{id}', name: 'hive_processing_failed_message', methods: ['DELETE'])]
+    #[Route(ProcessingAdminKeys::API . '/failed-messages/{id}', name: 'hive_processing_failed_message', methods: ['DELETE'])]
     #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function __invoke(string $id): Response
     {

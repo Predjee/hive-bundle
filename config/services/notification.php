@@ -14,6 +14,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionAdminLinkInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
+use Yiggle\Hive\Notification\Application\Monitoring\DeliveryQueryInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Check\MailerCheck;
@@ -21,6 +22,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluSubmissionAdminLink;
+use Yiggle\Hive\Notification\Infrastructure\Monitoring\DoctrineDeliveryQuery;
 use Yiggle\Hive\Notification\Infrastructure\Scheduler\AdminDigestTasks;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
@@ -78,6 +80,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
+    $services->alias(DeliveryQueryInterface::class, DoctrineDeliveryQuery::class);
 
     $services->set(CustomerRecipientResolver::LIMITER, RateLimiterFactory::class)
         ->args([

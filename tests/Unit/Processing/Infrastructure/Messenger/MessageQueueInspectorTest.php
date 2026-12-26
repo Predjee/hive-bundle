@@ -50,7 +50,7 @@ final class MessageQueueInspectorTest extends TestCase
         self::assertCount(2, $messages);
         self::assertSame('7', $messages[0]->id);
         self::assertSame('yiggle_hive.processing.message.confirmation', $messages[0]->label);
-        self::assertSame('sub-1', $messages[0]->submissionUuid);
+        self::assertInstanceOf(ProcessSubmission::class, $messages[0]->message);
         self::assertSame('Connection refused', $messages[0]->failure->error);
         self::assertSame(\RuntimeException::class, $messages[0]->failure->errorClass);
         self::assertSame(5, $messages[0]->failure->retries);

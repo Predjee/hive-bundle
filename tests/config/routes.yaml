@@ -77,6 +77,10 @@ admin_confirmation_resend_controller:
     resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/ConfirmationResendAdminController.php
     type: attribute
 
+admin_unconfirmed_submissions_controller:
+    resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/UnconfirmedSubmissionsAdminController.php
+    type: attribute
+
 admin_field_usage_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
     type: attribute

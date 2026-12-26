@@ -54,12 +54,6 @@ final readonly class SetupSignalProvider implements ProcessingSignalProviderInte
         return [new Signal(self::SETUP, $status, \count($found['details']), null, $found['details'])];
     }
 
-    #[\Override]
-    public function thresholds(): array
-    {
-        return [];
-    }
-
     /**
      * @return array{status: string, details: list<string>}
      */

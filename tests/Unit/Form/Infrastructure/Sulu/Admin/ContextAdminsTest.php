@@ -24,6 +24,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Admin\InvoicingAdmin;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\UnconfirmedAdmin;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Admin\WebhookAdmin;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Admin\OrderingAdmin;
@@ -359,6 +360,7 @@ final class ContextAdminsTest extends TestCase
         $views ??= $this->createStub(ViewBuilderFactoryInterface::class);
         $admins = [
             new ProcessingAdmin($views, $security),
+            new UnconfirmedAdmin($views, $security),
             new BrandAdmin($views, $security),
             new PaymentAdmin($views, $security),
             new DiscountAdmin(new DiscountViews($views), $security),

@@ -44,9 +44,9 @@ return static function (DeptracConfig $config): void {
         'Form' => ['Shared'],
         'Submission' => ['Form', 'Upload', 'Shared'],
         'Upload' => ['Form', 'Shared'],
-        'Notification' => ['Submission', 'Form', 'Upload', 'Shared'],
-        // Reads every core context; money contexts add their signals through tagged providers.
-        'Processing' => ['Shared', 'Form', 'Submission', 'Upload', 'Notification'],
+        // Knows the queue only; every context adds its own figures and names its own messages.
+        'Processing' => ['Shared'],
+        'Notification' => ['Submission', 'Form', 'Upload', 'Processing', 'Shared'],
         'Pricing' => [...$core, 'Discount', 'Tax', 'Payment', 'Ordering'],
         'Discount' => [...$core, 'Payment'],
         'Tax' => [...$core, 'Payment', 'Ordering'],

@@ -6,10 +6,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
-use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\Hive\Processing\Infrastructure\Doctrine\DoctrineProcessingQuery;
 use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\Hive\Processing\Infrastructure\Messenger\WorkerHeartbeat;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
@@ -37,7 +35,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->alias(MessageQueueInterface::class, MessageQueueInspector::class);
     $services->alias(WorkerHeartbeatInterface::class, WorkerHeartbeat::class);
-    $services->alias(ProcessingQueryInterface::class, DoctrineProcessingQuery::class);
 
     if ($config['enable_sulu']) {
         $services->load(

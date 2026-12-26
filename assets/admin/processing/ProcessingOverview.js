@@ -28,25 +28,6 @@ const formatTime = (value) =>
 
 const formatNumber = (value) => new Intl.NumberFormat(interfaceLocale()).format(value);
 
-function hintParameters(signal, data) {
-  const { thresholds, transports } = data;
-
-  switch (signal.key) {
-    case 'queue':
-      return { transport: transports.queue };
-    case 'failed':
-      return { transport: transports.failure };
-    case 'worker':
-      return { minutes: thresholds.workerMinutes };
-    case 'unconfirmed':
-      return { minutes: thresholds.unconfirmedMinutes };
-    case 'open_payments':
-      return { minutes: thresholds.openPaymentMinutes, days: thresholds.openPaymentDays };
-    default:
-      return {};
-  }
-}
-
 function SignalValue({ signal }) {
   if (signal.key === 'worker') {
     return h('div', { className: classes.valueSmall }, signal.at ? interfaceDateTime(signal.at) : t('never'));
@@ -55,7 +36,7 @@ function SignalValue({ signal }) {
   return h('div', { className: classes.value }, signal.count === null ? t('unknown') : formatNumber(signal.count));
 }
 
-function SignalCard({ signal, data }) {
+function SignalCard({ signal }) {
   const signalTone = tone(signal.status);
   const labelId = `hive-signal-${signal.key}`;
 
@@ -67,21 +48,13 @@ function SignalCard({ signal, data }) {
         h('h3', { id: labelId, className: classes.cardLabel }, t(`signal.${signal.key}.label`)),
         h(Badge, { tone: signalTone.badge, icon: signalTone.icon }, t(`status.${signal.status}`))),
       h(SignalValue, { signal }),
-      h('p', { className: classes.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data))),
+      h('p', { className: classes.hint }, t(`signal.${signal.key}.hint`, signal.hint)),
       findings
         ? h('ul', { className: classes.details }, signal.details.map((line) => h('li', { key: line }, line)))
         : null));
 }
 
 function ThroughputTable({ throughput }) {
-  const [day, week] = throughput;
-  const rows = [
-    ['registrations', (period) => period.registrations],
-    // Payment rows are only sent when commerce is enabled.
-    ...['paid', 'open', 'cancelled'].filter((key) => key in day).map((key) => [key, (period) => period[key]]),
-    ...Object.keys(day.mails).map((type) => [`mail.${type}`, (period) => period.mails[type] || 0]),
-  ];
-
   return h(Card, { flush: true, className: classes.tableCard }, h(
     'table',
     { className: classes.table },
@@ -99,13 +72,13 @@ function ThroughputTable({ throughput }) {
     h(
       'tbody',
       null,
-      rows.map(([key, value]) =>
+      throughput.map(({ key, day, week }) =>
         h(
           'tr',
           { key },
           h('th', { className: `${classes.td} ${classes.rowHead}`, scope: 'row' }, t(`throughput.${key}`)),
-          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(value(day))),
-          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(value(week)))
+          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(day)),
+          h('td', { className: `${classes.td} ${classes.number}` }, formatNumber(week))
         )
       )
     )
@@ -176,11 +149,11 @@ class ProcessingOverview extends React.Component {
           h('h2', { className: classes.bannerTitle }, t(`overall.${data.status}`)),
           h('div', { className: classes.bannerMeta }, t('checked_at', { time: formatTime(data.checkedAt) }), failed ? ` · ${t('load_error')}` : null))),
     },
-    data.signals.map((signal) => h(SignalCard, { key: signal.key, signal, data })),
-    h(FullWidth, null,
+    data.signals.map((signal) => h(SignalCard, { key: signal.key, signal })),
+    data.throughput.length > 0 ? h(FullWidth, null,
       h('section', null,
         h('h2', { className: classes.sectionTitle }, t('throughput.title')),
-        h(ThroughputTable, { throughput: data.throughput }))));
+        h(ThroughputTable, { throughput: data.throughput }))) : null);
   }
 }
 

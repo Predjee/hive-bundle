@@ -2,7 +2,7 @@ import { AbstractListToolbarAction } from 'sulu-admin-bundle/views';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { action, extendObservable } from 'mobx';
-import { resendConfirmation } from '../submission/inbox/inboxRequests';
+import { resendConfirmation } from '../../submission/inbox/inboxRequests';
 
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.resend.${key}`, parameters);
 

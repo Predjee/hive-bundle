@@ -15,11 +15,12 @@ final class ProcessingAdminKeys
 
     public const string LIST_KEY_FAILED_MESSAGES = 'hive_failed_messages_list';
 
-    public const string RESOURCE_KEY_UNCONFIRMED = 'hive_unconfirmed_submissions';
-
-    public const string LIST_KEY_UNCONFIRMED = 'hive_unconfirmed_submissions_list';
-
+    /**
+     * The tabs other contexts add are its children.
+     */
     public const string VIEW = 'yiggle_hive.processing';
+
+    public const string API = '/admin/api/hive/processing';
 
     public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.processing_overview';
 }

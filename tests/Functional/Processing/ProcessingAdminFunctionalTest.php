@@ -30,11 +30,11 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(['warning', 1], $signals['open_payments']);
         self::assertSame(['ok', 0], $signals['missed_invoices']);
         self::assertArrayHasKey('setup', $signals, 'What the setup check finds about mail and invoices shows here too.');
-        self::assertSame(['async', 'failed'], array_values($data['transports']));
-        self::assertSame('week', $data['throughput'][1]['period']);
-        self::assertSame(6, $data['throughput'][1]['registrations']);
-        self::assertSame(5, $data['throughput'][1]['paid']);
-        self::assertSame(2, $data['throughput'][1]['mails']['confirmation']);
+        self::assertSame(15, $data['signals'][array_search('unconfirmed', array_column($data['signals'], 'key'), true)]['hint']['minutes']);
+        $throughput = array_column($data['throughput'], 'week', 'key');
+        self::assertSame(6, $throughput['registrations']);
+        self::assertSame(5, $throughput['paid']);
+        self::assertSame(2, $throughput['mail.confirmation']);
     }
 
     public function testUnconfirmedListsOldFinishedSubmissionsWithAMailNotSentOrLeftBehindByACrash(): void

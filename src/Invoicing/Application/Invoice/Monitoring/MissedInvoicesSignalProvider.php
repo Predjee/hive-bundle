@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Invoice\Monitoring;
 
 use Yiggle\Hive\Invoicing\Application\Invoice\MissedInvoices;
-use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\Signal;
 use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
@@ -29,12 +28,6 @@ final readonly class MissedInvoicesSignalProvider implements ProcessingSignalPro
     {
         $missed = $this->missedInvoices->count();
 
-        return [new Signal(self::MISSED_INVOICES, ProcessingHealth::countStatus($missed, SignalStatus::Warning), $missed)];
-    }
-
-    #[\Override]
-    public function thresholds(): array
-    {
-        return [];
+        return [Signal::counting(self::MISSED_INVOICES, $missed, SignalStatus::Warning)];
     }
 }

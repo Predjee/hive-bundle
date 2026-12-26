@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Processing\Application\Monitoring;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * The thresholds assume a consumer that runs at least every few minutes.
  *
@@ -17,14 +19,15 @@ final readonly class ProcessingHealth
 
     public const string FAILED = 'failed';
 
-    public const string UNCONFIRMED = 'unconfirmed';
-
     public const int WORKER_STALE_AFTER_SECONDS = 300;
 
-    /**
-     * Younger confirmations are still on their way through the queue.
-     */
-    public const int UNCONFIRMED_AFTER_MINUTES = 15;
+    public function __construct(
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
+        private string $queueTransport = 'async',
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
+        private string $failureTransport = 'failed',
+    ) {
+    }
 
     /**
      * @return list<Signal>
@@ -34,10 +37,15 @@ final readonly class ProcessingHealth
         $workerStale = $this->isWorkerStale($snapshot);
 
         return [
-            new Signal(self::QUEUE, $this->queueStatus($snapshot->queued, $workerStale), $snapshot->queued),
-            new Signal(self::WORKER, $this->workerStatus($snapshot, $workerStale), null, $snapshot->workerSeenAt),
-            new Signal(self::FAILED, self::countStatus($snapshot->failed, SignalStatus::Error), $snapshot->failed),
-            new Signal(self::UNCONFIRMED, self::countStatus($snapshot->unconfirmed, SignalStatus::Warning), $snapshot->unconfirmed),
+            new Signal(self::QUEUE, $this->queueStatus($snapshot->queued, $workerStale), $snapshot->queued, hint: [
+                'transport' => $this->queueTransport,
+            ]),
+            new Signal(self::WORKER, $this->workerStatus($snapshot, $workerStale), null, $snapshot->workerSeenAt, hint: [
+                'minutes' => intdiv(self::WORKER_STALE_AFTER_SECONDS, 60),
+            ]),
+            Signal::counting(self::FAILED, $snapshot->failed, SignalStatus::Error, [
+                'transport' => $this->failureTransport,
+            ]),
         ];
     }
 
@@ -54,15 +62,6 @@ final readonly class ProcessingHealth
         }
 
         return $worst;
-    }
-
-    public static function countStatus(?int $count, SignalStatus $whenAboveZero): SignalStatus
-    {
-        return match (true) {
-            $count === null => SignalStatus::Unknown,
-            $count > 0 => $whenAboveZero,
-            default => SignalStatus::Ok,
-        };
     }
 
     private function isWorkerStale(ProcessingSnapshot $snapshot): bool

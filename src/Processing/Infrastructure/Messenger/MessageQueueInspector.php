@@ -20,7 +20,6 @@ use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageFailure;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
-use Yiggle\Hive\Submission\Application\Message\AboutSubmissionInterface;
 
 /**
  * @internal
@@ -144,7 +143,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
         return new FailedMessage(
             (string) $id,
             $message instanceof QueuedMessageInterface ? $message->label() : $message::class,
-            $message instanceof AboutSubmissionInterface ? $message->submissionUuid() : null,
+            $message,
             new MessageFailure(
                 $error?->getExceptionMessage(),
                 $error?->getExceptionClass(),

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application\Monitoring;
 
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
-use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\Signal;
 use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
@@ -39,15 +38,9 @@ final readonly class OpenPaymentsSignalProvider implements ProcessingSignalProvi
             $now->modify(\sprintf('-%d minutes', self::OPEN_PAYMENT_AFTER_MINUTES)),
         );
 
-        return [new Signal(self::OPEN_PAYMENTS, ProcessingHealth::countStatus($open, SignalStatus::Warning), $open)];
-    }
-
-    #[\Override]
-    public function thresholds(): array
-    {
-        return [
-            'openPaymentMinutes' => self::OPEN_PAYMENT_AFTER_MINUTES,
-            'openPaymentDays' => self::OPEN_PAYMENT_WINDOW_DAYS,
-        ];
+        return [Signal::counting(self::OPEN_PAYMENTS, $open, SignalStatus::Warning, [
+            'minutes' => self::OPEN_PAYMENT_AFTER_MINUTES,
+            'days' => self::OPEN_PAYMENT_WINDOW_DAYS,
+        ])];
     }
 }

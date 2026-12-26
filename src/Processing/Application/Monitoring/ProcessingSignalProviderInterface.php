@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Processing\Application\Monitoring;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * @internal
+ * Figures of your own on *Settings > Processing*. Autoconfigured services are tagged automatically.
+ *
+ * @api
  */
 #[AutoconfigureTag]
 interface ProcessingSignalProviderInterface
@@ -16,9 +18,4 @@ interface ProcessingSignalProviderInterface
      * @return list<Signal>
      */
     public function signals(\DateTimeImmutable $now): array;
-
-    /**
-     * @return array<string, int> thresholds the admin shows in the hints of these signals
-     */
-    public function thresholds(): array;
 }

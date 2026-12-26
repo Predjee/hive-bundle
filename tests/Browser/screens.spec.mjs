@@ -34,7 +34,7 @@ test('every screen of a form passes axe', async ({ page }) => {
 test('the processing dashboard, the shop screens and the payment tab pass axe', async ({ page }) => {
   await logInToAdmin(page);
 
-  await page.goto('/admin/#/form-processing/overview');
+  await page.goto('/admin/#/processing/overview');
   await expect(page.locator('[data-hive-screen="processing"]')).toBeVisible();
   await expectAccessible(page, '[data-hive-screen="processing"]', 'processing dashboard');
 
@@ -90,7 +90,7 @@ test('the overview names the missing receivers under needs attention', async ({ 
 test('an empty list says what is missing and passes axe', async ({ page }) => {
   await logInToAdmin(page);
 
-  await page.goto('/admin/#/form-processing/failed');
+  await page.goto('/admin/#/processing/failed');
   const empty = page.locator('[data-hive-empty]');
   await expect(empty.getByText('Nothing failed')).toBeVisible();
   await expectAccessible(page, '[data-hive-empty]', 'empty list');

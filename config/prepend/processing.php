@@ -18,11 +18,6 @@ return static function (ContainerBuilder $builder): void {
                     'detail' => 'hive_processing_failed_message',
                 ],
             ],
-            ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED => [
-                'routes' => [
-                    'list' => 'hive_processing_unconfirmed',
-                ],
-            ],
         ],
     ]);
 };

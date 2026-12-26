@@ -27,7 +27,7 @@ final readonly class FailedMessagesList implements AdminListInterface
         $list->column('id', self::LABEL . 'id')->visible()->notSortable()->shrink();
         $list->column('failedAt', self::LABEL . 'failed_at')->alwaysVisible()->notSortable()->type('datetime')->shrink();
         $list->column('message', self::LABEL . 'message')->alwaysVisible()->notSortable();
-        $list->column('form', self::LABEL . 'form')->alwaysVisible()->notSortable();
+        $list->column('subject', self::LABEL . 'subject')->alwaysVisible()->notSortable();
         $list->column('reference', self::LABEL . 'reference')->visible()->notSortable();
         $list->column('retries', self::LABEL . 'retries')->visible()->notSortable()->shrink();
         $list->column('error', self::LABEL . 'error')->alwaysVisible()->notSortable();

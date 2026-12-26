@@ -73,11 +73,11 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\ConfirmationResendAdminController;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\TestMailController;
+use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\UnconfirmedSubmissionsAdminController;
 use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookIntegrationsAdminController;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSnapshots;
-use Yiggle\Hive\Processing\Application\Monitoring\ProcessingThroughput;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
@@ -349,7 +349,6 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ConditionFieldMetadataFactory::class);
     $services->set(ProcessingOverviewBuilder::class);
     $services->set(ProcessingSnapshots::class);
-    $services->set(ProcessingThroughput::class);
     $services->set(SuluProcessingActivityLog::class);
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')
@@ -375,6 +374,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(FormPreviewLinkController::class)
         ->tag('controller.service_arguments');
     $services->set(ConfirmationResendAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(UnconfirmedSubmissionsAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WebhookIntegrationsAdminController::class)
         ->tag('controller.service_arguments');

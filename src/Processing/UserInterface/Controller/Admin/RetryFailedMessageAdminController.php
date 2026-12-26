@@ -27,7 +27,7 @@ final readonly class RetryFailedMessageAdminController
     ) {
     }
 
-    #[Route(ProcessingCollection::PATH . '/failed-messages/{id}/retry', name: 'hive_processing_failed_message_retry', methods: ['POST'])]
+    #[Route(ProcessingAdminKeys::API . '/failed-messages/{id}/retry', name: 'hive_processing_failed_message_retry', methods: ['POST'])]
     #[RequiresPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function __invoke(string $id, Request $request): JsonResponse
     {

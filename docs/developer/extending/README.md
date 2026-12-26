@@ -41,6 +41,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Show something of your own with a submission or order in the admin, with buttons, or add to its history | [Beside a submission](submission-sections.md) | `SubmissionSectionsInterface`, `SubmissionTimelineInterface` |
 | Fill in answers a visitor can still change | [Beside a submission](submission-sections.md#answers-filled-in-already) | `SuggestedAnswersInterface` |
 | Say something under *Needs your attention* on a form | Implement `Form\Application\Admin\Overview\FormOverviewWarningsInterface` | Autoconfigured interface |
+| Show a figure of your own on *Settings > Processing*, or name what a failed message was about | [Processing](processing.md) | `ProcessingSignalProviderInterface`, `ThroughputInterface`, `MessageSubjectsInterface` |
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | Own entity, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |

@@ -22,7 +22,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - *Continue shopping* on the cart.
 - **More to build on.** Show something of your own beside a submission or an order, with buttons (`SubmissionSectionsInterface`), add to its history, offer
   editors a mail variable (`MailVariablesInterface`), attach a file to a mail, tell search engines what a product costs, and let your own work on
-  the queue say what it does. One class can implement several of these.
+  the queue say what it does, name what a failed message was about, and add your own figures to *Settings > Processing*. One class can implement
+  several of these.
 - **Installing takes two steps less.** `yiggle:hive:install` also sends the background messages to the queue and adds the admin to your Sulu
   build. Run it after an update too: it adds the messages of the new version.
 - **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.

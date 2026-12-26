@@ -18,7 +18,6 @@ use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * @internal
@@ -52,7 +51,6 @@ final class ProcessingAdmin extends Admin
         $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($item);
     }
 
-    // Outside the /hive path, so the forms item is not marked active on the dashboard.
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
@@ -62,7 +60,7 @@ final class ProcessingAdmin extends Admin
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(ProcessingAdminKeys::VIEW, '/form-processing', 'sulu_admin.tabs')
+                ->createViewBuilder(ProcessingAdminKeys::VIEW, '/processing', 'sulu_admin.tabs')
         );
 
         $viewCollection->add(
@@ -73,9 +71,6 @@ final class ProcessingAdmin extends Admin
         );
 
         $viewCollection->add($this->list('failed', ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES, ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES, $this->failedActions(), EmptyListState::allClear('yiggle_hive.processing.failed_empty', 'yiggle_hive.processing.failed_empty_next')));
-        $viewCollection->add($this->list('unconfirmed', ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED, ProcessingAdminKeys::LIST_KEY_UNCONFIRMED, $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
-            ? [new ToolbarAction('yiggle_hive.resend_confirmation')]
-            : [], EmptyListState::allClear('yiggle_hive.processing.unconfirmed_empty', 'yiggle_hive.processing.unconfirmed_empty_next')));
     }
 
     /**
