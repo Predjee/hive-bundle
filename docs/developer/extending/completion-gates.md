@@ -29,12 +29,12 @@ Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface`) and ask 
 
 ## Commerce and the gate
 
-Prices, payments, discount codes and VAT form an optional module ([ADR 009](../../adr/009-forms-core-commerce-optional.md)). It is on by default in 0.7; switch it off to use the bundle for forms and mails only:
+Prices, payments, discount codes and VAT form an optional module ([ADR 009](../../adr/009-forms-core-commerce-optional.md)). It is off by default; switch it on when a form takes money:
 
 ```yaml
 yiggle_hive:
     commerce:
-        enabled: false        # default true in 0.7, false from 1.0
+        enabled: true
         payment:              # only read when commerce is enabled
             mollie:
                 api_key: '%env(MOLLIE_API_KEY)%'

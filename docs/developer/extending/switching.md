@@ -54,5 +54,6 @@ Import prices and stock with the products' file, set up *Sales > Checkout* and *
 
 ## CRM
 
-Until 0.13, send submissions with [webhooks](../../user/integrations.md) or a listener ([Events](events.md)). How the CRM will be
-replaceable is in [ADR 063](../../adr/063-a-crm-is-told-and-asked.md).
+Implement `PeopleInterface` ([Contacts in another CRM](people-elsewhere.md)). Submissions stay linked by the id of the contact, so bring the
+people over first with their address, then empty `hive_crm_contact_links` and run `yiggle:hive:link-contacts`: it finds everybody again by
+address, in the new CRM.

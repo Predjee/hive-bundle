@@ -1,47 +1,49 @@
 # CRM model
 
-> **Who is this for:** developers implementing or reviewing the coming CRM (0.13).
+> **Who is this for:** developers who work on contacts or read their data.
 > **What you will know:** what is stored, how people are matched, and how long it stays.
 
-Built so far: contacts with their activity ([ADR 066](../../adr/066-the-crm-uses-sulus-contacts.md)). The rest is still a design.
+A contact is a contact of Sulu ([ADR 066](../../adr/066-the-crm-uses-sulus-contacts.md)). Hive stores only what Sulu does not know, in tables of
+its own:
+
+| Table | One row says |
+|-------|--------------|
+| `hive_crm_contact_links` | Which contact sent a submission |
+| `hive_crm_contact_merges` | Two contacts are one person; nothing is moved, so taking the row away undoes it |
+| `hive_crm_made_contacts` | Hive made this contact, so it may also remove it |
+| `hive_crm_mail_consents` | Somebody said yes to mailings, when, to which words, and when they took it back |
+| `hive_crm_contact_groups` | A group and its conditions; who is in it is worked out each time |
+| `hive_crm_forms_without_contacts` | Senders of this form become no contacts |
 
 ```mermaid
 erDiagram
-    contact ||--|{ contact_email : "reached at"
-    contact }o--o{ organisation : "belongs to"
-    contact ||--o{ activity : "did"
-    contact ||--o{ consent : "agreed"
-    activity }o--o| submission : "points to"
-    activity }o--o| order : "points to"
+    contact ||--o{ contact_link : "sent"
+    contact_link |o--|| submission : "of"
+    submission ||--o| order : "has"
+    contact ||--o{ mail_consent : "gave"
+    contact }o--o{ organisation : "belongs to (Sulu)"
+    contact |o--o| contact_merge : "is the same person as"
 ```
+
+What somebody did is never copied: *Activity* reads the submissions and orders themselves.
 
 ## Finding the contact of a submission
 
 | Case | What happens |
 |------|--------------|
-| The email address is known | The activity goes to that contact. |
-| The address is new | A contact is made, with the name from the first and last name fields. |
-| The address is known, the name differs | Same contact. The activity keeps the name that was typed, and the contact shows both, as several people may use one address. |
+| The email address is known | The submission is linked to that contact. |
+| The address is new | A contact is made, with the first and last name from the form. |
+| The address is known, the name differs | Same contact; its name stays as it is. |
 | No email address | No contact. An editor can choose one on the submission. |
-| A company name with a registration or VAT number | The organisation with that number, else a new one, with the contact in it. |
-| A company name only | Shown on the activity. No organisation is made from a name. |
-
-An editor's own corrections win: a later submission never overwrites a name or phone number somebody changed by hand. It is
-offered as a suggestion on the contact.
+| A company name with a tax or chamber of commerce number | The organisation with that number, else a new one, with the contact in it. |
+| A company name only | No organisation, as many share a name. |
 
 ## How long it stays
 
 | What | How long |
 |------|----------|
-| Activity | As long as its submission or order. Retention of a form also removes the activity. |
-| Contact without any activity, note or consent | Removed after a period the site sets, 12 months unless changed |
-| Consent | As long as it is used, then as proof for a period the site sets |
+| Link | As long as its submission |
+| Contact made by Hive | Until an editor removes it, or `yiggle:hive:forget-contacts` does: nothing left of it and no yes to mailings |
+| Mail consent | Until the contact is erased; a withdrawal stays on record |
 
-`yiggle:hive:personal-data` shows and exports a contact with everything it points to.
-
-## With another CRM
-
-Only the link is stored here: which contact of the bundle's facts is which id there, and when it was last told. The bridge maps
-fields. A HubSpot bridge, for example, keeps its own id in a property with unique values, because updating by email address
-cannot change only part of a contact
-([HubSpot](https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide)).
+`Crm\Application\People\PeopleInterface` is the way to another CRM ([Contacts in another CRM](../extending/people-elsewhere.md)).
