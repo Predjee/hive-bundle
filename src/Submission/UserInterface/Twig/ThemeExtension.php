@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Twig;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
@@ -24,6 +25,7 @@ final class ThemeExtension extends AbstractExtension
      */
     public function __construct(
         private readonly UrlGeneratorInterface $urls,
+        private readonly TranslatorInterface $translator,
         #[Autowire(param: 'yiggle_hive.theme.classes')]
         private readonly array $classes = [],
         private readonly ?RequestStack $requests = null,
@@ -59,6 +61,7 @@ final class ThemeExtension extends AbstractExtension
             $wiring = [
                 'data-' . $trigger . '-url-value' => $this->urls->generate('hive_receipt_preview', [
                     'id' => $formId,
+                    '_locale' => $this->translator->getLocale(),
                     ...$this->requests?->getCurrentRequest()?->attributes->has(ShownForm::class) === true ? [
                         ShownForm::PREVIEW_PARAMETER => 1,
                     ] : [],

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { SearchField } from '../../shared/ui';
+import { useShownOnOpen } from '../../shared/ui/inView';
 import { paletteGroups } from './builderState';
 import { FieldTile } from './BuilderVisuals';
 import styles from './FieldPalette.scss';
@@ -12,6 +13,8 @@ const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
 export default function FieldPalette({ id, catalog, onSelect, onClose, nested = false }) {
   const [query, setQuery] = useState('');
   const groups = paletteGroups(catalog, query);
+  const panel = useRef(null);
+  useShownOnOpen(panel);
 
   const handleKeyDown = (event) => {
     if (event.key === 'Escape') {
@@ -22,6 +25,7 @@ export default function FieldPalette({ id, catalog, onSelect, onClose, nested = 
   };
 
   return h('div', {
+    ref: panel,
     id,
     role: 'group',
     'aria-label': t('add_field'),

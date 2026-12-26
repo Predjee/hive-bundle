@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
+import { useRoomAbove } from '../ui/inView';
 import { NOT_SAVED_YET } from './documentModel';
 import styles from './SaveBar.scss';
 
@@ -14,8 +15,11 @@ const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, paramete
  */
 export default function SaveBar({ state, changedCount, saving, justSaved, onSave, onUndo, saveLabel = null, canSave = false, secondary = null }) {
   const dirty = changedCount > 0;
+  const bar = useRef(null);
+  useRoomAbove(bar);
 
   return h('div', {
+    ref: bar,
     className: styles.bar,
     role: 'region',
     'aria-label': t('save_bar'),

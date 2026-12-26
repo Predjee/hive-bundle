@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Icon, Popover } from '../ui';
+import { useRoomAbove } from '../ui/inView';
 import styles from './WorkspaceFilter.scss';
 
 const h = React.createElement;
@@ -49,6 +50,15 @@ export function FilterPeriod({ idPrefix, from, to, onChange }) {
     h(FilterDate, { id: `${idPrefix}-to`, label: t('to'), value: to, min: from || undefined, onChange: (value) => onChange(from, value) }));
 }
 
+function FilterActions({ filtering, onClear, onDone }) {
+  const bar = useRef(null);
+  useRoomAbove(bar);
+
+  return h('div', { ref: bar, className: styles.actions },
+    filtering ? h(Button, { variant: 'ghost', small: true, onClick: onClear }, t('clear')) : null,
+    h(Button, { variant: 'primary', small: true, onClick: onDone }, t('done')));
+}
+
 /**
  * The Filter button of a workspace and its panel around the filter groups. *Clear filters* shows
  * while something is filtered.
@@ -58,7 +68,5 @@ export function FilterPopover({ title, activeCount, filtering, onClear, children
 
   return h(Popover, { label, icon: 'filter', title, align: 'end', wide: true, variant: activeCount > 0 ? 'primary' : 'secondary' }, ({ close }) => h('div', { className: styles.filter },
     children,
-    h('div', { className: styles.actions },
-      filtering ? h(Button, { variant: 'ghost', small: true, onClick: onClear }, t('clear')) : null,
-      h(Button, { variant: 'primary', small: true, onClick: () => close() }, t('done')))));
+    h(FilterActions, { filtering, onClear, onDone: () => close() })));
 }

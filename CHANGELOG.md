@@ -108,6 +108,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **A page keeps its language while somebody fills it in.** On a site with more languages the receipt, the messages and the next step of a form fell back to
+  the site's default language after the first change. The same for the pages behind a link in a mail: paying again, an invoice, stopping mailings.
+- On a small screen the list of field types opened below the save bar, out of sight. Panels now scroll themselves into view, and a field you move to with
+  the keyboard never ends up behind a bar.
 - **Lists of products load faster.** A page with 24 products asked the database four or five times for each; now it asks as often for a hundred as for two.
 - **A discount code for a form that is deleted counts nowhere**, and its list says no form is left. Its forms are in a table of their own, so the
   database keeps them right.

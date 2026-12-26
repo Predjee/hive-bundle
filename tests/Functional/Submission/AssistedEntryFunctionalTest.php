@@ -24,7 +24,7 @@ final class AssistedEntryFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/preview-form/entry-link');
         self::assertResponseIsSuccessful();
         $this->client->request('GET', json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['url']);
-        self::assertResponseRedirects('/_hive/form/preview-form');
+        self::assertResponseRedirects('/_hive/form/preview-form?_locale=en');
         $crawler = $this->client->followRedirect();
         self::assertCount(1, $crawler->filter('.hive-preview-banner'));
 

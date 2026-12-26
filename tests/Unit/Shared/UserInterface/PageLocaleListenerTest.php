@@ -14,8 +14,25 @@ use Yiggle\Hive\Shared\UserInterface\Http\PageLocaleListener;
 
 final class PageLocaleListenerTest extends TestCase
 {
+    private string $processLocale;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->processLocale = \Locale::getDefault();
+    }
+
+    #[\Override]
+    protected function tearDown(): void
+    {
+        \Locale::setDefault($this->processLocale);
+    }
+
     #[TestWith(['/_hive/nl/cart', 'nl', 'nl'])]
     #[TestWith(['/_hive/catalog/search', null, 'en'], 'an address without a language')]
+    #[TestWith(['/_hive/form/contact?_locale=nl', null, 'nl'], 'a request that a page in Dutch makes')]
+    #[TestWith(['/_hive/form/contact?_locale=../x', null, 'en'], 'no language at all')]
+    #[TestWith(['/about-us?_locale=nl', null, 'en'], 'a page of the site keeps its own')]
     #[TestWith(['/nl/about-us', 'nl', 'en'], 'a page of the site')]
     public function testOnlyTheBundlesPagesFollowTheirAddress(string $path, ?string $locale, string $expected): void
     {
@@ -28,5 +45,6 @@ final class PageLocaleListenerTest extends TestCase
         new PageLocaleListener($translator)(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
 
         self::assertSame($expected, $translator->getLocale());
+        self::assertSame($expected === 'nl', $request->getLocale() === 'nl');
     }
 }

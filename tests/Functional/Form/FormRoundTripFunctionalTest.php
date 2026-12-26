@@ -72,7 +72,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
 
         $id = $this->createForm($fixture['form']);
 
-        self::assertStringEndsWith('/_hive/form/' . $id, new WebsiteFlowWalker($this->client)->complete($id, $answers));
+        self::assertMatchesRegularExpression('~/_hive/form/' . $id . '(\?_locale=en)?$~', new WebsiteFlowWalker($this->client)->complete($id, $answers));
         self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 

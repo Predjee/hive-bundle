@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Button from './Button';
 import { classNames, isOutside, menuFocusIndex } from './components';
+import { useShownOnOpen } from './inView';
 import styles from './Popover.scss';
 
 const h = React.createElement;
@@ -63,6 +64,8 @@ function keyHandler(open, menu, panel, close) {
 }
 
 function PopoverPanel({ panelRef, ids, label, title, menu, wide, align, children }) {
+  useShownOnOpen(panelRef);
+
   return h('div', {
     ref: panelRef,
     id: ids.panel,

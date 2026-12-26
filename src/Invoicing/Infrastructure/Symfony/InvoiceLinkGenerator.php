@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Invoicing\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
@@ -23,6 +24,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
 
     public function __construct(
         private WebsitePathsInterface $paths,
+        private FormLocaleInterface $locale,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
@@ -40,6 +42,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
         $path = $this->paths->path('hive_invoice', [
             'invoice' => $invoice->getId(),
             'order' => $order->getId(),
+            '_locale' => $this->locale->of($order->getSubmission()->getForm()),
         ]);
 
         return $this->uriSigner->sign($origin . $path, new \DateInterval(self::VALIDITY));

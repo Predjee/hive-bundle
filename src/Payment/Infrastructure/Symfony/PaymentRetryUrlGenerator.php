@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
@@ -20,6 +21,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
 
     public function __construct(
         private WebsitePathsInterface $paths,
+        private FormLocaleInterface $locale,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
@@ -34,6 +36,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
 
         $path = $this->paths->path('hive_pay', [
             'submission' => $submission->getUuid(),
+            '_locale' => $this->locale->of($submission->getForm()),
         ]);
 
         return $this->uriSigner->sign($origin . $path, new \DateInterval(self::VALIDITY));

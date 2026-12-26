@@ -8,13 +8,14 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Submission\UserInterface\Twig\ThemeExtension;
 
 final class ThemeExtensionTest extends TestCase
 {
     public function testAFormWithoutAReceiptNeedsNoReceiptRoute(): void
     {
-        $attributes = new ThemeExtension(new RoutesWithoutTheReceipt())->formAttributes('form');
+        $attributes = new ThemeExtension(new RoutesWithoutTheReceipt(), new Translator('en'))->formAttributes('form');
 
         self::assertSame('yiggle--hive-bundle--field-validation yiggle--hive-bundle--condition', $attributes['data-controller']);
         self::assertStringNotContainsString('receipt-trigger', $attributes['data-action']);
@@ -25,7 +26,7 @@ final class ThemeExtensionTest extends TestCase
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('/_hive/receipt-preview/form');
 
-        $attributes = new ThemeExtension($urls)->formAttributes('form', [
+        $attributes = new ThemeExtension($urls, new Translator('en'))->formAttributes('form', [
             'data-controller' => 'analytics',
         ], receipt: true);
 

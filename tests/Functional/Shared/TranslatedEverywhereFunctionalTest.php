@@ -47,6 +47,21 @@ final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
         self::assertSelectorExists('.hive-order-summary, .hive-receipt');
     }
 
+    public function testTheFormKeepsTheLanguageOfItsPageWhileItIsFilledIn(): void
+    {
+        $this->save($this->form('nl'));
+        $page = $this->client->request('GET', '/_hive/form/' . self::FORM_ID . '?_locale=nl');
+        self::assertStringEndsWith('?_locale=nl', (string) $page->filter('form[data-controller]')->attr('action'));
+
+        $this->client->disableReboot();
+        $this->client->submit($page->filter('form[data-controller]')->form());
+
+        self::assertStringContainsString('Totaal', (string) $this->client->getResponse()->getContent());
+        self::assertStringNotContainsString('Total<', (string) $this->client->getResponse()->getContent());
+        $receipt = (string) $page->filter('[data-yiggle--hive-bundle--receipt-trigger-url-value]')->attr('data-yiggle--hive-bundle--receipt-trigger-url-value');
+        self::assertStringEndsWith('?_locale=nl', $receipt);
+    }
+
     #[DataProvider('locales')]
     public function testEveryMailIsTranslated(string $locale): void
     {

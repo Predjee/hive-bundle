@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Twig;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
@@ -22,6 +23,7 @@ final readonly class HiveFormRenderer implements RuntimeExtensionInterface
         private RequestStack $requestStack,
         private UrlGeneratorInterface $urls,
         private Environment $twig,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -41,6 +43,7 @@ final readonly class HiveFormRenderer implements RuntimeExtensionInterface
             ...$result->viewData,
             'formAction' => $this->urls->generate('hive_form', [
                 'id' => $id,
+                '_locale' => $this->translator->getLocale(),
             ]),
         ]);
     }

@@ -24,7 +24,7 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
 
         $html = $this->render('{{ hive_form("twig-wizard") }}');
 
-        self::assertStringContainsString('action="/_hive/form/twig-wizard"', $html);
+        self::assertStringContainsString('action="/_hive/form/twig-wizard?_locale=en"', $html);
         self::assertStringContainsString('hive_flow[step-contact][name]', $html);
     }
 

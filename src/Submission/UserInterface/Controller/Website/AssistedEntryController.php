@@ -13,6 +13,7 @@ use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Assisted\AssistedStartInterface;
 use Yiggle\Hive\Submission\UserInterface\Assisted\AssistedEntry;
@@ -38,6 +39,7 @@ final readonly class AssistedEntryController
         private AssistedEntry $entry,
         private FormRepositoryInterface $forms,
         private UrlGeneratorInterface $urls,
+        private FormLocaleInterface $locale,
         #[AutowireIterator(AssistedStartInterface::class)]
         private iterable $starts = [],
     ) {
@@ -56,6 +58,7 @@ final readonly class AssistedEntryController
 
         return $this->begin($request, [$id], $editor, $this->urls->generate('hive_form', [
             'id' => $id,
+            '_locale' => $this->locale->of($form),
         ]));
     }
 

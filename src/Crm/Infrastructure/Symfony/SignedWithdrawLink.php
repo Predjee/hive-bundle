@@ -29,6 +29,7 @@ final readonly class SignedWithdrawLink implements WithdrawLinkInterface
     {
         return $consent->getSite() === null ? null : $this->uriSigner->sign($consent->getSite() . $this->paths->path('hive_mail_consent', [
             'consent' => $consent->getId(),
+            '_locale' => $consent->getLocale(),
         ]));
     }
 }
