@@ -1,0 +1,48 @@
+@import '../shared/ui/tokens.scss';
+
+.notes {
+    display: grid;
+    gap: $space-s;
+}
+
+.list {
+    display: grid;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.note {
+    padding: $space-s $space-m;
+    border-radius: $radius-field;
+    background: $color-canvas;
+    font-size: $font-size-body;
+}
+
+.text {
+    margin: 0 0 $space-s;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.by {
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-s;
+    align-items: center;
+}
+
+.form {
+    display: grid;
+    gap: $space-s;
+}
+
+.day {
+    width: 170px;
+}

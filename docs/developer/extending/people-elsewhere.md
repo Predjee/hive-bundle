@@ -82,6 +82,10 @@ services:
 [customer account](account.md) uses it to let customers change them, and the checkout to fill them in. Alias it too: Sulu's own answers for
 Sulu's contacts only, so without it customers see no form.
 
+## Labels
+
+`Crm\Application\People\LabelledPeopleInterface` says who has a label, for groups of contacts. By default labels are the tags of Sulu's contacts.
+
 ## Organisations
 
 `Crm\Application\Organisations\OrganisationsInterface` puts somebody in the organisation whose tax or registration number they gave. Alias it

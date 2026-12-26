@@ -13,6 +13,7 @@ its own:
 | `hive_crm_made_contacts` | Hive made this contact, so it may also remove it |
 | `hive_crm_mail_consents` | Somebody said yes to mailings, when, to which words, and when they took it back |
 | `hive_crm_contact_groups` | A group and its conditions; who is in it is worked out each time |
+| `hive_crm_contact_notes` | What editors wrote down about somebody, the day to come back to it and when it was done |
 | `hive_crm_forms_without_contacts` | Senders of this form become no contacts |
 
 ```mermaid

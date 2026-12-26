@@ -6,7 +6,9 @@ namespace Yiggle\Hive\Crm\Application\Forgetting;
 
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Application\People\PersonDetailsInterface;
+use Yiggle\Hive\Crm\Domain\Model\ContactNote;
 use Yiggle\Hive\Crm\Domain\Model\MailConsent;
+use Yiggle\Hive\Crm\Domain\Repository\ContactNoteRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 
 /**
@@ -19,6 +21,7 @@ final readonly class ProfileExport
     public function __construct(
         private PeopleInterface $people,
         private MailConsentRepositoryInterface $consents,
+        private ContactNoteRepositoryInterface $notes,
         private ?PersonDetailsInterface $details = null,
     ) {
     }
@@ -26,7 +29,7 @@ final readonly class ProfileExport
     /**
      * @param non-empty-list<string> $contactIds of one person
      *
-     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>}
+     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, notes: list<array<string, string>>}
      */
     public function of(array $contactIds): array
     {
@@ -37,6 +40,10 @@ final readonly class ProfileExport
                 'givenAt' => $consent->getGivenAt()->format(\DATE_ATOM),
                 'withdrawnAt' => $consent->getWithdrawnAt()?->format(\DATE_ATOM),
             ], $this->consents->ofContacts($contactIds)),
+            'notes' => array_map(static fn (ContactNote $note): array => [
+                'writtenAt' => $note->getWrittenAt()->format(\DATE_ATOM),
+                'text' => $note->getText(),
+            ], $this->notes->ofContacts($contactIds)),
         ];
     }
 

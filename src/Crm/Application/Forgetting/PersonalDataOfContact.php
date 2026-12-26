@@ -37,7 +37,7 @@ final readonly class PersonalDataOfContact implements PersonalDataExportInterfac
     }
 
     /**
-     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, submissions: list<array<string, mixed>>}
+     * @return array{contacts: list<array<string, string|null>>, mailings: list<array<string, string|null>>, notes: list<array<string, string>>, submissions: list<array<string, mixed>>}
      */
     #[\Override]
     public function export(string $contactId): array

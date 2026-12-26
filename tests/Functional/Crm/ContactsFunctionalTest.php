@@ -121,6 +121,43 @@ final class ContactsFunctionalTest extends CrmFunctionalTestCase
         self::assertSame([1, 1], [$this->total('c1'), $this->total('c2')]);
     }
 
+    public function testEditorsWriteDownWhatToComeBackTo(): void
+    {
+        $this->people()->people = [
+            'c1' => new NewPerson('jan@example.test', 'Jan', 'Bakker'),
+        ];
+        $this->client->jsonRequest('POST', '/admin/api/hive/contacts/c1/notes', [
+            'text' => ' ',
+        ]);
+        self::assertResponseStatusCodeSame(400);
+        $this->expectLoggedErrors('/A note needs a text/');
+        foreach ([['Likes red.', ''], ["Call about\nthe offer", '2020-01-31']] as [$text, $day]) {
+            $this->client->jsonRequest('POST', '/admin/api/hive/contacts/c1/notes', [
+                'text' => $text,
+                'dueOn' => $day,
+            ]);
+            self::assertResponseStatusCodeSame(204);
+        }
+        $notes = array_column($this->json('/admin/api/hive/contacts/c1/notes')['notes'], null, 'text');
+        self::assertNull($notes['Likes red.']['when']);
+        $call = $notes["Call about\nthe offer"];
+        self::assertSame('late', $call['when']);
+        $todo = $this->json('/admin/api/hive/contact-follow-ups')['_embedded']['hive_contact_follow_ups'];
+        self::assertSame([['Call about the offer', 'Jan Bakker', 'c1']], array_map(static fn (array $row): array => [$row['label'], $row['person'], $row['opens']], $todo));
+
+        $this->client->jsonRequest('PUT', '/admin/api/hive/contact-notes/' . $call['id'], [
+            'text' => $call['text'],
+            'dueOn' => $call['dueOn'],
+            'done' => true,
+        ]);
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame([], $this->json('/admin/api/hive/contact-follow-ups')['_embedded']['hive_contact_follow_ups']);
+        $this->client->request('GET', '/admin/api/hive/contacts/c1/personal-data');
+        self::assertStringContainsString('Likes red.', (string) $this->client->getResponse()->getContent(), 'What is written about somebody is theirs to see.');
+        $this->client->jsonRequest('DELETE', '/admin/api/hive/contact-notes/' . $call['id']);
+        self::assertCount(1, $this->json('/admin/api/hive/contacts/c1/notes')['notes']);
+    }
+
     public function testAnEditorChoosesWhoseSubmissionItIs(): void
     {
         $this->checkout();

@@ -21,6 +21,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   which can stay in the cache. Give a section of your own a page with `AccountPageInterface`.
 - Customers change their own name, address and phone number in the account. It is on their contact in Sulu, and the next checkout fills it in.
   Keep it in another CRM with `PersonDetailsInterface`.
+- **Notes, follow-up and labels for contacts.** Write down what you agreed with somebody and when to come back to it; *Contacts > Follow-up* shows what is late, for today and
+  later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
   everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
   another system come in with `BuyerGroupsInterface`. When you enter an order for a customer, you choose above the cart whose prices they pay.

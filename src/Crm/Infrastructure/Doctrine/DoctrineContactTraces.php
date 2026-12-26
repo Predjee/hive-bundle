@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Crm\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactLink;
 use Yiggle\Hive\Crm\Domain\Model\ContactMerge;
+use Yiggle\Hive\Crm\Domain\Model\ContactNote;
 use Yiggle\Hive\Crm\Domain\Model\MadeContact;
 use Yiggle\Hive\Crm\Domain\Model\MailConsent;
 use Yiggle\Hive\Crm\Domain\Repository\ContactTracesInterface;
@@ -38,6 +39,7 @@ final readonly class DoctrineContactTraces implements ContactTracesInterface
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . ContactLink::class . ' link WHERE link.contactId = made.contactId)')
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . ContactMerge::class . ' merge WHERE merge.contactId = made.contactId OR merge.intoId = made.contactId)')
             ->andWhere('NOT EXISTS (SELECT 1 FROM ' . MailConsent::class . ' consent WHERE consent.contactId = made.contactId AND consent.withdrawnAt IS NULL)')
+            ->andWhere('NOT EXISTS (SELECT 1 FROM ' . ContactNote::class . ' note WHERE note.contactId = made.contactId)')
             ->setParameter('before', $madeBefore)
             ->orderBy('made.contactId', 'ASC')
             ->getQuery()
@@ -49,7 +51,7 @@ final readonly class DoctrineContactTraces implements ContactTracesInterface
     #[\Override]
     public function erase(array $contactIds): void
     {
-        foreach ([ContactLink::class, ContactMerge::class, MadeContact::class, MailConsent::class] as $kind) {
+        foreach ([ContactLink::class, ContactMerge::class, MadeContact::class, MailConsent::class, ContactNote::class] as $kind) {
             $kept = $this->em->getRepository($kind)->findBy([
                 'contactId' => $contactIds,
             ]);

@@ -199,6 +199,45 @@ final class Version20280501120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * Those that lean on no other table.
+     *
+     * @var array<string, TableSpec>
+     */
+    private const array OWN_TABLES = [
+        'hive_crm_contact_notes' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'contact_id' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'text' => [Types::TEXT, []],
+                'written_by' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
+                'written_at' => [Types::DATETIME_IMMUTABLE, []],
+                'due_on' => [
+                    Types::DATE_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'done_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_crm_contact_notes_contact' => ['contact_id'],
+                'hive_crm_contact_notes_due' => ['due_on', 'done_at'],
+            ],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
@@ -230,6 +269,13 @@ final class Version20280501120000 extends AbstractMigration
         }
         if (! $schema->hasTable(self::VERSIONS)) {
             $to = MigrationSchema::withTables($to, self::VERSION_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));
+        }
+        foreach (self::OWN_TABLES as $table => $columns) {
+            if (! $schema->hasTable($table)) {
+                $to = MigrationSchema::withTables($to, [
+                    $table => $columns,
+                ], $this->tableOptions($schema->getTable(self::PROPERTIES)));
+            }
         }
         if (! $schema->getTable(self::SUBMISSIONS)->hasColumn('entered_by')) {
             $to = MigrationSchema::withColumns($to, self::SUBMISSIONS, [

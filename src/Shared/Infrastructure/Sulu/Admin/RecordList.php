@@ -21,6 +21,14 @@ final class RecordList
     }
 
     /**
+     * Nothing to add here, and a row opens a record of another list: the one its `opens` names.
+     */
+    public static function opening(ViewBuilderFactoryInterface $views, string $name, string $path, string $resourceKey, RecordListTexts $texts, string $view): ViewBuilderInterface
+    {
+        return self::of($views, $name, $path, $resourceKey, $texts, false)->setOption('editView', $view);
+    }
+
+    /**
      * Opens `<name>.edit`; `<name>.add` too when the editor may add.
      *
      * @param list<string> $locales the content languages, when the records have texts per language

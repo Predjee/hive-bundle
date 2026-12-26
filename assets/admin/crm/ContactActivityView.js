@@ -11,6 +11,7 @@ import { shortMoment as moment } from '../shared/moments';
 import SubmissionDetail from '../submission/SubmissionDetail';
 import ActivityStore from './ActivityStore';
 import ContactMerging from './ContactMerging';
+import ContactNotes from './ContactNotes';
 import EraseContactDialog from './EraseContactDialog';
 import MailConsentStatus from './MailConsentStatus';
 import { activityBadge } from './activityState';
@@ -79,7 +80,8 @@ class ContactActivityView extends React.Component {
 
     return h(React.Fragment, null,
       h(ContactMerging, { ...shared, mergedInto, merged }),
-      h(MailConsentStatus, { ...shared, consent: mailConsent }));
+      h(MailConsentStatus, { ...shared, consent: mailConsent }),
+      h(ContactNotes, shared));
   }
 
   renderErasing() {

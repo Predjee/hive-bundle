@@ -14,6 +14,8 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordList;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -28,6 +30,8 @@ final class CrmAdmin extends Admin
      * After Sulu's *People* (10) and *Organizations* (20).
      */
     private const int POSITION_GROUPS = 30;
+
+    private const int POSITION_FOLLOW_UP = 40;
 
     /**
      * Between Sulu's *Details* (1024) and *Documents* (2048).
@@ -62,6 +66,10 @@ final class CrmAdmin extends Admin
         $groups->setPosition(self::POSITION_GROUPS);
         $groups->setView(CrmAdminKeys::GROUPS_VIEW);
         $navigationItemCollection->get(self::NAVIGATION_CONTACTS)->addChild($groups);
+        $followUp = new NavigationItem('yiggle_hive.crm.note.navigation');
+        $followUp->setPosition(self::POSITION_FOLLOW_UP);
+        $followUp->setView(CrmAdminKeys::FOLLOW_UPS_VIEW);
+        $navigationItemCollection->get(self::NAVIGATION_CONTACTS)->addChild($followUp);
     }
 
     #[\Override]
@@ -69,6 +77,7 @@ final class CrmAdmin extends Admin
     {
         if ($this->canSeePeople()) {
             $this->groups->add($viewCollection, $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::EDIT));
+            $viewCollection->add(RecordList::opening($this->views, CrmAdminKeys::FOLLOW_UPS_VIEW, '/contact-follow-ups', CrmAdminKeys::RESOURCE_KEY_FOLLOW_UPS, new RecordListTexts('yiggle_hive.crm.note.navigation', 'yiggle_hive.crm.note.nothing_to_do', 'yiggle_hive.crm.note.nothing_to_do_next'), $this->can(PermissionTypes::VIEW) ? CrmAdminKeys::ACTIVITY_VIEW : ContactAdmin::CONTACT_EDIT_FORM_VIEW));
         }
         if (! $viewCollection->has(ContactAdmin::CONTACT_EDIT_FORM_VIEW) || ! $this->can(PermissionTypes::VIEW)) {
             return;

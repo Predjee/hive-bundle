@@ -15,6 +15,18 @@ The other way round, an open submission or order says who it is from and how oft
 
 You see activity only on forms you may see the submissions of.
 
+## Remember and follow up
+
+On the tab **Activity**, *Write a note* keeps what you want to remember about somebody: what you agreed on the phone, or what they like. Choose a day at *Follow up on* and it
+shows under *Contacts > Follow-up* too, with what is late on top, until you mark it as done.
+
+Everybody who may see contacts reads the notes. The person can ask for them too: they are in *Download everything*, and go when you erase somebody.
+
+## Give people a label
+
+Sulu's contacts have *Tags*. Give somebody one, such as *Press* or *Dealer*, and make a [group](#groups) of everybody who has it. A group can decide on prices, on what a page shows
+and on what a form asks.
+
 ## How contacts are made
 
 - When a form is completed; with an online payment, once it is paid.
@@ -59,7 +71,7 @@ it was given and withdrawn stays on record. You cannot say yes for somebody else
 
 ## Groups
 
-*Contacts > Groups* holds people who have something in common: who bought a product, sent a form, spent a certain amount, or has not
+*Contacts > Groups* holds people who have something in common: who bought a product, sent a form, has a label, spent a certain amount, or has not
 been here for half a year. Fill in what matters and leave the rest empty. Who is in it follows by itself, today and later.
 
 *Who is in it* shows the people. There are two downloads:

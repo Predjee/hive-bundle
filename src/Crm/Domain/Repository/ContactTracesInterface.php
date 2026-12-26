@@ -14,13 +14,13 @@ interface ContactTracesInterface
     public function rememberMade(string $contactId, \DateTimeImmutable $at): void;
 
     /**
-     * @return list<string> contacts the bundle made before then that no submission, merge or consent names any more, except a consent
+     * @return list<string> contacts the bundle made before then that no submission, merge, note or consent names any more, except a consent
      *                      that was withdrawn
      */
     public function leftOver(\DateTimeImmutable $madeBefore): array;
 
     /**
-     * Links, merges, consents and that the bundle made them.
+     * Links, merges, consents, notes and that the bundle made them.
      *
      * @param list<string> $contactIds
      */

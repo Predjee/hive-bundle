@@ -29,6 +29,10 @@ final class CrmAdminKeys
 
     public const string RESOURCE_KEY_GROUP_PEOPLE = 'hive_contact_group_people';
 
+    public const string RESOURCE_KEY_FOLLOW_UPS = 'hive_contact_follow_ups';
+
+    public const string FOLLOW_UPS_VIEW = 'yiggle_hive.contact_follow_ups';
+
     public const string GROUPS_VIEW = 'yiggle_hive.contact_groups';
 
     private function __construct()

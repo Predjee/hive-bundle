@@ -15,7 +15,7 @@ class RecordListView extends React.Component {
   constructor(props) {
     super(props);
     this.store = new RecordListStore(this.options.resourceKey, this.locale);
-    this.selection = new OpeningSelection(this.options.resourceKey, (id) => props.router.navigate(this.options.editView, this.locale ? { id, locale: this.locale } : { id }));
+    this.selection = new OpeningSelection(this.options.resourceKey, (id) => this.open(this.store.rows.find((row) => row.id === id)?.opens ?? id));
   }
 
   componentDidMount() {
@@ -40,6 +40,8 @@ class RecordListView extends React.Component {
   get locale() {
     return this.props.router.attributes.locale;
   }
+
+  open = (id) => this.props.router.navigate(this.options.editView, this.locale ? { id, locale: this.locale } : { id });
 
   add = () => this.props.router.navigate(this.options.addView, this.locale ? { locale: this.locale } : {});
 

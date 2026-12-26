@@ -32,6 +32,11 @@ return static function (ContainerBuilder $builder): void {
                     'detail' => 'hive_contact_groups_detail',
                 ],
             ],
+            CrmAdminKeys::RESOURCE_KEY_FOLLOW_UPS => [
+                'routes' => [
+                    'list' => 'hive_contact_follow_ups',
+                ],
+            ],
             CrmAdminKeys::RESOURCE_KEY_GROUP_PEOPLE => [
                 'routes' => [
                     'list' => 'hive_contact_group_people_list',
