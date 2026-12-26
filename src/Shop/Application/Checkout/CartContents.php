@@ -54,7 +54,7 @@ final readonly class CartContents implements KnownChoicesInterface
     public function options(string $list, OptionRequest $request): array
     {
         $options = [];
-        foreach ($list === self::LIST ? $this->lists->names($request->locale) : [] as $key => $name) {
+        foreach ($list === self::LIST ? $this->lists->names($request->locale, 'yiggle_hive.shop.checkout.cart.') : [] as $key => $name) {
             $options[] = new SourceOption($key, mb_strcut($name, 0, SourceOption::MAX_LENGTH));
         }
 

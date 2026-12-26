@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Infrastructure\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
@@ -21,6 +22,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
 
     public function __construct(
         private ShopFormsInterface $forms,
+        private ContentLocalesInterface $locales,
         #[Autowire(param: 'yiggle_hive.catalog.currency')]
         private string $currency,
         #[Autowire(param: 'kernel.default_locale')]
@@ -46,6 +48,10 @@ final readonly class CheckoutCheck implements SetupCheckInterface
         }
         foreach (array_filter($perLocale, static fn (array $titles): bool => \count($titles) > 1) as $locale => $titles) {
             $results[] = CheckResult::warning(self::LABEL, \sprintf('More than one checkout is online in "%s"; visitors get the oldest, "%s".', $locale, $titles[0]));
+        }
+
+        foreach (array_diff($this->locales->all(), array_keys($perLocale)) as $locale) {
+            $results[] = CheckResult::warning(self::LABEL, \sprintf('No checkout is online in "%s"; those visitors get "%s", with its texts in another language. Set the language of each checkout under Settings > General.', $locale, reset($forms)['title']));
         }
 
         return $results === [] ? [CheckResult::ok(self::LABEL, 'A checkout is online.')] : $results;

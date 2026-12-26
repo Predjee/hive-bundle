@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canNeverMatch, earlierSources, locate, optionsOf, ruleIssue } from '../../assets/admin/form/conditionSources.js';
+import { canNeverMatch, earlierSources, locate, operatorName, optionsOf, ruleIssue } from '../../assets/admin/form/conditionSources.js';
 
 const steps = [
   { id: 'one', title: 'Contact', fields: [{ name: 'kind', label: 'Kind of request', type: 'choice_with_price', options: [{ label: 'Quote', value: 'quote' }] }, { name: 'email', label: 'Email', type: 'email' }] },
@@ -108,4 +108,6 @@ test('what the site knows has the options of the chosen list, also before the fo
   assert.equal(ruleIssue(rule('type-1'), sources, types, labels), null);
   assert.equal(ruleIssue(rule('type-2'), sources, types, labels), 'missing_option');
   assert.deepEqual(optionsOf({ data: {} }, 'options', labels, types.known_answer), []);
+  assert.equal(operatorName('is', types.known_answer), 'known_is');
+  assert.equal(operatorName('is', { operators: ['is'] }), 'is');
 });

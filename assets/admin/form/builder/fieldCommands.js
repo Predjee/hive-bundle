@@ -1,6 +1,7 @@
 // What the editor does to the fields of the selected step. Free of React and Sulu, like StepCommands.
 import { addField, duplicateField, moveField, removeField, updateField } from './builderFields.js';
 import { focusId, moveButtonAfter, positionAfterDelete } from './builderFocus.js';
+import { conditionFieldTypes } from './conditionStatus.js';
 import { fieldKeyAt, fieldLabelAt } from './builderPlaces.js';
 import { fieldsOf, fieldTypeCatalog, selectedStep, stepTitle } from './builderState.js';
 import { moveWarnings } from './fieldDependents.js';
@@ -20,6 +21,18 @@ export default class FieldCommands {
     return fieldTypeCatalog(this.store.types).find((candidate) => candidate.key === type)?.title ?? type;
   }
 
+  /** What the site knows is named after the list it looks at, until the editor names it. */
+  listLabel(field, source) {
+    if (!conditionFieldTypes(this.store.types)[field?.type]?.lists) {
+      return null;
+    }
+    // Sulu keeps the schema in MobX 4: `Array.from` accepts its arrays.
+    const lists = Array.from(this.store.types?.step?.form?.fields?.types?.[field.type]?.form?.optionSource?.options?.values?.value ?? []);
+    const isOwn = ![this.typeTitle(field.type), ...lists.map((list) => list.title)].includes(field.label);
+
+    return isOwn ? null : lists.find((list) => list.name === source)?.title ?? null;
+  }
+
   select(index, selected) {
     this.store.set({ selectedField: selected && this.store.builder.selectedRow === null ? null : index, selectedRow: null });
   }
@@ -27,7 +40,10 @@ export default class FieldCommands {
   change = (key, value) => {
     const builder = this.store.builder;
     const field = fieldsOf(selectedStep(builder))[builder.selectedField];
-    this.store.commit(updateField(builder, builder.selectedField, key, value, !isSaved(this.store.saved, field)));
+    const follow = !isSaved(this.store.saved, field);
+    const next = updateField(builder, builder.selectedField, key, value, follow);
+    const label = key === 'optionSource' ? this.listLabel(field, value) : null;
+    this.store.commit(label === null ? next : updateField(next, builder.selectedField, 'label', label, follow));
   };
 
   deselect = () => {

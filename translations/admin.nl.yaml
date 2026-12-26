@@ -1,6 +1,6 @@
 yiggle_hive:
   account:
-    known_groups: 'De groep van de klant, als die is ingelogd'
+    known_groups: 'De groepen van de klant'
     form:
       title: 'Klantaccount'
       info: 'Of wie dit formulier stuurt het in het account terugziet. Bestellingen staan er altijd.'
@@ -237,6 +237,10 @@ yiggle_hive:
         is_not_checked: 'is niet aangevinkt'
         greater_than: 'is meer dan'
         less_than: 'is minder dan'
+        known_is: 'bevat'
+        known_is_not: 'bevat niet'
+        known_is_one_of: 'bevat een van'
+        known_is_none_of: 'bevat geen van'
     builder:
       live_form: 'Dit formulier is live. Wijzigingen gelden direct voor nieuwe inzendingen.'
       price_change_notice: '{count, plural, one {Dit geldt voor nieuwe bestellingen. Eén eerdere bestelling houdt de prijs die is betaald.} other {Dit geldt voor nieuwe bestellingen. # eerdere bestellingen houden de prijs die is betaald.}}'
@@ -2660,7 +2664,10 @@ yiggle_hive:
         no_order: 'Geen bestelling heeft dit nummer met dit e-mailadres. Zoek hem op onder Verkoop > Bestellingen en antwoord de klant.'
     checkout:
       navigation: 'Afrekenen'
-      cart_contents: 'Wat er in de winkelwagen ligt'
+      cart_contents: 'De winkelwagen'
+      cart:
+        category: 'producten in %name%'
+        type: 'producten van type %name%'
     price:
       label: 'Prijs'
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'

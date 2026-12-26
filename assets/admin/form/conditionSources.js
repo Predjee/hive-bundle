@@ -13,6 +13,9 @@ export const VALUE_INPUT = {
   contains: 'single',
 };
 
+// What the site knows is a list of things: "the cart includes", not "the cart is".
+export const operatorName = (operator, type) => (type?.lists ? `known_${operator}` : operator);
+
 export function emptyRule() {
   return { field: null, operator: null, value: null };
 }

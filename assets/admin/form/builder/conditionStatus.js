@@ -1,12 +1,14 @@
 // Uses the condition builder's own helpers, so a rule is judged exactly as in the settings panel.
-import { VALUE_INPUT, optionsOf, ruleIssue, sourceKey, walkConditionOwners } from '../conditionSources.js';
+import { VALUE_INPUT, operatorName, optionsOf, ruleIssue, sourceKey, walkConditionOwners } from '../conditionSources.js';
 
 const BROKEN_ISSUES = ['missing_field', 'missing_option'];
 const NO_LABELS = { yes: '', no: '' };
 
-export function conditionFieldTypes(types) {
+export const conditionFieldTypes = (types) => parseFieldTypes(types?.step?.form?.conditions?.options);
+
+export function parseFieldTypes(options) {
   try {
-    const parsed = JSON.parse(types?.step?.form?.conditions?.options?.field_types?.value ?? '{}');
+    const parsed = JSON.parse(options?.field_types?.value ?? '{}');
 
     return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
@@ -52,7 +54,7 @@ function readableRule(rule, sourcesByKey, fieldTypes, labels) {
 
   return {
     field: source.label,
-    operator: rule.operator,
+    operator: operatorName(rule.operator, fieldTypes[source.type]),
     values: values.map((value) => named.get(String(value)) ?? String(value)),
   };
 }

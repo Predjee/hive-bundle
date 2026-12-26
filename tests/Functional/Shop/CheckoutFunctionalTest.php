@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
@@ -116,6 +117,24 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         $this->em->createQuery('DELETE FROM ' . CartLine::class . ' line')->execute();
         $this->client->request('GET', '/_hive/form/checkout');
         self::assertSelectorExists('[data-hive-condition-name="engraving"][hidden]');
+    }
+
+    public function testACheckoutInAnotherLanguageSellsWhatTheVisitorChose(): void
+    {
+        $this->checkout();
+        $form = $this->em->find(Form::class, 'checkout');
+        self::assertInstanceOf(Form::class, $form);
+        $form->changeSubmissionSettings(new SubmissionSettings('nl'));
+        $this->em->flush();
+        $this->fillCart(2);
+        $this->toCheckout();
+        self::assertSelectorTextContains('#hive-receipt-container', 'Classic · S', 'The shirt has no Dutch name.');
+        $this->step('customer', '[next]', self::CUSTOMER);
+        self::assertSelectorTextContains('#hive-receipt-container', '40,00');
+        $this->order();
+
+        self::assertResponseRedirects();
+        self::assertSame(4000, $this->onlyOrder()->getTotal()->minor);
     }
 
     public function testAFailedPaymentKeepsTheCartAndItsLastUnit(): void

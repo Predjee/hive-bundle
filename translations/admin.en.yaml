@@ -1,6 +1,6 @@
 yiggle_hive:
   account:
-    known_groups: 'The group of the customer, when logged in'
+    known_groups: 'The groups of the customer'
     form:
       title: 'Customer account'
       info: 'Whether who sends this form sees it in their account. Orders are always there.'
@@ -237,6 +237,10 @@ yiggle_hive:
         is_not_checked: 'is not checked'
         greater_than: 'is more than'
         less_than: 'is less than'
+        known_is: 'includes'
+        known_is_not: 'does not include'
+        known_is_one_of: 'includes one of'
+        known_is_none_of: 'includes none of'
     builder:
       live_form: 'This form is live. Changes apply to new submissions immediately.'
       price_change_notice: '{count, plural, one {This applies to new orders. One earlier order keeps the price it paid.} other {This applies to new orders. # earlier orders keep the price they paid.}}'
@@ -2660,7 +2664,10 @@ yiggle_hive:
         no_order: 'No order has this number with this email address. Look it up under Sales > Orders, and answer the customer.'
     checkout:
       navigation: 'Checkout'
-      cart_contents: 'What is in the cart'
+      cart_contents: 'The cart'
+      cart:
+        category: 'products in %name%'
+        type: 'products of type %name%'
     price:
       label: 'Price'
       help: 'What one unit costs. Without a price it is shown and cannot be ordered.'

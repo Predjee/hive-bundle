@@ -31,6 +31,8 @@ final readonly class GoodsToSend
     /**
      * Null without a visitor who has a cart.
      *
+     * @param string $locale when nothing tells in which language the visitor shops
+     *
      * @return array{exist: bool, minor: int, taxCategory: TaxCategory}|null what the goods cost together, and the first
      *                                                                       rate among theirs, highest first
      */
@@ -40,7 +42,7 @@ final readonly class GoodsToSend
         if ($token === null) {
             return null;
         }
-        $lines = array_filter($this->carts->of($token, $locale)->lines, static fn (CartLineView $line): bool => $line->isForSale());
+        $lines = array_filter($this->carts->of($token, $this->current->locale() ?? $locale)->lines, static fn (CartLineView $line): bool => $line->isForSale());
         $terms = $this->terms->of(array_values(array_filter(array_map(static fn (CartLineView $line): ?SellableItem => $line->item, $lines))));
         $goods = array_filter($lines, static fn (CartLineView $line): bool => $terms[$line->itemId]->needsShipping());
         $categories = array_map(static fn (CartLineView $line): TaxCategory => $terms[$line->itemId]->taxCategory, $goods);

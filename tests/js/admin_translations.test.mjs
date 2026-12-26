@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { DISCOUNT_KINDS } from '../../assets/admin/discount/discountKinds.js';
 import { FIELD_TYPE_CATEGORIES } from '../../assets/admin/form/builder/builderState.js';
 import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
+import { operatorName } from '../../assets/admin/form/conditionSources.js';
 import { SETTINGS_GROUPS } from '../../assets/admin/form/builder/settingsGroups.js';
 import { RECEIVER_TYPES } from '../../assets/admin/notification/mail/recipientRows.js';
 import { EXTRA_EVENTS, WHEN_CHOICES, eventLabel } from '../../assets/admin/notification/webhook/webhookRows.js';
@@ -22,6 +23,7 @@ const constants = (path) => matches(path, /const string \w+ = '([^']+)';/g);
 const each = (values, key) => values.map(key);
 
 const operators = enumValues('src/Form/Domain/Condition/ConditionOperator.php');
+const knownOperators = ['is', 'is_not', 'is_one_of', 'is_none_of'].map((operator) => operatorName(operator, { lists: {} }));
 const mailTypes = [...enumValues('src/Form/Domain/Mail/RegistrationMailType.php'), ...enumValues('src/Payment/Domain/Mail/StatusMailType.php')];
 const signalStatuses = enumValues('src/Processing/Application/Monitoring/SignalStatus.php');
 const IMPACT_DIALOGS = ['delete_field_dialog', 'field_name_dialog'];
@@ -40,11 +42,11 @@ const BUILT = {
   'assets/admin/discount/DiscountKindView.js|`kind_${kind}_info`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}_info`),
   'assets/admin/form/ConditionBuilder.js|`send_${key}`': each(matches('assets/admin/form/ConditionBuilder.js', /this\.label\('([a-z_]+)'\)/g), (key) => `yiggle_hive.form.condition.send_${key}`),
   'assets/admin/form/ConditionBuilder.js|key': each(matches('assets/admin/form/ConditionBuilder.js', /this\.label\('([a-z_]+)'\)/g), (key) => `yiggle_hive.form.condition.${key}`),
-  'assets/admin/form/ConditionBuilder.js|`operator.${operator}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
+  'assets/admin/form/ConditionBuilder.js|`operator.${operatorName(operator, this.fieldTypes[source.type])}`': each([...operators, ...knownOperators], (operator) => `yiggle_hive.form.condition.operator.${operator}`),
   'assets/admin/form/ConditionBuilder.js|issue': each(matches('assets/admin/form/conditionSources.js', /return '([a-z_]+)';/g), (issue) => `yiggle_hive.form.condition.${issue}`),
   'assets/admin/form/builder/FieldPalette.js|`field_category.${group.category}`': each(FIELD_TYPE_CATEGORIES, (category) => `yiggle_hive.form.builder.field_category.${category}`),
   'assets/admin/form/builder/FieldSettings.js|`settings_group.${group.key}`': each(SETTINGS_GROUPS, (group) => `yiggle_hive.form.builder.settings_group.${group}`),
-  'assets/admin/form/builder/builderText.js|`yiggle_hive.form.condition.operator.${key}`': each(operators, (operator) => `yiggle_hive.form.condition.operator.${operator}`),
+  'assets/admin/form/builder/builderText.js|`yiggle_hive.form.condition.operator.${key}`': each([...operators, ...knownOperators], (operator) => `yiggle_hive.form.condition.operator.${operator}`),
   'assets/admin/form/builder/ProblemList.js|`problems.${problem.kind}${inGroup ? \'_in_group\' : \'\'}`': each(
     problemKinds.filter((kind) => !['boolean', 'number', 'string'].includes(kind) && !kind.startsWith('is_')),
     (kind) => `yiggle_hive.form.builder.problems.${kind}`,

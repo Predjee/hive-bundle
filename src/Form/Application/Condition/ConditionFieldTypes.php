@@ -29,9 +29,11 @@ final readonly class ConditionFieldTypes
      * Types with their own options (FixedOptionsFieldTypeInterface) list the stored values under `choices`; what the site
      * knows by itself has them per list, so a rule can use one before the form is saved.
      *
+     * @param bool $withLists they are long in a big catalogue, so a screen with many conditions gets them once
+     *
      * @return array<string, array{operators: list<string>, values: string, answers: bool, rows: bool, choices?: list<string>, lists?: array<string, list<array{value: string, label: string}>>}>
      */
-    public function all(?string $locale = null): array
+    public function all(?string $locale = null, bool $withLists = true): array
     {
         $types = [];
         foreach ($this->registry->all() as $key => $handler) {
@@ -47,7 +49,7 @@ final readonly class ConditionFieldTypes
             if ($handler instanceof FixedOptionsFieldTypeInterface) {
                 $types[$key]['choices'] = $handler->getFixedOptionValues();
             }
-            if ($handler instanceof KnownAnswerFieldTypeInterface) {
+            if ($withLists && $handler instanceof KnownAnswerFieldTypeInterface) {
                 $types[$key]['lists'] = $this->known->lists($locale);
             }
         }

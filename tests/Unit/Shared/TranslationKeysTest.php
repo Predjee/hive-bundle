@@ -28,6 +28,7 @@ final class TranslationKeysTest extends TestCase
         '/^yiggle_hive\.help\.views\./',
         '/^yiggle_hive\.form\.mail_variables\.group_/',
         '/^yiggle_hive\.form\.condition\.send_/',
+        '/^yiggle_hive\.form\.condition\.operator\.known_/',
         '/^yiggle_hive\.form\.builder\.problems\.[a-z_]+_in_group$/',
         '/^yiggle_hive\.submission\.export\.format_/',
         '/^yiggle_hive\.submission\.inbox\.filter\.(when|token|handled|handled_choice)_[a-z]+$/',

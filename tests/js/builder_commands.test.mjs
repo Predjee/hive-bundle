@@ -6,8 +6,10 @@ import FieldCommands from '../../assets/admin/form/builder/fieldCommands.js';
 import RowCommands from '../../assets/admin/form/builder/rowCommands.js';
 import StepCommands from '../../assets/admin/form/builder/stepCommands.js';
 
+const LISTS = { 'shop_cart:products': [], 'customer:groups': [] };
 const types = {
-  step: { form: { fields: { types: {
+  step: { form: { conditions: { options: { field_types: { value: JSON.stringify({ known_answer: { operators: ['is'], values: 'options', lists: LISTS } }) } } }, fields: { types: {
+    known_answer: { title: 'What we already know', form: { label: {}, optionSource: { options: { values: { value: [{ name: 'shop_cart:products', title: 'The cart' }, { name: 'customer:groups', title: 'The groups' }] } } } } },
     text: { title: 'Text', form: { label: {} } },
     repeatable_group: { title: 'Group', form: { label: {}, rowFields: { type: 'block', types: {
       text: { title: 'Text', form: { label: {} } },
@@ -251,4 +253,18 @@ test('a read-only builder offers nothing to drag', () => {
 
   assert.deepEqual(stepDragProps(builder, 0), {});
   assert.deepEqual(fieldDragProps(builder, 0), {});
+});
+
+test('what the site knows is named after its list until the editor names it', () => {
+  const current = store([{ id: 'step-a', type: 'step', title: 'Details', fields: [{ id: 'f', type: 'known_answer', name: 'what_we_already_know', label: 'What we already know' }] }], { selectedField: 0 });
+  const commands = new FieldCommands(current);
+  const field = () => current.value[0].fields[0];
+
+  commands.change('optionSource', 'shop_cart:products');
+  assert.deepEqual([field().label, field().name, field().optionSource], ['The cart', 'the_cart', 'shop_cart:products']);
+  commands.change('optionSource', 'customer:groups');
+  assert.equal(field().label, 'The groups');
+  commands.change('label', 'Reseller?');
+  commands.change('optionSource', 'shop_cart:products');
+  assert.equal(field().label, 'Reseller?');
 });

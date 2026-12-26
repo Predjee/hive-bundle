@@ -60,6 +60,7 @@ final class CheckoutPageController extends AbstractController
         ]);
         if ($token !== null) {
             $this->cookie->count($request, $response, $cart->units());
+            $this->cookie->shopIn($request, $response, $request->getLocale());
         }
 
         return $response;

@@ -26,13 +26,15 @@ final readonly class ProductLists
     }
 
     /**
+     * @param string $words where the words around a name are
+     *
      * @return array<string, string> name by key
      */
-    public function names(string $locale): array
+    public function names(string $locale, string $words = 'yiggle_hive.shop.option_list.'): array
     {
         $names = [];
         foreach ($this->collections->all($locale) as $collection) {
-            $names[$collection->key] = $this->translator->trans('yiggle_hive.shop.option_list.' . $collection->kind->value, [
+            $names[$collection->key] = $this->translator->trans($words . $collection->kind->value, [
                 '%name%' => $collection->name,
             ], 'admin', $locale);
         }

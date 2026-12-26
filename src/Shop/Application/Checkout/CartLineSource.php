@@ -21,7 +21,8 @@ use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 
 /**
- * What is in the cart, as lines of the order, in the language of the checkout form.
+ * What is in the cart, as lines of the order, in the language the visitor shops in, as a product may not
+ * have the one of the checkout form.
  *
  * @internal
  */
@@ -52,7 +53,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface
     public function linesWith(FormInterface $form, array $answers): array
     {
         $isCollected = $this->delivery->in($form, $answers)?->getWay() === DeliveryWay::PickUp;
-        $cart = $this->carts->of($this->current->token(), $this->locale->of($form));
+        $cart = $this->carts->of($this->current->token(), $this->current->locale() ?? $this->locale->of($form));
         $terms = $this->terms->of(array_values(array_filter(array_map(static fn (CartLineView $line): ?SellableItem => $line->item, $cart->lines))));
         $includesTax = $this->terms->pricesIncludeTax();
         $lines = [];

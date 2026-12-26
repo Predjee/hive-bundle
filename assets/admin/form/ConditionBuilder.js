@@ -4,7 +4,8 @@ import { toJS } from 'mobx';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Button, Icon, PillChoices, Popover, Select, TextInput } from '../shared/ui';
 import styles from './ConditionBuilder.scss';
-import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
+import { conditionFieldTypes, parseFieldTypes } from './builder/conditionStatus';
+import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, operatorName, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.condition.${key}`);
@@ -31,12 +32,11 @@ class ConditionBuilder extends React.Component {
     return this.props.schemaOptions?.scope?.value === 'receiver' ? t(`send_${key}`) : t(key);
   }
 
+  // The conditions of a step hold the lists of what the site knows once, for every condition in the form.
   get fieldTypes() {
-    try {
-      return JSON.parse(this.props.schemaOptions?.field_types?.value ?? '{}');
-    } catch {
-      return {};
-    }
+    const ofStep = conditionFieldTypes(this.props.formInspector.getSchemaEntryByPath?.('/steps')?.types);
+
+    return Object.keys(ofStep).length > 0 ? ofStep : parseFieldTypes(this.props.schemaOptions);
   }
 
   get groups() {
@@ -131,7 +131,7 @@ class ConditionBuilder extends React.Component {
       'aria-label': t('part_operator'),
       placeholder: t('choose_operator'),
       value: rule.operator ?? undefined,
-      items: operators.map((operator) => ({ value: operator, label: t(`operator.${operator}`) })),
+      items: operators.map((operator) => ({ value: operator, label: t(`operator.${operatorName(operator, this.fieldTypes[source.type])}`) })),
       onChange: (operator) => this.handleOperator(index, operator),
     });
   }

@@ -51,7 +51,7 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
         if ($form->getKind() !== CheckoutFormKind::KEY) {
             return $submittedData;
         }
-        $cart = $this->carts->of($this->current->token(), $this->locale->of($form));
+        $cart = $this->carts->of($this->current->token(), $this->current->locale() ?? $this->locale->of($form));
         if ($cart->lines === []) {
             throw new SubmittedDataRejected(self::EMPTY);
         }

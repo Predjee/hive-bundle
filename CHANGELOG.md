@@ -69,6 +69,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A checkout in another language than the visitor's ordered nothing when the products had no name in it: the overview showed € 0. It now sells
+  them in the visitor's language, and `yiggle:hive:check` names a language without a checkout.
 - Pictures of products in lists and in the cart were blurred: they were made for the admin's lists.
 - Visitors never got a filter for a property of the kind *Text* or *Yes or no*, though it could be switched on. Switching a filter on indexes the
   products again; for choices it did not. *Yes or no* without words of its own showed nothing on the product page.

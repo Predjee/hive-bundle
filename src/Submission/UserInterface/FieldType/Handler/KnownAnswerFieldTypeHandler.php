@@ -26,7 +26,7 @@ final class KnownAnswerFieldTypeHandler extends AbstractFieldTypeHandler impleme
     #[\Override]
     public function getSupportedConditionOperators(): array
     {
-        return [...parent::getSupportedConditionOperators(), ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf];
+        return [ConditionOperator::Is, ConditionOperator::IsNot, ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf];
     }
 
     #[\Override]
