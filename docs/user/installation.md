@@ -74,10 +74,12 @@ bin/console yiggle:hive:install
 |----------|---------|
 | Where do you keep your products? | Nowhere, in this site ([the catalogue](catalog/setting-up.md)), or in a system a bridge connects |
 | What do you sell them with? | Nothing, the bundle's [shop](shop.md), or another shop a bridge connects |
+| Will the site have forms? | Yes, or no for a site that only shows its catalogue |
 | Do forms take payments? | No, or yes ([payments](payments.md)); a shop always does |
 
 The answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
-alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`.
+alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`,
+or `--pim=own --no-forms` for a catalogue only.
 
 | It writes | Unless |
 |-----------|--------|

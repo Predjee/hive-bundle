@@ -79,6 +79,23 @@ final class InstallCommandTest extends TestCase
         self::assertFileDoesNotExist($this->project . '/' . HostConfiguration::FILE);
     }
 
+    public function testASiteThatOnlyShowsItsCatalogueHasNoForms(): void
+    {
+        $command = $this->command();
+        $command->setInputs(['own', 'none', 'no']);
+        self::assertSame(Command::SUCCESS, $command->execute([]));
+
+        self::assertSame([
+            'forms' => [
+                'enabled' => false,
+            ],
+            'catalog' => [
+                'enabled' => true,
+            ],
+        ], $this->written());
+        self::assertStringNotContainsString('take payments', $command->getDisplay());
+    }
+
     public function testABridgeIsOneOfTheAnswers(): void
     {
         $command = $this->command();
@@ -106,6 +123,10 @@ final class InstallCommandTest extends TestCase
                 '--pim' => 'own',
                 '--shop' => 'own',
             ], 'add --payments'],
+            [[
+                '--no-forms' => true,
+                '--crm' => 'own',
+            ], 'leave out --no-forms'],
             [[
                 '--shop' => 'sylius',
             ], '--shop takes none, own, outside, not "sylius"'],

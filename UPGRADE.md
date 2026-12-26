@@ -24,7 +24,8 @@ There is no migration in this version. Coming from an earlier one, do the steps 
      override that writes those lines itself keeps working.
    - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
      `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.
-3. **Another currency than the euro?** Rename `shop.currency` to `catalog.currency` in `config/packages/yiggle_hive.yaml`. Stock fields now show only
+3. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is
+   `shop.max_cart_changes`. Stock fields now show only
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
 4. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
 5. **Your own code.**

@@ -317,7 +317,7 @@ The shop (0.10) adds an anonymous cart, prices, delivery, orders to send and an 
 
 - **The cart is a random token, stored as its hash.** The cookie holds 256 random bits, is `HttpOnly` and
   `SameSite=Lax`, and names nothing but products and numbers. A cart changes only for a request from the site itself
-  (`Sec-Fetch-Site`, else `Origin`), at most `spam_protection.max_cart_changes` times per interval.
+  (`Sec-Fetch-Site`, else `Origin`), at most `shop.max_cart_changes` times per interval.
 - **The browser never says what something costs.** A request names a product and a number; price, tax, stock, name and
   delivery cost are read when the order is priced. A price or number that differs from what the cart showed sends the
   visitor back, and an order above what the amount columns hold is refused.

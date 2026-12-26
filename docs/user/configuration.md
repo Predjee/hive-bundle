@@ -217,7 +217,6 @@ See [Retention and purging](submissions.md#retention-and-purging).
 | `spam_protection.max_previews` | `600` | Long forms with many priced fields hit the limit. |
 | `spam_protection.max_discount_attempts` | `10` | You see guessing of discount codes (lower) or visitors complain (higher). |
 | `spam_protection.max_vat_checks` | `10` | Many VAT numbers are left "still to be checked" although the EU VAT register is up (higher). |
-| `spam_protection.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `spam_protection.max_customer_mails` | `5` | One person legitimately registers many times, for example a parent for several children. |
 | `spam_protection.interval` | `3600` | The window the limits above count in, in seconds (at least 60). |
 | `spam_protection.captcha.provider` | `null` | Bots get through the checks above. Set `turnstile`. |
@@ -248,6 +247,7 @@ before anything is stored.
 | `shop.enabled` | `false` | You sell what is in the catalogue. Needs `catalog.enabled` and `commerce.enabled`; the container build says so when one is off. |
 | `shop.selling` | `true` | You move to another shop. `false` takes no new orders and shows no prices, while the orders there are can still be sent and refunded; see [Moving to another PIM or shop](../developer/extending/switching.md). |
 | `catalog.currency` | `EUR` | You sell in another currency. Every price is in this one; prices entered before a change are kept but no longer used. |
+| `shop.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
 | `crm.enabled` | `false` | You want to see who sent and bought what. `true` finds or makes a contact in Sulu for everybody who completes a form with an email address; say so in your privacy statement. See [Contacts](contacts.md). |
 | `account.enabled` | `false` | Customers should find their own orders. It needs `crm.enabled`. See [Customer account](account.md). |

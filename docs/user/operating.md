@@ -224,7 +224,6 @@ Every form is protected without extra setup. Tune it under `yiggle_hive.spam_pro
 | `max_previews` | `600` | Price previews and live checks per IP address per interval. |
 | `max_discount_attempts` | `10` | Discount codes checked per IP address per interval; the same code again counts once. |
 | `max_vat_checks` | `10` | VAT numbers checked in the EU VAT register (VIES) per IP address per interval; answers already known do not count. |
-| `max_cart_changes` | `600` | Changes to carts of the shop per IP address per interval. |
 | `max_customer_mails` | `5` | Confirmation mails to one e-mail address per interval. |
 | `interval` | `3600` | Length of the counting window, in seconds. |
 | `captcha.provider` | `null` | Set to `turnstile` with `site_key` and `secret_key`, then tick *Ask for a captcha* on a form. |

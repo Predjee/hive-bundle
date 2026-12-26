@@ -62,7 +62,7 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, cart_days: int}, spam_protection: array{max_cart_changes: int, interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
@@ -112,7 +112,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(WithdrawalRepositoryInterface::class, DoctrineWithdrawalRepository::class);
     $services->set(CartGuard::LIMITER, RateLimiterFactory::class)
         ->args([
-            RateLimitPolicy::of(CartGuard::LIMITER, $config['spam_protection']['max_cart_changes'], $config['spam_protection']['interval']),
+            RateLimitPolicy::of(CartGuard::LIMITER, $config['shop']['max_cart_changes'], $config['spam_protection']['interval']),
             service(RateLimitPolicy::STORAGE),
             service('lock.factory'),
         ]);

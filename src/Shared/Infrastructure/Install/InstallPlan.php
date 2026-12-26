@@ -28,17 +28,37 @@ final readonly class InstallPlan
      *
      * @throws \InvalidArgumentException when the answers do not go together
      */
-    public static function of(bool $payments, array $choices): self
+    public static function of(bool $payments, array $choices, bool $forms = true): self
     {
-        $configuration = $payments ? [
-            'commerce' => [
-                'enabled' => true,
-            ],
-        ] : [];
+        $configuration = [
+            ...($forms ? [] : [
+                'forms' => [
+                    'enabled' => false,
+                ],
+            ]),
+            ...($payments ? [
+                'commerce' => [
+                    'enabled' => true,
+                ],
+            ] : []),
+        ];
         $steps = $payments ? ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, and fill in Hive settings > Business settings'] : [];
         foreach ($choices as $choice) {
             $configuration = array_replace_recursive($configuration, $choice->configuration());
             $steps = [...$steps, ...$choice->nextSteps()];
+        }
+        self::check($configuration, $forms);
+
+        return new self($configuration, $steps);
+    }
+
+    /**
+     * @param array<string, mixed> $configuration
+     */
+    private static function check(array $configuration, bool $forms): void
+    {
+        if (! $forms && array_any(['commerce', 'shop', 'crm'], static fn (string $slice): bool => self::isOn($configuration, $slice))) {
+            throw new \InvalidArgumentException('Payments, a shop and contacts work with forms: leave out --no-forms.');
         }
         if (self::isOn($configuration, 'shop') && ! self::isOn($configuration, 'catalog')) {
             throw new \InvalidArgumentException('The bundle\'s shop sells what is in its catalogue: choose where you keep your products too, such as --pim=own.');
@@ -46,8 +66,6 @@ final readonly class InstallPlan
         if (self::isOn($configuration, 'shop') && ! self::isOn($configuration, 'commerce')) {
             throw new \InvalidArgumentException('A shop takes payments: add --payments.');
         }
-
-        return new self($configuration, $steps);
     }
 
     /**

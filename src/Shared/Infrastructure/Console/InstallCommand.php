@@ -56,6 +56,7 @@ final class InstallCommand extends Command
             $this->addOption($block->value, null, InputOption::VALUE_REQUIRED, $block->question() . ' none, own, or what a bridge adds');
         }
         $this->addOption(InstallQuestions::PAYMENTS, null, InputOption::VALUE_NONE, 'Forms take payments');
+        $this->addOption(InstallQuestions::NO_FORMS, null, InputOption::VALUE_NONE, 'The site only shows its catalogue');
     }
 
     #[\Override]

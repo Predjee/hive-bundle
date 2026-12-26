@@ -47,6 +47,8 @@ changes only come in a major release and are listed in
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
+- **Only what you use:** forms, payments, catalogue, shop, contacts and account are switched on apart. A part that is off has no menus,
+  fields, pages or services, and the others work without it.
 - **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and
   attachments, completion gates and event listeners, each with a documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
 - **Your own markup:** `bin/console yiggle:hive:template` starts an override with only the block you want to change, and
@@ -54,7 +56,7 @@ changes only come in a major release and are listed in
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
 - **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
-  house style, with fast search and filters. Off unless `catalog.enabled` is set.
+  house style, with fast search and filters. Off unless `catalog.enabled` is set, and complete without forms or a shop.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
