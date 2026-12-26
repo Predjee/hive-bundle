@@ -8,6 +8,8 @@ Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submis
 
 ## The inbox
 
+![The inbox: who filled in the form on the left, their answers on the right](../images/submissions.png)
+
 Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
 first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
 name* and *Last name*, see [Building forms](building-forms.md); without them from text fields named for a name, such

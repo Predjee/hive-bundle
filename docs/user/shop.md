@@ -98,6 +98,8 @@ does not ask for delivery.
 
 ## Handle orders
 
+![Orders to do on the left, and what to get ready for whom on the right](../images/orders.png)
+
 *Sales > Orders* opens with what you still have to do: paid orders to send or to get ready. The other views are *Not paid*,
 *Ready for pick-up*, *Done* and *All*. Search by name, email address or order number. An order from any form shows here
 once it holds a product.

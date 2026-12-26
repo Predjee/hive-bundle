@@ -23,6 +23,8 @@ registration, a request for a quote or a newsletter. On a site in several langua
 After saving, the form opens on *Steps & fields*, where you change or remove whatever the example put there. The tabs
 follow the work: steps and fields, settings, mails, webhooks and submissions.
 
+![A new form: its title, its language and what it is for](../images/new-form.png)
+
 To make a form like one you have, open it and choose **Duplicate** in the toolbar. The copy has every step, field, rule,
 mail and setting, and starts as a draft without submissions. A webhook gets a new secret.
 
@@ -81,7 +83,7 @@ line names the type and, where they apply, *Required*, the price (or the lowest 
 the number of fields per row of a repeatable group. A visibility rule shows as a badge in words, such as *Only if
 Distance is 10 km or 15 km*.
 
-<!-- screenshot: builder overview with steps, fields and settings panel -->
+![The form builder: the steps on top, the fields of a step on the left and the settings on the right](../images/form-builder.png)
 
 Each step is one page of the form, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see and updates while they answer.
@@ -98,8 +100,6 @@ with *Previous*; answers are kept when they go back. The progress bar only count
   field cannot be changed: add a new field instead.
 - **Repeatable groups** show their fields nested inside them; *Add field to group* only offers types that work in a
   group.
-
-<!-- screenshot: field settings panel with "When to show this field?" -->
 
 ### Working with the keyboard
 
