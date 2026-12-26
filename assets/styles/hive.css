@@ -965,8 +965,8 @@
         border-top: 1px solid var(--hive-border);
     }
 
-    .hive-shell .hive-answers + .hive-success-summary {
-        margin-top: 1.75rem;
+    .hive-shell .hive-success-reference {
+        margin: 0.75rem 0 1.5rem;
     }
 
     .hive-shell .hive-answers-step {

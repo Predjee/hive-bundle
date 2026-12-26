@@ -141,6 +141,7 @@ yiggle_hive:
       remove_row: 'Verwijder rij'
       summary:
         title: Samenvatting
+        reference: 'Je bestelnummer:'
         details_title: Details
     capacity:
       closed_title: 'De inschrijving is gesloten'

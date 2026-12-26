@@ -15,6 +15,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - On a phone the filters of a product list are folded, so the products come first. An empty cart leads to all products.
 - The overview of a checkout says when it does not ask how to deliver, or lets customers agree to terms without a link. Your code can add its
   own warnings with `FormOverviewWarningsInterface`.
+- After ordering, a customer sees the number of the order, what was ordered and what was filled in. New checkouts have it; turn it on in others
+  under *Settings > After sending*.
 - *Online, now* is chosen already when a customer can also pay afterwards.
 - A bridge can add its own checks and scheduled tasks: `SetupCheckInterface` and `ScheduledTasksInterface` are public API.
 

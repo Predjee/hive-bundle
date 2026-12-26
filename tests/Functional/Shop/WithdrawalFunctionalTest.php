@@ -86,7 +86,7 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
         $known = $this->withdraw($order->getSubmission()->getReference(), 'jan@example.test');
         foreach ([['2345-6789', 'jan@example.test'], [$order->getSubmission()->getReference(), 'somebody@example.test']] as [$reference, $email]) {
             $this->client->getCookieJar()->clear();
-            self::assertSame($known, $this->withdraw($reference, $email));
+            self::assertSame($known, str_replace([$reference, $email], [$order->getSubmission()->getReference(), 'jan@example.test'], $this->withdraw($reference, $email)), 'Only what was typed differs.');
         }
 
         $this->em->clear();

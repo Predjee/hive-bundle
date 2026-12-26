@@ -49,9 +49,11 @@ final class CheckoutPageController extends AbstractController
         if ($formId === null || (! $cart->isReady() && ! $this->completion->hasEnded($formId))) {
             return new RedirectResponse((string) $this->urls->to($request->getLocale()), Response::HTTP_SEE_OTHER);
         }
+        $hasEnded = $this->completion->hasEnded($formId);
         $request->attributes->set(SubmissionFlowSession::PERSONAL_PAGE, true);
         $response = $this->render(self::TEMPLATE, [
             'formId' => $formId,
+            'ordered' => $hasEnded && ! $cart->isReady(),
         ]);
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

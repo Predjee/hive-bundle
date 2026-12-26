@@ -12,7 +12,8 @@ namespace Yiggle\Hive\Form\Application\Kind;
 interface FormKindDefaultsInterface extends FormKindInterface
 {
     /**
-     * The first email field among them gets the confirmation mail, with what was ordered and a copy of the answers.
+     * The first email field among them gets the confirmation mail, with what was ordered and a copy of the answers. The
+     * thank-you screen shows the same.
      *
      * @return list<StarterField> in order
      */

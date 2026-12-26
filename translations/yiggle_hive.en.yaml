@@ -141,6 +141,7 @@ yiggle_hive:
       remove_row: 'Remove row'
       summary:
         title: Summary
+        reference: 'Your order number:'
         details_title: Details
     capacity:
       closed_title: 'Registration is closed'

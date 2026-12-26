@@ -39,10 +39,10 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
             'Distance' => '10 km',
             'Bringing a dog' => 'Yes',
         ], $this->answers($crawler));
-        self::assertCount(0, $crawler->filter('.hive-success-summary'));
+        self::assertCount(0, $crawler->filter('.hive-success-summary, .hive-success-reference'));
     }
 
-    public function testPaidFormShowsTheAnswersAboveTheReceipt(): void
+    public function testPaidFormShowsTheNumberTheReceiptAndTheAnswers(): void
     {
         $hiveForm = $this->walkForm(showSummary: true);
         $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '12.50')));
@@ -57,7 +57,9 @@ final class ThankYouAnswersFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('Ada Lovelace', $this->answers($crawler)['Name'] ?? null);
-        self::assertCount(1, $crawler->filter('.hive-answers + .hive-success-summary .hive-receipt'));
+        self::assertSame('Your order number: ' . $submission->getReference(), trim($crawler->filter('.hive-success-reference')->text()));
+        self::assertCount(1, $crawler->filter('.hive-success-summary .hive-receipt'));
+        self::assertCount(1, $crawler->filter('.hive-success-summary + .hive-answers'));
     }
 
     public function testNothingIsRepeatedWithTheSummaryOff(): void

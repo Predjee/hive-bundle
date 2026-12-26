@@ -298,6 +298,7 @@ stay auto-escaped.
 | `status_card` | `hive-success-card` |
 | `status_title` | `hive-success-title` |
 | `status_text` | `hive-success-text` |
+| `status_reference` | `hive-success-reference` |
 | `status_actions` | `hive-success-actions` |
 | `summary` | `hive-success-summary` |
 | `summary_body` | `hive-summary-body` |

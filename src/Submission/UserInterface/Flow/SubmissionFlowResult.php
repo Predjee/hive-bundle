@@ -12,7 +12,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 use Yiggle\Hive\Submission\Application\Completion\CompletionSummary;
-use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
 
 /**
  * @internal
@@ -58,54 +57,53 @@ final readonly class SubmissionFlowResult
             return self::redirect($url);
         }
 
-        return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, leaveTo: $url);
+        return self::render($hiveForm, null, null, false, false, leaveTo: $url);
     }
 
     public static function steps(FormInterface $hiveForm, FormView $form, ?ReceiptInterface $receipt, bool $showReceipt, int $status = Response::HTTP_OK): self
     {
-        return self::render($hiveForm, $hiveForm->getUuid(), $form, $receipt, false, $hiveForm->getRenderVariant()->template(), $showReceipt, $status);
+        return self::render($hiveForm, $form, $receipt, false, $showReceipt, $status);
     }
 
     public static function completed(FormInterface $hiveForm, ?CompletionSummary $summary, ?CompletionStatus $status = null, ?string $retryToken = null): self
     {
         $summary = $hiveForm->getSubmissionSettings()->showsSummary() ? $summary : null;
 
-        return self::render($hiveForm, $hiveForm->getUuid(), null, $summary?->receipt, true, $hiveForm->getRenderVariant()->template(), $summary?->receipt !== null, completionStatus: $status, retryToken: $retryToken, answers: $summary?->answers);
+        return self::render($hiveForm, null, $summary?->receipt, true, $summary?->receipt !== null, completionStatus: $status, retryToken: $retryToken, summary: $summary);
     }
 
     public static function unavailable(FormInterface $hiveForm, string $reason, int $status = Response::HTTP_OK): self
     {
-        return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, $status, unavailable: $reason);
+        return self::render($hiveForm, null, null, false, false, $status, unavailable: $reason);
     }
 
-    public static function render(
-        mixed $hiveForm,
-        string $formId,
+    private static function render(
+        FormInterface $hiveForm,
         ?FormView $form,
         ?ReceiptInterface $receipt,
         bool $isCompleted,
-        string $variantTemplate,
         bool $showReceipt,
         int $status = Response::HTTP_OK,
         ?CompletionStatus $completionStatus = null,
         ?string $retryToken = null,
         ?string $unavailable = null,
         ?string $leaveTo = null,
-        ?AnswerSummary $answers = null,
+        ?CompletionSummary $summary = null,
     ): self {
         return new self(false, null, [
             'hiveForm' => $hiveForm,
-            'formId' => $formId,
+            'formId' => $hiveForm->getUuid(),
             'form' => $form,
             'receipt' => $receipt,
             'isCompleted' => $isCompleted,
             'completionStatus' => $completionStatus?->value,
             'retryToken' => $retryToken,
-            'variantTemplate' => $variantTemplate,
+            'variantTemplate' => $hiveForm->getRenderVariant()->template(),
             'showReceipt' => $showReceipt,
             'unavailable' => $unavailable,
             'leaveTo' => $leaveTo,
-            'answers' => $answers,
+            'answers' => $summary?->answers,
+            'reference' => $summary?->reference,
         ], $status);
     }
 }

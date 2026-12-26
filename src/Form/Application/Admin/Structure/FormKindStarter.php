@@ -50,6 +50,7 @@ final readonly class FormKindStarter
             foreach ($kind->starterFields() as $position => $starter) {
                 $steps[$starter->step]->addStepField($this->field($steps[$starter->step], $starter, $locale)->placeAt($position));
             }
+            $form->changeSubmissionSettings($form->getSubmissionSettings()->withSummary(true));
             $this->confirm($form, $kind->starterFields());
         }
     }
