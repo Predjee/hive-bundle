@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutQuestions;
+use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalCountries;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
@@ -29,6 +30,7 @@ final readonly class SellingFactsReader
         private DeliveryMethodRepositoryInterface $delivery,
         private ShopFormsInterface $shopForms,
         private FormRepositoryInterface $forms,
+        private WithdrawalCountries $withdrawal,
         #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
         private int $lowestPriceDays,
     ) {
@@ -44,10 +46,12 @@ final readonly class SellingFactsReader
             return null;
         }
 
+        $countries = $this->countries($this->business->country(), $this->business->salesRegion());
+
         return new SellingFacts(
-            $this->countries($this->business->country(), $this->business->salesRegion()),
+            $countries,
             $this->business->buyers() !== Buyers::Businesses,
-            $this->shopForms->online(WithdrawalFormKind::KEY) !== [],
+            $this->shopForms->online(WithdrawalFormKind::KEY) === [] ? [] : array_values(array_filter($countries, $this->withdrawal->includes(...))),
             array_all($checkouts, $this->mailsDocuments(...)),
             $this->lowestPriceDays,
         );

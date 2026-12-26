@@ -38,9 +38,17 @@ final readonly class EuropeanRules implements MarketRulesInterface
         }
 
         return array_values(array_filter([
-            $facts->withdrawsOnline ? null : CheckResult::warning(self::LABEL, 'No withdrawal form is online, while consumers must be able to withdraw online: add one under Sales > Withdrawal and put {{ hive_withdrawal_link() }} in the footer of the site.'),
+            self::withdrawal(array_values(array_diff(array_filter($facts->countries, $this->covers(...)), $facts->withdrawFrom))),
             $facts->mailsDocuments ? null : CheckResult::warning(self::LABEL, 'The confirmation of an order carries no files, while the customer must get the terms and the notice on the legal guarantee to keep: add them to an extra text of the mail to the customer, in the settings of each checkout.'),
             $facts->lowestPriceDays >= self::LOWEST_PRICE_DAYS ? null : CheckResult::warning(self::LABEL, 'A reduction must show the lowest price of at least 30 days before it: raise shop.lowest_price_days.'),
         ]));
+    }
+
+    /**
+     * @param list<string> $missing countries whose customers cannot withdraw online
+     */
+    private static function withdrawal(array $missing): ?CheckResult
+    {
+        return $missing === [] ? null : CheckResult::warning(self::LABEL, \sprintf('Consumers must be able to withdraw online, and cannot from %s: put a form online under Sales > Withdrawal and {{ hive_withdrawal_link() }} in the footer of the site, and name the country in shop.withdrawal_countries if you use it.', implode(', ', $missing)));
     }
 }

@@ -2695,7 +2695,7 @@ yiggle_hive:
       navigation: 'Herroeping'
       settled: 'De herroeping is afgehandeld.'
       notice:
-        withdrew: 'De klant heeft deze aankoop op %date% herroepen. Betaal op tijd terug wat terugkomt, in de EU binnen 14 dagen en inclusief bezorging.'
+        withdrew: 'De klant heeft deze aankoop op %date% herroepen. Betaal terug wat terugkomt binnen de termijn die je voorwaarden en de wet in het land van de klant geven.'
         words: 'De klant schreef: “%words%”'
         excluded: 'Niet te herroepen: %products%.'
         settle: 'Markeer als afgehandeld'

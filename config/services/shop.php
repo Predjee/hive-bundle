@@ -66,12 +66,13 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     $builder->setParameter('yiggle_hive.shop.cart_offers', $config['shop']['cart_offers']);
     $builder->setParameter('yiggle_hive.shop.lowest_price_days', $config['shop']['lowest_price_days']);
+    $builder->setParameter('yiggle_hive.shop.withdrawal_countries', $config['shop']['withdrawal_countries']);
     $builder->setParameter('yiggle_hive.shop.price_units', $config['shop']['price_units']);
     $services = $container->services();
     $services->defaults()

@@ -2695,7 +2695,7 @@ yiggle_hive:
       navigation: 'Withdrawal'
       settled: 'The withdrawal is settled.'
       notice:
-        withdrew: 'The customer withdrew from this purchase on %date%. Refund what comes back in time, in the EU within 14 days and with the delivery.'
+        withdrew: 'The customer withdrew from this purchase on %date%. Refund what comes back within the time that your terms and the law of the customer''s country give.'
         words: 'They wrote: “%words%”'
         excluded: 'Not to withdraw from: %products%.'
         settle: 'Mark as settled'

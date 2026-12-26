@@ -31,6 +31,7 @@ final readonly class WithdrawalMailContext implements MailContextProviderInterfa
         private OrderedGoods $goods,
         private FormLocaleInterface $locale,
         private UrlGeneratorInterface $urls,
+        private WithdrawalCountries $countries,
     ) {
     }
 
@@ -54,7 +55,7 @@ final readonly class WithdrawalMailContext implements MailContextProviderInterfa
     private function url(SubmissionInterface $submission, string $locale): ?string
     {
         $order = $this->orders->findBySubmission($submission);
-        if ($order === null || ! $this->goods->hasItems($order) || $this->forms->idFor(WithdrawalFormKind::KEY, $locale) === null) {
+        if ($order === null || ! $this->countries->includes($order->getCustomer()->country) || ! $this->goods->hasItems($order) || $this->forms->idFor(WithdrawalFormKind::KEY, $locale) === null) {
             return null;
         }
         try {

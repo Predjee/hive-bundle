@@ -191,14 +191,19 @@ Money goes back from here, with *Refund*: a refund made in the other system does
 
 ## Let customers withdraw online
 
-A consumer in the EU may withdraw from an online purchase within 14 days, and a shop has to offer that online. Have
-your legal texts, the periods and the exceptions checked; the shop does not decide who may withdraw.
+Whether a customer may withdraw, for how long and who pays for sending back is the law of their country, or what you offer yourself. A consumer
+in the EU has 14 days for most online purchases, and a shop has to offer withdrawing online there. Hive names no period to your customers: write yours in the
+terms, or in a *Text / image* on the checkout with a rule on the country. Do you not need it where you sell? Then add no withdrawal form,
+and no link shows anywhere.
 
 1. *Sales > Withdrawal > Add*, give it a name and a language, and save. It asks a name, the order number, the email
    address and which products, and has a second step to confirm. A reason may not be required.
 2. Set the status to *Online*, once per language of your checkouts.
 3. Ask your developer to put `{{ hive_withdrawal_link() }}` in the footer of the site. The link is on the cart and in the
    mails about an order without that.
+
+Do you sell to countries with and without this right? With `shop.withdrawal_countries` only the customers of the countries you name get the link in the
+mails about their order. The cart and the footer keep it for everybody, as nobody has said where they live there.
 
 The customer gets a mail with what they sent and the date and time. A withdrawal with the number and the email address of
 an order shows on that order, under *Sales > Orders > To do*, until you choose *Mark as settled* or refund all of

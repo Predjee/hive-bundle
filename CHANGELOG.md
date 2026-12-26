@@ -33,6 +33,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   now takes *Files to attach*. A *Text / image* in a form can be folded. See [Selling by the rules](docs/user/selling-rules.md).
 - **The price per kilo, litre or metre**, beside the price in lists and on the product's page.
 - **On a phone the whole order is right above the last button**, with delivery in it, instead of on top.
+- `shop.withdrawal_countries` offers withdrawing only where customers have that right, for shops that sell in and outside the EU.
 - `shop.lowest_price_days` and `shop.price_units`, for markets with other habits.
 - **More answers to ask for.** What the business settings say (`BusinessProfileInterface`), who is in a group of contacts (`ContactGroupsInterface`),
   what somebody sent (`ContactSubmissionsInterface`), the invoices of an order (`InvoiceLinksInterface`), how far it is (`DeliveriesInterface`) and

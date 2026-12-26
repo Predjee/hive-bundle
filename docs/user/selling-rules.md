@@ -5,6 +5,9 @@
 
 This page is no legal advice. Laws differ per country and change; have your texts, terms and checkout checked for every country you sell to.
 
+Whoever runs the shop writes the terms and the notices; Hive ships none, as they differ per shop and per country. What it does is show and send yours
+to the right customers, and say what is missing.
+
 Hive does not tie your shop to the law of one country. It knows where you sell, from *Who you sell to* in the
 [business settings](shop-settings.md) and the countries under *Sales > Delivery*. `bin/adminconsole yiggle:hive:check` compares the shop with the
 rules it knows for those countries, and says for which it knows none. The rules of the EU, Iceland, Liechtenstein and Norway are built in, also
