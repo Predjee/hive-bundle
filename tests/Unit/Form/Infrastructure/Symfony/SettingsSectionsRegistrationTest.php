@@ -22,6 +22,7 @@ use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormOfKindAddForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
@@ -82,7 +83,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         FormsList::class, SubmissionsList::class, UnconfirmedSubmissionsList::class, FailedMessagesList::class,
     ];
 
-    private const array CORE_FORMS = [FormAddForm::class, FormStepsForm::class, HouseStyleForm::class];
+    private const array CORE_FORMS = [FormAddForm::class, FormOfKindAddForm::class, FormStepsForm::class, HouseStyleForm::class];
 
     /**
      * @return iterable<string, array{bool}>

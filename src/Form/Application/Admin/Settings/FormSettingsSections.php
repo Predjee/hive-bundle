@@ -39,14 +39,17 @@ final readonly class FormSettingsSections
      */
     public function read(FormInterface $form): array
     {
-        $values = [];
-        foreach ($this->available() as $section) {
-            if ($this->canView($section)) {
-                $values = [...$values, ...$section->read($form)];
-            }
-        }
+        return self::valuesOf($form, array_filter($this->available(), $this->canView(...)));
+    }
 
-        return $values;
+    /**
+     * What the user may set on another form as well.
+     *
+     * @return array<string, mixed>
+     */
+    public function readEditable(FormInterface $form): array
+    {
+        return self::valuesOf($form, array_filter($this->available(), fn (FormSettingsSectionInterface $section): bool => $this->canView($section) && $this->canEdit($section)));
     }
 
     /**
@@ -159,6 +162,16 @@ final readonly class FormSettingsSections
         }
 
         return $summaries;
+    }
+
+    /**
+     * @param array<int, FormSettingsSectionInterface> $sections
+     *
+     * @return array<string, mixed>
+     */
+    private static function valuesOf(FormInterface $form, array $sections): array
+    {
+        return array_merge([], ...array_values(array_map(static fn (FormSettingsSectionInterface $section): array => $section->read($form), $sections)));
     }
 
     private function publishBlock(FormInterface $form, bool $goingOnline): ?InvalidFormDefinition

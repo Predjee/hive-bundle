@@ -16,12 +16,14 @@ import EmptyStateTableAdapter from './shared/EmptyStateTableAdapter';
 import RecordListView from './shared/records/RecordListView';
 import SaveBarToolbarAction from './shared/settings/SaveBarToolbarAction';
 import SettingsDocument from './shared/settings/SettingsDocument';
+import ChoiceCardsField from './shared/ChoiceCardsField';
 import ViewLinkField from './shared/ViewLinkField';
 import { registerShop } from './shop';
 import { registerSubmission } from './submission';
 import { registerTax } from './tax';
 
 fieldRegistry.add('hive_view_link', ViewLinkField);
+fieldRegistry.add('hive_choice_cards', ChoiceCardsField);
 fieldRegistry.add('hive_brand_preview', BrandPreviewField);
 viewRegistry.add('yiggle_hive.settings_document', SettingsDocument);
 viewRegistry.add('yiggle_hive.record_list', RecordListView);

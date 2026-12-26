@@ -46,6 +46,7 @@ final class TranslationKeysTest extends TestCase
     private const array NOT_TRANSLATED = [
         'yiggle_hive.commerce.invoice.search_resource',
         'yiggle_hive.test_mail',
+        'yiggle_hive.copy_form',
     ];
 
     private static ?string $code = null;

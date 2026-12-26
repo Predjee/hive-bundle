@@ -4,6 +4,7 @@ import StepsBuilder from './builder/StepsBuilder';
 import ConditionBlockPreviewTransformer from './ConditionBlockPreviewTransformer';
 import MoneyBlockPreviewTransformer from './MoneyBlockPreviewTransformer';
 import ConditionBuilder from './ConditionBuilder';
+import CopyFormToolbarAction from './CopyFormToolbarAction';
 import FormPreviewToolbarAction from './FormPreviewToolbarAction';
 import MoneySetting from './builder/MoneySetting';
 import OptionCapacityField from './builder/OptionCapacityField';
@@ -26,6 +27,7 @@ export function registerForm() {
   viewRegistry.add('yiggle_hive.form_overview', FormOverview);
   viewRegistry.add('yiggle_hive.forms_workspace', FormsView);
   formToolbarActionRegistry.add('yiggle_hive.form_preview', FormPreviewToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.copy_form', CopyFormToolbarAction);
   blockPreviewTransformerRegistry.add('hive_condition', new ConditionBlockPreviewTransformer(), 2048);
   blockPreviewTransformerRegistry.add('hive_money', new MoneyBlockPreviewTransformer(), 512);
   Object.entries(FORM_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => {

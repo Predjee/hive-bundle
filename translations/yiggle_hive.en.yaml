@@ -64,6 +64,25 @@ yiggle_hive:
       vat: VAT
       tax: tax
   form:
+    template:
+      step:
+        contact: 'Your message'
+        your_details: 'Your details'
+        extra: 'Anything else?'
+        your_request: 'Your request'
+        newsletter: 'Newsletter'
+      field:
+        first_name: 'First name'
+        last_name: 'Last name'
+        email: 'Email address'
+        phone: 'Phone number'
+        message: 'Your message'
+        remarks: 'What should we know?'
+        request: 'What can we do for you?'
+        wanted_by: 'When do you need it?'
+        attachment: 'Add a file'
+        company: 'Company'
+        mail_consent: 'Yes, send me news by email. I can stop this at any time.'
     validation:
       age:
         min: 'The minimum age is %age% years.'

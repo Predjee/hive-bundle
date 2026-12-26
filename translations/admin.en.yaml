@@ -17,6 +17,32 @@ yiggle_hive:
   navigation:
     settings: 'Hive settings'
   form:
+    template:
+      choose: 'What is the form for?'
+      blank:
+        label: 'An empty form'
+        description: 'You add every question yourself.'
+      contact:
+        label: Contact
+        description: 'Name, email address, phone number and a message.'
+      registration:
+        label: Registration
+        description: 'Sign up for an event, a course or a membership, in two steps.'
+      quote:
+        label: 'Request for a quote'
+        description: 'What somebody needs, when, with a file, and who they are.'
+      newsletter:
+        label: Newsletter
+        description: 'An email address, with permission to send mailings.'
+    copy:
+      button: Duplicate
+      title: 'Duplicate this form'
+      name: 'Name of the copy'
+      proposal: '{title} (copy)'
+      help: 'The copy has the same questions and settings and starts as a draft. Submissions stay with this form. A webhook gets a new secret.'
+      confirm: Duplicate
+      done: 'This is the copy. It is a draft.'
+      save_first: 'Save your changes first: the copy is made of the saved form.'
     kind:
       form: 'Form'
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
@@ -106,7 +132,7 @@ yiggle_hive:
         invalid_color: 'Choose a colour from the colour picker.'
       add:
         title: 'New form'
-        info: 'Give the form a name. You add steps and fields right after saving.'
+        info: 'Name the form and choose what it starts with. You can change every question afterwards.'
       general:
         title: 'General'
         info: 'The name, language and whether visitors can see the form.'

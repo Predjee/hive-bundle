@@ -70,7 +70,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
             $this->viewBuilderFactory
                 ->createFormViewBuilder(self::addView($key) . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_ADD)
+                ->setFormKey(FormAdminKeys::FORM_ADD_OF_KIND)
                 ->setTabTitle('yiggle_hive.form.tabs.settings')
                 ->addRequestParameters([
                     'kind' => $key,

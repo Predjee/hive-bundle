@@ -17,6 +17,32 @@ yiggle_hive:
   navigation:
     settings: 'Hive-instellingen'
   form:
+    template:
+      choose: 'Waar is het formulier voor?'
+      blank:
+        label: 'Een leeg formulier'
+        description: 'Je voegt alle vragen zelf toe.'
+      contact:
+        label: Contact
+        description: 'Naam, e-mailadres, telefoonnummer en een bericht.'
+      registration:
+        label: Aanmelding
+        description: 'Aanmelden voor een evenement, cursus of lidmaatschap, in twee stappen.'
+      quote:
+        label: Offerteaanvraag
+        description: 'Wat iemand nodig heeft en wanneer, met een bestand, en wie het is.'
+      newsletter:
+        label: Nieuwsbrief
+        description: 'Een e-mailadres, met toestemming om mailings te sturen.'
+    copy:
+      button: Dupliceren
+      title: 'Dit formulier dupliceren'
+      name: 'Naam van de kopie'
+      proposal: '{title} (kopie)'
+      help: 'De kopie heeft dezelfde vragen en instellingen en begint als concept. Inzendingen blijven bij dit formulier. Een webhook krijgt een nieuw geheim.'
+      confirm: Dupliceren
+      done: 'Dit is de kopie. Hij staat op concept.'
+      save_first: 'Sla je wijzigingen eerst op: de kopie wordt gemaakt van het opgeslagen formulier.'
     kind:
       form: 'Formulier'
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
@@ -106,7 +132,7 @@ yiggle_hive:
         invalid_color: 'Kies een kleur met de kleurkiezer.'
       add:
         title: 'Nieuw formulier'
-        info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'
+        info: 'Geef het formulier een naam en kies waarmee het begint. Elke vraag kun je daarna nog aanpassen.'
       general:
         title: 'Algemeen'
         info: 'De naam, de taal en of bezoekers het formulier zien.'

@@ -9,11 +9,11 @@ const h = React.createElement;
 /**
  * Native radio buttons, so arrow keys move between them.
  *
- * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, help?: string, icon?: string}>}} props
+ * @param {{name: string, legend: string, hideLegend?: boolean, value: *, choices: Array<{value: *, label: string, help?: string, icon?: string}>}} props
  */
-export default function ChoiceCards({ name, legend, value, choices, disabled = false, describedBy, onChange }) {
-  return h('fieldset', { className: styles.choices, 'aria-describedby': describedBy },
-    h('legend', { className: fieldStyles.label }, legend),
+export default function ChoiceCards({ name, legend, hideLegend = false, value, choices, disabled = false, describedBy, onChange }) {
+  return h('fieldset', { className: styles.choices, 'aria-describedby': describedBy, 'aria-label': hideLegend ? legend : undefined },
+    hideLegend ? null : h('legend', { className: fieldStyles.label }, legend),
     choices.map((choice) => h('label', { key: String(choice.value), className: styles.choice },
       h('input', {
         type: 'radio',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\UserInterface\Admin\Resource;
 
+use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -20,6 +21,7 @@ final readonly class FormResource implements \JsonSerializable
         public array $steps,
         public int $revision = 1,
         private FormSettingsResource $settings = new FormSettingsResource(),
+        public string $kind = DefaultFormKind::KEY,
     ) {
     }
 
@@ -31,6 +33,7 @@ final readonly class FormResource implements \JsonSerializable
             steps: array_map(StepResource::fromEntity(...), $form->formSteps()->ordered()),
             revision: $form->getRevision(),
             settings: $settings,
+            kind: $form->getKind(),
         );
     }
 
@@ -46,6 +49,7 @@ final readonly class FormResource implements \JsonSerializable
             ...$this->settings->toArray(),
             'id' => $this->id,
             'title' => $this->title,
+            'kind' => $this->kind,
             'steps' => $this->steps,
             'revision' => $this->revision,
         ];

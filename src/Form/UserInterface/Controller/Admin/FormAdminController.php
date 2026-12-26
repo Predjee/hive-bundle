@@ -26,6 +26,7 @@ use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Template\FormTemplates;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormResource;
@@ -58,7 +59,7 @@ final class FormAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function postAction(Request $request, #[MapRequestPayload] FormAggregateInput $input): JsonResponse
     {
-        $form = $this->write(new CreateFormMessage($input, $request->toArray(), $request->query->getString('kind', DefaultFormKind::KEY)));
+        $form = $this->write(new CreateFormMessage($input, $request->toArray(), $request->query->getString('kind', DefaultFormKind::KEY), $request->getPayload()->getString('template', FormTemplates::BLANK)));
 
         return $this->json($this->resource($form), 201);
     }

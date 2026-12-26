@@ -53,6 +53,7 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
                 ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
                 ->setOption('toolbarActions', [...$this->permissions->actions([
                     PermissionTypes::EDIT => 'sulu_admin.save',
+                    PermissionTypes::ADD => 'yiggle_hive.copy_form',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
                 ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
@@ -84,6 +85,7 @@ final readonly class FormEditTabs implements FormViewConfiguratorInterface
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
                 ->addToolbarActions([...$this->permissions->actions([
                     PermissionTypes::EDIT => HiveAdminKeys::SAVE_BAR_ACTION,
+                    PermissionTypes::ADD => 'yiggle_hive.copy_form',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
                 ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)

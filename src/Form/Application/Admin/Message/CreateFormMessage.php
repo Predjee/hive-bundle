@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Message;
 
 use Yiggle\Hive\Form\Application\Admin\FormAggregateInput;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Template\FormTemplates;
 
 /**
  * The handler returns the new form.
@@ -21,6 +22,7 @@ final readonly class CreateFormMessage
         public FormAggregateInput $input,
         public array $payload = [],
         public string $kind = DefaultFormKind::KEY,
+        public string $template = FormTemplates::BLANK,
     ) {
     }
 }

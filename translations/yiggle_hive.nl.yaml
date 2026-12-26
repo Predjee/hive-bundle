@@ -64,6 +64,25 @@ yiggle_hive:
       vat: btw
       tax: belasting
   form:
+    template:
+      step:
+        contact: 'Je bericht'
+        your_details: 'Je gegevens'
+        extra: 'Nog iets?'
+        your_request: 'Je aanvraag'
+        newsletter: 'Nieuwsbrief'
+      field:
+        first_name: 'Voornaam'
+        last_name: 'Achternaam'
+        email: 'E-mailadres'
+        phone: 'Telefoonnummer'
+        message: 'Je bericht'
+        remarks: 'Wat moeten we weten?'
+        request: 'Wat kunnen we voor je doen?'
+        wanted_by: 'Wanneer heb je het nodig?'
+        attachment: 'Voeg een bestand toe'
+        company: 'Bedrijf'
+        mail_consent: 'Ja, stuur me nieuws per e-mail. Ik kan dit altijd stoppen.'
     validation:
       age:
         min: 'De minimale leeftijd is %age% jaar.'

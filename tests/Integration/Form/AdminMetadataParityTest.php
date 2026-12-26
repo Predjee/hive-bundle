@@ -15,7 +15,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountAmountFields;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
@@ -56,7 +55,7 @@ final class AdminMetadataParityTest extends TestCase
      */
     public static function formKeys(): iterable
     {
-        foreach (['hive_form_add', 'hive_form_steps', 'hive_discount_code_details'] as $key) {
+        foreach (['hive_form_steps', 'hive_discount_code_details'] as $key) {
             yield $key => [$key];
         }
     }
@@ -165,7 +164,7 @@ final class AdminMetadataParityTest extends TestCase
 
     private function formLoader(TranslatorInterface $translator = new IdentityTranslator()): SettingsScreenMetadataLoader
     {
-        $forms = [new FormAddForm(), new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
+        $forms = [new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
 
         return new SettingsScreenMetadataLoader(
             [new AdminFormScreens(new ServiceLocator(array_combine(

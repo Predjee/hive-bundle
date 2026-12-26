@@ -36,6 +36,9 @@ use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FieldCapabilityRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormTemplateStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\StarterFields;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
@@ -54,6 +57,8 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\FormTrashItemHandler;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
+use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormCopy;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\CopyFormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormListAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
@@ -255,6 +260,12 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(FormKindRules::class)
         ->autowire();
+    $services->set(StarterFields::class);
+    $services->set(FormTemplateStarter::class);
+    $services->set(FormStarter::class);
+    $services->set(FormCopy::class);
+    $services->set(CopyFormAdminController::class)
+        ->tag('controller.service_arguments');
     $services->set(FormKindStarter::class)
         ->autowire();
 

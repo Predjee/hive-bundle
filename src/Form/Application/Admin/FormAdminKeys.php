@@ -25,6 +25,8 @@ final class FormAdminKeys
      */
     public const string FORM_ADD = 'hive_form_add';
 
+    public const string FORM_ADD_OF_KIND = 'hive_form_add_of_kind';
+
     public const string FORM_STEPS = 'hive_form_steps';
 
     public const string LIST_VIEW = 'yiggle_hive.forms_list';

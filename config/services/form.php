@@ -33,6 +33,9 @@ use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\Structure\FieldCapabilityRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindRules;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\FormTemplateStarter;
+use Yiggle\Hive\Form\Application\Admin\Structure\StarterFields;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
@@ -74,6 +77,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Security\SuluFormAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
+use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormCopy;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -205,7 +209,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(AdminConditionParser::class);
         $services->set(FieldCapabilityRules::class);
         $services->set(FormKindRules::class);
+        $services->set(FormCopy::class);
+        $services->set(FormStarter::class);
+        $services->set(StarterFields::class);
         $services->set(FormKindStarter::class);
+        $services->set(FormTemplateStarter::class);
         $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(FormAggregateUpdater::class);

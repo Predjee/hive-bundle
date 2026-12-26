@@ -258,12 +258,13 @@ final class ContextAdminsTest extends TestCase
     {
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT));
 
-        self::assertSame(['sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
-        self::assertSame(['sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
+        self::assertSame(['yiggle_hive.copy_form', 'sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
+        self::assertSame(['yiggle_hive.copy_form', 'sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
         self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
 
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getOption('addView'), 'The forms workspace offers no add.');
+        self::assertNotContains('yiggle_hive.copy_form', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
         self::assertNotContains('yiggle_hive.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
     }
 
