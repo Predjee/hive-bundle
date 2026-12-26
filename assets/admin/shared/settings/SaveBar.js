@@ -8,8 +8,11 @@ import styles from './SaveBar.scss';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
 
-/** Right after a save the status briefly shows a tick. */
-export default function SaveBar({ state, changedCount, saving, justSaved, onSave, onUndo }) {
+/**
+ * Right after a save the status briefly shows a tick. `saveLabel` names another primary action, `canSave` allows it without
+ * changes, and `secondary` is another way to save: `{ label, onClick }`.
+ */
+export default function SaveBar({ state, changedCount, saving, justSaved, onSave, onUndo, saveLabel = null, canSave = false, secondary = null }) {
   const dirty = changedCount > 0;
 
   return h('div', {
@@ -25,11 +28,12 @@ export default function SaveBar({ state, changedCount, saving, justSaved, onSave
     translate(state.key, state.parameters)),
   h('div', { className: styles.actions },
     dirty && !saving ? h(Button, { variant: 'secondary', onClick: onUndo }, t('undo')) : null,
+    dirty && secondary ? h(Button, { variant: 'secondary', disabled: saving, onClick: secondary.onClick }, secondary.label) : null,
     h(Button, {
       variant: 'primary',
       icon: saving ? null : 'check',
-      disabled: !dirty || saving,
+      disabled: (!dirty && !canSave) || saving,
       'aria-busy': saving ? 'true' : undefined,
       onClick: onSave,
-    }, translate('sulu_admin.save'))));
+    }, saveLabel ?? translate('sulu_admin.save'))));
 }

@@ -18,9 +18,9 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceLayoutAuthors;
 use Yiggle\Hive\Tests\Support\Invoicing\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Shared\FixedEditors;
 
 final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
 {
@@ -59,7 +59,7 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
                 'id' => $first->getId(),
                 'number' => 1,
                 'savedAt' => '2027-03-01T09:00:00+00:00',
-                'savedBy' => FixedInvoiceLayoutAuthors::EDITOR_NAME,
+                'savedBy' => FixedEditors::EDITOR_NAME,
                 'houseStyleOnly' => false,
                 'invoices' => 2,
                 'current' => false,
@@ -172,7 +172,7 @@ final class InvoiceLayoutVersionsAdminFunctionalTest extends FunctionalTestCase
         ];
 
         $layout = new InvoiceLayout(CurrentInvoiceLayout::STANDARD_NAME, new \DateTimeImmutable('2027-03-01 09:00'));
-        $first = $layout->saveVersion(InvoiceLayoutDefinition::fromArray($withGoneBlock), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), FixedInvoiceLayoutAuthors::EDITOR, new \DateTimeImmutable('2027-03-01 09:00'));
+        $first = $layout->saveVersion(InvoiceLayoutDefinition::fromArray($withGoneBlock), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), FixedEditors::EDITOR, new \DateTimeImmutable('2027-03-01 09:00'));
         $this->em->persist($layout);
         $this->em->flush();
         $second = $layout->saveVersion(StandardInvoiceLayout::definition(), null, StandardInvoiceLayout::brand(), InvoiceFixtures::anyBlock(), 99, new \DateTimeImmutable('2027-03-02 09:00'));

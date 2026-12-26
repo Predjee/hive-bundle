@@ -6,6 +6,7 @@ import MoneyBlockPreviewTransformer from './MoneyBlockPreviewTransformer';
 import ConditionBuilder from './ConditionBuilder';
 import CopyFormToolbarAction from './CopyFormToolbarAction';
 import FormPreviewToolbarAction from './FormPreviewToolbarAction';
+import FormSaveBarToolbarAction from './FormSaveBarToolbarAction';
 import MoneySetting from './builder/MoneySetting';
 import OptionCapacityField from './builder/OptionCapacityField';
 import { MONEY_SETTING, SWITCH_SETTING } from './builder/settingsGroups';
@@ -16,6 +17,7 @@ import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry'
 import { FORM_SETTINGS_EXTENSIONS } from './settings/formSettingsExtensions';
 import PlacesLine from './settings/PlacesLine';
 import UuidField from './UuidField';
+import FormVersionsToolbarAction from './versions/FormVersionsToolbarAction';
 
 export function registerForm() {
   fieldRegistry.add('hive_condition', ConditionBuilder);
@@ -28,6 +30,8 @@ export function registerForm() {
   viewRegistry.add('yiggle_hive.forms_workspace', FormsView);
   formToolbarActionRegistry.add('yiggle_hive.form_preview', FormPreviewToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.copy_form', CopyFormToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.form_save_bar', FormSaveBarToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.form_versions', FormVersionsToolbarAction);
   blockPreviewTransformerRegistry.add('hive_condition', new ConditionBlockPreviewTransformer(), 2048);
   blockPreviewTransformerRegistry.add('hive_money', new MoneyBlockPreviewTransformer(), 512);
   Object.entries(FORM_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => {

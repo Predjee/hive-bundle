@@ -2,20 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout;
+namespace Yiggle\Hive\Shared\Infrastructure\Sulu\Security;
 
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authentication\UserRepositoryInterface;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 
 /**
  * @internal
  */
-final readonly class SuluInvoiceLayoutAuthors implements InvoiceLayoutAuthorsInterface
+final readonly class SuluEditors implements EditorsInterface
 {
     public function __construct(
         private UserRepositoryInterface $users,
+        private ?TokenStorageInterface $tokenStorage = null,
     ) {
+    }
+
+    #[\Override]
+    public function current(): ?int
+    {
+        $user = $this->tokenStorage?->getToken()?->getUser();
+
+        return $user instanceof UserInterface ? $user->getId() : null;
     }
 
     #[\Override]

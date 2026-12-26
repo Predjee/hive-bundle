@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Publishing\LiveForm;
 use Yiggle\Hive\Form\Application\Publishing\PublishBlockerInterface;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -31,6 +32,7 @@ final readonly class FormSettingsSections
         private iterable $sections = [],
         #[AutowireIterator(PublishBlockerInterface::class)]
         private iterable $publishBlockers = [],
+        private ?LiveForm $liveForm = null,
     ) {
     }
 
@@ -89,12 +91,13 @@ final readonly class FormSettingsSections
      * Every section is checked before any is written, so a refused save leaves the form untouched.
      *
      * @param array<string, mixed> $payload
+     * @param bool                 $goesLive whether visitors get changes that waited, which counts as going online
      * @throws SettingsAccessDenied
      */
-    public function write(FormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload, bool $goesLive = false): void
     {
         $editable = $this->editable($form, $payload);
-        $wasOnline = $form->isPublished();
+        $wasOnline = $form->isPublished() && ! $goesLive;
         $blockedBefore = $wasOnline && $this->publishBlock($form, false) !== null;
         foreach ($editable as $section) {
             $section->write($form, $payload);
@@ -166,7 +169,6 @@ final readonly class FormSettingsSections
 
     /**
      * @param array<int, FormSettingsSectionInterface> $sections
-     *
      * @return array<string, mixed>
      */
     private static function valuesOf(FormInterface $form, array $sections): array
@@ -176,8 +178,9 @@ final readonly class FormSettingsSections
 
     private function publishBlock(FormInterface $form, bool $goingOnline): ?InvalidFormDefinition
     {
+        $live = $this->liveForm?->of($form) ?? $form;
         foreach ($this->publishBlockers as $blocker) {
-            $block = $blocker->blocks($form, $goingOnline);
+            $block = $blocker->blocks($live, $goingOnline);
             if ($block !== null) {
                 return $block;
             }
@@ -206,7 +209,6 @@ final readonly class FormSettingsSections
 
     /**
      * @param list<FormSettingsSectionInterface> $sections
-     *
      * @return list<FormSettingsSectionInterface>
      */
     private static function ordered(array $sections): array

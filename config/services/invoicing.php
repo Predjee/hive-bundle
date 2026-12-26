@@ -8,7 +8,6 @@ use Dompdf\Dompdf;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListQueryInterface;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Channel\AsEInvoiceChannel;
@@ -39,7 +38,6 @@ use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceListQuery;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
-use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLayoutAuthors;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLogoSource;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceTextLocales;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
@@ -185,7 +183,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ]);
     }
     $services->alias(InvoiceLogoSourceInterface::class, SuluInvoiceLogoSource::class);
-    $services->alias(InvoiceLayoutAuthorsInterface::class, SuluInvoiceLayoutAuthors::class);
     $services->alias(InvoiceTextLocalesInterface::class, SuluInvoiceTextLocales::class);
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
     $services->load(

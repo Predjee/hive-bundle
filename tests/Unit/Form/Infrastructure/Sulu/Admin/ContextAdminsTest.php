@@ -255,7 +255,7 @@ final class ContextAdminsTest extends TestCase
     {
         $steps = $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.steps']);
 
-        self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $steps);
+        self::assertContains('yiggle_hive.form_save_bar', $steps);
         self::assertNotContains('sulu_admin.save', $steps);
     }
 

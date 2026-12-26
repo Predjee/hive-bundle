@@ -62,7 +62,7 @@ as keeping answers forever or a closing date that has passed. Without edit permi
 *Preview* in the toolbar of the *Settings* and *Steps & fields* tabs opens the saved form in a new tab, the way visitors see it
 on your site, inside a page with your site's layout, also when it is a draft, is full or closed, or is not on any page yet. A yellow *Preview* bar marks the page. You can click
 through every step, conditions and prices included; finishing shows the success screen but stores no submission and
-sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
+sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form, also what is not live yet. The preview opens on the
 website address of the admin's host and stays available in that browser for an hour.
 
 ## Building a form
@@ -179,8 +179,23 @@ field without a label, a name used twice, a rule pointing to a deleted field or 
 can never all be true, and a repeatable group without fields. Click a line to open that step or field. The bar only
 warns; when saving is refused, the reason appears in the same list, linked to the step or field it is about.
 
-Changes to an online form apply to new submissions as soon as you save. Once such a form has submissions, the
-builder says so above the steps. When someone else saved the form after you opened it, your save is refused with
+### Changing a form that is online
+
+The bar below the steps has two ways to save:
+
+- **Save, not live yet** keeps your change for yourself. Visitors go on with the version they had, and *Preview* shows yours. The builder, the list of
+  forms and the overview say that changes are waiting.
+- **Save and publish** shows visitors everything you saved. When all is saved already, the button is *Publish*.
+
+This is about the steps: questions, their prices and their conditions. Settings, emails and payment apply as soon as you save them.
+Somebody who is halfway through the form when you publish goes on with the new questions.
+
+*Versions* in the toolbar lists what visitors got before, with the date and who published it. *Put back* loads that version in the builder; look at
+it, and save or publish it as any other change. Choices from another source, such as products, are those of today. The last fifty versions are kept.
+
+### Working together
+
+When someone else saved the form after you opened it, your save is refused with
 *Someone else changed this form. Reload to see their changes.*, on every tab of the form, so nobody overwrites
 another editor's work by accident. Reload the form, then make your change again.
 

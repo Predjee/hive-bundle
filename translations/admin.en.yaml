@@ -18,6 +18,26 @@ yiggle_hive:
   navigation:
     settings: 'Hive settings'
   form:
+    save_bar:
+      draft: 'Save, not live yet'
+      publish: 'Save and publish'
+      publish_only: 'Publish'
+      waiting: 'Saved. Visitors do not see this yet.'
+    versions:
+      button: 'Versions'
+      title: 'Earlier versions'
+      help: 'Every time the questions of this form go live, that version is kept. Put one back to go on from there; nothing changes for visitors until you publish it.'
+      none: 'No versions yet: this form has not been online.'
+      number: 'Version {number}'
+      live: 'Live now'
+      unknown: 'From before versions were kept'
+      published: '{date} by {name}'
+      questions: '{count, plural, =0 {No fields} one {# field} other {# fields}}'
+      restore: 'Put back'
+      restore_number: 'Put back version {number}'
+      restored: 'Version {number} is ready. Look at the steps and save to keep it.'
+      save_first: 'Save or undo your changes first: putting back a version replaces all steps.'
+      close: 'Close'
     template:
       choose: 'What is the form for?'
       blank:
@@ -110,6 +130,7 @@ yiggle_hive:
           no_documents: 'The confirmation carries no files. In many countries customers must get your terms to keep: attach them to an extra text of the mail to the customer.'
         draft: 'The form is a draft: visitors cannot see it.'
         no_steps: 'The form has no questions yet.'
+        changes_waiting: 'There are changes visitors do not see yet. Publish them under Steps.'
         step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
         no_receivers: 'Nobody receives the mail for your organisation.'
         no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
@@ -245,7 +266,7 @@ yiggle_hive:
         known_is_one_of: 'includes one of'
         known_is_none_of: 'includes none of'
     builder:
-      live_form: 'This form is live. Changes apply to new submissions immediately.'
+      changes_waiting: 'Visitors still see the previous version. Look at your changes with Preview and publish them when they are ready. Settings, emails and payment do apply at once.'
       price_change_notice: '{count, plural, one {This applies to new orders. One earlier order keeps the price it paid.} other {This applies to new orders. # earlier orders keep the price they paid.}}'
       steps: Steps
       fields: 'Fields in this step'
@@ -613,6 +634,7 @@ yiggle_hive:
     status_needs_payment: 'Visitors pay online, so the form can only go online once a way of paying is ready. Choose one under Payment.'
     status_draft: Draft
     status_online: Online
+    status_waiting: 'Online, changes waiting'
     captcha: 'Ask for a captcha'
     captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
     locale: Language

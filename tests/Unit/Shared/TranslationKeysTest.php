@@ -48,6 +48,8 @@ final class TranslationKeysTest extends TestCase
         'yiggle_hive.commerce.invoice.search_resource',
         'yiggle_hive.test_mail',
         'yiggle_hive.copy_form',
+        'yiggle_hive.form_save_bar',
+        'yiggle_hive.form_versions',
     ];
 
     private static ?string $code = null;

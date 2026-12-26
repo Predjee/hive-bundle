@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Message;
 
 use Yiggle\Hive\Form\Application\Admin\FormAggregateInput;
+use Yiggle\Hive\Form\Application\Admin\Version\SaveAs;
 
 /**
  * The handler returns the form.
@@ -20,6 +21,7 @@ final readonly class ModifyFormMessage
         public string $uuid,
         public FormAggregateInput $input,
         public array $payload = [],
+        public ?SaveAs $as = null,
     ) {
     }
 }

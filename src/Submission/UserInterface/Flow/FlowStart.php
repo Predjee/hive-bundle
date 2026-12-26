@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\Hive\Form\Application\Publishing\LiveForm;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
@@ -21,18 +22,19 @@ final readonly class FlowStart
         private FlowReturnUrl $returnUrl,
         private FlowPrefill $prefill,
         private FlowEndStates $endStates,
+        private LiveForm $live,
     ) {
     }
 
     /**
-     * @param bool $preview an editor's preview: also unpublished or closed forms
+     * @param bool $preview an editor's preview: also unpublished or closed forms, and with the changes that wait
      *
      * @return FormInterface|SubmissionFlowResult the form whose steps show, or the result that replaces them
      */
     public function open(Request $request, string $id, bool $preview): FormInterface|SubmissionFlowResult
     {
-        $hiveForm = $this->forms->findByUuid($id);
-        if (! $hiveForm || (! $preview && ! $hiveForm->isPublished())) {
+        $hiveForm = $preview ? $this->forms->findByUuid($id) : $this->live->find($id);
+        if ($hiveForm === null) {
             return SubmissionFlowResult::notFound();
         }
 

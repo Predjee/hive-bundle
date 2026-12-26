@@ -12,13 +12,17 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * 0.14 to 1.0 in one migration, as every release ships at most one: a property of the catalogue that visitors do not see,
- * sales, and the forms of a discount as rows instead of a list in a column.
+ * sales, the forms of a discount as rows instead of a list in a column, and the versions of a form.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
  */
 final class Version20280501120000 extends AbstractMigration
 {
     private const string PROPERTIES = 'hive_catalog_attributes';
+
+    private const string FORMS = 'hive_forms';
+
+    private const string VERSIONS = 'hive_form_versions';
 
     private const string SALES = 'hive_shop_sales';
 
@@ -74,10 +78,48 @@ final class Version20280501120000 extends AbstractMigration
         ],
     ];
 
+    /**
+     * @var array<string, TableSpec>
+     */
+    private const array VERSION_TABLE = [
+        self::VERSIONS => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'form_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'number' => [Types::INTEGER, []],
+                'definition' => [Types::JSON, []],
+                'published_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'published_by' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'uniq_hive_form_versions_number' => ['form_uuid', 'number'],
+            ],
+            'indexes' => [
+                'idx_ae91a728455e54b1' => ['form_uuid'],
+            ],
+            'foreignKeys' => [
+                'fk_ae91a728455e54b1' => ['form_uuid', self::FORMS, 'uuid', 'CASCADE'],
+            ],
+        ],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 1.0: properties visitors do not see, sales, and the forms of a discount.';
+        return 'Yiggle Hive 1.0: properties visitors do not see, sales, the forms of a discount, and the versions of a form.';
     }
 
     #[\Override]
@@ -96,6 +138,17 @@ final class Version20280501120000 extends AbstractMigration
         }
         if (! $schema->hasTable(self::SALES)) {
             $to = MigrationSchema::withTables($to, self::TABLES, $this->tableOptions($schema->getTable(self::PROPERTIES)));
+        }
+        if (! $schema->hasTable(self::VERSIONS)) {
+            $to = MigrationSchema::withTables($to, self::VERSION_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));
+        }
+        if (! $schema->getTable(self::FORMS)->hasColumn('changes_waiting')) {
+            $to = MigrationSchema::withColumns($to, self::FORMS, [
+                'changes_waiting' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
+                    ]],
+            ]);
         }
         $discounts = array_filter(array_keys(self::DISCOUNTS), static fn (string $table): bool => $schema->hasTable($table) && $schema->getTable($table)->hasColumn('forms'));
         foreach ($discounts as $table) {

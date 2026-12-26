@@ -50,11 +50,12 @@
         "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\DynamicStepType",
         "Yiggle\\Hive\\Submission\\UserInterface\\Form\\Type\\RepeatableRowType",
         "Yiggle\\Hive\\Submission\\UserInterface\\Http\\ExportDownload",
-        "Yiggle\\Hive\\Submission\\UserInterface\\Preview\\FormPreviewAccess",
+        "Yiggle\\Hive\\Submission\\UserInterface\\Preview\\ShownForm",
         "Yiggle\\Hive\\Submission\\UserInterface\\Security\\SpamGuard"
     ],
     "Catalog": [],
     "Shop": [
+        "Yiggle\\Hive\\Form\\Application\\Publishing\\LiveForm",
         "Yiggle\\Hive\\Form\\Domain\\Model\\Step",
         "Yiggle\\Hive\\Form\\Domain\\Model\\StepField",
         "Yiggle\\Hive\\Notification\\Application\\Webhook\\Port\\OfferedWebhookEventsInterface",

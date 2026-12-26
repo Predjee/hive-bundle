@@ -16,7 +16,6 @@ use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountListRows;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
@@ -54,7 +53,6 @@ use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Support\Invoicing\FakeInvoiceLogoSource;
 use Yiggle\Hive\Tests\Support\Invoicing\FakePeppolAccessPoint;
-use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceLayoutAuthors;
 use Yiggle\Hive\Tests\Support\Invoicing\FixedInvoiceTextLocales;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Tax\FakeVatNumberRegistry;
@@ -143,8 +141,6 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(InvoiceLayoutVersionsAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(FixedInvoiceLayoutAuthors::class);
-    $services->alias(InvoiceLayoutAuthorsInterface::class, FixedInvoiceLayoutAuthors::class);
     $services->set(FakeInvoiceLogoSource::class);
     $services->alias(InvoiceLogoSourceInterface::class, FakeInvoiceLogoSource::class);
     $services->set(FixedInvoiceTextLocales::class);

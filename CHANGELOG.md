@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Changing a form while visitors use it.** *Save, not live yet* keeps your change in the preview until you press *Publish*. *Versions* shows what visitors
+  got before, when and by whom, and puts one back. An API client saves with `?action=draft` or `?action=publish`; without it a save goes live as before.
 - **From an empty install to a first order.** *Sales > Orders* says what to do while there is no order: who you are, a product with a price, how you
   deliver, a checkout online. Then it leads to the page with everything you sell.
 - `yiggle:hive:grant-rights` gives a role the rights of everything you switched on, so its menus show at once. `yiggle:hive:check` says when nobody

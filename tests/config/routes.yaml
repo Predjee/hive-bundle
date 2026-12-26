@@ -108,3 +108,7 @@ copy_form_admin_controller:
 submission_batch_admin_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionBatchAdminController.php
     type: attribute
+
+form_versions_admin_controller:
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormVersionsAdminController.php
+    type: attribute

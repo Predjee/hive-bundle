@@ -312,6 +312,7 @@ The money tables also exist when commerce is off, so switching it on needs no mi
 ```mermaid
 erDiagram
     hive_forms ||--o{ hive_steps : has
+    hive_forms ||--o{ hive_form_versions : "went live as"
     hive_steps ||--o{ hive_step_fields : places
     hive_step_fields ||--|| hive_fields : configures
     hive_forms ||--o{ hive_submission : receives
@@ -326,6 +327,7 @@ erDiagram
 | Table | Holds |
 |-------|-------|
 | `hive_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
+| `hive_form_versions` | The questions of a form every time they went live. While `hive_forms.changes_waiting` is set, visitors get the last one through `LiveForm` (ADR 078). |
 | `hive_steps`, `hive_step_fields`, `hive_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
 | `hive_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
 | `hive_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |

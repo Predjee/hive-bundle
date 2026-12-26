@@ -2,15 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tests\Support\Invoicing;
+namespace Yiggle\Hive\Tests\Support\Shared;
 
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLayoutAuthorsInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 
-final class FixedInvoiceLayoutAuthors implements InvoiceLayoutAuthorsInterface
+final class FixedEditors implements EditorsInterface
 {
     public const int EDITOR = 7;
 
     public const string EDITOR_NAME = 'Erin Editor';
+
+    #[\Override]
+    public function current(): int
+    {
+        return self::EDITOR;
+    }
 
     #[\Override]
     public function namesOf(array $userIds): array

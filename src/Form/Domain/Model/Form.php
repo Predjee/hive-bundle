@@ -17,6 +17,8 @@ use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 #[ORM\Table(name: 'hive_forms')]
 final class Form implements FormInterface
 {
+    use GoesLive;
+
     public const string RESOURCE_KEY = 'hive_forms';
 
     #[ORM\Id]
@@ -25,11 +27,6 @@ final class Form implements FormInterface
 
     #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private string $title = '';
-
-    #[ORM\Column(name: 'published', type: 'boolean', options: [
-        'default' => true,
-    ])]
-    private bool $published = true;
 
     /**
      * @var list<array<string, mixed>>|null
@@ -137,21 +134,6 @@ final class Form implements FormInterface
         $this->webhooks = $webhooks === [] ? null : array_map(static fn (Webhook $webhook): array => $webhook->toArray(), $webhooks);
 
         return $this;
-    }
-
-    public function isPublished(): bool
-    {
-        return $this->published;
-    }
-
-    public function publish(): void
-    {
-        $this->published = true;
-    }
-
-    public function unpublish(): void
-    {
-        $this->published = false;
     }
 
     public function getSubmissionSettings(): SubmissionSettings

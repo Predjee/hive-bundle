@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * @internal "Draft" or "Online" in the forms list, from `published`.
+ * @internal "Draft", "Online" or "Online, changes waiting" in the forms list, from `published`.
  */
 final readonly class FormStatusListColumn implements FormListColumnInterface
 {
@@ -22,7 +23,11 @@ final readonly class FormStatusListColumn implements FormListColumnInterface
     {
         return [
             'status' => $this->translator->trans(
-                $form->isPublished() ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft',
+                match (true) {
+                    Form::of($form)->hasChangesWaiting() => 'yiggle_hive.form.status_waiting',
+                    $form->isPublished() => 'yiggle_hive.form.status_online',
+                    default => 'yiggle_hive.form.status_draft',
+                },
                 domain: 'admin',
             ),
             'online' => $form->isPublished(),

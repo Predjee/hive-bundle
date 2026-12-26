@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { onSaveResult } from '../../shared/saveErrors';
 import { EmptyState, VisuallyHidden } from '../../shared/ui';
 import BuilderDialogs from './BuilderDialogs';
-import { LiveFormNotice, MoveWarning } from './BuilderNotices';
+import { ChangesWaitingNotice, MoveWarning } from './BuilderNotices';
 import { itemKey } from './builderFocus';
 import { t, tabId } from './builderParts';
 import { selectedStep } from './builderState';
@@ -66,7 +66,7 @@ class StepsBuilder extends React.Component {
 
     return h('div', { className: classes.builder, 'data-hive-screen': 'builder', ref: (root) => { this.root = root; } },
       h(VisuallyHidden, { as: 'div', role: 'status' }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
-      h(LiveFormNotice, { store }),
+      h(ChangesWaitingNotice, { store }),
       h(ProblemList, { store, builder, problems }),
       h('div', { className: classes.card },
         h(StepTabs, { store, builder, problems }),

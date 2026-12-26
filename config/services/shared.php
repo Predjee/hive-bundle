@@ -9,6 +9,7 @@ use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
@@ -31,6 +32,7 @@ use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\SuluHouseStyleAccess;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Security\SuluEditors;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\WebsitePaths;
@@ -104,6 +106,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // Read by the font choices of the house style through `service()`.
         $services->get(BrandFontValuesProvider::class)->public();
         $services->alias(HouseStyleAccessInterface::class, SuluHouseStyleAccess::class);
+        $services->set(SuluEditors::class);
+        $services->alias(EditorsInterface::class, SuluEditors::class);
         // The lists controllers read their field descriptors here instead of from Sulu's XML lists.
         $services->alias('yiggle_hive.admin.lists', AdminLists::class);
     }

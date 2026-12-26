@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Invoicing\UserInterface\Controller\Admin;
 
-use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,7 +12,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutInput;
 use Yiggle\Hive\Invoicing\Application\Admin\Input\InvoiceLayoutPreviewInput;
@@ -29,6 +27,7 @@ use Yiggle\Hive\Invoicing\UserInterface\Http\InvoicePreviewAccess;
 use Yiggle\Hive\Invoicing\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Invoicing\UserInterface\Http\NoInvoiceToPreviewResponse;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
@@ -45,7 +44,7 @@ final class InvoiceLayoutAdminController extends AbstractController
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly TranslatorInterface $translator,
         private readonly AdminCommands $commands,
-        private readonly ?TokenStorageInterface $tokenStorage = null,
+        private readonly EditorsInterface $editors,
     ) {
     }
 
@@ -64,11 +63,10 @@ final class InvoiceLayoutAdminController extends AbstractController
     #[RequiresPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(#[MapRequestPayload] InvoiceLayoutInput $input): JsonResponse
     {
-        $user = $this->tokenStorage?->getToken()?->getUser();
         try {
             $version = $this->commands->send(new SaveInvoiceLayoutMessage(
                 $input->definition,
-                $user instanceof UserInterface ? $user->getId() : null,
+                $this->editors->current(),
             ));
         } catch (InvalidInvoiceLayout $invalid) {
             throw RejectedInvoiceLayout::of($invalid);

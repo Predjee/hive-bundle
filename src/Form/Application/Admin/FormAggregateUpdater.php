@@ -21,9 +21,10 @@ final readonly class FormAggregateUpdater
     }
 
     /**
-     * @param array<string, mixed> $payload the raw request, for the settings sections
+     * @param array<string, mixed> $payload  the raw request, for the settings sections
+     * @param bool                 $goesLive whether visitors get changes that waited
      */
-    public function apply(FormInterface $form, FormAggregateInput $input, array $payload = []): void
+    public function apply(FormInterface $form, FormAggregateInput $input, array $payload = [], bool $goesLive = false): void
     {
         $form->rename($input->title);
 
@@ -31,6 +32,6 @@ final readonly class FormAggregateUpdater
             $this->structure->sync($form, array_values($input->steps));
         }
 
-        $this->sections->write($form, $payload);
+        $this->sections->write($form, $payload, $goesLive);
     }
 }

@@ -1,19 +1,15 @@
 import React from 'react';
-import { toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import { icon, iconButton, labelList, t } from './builderParts';
 import classes from './builder.scss';
 
 const h = React.createElement;
 
-/** Changes reach visitors as soon as they are saved, so a form with submissions says so. */
-export const LiveFormNotice = observer(function LiveFormNotice({ store }) {
-  const online = toJS(store.props.formInspector?.getValueByPath('/status')) === 'online';
-  if (!online || !(store.usage?.submissions > 0)) {
-    return null;
-  }
-
-  return h('p', { role: 'status', className: classes.liveForm }, t('live_form'));
+/** While saved changes are not live, what is here differs from what visitors see. */
+export const ChangesWaitingNotice = observer(function ChangesWaitingNotice({ store }) {
+  return store.props.formInspector?.getValueByPath('/changesWaiting') === true
+    ? h('p', { role: 'status', className: classes.liveForm }, t('changes_waiting'))
+    : null;
 });
 
 /** After a move, what depends on the field's old place: conditions, conditions it uses, and mails. */

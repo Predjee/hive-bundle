@@ -36,6 +36,8 @@ use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormTemplateStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\StarterFields;
+use Yiggle\Hive\Form\Application\Admin\Version\FormPublication;
+use Yiggle\Hive\Form\Application\Admin\Version\FormVersionList;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
@@ -53,10 +55,12 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
 use Yiggle\Hive\Form\Domain\Repository\FieldFormsInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormBrandRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormVersionRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineFieldForms;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\FormBrandRepository;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\FormRepository;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\FormVersionRepository;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeOptionSource;
@@ -175,6 +179,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(FormRepositoryInterface::class, FormRepository::class);
     $services->alias(FieldFormsInterface::class, DoctrineFieldForms::class);
     $services->alias(FormBrandRepositoryInterface::class, FormBrandRepository::class);
+    $services->alias(FormVersionRepositoryInterface::class, FormVersionRepository::class);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
@@ -223,6 +228,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(FormAggregateUpdater::class);
+        $services->set(FormPublication::class);
+        $services->set(FormVersionList::class);
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
         $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);

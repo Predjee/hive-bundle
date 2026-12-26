@@ -8,6 +8,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayout;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceLayoutVersion;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 
 /**
  * The saved versions of the installation's layout, to look at only: a version is never changed or removed.
@@ -19,7 +20,7 @@ final readonly class InvoiceLayoutVersions
     public function __construct(
         private InvoiceLayoutRepositoryInterface $layouts,
         private InvoiceRepositoryInterface $invoices,
-        private InvoiceLayoutAuthorsInterface $authors,
+        private EditorsInterface $editors,
     ) {
     }
 
@@ -37,7 +38,7 @@ final readonly class InvoiceLayoutVersions
         }
 
         $versions = $this->layouts->versionsOf($layout);
-        $names = $this->authors->namesOf(array_values(array_unique(array_filter(
+        $names = $this->editors->namesOf(array_values(array_unique(array_filter(
             array_map(static fn (InvoiceLayoutVersion $version): ?int => $version->getCreatedBy(), $versions),
             is_int(...),
         ))));

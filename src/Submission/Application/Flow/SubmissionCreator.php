@@ -35,7 +35,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
     public function create(FormInterface $form, SubmissionFlowData $data, string $currency, ?string $returnUrl = null): array
     {
         $submittedData = $this->submittedAnswers->of($form, $data);
-        $submission = new Submission(Form::of($form));
+        $submission = new Submission(Form::of($form)->original());
         $this->answers->record($submission, $form, $submittedData);
         $receipt = $this->priceCalculator->getReceipt($form, $submittedData);
         $submission->price($receipt->getTotalMinor(), $currency);

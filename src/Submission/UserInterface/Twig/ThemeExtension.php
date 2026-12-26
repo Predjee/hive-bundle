@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Twig;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
+use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
 
 /**
  * Every element renders a stable `hive-*` hook class (for the optional stylesheet and the JavaScript), followed by the
@@ -24,6 +26,7 @@ final class ThemeExtension extends AbstractExtension
         private readonly UrlGeneratorInterface $urls,
         #[Autowire(param: 'yiggle_hive.theme.classes')]
         private readonly array $classes = [],
+        private readonly ?RequestStack $requests = null,
     ) {
     }
 
@@ -56,6 +59,9 @@ final class ThemeExtension extends AbstractExtension
             $wiring = [
                 'data-' . $trigger . '-url-value' => $this->urls->generate('hive_receipt_preview', [
                     'id' => $formId,
+                    ...$this->requests?->getCurrentRequest()?->attributes->has(ShownForm::class) === true ? [
+                        ShownForm::PREVIEW_PARAMETER => 1,
+                    ] : [],
                 ]),
                 'data-' . $trigger . '-target' => 'form',
             ];

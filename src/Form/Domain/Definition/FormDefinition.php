@@ -44,6 +44,17 @@ final readonly class FormDefinition
     }
 
     /**
+     * Whether visitors get the same questions. What an option source offers changes by itself and does not count, nor does
+     * the order of the settings, which a database may change.
+     *
+     * @internal
+     */
+    public function asksTheSameAs(self $other): bool
+    {
+        return self::comparable($this->toArray()) === self::comparable($other->toArray());
+    }
+
+    /**
      * @return list<FieldDefinition>
      */
     public function fields(): array
@@ -86,6 +97,9 @@ final readonly class FormDefinition
     public function asForm(FormInterface $live): FormInterface
     {
         $form = new Form($live->getUuid(), $live->getKind());
+        if ($live instanceof Form) {
+            $form->copyOf($live);
+        }
         if (trim($live->getTitle()) !== '') {
             $form->rename($live->getTitle());
         }
@@ -102,6 +116,23 @@ final readonly class FormDefinition
         }
 
         return $form;
+    }
+
+    /**
+     * @param array<mixed> $values
+     *
+     * @return array<mixed>
+     */
+    private static function comparable(array $values): array
+    {
+        if (isset($values['optionSource'])) {
+            unset($values['options']);
+        }
+        if (! array_is_list($values)) {
+            ksort($values);
+        }
+
+        return array_map(static fn (mixed $value): mixed => \is_array($value) ? self::comparable($value) : $value, $values);
     }
 
     private static function stepOf(StepDefinition $definition): Step

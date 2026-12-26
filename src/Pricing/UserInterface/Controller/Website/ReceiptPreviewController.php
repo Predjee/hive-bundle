@@ -11,11 +11,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
-use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
+use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
@@ -25,22 +24,17 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final class ReceiptPreviewController extends AbstractController
 {
     public function __construct(
-        private readonly FormRepositoryInterface $formRepository,
+        private readonly ShownForm $shownForm,
         private readonly ReceiptResolver $receiptResolver,
         private readonly FlowPrefill $prefill,
         private readonly DiscountCodeCheck $discountCodes,
-        private readonly FormPreviewAccess $previewAccess,
         private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
 
     public function __invoke(Request $request, string $id): Response
     {
-        $form = $this->formRepository->findByUuid($id) ?? throw $this->createNotFoundException();
-
-        if (! $form->isPublished() && ! $this->previewAccess->allows($request, $form->getUuid())) {
-            throw $this->createNotFoundException();
-        }
+        $form = $this->shownForm->find($request, $id) ?? throw $this->createNotFoundException();
 
         if ($this->spamGuard?->allowPreview($request) === false) {
             return new Response('', Response::HTTP_TOO_MANY_REQUESTS);

@@ -17,6 +17,7 @@ use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\Hive\Submission\UserInterface\Preview\ShownForm;
 
 /**
  * Also when it is not published. A signed link from the admin opens it; finishing the preview stores and sends nothing.
@@ -69,6 +70,7 @@ final class FormPreviewController extends AbstractController
 
     private function preview(Request $request, string $id, string $url): Response
     {
+        $request->attributes->set(ShownForm::class, true);
         $result = $this->submissionFlow->run($request, $id, preview: true);
         if ($result->notFound) {
             throw $this->createNotFoundException();

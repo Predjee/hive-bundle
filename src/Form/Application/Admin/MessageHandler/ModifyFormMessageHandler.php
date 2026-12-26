@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\FormNotFound;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormRevisionConflict;
 use Yiggle\Hive\Form\Application\Admin\Message\ModifyFormMessage;
+use Yiggle\Hive\Form\Application\Admin\Version\FormPublication;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
@@ -26,6 +27,7 @@ final readonly class ModifyFormMessageHandler
         private FormAggregateUpdater $updater,
         private FormActivityLogInterface $activity,
         private FormPageCacheInvalidatorInterface $pageCache,
+        private FormPublication $publication,
     ) {
     }
 
@@ -38,7 +40,9 @@ final readonly class ModifyFormMessageHandler
             throw FormRevisionConflict::for($form->getUuid(), $expected, $form->getRevision());
         }
 
-        $this->updater->apply($form, $message->input, $message->payload);
+        $goesLive = $this->publication->begin($form, $message->as);
+        $this->updater->apply($form, $message->input, $message->payload, $goesLive);
+        $this->publication->complete($form);
         $form->bumpRevision();
         $this->activity->record(FormActivity::modified($form->getUuid(), $form->getTitle(), $message->payload));
         $this->pageCache->invalidate($form->getUuid());

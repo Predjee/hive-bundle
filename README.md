@@ -39,6 +39,8 @@ changes only come in a major release and are listed in
   form you have.
 - **Visual form builder:** steps as tabs, a searchable field list, settings next to the field, drag to reorder, a
   problems overview before saving and a preview as visitors see it.
+- **Work on a form while it is online:** save changes for later, preview them and publish when they are ready. Every version is kept and can be put
+  back.
 - **Fields:** text, choices, dates, file uploads, consent, content blocks, hidden values and repeatable groups.
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.

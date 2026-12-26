@@ -25,6 +25,7 @@ use Yiggle\Hive\Form\Application\Admin\Message\ModifyFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
+use Yiggle\Hive\Form\Application\Admin\Version\SaveAs;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 use Yiggle\Hive\Form\Application\Template\FormTemplates;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -85,7 +86,7 @@ final class FormAdminController extends AbstractController
     {
         $this->grantedForms->require($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT);
         try {
-            $form = $this->write(new ModifyFormMessage($id, $input, $request->toArray()));
+            $form = $this->write(new ModifyFormMessage($id, $input, $request->toArray(), SaveAs::tryFrom($request->query->getString('action'))));
         } catch (FormNotFound) {
             return $this->json([
                 'message' => 'Not found',

@@ -2,13 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Invoicing\Application\Admin\Layout;
+namespace Yiggle\Hive\Shared\Application\Admin\Security;
 
 /**
  * @internal
  */
-interface InvoiceLayoutAuthorsInterface
+interface EditorsInterface
 {
+    /**
+     * Null when nobody is logged in, such as in a command.
+     */
+    public function current(): ?int;
+
     /**
      * @param list<int> $userIds
      *

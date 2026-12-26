@@ -18,6 +18,26 @@ yiggle_hive:
   navigation:
     settings: 'Hive-instellingen'
   form:
+    save_bar:
+      draft: 'Opslaan, nog niet live'
+      publish: 'Opslaan en live zetten'
+      publish_only: 'Live zetten'
+      waiting: 'Opgeslagen. Bezoekers zien dit nog niet.'
+    versions:
+      button: 'Versies'
+      title: 'Eerdere versies'
+      help: 'Iedere keer dat de vragen van dit formulier live gaan, blijft die versie bewaard. Zet er een terug om ermee verder te werken; er verandert pas iets voor bezoekers als je het live zet.'
+      none: 'Nog geen versies: dit formulier is nog niet online geweest.'
+      number: 'Versie {number}'
+      live: 'Nu live'
+      unknown: 'Van voordat versies werden bewaard'
+      published: '{date} door {name}'
+      questions: '{count, plural, =0 {Geen velden} one {# veld} other {# velden}}'
+      restore: 'Zet terug'
+      restore_number: 'Zet versie {number} terug'
+      restored: 'Versie {number} staat klaar. Bekijk de stappen en sla op om hem te houden.'
+      save_first: 'Sla je wijzigingen eerst op of maak ze ongedaan: een versie terugzetten vervangt alle stappen.'
+      close: 'Sluiten'
     template:
       choose: 'Waar is het formulier voor?'
       blank:
@@ -110,6 +130,7 @@ yiggle_hive:
           no_documents: 'De bevestiging stuurt geen bestanden mee. In veel landen moet een klant je voorwaarden kunnen bewaren: zet ze als bijlage bij een extra tekst in de mail aan de klant.'
         draft: 'Het formulier is een concept: bezoekers zien het niet.'
         no_steps: 'Het formulier heeft nog geen vragen.'
+        changes_waiting: 'Er staan wijzigingen klaar die bezoekers nog niet zien. Zet ze live onder Stappen.'
         step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'
         no_receivers: 'Niemand ontvangt de mail voor je organisatie.'
         no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
@@ -245,7 +266,7 @@ yiggle_hive:
         known_is_one_of: 'bevat een van'
         known_is_none_of: 'bevat geen van'
     builder:
-      live_form: 'Dit formulier is live. Wijzigingen gelden direct voor nieuwe inzendingen.'
+      changes_waiting: 'Bezoekers zien nog de vorige versie. Bekijk je wijzigingen met Voorbeeld en zet ze live als ze klaar zijn. Instellingen, mails en betaling gelden wel meteen.'
       price_change_notice: '{count, plural, one {Dit geldt voor nieuwe bestellingen. Eén eerdere bestelling houdt de prijs die is betaald.} other {Dit geldt voor nieuwe bestellingen. # eerdere bestellingen houden de prijs die is betaald.}}'
       steps: Stappen
       fields: 'Velden in deze stap'
@@ -613,6 +634,7 @@ yiggle_hive:
     status_needs_payment: 'Bezoekers betalen online, dus het formulier kan pas online als er een betaalmanier klaar is. Kies er een onder Betaling.'
     status_draft: Concept
     status_online: Online
+    status_waiting: 'Online, wijzigingen wachten'
     captcha: 'Vraag om een captcha'
     captcha_info: 'Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld.'
     locale: Taal

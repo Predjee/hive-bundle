@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -31,6 +32,10 @@ final readonly class FormWarnings implements FormOverviewWarningsInterface
         $warnings = [];
         if (! $form->isPublished()) {
             $warnings[] = new OverviewWarning(self::PREFIX . 'draft', FormSettingsTab::SETTINGS, 'form.general');
+        }
+
+        if (Form::of($form)->hasChangesWaiting()) {
+            $warnings[] = new OverviewWarning(self::PREFIX . 'changes_waiting', OverviewWarning::STEPS_TAB);
         }
 
         if ($form->formSteps()->ordered() === []) {

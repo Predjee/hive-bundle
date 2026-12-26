@@ -39,6 +39,8 @@ use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormTemplateStarter;
 use Yiggle\Hive\Form\Application\Admin\Structure\StarterFields;
+use Yiggle\Hive\Form\Application\Admin\Version\FormPublication;
+use Yiggle\Hive\Form\Application\Admin\Version\FormVersionList;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
@@ -62,6 +64,7 @@ use Yiggle\Hive\Form\UserInterface\Controller\Admin\CopyFormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormListAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormVersionsAdminController;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
@@ -80,6 +83,7 @@ use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSnapshots;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenInterface;
@@ -125,6 +129,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestFormAccess;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Shared\FixedEditors;
 use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
@@ -167,6 +172,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestAccessDeniedListener::class);
 
     $services->alias(SecurityCheckerInterface::class, TestSecurityChecker::class);
+    $services->set(FixedEditors::class);
+    $services->alias(EditorsInterface::class, FixedEditors::class);
     $services->set(TestFormAccess::class);
     $services->alias(FormAccessInterface::class, TestFormAccess::class);
 
@@ -180,6 +187,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(UnavailableListServices::class);
 
     $services->set(RatingFieldTypeHandler::class);
+    $services->set(FormPublication::class);
+    $services->set(FormVersionList::class);
+    $services->set(FormVersionsAdminController::class)
+        ->tag('controller.service_arguments')
+        ->public();
     $services->set(WorkshopFormKind::class);
     $services->set(WorkshopOptionSource::class);
     $services->set(WorkshopCartLineSource::class)->public();
