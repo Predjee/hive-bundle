@@ -50,6 +50,22 @@ final readonly class MailBrandingResolver
         );
     }
 
+    /**
+     * For a mail that is about no form.
+     */
+    public function ofSite(?string $origin, string $locale): ResolvedMailBranding
+    {
+        $brand = $this->brands->resolve(new BrandContext(BrandChannel::Mail));
+
+        return new ResolvedMailBranding(
+            BrandMailTheme::of($brand),
+            $this->absolute($this->logoUrl($brand->logo, $locale), $origin),
+            $this->footerText,
+            $this->templates->html(null),
+            $this->templates->text(null),
+        );
+    }
+
     private function logoUrl(?BrandLogo $logo, string $locale): ?string
     {
         if ($logo?->mediaId !== null) {

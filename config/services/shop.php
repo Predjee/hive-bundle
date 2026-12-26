@@ -91,11 +91,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->remove($unused);
     }
     if ($config['shop']['selling']) {
-        $services->alias(SoldItemsInterface::class, SoldItems::class);
         $services->alias(SoldHereInterface::class, SoldHere::class);
         // The shop's own price filter takes the prices of connected shops in.
         $services->remove(ConnectedPrice::class);
     }
+    $services->alias(SoldItemsInterface::class, SoldItems::class);
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
     $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);
     $services->alias(CurrentCartInterface::class, RequestCart::class);

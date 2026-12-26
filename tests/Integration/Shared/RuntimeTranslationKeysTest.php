@@ -147,6 +147,8 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.crm.group.people.' => ['admin', ['name', 'email', 'stop_link']],
             'yiggle_hive.crm.group.download.' => ['admin', ['mailing', 'everybody', 'failed']],
             'yiggle_hive.crm.personal_data.' => ['admin', ['done', 'kept', 'stays']],
+            'yiggle_hive.account.orders.state.' => ['yiggle_hive', ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded', 'charged_back']],
+            'yiggle_hive.account.orders.delivery.' => ['yiggle_hive', ['sent', 'ready', 'picked_up']],
             'yiggle_hive.crm.activity.view.' => ['admin', ['all', 'orders']],
             'yiggle_hive.commerce.extra_payment.dialog.' => ['admin', ['done', 'on_its_way']],
             'yiggle_hive.mail.extra_payment.' => ['yiggle_hive', self::values(ExtraPaymentKind::cases())],

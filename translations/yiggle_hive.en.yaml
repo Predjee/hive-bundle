@@ -1,4 +1,51 @@
 yiggle_hive:
+  account:
+    title: 'My account'
+    hello: 'Hello %name%'
+    leave: 'Log out'
+    login:
+      title: 'Log in'
+      intro: 'Fill in the address you ordered or signed up with. We mail you a link, so you need no password.'
+      email: 'Email address'
+      button: 'Mail me a link'
+      sent: 'If we know this address, a mail with a link is on its way. The link works for 15 minutes.'
+      nothing: 'No mail? Look in your spam folder, or use the address you ordered with.'
+      again: 'Ask a new link'
+      busy: 'You asked for too many links. Try again in a quarter of an hour.'
+      invalid: 'This is not an email address. Check it for a typo.'
+      open: 'Log in'
+      expired: 'This link was used already or is too old.'
+    orders:
+      title: 'Orders'
+      empty: 'You have not ordered anything yet.'
+      pay: 'Pay now'
+      track: 'Follow the parcel'
+      invoice: 'Invoice %number%'
+      state:
+        placed: 'Not paid yet'
+        paid: 'Paid'
+        cancelled: 'Cancelled'
+        partially_refunded: 'Partly paid back'
+        refunded: 'Paid back'
+        charged_back: 'Payment reversed'
+      delivery:
+        sent: 'Sent'
+        ready: 'Ready for you'
+        picked_up: 'Picked up'
+    registrations:
+      title: 'What you sent us'
+    details:
+      title: 'My details'
+      email: 'You are logged in with %email%.'
+      mailing: 'You get mailings, as you said yes to: “%words%”.'
+      stop: 'Stop them'
+      data: 'Download everything we keep about you'
+    mail:
+      subject: 'Log in at %site%'
+      title: 'Log in'
+      text: 'Choose the button to log in. It works once, for %minutes% minutes.'
+      button: 'Log in'
+      not_you: 'Did you not ask for this? Then you need not do anything. Nobody gets in without this mail.'
   crm:
     mail_consent:
       title: 'Mailings'

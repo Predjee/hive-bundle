@@ -1,4 +1,51 @@
 yiggle_hive:
+  account:
+    title: 'Mijn account'
+    hello: 'Hallo %name%'
+    leave: 'Uitloggen'
+    login:
+      title: 'Inloggen'
+      intro: 'Vul het adres in waarmee je bestelde of je aanmeldde. We mailen je een link, dus je hebt geen wachtwoord nodig.'
+      email: 'E-mailadres'
+      button: 'Mail me een link'
+      sent: 'Als we dit adres kennen, is er een mail met een link onderweg. De link werkt 15 minuten.'
+      nothing: 'Geen mail? Kijk in je spammap, of gebruik het adres waarmee je bestelde.'
+      again: 'Nieuwe link vragen'
+      busy: 'Je vroeg te vaak om een link. Probeer het over een kwartier opnieuw.'
+      invalid: 'Dit is geen e-mailadres. Kijk of er een typefout in staat.'
+      open: 'Inloggen'
+      expired: 'Deze link is al gebruikt of te oud.'
+    orders:
+      title: 'Bestellingen'
+      empty: 'Je hebt nog niets besteld.'
+      pay: 'Nu betalen'
+      track: 'Pakket volgen'
+      invoice: 'Factuur %number%'
+      state:
+        placed: 'Nog niet betaald'
+        paid: 'Betaald'
+        cancelled: 'Geannuleerd'
+        partially_refunded: 'Deels terugbetaald'
+        refunded: 'Terugbetaald'
+        charged_back: 'Betaling teruggedraaid'
+      delivery:
+        sent: 'Verzonden'
+        ready: 'Ligt klaar'
+        picked_up: 'Opgehaald'
+    registrations:
+      title: 'Wat je ons stuurde'
+    details:
+      title: 'Mijn gegevens'
+      email: 'Je bent ingelogd met %email%.'
+      mailing: 'Je krijgt mailings, want je zei ja tegen: “%words%”.'
+      stop: 'Stoppen'
+      data: 'Alles downloaden wat we over je bewaren'
+    mail:
+      subject: 'Inloggen bij %site%'
+      title: 'Inloggen'
+      text: 'Kies de knop om in te loggen. Die werkt één keer, %minutes% minuten lang.'
+      button: 'Inloggen'
+      not_you: 'Vroeg je hier niet om? Dan hoef je niets te doen. Zonder deze mail komt niemand binnen.'
   crm:
     mail_consent:
       title: 'Mailings'

@@ -30,6 +30,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Report an order as sent from a warehouse or carrier | [Orders, stock and prices of another system](orders-elsewhere.md#sent) | Call `OrderHandlingInterface` |
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |
 | Keep contacts in another CRM than Sulu | [Contacts in another CRM](people-elsewhere.md) | Alias of `PeopleInterface` |
+| Add to the customer account, or use your own login | [The customer account](account.md) | `AccountSectionInterface`, alias of `CurrentCustomerInterface` |
 | Offer your PIM or shop in the installer | [Connecting another shop or stock](another-shop.md#offer-it-in-the-installer) | `InstallChoiceInterface` |
 | Import and export products in another file format | [Catalogue file formats](catalog-formats.md) | `CatalogFormatInterface` |
 | Add a change editors make to many products at once | [Bulk operations](bulk-operations.md) | `BulkOperationInterface` |

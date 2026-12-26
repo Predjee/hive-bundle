@@ -1,4 +1,43 @@
 {
+    "account/_details.html.twig": [
+        "details_email",
+        "details_mailing",
+        "details_data"
+    ],
+    "account/_link.html.twig": [
+        "account_link_label"
+    ],
+    "account/_orders.html.twig": [
+        "orders_title",
+        "order_row"
+    ],
+    "account/account.html.twig": [
+        "title",
+        "body",
+        "account_title",
+        "account_leave",
+        "account_sections"
+    ],
+    "account/login.html.twig": [
+        "title",
+        "body",
+        "login_title",
+        "login_sent",
+        "login_intro",
+        "login_form"
+    ],
+    "account/mail/login.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
+    "account/open.html.twig": [
+        "title",
+        "body",
+        "open_button",
+        "open_expired"
+    ],
     "catalog/_card.html.twig": [
         "card_picture",
         "card_name",

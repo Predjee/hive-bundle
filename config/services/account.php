@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
+use Sulu\Bundle\AudienceTargetingBundle\SuluAudienceTargetingBundle;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
+use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
+use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
+use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
+use Yiggle\Hive\Account\Domain\Repository\AccountKeyRepositoryInterface;
+use Yiggle\Hive\Account\Domain\Repository\ShownFormsInterface;
+use Yiggle\Hive\Account\Infrastructure\Doctrine\DoctrineAccountKeyRepository;
+use Yiggle\Hive\Account\Infrastructure\Doctrine\DoctrineShownForms;
+use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\ContactGroupRule;
+use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\LoggedInRule;
+use Yiggle\Hive\Account\Infrastructure\Symfony\LoginMailer;
+use Yiggle\Hive\Account\UserInterface\Website\CustomerByCookie;
+use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
+
+/*
+ * Account context: what a customer sees of what is theirs. Registers nothing while yiggle_hive.account.enabled is false.
+ */
+return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
+    /** @var array{enable_sulu: bool, crm: array{enabled: bool}, account: array{enabled: bool, days: int}} $config */
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.account.enabled', $config['account']['enabled']);
+    $builder->setParameter('yiggle_hive.account.days', $config['account']['days']);
+    if (! $config['account']['enabled']) {
+        return;
+    }
+    if (! $config['crm']['enabled']) {
+        throw new InvalidConfigurationException('"yiggle_hive.account.enabled" needs "yiggle_hive.crm.enabled: true": an account shows what belongs to a contact.');
+    }
+
+    $services = $container->services();
+    $services->defaults()
+        ->autowire()
+        ->autoconfigure();
+    $services->load('Yiggle\\Hive\\Account\\', '../../src/Account/')
+        ->exclude([
+            __DIR__ . '/../../src/Account/Domain/',
+            __DIR__ . '/../../src/Account/Application/Customer/Customer.php',
+            __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message}',
+            __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
+        ]);
+    $services->alias(AccountKeyRepositoryInterface::class, DoctrineAccountKeyRepository::class);
+    $services->alias(ShownFormsInterface::class, DoctrineShownForms::class);
+    $services->alias(LoginMailerInterface::class, LoginMailer::class);
+    $services->alias(CurrentCustomerInterface::class, CustomerByCookie::class);
+    // Enough for somebody who mistypes; too few to try a list of addresses or fill a mailbox.
+    foreach ([
+        LoginGuard::PER_VISITOR => 10,
+        LoginGuard::PER_ADDRESS => 4,
+    ] as $limiter => $max) {
+        $services->set($limiter, RateLimiterFactory::class)
+            ->args([
+                RateLimitPolicy::of($limiter, $max, 900),
+                service(RateLimitPolicy::STORAGE),
+                service('lock.factory'),
+            ]);
+    }
+    SetupCheckParameters::addQueuedMessages($builder, SendLoginLink::class);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Account/UserInterface/Controller/Website/']);
+    if (interface_exists(ScheduleProviderInterface::class)) {
+        $services->load('Yiggle\\Hive\\Account\\Infrastructure\\Scheduler\\', '../../src/Account/Infrastructure/Scheduler/');
+    }
+
+    if (! $config['enable_sulu']) {
+        return;
+    }
+    $services->load('Yiggle\\Hive\\Account\\Infrastructure\\Sulu\\Settings\\', '../../src/Account/Infrastructure/Sulu/Settings/');
+    if (\in_array(SuluAudienceTargetingBundle::class, (array) $builder->getParameter('kernel.bundles'), true)) {
+        foreach ([
+            LoggedInRule::ALIAS => LoggedInRule::class,
+            ContactGroupRule::ALIAS => ContactGroupRule::class,
+        ] as $alias => $rule) {
+            $services->set($rule)->tag('sulu.audience_target_rule', [
+                'alias' => $alias,
+            ]);
+        }
+    }
+};

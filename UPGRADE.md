@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.13 to 0.14
+
+### Steps
+
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration creates `hive_account_keys` and
+   `hive_account_shown_forms`, whether the account is on or not.
+2. **To let customers log in,** set `account.enabled: true`, route its message as in [Installation](docs/user/installation.md) and put
+   `{{ hive_account_link() }}` in the header of your site.
+
 ## 0.12 to 0.13
 
 ### Steps

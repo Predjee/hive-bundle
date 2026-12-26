@@ -1,0 +1,25 @@
+{#- What somebody ordered. Read `orders`, each with `reference`, `placedAt`, `lines`, `total`, `state`, `payUrl`, `delivery`,
+    `trackingUrl` and `invoices` (`number` and `url`). -#}
+{% block orders_title %}<h2 class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.orders.title'|trans({}, 'yiggle_hive') }}</h2>{% endblock %}
+{% if orders is empty %}
+    <p class="{{ hive_class('account_empty') }}">{{ 'yiggle_hive.account.orders.empty'|trans({}, 'yiggle_hive') }}</p>
+{% else %}
+    <ul class="{{ hive_class('account_rows') }}">
+        {% for order in orders %}<li class="{{ hive_class('account_row') }}">
+            {% block order_row %}<div class="{{ hive_class('account_row_main') }}">
+                <h3 class="{{ hive_class('account_row_title') }}">{{ order.lines|map((line) => line.description)|slice(0, 3)|join(', ') }}{% if order.lines|length > 3 %} …{% endif %}</h3>
+                <p class="{{ hive_class('account_row_detail') }}">{{ order.reference }} · <time datetime="{{ order.placedAt|date('c') }}">{{ order.placedAt|format_date('long', locale: app.locale) }}</time></p>
+                <p class="{{ hive_class('account_actions') }}">
+                    {% if order.payUrl %}<a class="{{ hive_class('button_primary') }}" href="{{ order.payUrl }}">{{ 'yiggle_hive.account.orders.pay'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+                    {% if order.trackingUrl %}<a href="{{ order.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.account.orders.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+                    {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ 'yiggle_hive.account.orders.invoice'|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
+                </p>
+            </div>
+            <div class="{{ hive_class('account_row_side') }}">
+                <strong>{{ order.total.minor|hive_money(order.total.currency, app.locale) }}</strong>
+                <span class="{{ hive_class('account_state') }}">{{ ('yiggle_hive.account.orders.state.' ~ order.state)|trans({}, 'yiggle_hive') }}</span>
+                {% if order.delivery and order.delivery != 'open' %}<span class="{{ hive_class('account_state') }}">{{ ('yiggle_hive.account.orders.delivery.' ~ order.delivery)|trans({}, 'yiggle_hive') }}</span>{% endif %}
+            </div>{% endblock %}
+        </li>{% endfor %}
+    </ul>
+{% endif %}

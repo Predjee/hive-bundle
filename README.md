@@ -22,6 +22,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
+| **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
@@ -65,6 +66,9 @@ changes only come in a major release and are listed in
   who bought a product or has been away for months, always up to date. One button shows or erases everything about
   somebody. Off unless `crm.enabled` is set. See
   [Contacts](https://github.com/Predjee/hive-bundle/blob/main/docs/user/contacts.md).
+- **Customer account (optional):** customers log in with a link in a mail, no password, and see their orders, invoices and parcels, those from
+  before included. Blocks of a page can be shown by what somebody bought, with Sulu's own target groups. Off unless `account.enabled` is
+  set. See [Customer account](https://github.com/Predjee/hive-bundle/blob/main/docs/user/account.md).
 - **Your own systems:** products from a PIM such as Akeneo come in through one service, with what the PIM fills in read-only
   for editors ([Products from another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/products-from-elsewhere.md)).
   Sell on your own site while WooCommerce, Shopify, an ERP or a till keeps the books: orders go there in the background and are

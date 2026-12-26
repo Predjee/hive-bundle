@@ -2433,6 +2433,102 @@
         font-weight: 700;
     }
 
+    .hive-account {
+        display: grid;
+        gap: 24px;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .hive-account__head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .hive-account__head .hive-page-title {
+        margin: 0;
+    }
+
+    .hive-account__section {
+        padding: 24px;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+    }
+
+    .hive-account__section-title {
+        margin: 0 0 12px;
+        font-size: 18px;
+    }
+
+    .hive-account__rows {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .hive-account__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-top: 1px solid var(--hive-border);
+    }
+
+    .hive-account__row:first-child {
+        border-top: 0;
+    }
+
+    .hive-account__row-main {
+        flex: 1 1 260px;
+        min-width: 0;
+    }
+
+    .hive-account__row-title {
+        margin: 0;
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .hive-account__row-detail {
+        margin: 4px 0 0;
+        color: var(--hive-muted);
+        font-size: 14px;
+    }
+
+    .hive-account__row-side {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-end;
+    }
+
+    .hive-account__state {
+        color: var(--hive-muted);
+        font-size: 14px;
+    }
+
+    .hive-account__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        margin: 8px 0 0;
+    }
+
+    .hive-account__actions:empty {
+        display: none;
+    }
+
+    .hive-account__empty {
+        margin: 0;
+        color: var(--hive-muted);
+    }
+
     .hive-alert-error {
         color: var(--hive-danger);
     }

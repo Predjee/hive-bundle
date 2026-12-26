@@ -7,6 +7,15 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **Customer account.** With `account.enabled` customers log in with a link in a mail, without a password. They see their orders, pay what is
+  open, follow the parcel, get their invoices again and download what you keep about them, orders from before included. An editor
+  chooses per form whether it shows there. See [Customer account](docs/user/account.md).
+- **Content by what somebody bought.** Sulu's target groups know whether a visitor is logged in and in which group of contacts they are, so
+  a block can be for who bought a product only.
+- `AccountSectionInterface` adds a part to the account, `CurrentCustomerInterface` lets your own login open it.
+
 ---
 
 ## [0.13.0] - 2026-12-26

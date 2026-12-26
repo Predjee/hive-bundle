@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\AccountConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\CatalogConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\CrmConfiguration;
@@ -241,6 +242,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->append(CatalogConfiguration::node())
         ->append(ShopConfiguration::node())
         ->append(CrmConfiguration::node())
+        ->append(AccountConfiguration::node())
         ->arrayNode('commerce')
         ->info('Prices, payments, discount codes and VAT for forms.')
         ->addDefaultsIfNotSet()

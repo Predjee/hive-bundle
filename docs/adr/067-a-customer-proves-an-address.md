@@ -27,7 +27,9 @@ Accepted (2026-12-26). Fills in the customer account of [ADR 045](045-invoices-a
    says who bought what, so one rule covers product, amount and time.
 8. **Target groups are for relevance, not for secrets.** Sulu keeps the group in a cookie a visitor can change. What only customers may see is
    checked on the server by a section, never by a target group.
-9. **Logging in, logging out and paying make Sulu choose again,** by dropping its two cookies.
+9. **Logging in and logging out make Sulu choose again,** by dropping its two cookies. For what somebody buys meanwhile an editor sets the
+   rule to be checked on each hit, which Sulu has.
+10. **A link goes to a host that was checked:** the site's own, or one of Symfony's trusted hosts.
 
 ## Consequences
 

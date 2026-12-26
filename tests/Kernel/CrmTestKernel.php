@@ -26,7 +26,7 @@ use Yiggle\Hive\Tests\Support\Crm\InMemoryPeople;
 /**
  * The shop with contacts, kept outside Sulu.
  */
-final class CrmTestKernel extends ShopTestKernel
+class CrmTestKernel extends ShopTestKernel
 {
     #[\Override]
     public function getCacheDir(): string

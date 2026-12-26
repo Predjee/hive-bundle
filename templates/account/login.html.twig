@@ -1,0 +1,26 @@
+{#- The page to log in. Read `result`: `sent`, `busy`, `invalid` or empty. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }}">
+    <div class="{{ hive_class('page_card') }}">
+        {% block login_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+        {% if result == 'sent' %}
+            {% block login_sent %}<p class="{{ hive_class('status_text') }}" role="status">{{ 'yiggle_hive.account.login.sent'|trans({}, 'yiggle_hive') }}</p>
+            <p>{{ 'yiggle_hive.account.login.nothing'|trans({}, 'yiggle_hive') }} <a href="{{ path('hive_account', { _locale: app.locale }) }}">{{ 'yiggle_hive.account.login.again'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}
+        {% else %}
+            {% block login_intro %}<p>{{ 'yiggle_hive.account.login.intro'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+            {% if result in ['busy', 'invalid'] %}<p id="hive-login-error" class="{{ hive_class('alert_error') }}" role="alert">{{ (result == 'busy' ? 'yiggle_hive.account.login.busy' : 'yiggle_hive.account.login.invalid')|trans({}, 'yiggle_hive') }}</p>{% endif %}
+            {% block login_form %}<form method="post" action="{{ path('hive_account_ask', { _locale: app.locale }) }}">
+                <p class="{{ hive_class('field') }}">
+                    <label class="{{ hive_class('label') }}" for="hive-login-email">{{ 'yiggle_hive.account.login.email'|trans({}, 'yiggle_hive') }}</label>
+                    <input class="{{ hive_class('input') }}" type="email" id="hive-login-email" name="email" autocomplete="email" required{% if result == 'invalid' %} aria-invalid="true" aria-describedby="hive-login-error"{% endif %}>
+                </p>
+                <button type="submit" class="{{ hive_class('button_primary') }}">{{ 'yiggle_hive.account.login.button'|trans({}, 'yiggle_hive') }}</button>
+            </form>{% endblock %}
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

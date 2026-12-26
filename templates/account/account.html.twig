@@ -1,0 +1,16 @@
+{#- The account. Read `customer` and `sections`, each with its `key`, `template` and `view`. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.account.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page', hive_class('account')) }}">
+    <header class="{{ hive_class('account_head') }}">
+        {% block account_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.hello'|trans({ '%name%': customer.name }, 'yiggle_hive') }}</h1>{% endblock %}
+        {% block account_leave %}<form method="post" action="{{ path('hive_account_leave', { _locale: app.locale }) }}"><button type="submit" class="{{ hive_class('button_secondary') }}">{{ 'yiggle_hive.account.leave'|trans({}, 'yiggle_hive') }}</button></form>{% endblock %}
+    </header>
+    {% block account_sections %}{% for section in sections %}
+        <section class="{{ hive_class('account_section') }}">{% include section.template with section.view|merge({ customer: customer }) only %}</section>
+    {% endfor %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,20 @@
+{#- Where the link in the mail goes. Read `open` (false when it was used or is too old) and `action`. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }}">
+    <div class="{{ hive_class('page_card') }}">
+        <h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}</h1>
+        {% if open %}
+            {% block open_button %}<form method="post" action="{{ action }}">
+                <button type="submit" class="{{ hive_class('button_primary') }}">{{ 'yiggle_hive.account.login.open'|trans({}, 'yiggle_hive') }}</button>
+            </form>{% endblock %}
+        {% else %}
+            {% block open_expired %}<p class="{{ hive_class('status_text') }}" role="alert">{{ 'yiggle_hive.account.login.expired'|trans({}, 'yiggle_hive') }}</p>
+            <p><a href="{{ path('hive_account', { _locale: app.locale }) }}">{{ 'yiggle_hive.account.login.again'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

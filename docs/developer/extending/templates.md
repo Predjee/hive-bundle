@@ -74,6 +74,10 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale`, `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
+| `account/login.html.twig`, `account/open.html.twig` | Where somebody asks a link to log in, and where that link goes |
+| `account/account.html.twig` | The customer account; each section has its own template, such as `account/_orders.html.twig` |
+| `account/_link.html.twig` | The link to the account, for your site's header: `{{ hive_account_link() }}` |
+| `account/mail/login.html.twig`, `account/mail/login.txt.twig` | The mail with the link |
 | `catalog/_seo.html.twig` | The head of a product and a category page for search engines and social networks: description, `robots` `noindex`, canonical link (a variant's page points to its product), `hreflang` links, Open Graph and Twitter card tags, and a product's schema.org data from `hive_product_json_ld()`. `hive_catalog_head(kind, id)` gives the page's address and its address per language, `hive_category_search(id)` a category's search engine texts |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
@@ -389,6 +393,20 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `cart_link` | `hive-cart-link` |
 | `cart_link_count` | `hive-cart-link__count` |
 | `withdrawal_link` | `hive-withdrawal-link` |
+| `account` | `hive-account` |
+| `account_head` | `hive-account__head` |
+| `account_section` | `hive-account__section` |
+| `account_section_title` | `hive-account__section-title` |
+| `account_rows` | `hive-account__rows` |
+| `account_row` | `hive-account__row` |
+| `account_row_main` | `hive-account__row-main` |
+| `account_row_title` | `hive-account__row-title` |
+| `account_row_detail` | `hive-account__row-detail` |
+| `account_row_side` | `hive-account__row-side` |
+| `account_state` | `hive-account__state` |
+| `account_actions` | `hive-account__actions` |
+| `account_empty` | `hive-account__empty` |
+| `account_link` | `hive-account-link` |
 | `catalog_paging` | `hive-catalog-paging` |
 | `catalog_search_form` | `hive-catalog-search__form` |
 | `catalog_filters` | `hive-catalog-filters` |
