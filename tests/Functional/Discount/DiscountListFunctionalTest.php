@@ -117,6 +117,19 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
         self::assertSame(1, $off['total']);
     }
 
+    public function testADiscountForAFormThatIsDeletedDoesNotStartToCountEverywhere(): void
+    {
+        $this->createDiscounts();
+        $this->em->getConnection()->executeStatement("DELETE FROM hive_discount_code_forms WHERE form_uuid = 'form-a'");
+        $this->em->clear();
+
+        $code = $this->em->find(DiscountCode::class, 'code-a');
+        self::assertInstanceOf(DiscountCode::class, $code);
+        self::assertSame([], $code->getForms());
+        self::assertFalse($code->isUsableFor('form-b', new \DateTimeImmutable()));
+        self::assertSame('0', self::rows($this->list('form-a'))[0]['forms'], 'The list says none is left, not all forms.');
+    }
+
     private function createDiscounts(): void
     {
         $this->client->disableReboot();
@@ -125,8 +138,8 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
             $form = new Form('form-' . $key);
             $form->rename('Form ' . $key);
             $this->em->persist($form);
-            $this->em->persist(new DiscountCode('code-' . $key)->changeCode('FORM-' . $key)->changeValue(500)->restrictToForms(['form-' . $key]));
-            $series = new DiscountCodeSeries('series-' . $key)->rename('Series ' . strtoupper($key))->changeValue(500)->restrictToForms(['form-' . $key]);
+            $this->em->persist(new DiscountCode('code-' . $key)->changeCode('FORM-' . $key)->changeValue(500)->restrictToForms([$form]));
+            $series = new DiscountCodeSeries('series-' . $key)->rename('Series ' . strtoupper($key))->changeValue(500)->restrictToForms([$form]);
             $this->em->persist($series);
             $code = DiscountCode::inSeries($series, 'SERIES-' . $key);
             $this->em->persist($code);

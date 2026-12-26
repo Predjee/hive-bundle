@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListCriteria;
@@ -76,7 +77,7 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
         if ($search !== null) {
             $qb->andWhere('d.code LIKE :code')->setParameter('code', self::like(DiscountCode::normalize($search)));
         }
-        FormsColumnFilter::exclude($qb, 'd.forms', $deniedForms);
+        DeniedForms::exclude($qb, DiscountCode::class, 'd', $deniedForms);
 
         return $qb;
     }
@@ -92,7 +93,7 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
                 ->setParameter('name', self::like(mb_strtolower($search)))
                 ->setParameter('code', self::like(DiscountCode::normalize($search)));
         }
-        FormsColumnFilter::exclude($qb, 's.forms', $deniedForms);
+        DeniedForms::exclude($qb, DiscountCodeSeries::class, 's', $deniedForms);
 
         return $qb;
     }
@@ -158,14 +159,29 @@ final readonly class DiscountListQuery implements DiscountListQueryInterface
                 static fn (array $key): string => $key['uuid'],
                 array_filter($keys, static fn (array $key): bool => $key['class'] === $class),
             ));
-            foreach ($uuids === [] ? [] : $this->entityManager->getRepository($class)->findBy([
-                'uuid' => $uuids,
-            ]) as $entity) {
+            foreach ($uuids === [] ? [] : $this->withForms($class, $uuids) as $entity) {
                 $loaded[$entity->getUuid()] = $entity;
             }
         }
 
         return $loaded;
+    }
+
+    /**
+     * @param class-string<DiscountCode>|class-string<DiscountCodeSeries> $class
+     * @param list<string> $uuids
+     * @return list<DiscountCode|DiscountCodeSeries>
+     */
+    private function withForms(string $class, array $uuids): array
+    {
+        return $this->entityManager->createQueryBuilder()
+            ->select('d', 'form')
+            ->from($class, 'd')
+            ->leftJoin('d.forms', 'form')
+            ->where('d.uuid IN (:uuids)')
+            ->setParameter('uuids', $uuids, ArrayParameterType::STRING)
+            ->getQuery()
+            ->getResult();
     }
 
     private static function like(string $value): string

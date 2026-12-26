@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Application\Time\SiteClock;
 final readonly class DiscountCodeSeriesDataMapper
 {
     public function __construct(
+        private ChosenForms $forms,
         #[Autowire(param: 'yiggle_hive.commerce.discount_codes.max_codes_per_run')]
         private int $maxCodesPerRun = 10000,
         private SiteClock $clock = new SiteClock(),
@@ -36,7 +37,7 @@ final readonly class DiscountCodeSeriesDataMapper
             ->changeValue($terms->value)
             ->changeConditions($terms->conditions)
             ->changeValidity($terms->validFrom, $terms->validUntil)
-            ->restrictToForms($terms->forms)
+            ->restrictToForms($this->forms->of($terms->forms))
         ;
         $termsInput->isActive() ? $series->activate() : $series->deactivate();
     }

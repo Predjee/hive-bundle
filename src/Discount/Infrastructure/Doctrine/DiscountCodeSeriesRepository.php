@@ -46,7 +46,7 @@ final class DiscountCodeSeriesRepository extends ServiceEntityRepository impleme
         if ($search !== null && $search !== '') {
             $qb->andWhere('LOWER(s.name) LIKE :search')->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
         }
-        FormsColumnFilter::exclude($qb, 's.forms', $deniedForms);
+        DeniedForms::exclude($qb, DiscountCodeSeries::class, 's', $deniedForms);
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
 

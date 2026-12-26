@@ -18,6 +18,7 @@ final readonly class DiscountCodeDataMapper
 {
     public function __construct(
         private DiscountCodeRepositoryInterface $codes,
+        private ChosenForms $forms,
         private SiteClock $clock = new SiteClock(),
         private SiteCurrency $site = new SiteCurrency(),
     ) {
@@ -51,7 +52,7 @@ final readonly class DiscountCodeDataMapper
             ->changeConditions($terms->conditions)
             ->changeValidity($terms->validFrom, $terms->validUntil)
             ->limitUses($input->maxUses)
-            ->restrictToForms($terms->forms)
+            ->restrictToForms($this->forms->of($terms->forms))
         ;
         $termsInput->isActive() ? $code->activate() : $code->deactivate();
     }

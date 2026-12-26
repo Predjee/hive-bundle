@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Domain\Model;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Its codes read their terms from here, so changing the series changes every code at once.
@@ -15,8 +17,18 @@ use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_discount_code_series')]
+#[ORM\AssociationOverrides([
+    new ORM\AssociationOverride(
+        name: 'forms',
+        joinColumns: [new ORM\JoinColumn(name: 'series_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')],
+        inverseJoinColumns: [new ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')],
+        joinTable: new ORM\JoinTable(name: 'hive_discount_code_series_forms'),
+    ),
+])]
 final class DiscountCodeSeries
 {
+    use CountsInForms;
+
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
@@ -38,14 +50,6 @@ final class DiscountCodeSeries
 
     #[ORM\Column(name: 'valid_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $validUntil = null;
-
-    /**
-     * Empty means every form.
-     *
-     * @var list<string>
-     */
-    #[ORM\Column(name: 'forms', type: 'json')]
-    private array $forms = [];
 
     #[ORM\Column(name: 'active', type: 'boolean', options: [
         'default' => true,
@@ -75,6 +79,7 @@ final class DiscountCodeSeries
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+        $this->forms = new ArrayCollection();
         $this->conditions = new DiscountConditions();
     }
 
@@ -161,21 +166,27 @@ final class DiscountCodeSeries
     }
 
     /**
-     * @return list<string>
+     * Whether it counts in some forms only, also when none of them is left.
      */
-    public function getForms(): array
+    public function isLimitedToForms(): bool
     {
-        return $this->forms;
+        return $this->limitedToForms;
     }
 
     /**
-     * @param list<string> $forms
+     * @return list<string> their uuids
+     */
+    public function getForms(): array
+    {
+        return $this->ownForms();
+    }
+
+    /**
+     * @param list<FormInterface> $forms none for every form
      */
     public function restrictToForms(array $forms): self
     {
-        $this->forms = array_values(array_unique($forms));
-
-        return $this;
+        return $this->chooseForms($forms);
     }
 
     public function isActive(): bool

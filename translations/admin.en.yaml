@@ -2106,6 +2106,7 @@ yiggle_hive:
       forms: 'Only for these forms'
       forms_info: 'Leave empty to use the code on every form with discount codes switched on.'
       forms_label: 'Choose forms'
+      form_gone: 'One of the forms does not exist any more. Choose again.'
       all_forms: 'All forms'
       invalid_code: 'Use 3 to 64 letters, digits, - or _ for the code.'
       duplicate_code: 'This code already exists.'

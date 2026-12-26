@@ -138,7 +138,7 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
         if ($search !== null && $search !== '') {
             $qb->andWhere('d.code LIKE :search')->setParameter('search', '%' . addcslashes(DiscountCode::normalize($search), '%_\\') . '%');
         }
-        FormsColumnFilter::exclude($qb, 'd.forms', $deniedForms);
+        DeniedForms::exclude($qb, DiscountCode::class, 'd', $deniedForms);
 
         $total = (int) (clone $qb)->select('COUNT(d.uuid)')->getQuery()->getSingleScalarResult();
 

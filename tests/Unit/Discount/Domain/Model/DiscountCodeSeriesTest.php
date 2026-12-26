@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 final class DiscountCodeSeriesTest extends TestCase
 {
@@ -33,7 +34,7 @@ final class DiscountCodeSeriesTest extends TestCase
         $series = $this->series();
         $code = $series->newCode('A');
 
-        $series->changeType(DiscountType::Percentage)->changeValue(15)->restrictToForms(['other']);
+        $series->changeType(DiscountType::Percentage)->changeValue(15)->restrictToForms([new Form('other')]);
 
         self::assertEquals(new AppliedDiscount('A', DiscountType::Percentage, 15), $code->toApplied());
         self::assertFalse($code->isUsableFor('form', $this->now));
@@ -82,6 +83,6 @@ final class DiscountCodeSeriesTest extends TestCase
 
     private function series(): DiscountCodeSeries
     {
-        return new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(500)->restrictToForms(['form']);
+        return new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(500)->restrictToForms([new Form('form')]);
     }
 }

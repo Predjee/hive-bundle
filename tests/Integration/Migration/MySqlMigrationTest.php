@@ -119,7 +119,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_account_keys', 'hive_account_shown_forms', 'hive_brand', ...self::CATALOG_TABLES, 'hive_crm_contact_links', 'hive_crm_contact_groups', 'hive_crm_contact_merges', 'hive_crm_forms_without_contacts', 'hive_crm_made_contacts', 'hive_crm_mail_consents', 'hive_discount_code_series', 'hive_einvoice_delivery', 'hive_form_brand', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_mail_volume', 'hive_order_handovers', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_sent_digests', 'hive_shop_cart_lines', 'hive_shop_carts', 'hive_shop_delivery_methods', 'hive_shop_fulfilments', 'hive_shop_withdrawals', 'hive_shop_prices', 'hive_shop_sales', 'hive_shop_settings', 'hive_shop_terms', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $added = ['hive_account_keys', 'hive_account_shown_forms', 'hive_brand', ...self::CATALOG_TABLES, 'hive_crm_contact_links', 'hive_crm_contact_groups', 'hive_crm_contact_merges', 'hive_crm_forms_without_contacts', 'hive_crm_made_contacts', 'hive_crm_mail_consents', 'hive_discount_code_forms', 'hive_discount_code_series', 'hive_discount_code_series_forms', 'hive_einvoice_delivery', 'hive_form_brand', 'hive_form_definitions', 'hive_form_invoice_settings', 'hive_invoice_layout_versions', 'hive_invoice_layouts', 'hive_invoice_sequences', 'hive_invoices', 'hive_mail_volume', 'hive_order_handovers', 'hive_order_lines', 'hive_order_received_payments', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_sent_digests', 'hive_shop_cart_lines', 'hive_shop_carts', 'hive_shop_delivery_methods', 'hive_shop_fulfilments', 'hive_shop_withdrawals', 'hive_shop_prices', 'hive_shop_sales', 'hive_shop_settings', 'hive_shop_terms', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
@@ -158,7 +158,14 @@ final class MySqlMigrationTest extends TestCase
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);
-        self::assertSame(array_combine($renamed, $before), $this->withoutDefaults($after, [
+        $before = array_combine($renamed, $before);
+        $limited = array_filter(array_map(static fn (string $forms): array => json_decode($forms, true, flags: \JSON_THROW_ON_ERROR), array_column($before['hive_discount_codes'], 'forms', 'uuid')));
+        self::assertSame(array_map(static fn (array $forms): string => $forms[0], $limited), $this->keyValue('SELECT code_uuid, form_uuid FROM hive_discount_code_forms ORDER BY code_uuid'));
+        self::assertSame(array_keys($limited), $this->connection->fetchFirstColumn('SELECT uuid FROM hive_discount_codes WHERE limited_to_forms = 1 ORDER BY uuid'));
+        foreach (array_keys($before['hive_discount_codes']) as $index) {
+            unset($before['hive_discount_codes'][$index]['forms'], $after['hive_discount_codes'][$index]['limited_to_forms']);
+        }
+        self::assertSame($before, $this->withoutDefaults($after, [
             'hive_forms' => [
                 'kind' => 'form',
                 'place_per_row_of' => null,

@@ -90,7 +90,7 @@ final readonly class DiscountCodeAnswers
                     '{used}' => $code->usage()->uses(),
                     '{max}' => $code->usage()->maxUses(),
                 ], 'admin', $locale),
-            'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_hive.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
+            'forms' => ! $code->isLimitedToForms() ? $this->translator->trans('yiggle_hive.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
             'active' => $code->isActive(),
         ];
     }

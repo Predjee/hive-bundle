@@ -162,7 +162,7 @@ results; opening it is refused. The processing dashboard lists across forms and 
 Discount codes and code series limited to forms are checked against every one of those forms under the payment
 security context, view for reads and edit for writes, both for the stored forms and for the forms in a write
 payload. Codes for every form stay governed by the payment context alone. Their lists leave out denied forms in SQL
-with a `LIKE` on the encoded JSON `forms` column (`FormsColumnFilter`), so it runs on every supported database.
+(`DeniedForms`), through the tables that hold the forms of a discount.
 
 ### Amendment: money, documents and customer data
 

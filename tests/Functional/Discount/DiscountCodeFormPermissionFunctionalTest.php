@@ -121,8 +121,8 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
             $form = new Form('form-' . $key);
             $form->rename('Form ' . $key);
             $this->em->persist($form);
-            $this->em->persist(new DiscountCode('code-' . $key)->changeCode('FORM-' . $key)->changeValue(500)->restrictToForms(['form-' . $key]));
-            $series = new DiscountCodeSeries('series-' . $key)->rename('Series ' . strtoupper($key))->changeValue(500)->restrictToForms(['form-' . $key]);
+            $this->em->persist(new DiscountCode('code-' . $key)->changeCode('FORM-' . $key)->changeValue(500)->restrictToForms([$form]));
+            $series = new DiscountCodeSeries('series-' . $key)->rename('Series ' . strtoupper($key))->changeValue(500)->restrictToForms([$form]);
             $this->em->persist($series);
             $this->em->persist(DiscountCode::inSeries($series, 'SERIES-' . $key));
         }

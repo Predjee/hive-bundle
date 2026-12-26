@@ -87,7 +87,7 @@ final readonly class DiscountListRows
                     '{used}' => $code->usage()->uses(),
                     '{max}' => $code->usage()->maxUses(),
                 ], 'admin', $locale),
-            'forms' => $this->forms($code->getForms(), $locale),
+            'forms' => $this->forms($code, $locale),
             'active' => $code->isActive(),
             'validFrom' => $code->getValidFrom()?->format(\DATE_ATOM),
             'standing' => DiscountStanding::of($code->isActive(), $code->getValidFrom(), $code->getValidUntil(), $code->usage()->hasUsesLeft(), $now)->value,
@@ -116,7 +116,7 @@ final readonly class DiscountListRows
                 '{used}' => $used,
                 '{left}' => $total - $used,
             ], 'admin', $locale),
-            'forms' => $this->forms($series->getForms(), $locale),
+            'forms' => $this->forms($series, $locale),
             'active' => $series->isActive(),
             'validFrom' => $series->getValidFrom()?->format(\DATE_ATOM),
             'standing' => DiscountStanding::of($series->isActive(), $series->getValidFrom(), $series->getValidUntil(), $used < $total, $now)->value,
@@ -137,12 +137,9 @@ final readonly class DiscountListRows
         ], 'admin', $locale);
     }
 
-    /**
-     * @param list<string> $forms
-     */
-    private function forms(array $forms, string $locale): string
+    private function forms(DiscountCode|DiscountCodeSeries $discount, string $locale): string
     {
-        return $forms === [] ? $this->trans('yiggle_hive.commerce.discount_codes.all_forms', $locale) : (string) \count($forms);
+        return ! $discount->isLimitedToForms() ? $this->trans('yiggle_hive.commerce.discount_codes.all_forms', $locale) : (string) \count($discount->getForms());
     }
 
     private function trans(string $key, string $locale): string

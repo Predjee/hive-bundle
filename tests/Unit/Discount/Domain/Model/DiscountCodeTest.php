@@ -9,6 +9,7 @@ use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeUses;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 final class DiscountCodeTest extends TestCase
 {
@@ -69,7 +70,8 @@ final class DiscountCodeTest extends TestCase
 
     public function testCodeLimitedToForms(): void
     {
-        $code = $this->code()->restrictToForms(['form-a', 'form-b', 'form-a']);
+        $a = new Form('form-a');
+        $code = $this->code()->restrictToForms([$a, new Form('form-b'), $a]);
 
         self::assertSame(['form-a', 'form-b'], $code->getForms());
         self::assertTrue($code->isUsableFor('form-b', $this->now));

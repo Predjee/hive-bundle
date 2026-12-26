@@ -2106,6 +2106,7 @@ yiggle_hive:
       forms: 'Alleen voor deze formulieren'
       forms_info: 'Leeg laten om de code te laten gelden voor elk formulier met kortingscodes aan.'
       forms_label: 'Formulieren kiezen'
+      form_gone: 'Een van de formulieren bestaat niet meer. Kies opnieuw.'
       all_forms: 'Alle formulieren'
       invalid_code: 'Gebruik 3 tot 64 letters, cijfers, - of _ voor de code.'
       duplicate_code: 'Deze code bestaat al.'

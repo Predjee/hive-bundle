@@ -103,6 +103,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- **A discount code for a form that is deleted counts nowhere**, and its list says no form is left. Its forms are in a table of their own, so the
+  database keeps them right.
 - An invoice made just after New Year, while the server was still in the old year, got a number of the old year.
 - A date field refused the first day it should accept.
 - The business settings asked everybody for a bank code and bank name, also where an IBAN is enough, and parts of a form's settings an editor may not see or change

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Domain\Model;
 
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * A code of a series takes its terms from the series and is used once; its own flag can only switch it off.
@@ -15,8 +17,18 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_discount_codes')]
 #[ORM\UniqueConstraint(name: 'hive_discount_codes_code', columns: ['code'])]
+#[ORM\AssociationOverrides([
+    new ORM\AssociationOverride(
+        name: 'forms',
+        joinColumns: [new ORM\JoinColumn(name: 'code_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')],
+        inverseJoinColumns: [new ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')],
+        joinTable: new ORM\JoinTable(name: 'hive_discount_code_forms'),
+    ),
+])]
 final class DiscountCode
 {
+    use CountsInForms;
+
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
@@ -36,14 +48,6 @@ final class DiscountCode
 
     #[ORM\Column(name: 'valid_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $validUntil = null;
-
-    /**
-     * Empty means every form.
-     *
-     * @var list<string>
-     */
-    #[ORM\Column(name: 'forms', type: 'json')]
-    private array $forms = [];
 
     #[ORM\Column(name: 'active', type: 'boolean', options: [
         'default' => true,
@@ -67,6 +71,7 @@ final class DiscountCode
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+        $this->forms = new ArrayCollection();
         $this->conditions = new DiscountConditions();
         $this->usage = DiscountCodeUses::unused();
     }
@@ -91,13 +96,12 @@ final class DiscountCode
     {
         $validFrom = $this->getValidFrom();
         $validUntil = $this->getValidUntil();
-        $forms = $this->getForms();
 
         return $this->isActive()
             && ($validFrom === null || $validFrom <= $now)
             && ($validUntil === null || $validUntil >= $now)
             && $this->usage->hasUsesLeft()
-            && ($forms === [] || \in_array($formUuid, $forms, true))
+            && (! $this->isLimitedToForms() || \in_array($formUuid, $this->getForms(), true))
             && ! $this->usage->isHeldByOther($holder, $now);
     }
 
@@ -207,22 +211,29 @@ final class DiscountCode
     }
 
     /**
-     * @return list<string>
+     * Whether it counts in some forms only, also when none of them is left.
      */
-    public function getForms(): array
+    public function isLimitedToForms(): bool
     {
-        return $this->series?->getForms() ?? $this->forms;
+        return $this->series?->isLimitedToForms() ?? $this->limitedToForms;
     }
 
     /**
-     * @param list<string> $forms
+     * @return list<string> their uuids
+     */
+    public function getForms(): array
+    {
+        return $this->series?->getForms() ?? $this->ownForms();
+    }
+
+    /**
+     * @param list<FormInterface> $forms none for every form
      */
     public function restrictToForms(array $forms): self
     {
         $this->assertOwnTerms();
-        $this->forms = array_values(array_unique($forms));
 
-        return $this;
+        return $this->chooseForms($forms);
     }
 
     public function isActive(): bool
