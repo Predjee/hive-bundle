@@ -21,7 +21,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a section to every product, such as selling details | [Property types](property-types.md#a-section-on-every-product) | `ProductTabInterface` |
 | Add fields to every product and variant, such as a price, with a column in files | [Property types](property-types.md#fields-on-every-sellable-item) | `ItemFieldsInterface` |
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
-| Show something of your own with every product on the website | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface` |
+| Show something of your own with every product on the website, or tell search engines what it costs | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface`, `ProductOfferInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
 | Sell products of this catalogue in another shop, any that has an API | [Connecting another shop or stock](another-shop.md) | `ConnectedShopInterface` |
 | Count stock in an ERP, till or warehouse | [Connecting another shop or stock](another-shop.md#the-stock) | `ConnectedStockInterface` |
@@ -37,12 +37,16 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
+| Offer an example an editor can start a form with | [Form examples](form-examples.md) | `FormTemplateInterface` |
+| Show something of your own with a submission or order in the admin, with buttons, or add to its history | [Beside a submission](submission-sections.md) | `SubmissionSectionsInterface`, `SubmissionTimelineInterface` |
+| Fill in answers a visitor can still change | [Beside a submission](submission-sections.md#answers-filled-in-already) | `SuggestedAnswersInterface` |
 | Say something under *Needs your attention* on a form | Implement `Form\Application\Admin\Overview\FormOverviewWarningsInterface` | Autoconfigured interface |
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | Own entity, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |
 | Count stock kept elsewhere, with places held while a payment is open | [Availability and reservations](availability.md) | Autoconfigured interface |
 | Send mails for own lifecycle states, or own mail designs | [Mails](mails.md) | Autoconfigured interface, `mail.templates` |
+| Offer editors a variable of your own in mails, or attach a file such as a ticket | [Mails](mails.md#variables-files-and-data-of-your-own) | `MailVariablesInterface`, `MailAttachmentProviderInterface`, `MailContextProviderInterface` |
 | Include own data in privacy exports | [Personal data](personal-data.md) | Autoconfigured interface |
 | Send own data to webhook receivers or the export | [Webhook keys and export columns](webhook-and-export-data.md) | Autoconfigured interface |
 | Use another captcha than Turnstile | [Captcha](captcha.md) | Service alias |
@@ -72,6 +76,5 @@ Some things look like they should be pluggable but are fixed on purpose. Use the
 | Wanted | Why it is fixed | Do this instead |
 |--------|-----------------|-----------------|
 | A new condition operator | The PHP evaluator and its JavaScript mirror must agree exactly ([ADR 011](../../adr/011-one-condition-evaluator.md)). | Choose which operators your field type offers with `getSupportedConditionOperators()`, from `ConditionOperator`. |
-| A new mail variable | Variables come from the form's fields, so editors see them in the mail tab. | Add a field (a `hidden` field for fixed values), or add the value in your own mail template. |
 
 When you need a hook that is not on this page, open an issue: adding one is a minor release with a new `@api` type.

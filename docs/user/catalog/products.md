@@ -13,7 +13,7 @@ their product type. You can make a product type while adding a product; for more
    type*, then tick what its variants differ in, such as *Size*, or nothing for a product without variants; a new
    type starts with a *Description* and *Pictures*, shown as the product's picture), fill in the name and, for a
    product without variants, the article number. **Save** in the bar under the form.
-2. *Details* now shows the product's properties, grouped by tab, in the type's order. Fill them in and save in the
+2. *Details* now shows the name, the numbers and the price, then the product's properties, grouped by tab, in the type's order. Fill them in and save in the
    same bar; *Undo changes* brings back what was saved.
    - A product without variants needs an article number; a product with variants may have a model number.
    - *Active* decides whether the product may be shown on the website.
@@ -60,8 +60,8 @@ The list shows each product with its picture, name, article number, type and num
 switched off or incomplete says so in a badge. Click a product, or move to it with the arrow keys and press Enter, to
 open it; *Delete* is on the product.
 
-- **Search** finds a product by name or article number, and by the texts of every property when the search index is
-  on.
+- **Search** finds a product by its name in any language, its article number or that of a variant, and by the texts of
+  every property when the search index is on.
 - **Show** picks *All*, *Active*, *Switched off*, *Incomplete*, *Running low* or *Sold out*, each with how many products there are.
 - A product whose stock is counted says *Sold out* when nothing is left, and *Low: 2 left* when no more are left of it,
   or of one of its variants, than its product type's *Running low at*. *Running low* lists all of those, sold out ones
@@ -71,7 +71,8 @@ open it; *Delete* is on the product.
   subcategories) and every property marked *Use as filter* that has choices, such as *Colour*. Pick several values of
   one filter to see products with any of them; several filters together show only products that match all of them.
   Each filter shows as a token under the search.
-- The language at the top right is the language the names, completeness and search use.
+- The language at the top right is the language the names and completeness use. A product without a name in that language
+  shows the name it has in another, and says that its name is missing.
 
 ## Change many products at once
 

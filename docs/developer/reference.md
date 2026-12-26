@@ -56,6 +56,15 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
 | `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
 | `Invoicing\Application\Invoice\Message\IssueMissedInvoices` | Async, with invoices | The invoices paid orders missed, once the business details are complete. |
+| `Notification\Application\Mail\Message\SendAdminDigest` | Async | The daily summary of one form for your organisation. |
+| `Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice` | Async, with invoices | One e-invoice, to its access point. |
+| `Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries` | Async, with invoices | Asks access points what became of e-invoices on their way. |
+| `Ordering\Application\Handover\Message\TellOtherSystems` | Async, with a connected system | One order, to the systems that want every order. |
+| `Catalog\Application\Job\Message\RunCatalogJob` | Async, with the catalogue | An import, or *Change products*. |
+| `Catalog\Application\Product\Message\RefreshCompleteness` | Async, with the catalogue | What products miss, after their type changed. |
+| `Catalog\Application\Product\Message\ProductsChanged` | Async, with the catalogue | Indexes changed products again. |
+| `Crm\Application\Linking\Message\LinkContact` | Async, with contacts | Finds or makes the contact of one submission. |
+| `Account\Application\Login\Message\SendLoginLink` | Async, with the account | The mail with a link to log in. |
 | `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml
@@ -68,6 +77,10 @@ framework:
             Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook: async
             Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices: async
 ```
+
+`bin/console yiggle:hive:install` writes the routing of every message your configuration needs, and `yiggle:hive:check` names
+what is missing. A message of your own can say what it does on *Settings > Processing*
+([Beside a submission](extending/submission-sections.md#work-of-your-own-on-the-queue)).
 
 The admin writes through its own messages on `sulu_message_bus`; they are internal, see
 [Architecture](architecture.md#admin-writes).
@@ -102,24 +115,24 @@ Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface
 
 ## Tags
 
-Attributes and interfaces add these tags through autoconfiguration; you rarely write them yourself.
+Attributes and interfaces add their tag through autoconfiguration; you rarely write one yourself. The tag of an interface is
+its own name, so one class can implement several. Without autoconfiguration, tag the service with that name. To see what is
+registered:
+
+```bash
+bin/console debug:container --tag='Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface'
+```
+
+An attribute with a key has a tag of its own:
 
 | Tag | Added by |
 |-----|----------|
-| `yiggle_hive.connected_shop`, `yiggle_hive.connected_stock` | `ConnectedShopInterface`, `ConnectedStockInterface` |
-| `yiggle_hive.install_choice` | `InstallChoiceInterface` |
 | `yiggle_hive.field_type_handler` | `#[AsFieldType]` |
 | `yiggle_hive.payment_provider` | `#[AsPaymentProvider]` |
 | `yiggle_hive.payment_reference_scheme` | `#[AsPaymentReferenceScheme]` |
-| `yiggle_hive.admin.settings_section` | `FormSettingsSectionInterface` |
-| `yiggle_hive.admin.list` | `AdminListInterface` |
-| `yiggle_hive.admin.form` | `AdminFormInterface` |
-| `yiggle_hive.form_list_column` | `FormListColumnInterface` |
-| `yiggle_hive.submission_list_column` | `SubmissionListColumnInterface` |
-| `yiggle_hive.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |
-| `yiggle_hive.order_summary_notice_provider` | `OrderSummaryNoticeProviderInterface` |
-| `yiggle_hive.personal_data_section` | `PersonalDataSectionInterface` |
-| `yiggle_hive.submission_record_hold` | `SubmissionRecordHoldInterface`: retention anonymises a held submission instead of deleting it |
+
+Implement `SubmissionRecordHoldInterface` when a submission has to stay as a record: retention then anonymises it instead of
+deleting it.
 
 ## Twig functions
 
@@ -133,6 +146,14 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 | `hive_heading(offset = 0)` | Heading tag name: `theme.heading_level` plus `offset`. |
 | `hive_form_attributes(formId, attr = {}, receipt = false)` | The `<form>` attributes that wire the Stimulus controllers; pass `receipt` as `hive_shows_receipt(hiveForm)` to wire the live receipt. |
 | `hive_page_template()` | `theme.page_template`, or `null`. |
+| `hive_cart_link()` | The link to the cart with its number of units, for your site's header. |
+| `hive_withdrawal_link()` | The link to withdraw from a purchase, for your site's footer. |
+| `hive_account_link()` | The link to the customer account, for your site's header. |
+| `hive_cart_url()`, `hive_cart_change_url()` | The addresses of the cart and of its form, for a template of your own. |
+| `hive_product_url(id)`, `hive_category_url(id)` | The page of a product or category in the current language, or `null`. |
+| `hive_brand(form)` | The stylesheet of a form with a look of its own, or `null`. |
+| `hive_form_defaults(hiveForm)` | What the kind of form does unless its settings say otherwise, or `null`. |
+| `hive_importmap()` | Your site's `importmap('app')`, on the bundle's own pages. |
 | `hive_captcha(hiveForm)` | `{template, site_key}` of the captcha widget, or `null` when the form asks none. |
 
 Templates, form-theme blocks and the `hive-*` element keys are listed in [Templates and styling](extending/templates.md).
@@ -141,12 +162,19 @@ Templates, form-theme blocks and the `hive-*` element keys are listed in [Templa
 
 | Command | Does |
 |---------|------|
+| `yiggle:hive:install` | Asks what the site will use and connects the bundle: configuration, routes, controllers, queue and admin. Safe to run again. |
+| `yiggle:hive:template` | Lists the templates and their blocks, or starts an override of one ([Templates](extending/templates.md)). |
 | `yiggle:hive:check` | Checks the host setup: migrations, Messenger, admin build (including the form builder), uploads, mailer and Commerce. |
 | `yiggle:hive:validate` | Checks every form for empty steps, fields without a label, broken or contradicting rules, groups without fields, missing receivers and invalid prices. |
 | `debug:hive` | Shows the registered field types, module sections such as payment providers, and the configuration. |
 | `yiggle:hive:purge` | Deletes or anonymises submissions older than their retention period. |
 | `yiggle:hive:purge-uploads` | Deletes uploads of forms that were never finished. |
 | `yiggle:hive:clean-shop` | Deletes unused carts, and prices of products that no longer exist. |
+| `yiggle:hive:send-digests` | Sends the daily summary of every form that wants one. |
+| `yiggle:hive:invoices:issue-missed` | Issues the invoices of paid orders that did not get one. |
+| `yiggle:hive:tax-rates:check` | Compares the VAT rates with the official ones of the European Commission. |
+| `yiggle:hive:link-contacts` | Finds or makes the contact of every completed submission that has none. |
+| `yiggle:hive:forget-contacts` | Removes the contacts the bundle made that no submission is left of. |
 | `yiggle:hive:personal-data` | Finds, exports or deletes the submissions that contain an e-mail address. |
 | `make:hive-field-type`, `make:hive-payment-provider` | Generate a field type or payment provider (needs `symfony/maker-bundle`). |
 

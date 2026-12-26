@@ -9,7 +9,7 @@ use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
 /**
  * Works through the next items of a job, then queues itself again until the job is done.
  *
- * @internal
+ * @api
  */
 final readonly class RunCatalogJob implements QueuedMessageInterface
 {

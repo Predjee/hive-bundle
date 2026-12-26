@@ -168,13 +168,13 @@ Saving makes the codes, each usable once. They use letters and digits that canno
 1/I/L) and are long enough that guessing one is hopeless within the limit on wrong attempts.
 
 - Changing the discount, the dates, the forms or *Active* of the series changes all its codes. A code already used keeps
-  the discount the registration got.
+  the discount the submission got.
 - **Add codes** on the series makes more codes in the same style when you save.
 - In the list a series is one row that says how many codes there are, how many are used and how many are left. The *Codes* tab
-  lists every code: used or not and the registration it was used on. Open a code to switch only that code off, or to go
-  to the registrations of the form it was used on.
+  lists every code: used or not and the submission it was used on. Open a code to switch only that code off, or to go
+  to the submissions of the form it was used on.
 - **Download codes** gives a spreadsheet with the code, whether it is used and where, ready for a mail merge.
-- Deleting a series deletes its codes; registrations keep their discount.
+- Deleting a series deletes its codes; submissions keep their discount.
 
 The same permission as for discount codes covers series; there is nothing extra to set up.
 
@@ -252,7 +252,7 @@ submission's history.
 The customer gets the confirmation after a successful payment. Under **Payment mails** on the *Payment* tab you can also
 switch on a mail when a payment failed or was cancelled, and a reminder when it is still open after a number of hours
 (24 by default). Both contain a **Pay now** button that opens a page, valid for 14 days, where the customer starts a new
-payment for the same registration. Every mail is sent at most once per registration.
+payment for the same submission. Every mail is sent at most once per submission.
 
 These reminders are for online payments. An invoice that asks to pay by transfer has its own
 [payment reminders](invoices.md#payment-reminders), on days after its due date.

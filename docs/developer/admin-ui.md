@@ -36,8 +36,26 @@ Both are built from `assets/admin/shared/workspace`:
   narrow screen), `WorkspacePane` and `RecordSummary` for the chosen record.
 - A list uses `OpeningSelection` instead: Enter or a click opens the record.
 
+- **Several at once.** Give `WorkspaceList` a `batch` and keep a `RowMarks` beside the store: *Select* puts a checkbox before
+  every row, and a bar with your actions above them. An action opens an address (`href(ids)`) or a dialog (`onClick`). The
+  endpoint takes `{ids}` as `Shared\Application\Admin\Input\BatchInput`, checks every record on its own, passes over
+  what is gone and answers how many it did.
+
 A list endpoint answers in Sulu's list shape, plus `counts`: one `{key, label, count}` per view, counted within the
 search and the filters, with the label in the admin's language. The view arrives as `?chip=`.
+
+## The endpoints
+
+Every admin controller works the same way ([ADR 070](../adr/070-one-way-for-every-admin-controller.md)), with the parts in
+`src/Shared/UserInterface/Admin`:
+
+- `ListQuery` maps the query of a list (`page`, `limit`, `search`, `chip`, `filter`, `ids`) with `#[MapQueryString]`, and
+  `ListAnswer` writes the answer.
+- `AdminCommands` sends a change as a message over `sulu_message_bus`.
+- `#[RequiresPermission]` names the permission. For the access of one form, ask `GrantedForms` or `GrantedSubmissions`: they
+  refuse what the editor may not see.
+- A refusal is an exception, not a branch in the controller. Let it implement `MissingRecordInterface` (404) or
+  `RefusedChangeInterface` (422, with a message per field); one listener answers it in the language of the admin.
 
 ## Documents and the save bar
 
@@ -63,4 +81,8 @@ has that right.
   the screen relates to others with a `HelpFactsProviderInterface`.
 - A field with money, tax, privacy or legal consequences says why in its help line.
 - Styles live in an SCSS module next to the component; a value known only at runtime passes as one CSS custom property.
+- Dates and times go through `interfaceDate()` and `interfaceDateTime()` (`assets/admin/shared/interfaceLocale.js`), so they
+  read in the language of the admin and not in that of the browser.
+- What a visitor sent is a *submission* on every screen, *inzending* in Dutch.
+- Something made to print shows in a `PaperFrame`, which makes the page smaller until its width fits.
 - Plain words: no codes, field names or JSON in labels; every choice a dropdown or pills where possible.

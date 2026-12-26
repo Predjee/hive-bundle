@@ -72,7 +72,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/_added.html.twig` | What came of adding to or changing the cart, below the button and on the cart |
 | `shop/withdrawal.html.twig` | The page around the withdrawal form: `formId`. Block `form` |
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
-| `shop/packing_slip.html.twig` | The page to print for a parcel: `locale`, `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
+| `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |
 | `shared/pages/_site_page.html.twig` | The frame of pages that belong to no form, such as the account, in your house style: `hive_site_brand()` |
 | `account/login.html.twig`, `account/open.html.twig` | Where somebody asks a link to log in, and where that link goes |

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Crm\Application\Linking\Message;
 use Yiggle\Hive\Submission\Application\Message\AboutSubmissionInterface;
 
 /**
- * @internal
+ * @api
  */
 final readonly class LinkContact implements AboutSubmissionInterface
 {

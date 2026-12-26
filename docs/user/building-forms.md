@@ -4,8 +4,8 @@
 > **What you will know:** how to set up steps, fields, conditions, mails, places and webhooks, and how a visitor moves through the form.
 > Prices and payments are in [Payments](payments.md).
 
-Forms live under *Forms* in the admin menu, a list with each form's registrations and whether it is online; click a
-form to open it, and delete it from its own page. A form has steps, a step has fields, and every finished form becomes a
+Forms live under *Forms* in the admin menu, a list with each form's completed submissions and whether it is online; *Show*
+lists only those online, or only the drafts. Click a form to open it, and delete it from its own page. A form has steps, a step has fields, and every finished form becomes a
 submission:
 
 ```mermaid
@@ -18,8 +18,13 @@ flowchart LR
 
 ## Creating a form
 
-*Add* asks only for the title. After saving, the form opens on *Steps & fields*, the tab you open first for every
-existing form as well. The tabs follow the work: steps and fields, settings, mails, webhooks and submissions.
+*Add* asks for the title and what the form is for: an empty form, or an example with its questions in place, for contact, a
+registration, a request for a quote or a newsletter. On a site in several languages it also asks the language of the form.
+After saving, the form opens on *Steps & fields*, where you change or remove whatever the example put there. The tabs
+follow the work: steps and fields, settings, mails, webhooks and submissions.
+
+To make a form like one you have, open it and choose **Duplicate** in the toolbar. The copy has every step, field, rule,
+mail and setting, and starts as a draft without submissions. A webhook gets a new secret.
 
 ## Form settings
 
@@ -34,20 +39,20 @@ as keeping answers forever or a closing date that has passed. Without edit permi
   online once it has a question. A draft form shows nothing on the website and accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
-- **Registering:** *Limit the number of registrations* and *Close the form on a date*, each a switch that shows its
+- **Registering:** *Limit the number of submissions* and *Close the form on a date*, each a switch that shows its
   value when you turn it on (the maximum says how many places are taken), and the *Message when full or closed*
   once either is on, see
   [Places and closing date](#places-and-closing-date).
 - **After sending:** the success screen (title and message), *Send people to another page after sending* with the page
   to go to, and whether visitors see a summary. Empty texts use standard texts.
-- A switch that is on needs its value: saving *Limit the number of registrations* without a maximum tells you what to
+- A switch that is on needs its value: saving *Limit the number of submissions* without a maximum tells you what to
   fill in. Turning a switch off removes its value when you save.
 - **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and
   *Ask for a captcha*.
 - **Advanced** and **Connections** are listed apart, under *For administrators*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
   differently.
-- **Connections:** send every registration to another system, see [Integrations](integrations.md). Only shown when
+- **Connections:** send every submission to another system, see [Integrations](integrations.md). Only shown when
   you may see connections.
 
 ### Preview
@@ -265,17 +270,17 @@ saved settings.
 
 ## Places and closing date
 
-With *Limit the number of registrations* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
+With *Limit the number of submissions* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
 full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"
 but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30
-minutes after its payment started. A payment that fails, expires or is cancelled gives its places back at once; trying again checks for a free place first. Some ways of paying, such as a bank transfer, can complete days later: the registration then completes anyway, because the money is in, and takes its places back. When they were taken by someone else in the meantime, it is *Over the limit*: the inbox marks it, its detail says how many places too many it takes, the mail for your organisation says so at the top, and the form overview warns that more places are taken than there are. Decide yourself whether to make room or cancel and refund it. In the form builder, an option's *Places* shows how many are taken, for example "12 of 50 taken, 3 waiting for payment". Two visitors can never take the last place. The forms list shows the places taken.
+minutes after its payment started. A payment that fails, expires or is cancelled gives its places back at once; trying again checks for a free place first. Some ways of paying, such as a bank transfer, can complete days later: the submission then completes anyway, because the money is in, and takes its places back. When they were taken by someone else in the meantime, it is *Over the limit*: the inbox marks it, its detail says how many places too many it takes, the mail for your organisation says so at the top, and the form overview warns that more places are taken than there are. Decide yourself whether to make room or cancel and refund it. In the form builder, an option's *Places* shows how many are taken, for example "12 of 50 taken, 3 waiting for payment". Two visitors can never take the last place. The forms list shows the places taken.
 
-A place is one registration by default. A form with a repeatable group, such as *Participants*, can count every
+A place is one submission by default. A form with a repeatable group, such as *Participants*, can count every
 entry of that group instead: set *What counts as a place?* under the maximum to *Every entry in "Participants"*. A
-family that registers four walkers then takes four places, and a registration with more entries than places left is
+family that registers four walkers then takes four places, and a submission with more entries than places left is
 refused with the *full* message. *Places* on an option of a choice field inside a repeatable group always count once
-per entry that chooses it, so a 10 km route with 3 places refuses a fourth walker on that route. A registration
-without entries takes no place; set a minimum number of entries on the group when every registration needs one.
+per entry that chooses it, so a 10 km route with 3 places refuses a fourth walker on that route. A submission
+without entries takes no place; set a minimum number of entries on the group when every submission needs one.
 
 ## Webhooks
 

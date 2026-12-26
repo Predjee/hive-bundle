@@ -1,12 +1,15 @@
 # Mails
 
 > **Who is this for:** developers who add mails for own lifecycle states or give mails their own design.
-> **What you will know:** how to register lifecycle mail types, add mail templates and change one part of a mail.
+> **What you will know:** how to register lifecycle mail types, offer variables and files of your own, add mail templates and change one part of a mail.
 
 | `@api` type | Role |
 |-------------|------|
 | `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` | Contributes lifecycle mail types (autoconfigured). |
 | `Form\Domain\Mail\LifecycleMailTypeInterface` | One mail type: its key and whether it is delayed. |
+| `Notification\Application\Mail\Port\MailVariablesInterface` | Variables an editor can use in subjects and texts (autoconfigured). |
+| `Notification\Application\Mail\Port\MailAttachmentProviderInterface` | Files with the mail to the customer (autoconfigured). |
+| `Notification\Application\Mail\Port\MailContextProviderInterface` | Extra variables for a mail template of your own (autoconfigured). |
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
 ## Lifecycle mails
@@ -90,6 +93,61 @@ public function write(FormInterface $form, array $payload): void
     self::mail()->write($form, $payload);
 }
 ```
+
+## Variables, files and data of your own
+
+One class may do all three. This one offers editors `{{membership}}` under *Insert data* and sends a card along with the
+confirmation:
+
+```php
+// src/HiveForm/MembershipMail.php
+<?php
+
+declare(strict_types=1);
+
+namespace App\HiveForm;
+
+use App\Membership\Memberships;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailFile;
+use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+
+final readonly class MembershipMail implements MailVariablesInterface, MailAttachmentProviderInterface
+{
+    public function __construct(
+        private Memberships $memberships,
+    ) {
+    }
+
+    public function variableNames(FormInterface $form): array
+    {
+        return $this->memberships->areSoldWith($form->getUuid()) ? ['membership'] : [];
+    }
+
+    public function variables(FormInterface $form, SubmissionInterface $submission, ?Money $total): array
+    {
+        $membership = $this->memberships->ofSubmission($submission->getUuid());
+
+        return $membership === null ? [] : [
+            'membership' => $membership->number,
+        ];
+    }
+
+    public function attachments(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
+    {
+        $membership = $this->memberships->ofSubmission($submission->getUuid());
+
+        return $statusMail !== null || $membership === null ? [] : [new MailFile($membership->card(), 'card.pdf', 'application/pdf')];
+    }
+}
+```
+
+`$statusMail` is null for the confirmation, else it says which lifecycle mail is written.
+`MailContextProviderInterface::context()` returns variables for the Twig template of a mail, for a design of your own.
 
 ## Mail templates
 

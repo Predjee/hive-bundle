@@ -42,7 +42,7 @@ To change one form only, set them on an element around it instead of `:root`.
 | `--hive-font-heading` | `var(--hive-font-body)` | Font of the step title |
 | `--hive-radius-xl` | `24px` | Corners of the form card |
 | `--hive-radius-lg` | `16px` | Corners of repeated groups, the summary and the payment page card |
-| `--hive-radius-md` | `12px` | Corners of fields, buttons and choice cards |
+| `--hive-radius-md` | `12px` | Corners of fields, choice cards and every button, in the shop too |
 | `--hive-shadow-lg` | `0 20px 25px -5px rgba(0, 0, 0, 0.05)` | Shadow of the form card |
 | `--hive-target-min` | `24px` | Smallest height of a button or link, so it is easy to tap |
 

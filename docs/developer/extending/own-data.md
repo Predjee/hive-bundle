@@ -181,7 +181,7 @@ without it keeps working.
 a connection to another system. The *Settings* tab lists it apart, under *For administrators*, and draws it quieter.
 
 **Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
-return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`
+return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag='Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface'`
 lists the service ids.
 
 Host XML with the keys `hive_form_settings`, `hive_form_emails`, or `hive_form_payment` is not read: the bundle's loader
@@ -196,7 +196,7 @@ autoconfigured). The submissions hook gets a whole page at once, so it can load 
 fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
 `GET /admin/api/hive/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
 by decorating the bundle's list service (key `hive_forms_list`; `bin/console debug:container
---tag=yiggle_hive.admin.list` lists the service ids) and adding it after the bundle's columns:
+--tag='Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface'` lists the service ids) and adding it after the bundle's columns:
 
 ```php
 #[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]

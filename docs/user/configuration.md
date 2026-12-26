@@ -44,7 +44,7 @@ A form can set its own sender on its *Emails* tab, under *Sender*.
 
 ## Sending and daily limit
 
-Many shared hosts accept only about 500 mails a day. A paid registration sends two (one to the customer, one to
+Many shared hosts accept only about 500 mails a day. A paid submission sends two (one to the customer, one to
 your organisation), so a busy opening day can reach the limit. The mail host then refuses the rest: they wait under
 *Failed messages* until someone retries them. See [Mail limits of your host](operating.md#mail-limits-of-your-host).
 

@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Shared\Application\Queue;
 interface QueuedMessageInterface
 {
     /**
-     * Translation key in the `admin` domain, such as "Confirmation after registration".
+     * Translation key in the `admin` domain, such as "Confirmation after submitting".
      */
     public function label(): string;
 }

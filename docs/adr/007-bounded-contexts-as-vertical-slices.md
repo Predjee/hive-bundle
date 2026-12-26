@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-11-27). Point 1 (the context list) superseded by
-[ADR 031](031-contexts-after-the-commerce-split.md).
+[ADR 031](031-contexts-after-the-commerce-split.md); the layer rules amended by
+[ADR 070](070-one-way-for-every-admin-controller.md).
 
 ## Context
 

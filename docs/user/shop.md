@@ -25,7 +25,7 @@ you type only the new price.
 - **On a product's page**: the price, a quantity and *Add to cart*. With variants, the visitor chooses one first.
 - **In the cart**: a line per product with its price today. A changed price is said, and so is a product with fewer
   units left than the visitor wants. What is sold out or no longer for sale stays visible until the visitor removes it
-  and does not count in the total.
+  and does not count in the total. *Continue shopping* leads back to all products.
 - **In your site's header**: a link to the cart with the number of products, once your developer adds
   `{{ hive_cart_link() }}` to the site's template.
 
@@ -90,7 +90,7 @@ in Utrecht*. The checkout asks for one when something in the cart has to be sent
 - **VAT.** Delivery follows the products, the highest rate among them when they differ. Choose a rate yourself when your
   country has other rules.
 - **Pick up** costs nothing. Goods collected in your shop carry your own VAT, whoever buys them.
-- **Discount codes** lower the whole order, delivery included.
+- **Discount codes** lower what is bought. Switch off *No discount on delivery* on a code to lower delivery too.
 - **Turn off** a method you stop with instead of deleting it: earlier orders then keep showing its name.
 
 Without a method, goods are sent for free and nothing is asked. `yiggle:hive:check` says so, and warns when a checkout
@@ -105,8 +105,15 @@ once it holds a product.
 For your bookkeeping, *Export* on the checkout's *Submissions* gives a file with the products, amounts, VAT, payment and
 delivery of every order.
 
-Choose an order to see what was bought, where it goes and what the customer wrote. *Packing slip* opens a page to print,
-in the customer's language and without prices.
+Choose an order to see where it goes, how many of what to get ready with the article numbers, and what the customer
+wrote. *Packing slip* opens a page to print, in the customer's language and without prices.
+
+For the parcels of a whole day, choose **Select** and tick the orders:
+
+- *Packing slips* opens them as one document, a page per order.
+- *Sent or ready* finishes them in one go: what has to be delivered is sent, what is picked up is ready. You choose
+  whether every customer gets the mail. An order that was finished, cancelled or paid back meanwhile is left as it is, and
+  you read how many. To give a parcel its tracking link, open the order itself.
 
 - *Mark as sent…* moves the order to *Done*. Add the link to follow the parcel, and leave *Tell the customer by email* on
   to mail it.

@@ -22,6 +22,8 @@ reopen settled questions without new arguments.
 | [057](057-stock-in-the-catalogue-reservations-in-the-shop.md) | Keep stock in the catalogue as its own record per sellable item, and leave reservations to the shop | Accepted, amended by 059 | `Catalog`, `Shop` |
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
+| [070](070-one-way-for-every-admin-controller.md) | Every admin controller works the same way | Accepted | all with admin screens |
+| [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |
 | [068](068-bridges-live-beside-the-bundle.md) | Bridges live beside the bundle and are released on their own | Accepted | `Ordering`, `Shop`, `Shared` |
@@ -42,8 +44,8 @@ reopen settled questions without new arguments.
 | [045](045-invoices-and-customer-account-get-their-own-release.md) | Give invoices and the customer account a release of their own | Accepted | `Ordering`, `Catalog`, `Shop`, `Crm`, `Account` |
 | [044](044-rate-limits-use-symfony-rate-limiter.md) | Count rate limits with Symfony RateLimiter | Accepted | `Shared`, `Submission`, `Discount`, `Notification`, `Tax` |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |
-| [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
-| [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted, amended by 030 | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
+| [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted, amended by 031 and 070 | all |
+| [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted, amended by 030 and 069 | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
 | [009](009-forms-core-commerce-optional.md) | Keep forms and mails as the core and make Commerce an optional context the core never depends on | Accepted | `Commerce`, `Form`, `Submission` |
 | [010](010-asynchronous-submission-processing.md) | Store the submission in the request and send mails and webhooks through Messenger afterwards | Accepted | `Submission`, `Mail`, `Webhook`, `Processing`, `Commerce` |
 | [011](011-one-condition-evaluator.md) | Evaluate visibility conditions with one evaluator on the server and a tested port in the browser | Accepted | `Form`, `Submission`, `Mail`, `Webhook`, `Commerce` |

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Handover\Message;
 use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
 
 /**
- * @internal
+ * @api
  */
 final readonly class TellOtherSystems implements QueuedMessageInterface
 {

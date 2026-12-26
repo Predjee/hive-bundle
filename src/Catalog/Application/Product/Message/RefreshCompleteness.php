@@ -9,7 +9,7 @@ use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
 /**
  * The required properties of a product type changed: its products' completeness is counted again.
  *
- * @internal
+ * @api
  */
 final readonly class RefreshCompleteness implements QueuedMessageInterface
 {

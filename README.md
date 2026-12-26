@@ -34,19 +34,21 @@ changes only come in a major release and are listed in
 
 ## Features
 
+- **Start from an example:** contact, a registration, a quote or a newsletter with its questions in place, or a copy of a
+  form you have.
 - **Visual form builder:** steps as tabs, a searchable field list, settings next to the field, drag to reorder, a
   problems overview before saving and a preview as visitors see it.
 - **Fields:** text, choices, dates, file uploads, consent, content blocks, hidden values and repeatable groups.
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
-- **Submissions:** list, detail with history, CSV/Excel export, retention per form and personal data requests.
+- **Submissions:** an inbox with search, filters and history, several handled at once, CSV/Excel export, retention per form and personal data requests.
 - **Places and closing dates:** a maximum number of places and a date after which the form closes.
 - **Webhooks:** signed deliveries with retries and a log per attempt.
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
-- **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners, each with a
-  documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
+- **Extensible:** own field types, payment providers, form examples, sections beside a submission, mail variables and
+  attachments, completion gates and event listeners, each with a documented [extension point](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/README.md).
 - **Your own markup:** `bin/console yiggle:hive:template` starts an override with only the block you want to change, and
   the setup check tells you when an update changed its original
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
@@ -58,7 +60,7 @@ changes only come in a major release and are listed in
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant with the lowest price of the last 30 days beside a reduction, a
   cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with
-  a packing slip and tracking link, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
+  a packing slip and tracking link, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
   bought, and *was here 3 times before* on every submission. Two contacts of one person are merged, and taken apart again. Organisations are

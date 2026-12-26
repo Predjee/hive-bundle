@@ -8,7 +8,7 @@
 | [Installation](installation.md) | Composer, install command, migrations, admin build, Messenger worker, cron |
 | [Configuration](configuration.md) | Every option, when to change it, mail and upload storage |
 | [Styling](styling.md) | Colours and sizes you can change, how your CSS wins, what stays stable |
-| [Form overview](form-overview.md) | The *Overview* tab of a form: status, registrations, latest submissions, warnings |
+| [Form overview](form-overview.md) | The *Overview* tab of a form: status, submissions, settings at a glance, warnings |
 | [Building forms](building-forms.md) | Steps, fields, repeatable groups, conditions, mails, places |
 | [Integrations](integrations.md) | Sending submissions to other systems (webhooks), test messages, secrets, payload |
 | [Submissions](submissions.md) | List, detail, export filters, retention and purging |

@@ -16,7 +16,7 @@ without name or e-mail fields, such as a poll, names each row after the first sh
 phone number, number, date or chosen option; never a long text, file or yes/no), or *Submission K7M4-Q2XP* when there
 is none. Under the name, one or two further short answers tell people apart, such as *10 km · 2*. Answers hidden by a
 visibility rule never show. A row carries at most one badge, the one that matters most: *Cancelled*; *Over the
-limit* for a registration paid after its places were taken; a payment that is not paid (yet), such as *Open* or
+limit* for a submission paid after its places were taken; a payment that is not paid (yet), such as *Open* or
 *Refunded*; *Not handled yet* until someone marks it handled, on a form that follows up its submissions (see
 [Following up](#following-up)); then *Paid*, or the state of a submission that is not completed. The same badge shows
 next to the reference at the top of the right side.
@@ -41,6 +41,8 @@ next to the reference at the top of the right side.
   yet paid* (paid in cash or by transfer, see [Payments](payments.md#payments-in-cash-or-by-transfer)), *Overdue*
   (an invoice past its due date, see [Invoices](invoices.md#when-an-invoice-is-not-paid-in-time)), *Refunded* and
   *Charged back*.
+- **Select** beside *Filter* lets you tick several people at once (needs `EDIT` or `DELETE`). Mark them as handled in one
+  go, on a form that follows up its submissions, or delete them; deleting asks first and cannot be undone.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.
@@ -69,6 +71,7 @@ clipboard, for a phone call or a mail. Below it, the person is shown in blocks, 
   started but not finished (with when the reminder goes out, if the reminder mail is on), a payment that failed or
   was cancelled, a VAT number that still has to be checked in the EU VAT register, or a refund on its way. A
   submission placed before version 0.6 says that it shows the current questions, as its own were not kept then.
+- **Ordered products**, when the order holds something to send or to collect: how many of what, with the article number.
 - **Answers** with their label, as the person saw the questions, under the step's title when the form has more than
   one step. Each row of a repeatable group, such as each walker, is a small card of its own.
 - **Payment** (forms with payments only): the payment status, each line with its quantity, discounts, VAT per rate,
@@ -88,19 +91,19 @@ less frequent ones are under *More actions* (**⋯**):
 - **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
-- **Cancel registration…** (needs `EDIT`, under *More actions*) is for someone who withdraws. The registration stays in the list as
+- **Cancel submission…** (needs `EDIT`, under *More actions*) is for someone who withdraws. It stays in the list as
   *Cancelled*, with its answers, and is never counted as a participant again. The dialog says what happens before
   you confirm:
-  - Places the person held while a payment was still open come free right away. For a completed registration you
+  - Places the person held while a payment was still open come free right away. For a completed submission you
     choose: tick *Give the place to someone else*, or leave it unticked to keep the place taken.
-  - Money is never refunded by cancelling. On a paid registration the dialog says so; use *Refund money…* in the
+  - Money is never refunded by cancelling. On a paid submission the dialog says so; use *Refund money…* in the
     payment block afterwards if the person gets money back.
-  - With *Mail when a registration is cancelled* switched on in the form's mail settings (off by default), the person
+  - With *Mail when a submission is cancelled* switched on in the form's mail settings (off by default), the person
     gets a mail.
   - Connections that listen to it get `submission.cancelled`; see [Integrations](integrations.md).
   Cancelling cannot be undone and leaves *Mark as handled* as it was. The activity log records who cancelled.
 - **Delete** (needs `DELETE`, under *More actions*) asks first, then deletes the submission including its files. Prefer *Cancel
-  registration…* for someone who withdraws, so the record stays.
+  submission…* for someone who withdraws, so the record stays.
 
 Some blocks have their own buttons, such as downloading or mailing an invoice again, *Refund money…*, and on a form
 paid in cash or by transfer *Mark as paid…* and *Undo "paid"* (see [Payments](payments.md#payments-in-cash-or-by-transfer)). After any of these actions the

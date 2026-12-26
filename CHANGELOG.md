@@ -7,14 +7,22 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
----
-
-## [1.0.0-rc.1] - 2026-12-26
-
-The release candidate of 1.0. What is marked `@api` stays as it is until 2.0. Try it on a copy of your site and tell us what is in the way.
+What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
+  copies a form you have. Add your own examples with `FormTemplateInterface`.
+- **Several at once.** Select submissions to mark as handled or delete, and orders to print the packing slips of or to finish, with a mail to
+  every customer.
+- An order shows how many of what to get ready, with the article numbers, on the screen and on the packing slip.
+- The list of forms can show only those online, or only the drafts.
+- Products are found by their name in any language and by the article number of a variant. A product without a name in the language of the list
+  shows the name it has in another.
+- *Continue shopping* on the cart.
+- **More to build on.** Show something of your own beside a submission or an order, with buttons (`SubmissionSectionsInterface`), add to its history, offer
+  editors a mail variable (`MailVariablesInterface`), attach a file to a mail, tell search engines what a product costs, and let your own work on
+  the queue say what it does. One class can implement several of these.
 - **Installing takes two steps less.** `yiggle:hive:install` also sends the background messages to the queue and adds the admin to your Sulu
   build. Run it after an update too: it adds the messages of the new version.
 - **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.
@@ -28,8 +36,21 @@ The release candidate of 1.0. What is marked `@api` stays as it is until 2.0. Tr
 - *Online, now* is chosen already when a customer can also pay afterwards.
 - A bridge can add its own checks and scheduled tasks: `SetupCheckInterface` and `ScheduledTasksInterface` are public API.
 
+### Changed
+
+- What visitors send is a *submission* on every screen, no longer sometimes a registration.
+- *Settings > Processing* says in plain words what each figure means and what to do.
+- The name comes first on a product's page.
+- Buttons in the shop follow *Corners* of the house style, as those of forms do, and the spacing in a checkout is even.
+- Every autoconfigured interface is tagged with its own name; its constant `TAG` is gone. `ProductDisplayInterface::offer()` moved to
+  `ProductOfferInterface`. See [UPGRADE](UPGRADE.md).
+
 ### Fixed
 
+- The list of products took half a minute with thousands of products on MySQL.
+- An invoice in the admin was cut off at the right. It now shows as a whole page.
+- Times in the history of a submission followed the language of the browser instead of the admin's.
+- A new record said *Everything is saved* before it was saved once.
 - **Get it ready before it is paid** on a delivery method always showed as off, so it could not be turned off again.
 - *Shop settings* said the next invoice is number 1. It now shows the number the next invoice gets.
 - The tax rate of a delivery method said *Please choose* while it follows the products.

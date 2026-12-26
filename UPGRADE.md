@@ -12,8 +12,17 @@ There is no migration in this version. Coming from an earlier one, do the steps 
    - `catalog/product.html.twig`: the block `selling` comes after `choices`.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
-   - `shop/cart.html.twig` leads to all products when it is empty, and `shop/checkout.html.twig` once it is `ordered`.
+   - `shop/cart.html.twig` leads to all products when it is empty and has a block `back`, and `shop/checkout.html.twig` leads there once it is
+     `ordered`.
+   - `shop/packing_slip.html.twig` prints one or more orders: `reference`, `date`, `address` and `lines` belong to each of `slips`. An override that
+     only fills blocks reads them as before.
 3. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
+4. **Your own code.**
+   - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such
+     as `yiggle_hive.admin.settings_section`, use the name of the interface:
+     `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
+   - `ProductDisplayInterface` has no `offer()` any more. Move it to `ProductOfferInterface`, which the same class can implement; drop it when it
+     returned nothing.
 
 ### What 1.0 promises
 

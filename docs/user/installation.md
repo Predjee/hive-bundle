@@ -144,6 +144,13 @@ The installer added the bundle's admin code as a package of the Sulu admin build
 import '@yiggle/hive-bundle';
 ```
 
+Sulu brings its own words in English and German. Hive also speaks Dutch; for the rest of the admin in Dutch, or in any
+other language, download it once:
+
+```bash
+bin/adminconsole sulu:admin:download-language nl
+```
+
 Rebuild the admin:
 
 ```bash

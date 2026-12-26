@@ -12,7 +12,7 @@
    than is left of a line.
 4. Read the amount: "€ 45,00 goes back to the customer's bank account." The amount is worked out by the site from what
    the person paid, discounts included, and refreshes on every change.
-5. On a form with *Limit the number of registrations* or options with *Places*, switch on *Release the place for
+5. On a form with *Limit the number of submissions* or options with *Places*, switch on *Release the place for
    someone else* when the person no longer comes. The place becomes free once the money is refunded; leave it off to
    keep it taken.
 6. Click *Refund € 45,00*. The button names the amount, so you see what you confirm.
@@ -40,8 +40,8 @@ same request every time. Close the dialog and open it again for another refund.
 Two things can bring in money an order does not keep:
 
 - **Paid twice.** Someone starts a second payment while the first is still open, and pays both.
-- **Paid after cancelling.** You cancel a registration while its payment is still open, and the person pays after
-  all. The registration stays cancelled and the order stays unpaid: no invoice is made.
+- **Paid after cancelling.** You cancel a submission while its payment is still open, and the person pays after
+  all. The submission stays cancelled and the order stays unpaid: no invoice is made.
 
 The inbox marks the person *Paid twice* or *Paid after cancelling* and keeps them under *To do* until the money is
 back. When the form mails your organisation, that mail is sent again with the same warning.

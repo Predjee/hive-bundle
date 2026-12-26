@@ -15,7 +15,7 @@ Each connection (a *webhook*) is a card.
      addresses are accepted.
    - The moment is *a form is completed (after payment, if needed)*, *a form is sent*, or both. Without payments a
      form is completed as soon as it is sent.
-   - Switch on *Also when a registration is cancelled* to get a message when an editor cancels a registration in
+   - Switch on *Also when a submission is cancelled* to get a message when an editor cancels a submission in
      the inbox.
    - With payments, switch on *Also when money is refunded* to get a message for every refund as well.
 3. Save. The connection now gets its secret; open *Advanced* to copy it for the developer.
@@ -52,7 +52,7 @@ receiving system right away. Do this when the secret may have leaked.
 |-------|-----------|
 | `submission.created` | The submission is stored, before any payment. |
 | `submission.completed` | The payment succeeded, or the form completed without payment. |
-| `submission.cancelled` | An editor cancelled the registration in the inbox. It refunds nothing; a refund sends `submission.refunded`. |
+| `submission.cancelled` | An editor cancelled the submission in the inbox. It refunds nothing; a refund sends `submission.refunded`. |
 | `submission.refunded` | Money went back to the customer: once per refund, also for a partial one. |
 | `submission.payment_received` | An editor recorded money received for an order paid by transfer or in cash: once per amount, also for a part. A settled difference or money paid back sends nothing. |
 | `submission.invoice_overdue` | An invoice that asks for payment is still not paid in full the day after its due date: once per invoice, in the morning. |

@@ -5,21 +5,22 @@
 
 ## Monitoring
 
-Open *Settings > Processing* (needs `VIEW` on `yiggle.hive.processing`). The screen is meant
-for developers and hosting support, uses technical terms and shows no answers or e-mail addresses. The **Overview**
+Open *Settings > Processing* (needs `VIEW` on `yiggle.hive.processing`). It says in
+plain words what each figure means and what to do, and ends with what whoever runs the site needs to know. It shows no
+answers or e-mail addresses. The **Overview**
 refreshes every 30 seconds and shows one status per signal:
 
 | Signal | Needs attention when | Usually means |
 |--------|----------------------|---------------|
 | Queue | Messages wait while the consumer is silent (error) | The worker does not run. |
-| Consumer last active | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
+| Processing last seen | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
 | Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
 | Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the shop settings, or issuing failed; see the log. |
 | Setup | What `yiggle:hive:check` finds about the mail sender, the mails of the last 24 hours, invoice reminders, the invoice layout and Peppol, at most 5 minutes old; one line per finding | Follow the line; `bin/console yiggle:hive:check` shows every check. |
 
-Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, cancelled
-registrations, and mails sent per type; with payments also paid or free and still awaiting payment.
+Below the signals, **Throughput** compares the last 24 hours with the last 7 days: submissions started, cancelled
+submissions, and mails sent per type; with payments also paid or free and still awaiting payment.
 
 The dashboard reads the transports named in `processing.queue_transport` and `processing.failure_transport`. A figure
 it cannot read shows as unknown.
@@ -37,9 +38,9 @@ The bundle commands exit with 1 when they find a problem or, for the invoices, w
 
 ## Mail limits of your host
 
-Many shared hosts accept about 500 mails per 24 hours. A paid registration sends two, one to the customer and one to
+Many shared hosts accept about 500 mails per 24 hours. A paid submission sends two, one to the customer and one to
 your organisation, and reminders and credit notes add more; a busy opening day of a form reaches the limit at about
-250 registrations. Over the limit the host refuses the mails. Nothing is lost, but they wait under
+250 submissions. Over the limit the host refuses the mails. Nothing is lost, but they wait under
 [Failed messages](#failed-messages) until someone retries them, and customers wait for their confirmation or invoice.
 
 *Mails in the last 24 hours* in the setup check, and so on *Processing*, counts every recipient of every mail Yiggle
@@ -59,7 +60,7 @@ Mails are not spread over days: a late confirmation is worse than another mail s
 ## Failed messages
 
 A mail or webhook that keeps failing after Messenger's retries ends up in the failure transport. **Failed messages**
-on the processing dashboard lists them (up to 100): when it failed, which mail or webhook, the form reference, the
+on the processing dashboard lists them (up to 100): when it failed, what it was, such as *Confirmation after submitting*, the reference, the
 number of retries and the error. When nothing failed, the list says *Nothing failed*.
 
 - **Retry** (needs `EDIT`) dispatches the message again and removes it from the failure transport.
@@ -80,7 +81,7 @@ bin/console messenger:failed:retry
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| No mails arrive, *Consumer last active* is red | The worker does not run. | Start `messenger:consume async`, or check its cron line, see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands). |
+| No mails arrive, *Processing last seen* is red | The worker does not run. | Start `messenger:consume async`, or check its cron line, see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands). |
 | No mails arrive, the worker runs | Mailer DSN wrong, or mails rejected. | Look at **Failed messages** for the error; check `MAILER_DSN`. |
 | Mails fail on a busy day, the error names a limit or quota | The mail host's daily limit is reached. | See [Mail limits of your host](#mail-limits-of-your-host); retry the failed messages once the limit allows. |
 | Mails end up as spam | The sender address is not allowed by SPF/DKIM of its domain. | Set `notifiers.email.default_from_email` to an address of your own domain. |
@@ -95,7 +96,7 @@ bin/console messenger:failed:retry
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A registration is *Over the limit* | Its payment completed after the reservation time (`capacity.reservation_minutes`), for example by bank transfer, and the places were taken by then. | Make room (raise the maximum or an option's *Places*) or cancel and refund the registration. To prevent it, offer only ways of paying that finish within the reservation time in your provider's dashboard. |
-| A registration is *Paid twice* or *Paid after cancelling* | A second payment was paid while the first was open, or a payment completed after the registration was cancelled. | Open the person and use *Send back…*; see [Refunds](refunds.md#money-the-order-does-not-keep). The order keeps its own payment. |
+| A submission is *Paid twice* or *Paid after cancelling* | A second payment was paid while the first was open, or a payment completed after the submission was cancelled. | Open the person and use *Send back…*; see [Refunds](refunds.md#money-the-order-does-not-keep). The order keeps its own payment. |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:hive:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `hive_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
