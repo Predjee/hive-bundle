@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\UserInterface\Admin\List;
 
+use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilder;
 use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescriptorInterface;
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
@@ -43,7 +44,35 @@ final readonly class FormList
      *
      * @return array<string, mixed>
      */
-    public function page(string $kind, bool $editable): array
+    public function page(string $kind, bool $editable, FormListView $view = FormListView::All): array
+    {
+        $listBuilder = $this->listOf($kind, $editable, $view);
+
+        return new PaginatedRepresentation(
+            $this->withColumns($listBuilder->execute()),
+            'hive_forms',
+            (int) $listBuilder->getCurrentPage(),
+            (int) $listBuilder->getLimit(),
+            $listBuilder->count(),
+        )->toArray();
+    }
+
+    /**
+     * How many forms each view holds within the search.
+     *
+     * @return array<string, int> by view
+     */
+    public function counts(string $kind, bool $editable): array
+    {
+        $counts = [];
+        foreach (FormListView::cases() as $view) {
+            $counts[$view->value] = $this->listOf($kind, $editable, $view)->count();
+        }
+
+        return $counts;
+    }
+
+    private function listOf(string $kind, bool $editable, FormListView $view): DoctrineListBuilder
     {
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors(FormAdminKeys::LIST_KEY)
             ?? throw Misconfiguration::missingListMetadata(FormAdminKeys::LIST_KEY);
@@ -56,21 +85,16 @@ final readonly class FormList
         // Trashed forms stay in the table until the trash item is removed.
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
         $listBuilder->where($fieldDescriptors['kind'], $kind);
+        if ($view->published() !== null) {
+            $listBuilder->where($fieldDescriptors['status'], $view->published() ? '1' : '0');
+        }
         $denied = $this->deniedUuids($editable);
         if ($denied !== []) {
             $listBuilder->notIn($id, $denied);
         }
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 
-        $representation = new PaginatedRepresentation(
-            $this->withColumns($listBuilder->execute()),
-            'hive_forms',
-            (int) $listBuilder->getCurrentPage(),
-            (int) $listBuilder->getLimit(),
-            $listBuilder->count(),
-        );
-
-        return $representation->toArray();
+        return $listBuilder;
     }
 
     /**

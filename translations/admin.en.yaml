@@ -47,12 +47,12 @@ yiggle_hive:
       form: 'Form'
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
     switches:
-      limit_registrations: 'Limit the number of registrations'
+      limit_registrations: 'Limit the number of submissions'
       close_on_date: 'Close the form on a date'
       redirect_after_sending: 'Send people to another page after sending'
       send_customer_mails: 'Send a confirmation to the person who filled in the form'
     switch_errors:
-      maxRegistrations: 'Enter the maximum number of registrations, or turn off "Limit the number of registrations".'
+      maxRegistrations: 'Enter the maximum number of submissions, or turn off "Limit the number of submissions".'
       openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
       successLink: 'Choose the page people go to, or turn off "Send people to another page after sending".'
     preview:
@@ -64,11 +64,17 @@ yiggle_hive:
     list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
     list_add_first: 'Add the first form'
     no_title: 'Form without a title'
-    row_places: 'Registrations: {places}'
+    row_places: 'Submissions: {places}'
     list_search: 'Search forms'
     list_search_placeholder: 'Title of a form'
     list_nothing_found: 'No form found for “{search}”.'
     list_show_all: 'Show all forms'
+    list_views: 'Show'
+    list_view_empty: 'No form is in here.'
+    list_view:
+      all: 'All'
+      online: 'Online'
+      draft: 'Draft'
     navigation:
       forms: Forms
     tabs:
@@ -83,8 +89,8 @@ yiggle_hive:
       warnings_title: 'Needs your attention'
       no_warnings: 'Nothing needs your attention.'
       fix: 'Fix'
-      registrations_title: 'Registrations'
-      registrations_count: '{taken, plural, one {# registration} other {# registrations}}'
+      registrations_title: 'Submissions'
+      registrations_count: '{taken, plural, one {# submission} other {# submissions}}'
       registrations_of_max: '{taken} of {max} places taken'
       latest_title: 'Latest submissions'
       latest_empty: 'No submissions yet.'
@@ -107,8 +113,8 @@ yiggle_hive:
         no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
-        over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the registrations marked Over the limit.'
-        options_over_limit: '{count, plural, one {One choice has} other {# choices have}} more registrations than places, because a payment came in after the places were taken.'
+        over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the submissions marked Over the limit.'
+        options_over_limit: '{count, plural, one {One choice has} other {# choices have}} more submissions than places, because a payment came in after the places were taken.'
         no_provider: 'Visitors pay online, but no way of paying is ready.'
         missing_role:
           tax_id: 'You sell to businesses, but the form has no tax number field.'
@@ -396,17 +402,17 @@ yiggle_hive:
       template: 'Mail template'
       template_default: Standard
       section_payment: 'Payment mails'
-      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per registration. The refund mail is sent for every refund.'
+      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per submission. The refund mail is sent for every refund.'
       section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}{refunded, select, yes { · mail when money is refunded} other {}}'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
       payment_reminder_after: 'Remind after (hours)'
       payment_refunded_mail: 'Send a mail when money is refunded'
       refund_text_info: 'Leave empty for a standard text. When the form sends invoices, a link to the credit note is added below the text.'
-      section_cancellation: 'Mail when a registration is cancelled'
-      section_cancellation_info: 'Sent to the person who filled in the form when you cancel their registration in the inbox.'
-      section_cancellation_summary: '{enabled, select, yes {Mail when a registration is cancelled} other {No mail when a registration is cancelled}}'
-      cancelled_mail: 'Send a mail when a registration is cancelled'
+      section_cancellation: 'Mail when a submission is cancelled'
+      section_cancellation_info: 'Sent to the person who filled in the form when you cancel their submission in the inbox.'
+      section_cancellation_summary: '{enabled, select, yes {Mail when a submission is cancelled} other {No mail when a submission is cancelled}}'
+      cancelled_mail: 'Send a mail when a submission is cancelled'
       cancelled_text_info: 'Leave empty for a standard text. A cancellation does not refund money; a refund sends its own mail.'
       status_subject: Subject
       status_subject_info: 'Leave empty for a standard subject.'
@@ -596,15 +602,15 @@ yiggle_hive:
     locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
     locale_default: 'Site default: %locale%'
     max_registrations: 'Maximum number of places'
-    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while.'
+    max_registrations_info: 'Paid and completed submissions count; an open payment holds a place for a while.'
     place_unit: 'What counts as a place?'
     place_unit_info: 'Count every person in a group such as participants, so a family that registers four walkers takes four places.'
-    place_unit_registration: 'One registration'
+    place_unit_registration: 'One submission'
     place_unit_row: 'Every entry in "%group%"'
     open_until: 'Open until'
     closed_message: 'Message when full or closed'
     closed_message_info: 'Leave empty for the standard text.'
-    places: 'Registrations'
+    places: 'Submissions'
     places_taken: '{taken} of {max} places'
   brand:
     navigation:
@@ -812,21 +818,21 @@ yiggle_hive:
         confirm: 'Delete submission'
         error: 'The submission could not be deleted. Please try again.'
       cancel:
-        title: 'Cancel this registration?'
-        record_stays: 'The registration of {name} stays in the list as cancelled, with its answers.'
+        title: 'Cancel this submission?'
+        record_stays: 'The submission of {name} stays in the list as cancelled, with its answers.'
         release_places: 'Give {count, plural, one {the place} other {the # places}} to someone else'
         places_released: '{count, plural, one {The place is} other {The # places are}} free for someone else.'
         places_kept: '{count, plural, one {The place stays} other {The # places stay}} taken.'
         no_places: 'The places held while waiting for payment become free.'
         no_refund: 'No money is refunded. Use “Refund money…” afterwards if the person gets money back.'
-        mail: 'The person gets a mail that their registration is cancelled.'
-        irreversible: 'A cancelled registration cannot be restored.'
-        confirm: 'Cancel registration'
+        mail: 'The person gets a mail that their submission is cancelled.'
+        irreversible: 'A cancelled submission cannot be restored.'
+        confirm: 'Cancel submission'
         loading: 'Loading…'
-        load_error: 'The registration could not be loaded. Please try again.'
-        error: 'The registration could not be cancelled. Please try again.'
-        done: 'The registration is cancelled.'
-        already_cancelled: 'This registration is already cancelled.'
+        load_error: 'The submission could not be loaded. Please try again.'
+        error: 'The submission could not be cancelled. Please try again.'
+        done: 'The submission is cancelled.'
+        already_cancelled: 'This submission is already cancelled.'
         order:
           title: 'Cancel this order?'
           record_stays: 'The order of {name} stays in the list as cancelled.'
@@ -847,7 +853,7 @@ yiggle_hive:
         error: 'The confirmation could not be sent. Please try again later.'
       detail:
         current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
-        over_limit: 'Paid after the places were taken: this registration takes one place more than there are.|Paid after the places were taken: this registration takes %count% places more than there are.'
+        over_limit: 'Paid after the places were taken: this submission takes one place more than there are.|Paid after the places were taken: this submission takes %count% places more than there are.'
         reference: Reference
         status: Status
         vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
@@ -891,7 +897,7 @@ yiggle_hive:
         internal_note: 'Internal note (only visible to administrators)'
         error: 'The submission could not be loaded or saved.'
         action_error: 'That did not work. Please try again.'
-        cancel: 'Cancel registration…'
+        cancel: 'Cancel submission…'
         cancel_order: 'Cancel order…'
         delete: Delete
     payment_status: 'Payment status'
@@ -1916,13 +1922,13 @@ yiggle_hive:
     extra_payment:
       notice:
         paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'
-        paid_after_cancelling: 'Paid after cancelling: %amount% came in after this registration was cancelled. Send it back to the customer.'
+        paid_after_cancelling: 'Paid after cancelling: %amount% came in after this submission was cancelled. Send it back to the customer.'
       action: 'Send back %amount%…'
       dialog:
         title: 'Send back extra money'
         amount_sentence: '{amount} goes back to the customer''s bank account.'
         order_stays: 'The order and the payment it keeps stay as they are.'
-        cancelled_stays: 'The registration stays cancelled.'
+        cancelled_stays: 'The submission stays cancelled.'
         irreversible: 'This cannot be undone.'
         confirm: 'Send back'
         cancel: Cancel
@@ -1983,7 +1989,7 @@ yiggle_hive:
       valid_from: 'Valid from'
       valid_until: 'Valid until'
       max_uses: 'Maximum number of uses (empty: unlimited)'
-      max_uses_info: 'A use counts once the registration is paid or completed.'
+      max_uses_info: 'A use counts once the submission is paid or completed.'
       uses: Used
       uses_line: 'Used: {uses}'
       uses_of: '{used} of {max}'
@@ -2021,7 +2027,7 @@ yiggle_hive:
       open: Open
       delete:
         title: 'Delete this discount?'
-        consequence: '{name} can no longer be used. Registrations that already used it keep their discount.'
+        consequence: '{name} can no longer be used. Submissions that already used it keep their discount.'
         irreversible: 'This cannot be undone.'
         confirm: Delete
         error: 'The discount could not be deleted. Please try again.'
@@ -2047,7 +2053,7 @@ yiggle_hive:
       used_on: 'Used on'
       series: Series
       code_active_info: 'Switch off to stop only this code; the other codes of the series keep working.'
-      open_submissions: 'Show the registrations of this form'
+      open_submissions: 'Show the submissions of this form'
       download: 'Download codes'
       download_failed: 'The codes could not be downloaded. Please try again.'
       export_code: Code
@@ -2071,7 +2077,7 @@ yiggle_hive:
   webhook:
     settings:
       title: Connections
-      info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
+      info: 'Send every submission to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
       summary: '{count, plural, =0 {No connections} one {# connection active} other {# connections active}}{last, select, failed { · last delivery failed} succeeded { · last delivery succeeded} other {}}'
     card:
       title: 'Connection {number}'
@@ -2083,7 +2089,7 @@ yiggle_hive:
       when_completed: 'a form is completed (after payment, if needed)'
       when_created: 'a form is sent'
       when_both: 'a form is sent and when it is completed'
-      when_cancelled: 'Also when a registration is cancelled'
+      when_cancelled: 'Also when a submission is cancelled'
       when_refunded: 'Also when money is refunded'
       when_payment_received: 'Also when a payment is received'
       when_invoice_overdue: 'Also when an invoice is overdue'
@@ -2177,7 +2183,7 @@ yiggle_hive:
       title: Throughput
       day: 'Last 24 hours'
       week: 'Last 7 days'
-      registrations: 'Registrations started'
+      registrations: 'Submissions started'
       paid: 'Completed (paid or free)'
       open: 'Awaiting payment'
       cancelled: Cancelled
@@ -2201,7 +2207,7 @@ yiggle_hive:
       error: Error
       error_class: Exception
     message:
-      confirmation: 'Confirmation after registration'
+      confirmation: 'Confirmation after submitting'
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
       invoice_reminder: 'Invoice reminder'
@@ -2222,7 +2228,7 @@ yiggle_hive:
       catalog_job: 'Import, export or bulk change of products'
       contact: 'Link the sender to a contact'
       login_link: 'Mail with a login link'
-    submission_gone: 'Registration no longer exists'
+    submission_gone: 'Submission no longer exists'
     retry:
       button: Retry
       queued: 'The message is back in the queue.'
@@ -2306,10 +2312,10 @@ yiggle_hive:
     views:
       forms_list: 'Every form on your website. Open one to change its questions, mails and payment, or to see who filled it in.'
       form_add_details: 'Give the new form a name. You add its questions and mails once it exists; it stays a draft until you put it online.'
-      form_edit_overview: 'How this form stands: what needs your attention, its latest registrations and its settings at a glance. Choose Change to fix something.'
+      form_edit_overview: 'How this form stands: what needs your attention, its latest submissions and its settings at a glance. Choose Change to fix something.'
       form_edit_steps: 'The questions visitors answer, grouped in steps. Drag to change the order; a question can show only when an earlier answer asks for it.'
       form_edit_details: 'How the form behaves: its language and status, how many people can register and until when, what they see after sending, and how long answers are kept.'
-      form_edit_email: 'The mails this form sends: to your organisation, to the person who filled it in, and when a registration is cancelled.'
+      form_edit_email: 'The mails this form sends: to your organisation, to the person who filled it in, and when a submission is cancelled.'
       form_edit_payment: 'Whether and how visitors pay, which customers you sell to and the VAT that follows, invoices, and discount codes.'
       form_edit_submissions: 'Everyone who filled in this form. Choose a person to see their answers, payment and mails; filter to find who still needs something.'
       form_edit_insights_activity: 'Who changed this form and when.'
@@ -2327,11 +2333,11 @@ yiggle_hive:
       shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered, for every form that takes payment. Invoices and receipts take these details.'
       shop_settings_activity: 'Who changed the shop settings and when.'
       house_style_details: 'The colours, fonts, corners and logo of your forms, mails and invoices. An empty field keeps the look your website sets.'
-      invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the registration it belongs to.'
+      invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the submission it belongs to.'
       invoice_layout: 'How your invoices look: drag blocks onto the page and preview them. A saved layout applies to the next invoice.'
       processing_overview: 'Whether the background work runs: the queue, failed messages, confirmations not sent and invoices missed. Each card says what to do.'
       processing_failed: 'Messages that failed after every retry. Fix the cause, then retry them.'
-      processing_unconfirmed: 'Registrations older than 15 minutes without a confirmation mail. Resend it once the mail works.'
+      processing_unconfirmed: 'Submissions older than 15 minutes without a confirmation mail. Resend it once the mail works.'
       catalog_products: 'Every product in the catalogue. Search or filter to find one and click it to open it; change many at once, or import and export a file.'
       catalog_products_add_details: 'A new product. Choose its type, or type a new one; the type decides which properties it has, and you can add more later.'
       catalog_products_edit_details: 'Everything about this product on one page: its details, its categories, its variants and what other parts of the site add. A category or a choice that does not exist yet is added where you choose it.'
@@ -2681,7 +2687,7 @@ sulu_activity:
       restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
     hive_submissions:
       modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
-      cancelled: '{userFullName} has cancelled a registration for the form "{resourceTitle}"'
+      cancelled: '{userFullName} has cancelled a submission for the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
       payment_received: '{userFullName} has marked a payment for a submission of the form "{resourceTitle}" as received'

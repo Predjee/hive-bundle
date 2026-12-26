@@ -51,7 +51,7 @@ test('an editor walks the settings by keyboard, gets a refused save marked and t
   await page.getByRole('button', { name: 'Undo changes' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Everything is saved' })).toBeVisible();
 
-  await page.getByRole('switch', { name: 'Limit the number of registrations' }).focus();
+  await page.getByRole('switch', { name: 'Limit the number of submissions' }).focus();
   await page.keyboard.press('Space');
   await page.keyboard.press('Tab');
   await page.keyboard.type('25');

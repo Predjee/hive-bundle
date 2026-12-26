@@ -20,7 +20,7 @@ final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         $error = $this->json();
         self::assertSame('maxRegistrations', $error['property']);
-        self::assertSame('Enter the maximum number of registrations, or turn off "Limit the number of registrations".', $error['detail']);
+        self::assertSame('Enter the maximum number of submissions, or turn off "Limit the number of submissions".', $error['detail']);
     }
 
     public function testSwitchesFollowTheStoredValuesAndOffClearsThem(): void

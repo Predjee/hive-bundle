@@ -9,10 +9,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
+use Yiggle\Hive\Form\UserInterface\Admin\List\FormListView;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 
 /**
@@ -22,6 +24,7 @@ final class FormListAdminController extends AbstractController
 {
     public function __construct(
         private readonly FormList $list,
+        private readonly TranslatorInterface $translator,
         private readonly FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
@@ -41,6 +44,25 @@ final class FormListAdminController extends AbstractController
             ], 400);
         }
 
-        return $this->json($this->list->page($kind, $request->query->getBoolean('editable')));
+        $editable = $request->query->getBoolean('editable');
+
+        return $this->json([
+            ...$this->list->page($kind, $editable, FormListView::fromQuery($request->query->getString('chip'))),
+            'counts' => $this->counts($kind, $editable, $request->getLocale()),
+        ]);
+    }
+
+    /**
+     * @return list<array{key: string, label: string, count: int}>
+     */
+    private function counts(string $kind, bool $editable, string $locale): array
+    {
+        $counts = $this->list->counts($kind, $editable);
+
+        return array_map(fn (FormListView $view): array => [
+            'key' => $view->value,
+            'label' => $this->translator->trans($view->label(), [], 'admin', $locale),
+            'count' => $counts[$view->value],
+        ], FormListView::cases());
     }
 }

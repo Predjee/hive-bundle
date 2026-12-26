@@ -47,12 +47,12 @@ yiggle_hive:
       form: 'Formulier'
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
     switches:
-      limit_registrations: 'Het aantal inschrijvingen beperken'
+      limit_registrations: 'Het aantal inzendingen beperken'
       close_on_date: 'Het formulier op een datum sluiten'
       redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
       send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
     switch_errors:
-      maxRegistrations: 'Vul het maximale aantal inschrijvingen in, of zet "Het aantal inschrijvingen beperken" uit.'
+      maxRegistrations: 'Vul het maximale aantal inzendingen in, of zet "Het aantal inzendingen beperken" uit.'
       openUntil: 'Kies de datum waarop het formulier sluit, of zet "Het formulier op een datum sluiten" uit.'
       successLink: 'Kies de pagina waar mensen naartoe gaan, of zet "Mensen na het versturen naar een andere pagina sturen" uit.'
     preview:
@@ -64,11 +64,17 @@ yiggle_hive:
     list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
     list_add_first: 'Voeg het eerste formulier toe'
     no_title: 'Formulier zonder titel'
-    row_places: 'Inschrijvingen: {places}'
+    row_places: 'Inzendingen: {places}'
     list_search: 'Formulieren zoeken'
     list_search_placeholder: 'Titel van een formulier'
     list_nothing_found: 'Geen formulier gevonden voor “{search}”.'
     list_show_all: 'Alle formulieren tonen'
+    list_views: 'Toon'
+    list_view_empty: 'Hier staat geen formulier in.'
+    list_view:
+      all: 'Alle'
+      online: 'Online'
+      draft: 'Concept'
     navigation:
       forms: Formulieren
     tabs:
@@ -83,8 +89,8 @@ yiggle_hive:
       warnings_title: 'Vraagt je aandacht'
       no_warnings: 'Niets vraagt je aandacht.'
       fix: 'Oplossen'
-      registrations_title: 'Inschrijvingen'
-      registrations_count: '{taken, plural, one {# inschrijving} other {# inschrijvingen}}'
+      registrations_title: 'Inzendingen'
+      registrations_count: '{taken, plural, one {# inzending} other {# inzendingen}}'
       registrations_of_max: '{taken} van {max} plaatsen bezet'
       latest_title: 'Laatste inzendingen'
       latest_empty: 'Nog geen inzendingen.'
@@ -107,8 +113,8 @@ yiggle_hive:
         no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
         closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
-        over_limit: '{over, plural, one {Er is één plaats te veel bezet} other {Er zijn # plaatsen te veel bezet}}: er zijn er {max}, maar een betaling kwam binnen nadat ze allemaal bezet waren. Zie de inschrijvingen met Boven het maximum.'
-        options_over_limit: '{count, plural, one {Eén keuze heeft} other {# keuzes hebben}} meer inschrijvingen dan plaatsen, omdat een betaling binnenkwam nadat de plaatsen vol waren.'
+        over_limit: '{over, plural, one {Er is één plaats te veel bezet} other {Er zijn # plaatsen te veel bezet}}: er zijn er {max}, maar een betaling kwam binnen nadat ze allemaal bezet waren. Zie de inzendingen met Boven het maximum.'
+        options_over_limit: '{count, plural, one {Eén keuze heeft} other {# keuzes hebben}} meer inzendingen dan plaatsen, omdat een betaling binnenkwam nadat de plaatsen vol waren.'
         no_provider: 'Bezoekers betalen online, maar er is nog geen betaalmanier klaar.'
         missing_role:
           tax_id: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het belastingnummer.'
@@ -396,17 +402,17 @@ yiggle_hive:
       template: Mailtemplate
       template_default: Standaard
       section_payment: 'Betaalmails'
-      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. De betaalmails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg. De mail bij een terugbetaling gaat bij elke terugbetaling weg.'
+      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. De betaalmails bevatten een knop om alsnog te betalen en gaan maximaal één keer per inzending weg. De mail bij een terugbetaling gaat bij elke terugbetaling weg.'
       section_payment_summary: '{failed, select, yes {Mail als een betaling mislukt} other {Geen mail als een betaling mislukt}} · {reminder, select, yes {herinnering na {hours} uur} other {geen herinnering}}{refunded, select, yes { · mail bij een terugbetaling} other {}}'
       payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
       payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
       payment_reminder_after: 'Herinneren na (uren)'
       payment_refunded_mail: 'Mail sturen als er geld wordt terugbetaald'
       refund_text_info: 'Laat leeg voor een standaardtekst. Als het formulier facturen stuurt, komt onder de tekst een link naar de creditfactuur.'
-      section_cancellation: 'Mail bij een geannuleerde aanmelding'
-      section_cancellation_info: 'Gaat naar degene die het formulier invulde als je de aanmelding in de inbox annuleert.'
-      section_cancellation_summary: '{enabled, select, yes {Mail als een aanmelding wordt geannuleerd} other {Geen mail als een aanmelding wordt geannuleerd}}'
-      cancelled_mail: 'Mail sturen als een aanmelding wordt geannuleerd'
+      section_cancellation: 'Mail bij een geannuleerde inzending'
+      section_cancellation_info: 'Gaat naar degene die het formulier invulde als je de inzending in de inbox annuleert.'
+      section_cancellation_summary: '{enabled, select, yes {Mail als een inzending wordt geannuleerd} other {Geen mail als een inzending wordt geannuleerd}}'
+      cancelled_mail: 'Mail sturen als een inzending wordt geannuleerd'
       cancelled_text_info: 'Laat leeg voor een standaardtekst. Annuleren betaalt geen geld terug; een terugbetaling stuurt een eigen mail.'
       status_subject: Onderwerp
       status_subject_info: 'Laat leeg voor een standaard onderwerp.'
@@ -596,15 +602,15 @@ yiggle_hive:
     locale_info: 'Mails, bonnen en andere teksten voor dit formulier gebruiken deze taal. Maak per taal een eigen formulier.'
     locale_default: 'Standaard van de site: %locale%'
     max_registrations: 'Maximaal aantal plaatsen'
-    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast.'
+    max_registrations_info: 'Betaalde en afgeronde inzendingen tellen; een openstaande betaling houdt een plek even vast.'
     place_unit: 'Wat telt als een plaats?'
     place_unit_info: 'Tel iedere persoon in een groep zoals deelnemers, zodat een gezin dat vier wandelaars inschrijft vier plaatsen neemt.'
-    place_unit_registration: 'Eén inschrijving'
+    place_unit_registration: 'Eén inzending'
     place_unit_row: 'Iedere regel in "%group%"'
     open_until: 'Open tot'
     closed_message: 'Melding bij vol of gesloten'
     closed_message_info: 'Leeg laten voor de standaardtekst.'
-    places: 'Inschrijvingen'
+    places: 'Inzendingen'
     places_taken: '{taken} van {max} plekken'
   brand:
     navigation:
@@ -812,21 +818,21 @@ yiggle_hive:
         confirm: 'Inzending verwijderen'
         error: 'De inzending kon niet worden verwijderd. Probeer het opnieuw.'
       cancel:
-        title: 'Deze aanmelding annuleren?'
-        record_stays: 'De aanmelding van {name} blijft als geannuleerd in de lijst staan, met de antwoorden.'
+        title: 'Deze inzending annuleren?'
+        record_stays: 'De inzending van {name} blijft als geannuleerd in de lijst staan, met de antwoorden.'
         release_places: '{count, plural, one {De plek} other {De # plekken}} aan iemand anders geven'
         places_released: '{count, plural, one {De plek komt} other {De # plekken komen}} vrij voor iemand anders.'
         places_kept: '{count, plural, one {De plek blijft} other {De # plekken blijven}} bezet.'
         no_places: 'De plekken die vastgehouden werden voor de betaling komen vrij.'
         no_refund: 'Er wordt geen geld terugbetaald. Gebruik daarna “Geld terugbetalen…” als diegene geld terugkrijgt.'
-        mail: 'Diegene krijgt een mail dat de aanmelding is geannuleerd.'
-        irreversible: 'Een geannuleerde aanmelding kan niet worden hersteld.'
-        confirm: 'Aanmelding annuleren'
+        mail: 'Diegene krijgt een mail dat de inzending is geannuleerd.'
+        irreversible: 'Een geannuleerde inzending kan niet worden hersteld.'
+        confirm: 'Inzending annuleren'
         loading: 'Laden…'
-        load_error: 'De aanmelding kon niet worden geladen. Probeer het opnieuw.'
-        error: 'De aanmelding kon niet worden geannuleerd. Probeer het opnieuw.'
-        done: 'De aanmelding is geannuleerd.'
-        already_cancelled: 'Deze aanmelding is al geannuleerd.'
+        load_error: 'De inzending kon niet worden geladen. Probeer het opnieuw.'
+        error: 'De inzending kon niet worden geannuleerd. Probeer het opnieuw.'
+        done: 'De inzending is geannuleerd.'
+        already_cancelled: 'Deze inzending is al geannuleerd.'
         order:
           title: 'Deze bestelling annuleren?'
           record_stays: 'De bestelling van {name} blijft als geannuleerd in de lijst staan.'
@@ -847,7 +853,7 @@ yiggle_hive:
         error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
       detail:
         current_questions: 'Deze inzending is geplaatst voordat de vragen erbij bewaard werden. Daarom staan hier de huidige vragen; vragen die sindsdien zijn veranderd, kunnen anders luiden dan wat de persoon zag.'
-        over_limit: 'Betaald nadat de plaatsen vol waren: deze inschrijving neemt één plaats meer dan er zijn.|Betaald nadat de plaatsen vol waren: deze inschrijving neemt %count% plaatsen meer dan er zijn.'
+        over_limit: 'Betaald nadat de plaatsen vol waren: deze inzending neemt één plaats meer dan er zijn.|Betaald nadat de plaatsen vol waren: deze inzending neemt %count% plaatsen meer dan er zijn.'
         reference: Referentie
         status: Status
         vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
@@ -891,7 +897,7 @@ yiggle_hive:
         internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
         error: 'De inzending kon niet worden geladen of opgeslagen.'
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
-        cancel: 'Aanmelding annuleren…'
+        cancel: 'Inzending annuleren…'
         cancel_order: 'Bestelling annuleren…'
         delete: Verwijderen
     payment_status: Betaalstatus
@@ -1663,8 +1669,8 @@ yiggle_hive:
           tax_category_unknown: 'Een regel heeft geen btw-tarief. Stel het in bij het prijsveld, of voor het vaste bedrag op het tabblad Betaling van het formulier.'
           payment_account_missing: 'De factuur vraagt om betaling, maar je winkel heeft geen bankrekening.'
         download: Downloaden
-        open_submission: 'Aanmelding openen'
-        load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de aanmeldingen van het formulier niet bekijken.'
+        open_submission: 'Inzending openen'
+        load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de inzendingen van het formulier niet bekijken.'
       empty: 'Nog geen facturen'
       empty_next: 'Facturen staan hier zodra een formulier ze verstuurt. Dat stel je in op het tabblad Betaling van een formulier.'
       issued_at: Datum
@@ -1916,13 +1922,13 @@ yiggle_hive:
     extra_payment:
       notice:
         paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'
-        paid_after_cancelling: 'Betaald na annuleren: %amount% kwam binnen nadat deze inschrijving geannuleerd was. Stuur het terug naar de klant.'
+        paid_after_cancelling: 'Betaald na annuleren: %amount% kwam binnen nadat deze inzending geannuleerd was. Stuur het terug naar de klant.'
       action: '%amount% terugsturen…'
       dialog:
         title: 'Extra geld terugsturen'
         amount_sentence: '{amount} gaat terug naar de bankrekening van de klant.'
         order_stays: 'De bestelling en de betaling die ze houdt blijven zoals ze zijn.'
-        cancelled_stays: 'De inschrijving blijft geannuleerd.'
+        cancelled_stays: 'De inzending blijft geannuleerd.'
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: 'Terugsturen'
         cancel: Annuleren
@@ -1983,7 +1989,7 @@ yiggle_hive:
       valid_from: 'Geldig vanaf'
       valid_until: 'Geldig tot'
       max_uses: 'Maximaal aantal keer te gebruiken (leeg: onbeperkt)'
-      max_uses_info: 'Gebruik telt pas als de inschrijving betaald of afgerond is.'
+      max_uses_info: 'Gebruik telt pas als de inzending betaald of afgerond is.'
       uses: Gebruikt
       uses_line: 'Gebruikt: {uses}'
       uses_of: '{used} van {max}'
@@ -2021,7 +2027,7 @@ yiggle_hive:
       open: Openen
       delete:
         title: 'Deze korting verwijderen?'
-        consequence: '{name} kan niet meer worden gebruikt. Inschrijvingen die hem al gebruikten, houden hun korting.'
+        consequence: '{name} kan niet meer worden gebruikt. Inzendingen die hem al gebruikten, houden hun korting.'
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: Verwijderen
         error: 'De korting kon niet worden verwijderd. Probeer het opnieuw.'
@@ -2047,7 +2053,7 @@ yiggle_hive:
       used_on: 'Gebruikt bij'
       series: Reeks
       code_active_info: 'Zet uit om alleen deze code te stoppen; de andere codes van de reeks blijven werken.'
-      open_submissions: 'Inschrijvingen van dit formulier tonen'
+      open_submissions: 'Inzendingen van dit formulier tonen'
       download: 'Codes downloaden'
       download_failed: 'De codes konden niet worden gedownload. Probeer het opnieuw.'
       export_code: Code
@@ -2071,7 +2077,7 @@ yiggle_hive:
   webhook:
     settings:
       title: Koppelingen
-      info: 'Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
+      info: 'Stuur elke inzending door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
       summary: '{count, plural, =0 {Geen koppelingen} one {# koppeling actief} other {# koppelingen actief}}{last, select, failed { · laatste levering mislukt} succeeded { · laatste levering gelukt} other {}}'
     card:
       title: 'Koppeling {number}'
@@ -2083,7 +2089,7 @@ yiggle_hive:
       when_completed: 'een formulier is afgerond (na betaling, als dat nodig is)'
       when_created: 'een formulier is verstuurd'
       when_both: 'een formulier is verstuurd en als het is afgerond'
-      when_cancelled: 'Ook als een aanmelding wordt geannuleerd'
+      when_cancelled: 'Ook als een inzending wordt geannuleerd'
       when_refunded: 'Ook als er geld wordt terugbetaald'
       when_payment_received: 'Ook als er een betaling binnenkomt'
       when_invoice_overdue: 'Ook als een factuur te laat is betaald'
@@ -2177,7 +2183,7 @@ yiggle_hive:
       title: Doorvoer
       day: 'Afgelopen 24 uur'
       week: 'Afgelopen 7 dagen'
-      registrations: 'Inschrijvingen gestart'
+      registrations: 'Inzendingen gestart'
       paid: 'Afgerond (betaald of gratis)'
       open: 'Wacht op betaling'
       cancelled: Geannuleerd
@@ -2201,7 +2207,7 @@ yiggle_hive:
       error: Foutmelding
       error_class: Exception
     message:
-      confirmation: 'Bevestiging na inschrijving'
+      confirmation: 'Bevestiging na inzending'
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
       invoice_reminder: Factuurherinnering
@@ -2222,7 +2228,7 @@ yiggle_hive:
       catalog_job: 'Import, export of bulkwijziging van producten'
       contact: 'Afzender aan een contact koppelen'
       login_link: 'Mail met inloglink'
-    submission_gone: 'Inschrijving bestaat niet meer'
+    submission_gone: 'Inzending bestaat niet meer'
     retry:
       button: 'Opnieuw proberen'
       queued: 'Het bericht staat weer in de wachtrij.'
@@ -2306,10 +2312,10 @@ yiggle_hive:
     views:
       forms_list: 'Alle formulieren op je website. Open er een om de vragen, mails en betaling te wijzigen, of om te zien wie het heeft ingevuld.'
       form_add_details: 'Geef het nieuwe formulier een naam. Vragen en mails voeg je daarna toe; het blijft een concept tot je het online zet.'
-      form_edit_overview: 'Hoe dit formulier ervoor staat: wat je aandacht nodig heeft, de laatste inschrijvingen en de instellingen in één oogopslag. Kies Wijzigen om iets te regelen.'
+      form_edit_overview: 'Hoe dit formulier ervoor staat: wat je aandacht nodig heeft, de laatste inzendingen en de instellingen in één oogopslag. Kies Wijzigen om iets te regelen.'
       form_edit_steps: 'De vragen die bezoekers beantwoorden, in stappen. Sleep om de volgorde te wijzigen; een vraag kan alleen verschijnen als een eerder antwoord daarom vraagt.'
       form_edit_details: 'Hoe het formulier zich gedraagt: taal en status, hoeveel mensen zich kunnen inschrijven en tot wanneer, wat ze na het versturen zien en hoe lang antwoorden bewaard blijven.'
-      form_edit_email: 'De mails die dit formulier verstuurt: naar je organisatie, naar wie het invulde, en bij het annuleren van een inschrijving.'
+      form_edit_email: 'De mails die dit formulier verstuurt: naar je organisatie, naar wie het invulde, en bij het annuleren van een inzending.'
       form_edit_payment: 'Of en hoe bezoekers betalen, aan welke klanten je verkoopt en de btw die daarbij hoort, facturen en kortingscodes.'
       form_edit_submissions: 'Iedereen die dit formulier invulde. Kies een persoon om antwoorden, betaling en mails te zien; filter om te vinden wie nog iets nodig heeft.'
       form_edit_insights_activity: 'Wie dit formulier wijzigde en wanneer.'
@@ -2327,11 +2333,11 @@ yiggle_hive:
       shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden, voor elk formulier waarin betaald wordt. Facturen en bonnen nemen deze gegevens over.'
       shop_settings_activity: 'Wie de winkelinstellingen wijzigde en wanneer.'
       house_style_details: 'De kleuren, lettertypes, hoeken en het logo van je formulieren, mails en facturen. Een leeg veld houdt de stijl van je website aan.'
-      invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inschrijving waar hij bij hoort.'
+      invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inzending waar hij bij hoort.'
       invoice_layout: 'Hoe je facturen eruitzien: sleep blokken op de pagina en bekijk een voorbeeld. Een opgeslagen opmaak geldt voor de volgende factuur.'
       processing_overview: 'Of het werk op de achtergrond loopt: de wachtrij, mislukte berichten, niet verstuurde bevestigingen en gemiste facturen. Elke kaart zegt wat je moet doen.'
       processing_failed: 'Berichten die na elke nieuwe poging mislukten. Los de oorzaak op en probeer ze opnieuw.'
-      processing_unconfirmed: 'Inschrijvingen ouder dan 15 minuten zonder bevestigingsmail. Stuur hem opnieuw zodra de mail werkt.'
+      processing_unconfirmed: 'Inzendingen ouder dan 15 minuten zonder bevestigingsmail. Stuur hem opnieuw zodra de mail werkt.'
       catalog_products: 'Alle producten in de catalogus. Zoek of filter om er een te vinden en klik om het te openen; wijzig er veel tegelijk, of importeer en exporteer een bestand.'
       catalog_products_add_details: 'Een nieuw product. Kies het type of typ een nieuw; het type bepaalt welke eigenschappen het heeft, en je kunt er later meer toevoegen.'
       catalog_products_edit_details: 'Alles van dit product op één pagina: de gegevens, de categorieën, de varianten en wat andere delen van de site toevoegen. Een categorie of keuze die nog niet bestaat, voeg je toe waar je hem kiest.'
@@ -2681,7 +2687,7 @@ sulu_activity:
       restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'
     hive_submissions:
       modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
-      cancelled: '{userFullName} heeft een aanmelding voor het formulier "{resourceTitle}" geannuleerd'
+      cancelled: '{userFullName} heeft een inzending voor het formulier "{resourceTitle}" geannuleerd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
       refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
       payment_received: '{userFullName} heeft een betaling voor een inzending van het formulier "{resourceTitle}" als ontvangen gemarkeerd'

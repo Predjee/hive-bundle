@@ -19,7 +19,7 @@ function emptyOf(store, onAdd) {
     return h(WorkspaceEmpty, { message: t('list_empty'), next: t('list_empty_next'), action: onAdd ? { label: t('list_add_first'), primary: true, onClick: onAdd } : null });
   }
 
-  return h(WorkspaceEmpty, { message: t('list_nothing_found', { search: store.trimmedSearch }), action: { label: t('list_show_all'), onClick: store.showAll } });
+  return h(WorkspaceEmpty, { message: store.trimmedSearch ? t('list_nothing_found', { search: store.trimmedSearch }) : t('list_view_empty'), action: { label: t('list_show_all'), onClick: store.showAll } });
 }
 
 /** The forms, of every kind or of one; a row opens the form. */
@@ -51,6 +51,7 @@ class FormsView extends React.Component {
       h(WorkspaceList, {
         store: this.store,
         label: translate(this.options.title),
+        chipsLabel: t('list_views'),
         search: { id: 'hive-forms-search', label: t('list_search'), placeholder: t('list_search_placeholder') },
         empty: emptyOf(this.store, onAdd),
       }, h(WorkspaceRows, {
