@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
@@ -18,6 +19,8 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailFile;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailDocumentsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
@@ -37,6 +40,21 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         self::assertSame($expectedReceivers, array_map(static fn (Address $address): string => $address->getAddress(), $admin->getTo()));
         self::assertSame($expectedText, $customer->getContext()['introText']);
         self::assertSame('<p>Welcome</p>', $admin->getContext()['introText']);
+    }
+
+    public function testTheFilesOfATextGoAlongOnlyWhenItsConditionHolds(): void
+    {
+        self::assertSame(['map-7.pdf'], self::attached($this->send('5')[1]));
+        self::assertSame([], self::attached($this->send('15')[1]));
+        self::assertSame([], self::attached($this->send('5')[0]), 'Not with the mail to the organisation.');
+    }
+
+    /**
+     * @return list<string|null>
+     */
+    private static function attached(TemplatedEmail $mail): array
+    {
+        return array_values(array_map(static fn (DataPart $part): ?string => $part->getFilename(), $mail->getAttachments()));
     }
 
     /**
@@ -96,6 +114,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
             ],
             [
                 'text' => '<p>Short route</p>',
+                'files' => [7],
                 'conditions' => self::distanceIs('5'),
             ],
         ])));
@@ -128,7 +147,10 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
-        self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+        $documents = $this->createStub(MailDocumentsInterface::class);
+        $documents->method('files')->willReturnCallback(static fn (array $ids): array => array_map(static fn (int $id): MailFile => new MailFile('%PDF', \sprintf('map-%d.pdf', $id), 'application/pdf'), $ids));
+
+        self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, documents: $documents)
             ->sendSubmissionMails($form, $submission);
 
         self::assertCount(2, $sent);

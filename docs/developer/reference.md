@@ -148,7 +148,7 @@ deleting it.
 | `hive_heading(offset = 0)` | Heading tag name: `theme.heading_level` plus `offset`. |
 | `hive_form_attributes(formId, attr = {}, receipt = false)` | The `<form>` attributes that wire the Stimulus controllers; pass `receipt` as `hive_shows_receipt(hiveForm)` to wire the live receipt. |
 | `hive_mail_parts(place, format = 'html')` | What payments, the shop and your own code show at that place of a mail; see [Mails](extending/mails.md#something-of-your-own-in-every-mail). |
-| `hive_flow_part(name, variables)` | What another slice shows there on a page of a form: `receipt` and `mobile_receipt` beside it, `ordered` after sending and `payment_result` after paying. Empty without payments. Keep it in your own copy of a template. |
+| `hive_flow_part(name, variables)` | What another slice shows there on a page of a form: `receipt` and `mobile_receipt` beside it, `review` above the last button, `ordered` after sending and `payment_result` after paying. Empty without payments. Keep it in your own copy of a template. |
 | `hive_page_template()` | `theme.page_template`, or `null`. |
 | `hive_cart_link()` | The link to the cart with its number of units, for your site's header. |
 | `hive_withdrawal_link()` | The link to withdraw from a purchase, for your site's footer. |

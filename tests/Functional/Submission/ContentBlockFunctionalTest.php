@@ -59,7 +59,22 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         self::assertNotNull($block->attr('data-hive-condition'));
     }
 
-    private function hiveForm(?ConditionSet $blockRule = null): Form
+    public function testAFoldedBlockShowsItsHeadingAndOpensOnAClick(): void
+    {
+        $this->hiveForm(settings: [
+            'folded' => true,
+        ]);
+
+        $folded = $this->client->request('GET', '/_hive/form/content')->filter('.hive-content-block > details');
+
+        self::assertSame('Terms', trim($folded->filter('summary')->text()));
+        self::assertStringContainsString('Please read this', $folded->filter('.hive-content-block-text')->text());
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     */
+    private function hiveForm(?ConditionSet $blockRule = null, array $settings = []): Form
     {
         $this->client->disableReboot();
         $hiveForm = new Form('content');
@@ -82,7 +97,7 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         $block->rename('terms');
         $block->relabel('Terms');
         $block->changeType('content_block');
-        $block->configure([
+        $block->configure($settings + [
             'content' => '<p><strong>Please read this</strong></p><script>alert(1)</script>',
             'showLabel' => true,
         ]);

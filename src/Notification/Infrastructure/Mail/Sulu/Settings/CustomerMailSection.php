@@ -78,6 +78,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
             ->help('yiggle_hive.form.email.text_blocks_info')
             ->blockType('text_block', 'yiggle_hive.form.email.text_block', static function (SettingsBlockType $block) use ($fieldTypes): void {
                 $block->field('text', 'hive_mail_text', 'yiggle_hive.form.email.text_block_text');
+                $block->field('files', 'media_selection', 'yiggle_hive.form.email.text_block_files')->help('yiggle_hive.form.email.text_block_files_info');
                 $block->field('conditions', 'hive_condition', 'yiggle_hive.form.condition.text_block_title')
                     ->param('field_types', $fieldTypes)
                     ->param('scope', 'text_block');
@@ -107,6 +108,9 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
             'customerTextBlocks' => array_map(static fn (array $block): array => [
                 'type' => 'text_block',
                 'text' => $block['text'],
+                'files' => [
+                    'ids' => $block['files'] ?? [],
+                ],
                 'conditions' => $block['conditions'] ?? null,
             ], $mail->customerMail()->textBlocks()),
             'includeFormCopyInCustomerMail' => $mail->customerMail()->includesFormCopy(),
@@ -164,7 +168,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
      * So an editor can leave an empty block behind.
      *
      * @param list<array<string, mixed>> $blocks
-     * @return list<array{text: string, conditions?: array<string, mixed>}>
+     * @return list<array{text: string, files?: list<int>, conditions?: array<string, mixed>}>
      */
     private function textBlocks(array $blocks): array
     {
@@ -172,20 +176,34 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         foreach ($blocks as $index => $block) {
             $values = new SettingsPayload($block);
             $text = $values->string('text') ?? '';
-            if (trim(strip_tags($text)) === '') {
+            $files = self::mediaIds($values->object('files') ?? []);
+            if (trim(strip_tags($text)) === '' && $files === []) {
                 continue;
             }
 
             $conditions = $this->conditions->parse($values->object('conditions'), \sprintf('text block %d', $index + 1));
-            $result[] = $conditions === null ? [
+            $result[] = [
                 'text' => $text,
-            ] : [
-                'text' => $text,
-                'conditions' => $conditions->toArray(),
+                ...($files === [] ? [] : [
+                    'files' => $files,
+                ]),
+                ...($conditions === null ? [] : [
+                    'conditions' => $conditions->toArray(),
+                ]),
             ];
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<string, mixed> $selection as Sulu's media selection sends it
+     *
+     * @return list<int>
+     */
+    private static function mediaIds(array $selection): array
+    {
+        return \is_array($selection['ids'] ?? null) ? array_values(array_filter($selection['ids'], \is_int(...))) : [];
     }
 
     private function fieldLabel(FormInterface $form, string $name): ?string

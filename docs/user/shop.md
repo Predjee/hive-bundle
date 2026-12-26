@@ -18,7 +18,8 @@ Prices are with VAT, unless the [business settings](shop-settings.md) say that y
 prices at once with *Change products* or the [import file](catalog/import-export.md).
 
 When you lower a price, visitors see the lowest price of the 30 days before beside the new one. The shop works it out;
-you type only the new price.
+you type only the new price. Another period, or none: `shop.lowest_price_days`. The price per kilo, litre or metre shows too, see
+[Selling by the rules](selling-rules.md#price-per-kilo-litre-or-metre).
 
 ## What the visitor sees
 
@@ -88,7 +89,7 @@ Visitors do not see the field, not on the page, not in their mail and not in the
 mail to you with *Include in admin email* on. When the cart changes on the way, the rules follow.
 
 The last button says *Order and pay*. In the EU a shop's button has to say that ordering means paying, so keep that
-meaning when you choose other words. Have your terms and these texts checked for your country.
+meaning when you choose other words. See [Selling by the rules](selling-rules.md) for what else the law asks, per country.
 
 - **Changed meanwhile.** When a price rose or fewer units are left between the cart and the last button, nothing is
   ordered. The visitor goes back to the cart and sees what changed.

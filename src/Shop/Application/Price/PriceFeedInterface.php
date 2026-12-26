@@ -8,7 +8,7 @@ use Yiggle\Hive\Catalog\Application\Feed\FeedReport;
 
 /**
  * Keeps the shop's prices equal to those of another system. They are prices of this shop: shown, filtered, sold and
- * remembered for the lowest price of the last 30 days like any other.
+ * remembered for the lowest price before a reduction like any other.
  *
  * @api
  *

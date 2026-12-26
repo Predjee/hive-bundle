@@ -2,19 +2,23 @@
 
 ## 0.14 to 1.0
 
-There is no migration in this version. Coming from an earlier one, do the steps of every version in between.
+Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds one column.
+2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there.
-2. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
+3. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
    - `catalog/product.html.twig`: the block `selling` comes after `choices`.
    - `catalog/product.html.twig` has a block `linked` after the product: properties of the kind *Linked products* show there as cards, and
      no longer in `product.details`. An override without that block shows them nowhere, so add it.
    - `catalog/product.html.twig` also has the blocks `fits_check`, `fits` and `fitting`, `catalog/_listing.html.twig` a block `listing_fit`, and
      `catalog/_filters.html.twig` keeps what is chosen there with `fits`.
    - `catalog/_finder.html.twig` marks its answer with `data-fits` and `data-fit-text`, and `shop/_cart_line.html.twig` has a block `cart_line_fits`.
+   - `submission/flow/variants/card.html.twig` has a block `form_review` above the buttons: the order in full on a phone, instead of on top. It
+     passes `reviews` to `_sidebar.html.twig`, which then leaves the bar at the bottom out. An override without it keeps the bar.
+   - `catalog/_price.html.twig` has a block `price_unit`, and a content block in `form_theme.html.twig` can be folded.
    - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
@@ -31,12 +35,12 @@ There is no migration in this version. Coming from an earlier one, do the steps 
    - `submission/form/form_theme.html.twig` has a block `hive_known_answer_row`; a form theme of your own that does not extend it needs one.
    - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
      `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.
-3. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is
+4. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is
    `shop.max_cart_changes`. Stock fields now show only
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
-4. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
-5. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
-6. **Your own code.**
+5. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
+6. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
+7. **Your own code.**
    - `AttributeRole` has a case `GoesWith`: a `match` on every role needs it too. `FilterKind` has a case `Fit`.
    - Labels of a filter on text are now as typed instead of in small letters, and so are their values in the address.
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such

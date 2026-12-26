@@ -427,6 +427,8 @@ yiggle_hive:
       text_blocks_info: 'Komen onder de hoofdtekst, alleen als hun voorwaarde klopt. Handig voor bijvoorbeeld route-informatie die afhangt van de gekozen afstand.'
       text_block: Tekst
       text_block_text: Tekst
+      text_block_files: 'Bestanden meesturen'
+      text_block_files_info: 'Bijvoorbeeld je voorwaarden als pdf. Ze gaan mee met de bevestiging, alleen als de voorwaarde van dit blok klopt.'
       receivers: 'Stuur een mail naar'
       receivers_info: 'Voeg een of meer adressen toe. Een ontvanger kan de mail ook alleen krijgen als een regel klopt.'
       receiver_email: 'E-mailadres ontvanger'
@@ -500,6 +502,7 @@ yiggle_hive:
         image: 'Afbeelding (optioneel)'
         image_alt: 'Omschrijving van de afbeelding'
         show_label: 'Label als kop boven het blok tonen'
+        folded: 'Alleen de kop tonen; de rest opent na een klik'
       file_upload:
         kinds: 'Toegestane bestanden'
         kinds_info: 'Laat leeg om alle soorten hieronder toe te staan.'
@@ -1155,6 +1158,7 @@ yiggle_hive:
       image: 'Afbeelding'
       description: 'Omschrijving'
       goes_with: 'Aanbevelen in de winkelwagen'
+      content: 'Inhoud, voor de prijs per kilo, liter of meter'
     filter_display:
       boxes: 'Van en tot'
       slider: 'Schuifbalk'
@@ -2656,7 +2660,7 @@ yiggle_hive:
       navigation: 'Herroeping'
       settled: 'De herroeping is afgehandeld.'
       notice:
-        withdrew: 'De klant heeft deze aankoop op %date% herroepen. Betaal terug wat terugkomt, inclusief bezorging, binnen 14 dagen.'
+        withdrew: 'De klant heeft deze aankoop op %date% herroepen. Betaal op tijd terug wat terugkomt, in de EU binnen 14 dagen en inclusief bezorging.'
         words: 'De klant schreef: “%words%”'
         excluded: 'Niet te herroepen: %products%.'
         settle: 'Markeer als afgehandeld'
@@ -2686,7 +2690,7 @@ yiggle_hive:
       supply_virtual_event: 'Toegang tot een online evenement'
       withdrawal: 'Herroeping'
       withdrawal_default: 'Zoals het product, anders mogelijk'
-      withdrawal_allowed: 'Mogelijk binnen 14 dagen'
+      withdrawal_allowed: 'Mogelijk'
       withdrawal_excluded: 'Niet mogelijk'
       withdrawal_info: 'Een consument mag een aankoop zonder reden terugsturen, behalve wat de wet uitsluit, zoals iets dat op maat is gemaakt.'
       unknown: '“{value}” is geen keuze. Gebruik een van: {values}.'

@@ -172,6 +172,30 @@ final class MailSectionsTest extends TestCase
         ]], $form->getMailSettings()->customerMail()->textBlocks());
     }
 
+    public function testABlockMayCarryFilesOnly(): void
+    {
+        $form = new Form('wizard');
+
+        $this->customerMail()->write($form, [
+            'customerTextBlocks' => [[
+                'type' => 'text_block',
+                'text' => '',
+                'files' => [
+                    'displayOption' => null,
+                    'ids' => [7, 9],
+                ],
+            ]],
+        ]);
+
+        self::assertSame([[
+            'text' => '',
+            'files' => [7, 9],
+        ]], $form->getMailSettings()->customerMail()->textBlocks());
+        self::assertSame([
+            'ids' => [7, 9],
+        ], $this->customerMail()->read($form)['customerTextBlocks'][0]['files'] ?? null);
+    }
+
     public function testMissingTextsKeepWhatIsStoredAndNullClearsThem(): void
     {
         $form = new Form('wizard');

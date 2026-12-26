@@ -9,7 +9,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * What is kept about somebody in their submissions, for a request to see or erase it.
  *
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface PersonalDataInterface
 {

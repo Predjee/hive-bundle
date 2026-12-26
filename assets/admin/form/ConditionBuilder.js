@@ -32,9 +32,11 @@ class ConditionBuilder extends React.Component {
     return this.props.schemaOptions?.scope?.value === 'receiver' ? t(`send_${key}`) : t(key);
   }
 
-  // The conditions of a step hold the lists of what the site knows once, for every condition in the form.
+  // The conditions of a step hold the lists of what the site knows once, for every condition in the form. A mail has a
+  // form of its own, without steps, and brings them itself.
   get fieldTypes() {
-    const ofStep = conditionFieldTypes(this.props.formInspector.getSchemaEntryByPath?.('/steps')?.types);
+    const inSteps = this.props.dataPath?.startsWith('/steps');
+    const ofStep = inSteps ? conditionFieldTypes(this.props.formInspector.getSchemaEntryByPath?.('/steps')?.types) : {};
 
     return Object.keys(ofStep).length > 0 ? ofStep : parseFieldTypes(this.props.schemaOptions);
   }

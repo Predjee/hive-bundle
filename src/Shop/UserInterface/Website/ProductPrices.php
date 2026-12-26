@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\UserInterface\Website;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
@@ -26,6 +27,8 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
         private Prices $prices,
         private ShownTax $tax,
         private Environment $twig,
+        #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
+        private int $lowestPriceDays,
     ) {
     }
 
@@ -75,6 +78,7 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
         return $this->twig->render(self::TEMPLATE, [
             'offer' => $offer,
             'locale' => $locale,
+            'days' => $this->lowestPriceDays,
             'tax' => $page ? $this->tax->shown() : null,
         ]);
     }

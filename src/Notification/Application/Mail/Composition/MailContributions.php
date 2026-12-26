@@ -8,10 +8,11 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailDocumentsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * What other contexts add to a submission mail.
+ * What other contexts and the editor's own files add to a submission mail.
  *
  * @internal
  */
@@ -26,6 +27,7 @@ final readonly class MailContributions
         private iterable $contextProviders = [],
         #[AutowireIterator(MailAttachmentProviderInterface::class)]
         private iterable $attachmentProviders = [],
+        private ?MailDocumentsInterface $documents = null,
     ) {
     }
 
@@ -53,5 +55,15 @@ final readonly class MailContributions
         }
 
         return $files;
+    }
+
+    /**
+     * @param list<int> $mediaIds
+     *
+     * @return list<MailFile>
+     */
+    public function documents(array $mediaIds, FormInterface $form): array
+    {
+        return $mediaIds === [] ? [] : $this->documents?->files(array_values(array_unique($mediaIds)), $form->getSubmissionSettings()->getLocale()) ?? [];
     }
 }

@@ -13,7 +13,7 @@ use Yiggle\Hive\Catalog\Domain\Measurement\Unit;
 /**
  * @internal
  */
-final readonly class MeasurementRegistry
+final readonly class MeasurementRegistry implements MeasurementUnitsInterface
 {
     /**
      * @param ServiceProviderInterface<MeasurementFamilyInterface> $families
@@ -29,6 +29,7 @@ final readonly class MeasurementRegistry
         return $this->families->has($key) ? $this->families->get($key) : null;
     }
 
+    #[\Override]
     public function unit(string $family, string $unit): ?Unit
     {
         foreach ($this->family($family)?->units() ?? [] as $candidate) {
@@ -38,6 +39,14 @@ final readonly class MeasurementRegistry
         }
 
         return null;
+    }
+
+    #[\Override]
+    public function largest(string $family): ?Unit
+    {
+        $units = $this->family($family)?->units() ?? [];
+
+        return end($units) ?: null;
     }
 
     /**

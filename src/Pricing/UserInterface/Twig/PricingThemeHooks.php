@@ -39,6 +39,7 @@ final readonly class PricingThemeHooks implements ThemeHooksInterface
         'receipt_mobile' => 'hive-receipt-mobile',
         'receipt_mobile_summary' => 'hive-mobile-header',
         'receipt_mobile_body' => 'hive-mobile-body',
+        'receipt_review' => 'hive-receipt-review',
         'page_amount' => 'hive-page-amount',
     ];
 

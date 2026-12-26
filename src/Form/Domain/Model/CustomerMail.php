@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * The confirmation to the person who filled in the form: the field with their address, what it says and carries.
  *
- * @phpstan-type TextBlock array{text: string, conditions?: array<string, mixed>}
+ * @phpstan-type TextBlock array{text: string, files?: list<int>, conditions?: array<string, mixed>}
  * @internal
  */
 #[ORM\Embeddable]

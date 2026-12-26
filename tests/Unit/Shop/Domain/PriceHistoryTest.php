@@ -54,7 +54,7 @@ final class PriceHistoryTest extends TestCase
      */
     private function history(array ...$prices): PriceHistory
     {
-        return new PriceHistory('shirt', array_values(array_map(fn (array $price): Price => new Price('shirt', $price[0], 'EUR', $price[1], $this->day($price[2])), $prices)));
+        return new PriceHistory('shirt', array_values(array_map(fn (array $price): Price => new Price('shirt', $price[0], 'EUR', $price[1], $this->day($price[2])), $prices)), 30);
     }
 
     private function day(string $day): \DateTimeImmutable

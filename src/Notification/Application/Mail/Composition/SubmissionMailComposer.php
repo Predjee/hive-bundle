@@ -95,10 +95,8 @@ final readonly class SubmissionMailComposer
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
-            foreach ($form->getMailSettings()->customerMail()->textBlocks() as $block) {
-                if ($this->conditions->meets($block['conditions'] ?? null, $visibleData)) {
-                    $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
-                }
+            foreach ($this->textBlocks($form, $visibleData) as $block) {
+                $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
             }
         }
 
@@ -106,7 +104,20 @@ final readonly class SubmissionMailComposer
     }
 
     /**
-     * The organisation gets the uploaded files with the submission; the customer gets what other contexts made for it.
+     * The extra texts and files whose condition holds for these answers.
+     *
+     * @param array<string, array<string, mixed>> $visibleData
+     *
+     * @return list<array{text: string, files?: list<int>, conditions?: array<string, mixed>}>
+     */
+    private function textBlocks(FormInterface $form, array $visibleData): array
+    {
+        return array_values(array_filter($form->getMailSettings()->customerMail()->textBlocks(), fn (array $block): bool => $this->conditions->meets($block['conditions'] ?? null, $visibleData)));
+    }
+
+    /**
+     * The organisation gets the uploaded files with the submission; the customer gets what other contexts made for it
+     * and, with the confirmation, what the editor chose to send along.
      *
      * @param array<string, array<string, mixed>> $submissionData
      */
@@ -116,7 +127,9 @@ final readonly class SubmissionMailComposer
             return new MailAttachments($statusMail !== null ? [] : $this->answers->attachments($form, $submissionData));
         }
 
-        return new MailAttachments(files: $this->contributions->files($form, $submission, $statusMail));
+        $chosen = $statusMail === null ? array_merge([], ...array_map(static fn (array $block): array => $block['files'] ?? [], $this->textBlocks($form, $submissionData))) : [];
+
+        return new MailAttachments(files: [...$this->contributions->files($form, $submission, $statusMail), ...$this->contributions->documents($chosen, $form)]);
     }
 
     private static function mainText(FormInterface $form, bool $isAdmin): ?string

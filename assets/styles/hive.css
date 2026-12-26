@@ -256,6 +256,7 @@
     }
 
     .hive-shell .hive-main {
+        min-width: 0;
         padding: 24px 20px 100px;
     }
 
@@ -1310,14 +1311,14 @@
         }
     }
 
-    /* On the step with the button that orders, a small screen shows the whole order too, not just the folded bar. */
+    /* Without columns the order stands above the buttons, so a small screen shows it on the step that orders. */
     @media (max-width: 1023.98px) {
-        .hive-shell form:has(button[name$="[finish]"]) .hive-aside {
+        .hive-shell .hive-inline form:has(button[name$="[finish]"]) .hive-aside {
             display: block;
-            order: -1;
-            padding: 20px;
-            border-left: 0;
-            border-bottom: 1px solid var(--hive-border);
+            padding: 20px 0;
+            border: 0;
+            border-top: 1px solid var(--hive-border);
+            background: none;
         }
     }
 
@@ -1542,6 +1543,51 @@
 
     @media (min-width: 1024px) {
         .hive-shell .hive-receipt-mobile {
+            display: none;
+        }
+    }
+
+    .hive-shell .hive-content-block-title {
+        margin: 0 0 8px;
+        font-weight: 700;
+    }
+
+    .hive-shell .hive-content-block-folded > summary {
+        width: fit-content;
+        margin: 0;
+        font-weight: 600;
+        color: var(--hive-primary-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    .hive-shell .hive-content-block-folded[open] > summary {
+        margin-bottom: 12px;
+    }
+
+    .hive-shell .hive-content-block-image {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin-bottom: 12px;
+        border-radius: var(--hive-radius-md, 8px);
+    }
+
+    .hive-shell .hive-receipt-review {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--hive-border);
+    }
+
+    .hive-shell .hive-receipt-review .hive-receipt {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-receipt-review {
             display: none;
         }
     }
@@ -2168,6 +2214,7 @@
     }
 
     .hive-catalog-price__before,
+    .hive-catalog-price__unit,
     .hive-catalog-price__note {
         color: var(--hive-muted);
         font-size: 0.875rem;

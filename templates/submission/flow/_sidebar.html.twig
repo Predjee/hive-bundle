@@ -6,7 +6,7 @@
     </div>
 </aside>
 
-{% block sidebar_mobile %}{{ hive_flow_part('mobile_receipt', { receipt: receipt, hiveForm: hiveForm }) }}{% endblock %}
+{% block sidebar_mobile %}{% if not reviews|default(false) %}{{ hive_flow_part('mobile_receipt', { receipt: receipt, hiveForm: hiveForm }) }}{% endif %}{% endblock %}
 
 {# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
 <p class="hive-sr-only" id="hive-receipt-announcer" aria-live="polite" aria-atomic="true">

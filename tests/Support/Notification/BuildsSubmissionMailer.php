@@ -23,6 +23,7 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailDocumentsInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailAnswerText;
@@ -56,6 +57,7 @@ trait BuildsSubmissionMailer
         ?FileDownloadUrlGeneratorInterface $downloads = null,
         iterable $contextProviders = [new TotalMailContextProvider()],
         iterable $attachmentProviders = [],
+        ?MailDocumentsInterface $documents = null,
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
@@ -71,7 +73,7 @@ trait BuildsSubmissionMailer
                 new MailAnswers($variables, new FieldTypeRegistry(new ServiceLocator([
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
-                contributions: new MailContributions(array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailContextProviderInterface), $attachmentProviders),
+                contributions: new MailContributions(array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailContextProviderInterface), $attachmentProviders, $documents),
             ), $files),
             new CustomerRecipientResolver($conditions),
             new AdminMailReceivers($conditions),

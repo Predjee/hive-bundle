@@ -13,8 +13,8 @@ use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
-use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
-use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\Delivery;
 
 /**
  * What somebody ordered, from the checkout and from forms with prices.
@@ -31,7 +31,7 @@ final readonly class OrdersSection implements AccountSectionInterface
         private ?OrdersOfSubmissionsInterface $orders = null,
         private ?InvoiceRepositoryInterface $invoices = null,
         private ?InvoiceLinkGeneratorInterface $invoiceLinks = null,
-        private ?FulfilmentRepositoryInterface $fulfilments = null,
+        private ?DeliveriesInterface $deliveries = null,
     ) {
     }
 
@@ -63,10 +63,10 @@ final readonly class OrdersSection implements AccountSectionInterface
         $uuids = array_map(static fn (\Yiggle\Hive\Submission\Domain\Model\Submission $submission): string => $submission->getUuid(), $submissions);
         $orders = $this->orders->ordersOf($uuids);
         $invoices = $this->invoices?->forSubmissions($uuids) ?? [];
-        $fulfilments = $this->fulfilments?->ofSubmissions($uuids) ?? [];
+        $deliveries = $this->deliveries?->ofSubmissions($uuids) ?? [];
 
         return [
-            'orders' => array_values(array_map(fn (string $uuid): array => $this->row($orders[$uuid], $invoices[$uuid] ?? [], $fulfilments[$uuid] ?? null), array_values(array_intersect($uuids, array_keys($orders))))),
+            'orders' => array_values(array_map(fn (string $uuid): array => $this->row($orders[$uuid], $invoices[$uuid] ?? [], $deliveries[$uuid] ?? null), array_values(array_intersect($uuids, array_keys($orders))))),
         ];
     }
 
@@ -75,7 +75,7 @@ final readonly class OrdersSection implements AccountSectionInterface
      *
      * @return array<string, mixed>
      */
-    private function row(OrderInterface $order, array $invoices, ?Fulfilment $fulfilment): array
+    private function row(OrderInterface $order, array $invoices, ?Delivery $delivery): array
     {
         $submission = $order->getSubmission();
 
@@ -86,8 +86,8 @@ final readonly class OrdersSection implements AccountSectionInterface
             'total' => $order->getTotal(),
             'state' => $order->getState()->value,
             'payUrl' => $this->payLink->of($order),
-            'delivery' => $fulfilment === null ? null : $fulfilment->getState()->value,
-            'trackingUrl' => $fulfilment?->getTrackingUrl(),
+            'delivery' => $delivery?->state->value,
+            'trackingUrl' => $delivery?->trackingUrl,
             'invoices' => array_values(array_filter(array_map(fn (InvoiceInterface $invoice): array => [
                 'number' => $invoice->getNumber(),
                 'url' => $this->invoiceLinks?->generate($invoice),

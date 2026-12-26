@@ -8,9 +8,10 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Such as replacing a typed discount code by the discount it gave.
+ * Changes or refuses the answers just before they are stored, such as replacing a typed discount code by the discount it
+ * gave. Throw {@see SubmittedDataRejected} to refuse them. Autoconfigured services are tagged automatically.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface SubmittedDataProcessorInterface

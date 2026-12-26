@@ -52,7 +52,7 @@ final class SellableItemsTest extends TestCase
         $source->method('ofProducts')->willReturnCallback(static fn (array $ids): array => array_intersect_key($products, array_flip($ids)));
         $clock = new MockClock('2027-05-01 12:00');
         $prices = self::createStub(PriceRepositoryInterface::class);
-        $prices->method('histories')->willReturnCallback(static fn (array $ids): array => array_combine($ids, array_map(static fn (string $id): PriceHistory => new PriceHistory($id, [new Price($id, $id, 'EUR', 1250, new \DateTimeImmutable('2027-01-01'))]), $ids)));
+        $prices->method('histories')->willReturnCallback(static fn (array $ids): array => array_combine($ids, array_map(static fn (string $id): PriceHistory => new PriceHistory($id, [new Price($id, $id, 'EUR', 1250, new \DateTimeImmutable('2027-01-01'))], 30), $ids)));
 
         return new SellableItems(
             $source,

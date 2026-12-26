@@ -19,6 +19,12 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   [examples](docs/user/catalog/examples.md) for this and other shops.
 - **A checkout that asks only what this order needs.** *What we already know* is a field for the rules of a form: what is in the cart, or the
   group of a customer who is logged in. Ask for a licence plate only with car parts. Add your own with `KnownChoicesInterface`.
+- **Selling by the rules of every country you sell to.** `yiggle:hive:check` compares the shop with what the law asks there; the EU and the EEA are
+  built in, add others with `MarketRulesInterface`. Send your terms or a notice with the confirmation, per country and language: an extra text in a mail
+  now takes *Files to attach*. A *Text / image* in a form can be folded. See [Selling by the rules](docs/user/selling-rules.md).
+- **The price per kilo, litre or metre**, beside the price in lists and on the product's page.
+- **On a phone the whole order is right above the last button**, with delivery in it, instead of on top.
+- `shop.lowest_price_days` and `shop.price_units`, for markets with other habits.
 - **Properties only you see**, such as a supplier or a note, with *Visitors see it* off.
 - **An import that takes names.** Choices are read by name too, and new ones are added when you ask. A refusal says which value and column.
 - **Your own numbers.** `catalog.page_size`, `catalog.linked_products`, `catalog.picture_format` and `shop.cart_offers`.

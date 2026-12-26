@@ -37,6 +37,22 @@ return static function (NodeBuilder $options): void {
         ->min(0)
         ->max(12)
         ->end()
+        ->integerNode('lowest_price_days')
+        ->info('A reduced price shows the lowest price of this many days before it, 30 in the EU; 0 shows no earlier price.')
+        ->defaultValue(30)
+        ->min(0)
+        ->max(365)
+        ->end()
+        ->arrayNode('price_units')
+        ->info('The unit of the price per kilo, litre or metre, by family of measurement. A family that is not named uses its largest unit.')
+        ->useAttributeAsKey('family')
+        ->scalarPrototype()->end()
+        ->defaultValue([
+            'weight' => 'kg',
+            'volume' => 'l',
+            'length' => 'm',
+        ])
+        ->end()
         ->end()
         ->end();
 };

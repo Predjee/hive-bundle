@@ -427,6 +427,8 @@ yiggle_hive:
       text_blocks_info: 'Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance.'
       text_block: Text
       text_block_text: Text
+      text_block_files: 'Files to attach'
+      text_block_files_info: 'Such as your terms as a PDF. They go with the confirmation, only when the condition of this block holds.'
       receivers: 'Send a mail to'
       receivers_info: 'Add one or more addresses. A receiver can get the mail only when a rule is met.'
       receiver_email: 'Receiver email address'
@@ -500,6 +502,7 @@ yiggle_hive:
         image: 'Image (optional)'
         image_alt: 'Image description'
         show_label: 'Show the label as a heading above the block'
+        folded: 'Show only the heading; the rest opens on a click'
       file_upload:
         kinds: 'Allowed files'
         kinds_info: 'Leave empty to allow all kinds below.'
@@ -1155,6 +1158,7 @@ yiggle_hive:
       image: 'Picture'
       description: 'Description'
       goes_with: 'Offer with it in the cart'
+      content: 'Contents, for the price per kilo, litre or metre'
     filter_display:
       boxes: 'From and to'
       slider: 'Slider'
@@ -2656,7 +2660,7 @@ yiggle_hive:
       navigation: 'Withdrawal'
       settled: 'The withdrawal is settled.'
       notice:
-        withdrew: 'The customer withdrew from this purchase on %date%. Refund what comes back within 14 days, delivery included.'
+        withdrew: 'The customer withdrew from this purchase on %date%. Refund what comes back in time, in the EU within 14 days and with the delivery.'
         words: 'They wrote: “%words%”'
         excluded: 'Not to withdraw from: %products%.'
         settle: 'Mark as settled'
@@ -2686,7 +2690,7 @@ yiggle_hive:
       supply_virtual_event: 'Admission to an online event'
       withdrawal: 'Withdrawal'
       withdrawal_default: 'The same as the product, else possible'
-      withdrawal_allowed: 'Possible within 14 days'
+      withdrawal_allowed: 'Possible'
       withdrawal_excluded: 'Not possible'
       withdrawal_info: 'A consumer may send a purchase back without a reason, except for what the law excludes, such as something made to order.'
       unknown: '“{value}” is not a choice. Use one of: {values}.'

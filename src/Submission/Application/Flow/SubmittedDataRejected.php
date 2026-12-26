@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Submission\Application\Flow;
  * Such as a discount code another visitor took a moment earlier. Nothing is stored; the visitor sees the message and
  * can change the answers.
  *
- * @internal
+ * @api
  */
 final class SubmittedDataRejected extends \RuntimeException
 {

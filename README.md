@@ -65,6 +65,9 @@ changes only come in a major release and are listed in
   cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and pick-up, paying afterwards, orders with
   a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
+- **By the rules, per country (optional):** a setup check for what the law asks where you sell (the EU built in, others with one class), texts and
+  files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See
+  [Selling by the rules](https://github.com/Predjee/hive-bundle/blob/main/docs/user/selling-rules.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
   bought, and *was here 3 times before* on every submission. Two contacts of one person are merged, and taken apart again. Organisations are
   filled by their number, and a consent field keeps who may get mailings. *Groups* hold

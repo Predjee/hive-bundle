@@ -123,7 +123,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Quantity with price | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
 | File upload | Attachments, see [File uploads](#file-uploads). |
-| Text / image | An explanation or image between fields. Takes no input. |
+| Text / image | An explanation or image between fields. Takes no input. *Show only the heading* folds it, to open on a click. |
 | Hidden value | A value from the page link, or a fixed value, stored without being shown. |
 | What we already know | What the site knows by itself, such as [what is in the cart](shop.md#ask-only-what-this-order-needs) or the group of a customer, for the rules of other questions. Visitors do not see it. Shown when there is something to know. |
 
@@ -259,7 +259,8 @@ For a repeatable group `participants`:
 ### Rules in mails
 
 Every receiver of the mail to you has a **When to send to this receiver?** section, for example to copy the route team
-only for 25 km. The customer mail can have **Extra texts**, each with its own **When to show this text?** rule. Mails go
+only for 25 km. The customer mail can have **Extra texts**, each with its own **When to show this text?** rule and
+**Files to attach**, such as your terms as a PDF. Mails go
 out after the form is finished, so these rules may use any field of the form.
 
 ### Look and testing

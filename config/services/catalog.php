@@ -27,6 +27,8 @@ use Yiggle\Hive\Catalog\Application\Feed\StockFeedInterface;
 use Yiggle\Hive\Catalog\Application\Feed\UnseenSalesInterface;
 use Yiggle\Hive\Catalog\Application\Fit\SubjectsInterface;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
+use Yiggle\Hive\Catalog\Application\Measurement\MeasurementRegistry;
+use Yiggle\Hive\Catalog\Application\Measurement\MeasurementUnitsInterface;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
 use Yiggle\Hive\Catalog\Application\Product\Message\RefreshCompleteness;
@@ -221,6 +223,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ImportFilesInterface::class, LocalImportFiles::class);
     SetupCheckParameters::addQueuedMessages($builder, RunCatalogJob::class);
 
+    $services->alias(MeasurementUnitsInterface::class, MeasurementRegistry::class);
     if (! $config['enable_sulu']) {
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);
         $services->alias(WebsitePublicationInterface::class, NoWebsite::class);

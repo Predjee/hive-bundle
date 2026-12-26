@@ -115,6 +115,7 @@
     "catalog/_price.html.twig": [
         "price_amount",
         "price_before",
+        "price_unit",
         "price_tax"
     ],
     "catalog/category.html.twig": [
@@ -208,6 +209,9 @@
         "title",
         "body",
         "payment_retry_title"
+    ],
+    "pricing/flow/_receipt_review.html.twig": [
+        "receipt_review"
     ],
     "pricing/order_summary/_order_summary.html.twig": [
         "order_summary_title",
@@ -357,6 +361,7 @@
         "form_errors",
         "form_intro",
         "form_fields",
+        "form_review",
         "form_actions",
         "form_receipt"
     ],
@@ -387,6 +392,7 @@
         "hive_repeatable_group_row",
         "hive_repeatable_row",
         "hive_content_block_row",
+        "hive_content_block_body",
         "hive_file_upload_row"
     ],
     "submission/pages/form_flow_page.html.twig": [

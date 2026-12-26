@@ -20,6 +20,7 @@ final readonly class Offers
     public function __construct(
         private Prices $prices,
         private ClockInterface $clock,
+        private UnitPrices $unitPrices,
     ) {
     }
 
@@ -33,7 +34,7 @@ final readonly class Offers
         $histories = $this->prices->histories(array_map(static fn (ProductView $product): string => $product->id(), $products));
         $offers = [];
         foreach ($products as $product) {
-            $offer = $this->from($histories[$product->id()], self::itemIds($product));
+            $offer = $this->from($histories[$product->id()], self::items($product));
             if ($offer !== null) {
                 $offers[$product->id()] = $offer;
             }
@@ -47,17 +48,17 @@ final readonly class Offers
      */
     public function of(ProductView $product, ?ProductView $variant): ?Offer
     {
-        return $this->from($this->prices->histories([$product->id()])[$product->id()], $variant === null ? self::itemIds($product) : self::itemIds($variant));
+        return $this->from($this->prices->histories([$product->id()])[$product->id()], self::items($variant ?? $product));
     }
 
     /**
-     * @param list<string> $itemIds
+     * @param array<string, ProductView> $items
      */
-    private function from(PriceHistory $history, array $itemIds): ?Offer
+    private function from(PriceHistory $history, array $items): ?Offer
     {
         $now = $this->clock->now();
         $prices = [];
-        foreach ($itemIds as $itemId) {
+        foreach (array_keys($items) as $itemId) {
             $price = $history->of($itemId, $now);
             if ($price !== null) {
                 $prices[$itemId] = $price->minor;
@@ -66,9 +67,10 @@ final readonly class Offers
         if ($prices === []) {
             return null;
         }
-        $lowest = min($prices);
+        $lowest = new Money(min($prices), $this->prices->currency->code);
+        $cheapest = array_keys($prices, $lowest->minor, true);
 
-        return new Offer(new Money($lowest, $this->prices->currency->code), max($prices) > $lowest, $this->before($history, array_keys($prices, $lowest, true)));
+        return new Offer($lowest, max($prices) > $lowest->minor, $this->before($history, $cheapest), $this->unitPrices->of($lowest, $items[$cheapest[0]]));
     }
 
     /**
@@ -91,14 +93,12 @@ final readonly class Offers
     }
 
     /**
-     * @return list<string> what a visitor can order of it
+     * @return array<string, ProductView> what a visitor can order of it, by item
      */
-    private static function itemIds(ProductView $shown): array
+    private static function items(ProductView $shown): array
     {
-        if ($shown->identity->variantId !== null) {
-            return [$shown->identity->variantId];
-        }
+        $items = $shown->items();
 
-        return $shown->identity->axes === [] ? [$shown->id()] : array_values(array_filter(array_map(static fn (ProductView $variant): ?string => $variant->identity->variantId, $shown->shownVariants())));
+        return array_combine(array_map(static fn (ProductView $item): string => $item->itemId(), $items), $items);
     }
 }

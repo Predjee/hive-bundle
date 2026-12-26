@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 /**
  * Who does something with the details a field holds; editors are offered only roles somebody uses.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag]
 interface RoleUsersInterface

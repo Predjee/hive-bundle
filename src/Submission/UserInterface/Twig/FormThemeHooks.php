@@ -75,6 +75,7 @@ final readonly class FormThemeHooks implements ThemeHooksInterface
         'file_limit' => 'hive-file-limit',
         'content_block' => 'hive-content-block',
         'content_block_title' => 'hive-content-block-title',
+        'content_block_folded' => 'hive-content-block-folded',
         'content_block_image' => 'hive-content-block-image',
         'content_block_text' => 'hive-content-block-text',
         'aside' => 'hive-aside',

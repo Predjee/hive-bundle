@@ -53,11 +53,11 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/flow/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
 | `submission/flow/_fields.html.twig` | Field grid of the current step |
 | `submission/flow/_actions.html.twig` | Back / next / finish / reset buttons |
-| `submission/flow/_sidebar.html.twig`; `pricing/flow/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
+| `submission/flow/_sidebar.html.twig`; `pricing/flow/_receipt.html.twig`, `_receipt_mobile.html.twig`, `_receipt_review.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>`, in full above the order button on a phone, and streams); renders the order summary |
 | `pricing/order_summary/_order_summary.html.twig` | Order summary, see [Order summary](#order-summary) |
 | `submission/flow/_success.html.twig`, `_summary_details.html.twig`; `payment/flow/_payment_result.html.twig` | End states |
 | `submission/flow/_answers.html.twig` | The visitor's answers per step on the thank-you step, when *Show a summary on the final step* is on; takes `answers` and `formId` |
-| `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
+| `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_content_block_body`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
 | `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `description` the `ViewedValue` its type uses as description, or null), `variant` one of its shown variants or null (`?variant=<id>`), `chosen` the values chosen so far while no variant is (`?choose[colour]=Red`), `images` the resolved Sulu media of its picture. A value leads to a variant once every property is chosen. The gallery and the information sit in the Turbo frame `hive-catalog-product`, so a choice redraws only them. Blocks `meta` (in the page head when your page template has that block), `preview_notice` (in Sulu's preview, `preview` true: why visitors cannot see the product yet), `back`, `choices`, `description`, `details`, `selling` (for the Shop) and `linked` (`linked` has the products each *Linked products* property names, by its label), `fits_check` and `fits` (`fits` has a `FitView` per property that says what it fits) and `fitting` (`fitting` has the products that fit this one). Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so what an override reads is set inside `catalog_content` |
@@ -67,7 +67,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
 | `catalog/_linked.html.twig` | Products that belong with the one on the page, as cards: `label` and `products`. Blocks `linked_title` and `linked_products` |
 | `catalog/_finder.html.twig`, `catalog/_fit.html.twig`, `catalog/_fit_check.html.twig`, `catalog/_fits.html.twig`, `catalog/finder.html.twig` | Asking what a visitor has and saying what fits: see [The finder](finder.md#what-it-consists-of) |
-| `catalog/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
+| `catalog/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price before it (`days` long), the price per kilo, litre or metre (`offer.perUnit`), and whether VAT is in it. |
 | `shop/_order.html.twig` | *Add to cart* on a product's page, or the hint to choose a variant first: `url`, `product`, `item` and `max`. The page is cached for every visitor, so show nothing of one visitor in it. The form submits into the Turbo frame `hive-cart-added` |
 | `shop/cart.html.twig`, `shop/_cart_line.html.twig` | The cart: `cart` is a `CartView` (`lines`, `total`, `units`, `orderable`), a line a `CartLineView` (`name`, `units`, `item`, `total`, `was` when the price changed, `onlyLeft`, `tooMany`, `forSale`). Blocks `empty`, `checkout` and `cart_offers`. A changed number redraws the Turbo frame `hive-cart` |
 | `shop/_cart_offers.html.twig` | What goes with the products in the cart: `offers`, each a `CartOffer` (`product`, and the `itemId` to add at once, null when a variant has to be chosen). Blocks `cart_offers_title`, `cart_offer_picture`, `cart_offer_name`, `cart_offer_price` and `cart_offer_button` |
@@ -200,7 +200,7 @@ stay auto-escaped.
 - The step overview follows visibility rules live through `header[data-hive-stepper]`: segments and stepper items carry `data-hive-step`, later conditional steps `data-hive-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-hive-step-number]` and the total in `[data-hive-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
 - `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to the first shown `[data-hive-error-summary]` (the step's errors or a sold-out item), otherwise to the step heading `[data-hive-step-heading]` (`tabindex="-1"`), whose `data-hive-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
 - Repeatable groups use `data-controller="hive-repeatable"` and `data-hive-repeatable-*` targets.
-- Receipt containers: `#hive-receipt-container`, `#hive-receipt-container-mobile`, `#hive-receipt-mobile-body`, and the visually hidden `#hive-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
+- Receipt containers: `#hive-receipt-container`, `#hive-receipt-container-mobile`, `#hive-receipt-mobile-body`, `#hive-receipt-review`, and the visually hidden `#hive-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
 - Live validation listens to every `input`, `select` and `textarea` inside `.hive-field`, so your own input classes are fine.
 
 ## Element keys and hook classes
@@ -272,6 +272,7 @@ stay auto-escaped.
 | `file_limit` | `hive-file-limit` |
 | `content_block` | `hive-content-block` |
 | `content_block_title` | `hive-content-block-title` |
+| `content_block_folded` | `hive-content-block-folded` |
 | `content_block_image` | `hive-content-block-image` |
 | `content_block_text` | `hive-content-block-text` |
 | `aside` | `hive-aside` |
@@ -298,6 +299,7 @@ stay auto-escaped.
 | `receipt_mobile` | `hive-receipt-mobile` |
 | `receipt_mobile_summary` | `hive-mobile-header` |
 | `receipt_mobile_body` | `hive-mobile-body` |
+| `receipt_review` | `hive-receipt-review` |
 | `captcha` | `hive-captcha` |
 | `status` | `hive-success` |
 | `status_card` | `hive-success-card` |
@@ -393,6 +395,7 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_price_amount` | `hive-catalog-price__amount` |
 | `catalog_price_before` | `hive-catalog-price__before` |
 | `catalog_price_note` | `hive-catalog-price__note` |
+| `catalog_price_unit` | `hive-catalog-price__unit` |
 | `shop_order` | `hive-shop-order` |
 | `shop_order_units` | `hive-shop-order__units` |
 | `catalog_order_button` | `hive-catalog-order__button` |

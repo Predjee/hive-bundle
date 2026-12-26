@@ -8,7 +8,9 @@ namespace Yiggle\Hive\Form\Application\Admin;
  * A form without permissions of its own follows the security context; one with them restricts every context to what the
  * editor's roles may do on it.
  *
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface FormAccessInterface
 {

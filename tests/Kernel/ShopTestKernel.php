@@ -13,6 +13,7 @@ use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveryWebhookSection;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
+use Yiggle\Hive\Shop\Infrastructure\Check\MarketRulesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
@@ -46,6 +47,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.shop_availability', ShopAvailability::class)->setPublic(true);
         if ($this->sells()) {
             $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
+            $container->setAlias('test.market_rules_check', MarketRulesCheck::class)->setPublic(true);
         }
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
         $container->setAlias('test.answer_summary_builder', AnswerSummaryBuilder::class)->setPublic(true);

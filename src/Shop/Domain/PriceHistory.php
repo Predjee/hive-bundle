@@ -16,16 +16,13 @@ use Yiggle\Hive\Shop\Domain\Model\Price;
 final readonly class PriceHistory
 {
     /**
-     * EU law compares an announced reduction with the lowest price of at least this period before it.
-     */
-    private const string REFERENCE_PERIOD = '-30 days';
-
-    /**
-     * @param list<Price> $prices oldest first
+     * @param list<Price> $prices        oldest first
+     * @param int         $referenceDays how long before a reduction the price it is compared with may be; 0 compares with none
      */
     public function __construct(
         private string $productId,
         private array $prices,
+        private int $referenceDays,
     ) {
     }
 
@@ -56,7 +53,7 @@ final readonly class PriceHistory
     }
 
     /**
-     * The price to compare a reduction with: the lowest of the thirty days before the current price started. Null
+     * The price to compare a reduction with: the lowest of the reference days before the current price started. Null
      * unless that is higher than the current one, so a price that went up or was as low before is no reduction.
      */
     public function before(string $itemId, \DateTimeImmutable $at): ?Money
@@ -73,12 +70,12 @@ final readonly class PriceHistory
             $start = $moment;
         }
 
-        return $current === null || $start === null ? null : $this->lowestBefore($itemId, $start, $current);
+        return $this->referenceDays === 0 || $current === null || $start === null ? null : $this->lowestBefore($itemId, $start, $current);
     }
 
     private function lowestBefore(string $itemId, \DateTimeImmutable $start, Money $current): ?Money
     {
-        $from = $start->modify(self::REFERENCE_PERIOD);
+        $from = $start->modify(\sprintf('-%d days', $this->referenceDays));
         $moments = array_filter($this->momentsUntil($itemId, $start), static fn (\DateTimeImmutable $moment): bool => $moment > $from && $moment < $start);
         $prices = array_filter(array_map(fn (\DateTimeImmutable $moment): ?Money => $this->of($itemId, $moment), [$from, ...$moments]));
         $lowest = $prices === [] ? null : min(array_map(static fn (Money $price): int => $price->minor, $prices));

@@ -81,7 +81,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Checkbox (`checkbox`) | `defaultChecked` | Done |
 | Consent (`consent`) | `linkUrl`, `linkText` | Done |
 | Hidden value (`hidden`) | `value`, `prefillParam` (not lockable) | Done |
-| Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`; no required or mail flags | Done |
+| Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`, `folded`; no required or mail flags | Done |
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | Done |
 | Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | Done |
 | Choice with price from an option source | `optionSource`; options read-only, never stored | Done |

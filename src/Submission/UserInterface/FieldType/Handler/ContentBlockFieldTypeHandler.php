@@ -53,7 +53,8 @@ final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implem
             FieldSetting::of('text_editor', 'content', 'yiggle_hive.form.field.content_block.content')->colspan(12),
             FieldSetting::of('single_media_selection', 'image', 'yiggle_hive.form.field.content_block.image')->colspan(6)->param('types', 'image'),
             FieldSetting::textLine('imageAlt', 'yiggle_hive.form.field.content_block.image_alt')->colspan(6),
-            FieldSetting::checkbox('showLabel', 'yiggle_hive.form.field.content_block.show_label')->colspan(12),
+            FieldSetting::checkbox('showLabel', 'yiggle_hive.form.field.content_block.show_label')->colspan(6),
+            FieldSetting::checkbox('folded', 'yiggle_hive.form.field.content_block.folded')->colspan(6),
         );
     }
 
@@ -75,6 +76,7 @@ final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implem
             'image_url' => $mediaId !== null ? $this->media?->resolve($mediaId, $locale) : null,
             'image_alt' => FieldConfig::of($config)->string('imageAlt'),
             'show_label' => FieldConfig::of($config)->bool('showLabel'),
+            'folded' => FieldConfig::of($config)->bool('folded'),
         ];
     }
 

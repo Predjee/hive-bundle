@@ -133,7 +133,7 @@ final class MeasurementType extends AbstractAttributeType
         }
         $decimals = $context->settings->int('decimals') ?? 0;
 
-        return new PresentedValue(NumberText::of($this->inUnit($base, $context->settings), $decimals, $context->locale, $this->unit($context->settings)->symbol), $base);
+        return new PresentedValue(NumberText::of($this->inUnit($base, $context->settings), $decimals, $context->locale, $this->unit($context->settings)->symbol), $base, $context->settings->string('family'));
     }
 
     /**

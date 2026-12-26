@@ -258,6 +258,20 @@
                                 "types": []
                             },
                             {
+                                "name": "files",
+                                "kind": "field",
+                                "label": "yiggle_hive.form.email.text_block_files",
+                                "description": "yiggle_hive.form.email.text_block_files_info",
+                                "colspan": 12,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "media_selection",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            },
+                            {
                                 "name": "conditions",
                                 "kind": "field",
                                 "label": "yiggle_hive.form.condition.text_block_title",

@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailDocumentsInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionAdminLinkInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
@@ -19,6 +20,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailDocuments;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluSubmissionAdminLink;
 use Yiggle\Hive\Notification\Infrastructure\Monitoring\DoctrineDeliveryQuery;
@@ -109,6 +111,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Interfaces live in the context service sets, so they are not aliased automatically.
     $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
     $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
+    $services->alias(MailDocumentsInterface::class, SuluMailDocuments::class);
     $services->alias(MediaUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
     $services->alias(SubmissionAdminLinkInterface::class, SuluSubmissionAdminLink::class);
 

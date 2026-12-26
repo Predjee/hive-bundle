@@ -198,16 +198,27 @@
 
 {%- block hive_content_block_row -%}
     <div class="{{ hive_class('field', hive_class('content_block') ~ ' ' ~ block('hive_width')) }}"{{ block('hive_condition_row_attributes') }}>
-        {%- if show_label and label -%}
-            <p class="{{ hive_class('content_block_title') }}">{{ label }}</p>
-        {%- endif -%}
-        {%- if image_url -%}
-            <img class="{{ hive_class('content_block_image') }}" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
-        {%- endif -%}
-        {%- if content -%}
-            <div class="{{ hive_class('content_block_text') }}">{{ content|sanitize_html('yiggle_hive.admin_html') }}</div>
+        {%- if folded and label -%}
+            <details class="{{ hive_class('content_block_folded') }}">
+                <summary class="{{ hive_class('content_block_title') }}">{{ label }}</summary>
+                {{- block('hive_content_block_body') -}}
+            </details>
+        {%- else -%}
+            {%- if show_label and label -%}
+                <p class="{{ hive_class('content_block_title') }}">{{ label }}</p>
+            {%- endif -%}
+            {{- block('hive_content_block_body') -}}
         {%- endif -%}
     </div>
+{%- endblock -%}
+
+{%- block hive_content_block_body -%}
+    {%- if image_url|default(null) -%}
+        <img class="{{ hive_class('content_block_image') }}" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
+    {%- endif -%}
+    {%- if content|default(null) -%}
+        <div class="{{ hive_class('content_block_text') }}">{{ content|sanitize_html('yiggle_hive.admin_html') }}</div>
+    {%- endif -%}
 {%- endblock -%}
 
 {%- block hive_file_upload_row -%}

@@ -22,6 +22,12 @@ enum FlowPart: string
     case MobileReceipt = 'mobile_receipt';
 
     /**
+     * Between the questions and the last button, where people read once more what they agree to. Gets `receipt` and
+     * `hiveForm`.
+     */
+    case Review = 'review';
+
+    /**
      * What was ordered, on the page after sending. Gets `receipt`, `locale` and `showTitle`.
      */
     case Ordered = 'ordered';

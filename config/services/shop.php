@@ -20,6 +20,8 @@ use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
 use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
 use Yiggle\Hive\Shop\Application\Checkout\CartContents;
+use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
+use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
@@ -39,6 +41,7 @@ use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 use Yiggle\Hive\Shop\Infrastructure\Check\CheckoutCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\DeliveryMethodsCheck;
+use Yiggle\Hive\Shop\Infrastructure\Check\MarketRulesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\SellingStoppedCheck;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
@@ -63,11 +66,13 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     $builder->setParameter('yiggle_hive.shop.cart_offers', $config['shop']['cart_offers']);
+    $builder->setParameter('yiggle_hive.shop.lowest_price_days', $config['shop']['lowest_price_days']);
+    $builder->setParameter('yiggle_hive.shop.price_units', $config['shop']['price_units']);
     $services = $container->services();
     $services->defaults()
         ->autowire()
@@ -76,6 +81,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,SellableItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Fulfilment/Delivery.php',
+            __DIR__ . '/../../src/Shop/Application/Market/SellingFacts.php',
+            __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
@@ -89,7 +97,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ]),
         ]);
     // What sells, as opposed to what handles an order that was placed.
-    foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CartContents::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {
+    foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CartContents::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class, MarketRulesCheck::class] as $unused) {
         $services->remove($unused);
     }
     if ($config['shop']['selling']) {
@@ -102,6 +110,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);
     $services->alias(CurrentCartInterface::class, RequestCart::class);
     $services->alias(DeliveryMethodRepositoryInterface::class, DoctrineDeliveryMethodRepository::class);
+    $services->alias(DeliveriesInterface::class, Deliveries::class);
     $services->alias(OrderHandlingInterface::class, OrderHandling::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
     $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);

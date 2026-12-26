@@ -181,14 +181,14 @@ final readonly class ProductView
     }
 
     /**
-     * The values a page lists: filled, without the name, those with a role, those a variant is chosen by and linked products,
+     * The values a page lists: filled, without the name, those with a place of their own on the page, those a variant is chosen by and linked products,
      * which are shown as products.
      *
      * @return list<ViewedValue>
      */
     public function details(): array
     {
-        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => $value->isShown && ! $value->isEmpty() && $value->role === null && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
+        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => $value->isShown && ! $value->isEmpty() && ($value->role === null || $value->role === AttributeRole::Content) && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
     }
 
     /**

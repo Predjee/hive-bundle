@@ -13,10 +13,12 @@ final readonly class PresentedValue
 {
     /**
      * @param scalar|array<array-key, mixed>|null $raw
+     * @param string|null                         $family of a measurement: its family, `raw` being in its base unit
      */
     public function __construct(
         public string $text,
         public string|int|float|bool|array|null $raw,
+        public ?string $family = null,
     ) {
     }
 

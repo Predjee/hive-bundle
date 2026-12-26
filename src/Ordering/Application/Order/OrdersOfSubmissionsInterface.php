@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface OrdersOfSubmissionsInterface
 {

@@ -9,7 +9,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 /**
  * Answered by the money contexts; `NoPaymentProfile` while none is loaded.
  *
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface FormPaymentProfileInterface
 {

@@ -22,6 +22,19 @@ enum AttributeRole: string
     case GoesWith = 'goes_with';
 
     /**
+     * How much is in it, for the price per kilo, litre or metre.
+     */
+    case Content = 'content';
+
+    /**
+     * Whether only a shop has use for it.
+     */
+    public function isForSelling(): bool
+    {
+        return $this === self::GoesWith || $this === self::Content;
+    }
+
+    /**
      * The kinds of property that can carry the role.
      *
      * @return list<string>
@@ -32,6 +45,7 @@ enum AttributeRole: string
             self::Image => ['media'],
             self::Description => ['rich_text', 'long_text'],
             self::GoesWith => ['product'],
+            self::Content => ['measurement'],
         };
     }
 

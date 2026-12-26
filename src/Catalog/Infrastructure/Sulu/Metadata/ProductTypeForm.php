@@ -56,7 +56,7 @@ final readonly class ProductTypeForm implements AdminFormInterface
             ->help(self::LABEL . 'varies_in_info')->param('max', ProductType::MAX_AXES);
         $page = $form->section('page')->title(self::LABEL . 'page');
         foreach (AttributeRole::cases() as $role) {
-            if ($role === AttributeRole::GoesWith && ! $this->hasCart) {
+            if ($role->isForSelling() && ! $this->hasCart) {
                 continue;
             }
             $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(RoleValuesProvider::serviceId($role));

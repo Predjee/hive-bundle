@@ -1,4 +1,5 @@
 {% set hasReceipt = hive_shows_receipt(hiveForm) %}
+{% set reviews = hasReceipt and form.navigator.finish is defined %}
 <div class="{{ hive_class('card') }}">
     {{ form_start(form, formAction|default(null) ? { action: formAction, attr: hive_form_attributes(formId, {}, hasReceipt) } : { attr: hive_form_attributes(formId, {}, hasReceipt) }) }}
 
@@ -11,11 +12,12 @@
             {% block form_errors %}{% include '@YiggleHive/submission/flow/_error_summary.html.twig' with { form: form } only %}{% endblock %}
             {% block form_intro %}{% include '@YiggleHive/submission/flow/_step_intro.html.twig' with { step: currentStepEntity, stepIndex: stepIndex, stepCount: stepCount } only %}{% endblock %}
             {% block form_fields %}{% include '@YiggleHive/submission/flow/_fields.html.twig' with { form: form } only %}{% endblock %}
+            {% block form_review %}{% if reviews %}{{ hive_flow_part('review', { receipt: receipt, hiveForm: hiveForm }) }}{% endif %}{% endblock %}
             {% block form_actions %}{% include '@YiggleHive/submission/flow/_actions.html.twig' with { form: form, hiveForm: hiveForm } only %}{% endblock %}
         </div>
 
         {% block form_receipt %}{% if hasReceipt %}
-            {% include '@YiggleHive/submission/flow/_sidebar.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+            {% include '@YiggleHive/submission/flow/_sidebar.html.twig' with { receipt: receipt, hiveForm: hiveForm, reviews: reviews } only %}
         {% endif %}{% endblock %}
     </div>
 

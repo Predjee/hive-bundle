@@ -1,0 +1,5 @@
+{#- The whole order right above the order button on a small screen, where the sidebar is not beside the form. It takes the
+    place of the bar at the bottom there. -#}
+<div class="{{ hive_class('receipt_review') }}" id="hive-receipt-review">
+    {% block receipt_review %}{% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm|default(null) } only %}{% endblock %}
+</div>

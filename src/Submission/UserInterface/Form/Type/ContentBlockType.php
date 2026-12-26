@@ -24,6 +24,7 @@ final class ContentBlockType extends AbstractType
         $view->vars['image_url'] = $options['image_url'];
         $view->vars['image_alt'] = $options['image_alt'];
         $view->vars['show_label'] = $options['show_label'];
+        $view->vars['folded'] = $options['folded'];
     }
 
     #[\Override]
@@ -37,6 +38,7 @@ final class ContentBlockType extends AbstractType
             'image_url' => null,
             'image_alt' => '',
             'show_label' => false,
+            'folded' => false,
         ]);
         $resolver->setNormalizer('mapped', static fn (): bool => false);
         $resolver->setNormalizer('required', static fn (): bool => false);

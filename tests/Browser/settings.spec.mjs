@@ -86,3 +86,18 @@ test('an editor sees the mail without receivers and inserts data into a subject 
   await expect(subject.locator('input')).toHaveValue(/\{\{.+\}\}/);
   await expect(page.getByRole('status').filter({ hasText: '1 part changed' })).toBeVisible();
 });
+
+test('an editor adds an extra text with a condition and files to the mail', async ({ page }) => {
+  await logInToAdmin(page);
+  const id = await createForm(page, 'Browser settings extra text', [['About you', 'Full name']]);
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto(`/admin/#/forms/${id}/email`);
+  const texts = page.locator('[data-field="customerTextBlocks"]');
+  await texts.getByRole('button', { name: 'Add block' }).click();
+  await expect(texts.getByText('Files to attach')).toBeVisible();
+  await texts.getByRole('button', { name: 'Only show if…' }).click();
+  await expect(texts.getByText('Choose a question').or(texts.getByText('Full name')).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

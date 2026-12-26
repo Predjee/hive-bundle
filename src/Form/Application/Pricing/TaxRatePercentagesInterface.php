@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Form\Application\Pricing;
 /**
  * For admin labels such as "Standard rate (21%)". The money contexts answer it; the core's default knows no rates.
  *
- * @internal
+ * @api
+ *
+ * @use-only
  */
 interface TaxRatePercentagesInterface
 {
