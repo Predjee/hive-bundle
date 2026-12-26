@@ -33,7 +33,7 @@ final class PaymentSettings
     private bool $discountCodesEnabled = false;
 
     #[ORM\Column(name: 'show_receipt', type: 'boolean')]
-    private bool $showReceipt = false;
+    private bool $showReceipt = true;
 
     #[ORM\Column(name: 'buyers', length: 30, nullable: true, enumType: Buyers::class)]
     private ?Buyers $buyers = null;

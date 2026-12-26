@@ -11,6 +11,10 @@ export default class extends Controller {
     if (!this.input || typeof DataTransfer === 'undefined') {
       return;
     }
+    // The browser cannot point at a hidden input, so the name stands in for it while there is no signature.
+    this.isRequired = this.input.required;
+    this.input.required = false;
+    this.nameTarget.required = this.isRequired && this.input.files.length === 0;
     this.padTarget.hidden = false;
     this.fileTarget.hidden = true;
     this.pen = this.canvasTarget.getContext('2d');
@@ -114,6 +118,7 @@ export default class extends Controller {
     const transfer = new DataTransfer();
     files.forEach((file) => transfer.items.add(file));
     this.input.files = transfer.files;
+    this.nameTarget.required = this.isRequired && files.length === 0;
     this.input.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }

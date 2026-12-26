@@ -20,7 +20,7 @@ final class PaymentSettingsTest extends TestCase
         self::assertSame('EUR', $settings->getCurrency());
         self::assertNull($settings->getFixedAmount());
         self::assertFalse($settings->isDiscountCodesEnabled());
-        self::assertFalse($settings->getShowReceipt());
+        self::assertTrue($settings->getShowReceipt(), 'Who pays sees what for, unless an editor says otherwise.');
     }
 
     public function testAFormThatNeverChosePaysOfflineWithoutAProvider(): void
@@ -57,7 +57,7 @@ final class PaymentSettingsTest extends TestCase
             ->withCurrency('USD')
             ->withFixedAmount('12')
             ->withDiscountCodesEnabled(true)
-            ->withShowReceipt(true);
+            ->withShowReceipt(false);
 
         self::assertNotSame($original, $changed);
         self::assertEquals(new PaymentSettings(), $original);
@@ -66,7 +66,7 @@ final class PaymentSettingsTest extends TestCase
         self::assertSame('USD', $changed->getCurrency());
         self::assertSame('12.00', $changed->getFixedAmount());
         self::assertTrue($changed->isDiscountCodesEnabled());
-        self::assertTrue($changed->getShowReceipt());
+        self::assertFalse($changed->getShowReceipt());
     }
 
     public function testFixedAmountAcceptsACommaAndIsClearedByAnEmptyString(): void
