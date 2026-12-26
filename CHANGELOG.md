@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [0.14.0] - 2026-12-26
+
+Customers find their own orders, and your site knows who is looking.
+
 ### Added
 
 - **Customer account.** With `account.enabled` customers log in with a link in a mail, without a password. They see their orders, pay what is
