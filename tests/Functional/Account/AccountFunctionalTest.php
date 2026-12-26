@@ -156,6 +156,28 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         self::assertSame([true, false, false], $this->rules($cookie, $others));
     }
 
+    public function testTheCheckoutKnowsWhoIsLoggedInAndNobodyElse(): void
+    {
+        $this->janOrders();
+        $this->fillCart(1);
+        $this->toCheckout();
+        self::assertStringNotContainsString('Damrak 1', (string) $this->client->getResponse()->getContent());
+        $this->client->getCookieJar()->clear();
+
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->fillCart(1);
+        $this->toCheckout();
+        foreach ([
+            'first_name' => 'Jan',
+            'email' => 'jan@example.test',
+            'billing_street' => 'Damrak 1',
+        ] as $field => $known) {
+            self::assertInputValueSame('hive_flow[customer][' . $field . ']', $known);
+        }
+        self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
     /**
      * As Sulu's cache asks: with the cookies in the header only.
      *

@@ -38,6 +38,8 @@
     {% endif %}
     {% if creditNoteUrl|default(null) %}
         <p style="{{ s.button_wrap }}"><a href="{{ creditNoteUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.credit_note'|trans({}, 'yiggle_hive') }}</a></p>
+    {% endif %}{% if accountUrl|default(null) and not forOrganisation|default(false) %}
+        <p style="{{ s.intro }}"><a href="{{ accountUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.account.mail.see'|trans({}, 'yiggle_hive') }}</a></p>
     {% endif %}{% if withdrawalUrl|default(null) and not forOrganisation|default(false) %}
         <p style="{{ s.intro }}"><a href="{{ withdrawalUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.shop.withdrawal.link'|trans({}, 'yiggle_hive') }}</a></p>
     {% endif %}

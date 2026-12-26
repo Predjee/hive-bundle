@@ -14,6 +14,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   chooses per form whether it shows there. See [Customer account](docs/user/account.md).
 - **Content by what somebody bought.** Sulu's target groups know whether a visitor is logged in and in which group of contacts they are, so
   a block can be for who bought a product only.
+- **A checkout that knows you.** Who is logged in finds their address filled in. `SuggestedAnswersInterface` fills in answers from your own
+  system, on any form.
 - `AccountSectionInterface` adds a part to the account, `CurrentCustomerInterface` lets your own login open it.
 
 ---

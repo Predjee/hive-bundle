@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
@@ -48,6 +49,7 @@ final class CheckoutPageController extends AbstractController
         if ($formId === null || (! $cart->isReady() && ! $this->completion->hasEnded($formId))) {
             return new RedirectResponse((string) $this->urls->to($request->getLocale()), Response::HTTP_SEE_OTHER);
         }
+        $request->attributes->set(SubmissionFlowSession::PERSONAL_PAGE, true);
         $response = $this->render(self::TEMPLATE, [
             'formId' => $formId,
         ]);

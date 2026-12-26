@@ -45,6 +45,7 @@ yiggle_hive:
       title: 'Inloggen'
       text: 'Kies de knop om in te loggen. Die werkt één keer, %minutes% minuten lang.'
       button: 'Inloggen'
+      see: 'Bekijk dit in je account'
       not_you: 'Vroeg je hier niet om? Dan hoef je niets te doen. Zonder deze mail komt niemand binnen.'
   crm:
     mail_consent:

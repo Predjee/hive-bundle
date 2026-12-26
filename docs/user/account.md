@@ -23,6 +23,11 @@ A browser stays logged in for 30 days (`account.days`), or until the customer lo
 
 Somebody with two addresses sees everything once you merge the two contacts.
 
+## In the checkout and the mails
+
+Who is logged in finds their name and address filled in, as with their last order, and can change it. The mails about an order link to the
+account.
+
 ## Put it on your site
 
 Your developer adds `{{ hive_account_link() }}` to the header. The page itself is at `/_hive/en/account`, with your own language.

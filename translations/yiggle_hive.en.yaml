@@ -45,6 +45,7 @@ yiggle_hive:
       title: 'Log in'
       text: 'Choose the button to log in. It works once, for %minutes% minutes.'
       button: 'Log in'
+      see: 'See this in your account'
       not_you: 'Did you not ask for this? Then you need not do anything. Nobody gets in without this mail.'
   crm:
     mail_consent:

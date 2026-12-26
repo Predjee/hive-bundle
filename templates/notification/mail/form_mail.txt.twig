@@ -38,6 +38,9 @@
 {%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}
 
 {% endif %}
+{%- if accountUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.account.mail.see'|trans }}: {{ accountUrl }}
+
+{% endif %}
 {%- if withdrawalUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.shop.withdrawal.link'|trans }}: {{ withdrawalUrl }}
 
 {% endif %}
