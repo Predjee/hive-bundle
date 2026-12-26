@@ -2993,7 +2993,13 @@
         margin: 0;
     }
 
-    .hive-account__form .is-wide {
+    .hive-account__form > .hive-field,
+    .hive-shell .hive-account__form > .hive-field {
+        grid-column: auto;
+    }
+
+    .hive-account__form > .is-wide,
+    .hive-shell .hive-account__form > .is-wide {
         grid-column: 1 / -1;
     }
 
