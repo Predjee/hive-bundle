@@ -16,6 +16,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shop\Application\Admin\Agreement\CoveringFields;
 use Yiggle\Hive\Shop\Application\Admin\Agreement\CreatePriceAgreementMessage;
 use Yiggle\Hive\Shop\Application\Admin\Agreement\ModifyPriceAgreementMessage;
 use Yiggle\Hive\Shop\Application\Admin\Agreement\PriceAgreementInput;
@@ -24,7 +25,6 @@ use Yiggle\Hive\Shop\Application\Admin\Agreement\RemovePriceAgreementMessage;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Sale\Sales;
 use Yiggle\Hive\Shop\Domain\AgreedStep;
-use Yiggle\Hive\Shop\Domain\AgreementScope;
 use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 
@@ -95,10 +95,7 @@ final readonly class PriceAgreementAdminController
         return [
             'id' => $agreement->getId(),
             'name' => $agreement->getName(),
-            'group' => $agreement->getGroupId() ?? ShopAdminKeys::AGREEMENT_WITH_EVERYBODY,
-            'scope' => $agreement->getScope()->value,
-            'collections' => $agreement->getScope() === AgreementScope::Collections ? $agreement->getCovered() : [],
-            'products' => $agreement->getScope() === AgreementScope::Products ? $agreement->getCovered() : [],
+            ...CoveringFields::of($agreement),
             'steps' => array_map(fn (AgreedStep $step): array => [
                 'type' => 'step',
                 'from' => $step->from,

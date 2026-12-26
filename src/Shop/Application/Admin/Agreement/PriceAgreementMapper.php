@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Admin\Agreement;
 
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
-use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Sale\Sales;
 use Yiggle\Hive\Shop\Domain\AgreedStep;
-use Yiggle\Hive\Shop\Domain\AgreementScope;
 use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 
 /**
@@ -17,7 +15,7 @@ use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
  */
 final readonly class PriceAgreementMapper
 {
-    private const string ERROR = 'yiggle_hive.shop.agreement.error.';
+    private const string ERROR = CoveringFields::ERROR;
 
     private const int MAX_NAME = 190;
 
@@ -46,10 +44,7 @@ final readonly class PriceAgreementMapper
         if ($input->name !== null) {
             $agreement->rename(self::name($input->name));
         }
-        if ($input->group !== null) {
-            $agreement->agreeWith(\in_array($input->group, ['', ShopAdminKeys::AGREEMENT_WITH_EVERYBODY], true) ? null : $input->group);
-        }
-        self::cover($agreement, $input);
+        CoveringFields::apply($agreement, $input);
         if ($input->steps !== null) {
             $agreement->charge($this->steps($input->steps), $this->prices->currency->code);
         }
@@ -62,21 +57,6 @@ final readonly class PriceAgreementMapper
         $name = trim($entered);
 
         return $name === '' ? throw CatalogRuleViolation::at('name', self::ERROR . 'name_required') : mb_strcut($name, 0, self::MAX_NAME);
-    }
-
-    private static function cover(PriceAgreement $agreement, PriceAgreementInput $input): void
-    {
-        $scope = AgreementScope::tryFrom($input->scope ?? '') ?? $agreement->getScope();
-        $kept = $scope === $agreement->getScope() ? $agreement->getCovered() : [];
-        $covered = match ($scope) {
-            AgreementScope::Everything => [],
-            AgreementScope::Collections => $input->collections ?? $kept,
-            AgreementScope::Products => $input->products ?? $kept,
-        };
-        if ($scope !== AgreementScope::Everything && $covered === []) {
-            throw CatalogRuleViolation::at($scope->value, self::ERROR . ($scope === AgreementScope::Products ? 'products_required' : 'collections_required'));
-        }
-        $agreement->cover($scope, $covered);
     }
 
     /**

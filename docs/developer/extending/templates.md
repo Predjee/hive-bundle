@@ -399,6 +399,7 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_price_before` | `hive-catalog-price__before` |
 | `catalog_price_note` | `hive-catalog-price__note` |
 | `catalog_price_step` | `hive-catalog-price__step` |
+| `catalog_price_promotion` | `hive-catalog-price__promotion` |
 | `catalog_price_unit` | `hive-catalog-price__unit` |
 | `shop_order` | `hive-shop-order` |
 | `shop_order_units` | `hive-shop-order__units` |
@@ -416,6 +417,8 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `cart_name` | `hive-cart__name` |
 | `cart_unit_price` | `hive-cart__unit-price` |
 | `cart_note` | `hive-cart__note` |
+| `cart_gain` | `hive-cart__gain` |
+| `cart_prices_of` | `hive-cart__prices-of` |
 | `cart_units` | `hive-cart__units` |
 | `cart_line_total` | `hive-cart__line-total` |
 | `cart_remove` | `hive-cart__remove` |

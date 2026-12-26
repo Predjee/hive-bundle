@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Shop\Application\Price\Prices;
+use Yiggle\Hive\Shop\Application\Promotion\Promotions;
 use Yiggle\Hive\Shop\Domain\Model\CartLine;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 
@@ -19,6 +20,7 @@ final readonly class CartReader
         private CartRepositoryInterface $carts,
         private SellableItems $items,
         private Prices $prices,
+        private Promotions $promotions,
     ) {
     }
 
@@ -33,16 +35,23 @@ final readonly class CartReader
         foreach ($lines as $line) {
             $products[$line->getItemId()] = $line->getProductId();
         }
+        $units = array_combine(array_map(static fn (CartLine $line): string => $line->getItemId(), $lines), array_map(static fn (CartLine $line): int => $line->getUnits(), $lines));
         $items = $products === [] ? [] : $this->items->all($products, $locale, $cart?->getOrderedWith());
+        foreach ($items as $id => $item) {
+            $items[$id] = $item->inUnits($units[$id]);
+        }
+        $reduced = $this->promotions->inCart(array_filter($items, static fn (SellableItem $item): bool => ! $item->isSoldOut()), $units, $locale);
 
-        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null), $lines), $this->prices->currency->code);
+        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null, $reduced[$line->getItemId()] ?? []), $lines), $this->prices->currency->code);
     }
 
-    private static function view(CartLine $line, ?SellableItem $item): CartLineView
+    /**
+     * @param list<ReducedUnits> $reduced
+     */
+    private static function view(CartLine $line, ?SellableItem $item, array $reduced): CartLineView
     {
         $seen = $line->getSeen();
-        $item = $item?->inUnits($line->getUnits());
 
-        return new CartLineView($line->getItemId(), $item?->name() ?? $line->getName(), $line->getUnits(), $item, $item === null || $item->price->equals($seen) ? null : $seen);
+        return new CartLineView($line->getItemId(), $item?->name() ?? $line->getName(), $line->getUnits(), $item, $item === null || $item->price->equals($seen) ? null : $seen, $reduced);
     }
 }

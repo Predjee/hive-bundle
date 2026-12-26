@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLinesInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CartView;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
@@ -72,7 +73,7 @@ final readonly class CartCheck implements SubmittedDataProcessorInterface
     private function assertAllOrdered(FormInterface $form, CartView $cart): void
     {
         $lines = $this->lines->linesFor($form, $this->payments->currency($form))[CartLineSource::KEY] ?? [];
-        if (\count($lines) === \count($cart->lines)) {
+        if (array_sum(array_map(static fn (SourceLine $line): int => $line->quantity, $lines)) === $cart->units()) {
             return;
         }
         $this->logger->error('Yiggle Hive: the checkout "{form}" cannot order the cart. Its currency has to be the shop\'s, see yiggle:hive:check.', [

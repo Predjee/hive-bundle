@@ -6,9 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Admin\Agreement;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
 use Yiggle\Hive\Shop\Domain\AgreedStep;
-use Yiggle\Hive\Shop\Domain\AgreementScope;
 use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 
 /**
@@ -21,7 +19,7 @@ final readonly class PriceAgreementRow
     private const string KEY = 'yiggle_hive.shop.agreement.';
 
     public function __construct(
-        private BuyerGroupsInterface $groups,
+        private CoveringText $covering,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
     ) {
@@ -32,9 +30,8 @@ final readonly class PriceAgreementRow
      */
     public function of(PriceAgreement $agreement, string $locale): array
     {
-        $isGone = $agreement->getGroupId() !== null && ! isset($this->groups->names()[$agreement->getGroupId()]);
         $state = match (true) {
-            $isGone => 'group_gone',
+            $this->covering->isGroupGone($agreement) => 'group_gone',
             $agreement->isActive() => 'active',
             default => 'inactive',
         };
@@ -43,8 +40,7 @@ final readonly class PriceAgreementRow
             'id' => $agreement->getId(),
             'label' => $agreement->getName(),
             'sub' => implode(' · ', [
-                $this->groups->names()[$agreement->getGroupId() ?? ''] ?? $this->trans($isGone ? 'row_group_gone' : 'everybody', $locale),
-                $this->about($agreement, $locale),
+                ...$this->covering->of($agreement, $locale),
                 ...array_map(fn (AgreedStep $step): string => $this->step($step, $agreement->getCurrency(), $locale), $agreement->getSteps()),
             ]),
             'badges' => [[
@@ -56,19 +52,6 @@ final readonly class PriceAgreementRow
                 'text' => $this->trans($state, $locale),
             ]],
         ];
-    }
-
-    private function about(PriceAgreement $agreement, string $locale): string
-    {
-        $key = match ($agreement->getScope()) {
-            AgreementScope::Everything => 'scope.everything',
-            AgreementScope::Collections => 'row_collections',
-            AgreementScope::Products => 'row_products',
-        };
-
-        return $this->trans($key, $locale, [
-            '%count%' => \count($agreement->getCovered()),
-        ]);
     }
 
     private function step(AgreedStep $step, string $currency, string $locale): string

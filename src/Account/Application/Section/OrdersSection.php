@@ -101,6 +101,23 @@ final readonly class OrdersSection implements AccountSectionInterface
         $lines = array_filter($order->getLines(), static fn (OrderLineInterface $line): bool => $line->getKind() === OrderLineKind::Item);
         $goods = array_filter($lines, static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null);
 
-        return array_values(array_map(static fn (OrderLineInterface $line): string => $line->getItemTitle() ?? $line->getDescription() ?? $line->getLabel(), $goods === [] ? $lines : $goods));
+        return array_values(array_map(static fn (OrderLineInterface $line): string => $line->getItemTitle() ?? $line->getDescription() ?? $line->getLabel(), $goods === [] ? $lines : self::oncePerProduct($goods)));
+    }
+
+    /**
+     * Units a promotion gave for less are on a line of their own.
+     *
+     * @param array<OrderLineInterface> $goods
+     *
+     * @return list<OrderLineInterface>
+     */
+    private static function oncePerProduct(array $goods): array
+    {
+        $products = [];
+        foreach ($goods as $line) {
+            $products[$line->getItemReference()] ??= $line;
+        }
+
+        return array_values($products);
     }
 }

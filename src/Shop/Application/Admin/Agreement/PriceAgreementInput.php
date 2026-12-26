@@ -9,26 +9,9 @@ namespace Yiggle\Hive\Shop\Application\Admin\Agreement;
  *
  * @internal
  */
-final class PriceAgreementInput
+final class PriceAgreementInput extends CoveringInput
 {
     public ?string $name = null;
-
-    /**
-     * The id of a group, or `everybody`.
-     */
-    public ?string $group = null;
-
-    public ?string $scope = null;
-
-    /**
-     * @var list<string>|null
-     */
-    public ?array $collections = null;
-
-    /**
-     * @var list<string>|null
-     */
-    public ?array $products = null;
 
     /**
      * @var list<array<string, mixed>>|null each with `from` and `value`, such as `8,50` or `10%`

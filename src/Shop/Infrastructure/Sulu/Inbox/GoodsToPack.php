@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
+use Yiggle\Hive\Shop\Application\Fulfilment\PackedItem;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -33,11 +33,11 @@ final readonly class GoodsToPack
      */
     public function sections(SubmissionInterface $submission, OrderInterface $order, string $locale): array
     {
-        return [SubmissionDetailSection::goods(array_map(static fn (OrderLineInterface $line): array => [
-            'quantity' => $line->getQuantity(),
-            'label' => $line->getLabel(),
-            'number' => $line->getArticleNumber(),
-        ], $this->goods->linesOf($order))), SubmissionDetailSection::documents([[
+        return [SubmissionDetailSection::goods(array_map(static fn (PackedItem $item): array => [
+            'quantity' => $item->quantity,
+            'label' => $item->label,
+            'number' => $item->articleNumber,
+        ], PackedItem::of($this->goods->linesOf($order)))), SubmissionDetailSection::documents([[
             'label' => $this->translator->trans('yiggle_hive.shop.orders.packing_slip', [], 'admin', $locale),
             'href' => $this->urls->generate(self::ROUTE, [
                 'uuid' => $submission->getUuid(),

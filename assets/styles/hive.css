@@ -2408,6 +2408,38 @@
         font-size: 0.875rem;
     }
 
+    .hive-catalog-price__promotion {
+        align-self: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--hive-primary-soft);
+        color: var(--hive-text);
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .hive-cart__prices-of {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        border: 1px dashed var(--hive-border);
+        border-radius: var(--hive-radius);
+    }
+
+    .hive-cart__prices-of select {
+        flex: 1 1 200px;
+        width: auto;
+    }
+
+    .hive-cart__gain {
+        color: var(--hive-primary-text);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
     .hive-cart__note {
         color: var(--hive-danger);
         font-size: 0.875rem;

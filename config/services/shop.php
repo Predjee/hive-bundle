@@ -26,6 +26,7 @@ use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
 use Yiggle\Hive\Shop\Application\Order\SoldItemsInterface;
+use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
 use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
 use Yiggle\Hive\Shop\Application\Price\NoBuyerGroups;
 use Yiggle\Hive\Shop\Application\Price\PriceFeed;
@@ -39,6 +40,7 @@ use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\PromotionRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\SaleRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
@@ -55,6 +57,7 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceAgreementRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineSaleRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineShopForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
@@ -65,6 +68,7 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ProductCollectionValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
+use Yiggle\Hive\Shop\UserInterface\Website\AssistedBuyer;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\OrderButton;
 use Yiggle\Hive\Shop\UserInterface\Website\ProductPrices;
@@ -89,22 +93,24 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shop\\', '../../src/Shop/')
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
-            __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,SellableItem}.php',
-            __DIR__ . '/../../src/Shop/Application/Fulfilment/Delivery.php',
+            __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,ReducedUnits,SellableItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Fulfilment/{Delivery,PackedItem}.php',
             __DIR__ . '/../../src/Shop/Application/Market/SellingFacts.php',
             __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
-            __DIR__ . '/../../src/Shop/Application/Admin/Agreement/{PriceAgreementInput,CreatePriceAgreementMessage,ModifyPriceAgreementMessage,RemovePriceAgreementMessage}.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Agreement/{CoveringInput,PriceAgreementInput,CreatePriceAgreementMessage,ModifyPriceAgreementMessage,RemovePriceAgreementMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Application/Sale/{PlannedSale,TurnSales}.php',
-            __DIR__ . '/../../src/Shop/UserInterface/Website/PriceQuestion.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Promotion/{PromotionInput,CreatePromotionMessage,ModifyPromotionMessage,RemovePromotionMessage}.php',
+            __DIR__ . '/../../src/Shop/UserInterface/Website/{PriceLook,PriceQuestion}.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
             // Written through Sulu's bus.
             ...($config['enable_sulu'] ? [] : [
                 __DIR__ . '/../../src/Shop/Application/Admin/Delivery/DeliveryMethodHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Agreement/PriceAgreementHandlers.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/Promotion/PromotionHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal}MessageHandler.php',
                 __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
             ]),
@@ -131,6 +137,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OfferRepositoryInterface::class, DoctrineOfferRepository::class);
     $services->alias(PriceFeedInterface::class, PriceFeed::class);
     $services->alias(UnseenSalesInterface::class, SoldButNotKnown::class);
+    $services->alias(PromotionRepositoryInterface::class, DoctrinePromotionRepository::class);
+    $services->alias(AssistedBuyerInterface::class, AssistedBuyer::class);
     $services->alias(PriceAgreementRepositoryInterface::class, DoctrinePriceAgreementRepository::class);
     $services->alias(BuyerGroupsInterface::class, NoBuyerGroups::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);

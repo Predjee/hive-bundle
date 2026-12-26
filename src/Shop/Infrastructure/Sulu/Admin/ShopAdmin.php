@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 /**
  * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
  * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
- * customer, and *Sales > Price agreements*, with the rights of the shop settings.
+ * customer, *Sales > Promotions* and *Sales > Price agreements*, with the rights of the shop settings.
  *
  * @internal
  */
@@ -35,6 +35,8 @@ final class ShopAdmin extends Admin
      * First under *Sales*: what a shop does every day; what is set up once comes after the invoices and discount codes.
      */
     private const int POSITION_ORDERS = 5;
+
+    private const int POSITION_PROMOTIONS = 24;
 
     private const int POSITION_AGREEMENTS = 25;
 
@@ -52,6 +54,7 @@ final class ShopAdmin extends Admin
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly DeliveryViews $delivery,
         private readonly PriceAgreementViews $agreements,
+        private readonly PromotionViews $promotions,
         private readonly ViewBuilderFactoryInterface $views,
     ) {
     }
@@ -75,6 +78,7 @@ final class ShopAdmin extends Admin
             SalesNavigation::in($navigationItemCollection)->addChild($orders);
         }
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_PROMOTIONS, ShopAdminKeys::PROMOTIONS_LIST_VIEW, self::POSITION_PROMOTIONS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_AGREEMENTS, ShopAdminKeys::AGREEMENTS_LIST_VIEW, self::POSITION_AGREEMENTS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_DELIVERY, ShopAdminKeys::DELIVERY_LIST_VIEW, self::POSITION_DELIVERY);
         }
@@ -113,6 +117,7 @@ final class ShopAdmin extends Admin
             $canEdit = $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT);
             $this->delivery->add($viewCollection, $canEdit);
             $this->agreements->add($viewCollection, $canEdit);
+            $this->promotions->add($viewCollection, $canEdit);
         }
     }
 

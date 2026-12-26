@@ -10,6 +10,7 @@ The reasons are in [ADR 059](../../adr/059-what-the-shop-owns-beside-the-catalog
 |------|----|----|------------|-------|
 | Sellable item | (never shown) | (never shown) | A variant, or a product without variants. The only thing with a price, stock or a place in a cart. | Catalogue |
 | Price | Price | Prijs | What one unit costs in the shop's currency, in cents, with VAT, or without in a shop for businesses only. | Shop |
+| Promotion | Promotion | Actie | Of every so many units, the cheapest is free or costs less. No code needed. | Shop |
 | Price agreement | Price agreement | Prijsafspraak | Another price for a group, or for everybody from a number of units. The lowest that counts wins. | Shop |
 | Earlier price | Lowest price of the last 30 days | Laagste prijs van de afgelopen 30 dagen | Shown beside a reduced price; worked out from the price history, never typed. | Shop |
 | For sale | For sale | Te koop | The item is active and has a price. | Shop |

@@ -259,6 +259,46 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         self::assertSelectorTextContains('.hive-cart__total', '€30.00');
     }
 
+    public function testAnEditorEntersAnOrderAtThePricesOfAGroup(): void
+    {
+        $this->janOrders();
+        $wholesale = new ContactGroup('Wholesale', [
+            'groupBought' => 'anything',
+        ]);
+        $agreement = new PriceAgreement('Wholesale', 'EUR');
+        $agreement->agreeWith($wholesale->getId());
+        $agreement->charge([new AgreedStep(1, SaleValue::percentOff(25))], 'EUR');
+        $this->em->persist($wholesale);
+        $this->em->persist($agreement);
+        $this->em->flush();
+        $this->fillCart(1);
+        self::assertSelectorNotExists('.hive-cart__prices-of', 'A visitor chooses no prices.');
+        $this->client->request('POST', '/_hive/en/cart/prices-of', [
+            'group' => $wholesale->getId(),
+        ]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.hive-cart__total', '€20.00');
+
+        $this->client->request('GET', '/admin/api/hive/forms/checkout/entry-link');
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($answer);
+        $this->client->request('GET', $answer['url']);
+        $this->client->followRedirect();
+        $this->fillCart(2);
+        self::assertSelectorTextContains('.hive-cart__total', '€40.00');
+        $this->client->submitForm('Apply', [
+            'group' => $wholesale->getId(),
+        ]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.hive-cart__total', '€30.00');
+        self::assertSelectorExists('option[value="' . $wholesale->getId() . '"][selected]');
+        $this->client->request('POST', '/_hive/en/cart/prices-of', [
+            'group' => 'made-up',
+        ]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('.hive-cart__total', '€30.00');
+    }
+
     /**
      * As Sulu's cache asks: with the cookies in the header only.
      *

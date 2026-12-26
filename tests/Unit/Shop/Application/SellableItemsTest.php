@@ -15,8 +15,11 @@ use Yiggle\Hive\Catalog\Application\Website\ProductCollectionsInterface;
 use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
 use Yiggle\Hive\Shop\Application\Price\Agreements;
+use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
+use Yiggle\Hive\Shop\Application\Price\Coverage;
 use Yiggle\Hive\Shop\Application\Price\NoBuyerGroups;
 use Yiggle\Hive\Shop\Application\Price\Prices;
+use Yiggle\Hive\Shop\Application\Price\VisitorGroups;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\Model\Price;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
@@ -63,7 +66,7 @@ final class SellableItemsTest extends TestCase
         return new SellableItems(
             $source,
             $current,
-            new Agreements(self::createStub(PriceAgreementRepositoryInterface::class), self::createStub(ProductCollectionsInterface::class), new NoBuyerGroups(), $current),
+            new Agreements(self::createStub(PriceAgreementRepositoryInterface::class), new Coverage(self::createStub(ProductCollectionsInterface::class), new VisitorGroups(new NoBuyerGroups(), self::createStub(AssistedBuyerInterface::class))), $current),
             new ShopAvailability(new InMemoryStock([
                 'mug' => 4,
             ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock),

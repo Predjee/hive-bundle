@@ -10,13 +10,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
-use Yiggle\Hive\Shop\Application\Cart\CartOffers;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Delivery\GoodsToSend;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
+use Yiggle\Hive\Shop\UserInterface\Website\AroundTheCart;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
-use Yiggle\Hive\Shop\UserInterface\Website\ShownTax;
 
 /**
  * The cart. After a change the visitor comes back here, `result` and `item` saying what came of it.
@@ -44,10 +43,9 @@ final class CartPageController extends AbstractController
     public function __construct(
         private readonly CartReader $carts,
         private readonly CartCookie $cookie,
-        private readonly ShownTax $tax,
         private readonly ShopFormsInterface $checkouts,
         private readonly GoodsToSend $goods,
-        private readonly CartOffers $offers,
+        private readonly AroundTheCart $around,
     ) {
     }
 
@@ -60,8 +58,7 @@ final class CartPageController extends AbstractController
         $cart = $this->carts->of($token, $request->getLocale());
         $response = $this->render(self::TEMPLATE, [
             'cart' => $cart,
-            'offers' => $this->offers->of($cart, $request->getLocale()),
-            'tax' => $this->tax->shown(),
+            ...$this->around->of($cart, $request->getLocale()),
             'checkout' => $this->checkouts->idFor(CheckoutFormKind::KEY, $request->getLocale()) !== null,
             'delivery' => $this->goods->costExtra($request->getLocale()),
             'result' => $request->query->getString(self::RESULT),

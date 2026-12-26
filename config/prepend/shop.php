@@ -27,6 +27,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
     $builder->prependExtensionConfig('sulu_admin', [
         'resources' => [
+            ShopAdminKeys::RESOURCE_KEY_PROMOTIONS => [
+                'routes' => [
+                    'list' => 'hive_shop_promotions_list',
+                    'detail' => 'hive_shop_promotions_detail',
+                ],
+            ],
             ShopAdminKeys::RESOURCE_KEY_AGREEMENTS => [
                 'routes' => [
                     'list' => 'hive_shop_price_agreements_list',

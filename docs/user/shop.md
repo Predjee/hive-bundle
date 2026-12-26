@@ -42,6 +42,26 @@ and the last day. For many products at once: *Change products > Put in the sale*
 To end a sale, empty *Sale price or percentage*. A product has one sale at a time; plan the next one when this one is over. Lists and the search show
 a sale within five minutes after it begins or ends, and the cart and the checkout at once.
 
+## 3 for 2, and the second at half price
+
+Under *Sales > Promotions*, *Add* one. Customers need no code; the cart works it out.
+
+| Promotion | *Of how many units* | *Percentage off the cheapest* |
+|-----------|---------------------|-------------------------------|
+| 3 for 2 | 3 | 100 |
+| Buy one, get one free | 2 | 100 |
+| Second at half price | 2 | 50 |
+
+The *Name* is what customers read beside the price and in the cart, in each language. *For whom* and *On what* work as with
+[price agreements](#prices-for-a-group-or-for-more-at-once), and *From* and *Until* say how long it lasts.
+
+- Different products count together: with 3 for 2 on all socks, three different pairs are two to pay, and the cheapest is free.
+- A unit counts for one promotion. Of two that cover the same products, the one that saves most goes first.
+- It comes on top of a sale or an agreed price. A discount code comes off what is left to pay.
+- On the order and the invoice, the units for less are a line of their own, so a refund pays back what each unit cost. The packing slip counts them together.
+
+It counts in the cart. Products somebody chooses in a form that is no checkout cost their own price.
+
 ## Prices for a group, or for more at once
 
 Under *Sales > Price agreements*, *Add* one:
@@ -60,8 +80,9 @@ code comes off the agreed price.
 - **For a group** customers see *Your price* once they are logged in, on every page with prices, and pay it. Others keep seeing the usual price. Filters
   on price and what search engines read go by the usual price too.
 
-Products in a [form](building-forms.md) that is no checkout cost the customer's price for one unit, whatever number is asked. An order you enter for a
-customer has the usual prices; give a discount code for a different one.
+Products in a [form](building-forms.md) that is no checkout cost the customer's price for one unit, whatever number is asked.
+
+When you [enter an order for a customer](#order-for-a-customer-on-the-phone), choose above the cart whose prices they pay.
 
 ## What the visitor sees
 
@@ -226,6 +247,8 @@ The last step asks how the customer pays, when the checkout takes online payment
   another way. Its units are kept for them as long as for any payment, and looked at again when they open the link. Change the words of the mail under
   *Payment > Payment mails* of the checkout.
 - **Outside the site.** Paid already, or later by transfer or cash. Record the money on the order as usual.
+
+When some customers have [their own prices](#prices-for-a-group-or-for-more-at-once), choose above the cart whose prices count, such as *Wholesale*.
 
 Then you are back in the admin at the order, which says who entered it. One click on *New order* is for one order. It needs the right to change
 submissions.

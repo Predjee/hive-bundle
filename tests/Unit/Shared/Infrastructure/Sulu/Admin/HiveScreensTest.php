@@ -34,6 +34,7 @@ use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\DeliveryViews;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\PriceAgreementViews;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\PromotionViews;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\ShopAdmin;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Admin\HiveScreensAssertions;
@@ -66,7 +67,7 @@ final class HiveScreensTest extends TestCase
             new ProcessingAdmin($factory, $security),
             new BrandAdmin($factory, $security),
             new CatalogAdmin($security, new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales)),
-            new ShopAdmin($security, new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), $factory),
+            new ShopAdmin($security, new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), new PromotionViews($factory, $locales), $factory),
             new CrmAdmin($security, $factory, new ContactGroupViews($factory)),
             new HelpAdmin(),
         ];

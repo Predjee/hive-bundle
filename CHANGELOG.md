@@ -11,9 +11,11 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Promotions without a code.** *Sales > Promotions* gives 3 for 2, the second at half price or one free with each one, for everybody or a group, on everything or
+  some products, from when to when. Customers read it beside the price, and the cart works it out. On the order, what is free is a line of its own.
 - **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
   everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
-  another system come in with `BuyerGroupsInterface`.
+  another system come in with `BuyerGroupsInterface`. When you enter an order for a customer, you choose above the cart whose prices they pay.
 - **Orders by phone.** *New order* above the orders opens the shop for a customer: choose products, fill in the checkout, and say whether they get a link to
   pay by mail or pay outside the site. *Fill in for somebody* above the submissions does the same for any form. Afterwards you are back in the admin,
   where it says who entered it.
@@ -111,6 +113,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- A new code series starts with the usual code length filled in; number fields in the admin ignored the value they should start with.
 - **A page keeps its language while somebody fills it in.** On a site with more languages the receipt, the messages and the next step of a form fell back to
   the site's default language after the first change. The same for the pages behind a link in a mail: paying again, an invoice, stopping mailings.
 - On a small screen the list of field types opened below the save bar, out of sight. Panels now scroll themselves into view, and a field you move to with

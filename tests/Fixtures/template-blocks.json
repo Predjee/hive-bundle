@@ -119,6 +119,7 @@
         "price_until",
         "price_unit",
         "price_tax",
+        "price_promotions",
         "price_steps"
     ],
     "catalog/category.html.twig": [
@@ -249,6 +250,7 @@
         "cart_line_name",
         "cart_line_price",
         "cart_line_notes",
+        "cart_line_promotions",
         "cart_line_fits",
         "cart_line_units",
         "cart_line_total",
@@ -282,6 +284,7 @@
         "back",
         "cart_title",
         "cart_notice",
+        "cart_prices_of",
         "empty",
         "cart_lines",
         "cart_total",

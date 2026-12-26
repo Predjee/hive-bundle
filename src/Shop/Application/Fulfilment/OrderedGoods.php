@@ -59,7 +59,7 @@ final readonly class OrderedGoods
             }
         }
 
-        return $names;
+        return array_values(array_unique($names));
     }
 
     private function termsOf(OrderLineInterface $line): ?SaleTerms

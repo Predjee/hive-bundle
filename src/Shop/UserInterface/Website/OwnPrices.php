@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\UserInterface\Website;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shop\Application\Price\Agreements;
+use Yiggle\Hive\Shop\Application\Promotion\Promotions;
 use Yiggle\Hive\Shop\Application\Website\Offer;
 use Yiggle\Hive\Shop\Application\Website\Offers;
 use Yiggle\Hive\Shop\Domain\AgreedPrices;
@@ -23,6 +24,7 @@ final readonly class OwnPrices
         private ProductViewsInterface $products,
         private Offers $offers,
         private Agreements $agreements,
+        private Promotions $promotions,
         private PriceMarkup $markup,
     ) {
     }
@@ -37,22 +39,33 @@ final readonly class OwnPrices
         $productIds = array_values(array_unique(array_map(static fn (PriceQuestion $question): string => $question->productId, $questions)));
         $products = $this->products->ofProducts($productIds, $locale);
         $agreed = $this->agreements->forVisitor($productIds);
+        $names = $this->promotions->namesForVisitor($productIds, $locale);
+        $known = $this->promotions->namesForEverybody($productIds, $locale);
         $answers = [];
         foreach ($questions as $question) {
             $product = $products[$question->productId] ?? null;
-            $answers[$question->key()] = $product?->isShown() === true ? $this->answer($question, $product, $agreed) : null;
+            $answers[$question->key()] = $product?->isShown() === true ? $this->answer($question, $product, $agreed, $names[$question->productId] ?? [], $known[$question->productId] ?? []) : null;
         }
 
         return array_filter($answers);
     }
 
-    private function answer(PriceQuestion $question, ProductView $product, AgreedPrices $agreed): ?string
+    /**
+     * @param list<string> $names the promotions for this visitor
+     * @param list<string> $known those for everybody
+     */
+    private function answer(PriceQuestion $question, ProductView $product, AgreedPrices $agreed, array $names, array $known): ?string
     {
         $variant = $question->variantId === null ? null : array_find($product->shownVariants(), static fn (ProductView $one): bool => $one->identity->variantId === $question->variantId);
         $own = $this->offers->of($product, $variant, $agreed);
         $everybody = $this->offers->of($product, $variant);
 
-        return $own === null || $everybody === null || self::amounts($own) === self::amounts($everybody) ? null : $this->markup->of($own, $product, $variant, $question->page, true);
+        if ($own === null || $everybody === null) {
+            return null;
+        }
+        $isOwnPrice = self::amounts($own) !== self::amounts($everybody);
+
+        return $isOwnPrice || $names !== $known ? $this->markup->of($own, $product, $variant, new PriceLook($question->page, $isOwnPrice, promotions: $names)) : null;
     }
 
     /**

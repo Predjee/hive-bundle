@@ -16,6 +16,7 @@
             {% if line.was %}<span class="{{ hive_class('cart_note') }}">{{ 'yiggle_hive.shop.price_changed'|trans({ '{before}': line.was.minor|hive_money(line.was.currency, locale), '{price}': item.price.minor|hive_money(item.price.currency, locale) }, 'yiggle_hive') }}</span>{% endif %}
             {% if line.onlyLeft is not null %}<span class="{{ hive_class('cart_note') }}">{{ (line.isTooMany ? 'yiggle_hive.shop.too_many' : 'yiggle_hive.shop.only_left')|trans({ '{left}': line.onlyLeft }, 'yiggle_hive') }}</span>{% endif %}
         {% endif %}{% endblock %}
+        {% block cart_line_promotions %}{% if line.isForSale %}{% for piece in line.reduced %}<span class="{{ hive_class('cart_gain') }}">{{ (piece.isFree ? 'yiggle_hive.shop.promotion_free' : 'yiggle_hive.shop.promotion_less')|trans({ '{name}': piece.name, '{units}': piece.units, '{price}': piece.price.minor|hive_money(piece.price.currency, locale) }, 'yiggle_hive') }}</span>{% endfor %}{% endif %}{% endblock %}
         {% block cart_line_fits %}{% if item %}{% for code, address in hive_fit_checks(item.product) %}<span class="{{ hive_class('cart_note') }}" role="status" data-controller="yiggle--hive-bundle--cart-fit" data-yiggle--hive-bundle--cart-fit-code-value="{{ code }}" data-yiggle--hive-bundle--cart-fit-url-value="{{ address }}"></span>{% endfor %}{% endif %}{% endblock %}
     </div>
     {% if line.isForSale %}

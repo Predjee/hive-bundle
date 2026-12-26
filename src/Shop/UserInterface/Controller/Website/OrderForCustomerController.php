@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogScreens;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
@@ -35,6 +36,7 @@ final readonly class OrderForCustomerController
         private ShopFormsInterface $forms,
         private CartCookie $cookie,
         private CartUrls $urls,
+        private AssistedBuyerInterface $buyer,
     ) {
     }
 
@@ -48,6 +50,7 @@ final readonly class OrderForCustomerController
             throw new NotFoundHttpException();
         }
 
+        $this->buyer->choose(null);
         $response = new RedirectResponse((string) $this->urls->to($request->getLocale(), CatalogScreens::PRODUCTS_PAGE), Response::HTTP_SEE_OTHER);
         $this->cookie->keep($request, $response, CartCookie::newToken());
         $this->cookie->count($request, $response, 0);

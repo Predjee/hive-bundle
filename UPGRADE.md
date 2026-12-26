@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds five columns and five tables,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds five columns and six tables,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there. Then run
@@ -20,11 +20,13 @@ Coming from an earlier version, do the steps of every version in between.
    - `catalog/_finder.html.twig` marks its answer with `data-fits` and `data-fit-text`, and `shop/_cart_line.html.twig` has a block `cart_line_fits`.
    - `submission/flow/variants/card.html.twig` has a block `form_review` above the buttons: the order in full on a phone, instead of on top. It
      passes `reviews` to `_sidebar.html.twig`, which then leaves the bar at the bottom out. An override without it keeps the bar.
-   - `catalog/_price.html.twig` has the blocks `price_unit`, `price_until`, `price_own` and `price_steps`, and asks for the visitor's own price with the
+   - `catalog/_price.html.twig` has the blocks `price_unit`, `price_until`, `price_own`, `price_promotions` and `price_steps`, and asks for the visitor's own price with the
      controller on its outer element. An override without that shows everybody the usual price, while the cart has the agreed one, and a content block in `form_theme.html.twig` can be folded.
    - `catalog/search.html.twig` is titled *Products* until a visitor searches; `yiggle_hive.catalog.search_hint` is gone, as the page then shows
      every product.
-   - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
+   - `shop/_cart_line.html.twig` has a block `cart_line_promotions` that says which units are free or cost less. Add it to an override that writes the
+     whole line, or the total looks wrong to customers.
+   - `shop/cart.html.twig` has a block `cart_prices_of` for editors who enter an order, a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
    - `shop/cart.html.twig` leads to all products when it is empty and has a block `back`, and `shop/checkout.html.twig` leads there once it is

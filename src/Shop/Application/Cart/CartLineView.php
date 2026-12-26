@@ -17,6 +17,7 @@ final readonly class CartLineView
      * @param string            $name  as it is now, else as it was when it was added
      * @param SellableItem|null $item  null when it is not for sale any more
      * @param Money|null        $was   the price the visitor saw earlier, when it is another one now
+     * @param list<ReducedUnits> $reduced units among them that cost less by a promotion
      */
     public function __construct(
         public string $itemId,
@@ -24,6 +25,7 @@ final readonly class CartLineView
         public int $units,
         public ?SellableItem $item,
         public ?Money $was = null,
+        public array $reduced = [],
     ) {
     }
 
@@ -59,8 +61,20 @@ final readonly class CartLineView
         return $this->isForSale() && $this->item?->left !== null && $this->item->left <= $this->units ? $this->item->left : null;
     }
 
+    /**
+     * The units by what they cost: those at the full price without a name, then what promotions give.
+     *
+     * @return list<ReducedUnits>
+     */
+    public function pieces(): array
+    {
+        $full = $this->units - array_sum(array_map(static fn (ReducedUnits $piece): int => $piece->units, $this->reduced));
+
+        return $this->item === null ? [] : [...($full > 0 ? [new ReducedUnits($full, $this->item->price, '')] : []), ...$this->reduced];
+    }
+
     public function total(): ?Money
     {
-        return $this->isForSale() && $this->item !== null ? new Money($this->item->price->minor * $this->units, $this->item->price->currency) : null;
+        return $this->isForSale() && $this->item !== null ? new Money(array_sum(array_map(static fn (ReducedUnits $piece): int => $piece->units * $piece->price->minor, $this->pieces())), $this->item->price->currency) : null;
     }
 }

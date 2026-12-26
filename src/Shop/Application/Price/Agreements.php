@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Price;
 
-use Yiggle\Hive\Catalog\Application\Website\ProductCollectionsInterface;
 use Yiggle\Hive\Shop\Domain\AgreedPrices;
-use Yiggle\Hive\Shop\Domain\AgreementScope;
 use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 
@@ -19,8 +17,7 @@ final readonly class Agreements
 {
     public function __construct(
         private PriceAgreementRepositoryInterface $agreements,
-        private ProductCollectionsInterface $collections,
-        private BuyerGroupsInterface $groups,
+        private Coverage $coverage,
         private Prices $prices,
     ) {
     }
@@ -32,9 +29,7 @@ final readonly class Agreements
      */
     public function forVisitor(array $productIds): AgreedPrices
     {
-        $agreements = $this->active();
-
-        return $this->from($agreements, array_any($agreements, self::isForAGroup(...)) ? $this->groups->ofVisitor() : [], $productIds);
+        return $this->from($this->coverage->forVisitor($this->active()), $productIds);
     }
 
     /**
@@ -44,7 +39,7 @@ final readonly class Agreements
      */
     public function forEverybody(array $productIds): AgreedPrices
     {
-        return $this->from($this->active(), [], $productIds);
+        return $this->from(Coverage::forEverybody($this->active()), $productIds);
     }
 
     /**
@@ -52,20 +47,16 @@ final readonly class Agreements
      */
     public function differPerVisitor(): bool
     {
-        return array_any($this->active(), self::isForAGroup(...));
+        return Coverage::differ($this->active());
     }
 
     /**
-     * @param list<PriceAgreement> $agreements
-     * @param list<string>         $groupIds
+     * @param list<PriceAgreement> $counting
      * @param list<string>         $productIds
      */
-    private function from(array $agreements, array $groupIds, array $productIds): AgreedPrices
+    private function from(array $counting, array $productIds): AgreedPrices
     {
-        $counting = array_values(array_filter($agreements, static fn (PriceAgreement $agreement): bool => $agreement->countsFor($groupIds)));
-        $byCollection = array_any($counting, static fn (PriceAgreement $agreement): bool => $agreement->getScope() === AgreementScope::Collections);
-
-        return new AgreedPrices($counting, $byCollection ? $this->collections->ofEach($productIds) : []);
+        return new AgreedPrices($counting, $this->coverage->collections($counting, $productIds));
     }
 
     /**
@@ -74,10 +65,5 @@ final readonly class Agreements
     private function active(): array
     {
         return $this->agreements->active($this->prices->currency->code);
-    }
-
-    private static function isForAGroup(PriceAgreement $agreement): bool
-    {
-        return $agreement->getGroupId() !== null;
     }
 }

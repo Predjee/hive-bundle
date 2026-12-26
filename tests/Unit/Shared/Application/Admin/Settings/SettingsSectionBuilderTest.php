@@ -253,4 +253,13 @@ final class SettingsSectionBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         new SettingsSectionBuilder('s')->colspan(0);
     }
+
+    public function testAFieldStartsWithItsDefaultOrRefusesOne(): void
+    {
+        self::assertSame('number', new SettingsField('every', 'number')->type());
+        self::assertSame('hive_number', new SettingsField('every', 'number')->defaultValue(3)->type());
+
+        $this->expectException(\LogicException::class);
+        new SettingsField('name', 'text_line')->defaultValue('Ann');
+    }
 }

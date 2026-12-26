@@ -11,11 +11,13 @@ use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 use Yiggle\Hive\Ordering\Application\OrderLine\TaxedOrderLinesInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shop\Application\Cart\CartLineView;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
+use Yiggle\Hive\Shop\Application\Cart\ReducedUnits;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Delivery\ChosenDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
@@ -23,7 +25,8 @@ use Yiggle\Hive\Shop\Domain\DeliveryWay;
 
 /**
  * What is in the cart, as lines of the order, in the language the visitor shops in, as a product may not
- * have the one of the checkout form.
+ * have the one of the checkout form. What a promotion gives for less is a line of its own, so tax, stock, refunds and
+ * invoices need to know nothing of promotions.
  *
  * @internal
  */
@@ -67,17 +70,28 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
         foreach ($cart->lines as $line) {
             if ($line->item !== null && $line->isForSale()) {
                 $sold = $terms[$line->itemId];
-                $lines[] = new SourceLine(
-                    label: $line->item->label(),
-                    quantity: $line->units,
-                    price: new SourcePrice($line->item->price->minor, $sold->taxCategory, $line->item->price->currency, $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind, $includesTax),
-                    itemReference: ShopAvailability::reference($line->itemId)->value,
-                    description: $line->item->shown->sku(),
-                    articleNumber: $line->item->shown->sku(),
-                );
+                $supply = $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind;
+                array_push($lines, ...self::ordered($line, $line->item, static fn (Money $price): SourcePrice => new SourcePrice($price->minor, $sold->taxCategory, $price->currency, $supply, $includesTax)));
             }
         }
 
         return $lines;
+    }
+
+    /**
+     * @param \Closure(Money): SourcePrice $priced
+     *
+     * @return list<SourceLine>
+     */
+    private static function ordered(CartLineView $line, SellableItem $item, \Closure $priced): array
+    {
+        return array_map(static fn (ReducedUnits $piece): SourceLine => new SourceLine(
+            label: $item->label(),
+            quantity: $piece->units,
+            price: $priced($piece->price),
+            itemReference: ShopAvailability::reference($line->itemId)->value,
+            description: implode(' · ', array_filter([$item->shown->sku(), $piece->name])),
+            articleNumber: $item->shown->sku(),
+        ), $line->pieces());
     }
 }

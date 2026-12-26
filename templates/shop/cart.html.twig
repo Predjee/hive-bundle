@@ -1,6 +1,7 @@
 {#- The cart. Override it as templates/bundles/YiggleHiveBundle/shop/cart.html.twig, or one of its blocks; read `cart`
     (a CartView), `tax` (`included`, `excluded` or null), `checkout` (whether a checkout is online), `delivery`
-    (whether delivery costs extra), `offers` (what goes with it), and after a change `result` and the `changed` line. Plain
+    (whether delivery costs extra), `offers` (what goes with it), for an editor who orders for a customer `groups` (whose prices they can
+    choose, name by id) and the chosen `group`, and after a change `result` and the `changed` line. Plain
     forms, so it works without JavaScript; with it a changed number redraws only the `hive-cart` frame. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
@@ -20,6 +21,14 @@
         {% block cart_notice %}{% if result %}
             <turbo-frame id="hive-cart-added">{% include '@YiggleHive/shop/_added.html.twig' with { result: result, line: changed, link: app.request.headers.get('Turbo-Frame') == 'hive-cart-added' } only %}</turbo-frame>
         {% endif %}{% endblock %}
+        {% block cart_prices_of %}{% if groups|default([]) is not empty %}<form class="{{ hive_class('cart_prices_of') }}" method="post" action="{{ path('hive_shop_cart_prices_of', { _locale: locale }) }}">
+            <label for="hive-cart-prices-of">{{ 'yiggle_hive.shop.prices_of'|trans({}, 'yiggle_hive') }}</label>
+            <select id="hive-cart-prices-of" class="{{ hive_class('catalog_input') }}" name="group">
+                <option value="">{{ 'yiggle_hive.shop.prices_of_everybody'|trans({}, 'yiggle_hive') }}</option>
+                {% for id, name in groups %}<option value="{{ id }}"{{ id == group ? ' selected' }}>{{ name }}</option>{% endfor %}
+            </select>
+            <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.shop.prices_of_apply'|trans({}, 'yiggle_hive') }}</button>
+        </form>{% endif %}{% endblock %}
         {% if cart.lines is empty %}
             {% block empty %}<div class="{{ hive_class('catalog_empty') }}">
                 {{ 'yiggle_hive.shop.cart_empty'|trans({}, 'yiggle_hive') }}

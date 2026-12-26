@@ -31,6 +31,8 @@ final readonly class ShopThemeHooks implements ThemeHooksInterface
         'cart_name' => 'hive-cart__name',
         'cart_unit_price' => 'hive-cart__unit-price',
         'cart_note' => 'hive-cart__note',
+        'cart_gain' => 'hive-cart__gain',
+        'cart_prices_of' => 'hive-cart__prices-of',
         'cart_units' => 'hive-cart__units',
         'cart_line_total' => 'hive-cart__line-total',
         'cart_remove' => 'hive-cart__remove',

@@ -169,6 +169,9 @@ final class SettingsField
 
     public function defaultValue(string|int $value): self
     {
+        if (\in_array($this->type, ['text_line', 'text_area', 'text_editor', 'email', 'date', 'datetime'], true)) {
+            throw new \LogicException(\sprintf('The field "%s" of type "%s" cannot start with a value.', $this->name, $this->type));
+        }
         return $this->param('default_value', $value);
     }
 
@@ -194,7 +197,8 @@ final class SettingsField
 
     public function type(): string
     {
-        return $this->type;
+        // Sulu's own number field starts empty, whatever its default.
+        return $this->type === 'number' && isset($this->options['default_value']) ? 'hive_number' : $this->type;
     }
 
     public function label(): ?string
