@@ -2103,6 +2103,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0 8px;
+        padding-block: 8px;
         color: var(--hive-text);
     }
 
