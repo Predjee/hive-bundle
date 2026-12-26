@@ -23,6 +23,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\StepNavigatorType;
@@ -44,6 +45,7 @@ final class SubmissionFlowType extends AbstractFlowType
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ?SpamGuard $spamGuard = null,
         private readonly FormKindRegistry $kinds = new FormKindRegistry(),
+        private readonly ?FlowPrefill $prefill = null,
     ) {
     }
 
@@ -58,9 +60,20 @@ final class SubmissionFlowType extends AbstractFlowType
             'step_property_path' => '[currentStep]',
             'data_storage' => fn (Options $options): MergingSessionDataStorage => new MergingSessionDataStorage(
                 SubmissionFlowSession::answersKey($options['hive_form']->getUuid()),
-                $this->requestStack
+                $this->requestStack,
+                fn (): array => $this->enforced($options['hive_form']),
             ),
         ]);
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function enforced(FormInterface $form): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+
+        return $request === null ? [] : $this->prefill?->enforced($request, $form) ?? [];
     }
 
     #[\Override]

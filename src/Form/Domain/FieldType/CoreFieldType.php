@@ -33,6 +33,8 @@ final class CoreFieldType
 
     public const string INTEGER = 'integer';
 
+    public const string KNOWN_ANSWER = 'known_answer';
+
     public const string NUMBER = 'number';
 
     public const string QUANTITY_WITH_PRICE = 'quantity_with_price';

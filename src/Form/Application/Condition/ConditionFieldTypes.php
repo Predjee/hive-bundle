@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Condition;
 
+use Yiggle\Hive\Form\Application\OptionSource\KnownChoices;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 
 /**
@@ -19,15 +21,17 @@ final readonly class ConditionFieldTypes
 {
     public function __construct(
         private FieldTypeRegistryInterface $registry,
+        private KnownChoices $known = new KnownChoices(),
     ) {
     }
 
     /**
-     * Types with their own options (FixedOptionsFieldTypeInterface) list the stored values under `choices`.
+     * Types with their own options (FixedOptionsFieldTypeInterface) list the stored values under `choices`; what the site
+     * knows by itself has them per list, so a rule can use one before the form is saved.
      *
-     * @return array<string, array{operators: list<string>, values: string, answers: bool, rows: bool, choices?: list<string>}>
+     * @return array<string, array{operators: list<string>, values: string, answers: bool, rows: bool, choices?: list<string>, lists?: array<string, list<array{value: string, label: string}>>}>
      */
-    public function all(): array
+    public function all(?string $locale = null): array
     {
         $types = [];
         foreach ($this->registry->all() as $key => $handler) {
@@ -42,6 +46,9 @@ final readonly class ConditionFieldTypes
             ];
             if ($handler instanceof FixedOptionsFieldTypeInterface) {
                 $types[$key]['choices'] = $handler->getFixedOptionValues();
+            }
+            if ($handler instanceof KnownAnswerFieldTypeInterface) {
+                $types[$key]['lists'] = $this->known->lists($locale);
             }
         }
 

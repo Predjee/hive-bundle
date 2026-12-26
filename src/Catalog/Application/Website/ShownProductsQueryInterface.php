@@ -24,4 +24,12 @@ interface ShownProductsQueryInterface
      * @param list<string> $productTypeIds
      */
     public function count(string $locale, ?string $categoryId, bool $withSubcategories, array $productTypeIds): int;
+
+    /**
+     * @param non-empty-list<string> $productIds
+     *
+     * @return list<array{type: string, path: string}> the product type and the path of each category they are in, empty
+     *                                                 for a product in none
+     */
+    public function places(array $productIds): array;
 }

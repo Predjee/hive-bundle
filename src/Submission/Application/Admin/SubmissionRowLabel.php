@@ -43,7 +43,7 @@ final readonly class SubmissionRowLabel
     /**
      * Text the person did not type in short: a long text, or a value the site filled in.
      */
-    private const array LONG_OR_SET_TYPES = [CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN];
+    private const array LONG_OR_SET_TYPES = [CoreFieldType::TEXTAREA, CoreFieldType::HIDDEN, CoreFieldType::KNOWN_ANSWER];
 
     public function __construct(
         private ConditionEvaluatorInterface $conditions,

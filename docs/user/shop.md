@@ -68,6 +68,25 @@ car](catalog/examples.md#parts-that-fit-a-car).
 Make one checkout per language; a visitor gets the one in their language, else another that is online.
 `yiggle:hive:check` says when none is online, when two share a language and when the currency differs.
 
+### Ask only what this order needs
+
+The checkout is a form like any other: move questions, make steps, show one question after the answer to another. It can also look at
+what the shop knows already. Say you sell car parts and shampoo, and only want the licence plate with parts:
+
+1. Add the field *What we already know*, under *Advanced*, above the question. Under *What to look at* choose *What is in the cart*.
+2. Add a text question *Licence plate* and make it required.
+3. Give that question the rule *What we already know* · *is* · *Shop: products in Parts*.
+
+Who orders shampoo never sees the question. A rule on a step skips the whole step, and a rule on a choice hides that choice.
+
+| Look at | For example |
+|---------|-------------|
+| What is in the cart: categories, with what is below them, and product types | An engraving text with jewellery, a date for a delivery by lorry, a birth date with wine |
+| The group of the customer, when logged in ([contacts](contacts.md)) | An order number of their own for resellers |
+
+Visitors do not see the field, not on the page, not in their mail and not in the summary. You do, in the order, the export and the mail to
+you, unless you switch that off. When the cart changes on the way, the rules follow.
+
 The last button says *Order and pay*. In the EU a shop's button has to say that ordering means paying, so keep that
 meaning when you choose other words. Have your terms and these texts checked for your country.
 

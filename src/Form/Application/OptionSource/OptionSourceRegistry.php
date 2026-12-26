@@ -62,13 +62,18 @@ final class OptionSourceRegistry implements ResetInterface
     }
 
     /**
+     * @param bool $known only lists the site answers by itself, else only those a visitor chooses from
+     *
      * @return array<string, string> text or translation key (domain `admin`) by what a field stores
      */
-    public function labels(string $locale): array
+    public function labels(string $locale, bool $known = false): array
     {
         $labels = [];
         foreach (array_keys($this->sources->getProvidedServices()) as $source) {
             $service = $this->sources->get($source);
+            if ($service instanceof KnownChoicesInterface !== $known) {
+                continue;
+            }
             if ($service instanceof OptionSourceInterface) {
                 $labels[$source] = $service->label();
 
@@ -80,6 +85,16 @@ final class OptionSourceRegistry implements ResetInterface
         }
 
         return $labels;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function known(string $key, OptionRequest $request): array
+    {
+        $service = $this->serviceOf($key);
+
+        return $service instanceof KnownChoicesInterface ? $service->known(self::parts($key)[1], $request) : [];
     }
 
     /**

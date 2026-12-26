@@ -92,8 +92,20 @@ test('a field type with options of its own offers them named in the admin langua
   const types = { country: { operators: ['is', 'is_one_of'], values: 'options', choices: ['NL', 'BE'] } };
   const source = byKey(earlierSources(countries, { step: 0, field: 1 })).get('c::country');
 
-  assert.deepEqual(optionsOf(source, 'options', labels, types.country.choices), [{ value: 'NL', label: 'Netherlands' }, { value: 'BE', label: 'Belgium' }]);
+  assert.deepEqual(optionsOf(source, 'options', labels, types.country), [{ value: 'NL', label: 'Netherlands' }, { value: 'BE', label: 'Belgium' }]);
   const sources = new Map([['c::country', source]]);
   assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is_one_of', value: ['BE'] }, sources, types, labels), null);
   assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is', value: 'XX' }, sources, types, labels), 'missing_option');
+});
+
+test('what the site knows has the options of the chosen list, also before the form is saved', () => {
+  const types = { known_answer: { operators: ['is'], values: 'options', lists: { 'shop_cart:products': [{ value: 'type-1', label: 'Part' }] } } };
+  const form = [{ id: 'a', fields: [{ name: 'cart', type: 'known_answer', optionSource: 'shop_cart:products' }, { name: 'plate', type: 'text' }] }];
+  const sources = byKey(earlierSources(form, { step: 0, field: 1 }, types));
+  const rule = (value) => ({ field: { step: 'a', name: 'cart' }, operator: 'is', value });
+
+  assert.deepEqual(optionsOf(sources.get('a::cart'), 'options', labels, types.known_answer), [{ value: 'type-1', label: 'Part' }]);
+  assert.equal(ruleIssue(rule('type-1'), sources, types, labels), null);
+  assert.equal(ruleIssue(rule('type-2'), sources, types, labels), 'missing_option');
+  assert.deepEqual(optionsOf({ data: {} }, 'options', labels, types.known_answer), []);
 });

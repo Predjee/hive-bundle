@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 
@@ -46,7 +47,17 @@ final readonly class HandlerSettingsMetadata
 
     public function addCommon(FormMetadata $fieldType, FieldTypeHandlerInterface $handler, string $locale): void
     {
-        $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
+        $handler instanceof KnownAnswerFieldTypeInterface
+            ? $this->settings->addKnownAnswer($fieldType, $this->optionSources->labels($locale, true), $locale)
+            : $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
+    }
+
+    /**
+     * Whether anything tells what the site knows of a visitor.
+     */
+    public function hasKnownAnswers(string $locale): bool
+    {
+        return $this->optionSources->labels($locale, true) !== [];
     }
 
     /**

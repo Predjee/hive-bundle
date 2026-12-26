@@ -135,7 +135,13 @@ function visitWithOptions(field, location, sourcesByKey, visit) {
 }
 
 // `choices` are the values a field type brings itself, named in the admin language.
-export function optionsOf(source, valueKind, labels, choices = null) {
+// A field that the site answers by itself (`lists`) has the options of the list chosen, also before the form is saved.
+export function optionsOf(source, valueKind, labels, type = null) {
+  const choices = type?.choices;
+  if (type?.lists) {
+    return type.lists[source.data.optionSource] ?? [];
+  }
+
   if (valueKind === 'yes_no') {
     return [
       { value: '1', label: source.data.yesLabel || labels.yes },
@@ -178,7 +184,7 @@ export function ruleIssue(rule, sourcesByKey, fieldTypes, labels) {
 
   const valueKind = fieldTypes[source.type]?.values;
   if (valueKind === 'options' || valueKind === 'yes_no') {
-    const known = new Set(optionsOf(source, valueKind, labels, fieldTypes[source.type]?.choices).map((option) => option.value));
+    const known = new Set(optionsOf(source, valueKind, labels, fieldTypes[source.type]).map((option) => option.value));
     if (values.some((value) => !known.has(String(value)))) {
       return 'missing_option';
     }

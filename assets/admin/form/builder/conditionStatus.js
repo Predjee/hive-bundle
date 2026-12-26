@@ -48,7 +48,7 @@ function readableRule(rule, sourcesByKey, fieldTypes, labels) {
   const input = VALUE_INPUT[rule.operator];
   const values = input === 'multiple' ? rule.value : (input ? [rule.value] : []);
   const valueKind = fieldTypes[source.type]?.values;
-  const named = new Map(optionsOf(source, valueKind, labels, fieldTypes[source.type]?.choices).map((option) => [option.value, option.label]));
+  const named = new Map(optionsOf(source, valueKind, labels, fieldTypes[source.type]).map((option) => [option.value, option.label]));
 
   return {
     field: source.label,

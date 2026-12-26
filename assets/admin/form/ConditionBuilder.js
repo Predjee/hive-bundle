@@ -139,7 +139,7 @@ class ConditionBuilder extends React.Component {
   renderValueInput(index, rule, source) {
     const input = VALUE_INPUT[rule.operator];
     const valueKind = this.fieldTypes[source.type]?.values;
-    const options = optionsOf(source, valueKind, this.labels, this.fieldTypes[source.type]?.choices);
+    const options = optionsOf(source, valueKind, this.labels, this.fieldTypes[source.type]);
     const onChange = (value) => this.changeRule(index, { value });
 
     if (options.length > 0 && input === 'multiple') {

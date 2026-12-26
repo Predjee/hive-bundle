@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -27,7 +28,8 @@ final readonly class FieldTypePalette
     /**
      * Tag on every field type with the `icon` and `category` the builder palette shows, whether it adds a price, and
      * whether the palette offers it: a type with price settings only while the installation offers prices, never
-     * depending on the form, because a price field is what makes a free form cost money.
+     * depending on the form, because a price field is what makes a free form cost money, and what the site knows only
+     * while something tells it.
      */
     public const string PRESENTATION_TAG = 'hive_builder';
 
@@ -58,7 +60,7 @@ final readonly class FieldTypePalette
         foreach ($handlers as $key => $handler) {
             $fieldType = $this->fieldFactory->createFromHandler($key, $handler, $locale);
             $fieldType->addItem($this->conditionFields->createConditionField('field', $locale));
-            $fieldType->addTag($this->presentationTag($key, $handler));
+            $fieldType->addTag($this->presentationTag($key, $handler, $locale));
             $fieldsBlock->addType($fieldType);
         }
 
@@ -78,7 +80,7 @@ final readonly class FieldTypePalette
         return array_filter($handlers, fn (string $key): bool => $this->kinds->allowsFieldType($form, $key), \ARRAY_FILTER_USE_KEY);
     }
 
-    private function presentationTag(string $key, AdminFieldTypeInterface $handler): TagMetadata
+    private function presentationTag(string $key, AdminFieldTypeInterface $handler, string $locale): TagMetadata
     {
         $icon = $handler->getAdminIcon() !== '' ? $handler->getAdminIcon() : self::DEFAULT_ICON;
         $category = \in_array($handler->getAdminCategory(), AdminFieldTypeInterface::CATEGORIES, true)
@@ -91,10 +93,19 @@ final readonly class FieldTypePalette
             'icon' => $icon,
             'category' => $category,
             'priced' => $this->prices->pricesFieldType($key) ? 'true' : 'false',
-            'offered' => $this->payments->offersPrices() || ! self::declaresPricePart($handler->getSuluProperties()) ? 'true' : 'false',
+            'offered' => $this->isOffered($handler, $locale) ? 'true' : 'false',
         ]);
 
         return $tag;
+    }
+
+    private function isOffered(AdminFieldTypeInterface $handler, string $locale): bool
+    {
+        if ($handler instanceof KnownAnswerFieldTypeInterface) {
+            return $this->fieldFactory->hasKnownAnswers($locale);
+        }
+
+        return $this->payments->offersPrices() || ! self::declaresPricePart($handler->getSuluProperties());
     }
 
     /**

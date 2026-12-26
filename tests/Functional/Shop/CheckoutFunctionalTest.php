@@ -6,8 +6,15 @@ namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
@@ -16,8 +23,12 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Shop\Application\Checkout\CartContents;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
+use Yiggle\Hive\Shop\Domain\Model\CartLine;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Overview\CheckoutWarnings;
+use Yiggle\Hive\Submission\Application\Summary\AnsweredStep;
+use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
@@ -58,6 +69,53 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         $this->client->request('GET', '/_hive/en/checkout');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('a[href^="/_hive/form/"]');
+    }
+
+    public function testAQuestionIsAskedOnlyForWhatIsInTheCart(): void
+    {
+        $this->checkout();
+        $this->askAbout('engraving', 'type-' . $this->shirt->getProductType()->getId());
+        $this->askAbout('plate', 'type-of-something-else');
+        $this->fillCart(1);
+        $this->toCheckout();
+
+        self::assertSelectorNotExists('[data-hive-condition-name="engraving"][hidden]');
+        self::assertSelectorExists('[data-hive-condition-name="plate"][hidden]');
+        self::assertSelectorNotExists('input[name$="[engraving_when]"]', 'What the shop knows is no question.');
+        $this->step('customer', '[next]', self::CUSTOMER);
+        self::assertResponseStatusCodeSame(422, 'The engraving is required, the plate is not.');
+
+        $this->customer([
+            'engraving' => 'For Jan',
+            'engraving_when' => 'forged',
+        ]);
+        $this->order();
+        $submission = $this->em->getRepository(Submission::class)->findOneBy([]);
+        self::assertInstanceOf(Submission::class, $submission);
+        $answers = $submission->getData()['customer'];
+        self::assertSame('For Jan', $answers['engraving']);
+        self::assertSame(['type-' . $this->shirt->getProductType()->getId()], $answers['engraving_when']);
+        self::assertArrayNotHasKey('plate', $answers);
+
+        $summary = self::getContainer()->get('test.answer_summary_builder');
+        self::assertInstanceOf(AnswerSummaryBuilder::class, $summary);
+        $shown = array_merge(...array_map(static fn (AnsweredStep $step): array => array_column($step->questions, 'label'), $summary->ofSubmission($submission)->steps));
+        self::assertContains('engraving', $shown);
+        self::assertNotContains('engraving_when', $shown, 'What the shop knows is not for the customer.');
+    }
+
+    public function testARuleFollowsACartThatChangesOnTheWay(): void
+    {
+        $this->checkout();
+        $this->askAbout('engraving', 'type-' . $this->shirt->getProductType()->getId(), 'order');
+        $this->fillCart(1);
+        $this->toCheckout();
+        $this->customer();
+        self::assertSelectorNotExists('[data-hive-condition-name="engraving"][hidden]');
+
+        $this->em->createQuery('DELETE FROM ' . CartLine::class . ' line')->execute();
+        $this->client->request('GET', '/_hive/form/checkout');
+        self::assertSelectorExists('[data-hive-condition-name="engraving"][hidden]');
     }
 
     public function testAFailedPaymentKeepsTheCartAndItsLastUnit(): void
@@ -215,5 +273,38 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         $this->fillCart(1);
 
         self::assertSelectorNotExists('.hive-cart__checkout');
+    }
+
+    /**
+     * A required question that is only asked with something in the cart.
+     */
+    private function askAbout(string $name, string $collection, string $step = 'customer'): void
+    {
+        $form = $this->em->find(Form::class, 'checkout');
+        self::assertInstanceOf(Form::class, $form);
+        $customer = array_find([...$form->getSteps()], static fn (Step $one): bool => $one->getUuid() === 'customer');
+        $asking = array_find([...$form->getSteps()], static fn (Step $one): bool => $one->getUuid() === $step);
+        self::assertInstanceOf(Step::class, $customer);
+        self::assertInstanceOf(Step::class, $asking);
+        $known = new Field();
+        $known->rename($name . '_when');
+        $known->relabel($name . '_when');
+        $known->changeType(CoreFieldType::KNOWN_ANSWER);
+        $known->configure([
+            'optionSource' => CartContents::SOURCE,
+        ]);
+        $question = new Field();
+        $question->rename($name);
+        $question->relabel($name);
+        $question->changeType(CoreFieldType::TEXT);
+        $asked = new StepField($asking, $question);
+        $asked->showWhen(new ConditionSet('all', [new ConditionRule(new ConditionFieldReference('customer', $name . '_when'), ConditionOperator::Is, $collection)]));
+        $customer->addStepField(new StepField($customer, $known)->placeAt(90));
+        $asked->placeAt(91)->makeRequired(true);
+        $asking->addStepField($asked);
+        $this->em->persist($known);
+        $this->em->persist($question);
+        $this->em->flush();
+        $this->em->clear();
     }
 }

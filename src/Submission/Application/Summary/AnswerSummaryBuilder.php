@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
@@ -16,8 +17,8 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * With the display values the confirmation mail uses. Empty or hidden questions, display-only fields and steps without
- * answers are left out.
+ * With the display values the confirmation mail uses. Empty or hidden questions, display-only fields, what the site
+ * knew by itself and steps without answers are left out.
  *
  * @internal
  */
@@ -56,7 +57,7 @@ final readonly class AnswerSummaryBuilder
     private function summarise(FormDefinition $definition, array $visibleData): AnswerSummary
     {
         $questionsByStep = [];
-        foreach (Answers::of($definition, $visibleData, $this->fieldTypes->takesAnswers(...)) as $answer) {
+        foreach (Answers::of($definition, $visibleData, $this->isAsked(...)) as $answer) {
             $question = $answer->isGiven() ? $this->question($answer) : null;
             if ($question !== null) {
                 $questionsByStep[$answer->stepUuid][] = $question;
@@ -71,6 +72,11 @@ final readonly class AnswerSummaryBuilder
         }
 
         return new AnswerSummary($steps);
+    }
+
+    private function isAsked(string $type): bool
+    {
+        return $this->fieldTypes->takesAnswers($type) && ! ($this->fieldTypes->has($type) && $this->fieldTypes->get($type) instanceof KnownAnswerFieldTypeInterface);
     }
 
     private function question(Answer $answer): ?AnsweredQuestion

@@ -125,6 +125,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | File upload | Attachments, see [File uploads](#file-uploads). |
 | Text / image | An explanation or image between fields. Takes no input. |
 | Hidden value | A value from the page link, or a fixed value, stored without being shown. |
+| What we already know | What the site knows by itself, such as [what is in the cart](shop.md#ask-only-what-this-order-needs) or the group of a customer, for the rules of other questions. Visitors do not see it. Shown when there is something to know. |
 
 Every field has a label, an optional help text, *Required* and a width. **Prefill via link** gives the field a name for
 the page link: with name `package`, the link `/order?package=gold` fills the field in. Choice fields only accept their

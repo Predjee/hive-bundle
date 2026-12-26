@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Form\Application\OptionSource\KnownChoices;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Shared\Domain\Types;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * Validated by their field type when the link is opened and kept in the session, so they survive the steps. Hidden and
- * locked fields are enforced: the server sets their value and ignores what is posted.
+ * locked fields and what the site knows are enforced: the server sets their value and ignores what is posted.
  *
  * @internal
  * @phpstan-import-type SubmittedData from Types
@@ -29,6 +33,8 @@ final readonly class FlowPrefill
 
     public function __construct(
         private FieldTypeRegistryInterface $registry,
+        private KnownChoices $known = new KnownChoices(),
+        private ?RequestStack $requests = null,
     ) {
     }
 
@@ -74,18 +80,38 @@ final readonly class FlowPrefill
         $enforced = [];
         foreach (self::fields($form) as [$stepUuid, $field]) {
             $name = $field->getName();
-            $fromLink = $prefilled[$stepUuid][$name] ?? null;
-            $handler = $this->handlerOf($field);
-            if ($handler instanceof FixedValueFieldTypeInterface) {
-                $enforced[$stepUuid][$name] = $fromLink ?? $handler->fixedValue($field->getConfig());
-                continue;
-            }
-            if ($fromLink !== null && ($field->getConfig()[self::LOCKED] ?? false) === true) {
-                $enforced[$stepUuid][$name] = $fromLink;
+            $set = $this->setByServer($field, $form, $request, $prefilled[$stepUuid][$name] ?? null);
+            if ($set !== null) {
+                $enforced[$stepUuid][$name] = $set[0];
             }
         }
 
         return $enforced;
+    }
+
+    /**
+     * @return array{mixed}|null the value, null when the visitor gives it
+     */
+    private function setByServer(Field $field, FormInterface $form, Request $request, mixed $fromLink): ?array
+    {
+        $handler = $this->handlerOf($field);
+
+        return match (true) {
+            $handler instanceof KnownAnswerFieldTypeInterface => [$this->isForOneVisitor($request) ? $this->known->of($field, $form) : []],
+            $handler instanceof FixedValueFieldTypeInterface => [$fromLink ?? $handler->fixedValue($field->getConfig())],
+            $fromLink !== null && ($field->getConfig()[self::LOCKED] ?? false) === true => [$fromLink],
+            default => null,
+        };
+    }
+
+    /**
+     * What is known of a visitor never ends up on a page kept for everybody.
+     */
+    private function isForOneVisitor(Request $request): bool
+    {
+        $page = $this->requests?->getMainRequest() ?? $request;
+
+        return $page->attributes->get(SubmissionFlowSession::PERSONAL_PAGE) === true || VisitorSession::exists($page);
     }
 
     /**

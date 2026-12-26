@@ -44,6 +44,20 @@ final readonly class ProductCollections implements ProductCollectionsInterface
         return array_column($this->products->find($locale, $category, true, $type === null ? [] : [$type], $limit, 0), 'id');
     }
 
+    #[\Override]
+    public function containing(array $productIds): array
+    {
+        $keys = [];
+        foreach ($productIds === [] ? [] : $this->products->places($productIds) as ['type' => $type, 'path' => $path]) {
+            $keys[] = ProductCollectionKind::Type->value . '-' . $type;
+            foreach (array_filter(explode('/', $path)) as $category) {
+                $keys[] = ProductCollectionKind::Category->value . '-' . $category;
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
     private static function collection(ProductCollectionKind $kind, string $id, string $name): ProductCollection
     {
         return new ProductCollection($kind->value . '-' . $id, $kind, $name);

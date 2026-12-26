@@ -68,19 +68,24 @@ final readonly class StepRequestAnswers
     }
 
     /**
-     * Without a visitor session nothing is saved, and no session is started for it.
+     * What was saved in the steps so far, with what the server sets itself as it is now, so a rule never waits for a
+     * step to be sent. Without a visitor session nothing is saved, and no session is started for it.
      *
      * @return array<string, array<string, mixed>> answers per step
      */
     public function saved(Step $step): array
     {
         $request = $this->requestStack->getCurrentRequest();
-        if ($request === null || ! VisitorSession::exists($request)) {
+        if ($request === null) {
             return [];
         }
+        $form = $step->getForm();
+        $saved = VisitorSession::exists($request) ? $request->getSession()->get(SubmissionFlowSession::answersKey($form->getUuid()), []) : [];
+        $answers = SubmissionFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
+        foreach ($this->prefill->enforced($request, $form) as $stepUuid => $values) {
+            $answers[$stepUuid] = array_replace($answers[$stepUuid] ?? [], $values);
+        }
 
-        $saved = $request->getSession()->get(SubmissionFlowSession::answersKey($step->getForm()->getUuid()), []);
-
-        return SubmissionFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
+        return $answers;
     }
 }

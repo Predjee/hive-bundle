@@ -51,6 +51,25 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
             ->getSingleScalarResult();
     }
 
+    #[\Override]
+    public function places(array $productIds): array
+    {
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(product.productType) AS type', 'category.path AS path')
+            ->from(Product::class, 'product')
+            ->leftJoin(ProductPlacement::class, 'placement', 'WITH', 'placement.product = product')
+            ->leftJoin('placement.category', 'category')
+            ->where('product.id IN (:ids)')
+            ->setParameter('ids', $productIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_values(array_map(static fn (array $row): array => [
+            'type' => (string) $row['type'],
+            'path' => (string) $row['path'],
+        ], $rows));
+    }
+
     /**
      * @param list<string> $productTypeIds
      */

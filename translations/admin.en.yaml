@@ -1,5 +1,6 @@
 yiggle_hive:
   account:
+    known_groups: 'The group of the customer, when logged in'
     form:
       title: 'Customer account'
       info: 'Whether who sends this form sees it in their account. Orders are always there.'
@@ -473,6 +474,7 @@ yiggle_hive:
         file_upload: 'File upload'
         content_block: 'Text / image'
         hidden: 'Hidden value'
+        known_answer: 'What we already know'
       text:
         placeholder: Placeholder
         help: 'Help text'
@@ -578,6 +580,9 @@ yiggle_hive:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'
+      known_answer:
+        source: 'What to look at'
+        info: 'Visitors do not see this. Use it in the rules of the questions below it, for example to ask for a licence plate only with car parts in the cart.'
       option_source:
         label: 'Options from'
         info: 'Take the options, prices and VAT from a list kept elsewhere, such as your shop. The options below then show that list and cannot be changed here.'
@@ -2655,6 +2660,7 @@ yiggle_hive:
         no_order: 'No order has this number with this email address. Look it up under Sales > Orders, and answer the customer.'
     checkout:
       navigation: 'Checkout'
+      cart_contents: 'What is in the cart'
     price:
       label: 'Price'
       help: 'What one unit costs. Without a price it is shown and cannot be ordered.'

@@ -1,5 +1,6 @@
 yiggle_hive:
   account:
+    known_groups: 'De groep van de klant, als die is ingelogd'
     form:
       title: 'Klantaccount'
       info: 'Of wie dit formulier stuurt het in het account terugziet. Bestellingen staan er altijd.'
@@ -473,6 +474,7 @@ yiggle_hive:
         file_upload: 'Bestand uploaden'
         content_block: 'Tekst / afbeelding'
         hidden: 'Verborgen waarde'
+        known_answer: 'Wat we al weten'
       text:
         placeholder: Placeholder
         help: Helptekst
@@ -578,6 +580,9 @@ yiggle_hive:
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
         row_fields: 'Velden per rij'
+      known_answer:
+        source: 'Waar kijken we naar'
+        info: 'Bezoekers zien dit niet. Gebruik het in de voorwaarden van de vragen eronder, bijvoorbeeld om alleen bij auto-onderdelen het kenteken te vragen.'
       option_source:
         label: 'Opties uit'
         info: 'Neem de opties, prijzen en btw over uit een lijst die ergens anders wordt bijgehouden, zoals je winkel. De opties hieronder tonen dan die lijst en zijn hier niet aan te passen.'
@@ -2655,6 +2660,7 @@ yiggle_hive:
         no_order: 'Geen bestelling heeft dit nummer met dit e-mailadres. Zoek hem op onder Verkoop > Bestellingen en antwoord de klant.'
     checkout:
       navigation: 'Afrekenen'
+      cart_contents: 'Wat er in de winkelwagen ligt'
     price:
       label: 'Prijs'
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'

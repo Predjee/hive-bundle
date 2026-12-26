@@ -19,6 +19,7 @@ use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
 use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
+use Yiggle\Hive\Shop\Application\Checkout\CartContents;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
@@ -88,7 +89,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ]),
         ]);
     // What sells, as opposed to what handles an order that was placed.
-    foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {
+    foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CartContents::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {
         $services->remove($unused);
     }
     if ($config['shop']['selling']) {

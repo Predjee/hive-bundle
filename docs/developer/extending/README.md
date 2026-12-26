@@ -38,6 +38,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
+| Let rules of a form look at what you know of the visitor | [Option sources](option-sources.md#what-the-site-knows-by-itself) | `KnownChoicesInterface` |
 | Offer an example an editor can start a form with | [Form examples](form-examples.md) | `FormTemplateInterface` |
 | Show something of your own with a submission or order in the admin, with buttons, or add to its history | [Beside a submission](submission-sections.md) | `SubmissionSectionsInterface`, `SubmissionTimelineInterface` |
 | Fill in answers a visitor can still change | [Beside a submission](submission-sections.md#answers-filled-in-already) | `SuggestedAnswersInterface` |

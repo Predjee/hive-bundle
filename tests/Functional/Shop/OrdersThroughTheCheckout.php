@@ -28,6 +28,15 @@ use Yiggle\Hive\Shop\Domain\Model\Cart;
  */
 trait OrdersThroughTheCheckout
 {
+    private const array CUSTOMER = [
+        'first_name' => 'Jan',
+        'last_name' => 'Bakker',
+        'email' => 'jan@example.test',
+        'billing_street' => 'Damrak 1',
+        'billing_postal_code' => '1012 AB',
+        'billing_city' => 'Amsterdam',
+    ];
+
     private string $small;
 
     private string $payUrl = '';
@@ -97,14 +106,7 @@ trait OrdersThroughTheCheckout
      */
     protected function customer(array $more = []): void
     {
-        $this->step('customer', '[next]', $more + [
-            'first_name' => 'Jan',
-            'last_name' => 'Bakker',
-            'email' => 'jan@example.test',
-            'billing_street' => 'Damrak 1',
-            'billing_postal_code' => '1012 AB',
-            'billing_city' => 'Amsterdam',
-        ]);
+        $this->step('customer', '[next]', $more + self::CUSTOMER);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('button[name$="[finish]"]', 'Order and pay');
     }

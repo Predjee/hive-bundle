@@ -371,6 +371,7 @@
         "hive_width",
         "hive_describedby",
         "hive_condition_row_attributes",
+        "hive_known_answer_row",
         "form_row",
         "form_label_content",
         "form_label",

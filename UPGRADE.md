@@ -27,6 +27,7 @@ There is no migration in this version. Coming from an earlier one, do the steps 
      `yiggle_hive.catalog.*`.
    - `notification/mail/form_mail.html.twig` and its `.txt.twig` show what payments, the shop and the account add with `hive_mail_parts()`. An
      override that writes those lines itself keeps working.
+   - `submission/form/form_theme.html.twig` has a block `hive_known_answer_row`; a form theme of your own that does not extend it needs one.
    - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
      `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.
 3. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is

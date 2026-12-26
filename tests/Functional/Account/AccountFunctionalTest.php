@@ -7,12 +7,16 @@ namespace Yiggle\Hive\Tests\Functional\Account;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Account\Application\Customer\CustomerGroups;
 use Yiggle\Hive\Account\Domain\Model\AccountKey;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\ContactGroupRule;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\LoggedInRule;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Settings\ShownInAccountSection;
 use Yiggle\Hive\Crm\Domain\Model\ContactGroup;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\Crm\CrmFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\AccountTestKernel;
 
@@ -177,6 +181,41 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
             self::assertInputValueSame('hive_flow[customer][' . $field . ']', $known);
         }
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
+    public function testAFormKnowsTheGroupsOfWhoIsLoggedIn(): void
+    {
+        $this->janOrders();
+        $buyers = new ContactGroup('Buyers', [
+            'groupBought' => 'products',
+            'groupProducts' => [$this->shirt->getId()],
+        ]);
+        $this->em->persist($buyers);
+        $this->em->flush();
+        $form = $this->em->find(Form::class, 'checkout');
+        self::assertInstanceOf(Form::class, $form);
+        $step = [...$form->getSteps()][0];
+        $field = new Field();
+        $field->rename('group');
+        $field->relabel('Group');
+        $field->changeType(CoreFieldType::KNOWN_ANSWER);
+        $field->configure([
+            'optionSource' => CustomerGroups::KEY . ':' . CustomerGroups::LIST,
+        ]);
+        $step->addStepField(new StepField($step, $field)->placeAt(90));
+        $this->em->persist($field);
+        $this->em->flush();
+
+        $this->fillCart(1);
+        $this->toCheckout();
+        self::assertSelectorExists('template[data-hive-condition-name="group"][data-hive-condition-value="[]"]');
+        $this->client->getCookieJar()->clear();
+
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->fillCart(1);
+        $this->toCheckout();
+        self::assertSame('["' . $buyers->getId() . '"]', $this->client->getCrawler()->filter('[data-hive-condition-name="group"]')->attr('data-hive-condition-value'));
     }
 
     /**

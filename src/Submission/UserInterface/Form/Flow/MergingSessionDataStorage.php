@@ -13,9 +13,13 @@ use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
  */
 final readonly class MergingSessionDataStorage implements DataStorageInterface
 {
+    /**
+     * @param (\Closure(): array<string, array<string, mixed>>)|null $enforced what the server sets, by step uuid and field name
+     */
     public function __construct(
         private string $key,
         private RequestStack $requestStack,
+        private ?\Closure $enforced = null,
     ) {
     }
 
@@ -66,7 +70,27 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
             return $default;
         }
 
-        return $this->requestStack->getSession()->get($this->key, $default);
+        $data = $this->requestStack->getSession()->get($this->key, $default);
+
+        return \is_array($data) ? $this->current($data) : $data;
+    }
+
+    /**
+     * A step sent earlier holds what the server set then, such as what was in the cart; every rule sees it as it is now.
+     *
+     * @param array<mixed> $data
+     *
+     * @return array<mixed>
+     */
+    private function current(array $data): array
+    {
+        foreach ($this->enforced === null ? [] : ($this->enforced)() as $stepUuid => $values) {
+            if (\is_array($data[$stepUuid] ?? null)) {
+                $data[$stepUuid] = array_replace($data[$stepUuid], $values);
+            }
+        }
+
+        return $data;
     }
 
     #[\Override]

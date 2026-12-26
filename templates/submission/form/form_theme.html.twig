@@ -21,6 +21,11 @@
     {%- if condition_attr is not empty %}{% with { attr: condition_attr } %}{{ block('attributes') }}{% endwith %}{% endif -%}
 {%- endblock -%}
 
+{#- What the site knows by itself: nothing to see, only its value for the rules in the browser. -#}
+{%- block hive_known_answer_row -%}
+    <template{{ block('hive_condition_row_attributes') }} data-hive-condition-value="{{ form.vars.data|default([])|json_encode|e('html_attr') }}"></template>
+{%- endblock -%}
+
 {%- block form_row -%}
     {%- if compound -%}
         {%- for child in form -%}

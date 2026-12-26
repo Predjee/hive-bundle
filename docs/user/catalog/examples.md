@@ -72,6 +72,9 @@ What visitors get:
 
 A visitor can also start with a licence plate; that takes [a small piece of code](../../developer/extending/finder.md#start-with-a-licence-plate).
 
+Need the licence plate or chassis number with an order of parts, to check it? Ask it
+[only when there is a part in the cart](../shop.md#ask-only-what-this-order-needs).
+
 **The same with other words**
 
 | You sell | *Car* becomes | with the questions | *Fits* becomes |

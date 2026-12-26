@@ -22,4 +22,11 @@ interface ProductCollectionsInterface
      * @return list<string> ids of the products shown in the language; none for a key that is gone
      */
     public function productIds(string $key, string $locale, int $limit): array;
+
+    /**
+     * @param list<string> $productIds
+     *
+     * @return list<string> the keys of every collection that holds at least one of them
+     */
+    public function containing(array $productIds): array;
 }

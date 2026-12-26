@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
@@ -56,7 +57,7 @@ final readonly class MailAnswers
         $fields = [];
         foreach ($step->getStepFields() as $stepField) {
             $name = $stepField->getField()->getName();
-            if (self::inMail($stepField, $isAdmin) && \array_key_exists($name, $stepData)) {
+            if ($this->inMail($stepField, $isAdmin) && \array_key_exists($name, $stepData)) {
                 $fields[] = $this->field($stepField, $stepData[$name], $submission, $isAdmin);
             }
         }
@@ -64,9 +65,14 @@ final readonly class MailAnswers
         return $fields;
     }
 
-    private static function inMail(StepField $stepField, bool $isAdmin): bool
+    private function inMail(StepField $stepField, bool $isAdmin): bool
     {
-        return $isAdmin ? $stepField->isIncludeInAdminMail() : $stepField->isIncludeInCustomerMail();
+        if ($isAdmin) {
+            return $stepField->isIncludeInAdminMail();
+        }
+        $type = $stepField->getField()->getType();
+
+        return $stepField->isIncludeInCustomerMail() && ! ($this->fieldTypes->has($type) && $this->fieldTypes->get($type) instanceof KnownAnswerFieldTypeInterface);
     }
 
     /**

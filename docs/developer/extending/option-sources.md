@@ -15,6 +15,7 @@ change. Conditions, the export, mails and the order summary see them like option
 | `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind; `->soldOut()` shows it without letting anyone choose it, `->notOffered()` keeps only its label for earlier answers, `->withHint()` adds text such as the price where a visitor chooses, `->asSurcharge()` says that its price comes on top of what is bought, so a discount code can leave it out. |
 | `Form\Application\OptionSource\FollowsAnswersInterface` | Add it to a list source whose options depend on earlier answers. |
 | `Form\Application\OptionSource\OptionListsInterface` | Implement it instead for a source with many lists, such as one per category. |
+| `Form\Application\OptionSource\KnownChoicesInterface` | Implement it for lists the site answers by itself, see [below](#what-the-site-knows-by-itself). |
 | `Form\Application\OptionSource\OptionRequest` | For which language and form a list is read. |
 | `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
 | `Shared\Domain\Tax\SupplyKind` | What the option sells, which decides whose VAT applies abroad ([tax](tax.md)); `null` uses the field's, else admission. |
@@ -97,6 +98,52 @@ final class PlantLists implements OptionListsInterface
 - Return no options for a list that is gone. The form overview then warns, as `lists()` no longer has it.
 
 The shop's own source, `shop_products`, works this way ([shop](../../user/shop.md)).
+
+## What the site knows by itself
+
+A `KnownChoicesInterface` is an `OptionListsInterface` with one more method: `known()` says which options apply to the visitor of this
+request. Editors choose the list in the field *What we already know* and use it in the rules of other questions. The bundle comes with
+`shop_cart:products` and `customer:groups`; this adds how somebody found the shop:
+
+```php
+#[AsOptionSource('visit')]
+final readonly class VisitChoices implements KnownChoicesInterface
+{
+    public function __construct(
+        private RequestStack $requests,
+    ) {
+    }
+
+    public function lists(string $locale): array
+    {
+        return ['campaign' => 'Campaign of this visit'];
+    }
+
+    public function options(string $list, OptionRequest $request): array
+    {
+        return [new SourceOption('spring', 'Spring sale'), new SourceOption('dealer', 'Dealer portal')];
+    }
+
+    public function known(string $list, OptionRequest $request): array
+    {
+        $campaign = $this->requests->getMainRequest()?->cookies->get('campaign');
+
+        return $campaign === null ? [] : [$campaign];
+    }
+
+    public function pricesIncludeTax(): ?bool
+    {
+        return null;
+    }
+}
+```
+
+- `known()` may return anything; values that are no option of the list are ignored, so a cookie cannot make up an answer.
+- It is asked on every step, and the last answer counts for every rule. Keep it fast.
+- It is only asked while the page is for one visitor: in the checkout, or once a form was sent a step. On a page kept in the cache for
+  everybody nothing is known until then.
+- The answer is stored with the submission, as rules are read again for mails and exports. It is left out of what the customer sees, but its
+  value is in the source of the page: use ids or plain codes, and never keep a secret in one.
 
 ## What the bundle enforces
 

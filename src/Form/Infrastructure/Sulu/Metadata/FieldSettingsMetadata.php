@@ -51,12 +51,7 @@ final readonly class FieldSettingsMetadata
             'label' => $takesInput ? 'yiggle_hive.form.field.question' : 'yiggle_hive.form.field.label',
         ];
         foreach ($labels as $name => $labelKey) {
-            $field = new FieldMetadata($name);
-            $field->setType('text_line');
-            $field->setLabel($this->trans($labelKey, $locale), $locale);
-            $field->setRequired(true);
-            $field->setColSpan(6);
-            $typeForm->addItem($field);
+            $typeForm->addItem($this->requiredText($name, $labelKey, $locale));
         }
 
         if (! $takesInput) {
@@ -65,6 +60,37 @@ final readonly class FieldSettingsMetadata
         foreach (self::INPUT_CHECKBOXES as $name => $labelKey) {
             $typeForm->addItem($this->checkbox($name, $labelKey, $locale, 4));
         }
+    }
+
+    /**
+     * Nobody is asked, so it cannot be required, has no width and is no part of the customer's mail.
+     *
+     * @param array<string, string> $sources label, or its translation key, by what a field stores
+     */
+    public function addKnownAnswer(FormMetadata $typeForm, array $sources, string $locale): void
+    {
+        foreach ([
+            'name' => 'yiggle_hive.form.field.name',
+            'label' => 'yiggle_hive.form.field.label',
+        ] as $name => $labelKey) {
+            $typeForm->addItem($this->requiredText($name, $labelKey, $locale));
+        }
+        $source = $this->select('optionSource', 'yiggle_hive.form.field.known_answer.source', $sources, $locale, 12);
+        $source->setDescription($this->trans('yiggle_hive.form.field.known_answer.info', $locale), $locale);
+        $source->setRequired(true);
+        $typeForm->addItem($source);
+        $typeForm->addItem($this->checkbox('includeInAdminMail', self::INPUT_CHECKBOXES['includeInAdminMail'], $locale, 12));
+    }
+
+    private function requiredText(string $name, string $labelKey, string $locale): FieldMetadata
+    {
+        $field = new FieldMetadata($name);
+        $field->setType('text_line');
+        $field->setLabel($this->trans($labelKey, $locale), $locale);
+        $field->setRequired(true);
+        $field->setColSpan(6);
+
+        return $field;
     }
 
     public function addVat(FormMetadata $typeForm, string $locale): void

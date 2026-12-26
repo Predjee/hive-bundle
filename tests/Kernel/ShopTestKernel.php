@@ -17,6 +17,7 @@ use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\FulfilmentDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Inbox\WithdrawalDetailContributor;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Settings\FulfilmentMailsSection;
+use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
 
 /**
  * The shop switched on, with search.
@@ -47,6 +48,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
             $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);
         }
         $container->setAlias('test.checkout_form_kind', CheckoutFormKind::class)->setPublic(true);
+        $container->setAlias('test.answer_summary_builder', AnswerSummaryBuilder::class)->setPublic(true);
         $container->setAlias('test.form_kind_starter', FormKindStarter::class)->setPublic(true);
 
         $container->setAlias('test.delivery_webhook_section', DeliveryWebhookSection::class)->setPublic(true);

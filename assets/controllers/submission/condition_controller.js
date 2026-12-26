@@ -210,6 +210,11 @@ export default class extends Controller {
 
   // The model value Symfony produces after reverse-transforming the submitted value.
   valueOf(row) {
+    // What the site knows by itself has no input.
+    if (row.dataset.hiveConditionValue !== undefined) {
+      return this.parse(row.dataset.hiveConditionValue);
+    }
+
     const repeatable = row.querySelector('[data-controller~="hive-repeatable"]');
     if (repeatable) {
       return [...repeatable.querySelectorAll('[data-hive-repeatable-target="row"]')].map(() => ({}));

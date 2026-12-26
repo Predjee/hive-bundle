@@ -62,7 +62,7 @@ changes only come in a major release and are listed in
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant with the lowest price of the last 30 days beside a reduction, a
-  cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with
+  cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and pick-up, paying afterwards, orders with
   a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and

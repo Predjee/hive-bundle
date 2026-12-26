@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -97,7 +98,7 @@ final readonly class FormDefinitionValidator
         return [
             ...trim($field->getLabel()) === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [],
             ...self::roleProblems($field->getConfig()['role'] ?? null, $type, $label, $roles),
-            ...$this->optionSourceProblems($field, $label),
+            ...$this->optionSourceProblems($field, $type, $label),
             ...$references->visibility($stepField->getConditions(), $stepField->isRequired(), $label),
             ...self::optionProblems($field, $label, $references),
             ...FormRowProblems::of($field, $type instanceof RowContainerFieldTypeInterface, $label, $references),
@@ -107,9 +108,12 @@ final readonly class FormDefinitionValidator
     /**
      * @return list<string>
      */
-    private function optionSourceProblems(Field $field, string $label): array
+    private function optionSourceProblems(Field $field, FieldTypeHandlerInterface $type, string $label): array
     {
         $source = $field->getOptionSource();
+        if ($source === null && $type instanceof KnownAnswerFieldTypeInterface) {
+            return [\sprintf('%s does not say what to look at, so no rule can use it.', ucfirst($label))];
+        }
 
         return $source !== null && ! $this->optionSources->has($source)
             ? [\sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label))]

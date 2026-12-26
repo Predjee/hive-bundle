@@ -63,6 +63,11 @@ final readonly class FieldMetadataFactory
         return $fieldType;
     }
 
+    public function hasKnownAnswers(string $locale): bool
+    {
+        return $this->settings->hasKnownAnswers($locale);
+    }
+
     /**
      * @param SuluPropertyConfig $config
      */

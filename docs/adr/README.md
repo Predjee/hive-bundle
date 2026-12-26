@@ -25,6 +25,7 @@ reopen settled questions without new arguments.
 | [070](070-one-way-for-every-admin-controller.md) | Every admin controller works the same way | Accepted | all with admin screens |
 | [071](071-slices-that-can-be-packages.md) | A slice says itself what it is made of | Accepted | all with admin screens |
 | [072](072-what-fits-is-a-property-and-the-thing-a-product.md) | What fits is a property, and what it fits is a product | Accepted | Catalog |
+| [073](073-what-the-site-knows-is-an-answer.md) | What the site knows is an answer | Accepted | Form, Submission, Shop, Account |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

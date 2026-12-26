@@ -17,6 +17,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   show what fits, each product says yes or no, and the page of the car shows its parts. A licence plate or serial number can start it with
   `FinderLookupInterface`. It is a kind of property, so it works for everything that fits something. See the
   [examples](docs/user/catalog/examples.md) for this and other shops.
+- **A checkout that asks only what this order needs.** *What we already know* is a field for the rules of a form: what is in the cart, or the
+  group of a customer who is logged in. Ask for a licence plate only with car parts. Add your own with `KnownChoicesInterface`.
 - **Properties only you see**, such as a supplier or a note, with *Visitors see it* off.
 - **An import that takes names.** Choices are read by name too, and new ones are added when you ask. A refusal says which value and column.
 - **Your own numbers.** `catalog.page_size`, `catalog.linked_products`, `catalog.picture_format` and `shop.cart_offers`.
