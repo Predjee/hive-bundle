@@ -24,6 +24,8 @@ final class RefundNotPossible extends \DomainException implements RefusedChangeI
 
     public const string MORE_THAN_LEFT = 'more_than_left';
 
+    public const string NOTHING_PAID = 'nothing_paid';
+
     public const string PROVIDER_CANNOT_REFUND = 'provider_cannot_refund';
 
     public const string PROVIDER_FAILED = 'provider_failed';

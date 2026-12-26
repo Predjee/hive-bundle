@@ -1,0 +1,3 @@
+{#- What something cost otherwise, struck through beside what it costs now. Takes `minor`, `currency` and `locale`. Screen
+    readers do not say that text is struck, so words do. -#}
+<span class="{{ hive_class('instead') }}"><span class="hive-sr-only">{{ 'yiggle_hive.price.instead'|trans({}, 'yiggle_hive') }} </span><s>{{ minor|hive_money(currency, locale|default(null)) }}</s></span>

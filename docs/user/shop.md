@@ -60,6 +60,8 @@ The *Name* is what customers read beside the price and in the cart, in each lang
 - It comes on top of a sale or an agreed price. A discount code comes off what is left to pay.
 - On the order and the invoice, the units for less are a line of their own, so a refund pays back what each unit cost. The packing slip counts them together.
 
+When a customer sends one of three back, *Refund > Part of it* shows what was paid per line, so also which units were free. You choose which amount goes back.
+
 It counts in the cart. Products somebody chooses in a form that is no checkout cost their own price.
 
 ## Prices for a group, or for more at once
@@ -83,6 +85,20 @@ code comes off the agreed price.
 Products in a [form](building-forms.md) that is no checkout cost the customer's price for one unit, whatever number is asked.
 
 When you [enter an order for a customer](#order-for-a-customer-on-the-phone), choose above the cart whose prices they pay.
+
+## The old price, struck through
+
+Whenever a customer pays less, the higher price is beside it, struck through: in lists, on the product, in the cart and in the checkout. The cart also says
+what they save together.
+
+| Why it is cheaper | What is struck through |
+|-------------------|------------------------|
+| A sale, or a lower price | The lowest price of the 30 days before (`shop.lowest_price_days`) |
+| A price for a group | What everybody pays |
+| More at once | What one costs |
+| A promotion | What the units cost without it; in the cart and the checkout only |
+
+A price agreement for everybody from one unit is simply your price, so nothing is struck through. To show a reduction, put the product in the sale.
 
 ## What the visitor sees
 

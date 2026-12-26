@@ -29,7 +29,7 @@ function LineQuantity({ name, line, selection, disabled, onChange }) {
   return h('li', { className: classes.line },
     h('div', null,
       h('label', { htmlFor: id, className: classes.lineLabel }, line.label),
-      h('span', { id: `${id}-left`, className: classes.left }, t('left', { left: line.left, quantity: line.quantity })),
+      h('span', { id: `${id}-left`, className: classes.left }, t('left', { left: line.left, quantity: line.quantity }), line.paid ? ` · ${t('paid', { amount: line.paid })}` : null),
     ),
     h(TextInput, {
       id,
@@ -47,7 +47,7 @@ function LineQuantity({ name, line, selection, disabled, onChange }) {
   );
 }
 
-function Selection({ name, lines, selection, disabled, onChange }) {
+function Selection({ name, lines, split, selection, disabled, onChange }) {
   return h(React.Fragment, null,
     h(PillChoices, {
       name,
@@ -58,7 +58,10 @@ function Selection({ name, lines, selection, disabled, onChange }) {
       onChange: (mode) => onChange({ ...selection, mode }),
     }),
     selection.mode === Mode.PART
-      ? h('ul', { className: classes.lines }, ...lines.map((line) => h(LineQuantity, { key: line.key, name, line, selection, disabled, onChange })))
+      ? h(React.Fragment, null,
+        split ? h('p', { className: classes.status }, t('split')) : null,
+        h('ul', { className: classes.lines }, ...lines.map((line) => h(LineQuantity, { key: line.key, name, line, selection, disabled, onChange }))),
+      )
       : null,
   );
 }
@@ -106,11 +109,11 @@ function usePreview(endpoint, query, selected) {
   return preview;
 }
 
-function RefundChoices({ name, lines, selection, setSelection, places, order, releasePlaces, setReleasePlaces, attempted, selected, preview }) {
+function RefundChoices({ name, lines, split, selection, setSelection, places, order, releasePlaces, setReleasePlaces, attempted, selected, preview }) {
   return h(React.Fragment, null,
     // A retry after a failure must post what the first attempt posted, under the same key.
     h('fieldset', { disabled: attempted, className: classes.choices },
-      h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
+      h(Selection, { name, lines, split, selection, disabled: attempted, onChange: setSelection }),
       places > 0
         ? h('div', { className: classes.places },
           h(SwitchRow, { id: `${name}-places`, label: order ? t('release_items') : t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
@@ -172,7 +175,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     ? h('p', { role: 'alert', className: classes.problem }, t('load_error'))
     : options === null
       ? h('p', { role: 'status', className: classes.status }, t('calculating'))
-      : h(RefundChoices, { name, lines, selection, setSelection, places, order: options.order === true, releasePlaces, setReleasePlaces, attempted, selected, preview });
+      : h(RefundChoices, { name, lines, split: options.split === true, selection, setSelection, places, order: options.order === true, releasePlaces, setReleasePlaces, attempted, selected, preview });
 
   return h(ConsequenceDialog, {
     open: true,

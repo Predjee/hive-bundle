@@ -332,6 +332,7 @@ stay auto-escaped.
 | `page_card` | `hive-page-card` |
 | `page_title` | `hive-page-title` |
 | `page_amount` | `hive-page-amount` |
+| `instead` | `hive-instead` |
 | `alert_error` | `hive-alert hive-alert-error` |
 | `preview_banner` | `hive-preview-banner` |
 

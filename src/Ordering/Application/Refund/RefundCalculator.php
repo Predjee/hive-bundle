@@ -50,11 +50,19 @@ final class RefundCalculator
         }
 
         $amount = array_sum(array_column($lines, 'grossMinor'));
+        self::assertPossible($amount, $left);
+
+        return new RefundPlan(new Money($amount, $order->getCurrency()), $lines, $completes);
+    }
+
+    private static function assertPossible(int $amount, int $left): void
+    {
+        if ($amount === 0 && $left > 0) {
+            throw RefundNotPossible::because(RefundNotPossible::NOTHING_PAID);
+        }
         if ($amount <= 0 || $amount > $left) {
             throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
         }
-
-        return new RefundPlan(new Money($amount, $order->getCurrency()), $lines, $completes);
     }
 
     /**

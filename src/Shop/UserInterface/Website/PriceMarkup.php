@@ -36,6 +36,7 @@ final readonly class PriceMarkup
 
         return $this->twig->render(self::TEMPLATE, [
             'offer' => $offer,
+            'instead' => $look->instead ?? $offer->before,
             'locale' => $product->locale,
             'days' => $this->lowestPriceDays,
             'tax' => $look->page ? $this->tax->shown() : null,

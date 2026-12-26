@@ -78,6 +78,26 @@ final readonly class CartEditor
     }
 
     /**
+     * Today's prices are no news any more, as who changed them is looking at the cart.
+     */
+    public function acceptPrices(string $token, string $locale): void
+    {
+        $cart = $this->carts->find($token);
+        $items = $cart === null ? [] : $this->items->all(self::itemsOf($cart), $locale, $cart->getOrderedWith());
+        if ($items === []) {
+            return;
+        }
+        $this->carts->change($token, static function (Cart $cart) use ($items): void {
+            foreach ($cart->getLines() as $line) {
+                $item = $items[$line->getItemId()] ?? null;
+                if ($item !== null) {
+                    $cart->want($line->getProductId(), $item->id, $item->name(), $line->getUnits(), $item->inUnits($line->getUnits())->price);
+                }
+            }
+        });
+    }
+
+    /**
      * @return bool whether the number could be kept
      */
     private static function set(Cart $cart, string $itemId, ?SellableItem $item, int $wanted, ?int $seenMinor): bool

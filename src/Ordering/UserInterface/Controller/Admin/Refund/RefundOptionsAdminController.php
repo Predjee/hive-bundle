@@ -11,6 +11,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
@@ -27,6 +28,7 @@ final readonly class RefundOptionsAdminController
     public function __construct(
         private GrantedOrders $orders,
         private RefundableLines $lines,
+        private AdminAnswers $answers,
         private ?SubmissionReservations $reservations = null,
         private ?OrderDocumentsInterface $documents = null,
     ) {
@@ -39,16 +41,19 @@ final readonly class RefundOptionsAdminController
     {
         $order = $this->orders->forPaymentEditor($uuid);
         $mail = $order->getSubmission()->getForm()->getMailSettings()->getStatusMail(StatusMailType::PaymentRefunded);
+        $rows = $this->lines->rows($order);
 
         return new JsonResponse([
             'currency' => $order->getCurrency(),
             'locale' => $request->getLocale(),
-            'lines' => array_map(static fn (array $row): array => [
+            'lines' => array_map(fn (array $row): array => [
                 'key' => $row['position'],
                 'label' => $row['label'],
                 'quantity' => $row['quantity'],
                 'left' => $row['left'],
-            ], $this->lines->rows($order)),
+                'paid' => $this->answers->amount($row['paidMinor'], $order->getCurrency(), $request->getLocale()),
+            ], $rows),
+            'split' => array_any($rows, static fn (array $row): bool => $row['isSplit'] && $row['left'] > 0),
             'consequences' => [
                 'creditNote' => $this->documents?->hasInvoice($order) === true,
                 'mail' => $mail->enabled,

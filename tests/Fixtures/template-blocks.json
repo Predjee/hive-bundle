@@ -113,6 +113,7 @@
         "body"
     ],
     "catalog/_price.html.twig": [
+        "price_instead",
         "price_amount",
         "price_own",
         "price_before",
@@ -288,6 +289,7 @@
         "empty",
         "cart_lines",
         "cart_total",
+        "cart_saved",
         "cart_notes",
         "checkout",
         "cart_offers",

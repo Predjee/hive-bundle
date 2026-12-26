@@ -39,9 +39,12 @@ final class PromotionsFunctionalTest extends ShopFunctionalTestCase
         $this->client->followRedirect();
         self::assertSelectorTextContains('.hive-cart__gain', '3 for 2: 1 × free');
         self::assertSelectorTextContains('.hive-cart__total', '€60.00');
+        self::assertSelectorTextSame('.hive-cart__line-total s', '€80.00');
+        self::assertSelectorTextContains('.hive-cart__summary .hive-cart__gain', 'You save €20.00');
 
         $this->toCheckout();
         self::assertSelectorTextContains('.hive-receipt, .hive-order-summary', '3 for 2');
+        self::assertSelectorTextSame('.hive-order-summary s', '€20.00');
         $this->customer();
         $this->order();
         self::assertResponseRedirects();
@@ -51,6 +54,14 @@ final class PromotionsFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([4], array_map(static fn (PackedItem $item): int => $item->quantity, PackedItem::of(array_values($lines))));
         $this->pay('Paid');
         self::assertSame(OrderState::Paid, $this->onlyOrder()->getState());
+
+        $refund = '/admin/api/hive/submissions/' . $this->onlyOrder()->getSubmission()->getUuid() . '/refund';
+        $options = $this->answer($refund);
+        self::assertTrue($options['split'], 'The editor reads why one product has two lines.');
+        self::assertIsArray($options['lines']);
+        self::assertSame(['€60.00', '€0.00'], array_column($options['lines'], 'paid'));
+        self::assertSame('You chose what was free, so there is nothing to refund. Choose the line the customer paid for.', $this->answer($refund . '/preview?quantities[1]=1')['message']);
+        self::assertSame(2000, $this->answer($refund . '/preview?quantities[0]=1')['amount']);
     }
 
     public function testALongListAsksForPricesNoMoreOftenThanAShortOne(): void
@@ -177,6 +188,18 @@ final class PromotionsFunctionalTest extends ShopFunctionalTestCase
         $prices->cards($products);
 
         return QueryCounter::count();
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function answer(string $url): array
+    {
+        $this->client->request('GET', $url);
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($answer);
+
+        return $answer;
     }
 
     private function turn(): string

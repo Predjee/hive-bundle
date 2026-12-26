@@ -11,6 +11,8 @@
          displayDetailsOnTestsThatTriggerDeprecations="true"
 >
     <php>
+        <!-- What a number looks like must not depend on the machine or on which test ran before. -->
+        <ini name="intl.default_locale" value="en"/>
         <env name="KERNEL_CLASS" value="Yiggle\Hive\Tests\Kernel\MinimalTestKernel" />
         <env name="APP_ENV" value="test"/>
         <env name="APP_DEBUG" value="0" />

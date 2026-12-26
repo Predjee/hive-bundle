@@ -32,6 +32,16 @@ final readonly class CartView
     }
 
     /**
+     * What the lower prices and promotions save together; null when nothing does.
+     */
+    public function saved(): ?Money
+    {
+        $saved = array_sum(array_map(static fn (CartLineView $line): int => $line->instead() === null ? 0 : $line->instead()->minor - ($line->total()->minor ?? 0), $this->lines));
+
+        return $saved > 0 ? new Money($saved, $this->currency) : null;
+    }
+
+    /**
      * How many units can be ordered.
      */
     public function units(): int

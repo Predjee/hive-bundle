@@ -45,12 +45,15 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
             'label' => 'Ticket',
             'quantity' => 2,
             'left' => 2,
+            'paid' => '€18.00',
         ], [
             'key' => 1,
             'label' => 'Book',
             'quantity' => 1,
             'left' => 1,
+            'paid' => '€10.00',
         ]], $options['lines']);
+        self::assertFalse($options['split']);
         self::assertSame([
             'creditNote' => true,
             'mail' => true,

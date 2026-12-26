@@ -31,6 +31,8 @@ final readonly class ReceiptLine
 
     public bool $unitIncludesVat;
 
+    public ?int $insteadMinor;
+
     public ?string $sourceField;
 
     public ?string $sourceKey;
@@ -64,6 +66,7 @@ final readonly class ReceiptLine
         $this->quantity = $unit->quantity;
         $this->unitMinor = $unit->minor;
         $this->unitIncludesVat = $unit->includesVat;
+        $this->insteadMinor = $unit->lineInsteadMinor !== null && $unit->lineInsteadMinor > $amountMinor ? $unit->lineInsteadMinor : null;
         $this->sourceField = $origin->sourceField;
         $this->sourceKey = $origin->sourceKey;
         $this->sourceOption = $origin->sourceOption;

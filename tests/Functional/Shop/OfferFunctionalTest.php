@@ -51,7 +51,7 @@ final class OfferFunctionalTest extends ShopFunctionalTestCase
 
         $this->open();
 
-        self::assertSame('€20.00 Lowest price of the last 30 days: €25.00 incl. VAT', $this->shown());
+        self::assertSame('Instead of €25.00 €20.00 Lowest price of the last 30 days: €25.00 incl. VAT', $this->shown());
         self::assertSelectorExists('.hive-catalog-price.is-reduced');
     }
 

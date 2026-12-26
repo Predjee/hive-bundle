@@ -51,6 +51,16 @@ final readonly class AgreedPrices
     }
 
     /**
+     * What one costs those these count for, or cost before a reduction: what a lower price is compared with.
+     */
+    public function usual(PriceHistory $history, string $productId, string $itemId, \DateTimeImmutable $at): ?Money
+    {
+        $one = $this->of($history, $productId, $itemId, $at)?->one;
+
+        return $one !== null && $history->of($itemId, $at)?->minor === $one->minor ? $history->before($itemId, $at) ?? $one : $one;
+    }
+
+    /**
      * @return list<AgreedStep> from few units to many
      */
     private function steps(string $productId): array

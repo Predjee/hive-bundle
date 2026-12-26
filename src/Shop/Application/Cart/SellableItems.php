@@ -79,6 +79,7 @@ final readonly class SellableItems
         $productIds = array_values(array_unique($items));
         $histories = $this->prices->histories($productIds);
         $agreed = $this->agreements->forVisitor($productIds);
+        $everybody = $this->agreements->forEverybody($productIds);
         $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)), $ownOrder);
 
         $sellable = [];
@@ -87,7 +88,7 @@ final readonly class SellableItems
             $shown = $product === null ? null : self::shown($product, $itemId);
             $price = $agreed->of($histories[$productId], $productId, $itemId, $this->clock->now());
             if ($product !== null && $shown !== null && $price !== null) {
-                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price->one, $left[$itemId] ?? null, $price->steps);
+                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price->one, $left[$itemId] ?? null, new PriceContext($price->steps, $everybody->usual($histories[$productId], $productId, $itemId, $this->clock->now())));
             }
         }
 

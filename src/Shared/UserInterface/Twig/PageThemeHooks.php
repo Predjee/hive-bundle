@@ -29,6 +29,7 @@ final readonly class PageThemeHooks implements ThemeHooksInterface
         'page' => 'hive-page',
         'page_card' => 'hive-page-card',
         'page_title' => 'hive-page-title',
+        'instead' => 'hive-instead',
         'alert_error' => 'hive-alert hive-alert-error',
     ];
 

@@ -71,7 +71,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
             if ($line->item !== null && $line->isForSale()) {
                 $sold = $terms[$line->itemId];
                 $supply = $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind;
-                array_push($lines, ...self::ordered($line, $line->item, static fn (Money $price): SourcePrice => new SourcePrice($price->minor, $sold->taxCategory, $price->currency, $supply, $includesTax)));
+                array_push($lines, ...self::ordered($line, $line->item, static fn (Money $price): SourcePrice => new SourcePrice($price->minor, $sold->taxCategory, $price->currency, $supply, $includesTax, $line->item->usual()->minor)));
             }
         }
 

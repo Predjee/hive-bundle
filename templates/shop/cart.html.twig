@@ -47,6 +47,7 @@
                     <span>{{ 'yiggle_hive.shop.total'|trans({}, 'yiggle_hive') }}</span>
                     <strong aria-live="polite">{{ cart.total.minor|hive_money(cart.total.currency, locale) }}</strong>
                 </p>{% endblock %}
+                {% block cart_saved %}{% if cart.saved %}<p class="{{ hive_class('cart_gain') }}">{{ 'yiggle_hive.shop.saved'|trans({ '{amount}': cart.saved.minor|hive_money(cart.saved.currency, locale) }, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
                 {% block cart_notes %}{% if tax %}<p class="{{ hive_class('catalog_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.catalog.tax_included' : 'yiggle_hive.catalog.tax_excluded')|trans({}, 'yiggle_hive') }}</p>{% endif %}
                 {% if delivery|default(false) %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.delivery.later'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
                 {% block checkout %}

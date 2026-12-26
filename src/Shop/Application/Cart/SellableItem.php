@@ -22,7 +22,6 @@ final readonly class SellableItem
      * @param ProductView $shown   the variant, else the product
      * @param Money       $price   for the visitor; of one unit, or of the units `inUnits()` was asked for
      * @param int|null    $left    units nobody else is paying for; null when its stock is not counted
-     * @param list<PriceStep> $steps what one costs for who orders more, from few units to many
      */
     public function __construct(
         public string $id,
@@ -30,7 +29,7 @@ final readonly class SellableItem
         public ProductView $shown,
         public Money $price,
         public ?int $left = null,
-        public array $steps = [],
+        public PriceContext $context = new PriceContext(),
     ) {
     }
 
@@ -39,9 +38,19 @@ final readonly class SellableItem
      */
     public function inUnits(int $units): self
     {
-        $step = array_find(array_reverse($this->steps), static fn (PriceStep $step): bool => $step->from <= $units);
+        $step = array_find(array_reverse($this->context->steps), static fn (PriceStep $step): bool => $step->from <= $units);
 
-        return $step === null ? $this : new self($this->id, $this->product, $this->shown, $step->price, $this->left, $this->steps);
+        return $step === null ? $this : new self($this->id, $this->product, $this->shown, $step->price, $this->left, $this->context);
+    }
+
+    /**
+     * What one costs without what makes it cheaper for this visitor; the price itself when nothing does.
+     */
+    public function usual(): Money
+    {
+        $usual = $this->context->usual;
+
+        return $usual !== null && $usual->minor > $this->price->minor ? $usual : $this->price;
     }
 
     public function isSoldOut(): bool

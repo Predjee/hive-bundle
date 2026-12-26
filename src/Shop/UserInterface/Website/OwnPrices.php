@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\UserInterface\Website;
 
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Application\Price\Agreements;
 use Yiggle\Hive\Shop\Application\Promotion\Promotions;
 use Yiggle\Hive\Shop\Application\Website\Offer;
@@ -65,7 +66,17 @@ final readonly class OwnPrices
         }
         $isOwnPrice = self::amounts($own) !== self::amounts($everybody);
 
-        return $isOwnPrice || $names !== $known ? $this->markup->of($own, $product, $variant, new PriceLook($question->page, $isOwnPrice, promotions: $names)) : null;
+        return $isOwnPrice || $names !== $known ? $this->markup->of($own, $product, $variant, new PriceLook($question->page, $isOwnPrice, promotions: $names, instead: self::instead($own, $everybody))) : null;
+    }
+
+    /**
+     * What everybody pays, or paid before a reduction, when this visitor pays less.
+     */
+    private static function instead(Offer $own, Offer $everybody): ?Money
+    {
+        $usual = $everybody->before ?? $everybody->price;
+
+        return $usual->minor > $own->price->minor ? $usual : null;
     }
 
     /**

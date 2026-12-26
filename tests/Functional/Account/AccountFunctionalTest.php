@@ -252,6 +252,7 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         self::assertIsArray($answer);
         self::assertCount(1, $answer);
         self::assertStringContainsString('€15.00', (string) reset($answer));
+        self::assertStringContainsString('<s>€20.00</s>', (string) reset($answer));
         self::assertStringContainsString('Your price', (string) reset($answer));
         self::assertStringNotContainsString('data-controller', (string) reset($answer));
 
@@ -291,6 +292,8 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         ]);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.hive-cart__total', '€30.00');
+        self::assertSelectorTextSame('.hive-cart__line-total s', '€40.00');
+        self::assertSelectorNotExists('.hive-cart__note', 'Who chose the prices knows that they changed.');
         self::assertSelectorExists('option[value="' . $wholesale->getId() . '"][selected]');
         $this->client->request('POST', '/_hive/en/cart/prices-of', [
             'group' => 'made-up',

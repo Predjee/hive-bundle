@@ -22,6 +22,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
  *     pending: int,
  *     left: int,
  *     lineIds: list<int>,
+ *     paidMinor: int,
+ *     isSplit: bool,
  * }
  * @internal
  */
@@ -41,8 +43,10 @@ final readonly class RefundableLines
         $counted = RefundCalculator::refundedQuantities($refunds);
         $done = RefundCalculator::refundedQuantities(array_values(array_filter($refunds, static fn (RefundInterface $refund): bool => $refund->getStatus() === RefundStatus::Refunded)));
 
+        $paid = PaidItems::of($order);
+        $positions = $this->itemsByPosition($order);
         $rows = [];
-        foreach ($this->itemsByPosition($order) as $position => $lines) {
+        foreach ($positions as $position => $lines) {
             $ids = array_values(array_filter(array_map(static fn (OrderLineInterface $line): ?int => $line->getId(), $lines), \is_int(...)));
             $quantity = $lines[0]->getQuantity();
             // The lines of one position are refunded together, so any of them tells how many units are gone.
@@ -56,6 +60,8 @@ final readonly class RefundableLines
                 'pending' => $gone - $refunded,
                 'left' => max(0, $quantity - $gone),
                 'lineIds' => $ids,
+                'paidMinor' => array_sum(array_map(static fn (int $id): int => $paid[$id]['grossMinor'], $ids)),
+                'isSplit' => self::isSplit($lines[0], $positions),
             ];
         }
 
@@ -118,6 +124,16 @@ final readonly class RefundableLines
         ksort($positions);
 
         return $positions;
+    }
+
+    /**
+     * Whether some units of the same item are another line, as they cost something else.
+     *
+     * @param array<int, non-empty-list<OrderLineInterface>> $positions
+     */
+    private static function isSplit(OrderLineInterface $line, array $positions): bool
+    {
+        return $line->getItemReference() !== null && array_any($positions, static fn (array $other): bool => $other[0]->getItemReference() === $line->getItemReference() && $other[0]->getUnitPriceMinor() !== $line->getUnitPriceMinor());
     }
 
     private static function label(OrderLineInterface $line): string

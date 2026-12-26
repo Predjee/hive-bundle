@@ -31,6 +31,8 @@ final readonly class SourceLine
 
     public bool $includesTax;
 
+    public ?int $usualMinor;
+
     public function __construct(
         public string $label,
         public int $quantity = 1,
@@ -57,6 +59,7 @@ final readonly class SourceLine
         $this->currency = $price->currency;
         $this->supplyKind = $price->supplyKind;
         $this->includesTax = $price->includesTax;
+        $this->usualMinor = $price->usualMinor;
     }
 
     public function totalMinor(): int

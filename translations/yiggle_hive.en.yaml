@@ -1,4 +1,6 @@
 yiggle_hive:
+  price:
+    instead: 'Instead of'
   account:
     title: 'My account'
     hello: 'Hello %name%'
@@ -439,6 +441,7 @@ yiggle_hive:
     sold_out: 'Sold out. It is not in the total.'
     price_changed: 'The price changed from {before} to {price}.'
     promotion_free: '{name}: {units} × free'
+    saved: 'You save {amount}'
     promotion_less: '{name}: {units} × {price}'
     prices_of: 'This customer pays the prices of'
     prices_of_everybody: 'Everybody'

@@ -1,11 +1,12 @@
 {#- What a product or variant costs, on its page and on its card. Takes `offer` (an Offer), the `locale` its amounts
     are written in and `tax`: `included`, `excluded` or null for no word about VAT; `days` says how far back `offer.before` looks
-    and `until` when a sale ends, as a date to read. `steps` (PriceStep) is what one costs for who orders more, `promotions` are the names of what comes on
+    and `until` when a sale ends, as a date to read. `instead` is the higher price it is compared with, struck through. `steps` (PriceStep) is what one costs for who orders more, `promotions` are the names of what comes on
     top, such as "3 for 2", `own` says that it is the
     price of this visitor only, and `ask` has the `url` and `key` the browser asks that one with. -#}
 {% set controller = 'yiggle--hive-bundle--own-price' %}
 {% set price = offer.price.minor|hive_money(offer.price.currency, locale) %}
-<span class="{{ hive_class('catalog_price', offer.before ? 'is-reduced') }}"{% if ask|default(null) %} data-controller="{{ controller }}" data-{{ controller }}-url-value="{{ ask.url }}" data-{{ controller }}-key-value="{{ ask.key }}"{% endif %}>
+<span class="{{ hive_class('catalog_price', instead|default(null) ? 'is-reduced') }}"{% if ask|default(null) %} data-controller="{{ controller }}" data-{{ controller }}-url-value="{{ ask.url }}" data-{{ controller }}-key-value="{{ ask.key }}"{% endif %}>
+    {% block price_instead %}{% if instead|default(null) %}{% include '@YiggleHive/shared/_instead.html.twig' with { minor: instead.minor, currency: instead.currency, locale: locale } only %}{% endif %}{% endblock %}
     {% block price_amount %}<span class="{{ hive_class('catalog_price_amount') }}">{{ offer.from ? 'yiggle_hive.catalog.price_from'|trans({ '{price}': price }, 'yiggle_hive') : price }}</span>{% endblock %}
     {%- block price_own %}{%- if own|default(false) %}
         <span class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.catalog.price_own'|trans({}, 'yiggle_hive') }}</span>

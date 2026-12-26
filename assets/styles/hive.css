@@ -2434,6 +2434,16 @@
         width: auto;
     }
 
+    .hive-instead {
+        color: var(--hive-muted);
+        font-size: 0.875em;
+        font-weight: 400;
+    }
+
+    .hive-cart__line-total .hive-instead {
+        display: block;
+    }
+
     .hive-cart__gain {
         color: var(--hive-primary-text);
         font-size: 0.875rem;

@@ -73,6 +73,17 @@ final readonly class CartLineView
         return $this->item === null ? [] : [...($full > 0 ? [new ReducedUnits($full, $this->item->price, '')] : []), ...$this->reduced];
     }
 
+    /**
+     * What it costs without a promotion or a lower price; null when that is the same.
+     */
+    public function instead(): ?Money
+    {
+        $total = $this->total();
+        $usual = $this->item === null ? 0 : $this->units * $this->item->usual()->minor;
+
+        return $total !== null && $usual > $total->minor ? new Money($usual, $total->currency) : null;
+    }
+
     public function total(): ?Money
     {
         return $this->isForSale() && $this->item !== null ? new Money(array_sum(array_map(static fn (ReducedUnits $piece): int => $piece->units * $piece->price->minor, $this->pieces())), $this->item->price->currency) : null;

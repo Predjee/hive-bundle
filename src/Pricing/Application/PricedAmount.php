@@ -22,4 +22,20 @@ final readonly class PricedAmount
         public ?int $unitMinor = null,
     ) {
     }
+
+    /**
+     * What another entered amount would be to this customer; null when that cannot be said.
+     */
+    public function likewise(?int $enteredMinor): ?int
+    {
+        if ($enteredMinor === null || $this->unitMinor !== null) {
+            return null;
+        }
+
+        return match (true) {
+            $this->includesVat, $this->vatParts === [] => $enteredMinor,
+            \count($this->vatParts) === 1 => VatPart::forLine($this->vatParts[0]->tax, $enteredMinor, false)->grossMinor,
+            default => null,
+        };
+    }
 }

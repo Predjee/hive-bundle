@@ -24,6 +24,9 @@ Coming from an earlier version, do the steps of every version in between.
      controller on its outer element. An override without that shows everybody the usual price, while the cart has the agreed one, and a content block in `form_theme.html.twig` can be folded.
    - `catalog/search.html.twig` is titled *Products* until a visitor searches; `yiggle_hive.catalog.search_hint` is gone, as the page then shows
      every product.
+   - A higher price is struck through beside what somebody pays, with `shared/_instead.html.twig` and `hive_class('instead')`: in the block `price_instead`
+     of `catalog/_price.html.twig`, in `cart_line_total` of `shop/_cart_line.html.twig` and in the lines of `pricing/order_summary/_order_summary.html.twig`.
+     `shop/cart.html.twig` says in `cart_saved` what it saves. Your own order lines pass `usualMinor` in `SourcePrice`.
    - `shop/_cart_line.html.twig` has a block `cart_line_promotions` that says which units are free or cost less. Add it to an override that writes the
      whole line, or the total looks wrong to customers.
    - `shop/cart.html.twig` has a block `cart_prices_of` for editors who enter an order, a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
