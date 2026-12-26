@@ -141,6 +141,7 @@ yiggle_hive:
       add:
         title: 'New form'
         info: 'Name the form and choose what it starts with. You can change every question afterwards.'
+        of_kind_info: 'Give it a name. The questions it needs are in it already; you can change them afterwards.'
       general:
         title: 'General'
         info: 'The name, language and whether visitors can see the form.'
@@ -1202,7 +1203,7 @@ yiggle_hive:
       product_type: 'Product type'
       name: 'Name'
       sku: 'Article number'
-      sku_info: 'Without variants: the article number. With variants: the model number their article numbers start with.'
+      sku_info: 'Leave empty to have one made from the name. With variants: the model number their article numbers start with.'
       model_number: 'Model number'
       stock: 'In stock'
       stock_info: 'Empty: stock is not counted and it can always be ordered.'
@@ -2617,6 +2618,25 @@ yiggle_hive:
         confirm_ready: 'Ready for pick-up'
         cancel: 'Cancel'
         failed: 'That did not work. Try again.'
+    start:
+      title: 'Before the first order'
+      text: 'Four things, and visitors can order.'
+      ready: 'Your shop is ready'
+      ready_text: 'Visitors find everything you sell on one page. Put a link to it in your site''s menu; orders show up here.'
+      visit: 'See the shop'
+      done: 'done'
+      look: 'View'
+      open: 'Open'
+      what:
+        business: 'Fill in who you are'
+        product: 'Add a product with a price'
+        delivery: 'Say how you deliver'
+        checkout: 'Set a checkout online'
+      why:
+        business: 'Your name, address and tax details, and the email address orders are reported to.'
+        product: 'A product with a price is for sale.'
+        delivery: 'Sending or collecting, and what it costs.'
+        checkout: 'What customers fill in and how they pay.'
     delivery:
       navigation: 'Delivery'
       empty: 'No delivery methods yet'
@@ -2658,6 +2678,8 @@ yiggle_hive:
       category: 'Shop: products in %name%'
       type: 'Shop: products of type %name%'
     withdrawal:
+      empty: 'No withdrawal form yet'
+      empty_next: 'In the EU, consumers must be able to withdraw from a purchase online. A new form asks what is needed; set it online.'
       navigation: 'Withdrawal'
       settled: 'The withdrawal is settled.'
       notice:
@@ -2668,6 +2690,8 @@ yiggle_hive:
         about: 'This is about order %reference% of %name%. You find it under Sales > Orders.'
         no_order: 'No order has this number with this email address. Look it up under Sales > Orders, and answer the customer.'
     checkout:
+      empty: 'No checkout yet'
+      empty_next: 'Visitors can fill a cart, but not order. A new checkout asks everything an order needs; choose how they pay and set it online.'
       navigation: 'Checkout'
       cart_contents: 'The cart'
       cart:

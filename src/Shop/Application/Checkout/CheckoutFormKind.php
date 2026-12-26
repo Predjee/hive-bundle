@@ -64,7 +64,7 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface
     #[\Override]
     public function navigation(): FormKindNavigation
     {
-        return new FormKindNavigation($this->label(), inMenu: false);
+        return new FormKindNavigation($this->label(), inMenu: false, emptyTitle: 'yiggle_hive.shop.checkout.empty', emptyText: 'yiggle_hive.shop.checkout.empty_next');
     }
 
     #[\Override]

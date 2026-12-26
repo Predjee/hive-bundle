@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * A source that fails, returns something other than {@see SourceLine}s or a line in another currency adds nothing, so a
@@ -44,6 +45,24 @@ final class OrderLineSourceRegistry implements OrderLinesInterface, ResetInterfa
     public function servesKind(string $kind): bool
     {
         return array_any($this->kinds, fn (string $sourceKind, $key): bool => $sourceKind === $kind && $this->sources->has($key));
+    }
+
+    /**
+     * @return list<TaxCategory> what the sources of the kind sell; empty for a kind without a source
+     */
+    public function taxCategoriesOf(string $kind): array
+    {
+        $categories = [];
+        foreach (array_keys($this->kinds, $kind, true) as $key) {
+            $source = $this->sources->has($key) ? $this->sources->get($key) : null;
+            array_push($categories, ...match (true) {
+                $source === null => [],
+                $source instanceof TaxedOrderLinesInterface => $source->taxCategories(),
+                default => [TaxCategory::Standard],
+            });
+        }
+
+        return $categories;
     }
 
     #[\Override]

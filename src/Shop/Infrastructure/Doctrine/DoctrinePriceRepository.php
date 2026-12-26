@@ -56,6 +56,12 @@ final class DoctrinePriceRepository extends ServiceEntityRepository implements P
     }
 
     #[\Override]
+    public function hasAny(): bool
+    {
+        return $this->findOneBy([]) !== null;
+    }
+
+    #[\Override]
     public function add(Price $price): void
     {
         $this->getEntityManager()->persist($price);

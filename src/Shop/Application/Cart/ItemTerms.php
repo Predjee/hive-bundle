@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\SaleTerms;
 
@@ -36,6 +37,14 @@ final readonly class ItemTerms
         }
 
         return $sold;
+    }
+
+    /**
+     * @return list<TaxCategory> of everything on sale: the standard one, and what products say instead
+     */
+    public function taxCategories(): array
+    {
+        return [TaxCategory::Standard, ...$this->terms->taxCategories()];
     }
 
     /**

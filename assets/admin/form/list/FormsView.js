@@ -10,13 +10,17 @@ import FormStore from './FormStore';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.${key}`, parameters);
 
-function emptyOf(store, onAdd) {
+function emptyOf(store, onAdd, { emptyTitle, emptyText }) {
   const state = emptyStateOf({ rows: store.rows, counts: store.counts, chip: store.chip, search: store.trimmedSearch });
   if (state === null) {
     return null;
   }
   if (state === 'none') {
-    return h(WorkspaceEmpty, { message: t('list_empty'), next: t('list_empty_next'), action: onAdd ? { label: t('list_add_first'), primary: true, onClick: onAdd } : null });
+    return h(WorkspaceEmpty, {
+      message: emptyTitle ? translate(emptyTitle) : t('list_empty'),
+      next: emptyText ? translate(emptyText) : t('list_empty_next'),
+      action: onAdd ? { label: emptyTitle ? translate('sulu_admin.add') : t('list_add_first'), primary: true, onClick: onAdd } : null,
+    });
   }
 
   return h(WorkspaceEmpty, { message: store.trimmedSearch ? t('list_nothing_found', { search: store.trimmedSearch }) : t('list_view_empty'), action: { label: t('list_show_all'), onClick: store.showAll } });
@@ -53,7 +57,7 @@ class FormsView extends React.Component {
         label: translate(this.options.title),
         chipsLabel: t('list_views'),
         search: { id: 'hive-forms-search', label: t('list_search'), placeholder: t('list_search_placeholder') },
-        empty: emptyOf(this.store, onAdd),
+        empty: emptyOf(this.store, onAdd, this.options),
       }, h(WorkspaceRows, {
         selection: this.selection,
         rows: this.store.rows,

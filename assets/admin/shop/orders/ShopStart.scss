@@ -1,0 +1,67 @@
+@import '../../shared/ui/tokens.scss';
+
+.start {
+    display: grid;
+    gap: $space-s;
+}
+
+.title {
+    margin: 0;
+    color: $color-ink;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.text {
+    margin: 0;
+    color: $color-muted;
+}
+
+.shop {
+    margin: $space-s 0 0;
+}
+
+.steps {
+    display: grid;
+    gap: $space-s;
+    margin: $space-m 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: $space-m;
+    align-items: center;
+    padding: $space-m;
+    border: 1px solid $color-line;
+    border-radius: 14px;
+}
+
+.mark {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: $color-sunk;
+    color: $color-ink;
+    font-weight: 600;
+}
+
+.step[data-done='true'] .mark {
+    background: $color-ok-wash;
+    color: $color-ok;
+}
+
+.what {
+    display: grid;
+    gap: 2px;
+    color: $color-muted;
+
+    strong {
+        color: $color-ink;
+        font-weight: 600;
+    }
+}

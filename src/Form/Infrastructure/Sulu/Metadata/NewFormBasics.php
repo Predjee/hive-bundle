@@ -25,11 +25,14 @@ final readonly class NewFormBasics
     ) {
     }
 
-    public function addTo(AdminFormBuilder $form): SettingsSectionBuilder
+    /**
+     * @param string $info the translation key of what to know first
+     */
+    public function addTo(AdminFormBuilder $form, string $info = 'yiggle_hive.form.settings.add.info'): SettingsSectionBuilder
     {
         $section = $form->section('general')
             ->title('yiggle_hive.form.settings.add.title')
-            ->help('yiggle_hive.form.settings.add.info');
+            ->help($info);
         $section->text('title', 'yiggle_hive.form.title')->colspan(8)->required();
         if (\count($this->languages?->getValues() ?? []) > self::ONE_LANGUAGE) {
             $section->singleSelect('locale', 'yiggle_hive.form.locale')->colspan(4)

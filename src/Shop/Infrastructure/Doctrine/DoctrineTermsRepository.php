@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 
@@ -40,6 +41,17 @@ final class DoctrineTermsRepository extends ServiceEntityRepository implements T
         }
 
         return $terms;
+    }
+
+    #[\Override]
+    public function taxCategories(): array
+    {
+        /** @var list<TaxCategory> $categories */
+        $categories = $this->getEntityManager()
+            ->createQuery('SELECT DISTINCT terms.taxCategory FROM ' . Terms::class . ' terms WHERE terms.taxCategory IS NOT NULL')
+            ->getSingleColumnResult();
+
+        return $categories;
     }
 
     #[\Override]

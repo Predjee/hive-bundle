@@ -183,6 +183,23 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame([null, null, null], [$emptied['testShelf'], ...array_column($emptied['variants'], 'testShelf')]);
     }
 
+    public function testAProductWithoutAnArticleNumberGetsOneFromItsName(): void
+    {
+        $mug = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Mug',
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $mug);
+        $add = fn (string $name): mixed => $this->send('POST', '', [
+            'productType' => $mug->getId(),
+            'value_name' => $name,
+            'sku' => '',
+        ], 'en', Response::HTTP_CREATED)['sku'];
+
+        self::assertSame('BLUE-MUG', $add('Blue mug'));
+        self::assertSame('BLUE-MUG-2', $add('Blue mug'));
+        self::assertSame('MOK-NO-5-CREME', $add('Mok no. 5 (crème)'));
+    }
+
     public function testTheFormFollowsTheProductType(): void
     {
         $created = $this->send('POST', '', [

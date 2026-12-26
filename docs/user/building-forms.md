@@ -214,7 +214,7 @@ answers behind.
 The *Emails* tab is one page with the same list on the left as *Settings*. Each mail says who gets it, for example
 "Mail to treasurer@example.com and 1 more" or "Confirmation to the address in “Your email”". A mail that is on but
 reaches nobody (no receiver, or no address field chosen) is marked *Needs attention*. **Sender** and **Mail design**
-are listed under *For administrators*.
+are listed under *For administrators*. A new form mails the address of the business settings, if there is one.
 
 | Section | What you set |
 |---------|--------------|

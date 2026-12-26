@@ -167,6 +167,7 @@ Templates, form-theme blocks and the `hive-*` element keys are listed in [Templa
 | Command | Does |
 |---------|------|
 | `yiggle:hive:install` | Asks what the site will use and connects the bundle: configuration, routes, controllers, queue and admin. Safe to run again. |
+| `yiggle:hive:grant-rights` | Gives a user role every right of the bundle it has no setting for yet. Run it with `bin/adminconsole`. |
 | `yiggle:hive:template` | Lists the templates and their blocks, or starts an override of one ([Templates](extending/templates.md)). |
 | `yiggle:hive:check` | Checks the host setup: migrations, Messenger, admin build (including the form builder), uploads, mailer and Commerce. |
 | `yiggle:hive:validate` | Checks every form for empty steps, fields without a label, broken or contradicting rules, groups without fields, missing receivers and invalid prices. |

@@ -15,7 +15,8 @@ their product type. You can make a product type while adding a product; for more
    product without variants, the article number. **Save** in the bar under the form.
 2. *Details* now shows the name, the numbers and the price, then the product's properties, grouped by tab, in the type's order. Fill them in and save in the
    same bar; *Undo changes* brings back what was saved.
-   - A product without variants needs an article number; a product with variants may have a model number.
+   - Leave the article number of a product without variants empty and it gets one made from its name, such as `BLUE-MUG`. A product with variants may
+     have a model number.
    - *Active* decides whether the product may be shown on the website.
    - *In stock* is how many units are left. Leave it empty when you do not count stock: the product can then always
      be ordered. A product with variants has this field on each variant instead.

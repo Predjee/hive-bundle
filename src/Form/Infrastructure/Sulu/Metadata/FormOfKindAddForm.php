@@ -29,6 +29,6 @@ final readonly class FormOfKindAddForm implements AdminFormInterface
     #[\Override]
     public function build(AdminFormBuilder $form): void
     {
-        $this->basics->addTo($form);
+        $this->basics->addTo($form, 'yiggle_hive.form.settings.add.of_kind_info');
     }
 }

@@ -53,7 +53,7 @@ final readonly class WithdrawalFormKind implements FormKindDefaultsInterface
     #[\Override]
     public function navigation(): FormKindNavigation
     {
-        return new FormKindNavigation($this->label(), inMenu: false);
+        return new FormKindNavigation($this->label(), inMenu: false, emptyTitle: 'yiggle_hive.shop.withdrawal.empty', emptyText: 'yiggle_hive.shop.withdrawal.empty_next');
     }
 
     #[\Override]

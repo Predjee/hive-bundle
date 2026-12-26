@@ -141,6 +141,7 @@ yiggle_hive:
       add:
         title: 'Nieuw formulier'
         info: 'Geef het formulier een naam en kies waarmee het begint. Elke vraag kun je daarna nog aanpassen.'
+        of_kind_info: 'Geef een naam. De vragen die nodig zijn staan er al in; je kunt ze daarna aanpassen.'
       general:
         title: 'Algemeen'
         info: 'De naam, de taal en of bezoekers het formulier zien.'
@@ -1202,7 +1203,7 @@ yiggle_hive:
       product_type: 'Producttype'
       name: 'Naam'
       sku: 'Artikelnummer'
-      sku_info: 'Zonder varianten: het artikelnummer. Met varianten: het modelnummer waarmee hun artikelnummers beginnen.'
+      sku_info: 'Laat leeg om er een van de naam te laten maken. Met varianten: het modelnummer waar hun artikelnummers mee beginnen.'
       model_number: 'Modelnummer'
       stock: 'Op voorraad'
       stock_info: 'Leeg: de voorraad wordt niet geteld en het is altijd te bestellen.'
@@ -2617,6 +2618,25 @@ yiggle_hive:
         confirm_ready: 'Klaar om af te halen'
         cancel: 'Annuleren'
         failed: 'Dat lukte niet. Probeer het opnieuw.'
+    start:
+      title: 'Voor de eerste bestelling'
+      text: 'Vier dingen, en bezoekers kunnen bestellen.'
+      ready: 'Je winkel is klaar'
+      ready_text: 'Bezoekers vinden alles wat je verkoopt op één pagina. Zet een link ernaartoe in het menu van je site; bestellingen verschijnen hier.'
+      visit: 'Bekijk de winkel'
+      done: 'klaar'
+      look: 'Bekijken'
+      open: 'Openen'
+      what:
+        business: 'Vul in wie je bent'
+        product: 'Voeg een product met een prijs toe'
+        delivery: 'Zeg hoe je bezorgt'
+        checkout: 'Zet een bestelpagina online'
+      why:
+        business: 'Je naam, adres en belastinggegevens, en het e-mailadres waar bestellingen gemeld worden.'
+        product: 'Een product met een prijs is te koop.'
+        delivery: 'Versturen of ophalen, en wat het kost.'
+        checkout: 'Wat klanten invullen en hoe ze betalen.'
     delivery:
       navigation: 'Bezorging'
       empty: 'Nog geen bezorgmethoden'
@@ -2658,6 +2678,8 @@ yiggle_hive:
       category: 'Winkel: producten in %name%'
       type: 'Winkel: producten van type %name%'
     withdrawal:
+      empty: 'Nog geen herroepingsformulier'
+      empty_next: 'In de EU moeten consumenten een aankoop online kunnen herroepen. Een nieuw formulier vraagt wat nodig is; zet het online.'
       navigation: 'Herroeping'
       settled: 'De herroeping is afgehandeld.'
       notice:
@@ -2668,6 +2690,8 @@ yiggle_hive:
         about: 'Dit gaat over bestelling %reference% van %name%. Je vindt hem onder Verkoop > Bestellingen.'
         no_order: 'Geen bestelling heeft dit nummer met dit e-mailadres. Zoek hem op onder Verkoop > Bestellingen en antwoord de klant.'
     checkout:
+      empty: 'Nog geen bestelpagina'
+      empty_next: 'Bezoekers kunnen een winkelwagen vullen, maar niet bestellen. Een nieuwe bestelpagina vraagt alles wat een bestelling nodig heeft; kies hoe ze betalen en zet hem online.'
       navigation: 'Afrekenen'
       cart_contents: 'De winkelwagen'
       cart:

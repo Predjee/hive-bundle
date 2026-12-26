@@ -46,7 +46,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
 
     private function addList(ViewCollection $views, string $key, FormKindInterface $kind): void
     {
-        $views->add($this->workspace->view(FormKindScreens::listView($key), '/form-kinds/' . $key, $kind->label(), FormKindScreens::addView($key), $key));
+        $views->add($this->workspace->view(FormKindScreens::listView($key), '/form-kinds/' . $key, $kind->label(), FormKindScreens::addView($key), $key, $kind->navigation()));
     }
 
     private function addAdd(ViewCollection $views, string $key): void

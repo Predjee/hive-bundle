@@ -24,5 +24,10 @@ interface PriceRepositoryInterface
      */
     public function histories(array $productIds, string $currency): array;
 
+    /**
+     * Whether any product ever got one.
+     */
+    public function hasAny(): bool;
+
     public function add(Price $price): void;
 }

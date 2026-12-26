@@ -58,6 +58,7 @@ test('an empty form and an empty filter get different empty states', () => {
 
   assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_VIEW, search: '' }), 'none');
   assert.equal(emptyStateOf({ rows: [], counts: some, chip: 'refunded', search: '' }), 'filtered');
+  assert.equal(emptyStateOf({ rows: [], counts: none, chip: 'to_do', search: '' }), 'none', 'A list that opens on another view than all.');
   assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_VIEW, search: 'x' }), 'filtered');
   assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_VIEW, search: '', filtering: true }), 'filtered');
   assert.equal(emptyStateOf({ rows: [{ id: 'a' }], counts: some, chip: ALL_VIEW, search: '' }), null);

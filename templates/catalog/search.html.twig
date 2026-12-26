@@ -1,4 +1,4 @@
-{#- The product search page. Override it as templates/bundles/YiggleHiveBundle/catalog/search.html.twig, or one of
+{#- The product search page, which shows every product until a visitor searches. Override it as templates/bundles/YiggleHiveBundle/catalog/search.html.twig, or one of
     its blocks; read `search` (a CatalogSearchPage). -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
@@ -6,11 +6,11 @@
 
 {% block catalog_element 'catalog_search' %}
 
-{% block title %}{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}{% endblock %}
+{% block title %}{{ (search.text ? 'yiggle_hive.catalog.search' : 'yiggle_hive.catalog.products')|trans({}, 'yiggle_hive') }}{% endblock %}
 
 {% block catalog_content %}
     <header class="{{ hive_class('catalog_header') }}">
-        {% block catalog_search_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
+        {% block catalog_search_title %}<h1 class="{{ hive_class('catalog_title') }}">{{ (search.text ? 'yiggle_hive.catalog.search' : 'yiggle_hive.catalog.products')|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
         {% block catalog_search_form %}<form class="{{ hive_class('catalog_search_form') }}" method="get" role="search" data-turbo-frame="hive-catalog-listing">
             <input class="{{ hive_class('catalog_input') }}" type="search" name="q" value="{{ search.text }}" aria-label="{{ 'yiggle_hive.catalog.search'|trans({}, 'yiggle_hive') }}" placeholder="{{ 'yiggle_hive.catalog.search_placeholder'|trans({}, 'yiggle_hive') }}">
             <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.catalog.search_button'|trans({}, 'yiggle_hive') }}</button>
@@ -23,6 +23,6 @@
         q: search.text,
         empty: search.text
             ? 'yiggle_hive.catalog.nothing_found'|trans({ '{text}': search.text }, 'yiggle_hive')
-            : 'yiggle_hive.catalog.search_hint'|trans({}, 'yiggle_hive'),
+            : 'yiggle_hive.catalog.no_products'|trans({}, 'yiggle_hive'),
     } only %}{% endblock %}
 {% endblock %}

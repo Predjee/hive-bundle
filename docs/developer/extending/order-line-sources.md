@@ -12,6 +12,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 |-------------|------|
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
 | `Ordering\Application\OrderLine\AnsweredOrderLinesInterface` | Implement it instead when the lines depend on the answers, such as goods the customer collects. |
+| `Ordering\Application\OrderLine\TaxedOrderLinesInterface` | Implement it too when your goods carry other rates than the standard one: the form overview then warns when the seller's country has no such rate. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
 | `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, price, item reference, description. |
 | `Ordering\Application\OrderLine\SourcePrice` | Its price: unit price in minor units, tax category, currency, supply kind, and whether VAT is in it. |

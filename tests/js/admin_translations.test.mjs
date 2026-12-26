@@ -111,6 +111,7 @@ const BUILT = {
   ),
   'assets/admin/shared/settings/SettingsIndex.js|MARKS[entry.mark]': each(matches('assets/admin/shared/settings/SettingsIndex.js', /\w+: '(mark_[a-z_]+)'/g), (mark) => `yiggle_hive.settings.${mark}`),
   ...Object.fromEntries(['title', 'outcome', 'confirm'].map((part) => [`assets/admin/shop/orders/OrderDeliveryDialog.js|\`${part}_\${kind}\``, each(['sent', 'ready'], (kind) => `yiggle_hive.shop.orders.dialog.${part}_${kind}`)])),
+  ...Object.fromEntries(['what', 'why'].map((part) => [`assets/admin/shop/orders/ShopStart.js|\`${part}.\${step.key}\``, each(matches('src/Shop/Application/Admin/Order/ShopStart.php', /self::step\('([a-z]+)'/g), (step) => `yiggle_hive.shop.start.${part}.${step}`)])),
   'assets/admin/shop/orders/OrdersView.js|`empty_chip.${store.chip}`': each(EMPTY_CHIPS, (chip) => `yiggle_hive.shop.orders.empty_chip.${chip}`),
   'assets/admin/submission/inbox/CancelDialog.js|options?.order === true ? `order.${key}` : key': each(
     matches('assets/admin/submission/inbox/CancelDialog.js', /'(title|record_stays|release_places|places_released|places_kept|no_places|mail|irreversible|confirm)'/g),

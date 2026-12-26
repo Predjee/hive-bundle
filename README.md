@@ -34,6 +34,7 @@ changes only come in a major release and are listed in
 
 ## Features
 
+- **Under way in minutes:** one installer, one command for the rights of a role, and a guide in the admin from an empty shop to the first order.
 - **Start from an example:** contact, a registration, a quote or a newsletter with its questions in place, or a copy of a
   form you have.
 - **Visual form builder:** steps as tabs, a searchable field list, settings next to the field, drag to reorder, a

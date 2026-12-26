@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\AnsweredOrderLinesInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
+use Yiggle\Hive\Ordering\Application\OrderLine\TaxedOrderLinesInterface;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shop\Application\Cart\CartLineView;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
@@ -27,7 +28,7 @@ use Yiggle\Hive\Shop\Domain\DeliveryWay;
  * @internal
  */
 #[AsOrderLineSource(self::KEY, kind: CheckoutFormKind::KEY)]
-final readonly class CartLineSource implements AnsweredOrderLinesInterface
+final readonly class CartLineSource implements AnsweredOrderLinesInterface, TaxedOrderLinesInterface
 {
     public const string KEY = 'shop_cart';
 
@@ -44,6 +45,12 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface
     public function lines(FormInterface $form): array
     {
         return $this->linesWith($form, []);
+    }
+
+    #[\Override]
+    public function taxCategories(): array
+    {
+        return $this->terms->taxCategories();
     }
 
     /**

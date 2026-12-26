@@ -1,3 +1,4 @@
+import { extendObservable, observable } from 'mobx';
 import { WorkspaceListStore } from '../../shared/workspace';
 import { listJson } from '../../shared/workspace/listResponse.js';
 import { TO_DO } from './orderListState';
@@ -10,11 +11,16 @@ const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpReques
 export default class OrderStore extends WorkspaceListStore {
   constructor() {
     super();
+    extendObservable(this, { start: [], productsUrl: '' }, { start: observable.ref });
     this.set({ chip: TO_DO });
   }
 
   fetchPage(query) {
-    return fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson);
+    return fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson).then((data) => {
+      this.set({ start: data.start ?? [], productsUrl: data.productsUrl ?? '' });
+
+      return data;
+    });
   }
 
   rowsOf(data) {

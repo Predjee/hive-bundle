@@ -221,7 +221,7 @@ class SettingsDocument extends React.Component {
         index: entries.length < 2 ? null : h(SettingsIndex, { entries, current: this.scrollSpy.current ?? entries[0]?.id, onJump: this.scrollSpy.jumpTo }),
         footer: this.canSave
           ? h(SaveBar, {
-            state: saveState(changed.size),
+            state: saveState(changed.size, !this.formStore.id),
             changedCount: changed.size,
             saving: this.formStore.saving,
             justSaved: this.feedback.justSaved,

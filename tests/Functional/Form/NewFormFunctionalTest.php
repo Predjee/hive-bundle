@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class NewFormFunctionalTest extends FunctionalTestCase
@@ -53,6 +54,22 @@ final class NewFormFunctionalTest extends FunctionalTestCase
         yield 'registration' => ['form.registration', 2, ['first_name', 'last_name', 'email', 'phone', 'remarks']];
         yield 'quote' => ['form.quote', 2, ['request', 'wanted_by', 'attachment', 'company', 'first_name', 'last_name', 'email', 'phone']];
         yield 'newsletter' => ['form.newsletter', 1, ['first_name', 'email', 'mail_consent']];
+    }
+
+    public function testTheBusinessHearsAboutTheSubmissionsOfANewForm(): void
+    {
+        self::assertSame([], $this->create([
+            'title' => 'Before anybody filled in the settings',
+        ])['receivers'] ?? []);
+
+        $settings = new ShopSettings();
+        $settings->changeInvoicing($settings->invoicing()->withInvoiceEmail('shop@example.test'));
+        $this->em->persist($settings);
+        $this->em->flush();
+
+        self::assertSame(['shop@example.test'], array_column($this->create([
+            'title' => 'New',
+        ])['receivers'], 'email'));
     }
 
     public function testAnEmptyFormHasNoSteps(): void

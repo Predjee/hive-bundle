@@ -54,6 +54,17 @@ final readonly class ProductChange
         return \array_key_exists($field, $this->fields);
     }
 
+    /**
+     * With this article number, for a product that was given none.
+     */
+    public function numbered(string $sku): self
+    {
+        return new self($this->locale, [
+            ...$this->fields,
+            'sku' => $sku,
+        ]);
+    }
+
     public function sku(): ?string
     {
         return ChangeFields::text($this->fields, 'sku');

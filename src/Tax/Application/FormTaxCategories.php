@@ -13,7 +13,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * Order lines of the form's kind are only known per order, so such a form may use every category.
+ * The kinds of tax the prices of a form can carry: its fixed amount, its fields and what its order lines sell.
  *
  * @internal
  */
@@ -31,11 +31,7 @@ final readonly class FormTaxCategories
      */
     public function of(FormInterface $form): array
     {
-        if ($this->lineSources->servesKind($form->getKind())) {
-            return TaxCategory::cases();
-        }
-
-        $categories = [...$this->ofFixedAmount($form), ...$this->onFields($form)];
+        $categories = [...$this->lineSources->taxCategoriesOf($form->getKind()), ...$this->ofFixedAmount($form), ...$this->onFields($form)];
 
         return array_values(array_filter(
             TaxCategory::cases(),

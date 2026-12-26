@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Ordering\Application\OrderLine\TaxedOrderLinesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\FormTaxCategories;
@@ -78,16 +79,27 @@ final class FormTaxCategoriesTest extends TestCase
         ])))->of($form));
     }
 
-    public function testAKindWithOrderLinesMayUseEveryKindOfVat(): void
+    public function testOrderLinesCarryWhatTheirSourceSaysAndElseTheStandardRate(): void
     {
-        $source = self::createStub(OrderLineSourceInterface::class);
+        self::assertSame([TaxCategory::Standard], self::ofSource(self::createStub(OrderLineSourceInterface::class)));
+
+        $taxed = self::createStub(TaxedOrderLinesInterface::class);
+        $taxed->method('taxCategories')->willReturn([TaxCategory::Reduced, TaxCategory::Standard, TaxCategory::Reduced]);
+        self::assertSame([TaxCategory::Standard, TaxCategory::Reduced], self::ofSource($taxed));
+    }
+
+    /**
+     * @return list<TaxCategory>
+     */
+    private static function ofSource(OrderLineSourceInterface $source): array
+    {
         $lines = new OrderLineSourceRegistry(new ServiceLocator([
             'cart' => static fn (): OrderLineSourceInterface => $source,
         ]), [
             'cart' => 'form',
         ]);
 
-        self::assertSame(TaxCategory::cases(), new FormTaxCategories(new OptionSourceRegistry(), $lines, new InMemoryFormPaymentSettings())->of(self::form([])));
+        return new FormTaxCategories(new OptionSourceRegistry(), $lines, new InMemoryFormPaymentSettings())->of(self::form([]));
     }
 
     /**

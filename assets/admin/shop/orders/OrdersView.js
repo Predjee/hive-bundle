@@ -14,17 +14,18 @@ import { shortMoment as moment } from '../../shared/moments';
 import { EMPTY_CHIPS, rowBadge, rowSummary } from './orderListState';
 import OrderBatchDialog from './OrderBatchDialog';
 import OrderStore from './OrderStore';
+import ShopStart from './ShopStart';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.shop.orders.${key}`, parameters);
 
-function emptyOf(store) {
+function emptyOf(store, onOpen) {
   const state = emptyStateOf({ rows: store.rows, counts: store.counts, chip: store.chip, search: store.trimmedSearch, filtering: false });
   if (state === null) {
     return null;
   }
   if (state === 'none') {
-    return h(WorkspaceEmpty, { message: t('empty'), next: t('empty_next') });
+    return store.start.length > 0 ? h(ShopStart, { steps: store.start, productsUrl: store.productsUrl, onOpen }) : h(WorkspaceEmpty, { message: t('empty'), next: t('empty_next') });
   }
   const message = store.trimmedSearch !== '' || !EMPTY_CHIPS.includes(store.chip) ? t('empty_search', { search: store.trimmedSearch }) : t(`empty_chip.${store.chip}`);
 
@@ -78,6 +79,8 @@ class OrdersView extends React.Component {
     this.store.load(1);
   });
 
+  open = (step) => this.props.router.navigate(step.view, step.attributes);
+
   get batch() {
     const isEditable = this.props.router.route.options.editable === true;
 
@@ -119,7 +122,7 @@ class OrdersView extends React.Component {
         label: t('list'),
         search: { id: 'hive-orders-search', label: t('search'), placeholder: t('search_placeholder') },
         chipsLabel: t('chips'),
-        empty: emptyOf(store),
+        empty: emptyOf(store, this.open),
         batch: this.batch,
       }, this.renderRows(selection.showsPane(hasRows))),
       pane: h(WorkspacePane, { selection, label: row?.customer ?? t('pane'), hint: t('pick_one'), hasRows },

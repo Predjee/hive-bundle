@@ -6,6 +6,12 @@
 The shop sells the products of the [catalogue](catalog/products.md). A developer switches it on with
 `yiggle_hive.shop.enabled`; it needs `catalog.enabled` and `commerce.enabled`, see [Configuration](configuration.md).
 
+## Start here
+
+*Sales > Orders* is empty at first and says what to do before the first order can come in: fill in who you are, add a product with a price, say how
+you deliver and set a checkout online. Each step opens where you do it and is ticked off when it is done. When all four are, *See the shop*
+opens the page with everything you sell. Put a link to that page in the menu of your site.
+
 ## Give a product a price
 
 1. Open the product under *Catalogue > Products* and fill in *Price*. A product with a price is for sale; without one

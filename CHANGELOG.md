@@ -11,6 +11,14 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **From an empty install to a first order.** *Sales > Orders* says what to do while there is no order: who you are, a product with a price, how you
+  deliver, a checkout online. Then it leads to the page with everything you sell.
+- `yiggle:hive:grant-rights` gives a role the rights of everything you switched on, so its menus show at once. `yiggle:hive:check` says when nobody
+  may see a part.
+- **Less to fill in.** A new product without an article number gets one from its name, and a new form mails the address of your business settings. Without a
+  shop, answer with your own `OrganisationMailboxInterface`.
+- A warning about a missing tax rate only comes when something you sell uses that rate. Your own order lines say so with `TaxedOrderLinesInterface`.
+- The product search shows every product until a visitor types something, under the title *Products*.
 - **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
   copies a form you have. Add your own examples with `FormTemplateInterface`.
 - **What fits my car?** Or my printer, my phone, my machine. Say per product what it fits, and visitors choose make, model and engine once: lists

@@ -109,7 +109,7 @@ final class InstallCommand extends Command
             'Run bin/console doctrine:migrations:migrate',
             'Run bin/console messenger:setup-transports, and keep bin/console messenger:consume async running',
             'Run bin/adminconsole sulu:admin:update-build; answer n when it asks to overwrite files',
-            'Give editors the Yiggle Hive rights under Settings > User roles; without them the menus stay hidden',
+            'Run bin/adminconsole yiggle:hive:grant-rights, or tick the rights of editors under Settings > User roles; without them the menus stay hidden',
             ...($plan->nextSteps ?? []),
             'Run bin/console yiggle:hive:check: every problem comes with its fix',
         ];

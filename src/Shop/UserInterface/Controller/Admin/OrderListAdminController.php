@@ -16,6 +16,7 @@ use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderList;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
+use Yiggle\Hive\Shop\Application\Admin\Order\ShopStart;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
@@ -30,6 +31,7 @@ final readonly class OrderListAdminController
 {
     public function __construct(
         private OrderList $orders,
+        private ShopStart $start,
         private FormAccessInterface $formAccess,
     ) {
     }
@@ -43,6 +45,8 @@ final readonly class OrderListAdminController
 
         return ListAnswer::page(ShopAdminKeys::RESOURCE_KEY_ORDERS, $result['rows'], $result['total'], $list, [
             'counts' => $result['counts'],
+            'start' => $list->search() === null && array_sum(array_column($result['counts'], 'count')) === 0 ? $this->start->steps() : [],
+            'productsUrl' => $this->start->productsUrl(),
         ]);
     }
 }

@@ -7,8 +7,10 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Mailer\MailerInterface;
+use Yiggle\Hive\Form\Application\Mail\OrganisationMailboxInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Ordering\Application\Business\BusinessMailbox;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
 use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
@@ -101,6 +103,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->alias(OrderLinesInterface::class, OrderLineSourceRegistry::class);
     $services->alias(BusinessProfileInterface::class, BusinessProfile::class);
+    $services->alias(OrganisationMailboxInterface::class, BusinessMailbox::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(OrderStoreInterface::class, OrderRepository::class);
     $services->alias(OrdersElsewhereInterface::class, OrdersElsewhereQuery::class);

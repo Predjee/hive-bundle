@@ -72,7 +72,8 @@ export function emptyStateOf({ rows, counts, chip, search, filtering = false }) 
   }
 
   const all = counts.find((count) => count.key === ALL_VIEW);
-  if (!search && !filtering && (chip === ALL_VIEW || !chip) && (all === undefined || all.count === 0)) {
+  const nothingAtAll = all === undefined ? chip === ALL_VIEW || !chip : all.count === 0;
+  if (!search && !filtering && nothingAtAll) {
     return 'none';
   }
 

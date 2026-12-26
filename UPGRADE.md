@@ -19,6 +19,8 @@ Coming from an earlier version, do the steps of every version in between.
    - `submission/flow/variants/card.html.twig` has a block `form_review` above the buttons: the order in full on a phone, instead of on top. It
      passes `reviews` to `_sidebar.html.twig`, which then leaves the bar at the bottom out. An override without it keeps the bar.
    - `catalog/_price.html.twig` has a block `price_unit`, and a content block in `form_theme.html.twig` can be folded.
+   - `catalog/search.html.twig` is titled *Products* until a visitor searches; `yiggle_hive.catalog.search_hint` is gone, as the page then shows
+     every product.
    - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.

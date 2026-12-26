@@ -19,6 +19,22 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
 
     private const string API = '/admin/api/hive/shop/orders';
 
+    public function testBeforeTheFirstOrderTheListSaysWhatToDo(): void
+    {
+        $todo = static fn (array $steps): array => array_column($steps, 'done', 'key');
+        self::assertSame([
+            'business' => false,
+            'product' => true,
+            'delivery' => false,
+            'checkout' => false,
+        ], $todo($this->load('to_do', '')['start']));
+
+        $this->checkout();
+        self::assertTrue($todo($this->load('to_do', '')['start'])['checkout']);
+        self::assertStringEndsWith('/_hive/en/catalog/search', $this->load('to_do', '')['productsUrl']);
+        self::assertSame([], $this->load('to_do', 'Jansen')['start'], 'A search that finds nothing is no new shop.');
+    }
+
     public function testAPaidOrderIsToSendUntilItIsSentWithAMailThatFollowsTheParcel(): void
     {
         $uuid = $this->place();
@@ -199,7 +215,7 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
     }
 
     /**
-     * @return array{_embedded: array{hive_shop_orders: list<array<string, string|null>>}, counts: list<array{key: string, count: int}>}
+     * @return array{_embedded: array{hive_shop_orders: list<array<string, string|null>>}, counts: list<array{key: string, count: int}>, start: list<array{key: string, done: bool}>, productsUrl: string}
      */
     private function load(string $chip, string $search): array
     {
@@ -208,7 +224,7 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
             'search' => $search,
         ]));
         self::assertResponseIsSuccessful();
-        /** @var array{_embedded: array{hive_shop_orders: list<array<string, string|null>>}, counts: list<array{key: string, count: int}>} */
+        /** @var array{_embedded: array{hive_shop_orders: list<array<string, string|null>>}, counts: list<array{key: string, count: int}>, start: list<array{key: string, done: bool}>, productsUrl: string} */
         return json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
     }
 

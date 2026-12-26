@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogItemNotFound;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormRecords;
 use Yiggle\Hive\Catalog\Application\Product\ProductWriter;
+use Yiggle\Hive\Catalog\Application\Product\SkuFromName;
 use Yiggle\Hive\Catalog\Domain\Event\ProductCreatedEvent;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
@@ -27,13 +28,14 @@ final readonly class CreateProductMessageHandler
         private ProductTypeRepositoryInterface $productTypes,
         private ProductWriter $writer,
         private ProductFormRecords $records,
+        private SkuFromName $numbers,
     ) {
     }
 
     public function __invoke(CreateProductMessage $message): Product
     {
         $productType = $this->productTypes->get($message->productTypeId) ?? throw CatalogItemNotFound::of('product type', $message->productTypeId);
-        $product = $this->writer->create($productType, $message->change);
+        $product = $this->writer->create($productType, $this->numbers->complete($productType, $message->change));
         $this->products->add($product);
         $this->records->save($product, $message->change, $message->form);
 

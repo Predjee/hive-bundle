@@ -153,7 +153,7 @@ other language, download it once:
 bin/adminconsole sulu:admin:download-language nl
 ```
 
-Rebuild the admin:
+Rebuild the admin (Sulu's build does not run with npm 12 yet; use npm 11 or older):
 
 ```bash
 bin/adminconsole sulu:admin:update-build
@@ -290,9 +290,11 @@ after every deploy.
 
 ## 8. Give editors access and build a first form
 
-1. In *Settings > User roles*, grant the *Yiggle Hive* permissions (see [Operating](operating.md#before-you-go-live)).
+1. Run `bin/adminconsole yiggle:hive:grant-rights` and choose the role of your editors, or grant the *Yiggle Hive* permissions yourself in
+   *Settings > User roles* (see [Operating](operating.md#before-you-go-live)). Editors who are logged in log in again.
 2. Open *Forms*, add a form, give it one step and one field on *Steps & fields*,
-   and set its *Status* to *Online* on *Settings*.
+   and set its *Status* to *Online* on *Settings*. Do you sell? *Sales > Orders* then says what to do first
+   ([Selling products](shop.md#start-here)).
 3. Add a form block to a page and select the form (see [Place a form on a page](#place-a-form-on-a-page)).
 
 Forms show up in Sulu's admin search by title and open their edit view. To find forms that existed before the bundle

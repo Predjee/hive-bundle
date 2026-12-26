@@ -79,6 +79,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Brand/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Help/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
+            __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Rights/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Admin/',
             __DIR__ . '/../../src/Shared/UserInterface/Admin/',
             __DIR__ . '/../../src/Shared/UserInterface/Controller/',
@@ -95,6 +96,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load('Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\', '../../src/Shared/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Brand\\', '../../src/Shared/Infrastructure/Sulu/Brand/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Help\\', '../../src/Shared/Infrastructure/Sulu/Help/');
+        $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Rights\\', '../../src/Shared/Infrastructure/Sulu/Rights/');
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Admin\\', '../../src/Shared/Infrastructure/Sulu/Admin/');
         // Read by the font choices of the house style through `service()`.
         $services->get(BrandFontValuesProvider::class)->public();

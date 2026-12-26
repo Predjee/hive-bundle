@@ -15,6 +15,8 @@
 
 ## Lifecycle mails
 
+A new form mails the organisation at the address that `Form\Application\Mail\OrganisationMailboxInterface` answers. With commerce on, that is the one of the business settings. Without it, implement the interface and alias it to your class; return `null` when you know none.
+
 Status mails come from `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder`, `payment_refunded` (sent once per refund) and, with invoices, `invoice_reminder` (sent once per reminder number); implement a provider to add mails for your own lifecycle states.
 
 ```php
