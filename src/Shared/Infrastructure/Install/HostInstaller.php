@@ -69,6 +69,17 @@ final readonly class HostInstaller
     }
 
     /**
+     * Sulu does not see a new file in `config/packages` until something it knows changed, so its cache would hide what was installed.
+     */
+    public function refresh(): void
+    {
+        $bundles = $this->projectDir . '/config/bundles.php';
+        if (is_file($bundles)) {
+            touch($bundles, time() + 1);
+        }
+    }
+
+    /**
      * @phpstan-impure reads, and on install writes, the host's files
      */
     public function controllers(bool $install): CheckResult

@@ -78,6 +78,7 @@ final class InstallCommand extends Command
         if ($plan !== null) {
             $results[] = $this->configuration->apply($plan->configuration);
         }
+        $this->installer->refresh();
         array_walk($results, static fn (CheckResult $result) => $io->writeln(self::line($result)));
         $io->section('Next steps');
         $io->listing(self::nextSteps($plan));
@@ -103,6 +104,7 @@ final class InstallCommand extends Command
     {
         return [
             'Set YIGGLE_HIVE_DEFAULT_FROM_EMAIL in .env.local',
+            'Outside development, clear both caches: bin/adminconsole cache:clear and bin/websiteconsole cache:clear',
             'Run bin/console doctrine:migrations:migrate',
             'Run bin/console messenger:setup-transports, and keep bin/console messenger:consume async running',
             'Run bin/adminconsole sulu:admin:update-build; answer n when it asks to overwrite files',
