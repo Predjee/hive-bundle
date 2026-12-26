@@ -17,7 +17,11 @@ const ALLOWLIST = {
         'this.containerTarget.insertAdjacentHTML("beforeend", html)',
     ],
     // The URL comes from the server, which only leaves for http(s); the controller checks the protocol again.
-    'controllers/submission/frame_exit_controller.js': [
+    'admin/shared/openSignedPage.js': [
+    'tab.location.href = url;',
+    "window.open(url, '_blank', 'noopener');",
+  ],
+  'controllers/submission/frame_exit_controller.js': [
         'window.location.assign(url.href)',
     ],
     // A blob: URL this page made from the invoice the bundle's own admin API rendered.
@@ -35,11 +39,7 @@ const ALLOWLIST = {
         'exportShown = () => window.location.assign(exportUrl(countQuery(this.scope, this.locale)));',
     ],
     // The preview link is signed by the bundle's own admin API, for its own website route.
-    'admin/form/FormPreviewToolbarAction.js': [
-        'tab.location.href = data.url;',
-        "window.open(data.url, '_blank', 'noopener');",
-    ],
-};
+  };
 
 const sinkLines = (source, isAdmin) =>
     source

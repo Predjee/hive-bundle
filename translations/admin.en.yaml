@@ -79,7 +79,6 @@ yiggle_hive:
     preview:
       button: 'Preview'
       save_first: 'Save your changes first; the preview shows the saved form.'
-      error: 'The preview could not be opened.'
     forms: 'Forms'
     list_empty: 'No forms yet'
     list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
@@ -376,6 +375,7 @@ yiggle_hive:
         admin: 'Mail to us'
         customer: 'Mail to the customer'
         payment_failed: 'Mail when the payment fails'
+        payment_request: 'Mail with a link to pay'
         payment_reminder: 'Payment reminder'
         invoice_reminder: 'Invoice reminder'
         payment_refunded: 'Mail when money is refunded'
@@ -433,6 +433,7 @@ yiggle_hive:
       section_payment: 'Payment mails'
       section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per submission. The refund mail is sent for every refund.'
       section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}{refunded, select, yes { · mail when money is refunded} other {}}'
+      payment_request_mail: 'Mail with a link to pay, when you fill in the form for a customer'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
       payment_reminder_after: 'Remind after (hours)'
@@ -734,6 +735,9 @@ yiggle_hive:
     save_failed_one: 'Not saved: this field is not right yet.'
     load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
+    assisted:
+      button: 'Fill in for somebody'
+      not_online: 'This form is not online. Set it online first under Settings.'
     export:
       period_invalid: 'The end date is before the start date.'
       preparing: "Export is being prepared, the download will start once it's ready."
@@ -891,6 +895,8 @@ yiggle_hive:
         not_finished: 'Only paid or free submissions get a confirmation.'
         error: 'The confirmation could not be sent. Please try again later.'
       detail:
+        entered_by: 'Entered by %name%, for the customer.'
+        entered_by_somebody: 'Entered by an administrator, for the customer.'
         current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
         over_limit: 'Paid after the places were taken: this submission takes one place more than there are.|Paid after the places were taken: this submission takes %count% places more than there are.'
         reference: Reference
@@ -920,6 +926,8 @@ yiggle_hive:
         line_refunded: Refunded
         line_refunded_count: '%refunded% of %quantity% refunded'
         notice:
+          payment_asked: 'Not paid yet. The customer gets a mail with a link to pay.'
+          payment_link: 'Open the payment page'
           awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
           payment_failed: 'The payment failed.'
           payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
@@ -955,6 +963,7 @@ yiggle_hive:
         admin_notification: 'Mail to your organisation sent'
         confirmation: 'Confirmation sent'
         payment_failed: 'Payment failed mail sent'
+        payment_request: 'Mail with a link to pay sent'
         payment_reminder: 'Payment reminder sent'
         invoice_reminder: 'Invoice reminder sent'
         einvoice_by_mail: 'E-invoice sent by mail'
@@ -2323,6 +2332,7 @@ yiggle_hive:
       mail:
         confirmation: 'Confirmations sent'
         payment_failed: 'Payment failed mails'
+        payment_request: 'Mails with a link to pay'
         payment_reminder: 'Payment reminders'
         invoice_reminder: 'Invoice reminders'
         einvoice_by_mail: 'E-invoices by mail'
@@ -2342,6 +2352,7 @@ yiggle_hive:
     message:
       confirmation: 'Confirmation after submitting'
       payment_failed: 'Payment failed mail'
+      payment_request: 'Mail with a link to pay'
       payment_reminder: 'Payment reminder'
       invoice_reminder: 'Invoice reminder'
       einvoice_by_mail: 'E-invoice by mail'
@@ -2665,6 +2676,8 @@ yiggle_hive:
       order_ready_subject_info: 'Empty: "Your order is ready for you", in the language of the form.'
       order_ready_text_info: 'Empty: a standard text. A good place for your address and opening hours.'
     orders:
+      new: 'New order'
+      no_checkout: 'Set a checkout online first, under Sales.'
       batch:
         slips: 'Packing slips'
         action: 'Sent or ready'

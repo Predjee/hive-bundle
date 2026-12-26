@@ -11,6 +11,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Orders by phone.** *New order* above the orders opens the shop for a customer: choose products, fill in the checkout, and say whether they get a link to
+  pay by mail or pay outside the site. *Fill in for somebody* above the submissions does the same for any form. Afterwards you are back in the admin,
+  where it says who entered it.
 - **Changing a form while visitors use it.** *Save, not live yet* keeps your change in the preview until you press *Publish*. *Versions* shows what visitors
   got before, when and by whom, and puts one back. An API client saves with `?action=draft` or `?action=publish`; without it a save goes live as before.
 - **From an empty install to a first order.** *Sales > Orders* says what to do while there is no order: who you are, a product with a price, how you

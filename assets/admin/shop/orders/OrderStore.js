@@ -11,13 +11,13 @@ const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpReques
 export default class OrderStore extends WorkspaceListStore {
   constructor() {
     super();
-    extendObservable(this, { start: [], productsUrl: '' }, { start: observable.ref });
+    extendObservable(this, { start: [], productsUrl: '', checkout: null }, { start: observable.ref });
     this.set({ chip: TO_DO });
   }
 
   fetchPage(query) {
     return fetch(`${ENDPOINT}?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(listJson).then((data) => {
-      this.set({ start: data.start ?? [], productsUrl: data.productsUrl ?? '' });
+      this.set({ start: data.start ?? [], productsUrl: data.productsUrl ?? '', checkout: data.checkout ?? null });
 
       return data;
     });

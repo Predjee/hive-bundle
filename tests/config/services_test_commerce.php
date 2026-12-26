@@ -35,6 +35,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\AskedPaymentDetailContributor;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentMoneySection;
@@ -99,6 +100,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentMailsSection::class)
         ->tag(FormSettingsSectionInterface::class);
     $services->set(PaymentMoneySection::class);
+    $services->set(AskedPaymentDetailContributor::class);
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionSectionsInterface::class)
         ->tag(SubmissionTimelineInterface::class);

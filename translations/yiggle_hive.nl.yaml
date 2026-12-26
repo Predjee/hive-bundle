@@ -135,6 +135,9 @@ yiggle_hive:
       'yes': Ja
       'no': Nee
   submission:
+    assisted:
+      label: 'Voor een klant.'
+      notice: 'Je vult dit in voor iemand anders. Daarna kom je terug in de admin.'
     preview:
       title: 'Voorbeeld: %title%'
       label: 'Voorbeeld'
@@ -201,6 +204,9 @@ yiggle_hive:
       help: 'Heb je een kortingscode? Vul die hier in.'
     payment_method:
       label: 'Hoe betaal je?'
+      label_for_customer: 'Hoe betaalt de klant?'
+      mail_a_link: 'Met een betaallink, die de klant per mail krijgt'
+      outside_the_site: 'Buiten de site: al betaald, of later per overboeking of contant'
       help: 'Betalen na de factuur is voor bedrijven: vul je bedrijfsnaam en btw-nummer in.'
       online: 'Online, nu'
       offline: 'Per overboeking, na ontvangst van de factuur'
@@ -310,6 +316,9 @@ yiggle_hive:
       order_ready:
         subject: 'Je bestelling ligt klaar'
         text: 'Je bestelling ligt klaar. Je kunt hem komen ophalen.'
+      payment_request:
+        subject: 'Je kunt nu betalen'
+        text: 'We hebben %form% voor je ingevuld. Met de knop hieronder kun je betalen.'
       payment_failed:
         subject: 'Je betaling is niet gelukt'
         text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je inzending is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'

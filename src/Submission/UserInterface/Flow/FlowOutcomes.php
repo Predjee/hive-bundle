@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcome;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcomeType;
+use Yiggle\Hive\Submission\UserInterface\Assisted\AssistedEntry;
 
 /**
  * What the visitor sees once the form is sent: the step with the reason it was refused, or where they go next.
@@ -26,6 +27,7 @@ final readonly class FlowOutcomes
         private FlowReturnUrl $returnUrl,
         private FlowPages $pages,
         private LoggerInterface $logger = new NullLogger(),
+        private ?AssistedEntry $assisted = null,
     ) {
     }
 
@@ -55,6 +57,12 @@ final readonly class FlowOutcomes
 
     public function finished(Request $request, FormInterface $hiveForm, CompletionOutcome $outcome): SubmissionFlowResult
     {
+        // An editor goes back to the admin, to what they just filled in.
+        $entered = $this->assisted?->takeFinished($request, $hiveForm->getUuid());
+        if ($entered !== null) {
+            return SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, \sprintf('%s/admin/#/forms/%s/submissions?submission=%s', $request->getSchemeAndHttpHost(), $hiveForm->getUuid(), $entered));
+        }
+
         return match ($outcome->type) {
             CompletionOutcomeType::Held => $this->endStates->held($request, $hiveForm) ?? SubmissionFlowResult::notFound(),
             CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $outcome->redirectUrl),

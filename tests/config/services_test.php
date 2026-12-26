@@ -104,6 +104,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\AssistedEntryLinkController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
@@ -382,6 +383,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(FieldUsageAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(OptionPlacesAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(AssistedEntryLinkController::class)
         ->tag('controller.service_arguments');
     $services->set(FormPreviewLinkController::class)
         ->tag('controller.service_arguments');

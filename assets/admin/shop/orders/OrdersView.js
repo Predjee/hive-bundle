@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { action, extendObservable } from 'mobx';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
+import openSignedPage from '../../shared/openSignedPage';
 import { sendForJson } from '../../shared/request';
 import { withHelp } from '../../shared/help';
 import { interfaceLocale } from '../../shared/interfaceLocale';
@@ -79,6 +80,14 @@ class OrdersView extends React.Component {
     this.store.load(1);
   });
 
+  orderForCustomer = () => {
+    if (this.store.checkout === null) {
+      snackbarStore.add({ type: 'warning', text: t('no_checkout') }, 6000);
+      return;
+    }
+    openSignedPage(`/admin/api/hive/forms/${encodeURIComponent(this.store.checkout)}/entry-link`);
+  };
+
   open = (step) => this.props.router.navigate(step.view, step.attributes);
 
   get batch() {
@@ -131,4 +140,10 @@ class OrdersView extends React.Component {
   }
 }
 
-export default withHelp(observer(OrdersView), () => ({ items: [] }));
+export default withHelp(observer(OrdersView), function () {
+  return {
+    items: this.props.router.route.options.editable === true
+      ? [{ type: 'button', label: t('new'), icon: 'su-plus-circle', onClick: this.orderForCustomer }]
+      : [],
+  };
+});

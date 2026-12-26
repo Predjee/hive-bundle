@@ -85,6 +85,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Help/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Rights/',
+            __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Security/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Admin/',
             __DIR__ . '/../../src/Shared/UserInterface/Admin/',
             __DIR__ . '/../../src/Shared/UserInterface/Controller/',

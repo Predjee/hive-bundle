@@ -31,7 +31,7 @@ final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterf
 
     /**
      * The refund mail once money went back; the others while the submission awaits payment and its latest attempt has a
-     * matching status.
+     * matching status, or none was made and the mail asks for the first.
      */
     #[\Override]
     public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
@@ -45,6 +45,6 @@ final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterf
 
         $payment = $this->payments->latestOf($submission);
 
-        return $payment !== null && $type->appliesTo($payment->getStatus());
+        return $payment === null ? $type->asksBeforeAnyPayment() : $type->appliesTo($payment->getStatus());
     }
 }

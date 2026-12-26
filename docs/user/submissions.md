@@ -56,6 +56,12 @@ When nobody filled in the form yet, the inbox says so and what gets the first an
 *Put online* opens its settings; when it is online, the inbox names the pages that show it, or says that no page shows
 it yet. The discount code lists likewise offer *Add* when they are empty.
 
+## Fill in a form for somebody
+
+Somebody registers by phone or on paper? *Fill in for somebody* in the toolbar opens the form in a new tab. Fill it in as they would and send it: they get
+the confirmation, a paid form asks whether they get a link to pay or pay outside the site, and you are back at the submission, which says who entered it.
+The form has to be online, and places and closing dates count as for everybody. It needs the right to change submissions.
+
 ## Following up
 
 Some forms ask someone in your organisation to act on each submission: call a person back, send a quote. Turn on

@@ -21,7 +21,7 @@ final class LifecycleMailTypeRegistryTest extends TestCase
     {
         $registry = new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments())]);
 
-        self::assertSame(['payment_failed', 'payment_reminder', 'payment_refunded'], array_keys($registry->all()));
+        self::assertSame(['payment_request', 'payment_failed', 'payment_reminder', 'payment_refunded'], array_keys($registry->all()));
         self::assertSame(StatusMailType::PaymentReminder, $registry->get('payment_reminder'));
         self::assertTrue(StatusMailType::PaymentReminder->isDelayed());
         self::assertFalse(StatusMailType::PaymentFailed->isDelayed());
@@ -36,7 +36,7 @@ final class LifecycleMailTypeRegistryTest extends TestCase
     public function testDuplicateKeysAreRejected(): void
     {
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('"payment_failed" is registered twice');
+        $this->expectExceptionMessage('"payment_request" is registered twice');
 
         new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments()), new PaymentMailTypes(new InMemorySubmissionPayments())])->all();
     }

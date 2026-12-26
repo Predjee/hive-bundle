@@ -18,6 +18,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 #[ORM\UniqueConstraint(name: 'hive_submission_reference', columns: ['reference'])]
 final class Submission implements SubmissionInterface
 {
+    use EnteredForSomebody;
+
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;

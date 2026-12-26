@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds four columns and four tables,
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds five columns and four tables,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there. Then run
@@ -36,6 +36,7 @@ Coming from an earlier version, do the steps of every version in between.
      `yiggle_hive.catalog.*`.
    - `notification/mail/form_mail.html.twig` and its `.txt.twig` show what payments, the shop and the account add with `hive_mail_parts()`. An
      override that writes those lines itself keeps working.
+   - `submission/flow/_widget.html.twig` says above a form that an editor fills it in for a customer, with `hive_fills_in_for_somebody()`.
    - `submission/form/form_theme.html.twig` has a block `hive_known_answer_row`; a form theme of your own that does not extend it needs one.
    - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
      `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.

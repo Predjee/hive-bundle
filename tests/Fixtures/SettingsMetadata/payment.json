@@ -520,6 +520,48 @@
                 "defaultType": null,
                 "options": [],
                 "types": []
+            },
+            {
+                "name": "requestMailHeading",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.payment_request_mail",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "(pricedFields == true || fixedAmount > 0) && paymentMode == \"online\"",
+                "disabledCondition": null,
+                "type": "hive_view_link",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "requestMailSubject",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.status_subject",
+                "description": "yiggle_hive.form.email.status_subject_info",
+                "colspan": 12,
+                "visibleCondition": "(pricedFields == true || fixedAmount > 0) && paymentMode == \"online\"",
+                "disabledCondition": null,
+                "type": "hive_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "requestMailText",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.status_text",
+                "description": "yiggle_hive.form.email.status_text_info",
+                "colspan": 12,
+                "visibleCondition": "(pricedFields == true || fixedAmount > 0) && paymentMode == \"online\"",
+                "disabledCondition": null,
+                "type": "hive_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
             }
         ]
     },

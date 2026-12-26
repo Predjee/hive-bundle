@@ -9,6 +9,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderPaymentMethod;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Submission\Application\Assisted\AssistedEntryInterface;
 
 /**
  * An offline form's orders are always paid offline; on an online form the visitor may choose transfer only where the
@@ -22,12 +23,21 @@ final readonly class PaymentMethodChoice
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
+        private ?AssistedEntryInterface $assisted = null,
     ) {
+    }
+
+    /**
+     * An editor who fills in the form for a customer decides how they pay: no rule for visitors limits that.
+     */
+    public function isUpToAnEditor(FormInterface $form): bool
+    {
+        return $this->settings->settingsFor($form)->getPaymentMode() === PaymentMode::Online && $this->assisted?->editorOf($form->getUuid()) !== null;
     }
 
     public function offersTransfer(FormInterface $form): bool
     {
-        return $this->settings->settingsFor($form)->allowsBusinessTransfer();
+        return $this->settings->settingsFor($form)->allowsBusinessTransfer() || $this->isUpToAnEditor($form);
     }
 
     /**
@@ -35,7 +45,7 @@ final readonly class PaymentMethodChoice
      */
     public function offersTransferToEveryone(FormInterface $form): bool
     {
-        return $this->offersTransfer($form) && $this->settings->settingsFor($form)->getTransfer()->toEveryone;
+        return $this->offersTransfer($form) && ($this->settings->settingsFor($form)->getTransfer()->toEveryone || $this->isUpToAnEditor($form));
     }
 
     /**
@@ -46,20 +56,17 @@ final readonly class PaymentMethodChoice
         $settings = $this->settings->settingsFor($form);
         $limit = $settings->getTransfer()->upToMinor;
 
-        return $limit === null ? null : new Money($limit, $settings->getCurrency());
+        return $limit === null || $this->isUpToAnEditor($form) ? null : new Money($limit, $settings->getCurrency());
     }
 
     /**
-     * @param array<string, mixed> $data answers keyed by step uuid
+     * @param array<string, mixed> $data answers keyed by step uuid, as {@see PaymentMethodProcessor} leaves them
      */
     public function chosen(FormInterface $form, array $data): OrderPaymentMethod
     {
         $settings = $this->settings->settingsFor($form);
         if ($settings->getPaymentMode() === PaymentMode::Offline) {
             return OrderPaymentMethod::Offline;
-        }
-        if (! $settings->allowsBusinessTransfer()) {
-            return OrderPaymentMethod::Online;
         }
 
         return self::answer($data) === OrderPaymentMethod::Offline ? OrderPaymentMethod::Offline : OrderPaymentMethod::Online;

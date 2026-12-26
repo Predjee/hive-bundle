@@ -11,7 +11,9 @@ use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentMethodChoice;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Payment\Application\PaymentReminders;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
 
 /**
  * Its status processor only reads in-memory payments.
@@ -33,6 +35,6 @@ trait BuildsPaymentCompletionGate
             $this->createStub(MessageBusInterface::class),
             $payments,
             new PaymentMailTypes($payments),
-        ), new PaymentMethodChoice($settings));
+        ), new PaymentMethodChoice($settings), new PaymentReminders(new RecordingBus()));
     }
 }

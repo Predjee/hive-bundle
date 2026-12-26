@@ -193,6 +193,22 @@ refunded is no longer to do. Cancelling or refunding asks whether the products g
 A payment can arrive after somebody else bought the last one. The order then says which product is short. Send it later,
 or refund it.
 
+### Order for a customer on the phone
+
+*New order* in the toolbar of *Sales > Orders* opens the shop in a new tab with an empty cart. Choose products and fill in the checkout as the customer
+would; the bar above it says you do it for a customer. Your own rules apply, such as what is in stock and where you deliver. A captcha and the limits
+on how often somebody can order do not.
+
+The last step asks how the customer pays, when the checkout takes online payments:
+
+- **With a link to pay.** The customer gets a mail with it. Until they pay, the order stands under *Not paid*, with the same link beside it to send in
+  another way. Its units are kept for them as long as for any payment, and looked at again when they open the link. Change the words of the mail under
+  *Payment > Payment mails* of the checkout.
+- **Outside the site.** Paid already, or later by transfer or cash. Record the money on the order as usual.
+
+Then you are back in the admin at the order, which says who entered it. One click on *New order* is for one order. It needs the right to change
+submissions.
+
 ### When the order is in another system too
 
 A developer can connect the system you already use, such as WooCommerce, Shopify or an ERP. Every order then goes there by itself, and

@@ -100,7 +100,7 @@ final class PaymentMethodProcessorTest extends TestCase
         $data = $this->processor()->process($this->form, $this->answers(null, null, 'offline'));
 
         self::assertArrayNotHasKey(self::TRANSFER, $data['step']);
-        self::assertSame(OrderPaymentMethod::Online, $this->choice()->chosen($this->form, $this->answers(null, null, 'offline')));
+        self::assertSame(OrderPaymentMethod::Online, $this->choice()->chosen($this->form, $data));
     }
 
     public function testChoosingOnlineKeepsNothing(): void

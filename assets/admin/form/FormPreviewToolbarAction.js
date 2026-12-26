@@ -1,6 +1,7 @@
 import { AbstractFormToolbarAction } from 'sulu-admin-bundle/views';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
+import openSignedPage from '../shared/openSignedPage';
 
 const t = (key) => translate(`yiggle_hive.form.preview.${key}`);
 
@@ -26,28 +27,7 @@ export default class FormPreviewToolbarAction extends AbstractFormToolbarAction 
       return;
     }
 
-    // Opened before the request, so pop-up blockers treat it as a direct result of the click.
-    const tab = window.open('', '_blank');
-    fetch(`/admin/api/hive/forms/${encodeURIComponent(id)}/preview-link`, {
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(t('error')))))
-      .then((data) => {
-        if (!data?.url) {
-          throw new Error(t('error'));
-        }
-        if (tab) {
-          tab.opener = null;
-          tab.location.href = data.url;
-        } else {
-          window.open(data.url, '_blank', 'noopener');
-        }
-      })
-      .catch((error) => {
-        tab?.close();
-        this.notify('error', error.message);
-      });
+    openSignedPage(`/admin/api/hive/forms/${encodeURIComponent(id)}/preview-link`);
   }
 
   getToolbarItemConfig() {

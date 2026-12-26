@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -18,6 +19,8 @@ use Yiggle\Hive\Shop\Application\Admin\Order\OrderList;
 use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
 use Yiggle\Hive\Shop\Application\Admin\Order\ShopStart;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
+use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -33,6 +36,9 @@ final readonly class OrderListAdminController
         private OrderList $orders,
         private ShopStart $start,
         private FormAccessInterface $formAccess,
+        private ShopFormsInterface $forms,
+        #[Autowire(param: 'yiggle_hive.shop.selling')]
+        private bool $selling = true,
     ) {
     }
 
@@ -47,6 +53,8 @@ final readonly class OrderListAdminController
             'counts' => $result['counts'],
             'start' => $list->search() === null && array_sum(array_column($result['counts'], 'count')) === 0 ? $this->start->steps() : [],
             'productsUrl' => $this->start->productsUrl(),
+            // What an editor orders with for a customer.
+            'checkout' => $this->selling ? $this->forms->idFor(CheckoutFormKind::KEY, $request->getLocale()) : null,
         ]);
     }
 }

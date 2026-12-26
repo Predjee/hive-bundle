@@ -135,6 +135,9 @@ yiggle_hive:
       'yes': 'Yes'
       'no': 'No'
   submission:
+    assisted:
+      label: 'For a customer.'
+      notice: 'You fill this in for somebody else. After it you are back in the admin.'
     preview:
       title: 'Preview: %title%'
       label: 'Preview'
@@ -201,6 +204,9 @@ yiggle_hive:
       help: 'Have a discount code? Enter it here.'
     payment_method:
       label: 'How do you pay?'
+      label_for_customer: 'How does the customer pay?'
+      mail_a_link: 'With a link to pay, which the customer gets by mail'
+      outside_the_site: 'Outside the site: paid already, or later by transfer or cash'
       help: 'Paying after the invoice is for businesses: fill in your company name and VAT number.'
       online: 'Online, now'
       offline: 'By bank transfer, after receiving the invoice'
@@ -310,6 +316,9 @@ yiggle_hive:
       order_ready:
         subject: 'Your order is ready for you'
         text: 'Your order is ready. You can come and collect it.'
+      payment_request:
+        subject: 'You can pay now'
+        text: 'We filled in %form% for you. Pay with the button below.'
       payment_failed:
         subject: 'Your payment did not go through'
         text: 'Your payment for %form% failed or was cancelled, so your submission is not complete yet. Use the button below to pay.'

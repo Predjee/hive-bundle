@@ -23,6 +23,15 @@ final readonly class PaymentReminders
     ) {
     }
 
+    /**
+     * Asks a customer who was not on the site to pay, and reminds them as usual.
+     */
+    public function ask(FormInterface $form, SubmissionInterface $submission): void
+    {
+        $this->bus->dispatch(new SendStatusMail($submission->getUuid(), StatusMailType::PaymentRequest->value));
+        $this->schedule($form, $submission);
+    }
+
     public function schedule(FormInterface $form, SubmissionInterface $submission): void
     {
         $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);

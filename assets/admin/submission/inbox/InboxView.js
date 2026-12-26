@@ -4,6 +4,7 @@ import { observer } from 'mobx-react';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { withHelp } from '../../shared/help';
+import openSignedPage from '../../shared/openSignedPage';
 import { requestOpen } from '../../shared/sectionRequest';
 import { ConsequenceDialog } from '../../shared/ui';
 import { RowMarks, Workspace, WorkspacePane, WorkspaceRows, WorkspaceSelection, nextAfterRemoval } from '../../shared/workspace';
@@ -170,6 +171,9 @@ class InboxView extends React.Component {
 
 export default withHelp(observer(InboxView), function () {
   const items = [];
+  if (this.options.editable) {
+    items.push({ type: 'button', label: translate('yiggle_hive.submission.assisted.button'), icon: 'su-plus-circle', onClick: () => openSignedPage(`/admin/api/hive/forms/${encodeURIComponent(this.formId)}/entry-link`) });
+  }
   if (this.options.exportable) {
     items.push({ type: 'button', label: t('download_list'), icon: 'su-download', loading: this.exporting, disabled: this.exporting, onClick: () => this.set({ exportOpen: true }) });
   }

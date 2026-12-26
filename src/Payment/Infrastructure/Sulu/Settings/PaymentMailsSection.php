@@ -20,6 +20,8 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class PaymentMailsSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    private const string REQUEST = 'requestMail';
+
     private const string FAILED = 'failedMail';
 
     private const string REMINDER = 'reminderMail';
@@ -39,6 +41,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
             ...StatusMailFields::payloadKeys(self::FAILED),
             ...StatusMailFields::payloadKeys(self::REMINDER),
             ...StatusMailFields::payloadKeys(self::REFUNDED),
+            ...StatusMailFields::payloadKeys(self::REQUEST),
         ];
     }
 
@@ -66,7 +69,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $section->title('yiggle_hive.form.email.section_payment')
             ->help('yiggle_hive.form.email.section_payment_info');
 
-        [$failed, $reminder, $refunded] = self::mails();
+        [$failed, $reminder, $refunded, $request] = self::mails();
         $section->switch($failed->enabledKey(), 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
         $failed->build($section, PaymentConditions::ONLINE);
 
@@ -77,6 +80,9 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
 
         $section->switch($refunded->enabledKey(), 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
         $refunded->build($section, PaymentConditions::ONLINE, 'yiggle_hive.form.email.refund_text_info');
+
+        $section->field(self::REQUEST . 'Heading', 'hive_view_link', 'yiggle_hive.form.email.payment_request_mail')->visibleIf(PaymentConditions::ONLINE);
+        $request->build($section, PaymentConditions::ONLINE);
     }
 
     #[\Override]
@@ -109,7 +115,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     }
 
     /**
-     * @return array{StatusMailFields, StatusMailFields, StatusMailFields} payment failed, reminder and refunded
+     * @return array{StatusMailFields, StatusMailFields, StatusMailFields, StatusMailFields} payment failed, reminder, refunded and request
      */
     private static function mails(): array
     {
@@ -117,6 +123,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
             new StatusMailFields(StatusMailType::PaymentFailed, self::FAILED),
             new StatusMailFields(StatusMailType::PaymentReminder, self::REMINDER),
             new StatusMailFields(StatusMailType::PaymentRefunded, self::REFUNDED),
+            new StatusMailFields(StatusMailType::PaymentRequest, self::REQUEST),
         ];
     }
 }

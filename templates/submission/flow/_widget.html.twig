@@ -1,4 +1,10 @@
 <div data-controller="yiggle--hive-bundle--step-focus" data-action="turbo:frame-render->yiggle--hive-bundle--step-focus#render">
+    {% if hive_fills_in_for_somebody(formId) %}
+        <p class="{{ hive_class('preview_banner') }}" role="status">
+            <strong>{{ 'yiggle_hive.submission.assisted.label'|trans({}, 'yiggle_hive') }}</strong>
+            {{ 'yiggle_hive.submission.assisted.notice'|trans({}, 'yiggle_hive') }}
+        </p>
+    {% endif %}
     <turbo-frame id="hive-frame-{{ formId }}">
         {% include '@YiggleHive/submission/flow/_widget_inner.html.twig' with {
             hiveForm: hiveForm,

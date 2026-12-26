@@ -12,7 +12,8 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * 0.14 to 1.0 in one migration, as every release ships at most one: a property of the catalogue that visitors do not see,
- * sales, the forms of a discount as rows instead of a list in a column, and the versions of a form.
+ * sales, the forms of a discount as rows instead of a list in a column, the versions of a form, and
+ * who filled in a form for somebody else.
  *
  * @phpstan-import-type TableSpec from MigrationSchema
  */
@@ -21,6 +22,8 @@ final class Version20280501120000 extends AbstractMigration
     private const string PROPERTIES = 'hive_catalog_attributes';
 
     private const string FORMS = 'hive_forms';
+
+    private const string SUBMISSIONS = 'hive_submission';
 
     private const string VERSIONS = 'hive_form_versions';
 
@@ -119,7 +122,7 @@ final class Version20280501120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 1.0: properties visitors do not see, sales, the forms of a discount, and the versions of a form.';
+        return 'Yiggle Hive 1.0: properties visitors do not see, sales, the forms of a discount, the versions of a form, and who filled one in.';
     }
 
     #[\Override]
@@ -141,6 +144,14 @@ final class Version20280501120000 extends AbstractMigration
         }
         if (! $schema->hasTable(self::VERSIONS)) {
             $to = MigrationSchema::withTables($to, self::VERSION_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));
+        }
+        if (! $schema->getTable(self::SUBMISSIONS)->hasColumn('entered_by')) {
+            $to = MigrationSchema::withColumns($to, self::SUBMISSIONS, [
+                'entered_by' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
+            ]);
         }
         if (! $schema->getTable(self::FORMS)->hasColumn('changes_waiting')) {
             $to = MigrationSchema::withColumns($to, self::FORMS, [

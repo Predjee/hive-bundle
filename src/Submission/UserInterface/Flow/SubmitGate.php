@@ -9,6 +9,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\Assisted\AssistedEntryInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaCheck;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
@@ -23,11 +24,15 @@ final readonly class SubmitGate
         private CaptchaCheck $captcha,
         private ?SpamGuard $spamGuard = null,
         private LoggerInterface $logger = new NullLogger(),
+        private ?AssistedEntryInterface $assisted = null,
     ) {
     }
 
     public function admits(Request $request, string $formId): bool
     {
+        if ($this->isAssisted($formId)) {
+            return true;
+        }
         $this->spamGuard?->observe($request, $formId);
         if ($request->isMethod('POST') && $this->spamGuard?->isLimited($request) === true) {
             $this->logRateLimited($request, $formId);
@@ -41,6 +46,9 @@ final readonly class SubmitGate
     public function verdict(Request $request, FormInterface $form): SubmitVerdict
     {
         $formId = $form->getUuid();
+        if ($this->isAssisted($formId)) {
+            return SubmitVerdict::Accepted;
+        }
         if (! $this->passesCaptcha($request, $form)) {
             $this->logger->warning('Yiggle Hive: captcha failed, submission not processed.', [
                 'form' => $formId,
@@ -61,6 +69,14 @@ final readonly class SubmitGate
         }
 
         return SubmitVerdict::Accepted;
+    }
+
+    /**
+     * An editor who takes one call after the other is no bot.
+     */
+    private function isAssisted(string $formId): bool
+    {
+        return $this->assisted?->editorOf($formId) !== null;
     }
 
     private function isSpam(Request $request, string $formId): bool

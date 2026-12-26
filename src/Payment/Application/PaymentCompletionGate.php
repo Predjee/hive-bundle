@@ -12,6 +12,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -24,6 +25,7 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private PaymentStatusProcessor $statusProcessor,
         private PaymentMethodChoice $methods,
+        private PaymentReminders $mails,
     ) {
     }
 
@@ -34,8 +36,17 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
             && $this->methods->chosen($form, $submission->getData()) === OrderPaymentMethod::Online;
     }
 
-    public function start(FormInterface $form, SubmissionInterface $submission): string
+    /**
+     * When an editor filled in the form, the customer pays from a link in a mail; the payment starts there.
+     */
+    public function start(FormInterface $form, SubmissionInterface $submission): ?string
     {
+        if (Submission::of($submission)->getEnteredBy() !== null) {
+            $this->mails->ask($form, $submission);
+
+            return null;
+        }
+
         try {
             return $this->paymentInitiator->startPayment($form, $submission);
         } catch (\Throwable $e) {

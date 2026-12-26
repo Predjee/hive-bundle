@@ -11,6 +11,7 @@ const MAIL_TEXTS = {
   customer: ['customerSubject', 'mailTextCustomer'],
   payment_failed: ['failedMailSubject', 'failedMailText'],
   payment_reminder: ['reminderMailSubject', 'reminderMailText'],
+  payment_request: ['requestMailSubject', 'requestMailText'],
   payment_refunded: ['refundedMailSubject', 'refundedMailText'],
   invoice_reminder: ['invoiceReminderSubject', 'invoiceReminderText'],
 };

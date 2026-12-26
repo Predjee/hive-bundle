@@ -79,7 +79,6 @@ yiggle_hive:
     preview:
       button: 'Voorbeeld'
       save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
-      error: 'Het voorbeeld kon niet worden geopend.'
     forms: 'Formulieren'
     list_empty: 'Nog geen formulieren'
     list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
@@ -376,6 +375,7 @@ yiggle_hive:
         admin: 'Mail naar ons'
         customer: 'Mail naar de klant'
         payment_failed: 'Mail bij een mislukte betaling'
+        payment_request: 'Mail met een betaallink'
         payment_reminder: 'Betaalherinnering'
         invoice_reminder: 'Factuurherinnering'
         payment_refunded: 'Mail bij een terugbetaling'
@@ -433,6 +433,7 @@ yiggle_hive:
       section_payment: 'Betaalmails'
       section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. De betaalmails bevatten een knop om alsnog te betalen en gaan maximaal één keer per inzending weg. De mail bij een terugbetaling gaat bij elke terugbetaling weg.'
       section_payment_summary: '{failed, select, yes {Mail als een betaling mislukt} other {Geen mail als een betaling mislukt}} · {reminder, select, yes {herinnering na {hours} uur} other {geen herinnering}}{refunded, select, yes { · mail bij een terugbetaling} other {}}'
+      payment_request_mail: 'Mail met een betaallink, als jij het formulier voor een klant invult'
       payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
       payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
       payment_reminder_after: 'Herinneren na (uren)'
@@ -734,6 +735,9 @@ yiggle_hive:
     save_failed_one: 'Niet opgeslagen: dit veld klopt nog niet.'
     load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
+    assisted:
+      button: 'Invullen voor iemand'
+      not_online: 'Dit formulier staat niet online. Zet het eerst online onder Instellingen.'
     export:
       period_invalid: 'De einddatum ligt voor de begindatum.'
       preparing: 'Export wordt voorbereid, de download start zodra hij klaar is.'
@@ -891,6 +895,8 @@ yiggle_hive:
         not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
         error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
       detail:
+        entered_by: 'Ingevoerd door %name%, voor de klant.'
+        entered_by_somebody: 'Ingevoerd door een beheerder, voor de klant.'
         current_questions: 'Deze inzending is geplaatst voordat de vragen erbij bewaard werden. Daarom staan hier de huidige vragen; vragen die sindsdien zijn veranderd, kunnen anders luiden dan wat de persoon zag.'
         over_limit: 'Betaald nadat de plaatsen vol waren: deze inzending neemt één plaats meer dan er zijn.|Betaald nadat de plaatsen vol waren: deze inzending neemt %count% plaatsen meer dan er zijn.'
         reference: Referentie
@@ -920,6 +926,8 @@ yiggle_hive:
         line_refunded: Terugbetaald
         line_refunded_count: '%refunded% van %quantity% terugbetaald'
         notice:
+          payment_asked: 'Nog niet betaald. De klant krijgt een mail met een betaallink.'
+          payment_link: 'Open de betaalpagina'
           awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
           payment_failed: 'De betaling is mislukt.'
           payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
@@ -955,6 +963,7 @@ yiggle_hive:
         admin_notification: 'Mail naar je organisatie verstuurd'
         confirmation: 'Bevestiging verstuurd'
         payment_failed: 'Mail betaling mislukt verstuurd'
+        payment_request: 'Mail met betaallink verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
         invoice_reminder: 'Factuurherinnering verstuurd'
         einvoice_by_mail: 'E-factuur per mail verstuurd'
@@ -2323,6 +2332,7 @@ yiggle_hive:
       mail:
         confirmation: 'Bevestigingen verstuurd'
         payment_failed: 'Mails bij mislukte betaling'
+        payment_request: 'Mails met een betaallink'
         payment_reminder: Betaalherinneringen
         invoice_reminder: Factuurherinneringen
         einvoice_by_mail: 'E-facturen per mail'
@@ -2342,6 +2352,7 @@ yiggle_hive:
     message:
       confirmation: 'Bevestiging na inzending'
       payment_failed: 'Mail bij mislukte betaling'
+      payment_request: 'Mail met een betaallink'
       payment_reminder: Betaalherinnering
       invoice_reminder: Factuurherinnering
       einvoice_by_mail: 'E-factuur per mail'
@@ -2665,6 +2676,8 @@ yiggle_hive:
       order_ready_subject_info: 'Leeg: "Je bestelling ligt klaar", in de taal van het formulier.'
       order_ready_text_info: 'Leeg: een standaardtekst. Zet hier bijvoorbeeld je adres en openingstijden.'
     orders:
+      new: 'Nieuwe bestelling'
+      no_checkout: 'Zet eerst een bestelpagina online onder Verkoop.'
       batch:
         slips: Pakbonnen
         action: 'Verzonden of klaar'
