@@ -22,6 +22,11 @@ You see activity only on forms you may see the submissions of.
 - With the first and last name from the form. A contact that exists keeps its name, so a correction of yours stays.
 - Without an email address nobody is linked, as a name does not tell who somebody is.
 
+## What customers change themselves
+
+With the [customer account](account.md) on, customers change their own name, main address and main phone number. You see it on the contact, and in Sulu's activity log.
+Other addresses and numbers you added stay. Their email address is how they log in, so only you change that.
+
 ## Leave a form out
 
 A poll or a complaint may have to stand on its own. Switch off *Settings > Contacts > Keep senders as contacts* on that form. Contacts it

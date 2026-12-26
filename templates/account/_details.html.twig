@@ -1,6 +1,35 @@
-{#- Who is logged in. Read `customer`, and `mailing` (`words` and `url`) or null. -#}
+{#- Who is logged in. Read `customer`, `details` (PersonDetails, null when they cannot be kept), `countries` (name by code), and
+    `mailing` (`words` and `url`) or null. The form is on its own page and on yours; the first page of the account has a link to it. -#}
 {% set heading = isPage|default(false) ? 'h1' : 'h2' %}
 <{{ heading }} class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.details.title'|trans({}, 'yiggle_hive') }}</{{ heading }}>
 {% block details_email %}<p>{{ 'yiggle_hive.account.details.email'|trans({ '%email%': customer.email }, 'yiggle_hive') }}</p>{% endblock %}
+{% if details and isPage is defined %}{% block details_form %}
+    {% set result = app.request.query.get('result') %}
+    {% if result == 'saved' %}<p class="{{ hive_class('status_text') }}" role="status">{{ 'yiggle_hive.account.details.saved'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+    {% if result == 'incomplete' %}<p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.account.details.incomplete'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+    <form class="{{ hive_class('account_form') }}" method="post" action="{{ path('hive_account_save_details', { _locale: app.locale }) }}"{% if not isPage %} data-turbo-frame="_self"{% endif %}>
+        {% if not isPage %}<input type="hidden" name="part" value="1">{% endif %}
+        {% for name, field in {
+            firstName: { value: details.name.first, max: 60, complete: 'given-name', label: 'yiggle_hive.account.details.first_name'|trans({}, 'yiggle_hive') },
+            lastName: { value: details.name.last, max: 60, complete: 'family-name', label: 'yiggle_hive.account.details.last_name'|trans({}, 'yiggle_hive'), required: true },
+            street: { value: details.street, max: 160, complete: 'street-address', label: 'yiggle_hive.account.details.street'|trans({}, 'yiggle_hive'), wide: true },
+            postalCode: { value: details.postalCode, max: 20, complete: 'postal-code', label: 'yiggle_hive.account.details.postal_code'|trans({}, 'yiggle_hive') },
+            city: { value: details.city, max: 80, complete: 'address-level2', label: 'yiggle_hive.account.details.city'|trans({}, 'yiggle_hive') }
+        } %}<p class="{{ hive_class('field', field.wide|default(false) ? 'is-wide' : '') }}">
+            <label class="{{ hive_class('label') }}" for="hive-details-{{ name }}">{{ field.label }}</label>
+            <input class="{{ hive_class('input') }}" id="hive-details-{{ name }}" name="{{ name }}" value="{{ field.value }}" maxlength="{{ field.max }}" autocomplete="{{ field.complete }}"{% if field.required|default(false) %} required{% endif %}>
+        </p>{% endfor %}
+        <p class="{{ hive_class('field') }}">
+            <label class="{{ hive_class('label') }}" for="hive-details-country">{{ 'yiggle_hive.account.details.country'|trans({}, 'yiggle_hive') }}</label>
+            <select class="{{ hive_class('select') }}" id="hive-details-country" name="country" autocomplete="country"><option value=""></option>{% for code, country in countries %}<option value="{{ code }}"{{ code == details.country ? ' selected' }}>{{ country }}</option>{% endfor %}</select>
+        </p>
+        <p class="{{ hive_class('field') }}">
+            <label class="{{ hive_class('label') }}" for="hive-details-phone">{{ 'yiggle_hive.account.details.phone'|trans({}, 'yiggle_hive') }}</label>
+            <input class="{{ hive_class('input') }}" id="hive-details-phone" type="tel" name="phone" value="{{ details.phone }}" maxlength="30" autocomplete="tel">
+        </p>
+        <p class="is-wide"><button type="submit" class="{{ hive_class('button_primary') }}">{{ 'yiggle_hive.account.details.save'|trans({}, 'yiggle_hive') }}</button></p>
+    </form>
+{% endblock %}{% elseif details %}{% block details_summary %}<p>{{ [details.street, [details.postalCode, details.city]|filter(part => part)|join(' ')]|filter(part => part)|join(', ') }}</p>
+<p><a href="{{ hive_account_url('details') }}">{{ 'yiggle_hive.account.details.change'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}{% endif %}
 {% if mailing and mailing.url %}{% block details_mailing %}<p>{{ 'yiggle_hive.account.details.mailing'|trans({ '%words%': mailing.words }, 'yiggle_hive') }} <a href="{{ mailing.url }}">{{ 'yiggle_hive.account.details.stop'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}{% endif %}
 {% block details_data %}<p><a href="{{ path('hive_account_data', { _locale: app.locale }) }}" data-turbo="false" download>{{ 'yiggle_hive.account.details.data'|trans({}, 'yiggle_hive') }}</a></p>{% endblock %}

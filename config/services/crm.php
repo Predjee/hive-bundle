@@ -20,6 +20,7 @@ use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Application\Organisations\NoOrganisations;
 use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
+use Yiggle\Hive\Crm\Application\People\PersonDetailsInterface;
 use Yiggle\Hive\Crm\Application\People\SamePersonInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
@@ -36,6 +37,7 @@ use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineFormsWithoutContacts;
 use Yiggle\Hive\Crm\Infrastructure\Doctrine\DoctrineMailConsentRepository;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluOrganisations;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluPeople;
+use Yiggle\Hive\Crm\Infrastructure\Sulu\SuluPersonDetails;
 use Yiggle\Hive\Crm\Infrastructure\Symfony\SignedWithdrawLink;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -85,6 +87,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load('Yiggle\\Hive\\Crm\\Application\\Admin\\MessageHandler\\', '../../src/Crm/Application/Admin/MessageHandler/');
         $services->load('Yiggle\\Hive\\Crm\\Infrastructure\\Sulu\\', '../../src/Crm/Infrastructure/Sulu/');
         $services->alias(PeopleInterface::class, SuluPeople::class);
+        $services->alias(PersonDetailsInterface::class, SuluPersonDetails::class);
         $services->alias(OrganisationsInterface::class, SuluOrganisations::class);
     }
 };

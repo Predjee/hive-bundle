@@ -452,6 +452,7 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `account_menu_link` | `hive-account__menu-link` |
 | `account_lines` | `hive-account__lines` |
 | `account_line` | `hive-account__line` |
+| `account_form` | `hive-account__form` |
 | `account_addresses` | `hive-account__addresses` |
 | `account_part` | `hive-account-part` |
 | `account_link` | `hive-account-link` |

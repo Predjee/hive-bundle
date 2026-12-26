@@ -114,6 +114,40 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
         }
     }
 
+    public function testSomebodyChangesTheirAddressAndTheCheckoutKnowsIt(): void
+    {
+        $this->janOrders();
+        $this->client->request('POST', self::PAGE . '/details', [
+            'lastName' => 'Stranger',
+        ]);
+        $this->client->request('GET', $this->link('jan@example.test'));
+        $this->client->submitForm('Log in');
+        $this->client->request('GET', self::PAGE . '/details');
+        self::assertInputValueSame('street', 'Damrak 1', 'As they gave it with their order.');
+        self::assertInputValueSame('lastName', 'Bakker');
+
+        $this->client->submitForm('Save', [
+            'lastName' => ' ',
+        ]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=alert]', 'Fill in your last name');
+        $this->client->submitForm('Save', [
+            'street' => 'Rokin 2',
+            'city' => 'Utrecht',
+            'country' => 'NL',
+            'phone' => '030 1234567',
+        ]);
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[role=status]', 'saved');
+        self::assertInputValueSame('phone', '030 1234567');
+
+        $this->client->request('GET', self::PAGE . '/my-data');
+        self::assertStringContainsString('030 1234567', (string) $this->client->getResponse()->getContent());
+        $this->fillCart(1);
+        $this->toCheckout();
+        self::assertStringContainsString('Rokin 2', (string) $this->client->getResponse()->getContent());
+    }
+
     /**
      * The account as parts of an ordinary, cached page of the site.
      */

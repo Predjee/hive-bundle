@@ -19,6 +19,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **An account that is yours.** Orders, what somebody sent and their details each have a page and a place in a menu, and an order has a page of its own with
   its lines, addresses, *Order again* and the way to withdraw. `hive_account_part()` puts any part of the account on an ordinary page of your site,
   which can stay in the cache. Give a section of your own a page with `AccountPageInterface`.
+- Customers change their own name, address and phone number in the account. It is on their contact in Sulu, and the next checkout fills it in.
+  Keep it in another CRM with `PersonDetailsInterface`.
 - **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
   everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
   another system come in with `BuyerGroupsInterface`. When you enter an order for a customer, you choose above the cart whose prices they pay.

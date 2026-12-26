@@ -2982,6 +2982,21 @@
         margin-bottom: 0;
     }
 
+    .hive-account__form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: 16px;
+        margin: 16px 0 24px;
+    }
+
+    .hive-account__form p {
+        margin: 0;
+    }
+
+    .hive-account__form .is-wide {
+        grid-column: 1 / -1;
+    }
+
     .hive-account__addresses {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

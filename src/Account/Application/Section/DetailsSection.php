@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Account\Application\Section;
 
+use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Account\Application\Customer\Customer;
+use Yiggle\Hive\Account\Application\Customer\CustomerDetails;
 use Yiggle\Hive\Crm\Application\Consent\MailingsInterface;
 
 /**
@@ -18,6 +20,7 @@ final readonly class DetailsSection implements AccountPageInterface
     public function __construct(
         private MailingsInterface $mailings,
         private TranslatorInterface $translator,
+        private CustomerDetails $details,
     ) {
     }
 
@@ -56,6 +59,8 @@ final readonly class DetailsSection implements AccountPageInterface
     {
         return [
             'mailing' => $this->mailings->of($customer->contactId),
+            'details' => $this->details->of($customer),
+            'countries' => Countries::getNames($locale),
         ];
     }
 

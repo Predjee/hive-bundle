@@ -76,6 +76,12 @@ services:
 - The bundle stores the id only. *Activity* on the contact is a tab of Sulu, so with another CRM editors see who sent something and open it there.
 - To send the CRM more than who somebody is, use [webhooks](../../user/integrations.md) or a listener ([Events](events.md)).
 
+## Name, phone number and address
+
+`Crm\Application\People\PersonDetailsInterface` reads and changes the `PersonDetails` of a contact: a `PersonName`, a phone number and an address. The
+[customer account](account.md) uses it to let customers change them, and the checkout to fill them in. Alias it too: Sulu's own answers for
+Sulu's contacts only, so without it customers see no form.
+
 ## Organisations
 
 `Crm\Application\Organisations\OrganisationsInterface` puts somebody in the organisation whose tax or registration number they gave. Alias it

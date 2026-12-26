@@ -21,13 +21,13 @@ A browser stays logged in for 30 days (`account.days`), or until the customer lo
   at today's prices.
 - **What you sent us:** other forms, but only those you choose. Turn on *Settings > Customer account > Show in the account of who sent it* on
   the form. Leave it off when a form is about somebody else, such as a report about a colleague: whoever has that email address would see it.
-- **My details:** their address, stopping mailings, and everything you keep about them as a file.
+- **My details:** their name, address and phone number, which they change themselves, stopping mailings, and everything you keep about them as a file.
 
 Somebody with two addresses sees everything once you merge the two contacts.
 
 ## In the checkout and the mails
 
-Who is logged in finds their name and address filled in, as with their last order, and can change it. The mails about an order link to the
+Who is logged in finds their name and address filled in, as they saved it in the account or gave it with their last order, and can change it. The mails about an order link to the
 account.
 
 ## Put it on your site

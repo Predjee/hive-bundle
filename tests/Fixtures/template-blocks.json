@@ -1,6 +1,8 @@
 {
     "account/_details.html.twig": [
         "details_email",
+        "details_form",
+        "details_summary",
         "details_mailing",
         "details_data"
     ],

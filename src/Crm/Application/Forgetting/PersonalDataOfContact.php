@@ -6,10 +6,8 @@ namespace Yiggle\Hive\Crm\Application\Forgetting;
 
 use Yiggle\Hive\Crm\Application\Merging\MergedContacts;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
-use Yiggle\Hive\Crm\Domain\Model\MailConsent;
 use Yiggle\Hive\Crm\Domain\Repository\ContactLinkRepositoryInterface;
 use Yiggle\Hive\Crm\Domain\Repository\ContactTracesInterface;
-use Yiggle\Hive\Crm\Domain\Repository\MailConsentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -24,7 +22,7 @@ final readonly class PersonalDataOfContact implements PersonalDataExportInterfac
         private MergedContacts $merged,
         private PeopleInterface $people,
         private ContactLinkRepositoryInterface $links,
-        private MailConsentRepositoryInterface $consents,
+        private ProfileExport $profile,
         private ContactTracesInterface $traces,
         private PersonalDataInterface $personalData,
     ) {
@@ -47,19 +45,7 @@ final readonly class PersonalDataOfContact implements PersonalDataExportInterfac
         $contacts = $this->contactsOf($contactId);
 
         return [
-            'contacts' => array_map(function (string $id): array {
-                $person = $this->people->find($id);
-
-                return [
-                    'name' => $person?->name,
-                    'email' => $person?->email,
-                ];
-            }, $contacts),
-            'mailings' => array_map(static fn (MailConsent $consent): array => [
-                'words' => $consent->getWords(),
-                'givenAt' => $consent->getGivenAt()->format(\DATE_ATOM),
-                'withdrawnAt' => $consent->getWithdrawnAt()?->format(\DATE_ATOM),
-            ], $this->consents->ofContacts($contacts)),
+            ...$this->profile->of($contacts),
             'submissions' => $this->personalData->export($this->submissionsOf($contactId)),
         ];
     }

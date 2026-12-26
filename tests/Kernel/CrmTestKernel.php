@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
 use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
+use Yiggle\Hive\Crm\Application\People\PersonDetailsInterface;
 use Yiggle\Hive\Crm\Infrastructure\Console\ForgetContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Inbox\ContactDetailContributor;
@@ -17,6 +18,7 @@ use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Tests\Support\Crm\InMemoryOrganisations;
 use Yiggle\Hive\Tests\Support\Crm\InMemoryPeople;
+use Yiggle\Hive\Tests\Support\Crm\InMemoryPersonDetails;
 
 /**
  * The shop with contacts, kept outside Sulu.
@@ -43,6 +45,7 @@ class CrmTestKernel extends ShopTestKernel
         $loader->load(\dirname(__DIR__) . '/config/services_test_crm.php');
         $container->register(InMemoryPeople::class)->setPublic(true);
         $container->setAlias(PeopleInterface::class, InMemoryPeople::class);
+        $container->register(PersonDetailsInterface::class, InMemoryPersonDetails::class)->setAutowired(true)->setPublic(true);
         $container->register(InMemoryOrganisations::class)->setPublic(true);
         $container->setAlias(OrganisationsInterface::class, InMemoryOrganisations::class);
         $container->setAlias('test.mail_consents', MailConsentsInterface::class)->setPublic(true);
