@@ -38,6 +38,10 @@
         background: $color-ok;
     }
 
+    .bar[data-new="true"] &::before {
+        background: $color-line;
+    }
+
     .bar[data-dirty="true"] & {
         color: $color-accent-ink;
 

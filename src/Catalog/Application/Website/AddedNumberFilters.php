@@ -68,8 +68,10 @@ final readonly class AddedNumberFilters
     {
         $filters = [];
         foreach ($this->offered($offered) as $key => $number) {
-            if (isset($query->filters->ranges[$key]) || isset($result->spans[$key])) {
-                $filters[] = new CatalogFilter($key, $number->label($query->locale), CatalogFilter::RANGE, range: self::range($number, $query->filters->ranges[$key] ?? null, $result->spans[$key] ?? null));
+            $span = $result->spans[$key] ?? null;
+            // When all cost the same there is nothing to choose; what is chosen stays, so it can be undone.
+            if (isset($query->filters->ranges[$key]) || ($span !== null && $span['min'] < $span['max'])) {
+                $filters[] = new CatalogFilter($key, $number->label($query->locale), CatalogFilter::RANGE, range: self::range($number, $query->filters->ranges[$key] ?? null, $span));
             }
         }
 

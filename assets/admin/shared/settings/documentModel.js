@@ -2,6 +2,9 @@
 
 export const DISPLAY_TYPES = ['hive_view_link', 'hive_invoice_number_preview', 'hive_tax_rates'];
 
+/** The state of a record that does not exist yet. */
+export const NOT_SAVED_YET = 'yiggle_hive.settings.not_saved_yet';
+
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /** Stable for the overview's *Change* links. */
@@ -157,7 +160,7 @@ export function isDisabled(field, data, evaluate) {
 
 export function saveState(changedCount, isNew = false) {
   if (changedCount === 0 && isNew) {
-    return { key: 'yiggle_hive.settings.not_saved_yet', parameters: {} };
+    return { key: NOT_SAVED_YET, parameters: {} };
   }
 
   return changedCount === 0

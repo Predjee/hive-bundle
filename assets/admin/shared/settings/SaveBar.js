@@ -2,6 +2,7 @@ import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
+import { NOT_SAVED_YET } from './documentModel';
 import styles from './SaveBar.scss';
 
 const h = React.createElement;
@@ -16,6 +17,7 @@ export default function SaveBar({ state, changedCount, saving, justSaved, onSave
     role: 'region',
     'aria-label': t('save_bar'),
     'data-dirty': dirty ? 'true' : 'false',
+    'data-new': state.key === NOT_SAVED_YET ? 'true' : 'false',
     'data-saved': justSaved && !dirty ? 'true' : 'false',
   },
   h('p', { className: styles.status, role: 'status', 'aria-live': 'polite' },

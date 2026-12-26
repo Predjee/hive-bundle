@@ -51,7 +51,7 @@ test('the order summary announces a new total without breaking the CSP', async (
   const wizard = `turbo-frame#hive-frame-${id}`;
   await page.goto(`/hive-browser-smoke/${id}`);
   const frame = page.locator(wizard);
-  await expect(frame.locator('.hive-order-summary').first()).toBeVisible();
+  await expect(frame.locator('#hive-receipt-container .hive-order-summary')).toBeVisible();
 
   await frame.getByLabel('Adult').check();
   const announcer = page.locator('#hive-receipt-announcer');
