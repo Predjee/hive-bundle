@@ -19,7 +19,7 @@ use Yiggle\Hive\Shop\Application\Website\Offers;
  */
 final readonly class ProductPrices implements ProductDisplayInterface, ProductOfferInterface
 {
-    private const string TEMPLATE = '@YiggleHive/shop/_price.html.twig';
+    private const string TEMPLATE = '@YiggleHive/catalog/_price.html.twig';
 
     public function __construct(
         private Offers $offers,

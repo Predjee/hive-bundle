@@ -105,7 +105,7 @@ final class FeedsFunctionalTest extends ShopFunctionalTestCase
         ]);
         self::assertSame(1, $report->changed);
         $this->open($this->small);
-        self::assertSelectorTextContains('.hive-shop-price', '€17.50');
+        self::assertSelectorTextContains('.hive-catalog-price', '€17.50');
         self::assertSame(1, $prices->reprice(self::SYSTEM, [
             'TS-0' => 1750,
         ])->unchanged);
@@ -115,7 +115,7 @@ final class FeedsFunctionalTest extends ShopFunctionalTestCase
             'TS-0' => null,
         ]);
         $this->open($this->small);
-        self::assertSelectorTextContains('.hive-shop-price', '€20.00', 'Without a price of its own a variant costs what the product does.');
+        self::assertSelectorTextContains('.hive-catalog-price', '€20.00', 'Without a price of its own a variant costs what the product does.');
         self::assertSame(1, $prices->release(self::SYSTEM));
         self::assertFalse($this->locked()['shopPrice']);
     }

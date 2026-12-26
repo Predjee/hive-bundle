@@ -263,12 +263,12 @@ yiggle_hive:
       cancelled: Cancelled
       failed: Failed
     payment_retry:
-      intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
+      intro: 'We received your submission, but it has not been paid yet. Click the button to pay.'
       button: Pay
       error: 'The payment could not be started. Please try again later.'
       not_payable:
-        paid: 'This registration has already been paid. There is nothing left to do.'
-        other: 'This registration cannot be paid right now.'
+        paid: 'This submission has already been paid. There is nothing left to do.'
+        other: 'This submission cannot be paid right now.'
     csv:
       payment_status: 'Payment status'
       invoice_number: 'Invoice number'
@@ -311,7 +311,7 @@ yiggle_hive:
         text: 'Your order is ready. You can come and collect it.'
       payment_failed:
         subject: 'Your payment did not go through'
-        text: 'Your payment for %form% failed or was cancelled, so your registration is not complete yet. Use the button below to pay.'
+        text: 'Your payment for %form% failed or was cancelled, so your submission is not complete yet. Use the button below to pay.'
       invoice_reminder:
         subject: 'Reminder: your invoice is past its due date'
         text: 'We have not yet received the full payment of our invoice for %form%, and its due date has passed. Please pay the amount still open soon. If you have paid in the meantime, you can ignore this mail.'
@@ -325,14 +325,14 @@ yiggle_hive:
         subject: 'Money is on its way back to you'
         text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
       registration_cancelled:
-        subject: 'Your registration is cancelled'
-        text: 'Your registration for %form% is cancelled. Contact us if this is not what you expected.'
+        subject: 'Your submission is cancelled'
+        text: 'Your submission for %form% is cancelled. Contact us if this is not what you expected.'
     summary_title: 'Submitted data'
-    over_limit: 'Over the limit: this registration was paid after the places were taken and takes one place more than there are.|Over the limit: this registration was paid after the places were taken and takes %count% places more than there are.'
+    over_limit: 'Over the limit: this submission was paid after the places were taken and takes one place more than there are.|Over the limit: this submission was paid after the places were taken and takes %count% places more than there are.'
     over_limit_items: 'Sold out: this order was paid after somebody else bought the last one. The inbox shows which product is short.'
     extra_payment:
-      paid_twice: 'Paid twice: this registration was paid a second time. The order keeps the first payment; send the extra money back from the inbox.'
-      paid_after_cancelling: 'Paid after cancelling: this registration was paid after it was cancelled. Send the money back from the inbox.'
+      paid_twice: 'Paid twice: this submission was paid a second time. The order keeps the first payment; send the extra money back from the inbox.'
+      paid_after_cancelling: 'Paid after cancelling: this submission was paid after it was cancelled. Send the money back from the inbox.'
     'yes': 'Yes'
     'no': 'No'
     receipt_title: 'Cost overview'
@@ -372,16 +372,16 @@ yiggle_hive:
     sort_name: 'Name'
     sort_low: '{label}, low to high'
     sort_high: '{label}, high to low'
-  shop:
     price_in: 'Price ({currency})'
-    from: 'From {price}'
-    before: 'Lowest price of the last 30 days: {price}'
+    price_from: 'From {price}'
+    price_before: 'Lowest price of the last 30 days: {price}'
     tax_included: 'incl. VAT'
     tax_excluded: 'excl. VAT'
+    choose_first: 'Choose an option above to order.'
+  shop:
     units: 'Quantity'
     units_of: 'Quantity of {name}'
     add: 'Add to cart'
-    choose_first: 'Choose an option above to order.'
     added: '{name} is in your cart ({units}).'
     added_fewer: 'There are no more than {units} of {name} left, so that is what is in your cart.'
     unavailable: 'This product cannot be ordered at the moment.'

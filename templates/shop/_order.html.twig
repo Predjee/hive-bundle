@@ -9,10 +9,10 @@
         {% block order_units %}<label class="{{ hive_class('shop_order_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units'|trans({}, 'yiggle_hive') }}</span>
             <input class="{{ hive_class('catalog_input') }}" type="number" name="units" value="1" min="1" max="{{ max }}" required inputmode="numeric" data-focus-key="units">
         </label>{% endblock %}
-        {% block order_button %}<button class="{{ hive_class('catalog_button', hive_class('shop_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
+        {% block order_button %}<button class="{{ hive_class('catalog_button', hive_class('catalog_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
     </form>
     <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>
 {% else %}
-    {% block order_hint %}<p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    {% block order_hint %}<p class="{{ hive_class('catalog_order_hint') }}">{{ 'yiggle_hive.catalog.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
 {% endif %}
-{% block order_note %}{% if final|default(false) %}<p class="{{ hive_class('shop_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
+{% block order_note %}{% if final|default(false) %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}

@@ -96,7 +96,7 @@ final readonly class ProductViewBuilder
             $this->completeness->score($product, $variant, $locale),
             $presented,
             $variant === null ? array_map(fn (Variant $one): ProductView => $this->view($product, $one, $locale, $available), $product->getVariants()) : [],
-            new ProductListing($variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true), $available['search'], $available['slug']),
+            new ProductListing($variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true), $available['search'], $available['slug'], $this->availability->isShown()),
         );
     }
 

@@ -17,7 +17,16 @@ final readonly class Availability
 {
     public function __construct(
         private StockInterface $stock,
+        private StockUse $use = new StockUse(),
     ) {
+    }
+
+    /**
+     * Whether to say so at all.
+     */
+    public function isShown(): bool
+    {
+        return $this->use->shown;
     }
 
     /**

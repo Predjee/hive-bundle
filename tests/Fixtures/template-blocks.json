@@ -83,6 +83,11 @@
     "catalog/_preview.html.twig": [
         "body"
     ],
+    "catalog/_price.html.twig": [
+        "price_amount",
+        "price_before",
+        "price_tax"
+    ],
     "catalog/category.html.twig": [
         "catalog_live",
         "catalog_element",
@@ -210,11 +215,6 @@
         "order_button",
         "order_hint",
         "order_note"
-    ],
-    "shop/_price.html.twig": [
-        "price_amount",
-        "price_before",
-        "price_tax"
     ],
     "shop/_withdrawal_link.html.twig": [
         "withdrawal_link_label"

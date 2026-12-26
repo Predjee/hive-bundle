@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\Measurement\AsMeasurementFamily;
-use Yiggle\Hive\Catalog\Infrastructure\Symfony\UnusedConnectionsPass;
+use Yiggle\Hive\Catalog\Infrastructure\Symfony\WhatIsSoldPass;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
@@ -56,7 +56,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $container->addCompilerPass(new MailTransportPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         $container->addCompilerPass(new WebsitePartPass());
-        $container->addCompilerPass(new UnusedConnectionsPass());
+        $container->addCompilerPass(new WhatIsSoldPass());
         $container->addCompilerPass(new ConnectedOrdersPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);

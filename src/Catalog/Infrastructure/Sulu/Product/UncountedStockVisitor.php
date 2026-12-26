@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Product;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 
 /**
- * Takes the stock fields off the product page when another system counts.
+ * Takes the stock fields off the product page when another system counts, or nothing is sold.
  *
  * @internal
  */
@@ -21,15 +21,14 @@ final readonly class UncountedStockVisitor implements FormMetadataVisitorInterfa
     private const string STOCK = 'stock';
 
     public function __construct(
-        #[Autowire(param: 'yiggle_hive.catalog.count_stock')]
-        private bool $counted,
+        private StockUse $stock,
     ) {
     }
 
     #[\Override]
     public function visitFormMetadata(FormMetadata $formMetadata, string $locale, array $metadataOptions = []): void
     {
-        if ($this->counted || $formMetadata->getKey() !== CatalogAdminKeys::FORM_PRODUCT) {
+        if ($this->stock->entered || $formMetadata->getKey() !== CatalogAdminKeys::FORM_PRODUCT) {
             return;
         }
         foreach (FormFields::in($formMetadata->getItems()) as $field) {

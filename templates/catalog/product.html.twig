@@ -57,7 +57,7 @@
         {#- Until a variant is chosen, the number is the model's, not one to order by. -#}
         {% block catalog_product_number %}{% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}{% endblock %}
         {#- A product whose variants are not made yet has nothing to order, so it is not sold out either. -#}
-        {% block catalog_product_availability %}{% if product.identity.axes is empty or product.shownVariants is not empty %}
+        {% block catalog_product_availability %}{% if shown.listing.showsAvailability and (product.identity.axes is empty or product.shownVariants is not empty) %}
             {% if shown.available %}
                 <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
             {% else %}

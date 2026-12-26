@@ -65,12 +65,12 @@ final readonly class CatalogThemeHooks implements ThemeHooksInterface
         'catalog_checkbox' => 'hive-catalog-checkbox',
         'catalog_input' => 'hive-catalog-input',
         'catalog_button' => 'hive-catalog-button',
-        'shop_price' => 'hive-shop-price',
-        'shop_price_amount' => 'hive-shop-price__amount',
-        'shop_price_before' => 'hive-shop-price__before',
-        'shop_price_note' => 'hive-shop-price__note',
-        'shop_order_button' => 'hive-shop-order__button',
-        'shop_order_hint' => 'hive-shop-order__hint',
+        'catalog_price' => 'hive-catalog-price',
+        'catalog_price_amount' => 'hive-shop-price__amount',
+        'catalog_price_before' => 'hive-shop-price__before',
+        'catalog_price_note' => 'hive-shop-price__note',
+        'catalog_order_button' => 'hive-catalog-order__button',
+        'catalog_order_hint' => 'hive-catalog-order__hint',
     ];
 
     #[\Override]

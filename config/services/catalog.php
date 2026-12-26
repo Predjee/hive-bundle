@@ -14,9 +14,6 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
-use Yiggle\Hive\Catalog\Application\Bulk\Operation\AddStockOperation;
-use Yiggle\Hive\Catalog\Application\Bulk\Operation\SetStockOperation;
-use Yiggle\Hive\Catalog\Application\Bulk\Operation\TakeStockOperation;
 use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffers;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
@@ -125,10 +122,11 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * is false.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, count_stock: bool}} $config */
+    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, currency: string, count_stock: ?bool}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.catalog.enabled', $config['catalog']['enabled']);
     $builder->setParameter('yiggle_hive.catalog.count_stock', $config['catalog']['count_stock']);
+    $builder->setParameter('yiggle_hive.catalog.currency', $config['catalog']['currency']);
     if (! $config['catalog']['enabled']) {
         return;
     }
@@ -166,7 +164,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Connection/ConnectedOffer.php',
             __DIR__ . '/../../src/Catalog/Application/Feed/{FedItem,FeedReport}.php',
             __DIR__ . '/../../src/Catalog/Application/Stock/ConnectedCount.php',
-            __DIR__ . '/../../src/Catalog/Infrastructure/Symfony/UnusedConnectionsPass.php',
+            __DIR__ . '/../../src/Catalog/Infrastructure/Symfony/WhatIsSoldPass.php',
             __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
             __DIR__ . '/../../src/Catalog/Application/Transfer/Message/',
             __DIR__ . '/../../src/Catalog/Application/Transfer/MessageHandler/',
@@ -218,12 +216,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogJobRepositoryInterface::class, DoctrineCatalogJobRepository::class);
     $services->alias(ImportFilesInterface::class, LocalImportFiles::class);
     SetupCheckParameters::addQueuedMessages($builder, RunCatalogJob::class);
-
-    if (! $config['catalog']['count_stock']) {
-        foreach ([SetStockOperation::class, AddStockOperation::class, TakeStockOperation::class] as $operation) {
-            $services->remove($operation);
-        }
-    }
 
     if (! $config['enable_sulu']) {
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);

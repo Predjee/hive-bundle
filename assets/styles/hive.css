@@ -1933,7 +1933,7 @@
     }
 
     /* Shop */
-    .hive-shop-price {
+    .hive-catalog-price {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -1948,7 +1948,7 @@
         font-size: 1.5rem;
     }
 
-    .hive-shop-price.is-reduced .hive-shop-price__amount {
+    .hive-catalog-price.is-reduced .hive-shop-price__amount {
         color: var(--hive-danger);
     }
 
@@ -1967,11 +1967,11 @@
         flex: 0 0 88px;
     }
 
-    .hive-shop-order__button {
+    .hive-catalog-order__button {
         flex: 1 1 auto;
     }
 
-    .hive-shop-order__hint {
+    .hive-catalog-order__hint {
         margin: 0;
         color: var(--hive-muted);
     }

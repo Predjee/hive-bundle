@@ -16,8 +16,14 @@ There is no migration in this version. Coming from an earlier one, do the steps 
      `ordered`.
    - `shop/packing_slip.html.twig` prints one or more orders: `reference`, `date`, `address` and `lines` belong to each of `slips`. An override that
      only fills blocks reads them as before.
-3. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
-4. **Your own code.**
+   - `shop/_price.html.twig` is now `catalog/_price.html.twig`: what a price looks like belongs to the catalogue, whoever sells. With it
+     `hive_class('shop_price…')` and `.hive-shop-price…` became `catalog_price…` and `.hive-catalog-price…`, and the button and the hint to order
+     `catalog_order_button`, `catalog_order_hint` and `.hive-catalog-order__…`. Their texts moved from `yiggle_hive.shop.*` to
+     `yiggle_hive.catalog.*`.
+3. **Another currency than the euro?** Rename `shop.currency` to `catalog.currency` in `config/packages/yiggle_hive.yaml`. Stock fields now show only
+   when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
+4. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
+5. **Your own code.**
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such
      as `yiggle_hive.admin.settings_section`, use the name of the interface:
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.

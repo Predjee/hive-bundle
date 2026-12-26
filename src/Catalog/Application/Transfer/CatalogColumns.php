@@ -9,6 +9,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -37,6 +38,7 @@ final readonly class CatalogColumns
         private ContentLocalesInterface $locales,
         private TranslatorInterface $translator,
         private ProductExtensions $extensions,
+        private StockUse $stock = new StockUse(),
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class CatalogColumns
     public function all(string $userLocale, ?array $locales = null): array
     {
         $columns = [];
-        foreach (TransferColumn::IDENTITY as $key) {
+        foreach (array_diff(TransferColumn::IDENTITY, $this->stock->entered ? [] : [TransferColumn::STOCK]) as $key) {
             $columns[$key] = new TransferColumn($key, $this->translator->trans('yiggle_hive.catalog.transfer.column.' . $key, [], 'admin', $userLocale));
         }
         $locales = array_values(array_intersect($this->locales->all(), $locales ?? $this->locales->all()));

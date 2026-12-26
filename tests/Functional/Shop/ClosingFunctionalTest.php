@@ -32,7 +32,7 @@ final class ClosingFunctionalTest extends ShopFunctionalTestCase
     {
         $small = $this->shirt->getVariants()[0]->getId();
         $this->open($small);
-        self::assertSelectorNotExists('.hive-shop-price');
+        self::assertSelectorNotExists('.hive-catalog-price');
         self::assertSelectorNotExists('form[action$="/cart/add"]');
 
         $this->client->request('POST', '/_hive/en/cart/add', [

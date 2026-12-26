@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateCategoryMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
+use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -66,12 +67,12 @@ final class ShopElsewhereFunctionalTest extends CatalogFunctionalTestCase
 
         $page = $this->client->request('GET', '/test-catalog/products/' . $this->mug->getId());
         self::assertResponseIsSuccessful();
-        self::assertSame('€12.50', $page->filter('.hive-shop-price')->text());
-        self::assertSame('https://shop.example.test/mug-1', $page->filter('.hive-shop-order__button')->attr('href'));
+        self::assertSame('€12.50', $page->filter('.hive-catalog-price')->text());
+        self::assertSame('https://shop.example.test/mug-1', $page->filter('.hive-catalog-order__button')->attr('href'));
         self::assertStringContainsString('"price":"12.50","priceCurrency":"EUR"', (string) $this->client->getResponse()->getContent());
 
         $list = $this->client->request('GET', '/test-catalog/categories/' . $this->kitchen->getId());
-        self::assertSame('€12.50', $list->filter('.hive-shop-price')->text());
+        self::assertSame('€12.50', $list->filter('.hive-catalog-price')->text());
     }
 
     public function testWhatIsSoldOutThereIsSoldOutHere(): void
@@ -92,7 +93,7 @@ final class ShopElsewhereFunctionalTest extends CatalogFunctionalTestCase
         self::assertInstanceOf(ProductFormMetadataLoader::class, $loader);
         $form = $loader->getMetadata(CatalogAdminKeys::FORM_PRODUCT, 'en', $options);
         self::assertNotNull($form);
-        new UncountedStockVisitor(false)->visitFormMetadata($form, 'en', $options);
+        new UncountedStockVisitor(new StockUse(false))->visitFormMetadata($form, 'en', $options);
 
         $hidden = [];
         foreach (FormFields::in($form->getItems()) as $field) {
@@ -110,7 +111,7 @@ final class ShopElsewhereFunctionalTest extends CatalogFunctionalTestCase
         $this->client->request('GET', '/test-catalog/products/' . $this->mug->getId());
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('.hive-shop-price');
+        self::assertSelectorNotExists('.hive-catalog-price');
         $this->expectLoggedErrors('/A connected (stock|shop)/', '/A connected (stock|shop)/');
     }
 

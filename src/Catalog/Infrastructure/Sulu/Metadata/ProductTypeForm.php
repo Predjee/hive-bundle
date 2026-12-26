@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
+use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -21,6 +22,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
 final readonly class ProductTypeForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.catalog.setup.';
+
+    public function __construct(
+        private StockUse $stock = new StockUse(),
+    ) {
+    }
 
     #[\Override]
     public static function key(): string
@@ -49,8 +55,10 @@ final readonly class ProductTypeForm implements AdminFormInterface
         foreach (AttributeRole::cases() as $role) {
             $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(RoleValuesProvider::serviceId($role));
         }
-        $form->section('stock')->title(self::LABEL . 'stock')
-            ->number('lowStockAt', self::LABEL . 'low_stock_at')->colspan(4)->help(self::LABEL . 'low_stock_at_info');
+        if ($this->stock->shown) {
+            $form->section('stock')->title(self::LABEL . 'stock')
+                ->number('lowStockAt', self::LABEL . 'low_stock_at')->colspan(4)->help(self::LABEL . 'low_stock_at_info');
+        }
         AdvancedFields::add($form);
     }
 }

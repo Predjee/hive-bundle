@@ -29,14 +29,14 @@ final class ConnectedFunctionalTest extends ShopFunctionalTestCase
             'TS-1' => 900,
         ];
         $this->open($this->small);
-        self::assertSelectorTextContains('.hive-shop-price', '€20.00');
-        self::assertSelectorNotExists('a.hive-shop-order__button');
+        self::assertSelectorTextContains('.hive-catalog-price', '€20.00');
+        self::assertSelectorNotExists('a.hive-catalog-order__button');
 
         $this->price($this->shirt->getId(), 2000, '-2 hours');
         $this->em->createQuery('DELETE FROM ' . \Yiggle\Hive\Shop\Domain\Model\Price::class . ' p')->execute();
         $this->open($this->small);
-        self::assertSelectorTextContains('.hive-shop-price', '€9.00');
-        self::assertSelectorExists('a.hive-shop-order__button[href="https://shop.example.test/ts-0"]');
+        self::assertSelectorTextContains('.hive-catalog-price', '€9.00');
+        self::assertSelectorExists('a.hive-catalog-order__button[href="https://shop.example.test/ts-0"]');
     }
 
     public function testWhatIsNotCountedHereIsSoldFromTheConnectedStock(): void

@@ -22,7 +22,7 @@ final readonly class ConnectedPrice implements CatalogNumberInterface
     public function __construct(
         private ConnectedOffersInterface $offers,
         private TranslatorInterface $translator,
-        #[Autowire(param: 'yiggle_hive.shop.currency')]
+        #[Autowire(param: 'yiggle_hive.catalog.currency')]
         private string $currency,
     ) {
     }
@@ -36,7 +36,7 @@ final readonly class ConnectedPrice implements CatalogNumberInterface
     #[\Override]
     public function label(string $locale): string
     {
-        return $this->translator->trans('yiggle_hive.shop.price_in', [
+        return $this->translator->trans('yiggle_hive.catalog.price_in', [
             '{currency}' => Currencies::getSymbol($this->currency, $locale),
         ], 'yiggle_hive', $locale);
     }

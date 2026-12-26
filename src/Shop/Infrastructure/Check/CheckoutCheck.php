@@ -21,7 +21,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
 
     public function __construct(
         private ShopFormsInterface $forms,
-        #[Autowire(param: 'yiggle_hive.shop.currency')]
+        #[Autowire(param: 'yiggle_hive.catalog.currency')]
         private string $currency,
         #[Autowire(param: 'kernel.default_locale')]
         private string $defaultLocale,

@@ -35,7 +35,7 @@ final readonly class PriceNumber implements CatalogNumberInterface
     #[\Override]
     public function label(string $locale): string
     {
-        return $this->translator->trans('yiggle_hive.shop.price_in', [
+        return $this->translator->trans('yiggle_hive.catalog.price_in', [
             '{currency}' => Currencies::getSymbol($this->prices->currency->code, $locale),
         ], 'yiggle_hive', $locale);
     }

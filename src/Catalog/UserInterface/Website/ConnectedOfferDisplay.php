@@ -19,7 +19,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
  */
 final readonly class ConnectedOfferDisplay implements ProductDisplayInterface, ProductOfferInterface
 {
-    private const string PRICE = '@YiggleHive/shop/_price.html.twig';
+    private const string PRICE = '@YiggleHive/catalog/_price.html.twig';
 
     private const string ORDER = '@YiggleHive/catalog/_connected_order.html.twig';
 

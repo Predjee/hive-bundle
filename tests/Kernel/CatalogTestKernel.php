@@ -32,9 +32,22 @@ class CatalogTestKernel extends MinimalTestKernel
         $container->loadFromExtension($this->configurationKey(), [
             'catalog' => [
                 'enabled' => true,
+                ...$this->catalogOptions(),
             ],
         ]);
         $loader->load(\dirname(__DIR__) . '/config/services_test_catalog.php');
+    }
+
+    /**
+     * The tests of the catalogue count stock, as with something that sells.
+     *
+     * @return array<string, mixed>
+     */
+    protected function catalogOptions(): array
+    {
+        return [
+            'count_stock' => true,
+        ];
     }
 
     #[\Override]

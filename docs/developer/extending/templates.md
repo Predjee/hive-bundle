@@ -65,7 +65,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `catalog/_page.html.twig` | The frame of every catalogue page: the brand's stylesheet, the shell and the page; extends `theme.page_template`. A page names its element in block `catalog_element` and fills `catalog_content` |
 | `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value. The list is the Turbo frame `hive-catalog-listing`: the filters inside it and a search form with `data-turbo-frame="hive-catalog-listing"` submit into it, a page that sets block `catalog_live` to `true` gets the `catalog-search` controller that submits them as the visitor types or ticks, and a link that leaves the list carries `data-turbo-frame="_top"`. The count keeps `data-yiggle--hive-bundle--catalog-search-target="count"` so it is read out |
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
-| `shop/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
+| `catalog/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
 | `shop/_order.html.twig` | *Add to cart* on a product's page, or the hint to choose a variant first: `url`, `product`, `item` and `max`. The page is cached for every visitor, so show nothing of one visitor in it. The form submits into the Turbo frame `hive-cart-added` |
 | `shop/cart.html.twig`, `shop/_cart_line.html.twig` | The cart: `cart` is a `CartView` (`lines`, `total`, `units`, `orderable`), a line a `CartLineView` (`name`, `units`, `item`, `total`, `was` when the price changed, `onlyLeft`, `tooMany`, `forSale`). Blocks `empty` and `checkout`. A changed number redraws the Turbo frame `hive-cart` |
 | `shop/checkout.html.twig` | The page around the checkout form: `formId`. Blocks `back` and `form` |
@@ -364,14 +364,14 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_card_picture` | `hive-catalog-card__picture` |
 | `catalog_card_name` | `hive-catalog-card__name` |
 | `catalog_card_badge` | `hive-catalog-card__badge` |
-| `shop_price` | `hive-shop-price` |
-| `shop_price_amount` | `hive-shop-price__amount` |
-| `shop_price_before` | `hive-shop-price__before` |
-| `shop_price_note` | `hive-shop-price__note` |
+| `catalog_price` | `hive-catalog-price` |
+| `catalog_price_amount` | `hive-shop-price__amount` |
+| `catalog_price_before` | `hive-shop-price__before` |
+| `catalog_price_note` | `hive-shop-price__note` |
 | `shop_order` | `hive-shop-order` |
 | `shop_order_units` | `hive-shop-order__units` |
-| `shop_order_button` | `hive-shop-order__button` |
-| `shop_order_hint` | `hive-shop-order__hint` |
+| `catalog_order_button` | `hive-catalog-order__button` |
+| `catalog_order_hint` | `hive-catalog-order__hint` |
 | `shop_added` | `hive-shop-order__added` |
 | `shop_notice` | `hive-shop-notice` |
 | `cart` | `hive-cart` |

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration;
 
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 
 /**
@@ -34,27 +33,12 @@ final class ShopConfiguration
             ->info('False takes no new orders and shows no prices, while the orders there are can be handled: for moving to another shop.')
             ->defaultTrue()
             ->end()
-            ->append(self::currency())
             ->integerNode('cart_days')
             ->info('Days after its last change that a cart is kept, in the visitor\'s cookie and in the database.')
             ->defaultValue(30)
             ->min(1)
             ->max(365)
             ->end();
-
-        return $node;
-    }
-
-    private static function currency(): NodeDefinition
-    {
-        $node = new TreeBuilder('currency', 'scalar')->getRootNode();
-        $node->info('The currency of every price, as an ISO 4217 code. Prices entered in another currency are kept but not used.');
-        $node->defaultValue('EUR')
-            ->validate()
-            ->ifTrue(static fn (mixed $code): bool => ! \is_string($code) || preg_match('/^[A-Z]{3}$/D', $code) !== 1)
-            ->thenInvalid('%s is not a currency code of three capitals, such as EUR.')
-            ->end();
-        $node->example('EUR');
 
         return $node;
     }

@@ -24,7 +24,7 @@ final class CartFunctionalTest extends ShopFunctionalTestCase
 
         $this->open();
         self::assertSelectorNotExists('.hive-shop-order');
-        self::assertSelectorTextContains('.hive-shop-order__hint', 'Choose an option');
+        self::assertSelectorTextContains('.hive-catalog-order__hint', 'Choose an option');
 
         $this->open($small);
         $this->client->submitForm('Add to cart', [

@@ -52,14 +52,14 @@ final class OfferFunctionalTest extends ShopFunctionalTestCase
         $this->open();
 
         self::assertSame('€20.00 Lowest price of the last 30 days: €25.00 incl. VAT', $this->shown());
-        self::assertSelectorExists('.hive-shop-price.is-reduced');
+        self::assertSelectorExists('.hive-catalog-price.is-reduced');
     }
 
     public function testWithoutAPriceNothingIsOffered(): void
     {
         $this->open();
 
-        self::assertSelectorNotExists('.hive-shop-price');
+        self::assertSelectorNotExists('.hive-catalog-price');
         self::assertStringNotContainsString('priceCurrency', (string) $this->client->getResponse()->getContent());
     }
 
@@ -105,11 +105,11 @@ final class OfferFunctionalTest extends ShopFunctionalTestCase
         $this->client->request('GET', '/test-catalog/categories/' . $category->getId());
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorCount(3, '.hive-catalog-card .hive-shop-price');
+        self::assertSelectorCount(3, '.hive-catalog-card .hive-catalog-price');
     }
 
     private function shown(): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', $this->client->getCrawler()->filter('.hive-shop-price')->text()));
+        return trim((string) preg_replace('/\s+/u', ' ', $this->client->getCrawler()->filter('.hive-catalog-price')->text()));
     }
 }

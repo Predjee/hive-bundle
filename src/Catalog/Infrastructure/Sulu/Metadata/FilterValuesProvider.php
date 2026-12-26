@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Search\SearchNumbers;
+use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilter;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -27,6 +28,7 @@ final readonly class FilterValuesProvider
         #[Autowire(param: 'kernel.default_locale')]
         private string $defaultLocale,
         private SearchNumbers $numbers,
+        private StockUse $stock = new StockUse(),
     ) {
     }
 
@@ -52,10 +54,10 @@ final readonly class FilterValuesProvider
                 'name' => $attribute->getCode()->value,
                 'title' => $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first(),
             ], $filterable),
-            [
+            ...($this->stock->shown ? [[
                 'name' => CatalogFilter::AVAILABLE,
                 'title' => $this->translator->trans('yiggle_hive.catalog.category.filter_available', [], 'admin'),
-            ],
+            ]] : []),
         ];
     }
 }

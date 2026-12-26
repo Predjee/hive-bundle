@@ -1,7 +1,7 @@
 {#- The button to order a product in a connected shop. Takes the `product`, the `offer` with its `url`, which is null until
     the visitor chose a variant, and `available`, whether anything is left. -#}
 {% if offer is null %}
-    {% block connected_order_hint %}<p class="{{ hive_class('shop_order_hint') }}">{{ 'yiggle_hive.shop.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    {% block connected_order_hint %}<p class="{{ hive_class('catalog_order_hint') }}">{{ 'yiggle_hive.catalog.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
 {% elseif available %}
-    {% block connected_order_button %}<a class="{{ hive_class('catalog_button', hive_class('shop_order_button')) }}" href="{{ offer.url }}">{{ 'yiggle_hive.catalog.order'|trans({}, 'yiggle_hive') }}</a>{% endblock %}
+    {% block connected_order_button %}<a class="{{ hive_class('catalog_button', hive_class('catalog_order_button')) }}" href="{{ offer.url }}">{{ 'yiggle_hive.catalog.order'|trans({}, 'yiggle_hive') }}</a>{% endblock %}
 {% endif %}
