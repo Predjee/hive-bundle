@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -19,6 +20,8 @@ use Yiggle\Hive\Crm\Application\People\PeopleInterface;
 use Yiggle\Hive\Crm\Domain\Model\ContactGroup;
 use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 
 /**
@@ -30,10 +33,6 @@ use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 #[RequiresPermission(CrmAdminKeys::CONTACTS_SECURITY_CONTEXT, PermissionTypes::VIEW)]
 final readonly class ContactGroupPeopleAdminController
 {
-    private const int DEFAULT_LIMIT = 20;
-
-    private const int MAX_LIMIT = 100;
-
     private const string FOR_MAILING = 'mailing';
 
     public function __construct(
@@ -47,32 +46,22 @@ final readonly class ContactGroupPeopleAdminController
     }
 
     #[Route('/admin/api/hive/contact-group-people', name: 'hive_contact_group_people_list', methods: ['GET'])]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         $ids = $this->members->of($this->group($request->query->getString('group')));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
-        $page = max(1, $request->query->getInt('page', 1));
-        $shown = \array_slice($ids, ($page - 1) * $limit, $limit);
+        $shown = \array_slice($ids, $list->offset(), $list->limit());
         $mailed = $this->consents->whoMayBeMailed(null);
 
-        return new JsonResponse([
-            '_embedded' => [
-                CrmAdminKeys::RESOURCE_KEY_GROUP_PEOPLE => array_map(function (string $id) use ($mailed): array {
-                    $person = $this->people->find($id);
+        return ListAnswer::page(CrmAdminKeys::RESOURCE_KEY_GROUP_PEOPLE, array_map(function (string $id) use ($mailed): array {
+            $person = $this->people->find($id);
 
-                    return [
-                        'id' => $id,
-                        'name' => $person->name ?? '–',
-                        'email' => $person?->email,
-                        'mayBeMailed' => \in_array($id, $mailed, true),
-                    ];
-                }, $shown),
-            ],
-            'total' => \count($ids),
-            'page' => $page,
-            'pages' => max(1, (int) ceil(\count($ids) / $limit)),
-            'limit' => $limit,
-        ]);
+            return [
+                'id' => $id,
+                'name' => $person->name ?? '–',
+                'email' => $person?->email,
+                'mayBeMailed' => \in_array($id, $mailed, true),
+            ];
+        }, $shown), \count($ids), $list);
     }
 
     /**

@@ -13,7 +13,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class OverLimitDetailContributor implements SubmissionDetailContributorInterface
+final readonly class OverLimitDetailContributor implements SubmissionSectionsInterface
 {
     public function __construct(
         private SubmissionReservations $reservations,
@@ -37,17 +37,5 @@ final readonly class OverLimitDetailContributor implements SubmissionDetailContr
             'admin',
             $locale,
         ))];
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 }

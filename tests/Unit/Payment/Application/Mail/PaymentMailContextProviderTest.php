@@ -10,7 +10,6 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\Loader\YamlFileLoader;
 use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -40,7 +39,7 @@ final class PaymentMailContextProviderTest extends TestCase
         self::assertSame([
             'payment_status' => 'Betaald',
             'betaalstatus' => 'Betaald',
-        ], $provider->variables($form, $submission, new Receipt([], 1000)));
+        ], $provider->variables($form, $submission, null));
     }
 
     /**

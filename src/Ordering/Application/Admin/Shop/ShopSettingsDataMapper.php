@@ -46,7 +46,7 @@ final readonly class ShopSettingsDataMapper
      * @param iterable<ShopSettingsSectionMapperInterface> $sections
      */
     public function __construct(
-        #[AutowireIterator(ShopSettingsSectionMapperInterface::TAG)]
+        #[AutowireIterator(ShopSettingsSectionMapperInterface::class)]
         private iterable $sections,
     ) {
     }

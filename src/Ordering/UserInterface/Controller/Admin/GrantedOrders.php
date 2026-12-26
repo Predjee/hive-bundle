@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * The order of a submission, or the submission itself, checked against the permissions on its form.
@@ -23,9 +22,9 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 final readonly class GrantedOrders
 {
     public function __construct(
-        private SubmissionRepositoryInterface $submissions,
+        private GrantedSubmissions $submissions,
         private OrderRepositoryInterface $orders,
-        private FormAccessInterface $formAccess,
+        private GrantedForms $forms,
     ) {
     }
 
@@ -35,7 +34,6 @@ final readonly class GrantedOrders
     public function forSubmissionEditor(string $submissionUuid): OrderInterface
     {
         return $this->orderOf($this->submission($submissionUuid, [
-            [SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW],
             [SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT],
         ]));
     }
@@ -51,21 +49,20 @@ final readonly class GrantedOrders
     public function paymentSubmission(string $submissionUuid): SubmissionInterface
     {
         return $this->submission($submissionUuid, [
-            [SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW],
             [PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW],
             [PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT],
         ]);
     }
 
     /**
-     * @param list<array{string, string}> $permissions security context and permission, all needed
+     * @param list<array{string, string}> $permissions security context and permission, all needed besides view on the submission
      */
     private function submission(string $uuid, array $permissions): SubmissionInterface
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
+        $submission = $this->submissions->get($uuid, PermissionTypes::VIEW);
         $formUuid = $submission->getForm()->getUuid();
         foreach ($permissions as [$context, $permission]) {
-            $this->formAccess->isGranted($formUuid, $context, $permission) || throw new AccessDeniedHttpException();
+            $this->forms->require($formUuid, $context, $permission);
         }
 
         return $submission;

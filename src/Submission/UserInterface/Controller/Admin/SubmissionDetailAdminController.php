@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailView;
 

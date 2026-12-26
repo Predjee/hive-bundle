@@ -12,11 +12,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface PersonalDataSectionInterface
 {
-    public const string TAG = 'yiggle_hive.personal_data_section';
-
     /**
      * The section's key in the JSON export.
      */

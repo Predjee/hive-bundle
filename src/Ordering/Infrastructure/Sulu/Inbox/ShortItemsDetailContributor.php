@@ -8,8 +8,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -18,7 +18,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class ShortItemsDetailContributor implements SubmissionDetailContributorInterface
+final readonly class ShortItemsDetailContributor implements SubmissionSectionsInterface
 {
     public function __construct(
         private SubmissionReservations $reservations,
@@ -39,18 +39,6 @@ final readonly class ShortItemsDetailContributor implements SubmissionDetailCont
         return [SubmissionDetailSection::notice(NoticeTone::Problem, $this->translator->trans('yiggle_hive.commerce.short_items', [
             '%items%' => implode(', ', self::named($order, $short)),
         ], 'admin', $locale))];
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 
     /**

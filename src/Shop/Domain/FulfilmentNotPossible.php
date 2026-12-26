@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Domain;
 
+use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
+use Yiggle\Hive\Shared\Domain\Refusal\RefusesAsAWhole;
+
 /**
  * The message is an `admin` translation key.
  *
  * @internal
  */
-final class FulfilmentNotPossible extends \DomainException
+final class FulfilmentNotPossible extends \DomainException implements RefusedChangeInterface
 {
+    use RefusesAsAWhole;
+
     private const string REASON = 'yiggle_hive.shop.orders.error.';
 
     public static function alreadyMoved(): self

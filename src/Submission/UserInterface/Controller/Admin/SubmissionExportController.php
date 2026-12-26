@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
@@ -29,7 +30,7 @@ final readonly class SubmissionExportController
     private const array FILTER_KEYS = ['statuses', 'filters', 'from', 'to', 'minTotal', 'maxTotal'];
 
     public function __construct(
-        private ExportableForms $forms,
+        private GrantedForms $forms,
         private ExportFilterFactory $filters,
         private ExportRows $rows,
         private ExportDownload $download,
@@ -42,7 +43,7 @@ final readonly class SubmissionExportController
     #[RequiresPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $id, string $format, Request $request): Response
     {
-        $form = $this->forms->get($id);
+        $form = $this->forms->get($id, SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW);
         try {
             $filter = $this->filter($form, $request);
         } catch (\InvalidArgumentException $exception) {

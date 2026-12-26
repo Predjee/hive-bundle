@@ -19,7 +19,7 @@ final readonly class ConnectedOrders
      * @param iterable<ConnectedOrdersInterface> $systems
      */
     public function __construct(
-        #[AutowireIterator(ConnectedOrdersInterface::TAG)]
+        #[AutowireIterator(ConnectedOrdersInterface::class)]
         private iterable $systems = [],
     ) {
     }

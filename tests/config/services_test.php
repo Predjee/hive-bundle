@@ -23,6 +23,7 @@ use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
@@ -81,6 +82,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\AdminWriteRequestListener;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RequiresPermissionListener;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\BrandFontValuesProvider;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Brand\HouseStyleForm;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HelpAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\HouseStyleAdminController;
 use Yiggle\Hive\Shared\UserInterface\Controller\Admin\SettingsSchemaAdminController;
@@ -94,10 +96,8 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
-use Yiggle\Hive\Submission\UserInterface\Controller\Admin\ExportableForms;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
-use Yiggle\Hive\Submission\UserInterface\Controller\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\InboxFilterController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\ListSubmissionsAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
@@ -187,7 +187,7 @@ return static function (ContainerConfigurator $container): void {
         FormAppearanceSection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
         AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class, FollowUpSection::class,
     ] as $section) {
-        $services->set($section)->tag(FormSettingsSectionInterface::TAG);
+        $services->set($section)->tag(FormSettingsSectionInterface::class);
     }
 
     $services->set(AdminConditionParser::class);
@@ -202,12 +202,14 @@ return static function (ContainerConfigurator $container): void {
         ->args([null, [inline_service(ContainerExpressionLanguageProvider::class)->args([service('service_container')])]]);
     $services->set(FormSettingsTabScreens::class)
         ->autowire()
-        ->tag(SettingsScreenInterface::TAG);
+        ->tag(SettingsScreenInterface::class);
     $services->set(AdminFormScreens::class)
         ->autowire()
-        ->tag(SettingsScreenInterface::TAG);
+        ->tag(SettingsScreenInterface::class);
     $services->set(SettingsSchema::class)
         ->autowire();
+    $services->set(AdminCommands::class);
+    $services->set(GrantedForms::class);
     $services->set(HouseStyleAdminController::class)
         ->autowire()
         ->tag('controller.service_arguments');
@@ -220,7 +222,7 @@ return static function (ContainerConfigurator $container): void {
     )->autowire()->autoconfigure();
     $services->set(HouseStyleForm::class)
         ->autowire()
-        ->tag(AdminFormInterface::TAG);
+        ->tag(AdminFormInterface::class);
     $services->set(BrandFontValuesProvider::class)
         ->autowire()
         ->public();
@@ -235,13 +237,13 @@ return static function (ContainerConfigurator $container): void {
     // The overview contributions, tagged by hand: the test kernel runs without Sulu's admin registration.
     $services->set(FormOverview::class);
     $services->set(FormWarnings::class)
-        ->tag(FormOverviewWarningsInterface::TAG);
+        ->tag(FormOverviewWarningsInterface::class);
     $services->set(CapacityWarnings::class)
-        ->tag(FormOverviewWarningsInterface::TAG);
+        ->tag(FormOverviewWarningsInterface::class);
     $services->set(RegistrationsBlock::class)
-        ->tag(FormOverviewBlockInterface::TAG);
+        ->tag(FormOverviewBlockInterface::class);
     $services->set(LatestSubmissionsBlock::class)
-        ->tag(FormOverviewBlockInterface::TAG);
+        ->tag(FormOverviewBlockInterface::class);
     $services->set(FormOverviewAdminController::class)
         ->tag('controller.service_arguments');
 
@@ -319,7 +321,6 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(SubmissionExportOptionsController::class)
         ->tag('controller.service_arguments');
-    $services->set(ExportableForms::class);
     $services->set(ExportRows::class);
 
     $services->set(TestAdminMailRecipient::class);
@@ -341,7 +342,6 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
-    $services->set(GrantedSubmissions::class);
     foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class] as $controller) {
         $services->set($controller)
             ->tag('controller.service_arguments');

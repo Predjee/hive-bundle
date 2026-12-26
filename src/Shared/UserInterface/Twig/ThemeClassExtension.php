@@ -28,7 +28,7 @@ final class ThemeClassExtension extends AbstractExtension
      * @param array<string, string>         $classes       element => the project's classes
      */
     public function __construct(
-        #[AutowireIterator(ThemeHooksInterface::TAG)]
+        #[AutowireIterator(ThemeHooksInterface::class)]
         private readonly iterable $contributions = [],
         #[Autowire(param: 'yiggle_hive.theme.classes')]
         private readonly array $classes = [],

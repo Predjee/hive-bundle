@@ -11,15 +11,13 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Files another context attaches to the mail to the customer.
+ * Attaches files to the mail to the customer, such as a ticket. Autoconfigured services are tagged automatically.
  *
- * @internal
+ * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface MailAttachmentProviderInterface
 {
-    public const string TAG = 'yiggle_hive.mail_attachment_provider';
-
     /**
      * @param StatusMailOccasion|null $statusMail null for the mail that confirms the submission
      *

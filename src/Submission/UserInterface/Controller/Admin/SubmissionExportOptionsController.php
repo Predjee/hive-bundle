@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
@@ -20,7 +21,7 @@ use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
 final readonly class SubmissionExportOptionsController
 {
     public function __construct(
-        private ExportableForms $forms,
+        private GrantedForms $forms,
         private ExportFilterFactory $filters,
     ) {
     }
@@ -29,6 +30,6 @@ final readonly class SubmissionExportOptionsController
     #[RequiresPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $id, Request $request): JsonResponse
     {
-        return new JsonResponse($this->filters->options($this->forms->get($id), $request->getLocale()));
+        return new JsonResponse($this->filters->options($this->forms->get($id, SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW), $request->getLocale()));
     }
 }

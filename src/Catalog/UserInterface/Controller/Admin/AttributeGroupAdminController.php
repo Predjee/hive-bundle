@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -21,6 +22,10 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveAttributeGroupMessage;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeGroupRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * The tabs of the product form.
@@ -34,22 +39,22 @@ final class AttributeGroupAdminController extends AbstractController
     public function __construct(
         private readonly AttributeGroupRepositoryInterface $groups,
         private readonly CatalogUsageInterface $usage,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
     ) {
     }
 
     #[Route(self::PATH, name: 'hive_catalog_tabs_list', methods: ['GET'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         $groups = $this->groups->all();
         usort($groups, static fn (AttributeGroup $a, AttributeGroup $b): int => $a->getPosition() <=> $b->getPosition());
 
-        return AdminListResponse::of(CatalogAdminKeys::RESOURCE_KEY_TABS, array_map(fn (AttributeGroup $group): array => [
+        return ListAnswer::searched(CatalogAdminKeys::RESOURCE_KEY_TABS, array_map(fn (AttributeGroup $group): array => [
             'id' => $group->getId(),
-            'label' => AdminListResponse::label($group->getLabels(), ContentLocale::of($request)),
+            'label' => $group->getLabels()->shownIn(ContentLocale::of($request)),
             'properties' => $this->usage->attributesIn($group),
-        ], $groups), $request);
+        ], $groups), $list);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_tabs_detail', methods: ['GET'])]
@@ -65,7 +70,7 @@ final class AttributeGroupAdminController extends AbstractController
     public function create(#[MapRequestPayload] AttributeGroupInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $group = $this->writer->write(new CreateAttributeGroupMessage($input, $locale), AttributeGroup::class);
+        $group = $this->commands->write(new CreateAttributeGroupMessage($input, $locale), AttributeGroup::class);
 
         return new JsonResponse($this->data($group, $locale), Response::HTTP_CREATED);
     }
@@ -75,7 +80,7 @@ final class AttributeGroupAdminController extends AbstractController
     public function update(string $id, #[MapRequestPayload] AttributeGroupInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $group = $this->writer->write(new ModifyAttributeGroupMessage($id, $input, $locale), AttributeGroup::class);
+        $group = $this->commands->write(new ModifyAttributeGroupMessage($id, $input, $locale), AttributeGroup::class);
 
         return new JsonResponse($this->data($group, $locale));
     }
@@ -84,7 +89,7 @@ final class AttributeGroupAdminController extends AbstractController
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveAttributeGroupMessage($id));
+        $this->commands->send(new RemoveAttributeGroupMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

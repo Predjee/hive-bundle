@@ -12,11 +12,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SubmissionListColumnInterface
 {
-    public const string TAG = 'yiggle_hive.submission_list_column';
-
     /**
      * One page at a time, so an implementation can load what it needs in one query.
      *

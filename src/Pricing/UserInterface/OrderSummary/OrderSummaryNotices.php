@@ -24,7 +24,7 @@ final readonly class OrderSummaryNotices
     public function __construct(
         private PriceChangeWatch $priceChanges,
         private DiscountMinimumNotice $discountMinimum,
-        #[AutowireIterator(OrderSummaryNoticeProviderInterface::TAG)]
+        #[AutowireIterator(OrderSummaryNoticeProviderInterface::class)]
         private iterable $providers = [],
     ) {
     }

@@ -8,8 +8,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
@@ -23,6 +25,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
  *
  * @internal
  */
+#[Cache(public: false, noStore: true)]
 final class CheckoutPageController extends AbstractController
 {
     public const string ROUTE = 'hive_shop_checkout';
@@ -39,7 +42,7 @@ final class CheckoutPageController extends AbstractController
     }
 
     #[Route('/_hive/{_locale}/checkout', name: self::ROUTE, requirements: [
-        '_locale' => CartPageController::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
@@ -55,8 +58,6 @@ final class CheckoutPageController extends AbstractController
             'formId' => $formId,
             'ordered' => $hasEnded && ! $cart->isReady(),
         ]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
         if ($token !== null) {
             $this->cookie->count($request, $response, $cart->units());
         }

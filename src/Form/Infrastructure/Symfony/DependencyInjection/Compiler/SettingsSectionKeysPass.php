@@ -21,7 +21,7 @@ final readonly class SettingsSectionKeysPass implements CompilerPassInterface
     {
         $keys = [];
         $payloadKeys = [];
-        foreach (self::taggedClasses($container, FormSettingsSectionInterface::TAG, FormSettingsSectionInterface::class) as $serviceId => $class) {
+        foreach (self::taggedClasses($container, FormSettingsSectionInterface::class, FormSettingsSectionInterface::class) as $serviceId => $class) {
             self::claim($keys, $class::key(), $serviceId, 'Settings sections "%s" and "%s" both use the key "%s".');
             foreach ($class::payloadKeys() as $payloadKey) {
                 self::claim($payloadKeys, $payloadKey, $serviceId, 'Settings sections "%s" and "%s" both claim the payload key "%s".');

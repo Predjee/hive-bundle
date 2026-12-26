@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 /**
  * Which status mail is being written, so a context can attach what belongs to that one mail.
  *
- * @internal
+ * @api
  */
 final readonly class StatusMailOccasion
 {

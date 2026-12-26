@@ -14,11 +14,9 @@ use Yiggle\Hive\Catalog\Domain\Model\NotEnoughStock;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ConnectedStockInterface
 {
-    public const string TAG = 'yiggle_hive.connected_stock';
-
     /**
      * @param list<string> $skus article numbers
      *

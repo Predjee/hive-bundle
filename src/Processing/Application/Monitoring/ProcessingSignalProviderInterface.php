@@ -9,11 +9,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 /**
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ProcessingSignalProviderInterface
 {
-    public const string TAG = 'yiggle_hive.processing_signal_provider';
-
     /**
      * @return list<Signal>
      */

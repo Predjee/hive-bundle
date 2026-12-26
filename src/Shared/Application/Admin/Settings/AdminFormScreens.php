@@ -20,7 +20,7 @@ final readonly class AdminFormScreens implements SettingsScreenInterface
      * @param ServiceLocator<AdminFormInterface> $forms
      */
     public function __construct(
-        #[AutowireLocator(AdminFormInterface::TAG, defaultIndexMethod: 'key')]
+        #[AutowireLocator(AdminFormInterface::class, defaultIndexMethod: 'key')]
         private ServiceLocator $forms,
     ) {
     }

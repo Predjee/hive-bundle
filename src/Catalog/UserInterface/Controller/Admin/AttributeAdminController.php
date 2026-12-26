@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,6 +26,10 @@ use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * The properties products can have.
@@ -38,28 +43,28 @@ final class AttributeAdminController extends AbstractController
     public function __construct(
         private readonly AttributeRepositoryInterface $attributes,
         private readonly AttributeTypeRegistry $types,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
         private readonly TranslatorInterface $translator,
     ) {
     }
 
     #[Route(self::PATH, name: 'hive_catalog_properties_list', methods: ['GET'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
         $rows = array_map(fn (Attribute $attribute): array => [
             'id' => $attribute->getId(),
-            'label' => AdminListResponse::label($attribute->getLabels(), $locale),
+            'label' => $attribute->getLabels()->shownIn($locale),
             'kind' => $this->kind($attribute, $request->getLocale()),
-            'tab' => AdminListResponse::label($attribute->getGroup()->getLabels(), $locale),
+            'tab' => $attribute->getGroup()->getLabels()->shownIn($locale),
             'translatable' => $attribute->isTranslatable(),
             'filterable' => $attribute->getFiltering()->isOn(),
             'canVary' => $this->types->has($attribute->getType()) && $this->types->get($attribute->getType())->canBeAxis(),
         ], $this->attributes->all());
         usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));
 
-        return AdminListResponse::of(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $rows, $request);
+        return ListAnswer::searched(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $rows, $list);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_properties_detail', methods: ['GET'])]
@@ -75,7 +80,7 @@ final class AttributeAdminController extends AbstractController
     public function create(#[MapRequestPayload] AttributeInput $input, #[MapRequestPayload] AttributeBehaviourInput $behaviour, #[MapRequestPayload] AttributeFilteringInput $filtering, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $attribute = $this->writer->write(new CreateAttributeMessage($input, $behaviour->withSettings(AttributeFormData::settings($request->toArray())), $locale, $filtering), Attribute::class);
+        $attribute = $this->commands->write(new CreateAttributeMessage($input, $behaviour->withSettings(AttributeFormData::settings($request->toArray())), $locale, $filtering), Attribute::class);
 
         return new JsonResponse(AttributeFormData::of($attribute, $locale), Response::HTTP_CREATED);
     }
@@ -86,7 +91,7 @@ final class AttributeAdminController extends AbstractController
     {
         $current = $this->attributes->get($id) ?? throw new NotFoundHttpException();
         $locale = ContentLocale::of($request);
-        $attribute = $this->writer->write(new ModifyAttributeMessage($id, $input, $behaviour->withSettings(AttributeFormData::settings($request->toArray(), $current->getType())), $locale, $filtering), Attribute::class);
+        $attribute = $this->commands->write(new ModifyAttributeMessage($id, $input, $behaviour->withSettings(AttributeFormData::settings($request->toArray(), $current->getType())), $locale, $filtering), Attribute::class);
 
         return new JsonResponse(AttributeFormData::of($attribute, $locale));
     }
@@ -95,7 +100,7 @@ final class AttributeAdminController extends AbstractController
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveAttributeMessage($id));
+        $this->commands->send(new RemoveAttributeMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

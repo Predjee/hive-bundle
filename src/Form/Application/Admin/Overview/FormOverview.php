@@ -22,9 +22,9 @@ final readonly class FormOverview
      */
     public function __construct(
         private FormSettingsSections $sections,
-        #[AutowireIterator(FormOverviewBlockInterface::TAG)]
+        #[AutowireIterator(FormOverviewBlockInterface::class)]
         private iterable $blocks = [],
-        #[AutowireIterator(FormOverviewWarningsInterface::TAG)]
+        #[AutowireIterator(FormOverviewWarningsInterface::class)]
         private iterable $warnings = [],
     ) {
     }

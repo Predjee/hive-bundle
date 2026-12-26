@@ -13,11 +13,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface AdminDigestNoteInterface
 {
-    public const string TAG = 'yiggle_hive.admin_digest_note';
-
     /**
      * @return list<TranslatableInterface>
      */

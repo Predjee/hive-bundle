@@ -14,6 +14,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilterOptions;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * What the product workspace's filter offers, in the order the panel shows it: product type, category, then every

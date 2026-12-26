@@ -19,7 +19,7 @@ final readonly class UnusedConnectionsPass implements CompilerPassInterface
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
-        if ($container->findTaggedServiceIds(ConnectedShopInterface::TAG) === [] && $container->hasDefinition(ConnectedPrice::class)) {
+        if ($container->findTaggedServiceIds(ConnectedShopInterface::class) === [] && $container->hasDefinition(ConnectedPrice::class)) {
             $container->removeDefinition(ConnectedPrice::class);
         }
     }

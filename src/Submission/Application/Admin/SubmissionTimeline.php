@@ -17,12 +17,14 @@ final readonly class SubmissionTimeline
 {
     private const string DOMAIN = 'admin';
 
+    private const string OWN = 'yiggle_hive.submission.timeline.';
+
     /**
-     * @param iterable<SubmissionDetailContributorInterface> $contributors
+     * @param iterable<SubmissionTimelineInterface> $contributors
      */
     public function __construct(
         private TranslatorInterface $translator,
-        #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
+        #[AutowireIterator(SubmissionTimelineInterface::class)]
         private iterable $contributors = [],
     ) {
     }
@@ -32,31 +34,39 @@ final readonly class SubmissionTimeline
      */
     public function of(SubmissionInterface $submission, string $locale): array
     {
-        // [label key, moment, rank]; the rank orders events of the same second in their natural sequence.
-        $events = [['created', $submission->getCreatedAt(), 0]];
+        // The rank orders events of the same second in their natural sequence.
+        $events = [[new TimelineEvent(self::OWN . 'created', $submission->getCreatedAt()), 0]];
         foreach ($this->contributors as $contributor) {
-            foreach ($contributor->timeline($submission) as [$key, $at]) {
-                $events[] = [$key, $at, str_starts_with($key, 'mail.') ? 3 : 1];
+            foreach ($contributor->events($submission) as $event) {
+                $events[] = [$event, self::rank($event)];
             }
         }
         if ($submission->getCompletedAt() !== null) {
-            $events[] = ['completed', $submission->getCompletedAt(), 2];
+            $events[] = [new TimelineEvent(self::OWN . 'completed', $submission->getCompletedAt()), 2];
         }
         if ($submission->getHandledAt() !== null) {
-            $events[] = ['handled', $submission->getHandledAt(), 4];
+            $events[] = [new TimelineEvent(self::OWN . 'handled', $submission->getHandledAt()), 4];
         }
-        usort($events, static fn (array $a, array $b): int => [$a[1], $a[2]] <=> [$b[1], $b[2]]);
+        usort($events, static fn (array $a, array $b): int => [$a[0]->at, $a[1]] <=> [$b[0]->at, $b[1]]);
 
         return array_map(fn (array $event): array => [
-            'label' => $this->label('yiggle_hive.submission.timeline.' . $event[0], $locale),
-            'at' => $event[1]->format(\DATE_ATOM),
+            'label' => $this->label($event[0]->label, $locale),
+            'at' => $event[0]->at->format(\DATE_ATOM),
         ], $events);
+    }
+
+    /**
+     * A mail goes out after what it is about.
+     */
+    private static function rank(TimelineEvent $event): int
+    {
+        return preg_match('/^yiggle_hive\.submission\.timeline\.mail(_unsent)?\./', $event->label) === 1 ? 3 : 1;
     }
 
     private function label(string $key, string $locale): string
     {
         $label = $this->translator->trans($key, [], self::DOMAIN, $locale);
 
-        return $label === $key ? $this->translator->trans('yiggle_hive.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
+        return $label === $key ? $this->translator->trans(self::OWN . 'mail.other', [], self::DOMAIN, $locale) : $label;
     }
 }

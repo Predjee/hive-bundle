@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Catalog\Application\Website\CatalogSearchPages;
 use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
  * The product search, `?q=` with the same filters as a category page. The address names the language; the one without
@@ -28,7 +29,7 @@ final class SearchPageController extends AbstractController
 
     #[Route('/_hive/catalog/search', name: 'hive_catalog_search', methods: ['GET'])]
     #[Route('/_hive/{_locale}/catalog/search', name: 'hive_catalog_search_in', requirements: [
-        '_locale' => '[a-zA-Z]{2,3}(?:[_-][a-zA-Z]{2,4})?',
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {

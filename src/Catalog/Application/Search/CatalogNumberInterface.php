@@ -14,11 +14,9 @@ use Yiggle\Hive\Catalog\Domain\Model\FilterDisplay;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface CatalogNumberInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.number';
-
     /**
      * Its name in queries and page addresses: lowercase letters, digits and underscores. It goes before a property with
      * the same code, so start it with your slice's or project's name.

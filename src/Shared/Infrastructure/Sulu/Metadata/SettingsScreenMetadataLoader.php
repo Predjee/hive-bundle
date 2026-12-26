@@ -25,7 +25,7 @@ final readonly class SettingsScreenMetadataLoader implements FormMetadataLoaderI
      * @param iterable<SettingsScreenInterface> $screens
      */
     public function __construct(
-        #[AutowireIterator(SettingsScreenInterface::TAG)]
+        #[AutowireIterator(SettingsScreenInterface::class)]
         private iterable $screens,
         private SettingsMetadataFactory $factory,
         private FormSchema $schema,

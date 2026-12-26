@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
  * The route must be one its contributor lists in `actionRoutes()`; the endpoint still checks permission and per-form
  * access. With a `dialog`, the button opens that admin dialog instead of posting at once.
  *
- * @internal
+ * @api
  */
 final readonly class SectionAction
 {

@@ -6,19 +6,15 @@ namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettings;
 
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Tax\Application\Admin\Input\AddTaxRateInput;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
 
@@ -26,17 +22,13 @@ use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
  * @internal Adds a VAT rate of the seller's country, as a message over `sulu_message_bus`.
  */
 #[AsController]
-final class AddShopTaxRateAdminController
+final readonly class AddShopTaxRateAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly ShopTaxRatesDocument $document,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
-        private readonly ?TokenStorageInterface $tokenStorage = null,
+        private ShopTaxRatesDocument $document,
+        private AdminCommands $commands,
+        private ?TokenStorageInterface $tokenStorage = null,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(ShopSettingsId::PATH . '/tax-rates', name: 'hive_shop_settings_tax_rates_add', methods: ['POST'])]
@@ -46,10 +38,7 @@ final class AddShopTaxRateAdminController
         ShopSettingsId::assertKnown($id);
 
         $user = $this->tokenStorage?->getToken()?->getUser();
-        $this->handleSynchronously(new Envelope(
-            new AddTaxRateMessage($input, $user instanceof UserInterface ? $user->getId() : null),
-            [new EnableFlushStamp()],
-        ));
+        $this->commands->send(new AddTaxRateMessage($input, $user instanceof UserInterface ? $user->getId() : null));
 
         return new JsonResponse($this->document->current(), Response::HTTP_CREATED);
     }

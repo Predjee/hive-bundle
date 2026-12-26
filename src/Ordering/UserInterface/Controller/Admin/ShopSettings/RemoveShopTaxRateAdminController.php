@@ -5,34 +5,24 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettings;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
-use Yiggle\Hive\Tax\Application\Admin\TaxRateNotFound;
 
 /**
  * @internal Removes a VAT rate the administrator added, as a message over `sulu_message_bus`.
  */
 #[AsController]
-final class RemoveShopTaxRateAdminController
+final readonly class RemoveShopTaxRateAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly ShopTaxRatesDocument $document,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private ShopTaxRatesDocument $document,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(ShopSettingsId::PATH . '/tax-rates/{rateId}', name: 'hive_shop_settings_tax_rates_remove', methods: ['DELETE'], requirements: [
@@ -43,11 +33,7 @@ final class RemoveShopTaxRateAdminController
     {
         ShopSettingsId::assertKnown($id);
 
-        try {
-            $this->handleSynchronously(new Envelope(new RemoveTaxRateMessage($rateId), [new EnableFlushStamp()]));
-        } catch (TaxRateNotFound) {
-            throw new NotFoundHttpException();
-        }
+        $this->commands->send(new RemoveTaxRateMessage($rateId));
 
         return new JsonResponse($this->document->current());
     }

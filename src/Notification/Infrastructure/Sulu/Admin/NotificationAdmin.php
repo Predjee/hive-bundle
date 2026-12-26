@@ -26,7 +26,7 @@ final class NotificationAdmin extends Admin
     public function __construct(
         private readonly FormPaymentProfileInterface $payments,
         private readonly ConditionFieldTypes $fieldTypes,
-        #[AutowireIterator(OfferedWebhookEventsInterface::TAG)]
+        #[AutowireIterator(OfferedWebhookEventsInterface::class)]
         private readonly iterable $offers = [],
     ) {
     }

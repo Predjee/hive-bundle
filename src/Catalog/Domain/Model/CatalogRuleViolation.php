@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Domain\Model;
 
+use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
+
 /**
  * A catalogue rule the change breaks. The message is an `admin` translation key.
  *
  * @api
  */
-final class CatalogRuleViolation extends \DomainException
+final class CatalogRuleViolation extends \DomainException implements RefusedChangeInterface
 {
     /**
      * @var array<string, string|int>
@@ -53,5 +55,17 @@ final class CatalogRuleViolation extends \DomainException
         $violation->parameters = $parameters;
 
         return $violation;
+    }
+
+    #[\Override]
+    public function property(): string
+    {
+        return $this->property;
+    }
+
+    #[\Override]
+    public function parameters(): array
+    {
+        return $this->parameters;
     }
 }

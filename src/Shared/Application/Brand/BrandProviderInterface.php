@@ -14,10 +14,8 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandOverrides;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface BrandProviderInterface
 {
-    public const string TAG = 'yiggle_hive.brand_provider';
-
     public function overrides(BrandContext $context): BrandOverrides;
 }

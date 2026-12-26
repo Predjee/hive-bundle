@@ -6,19 +6,14 @@ namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
 use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
-use Yiggle\Hive\Discount\Application\Admin\DiscountCodeNotFound;
-use Yiggle\Hive\Discount\Application\Admin\DiscountCodeSeriesNotFound;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListCriteria;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListQueryInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListView;
@@ -28,7 +23,9 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * @internal The one admin list of single discount codes and code series, a page of the chosen view with the count
@@ -38,46 +35,28 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
  */
 final class DiscountAdminController extends AbstractController
 {
-    use HandlesSynchronously;
-
-    private const int DEFAULT_LIMIT = 20;
-
-    private const int MAX_LIMIT = 100;
-
     public function __construct(
         private readonly DiscountListQueryInterface $discounts,
         private readonly DiscountListRows $rows,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private readonly AdminCommands $commands,
         private readonly DiscountFormAccess $formAccess,
         private readonly ClockInterface $clock,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/hive/discounts', name: 'hive_discounts_list', methods: ['GET'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
-        $search = trim($request->query->getString('search'));
-        $view = DiscountListView::fromQuery($request->query->getString('chip'));
+        $view = DiscountListView::fromQuery($list->chip);
         $now = $this->clock->now();
-        $result = $this->discounts->findPage($page, $limit, new DiscountListCriteria(
+        $result = $this->discounts->findPage($list->page(), $list->limit(), new DiscountListCriteria(
             $now,
-            $search !== '' ? $search : null,
+            $list->search(),
             $this->formAccess->deniedForms(PermissionTypes::VIEW),
             $view->standing(),
         ));
-        return new JsonResponse([
-            '_embedded' => [
-                DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS => $this->rows->of($result['items'], $now, $request->getLocale()),
-            ],
-            'total' => $result['total'],
-            'page' => $page,
-            'pages' => max(1, (int) ceil($result['total'] / $limit)),
-            'limit' => $limit,
+        return ListAnswer::page(DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS, $this->rows->of($result['items'], $now, $request->getLocale()), $result['total'], $list, [
             'counts' => $this->rows->counts($result['standings'], $request->getLocale()),
         ]);
     }
@@ -103,11 +82,7 @@ final class DiscountAdminController extends AbstractController
             ? new RemoveDiscountCodeMessage($id)
             : new RemoveDiscountCodeSeriesMessage($id);
 
-        try {
-            $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
-        } catch (DiscountCodeNotFound|DiscountCodeSeriesNotFound) {
-            throw new NotFoundHttpException();
-        }
+        $this->commands->send($message);
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

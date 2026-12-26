@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
+use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
+use Yiggle\Hive\Shared\Domain\Refusal\RefusesAsAWhole;
+
 /**
  * The reason is a translation key under `yiggle_hive.commerce.offline_payment.errors` in the `admin` domain.
  *
  * @internal
  */
-final class OfflinePaymentNotPossible extends \DomainException
+final class OfflinePaymentNotPossible extends \DomainException implements RefusedChangeInterface
 {
+    use RefusesAsAWhole;
+
     public const string NOT_OFFLINE = 'not_offline';
 
     public const string NOT_OPEN = 'not_open';

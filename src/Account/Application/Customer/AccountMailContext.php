@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Account\Application\Customer;
 use Yiggle\Hive\Account\Domain\Repository\ShownFormsInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
@@ -42,17 +41,5 @@ final readonly class AccountMailContext implements MailContextProviderInterface
                 '_locale' => $this->locale->of($form),
             ]),
         ];
-    }
-
-    #[\Override]
-    public function variableNames(FormInterface $form): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
-    {
-        return [];
     }
 }

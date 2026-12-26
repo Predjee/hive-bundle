@@ -6,12 +6,13 @@ namespace Yiggle\Hive\Payment\Application\Mail;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -20,7 +21,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  *
  * @internal
  */
-final readonly class PaymentMailContextProvider implements MailContextProviderInterface
+final readonly class PaymentMailContextProvider implements MailContextProviderInterface, MailVariablesInterface
 {
     private const string DOMAIN = 'yiggle_hive';
 
@@ -51,7 +52,7 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
+    public function variables(FormInterface $form, SubmissionInterface $submission, ?Money $total): array
     {
         $payment = $this->charges->collectsOnline($form) ? $this->payments->latestOf($submission) : null;
         $status = $payment === null

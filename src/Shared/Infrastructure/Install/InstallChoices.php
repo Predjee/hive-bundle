@@ -19,7 +19,7 @@ final readonly class InstallChoices
      * @param iterable<InstallChoiceInterface> $bridges
      */
     public function __construct(
-        #[AutowireIterator(InstallChoiceInterface::TAG)]
+        #[AutowireIterator(InstallChoiceInterface::class)]
         private iterable $bridges = [],
     ) {
     }

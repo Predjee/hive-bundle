@@ -15,8 +15,6 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  */
 interface FormSettingsSectionInterface
 {
-    public const string TAG = 'yiggle_hive.admin.settings_section';
-
     /**
      * Prefixed by its owner (`form.privacy`, `app.cost_center`); the part after the first dot names it on its tab.
      * Static, so duplicates are found when the container is compiled.

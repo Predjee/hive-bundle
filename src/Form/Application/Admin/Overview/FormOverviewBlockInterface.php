@@ -12,11 +12,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface FormOverviewBlockInterface
 {
-    public const string TAG = 'yiggle_hive.admin.overview_block';
-
     public static function key(): string;
 
     /**

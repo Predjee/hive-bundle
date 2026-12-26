@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ScheduledTasksInterface
 {
-    public const string TAG = 'yiggle_hive.scheduled_tasks';
-
     /**
      * @return list<ScheduledTask>
      */

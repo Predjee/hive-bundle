@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\UserInterface\Website;
 
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Website\Offer;
@@ -16,7 +17,7 @@ use Yiggle\Hive\Shop\Application\Website\Offers;
  *
  * @internal
  */
-final readonly class ProductPrices implements ProductDisplayInterface
+final readonly class ProductPrices implements ProductDisplayInterface, ProductOfferInterface
 {
     private const string TEMPLATE = '@YiggleHive/shop/_price.html.twig';
 

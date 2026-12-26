@@ -22,6 +22,7 @@ use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
 use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
@@ -149,6 +150,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.crm.personal_data.' => ['admin', ['done', 'kept', 'stays']],
             'yiggle_hive.account.orders.state.' => ['yiggle_hive', ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded', 'charged_back']],
             'yiggle_hive.account.orders.delivery.' => ['yiggle_hive', ['sent', 'ready', 'picked_up']],
+            'yiggle_hive.shop.orders.moved.' => ['admin', array_column(FulfilmentState::cases(), 'value')],
             'yiggle_hive.crm.activity.view.' => ['admin', ['all', 'orders']],
             'yiggle_hive.commerce.extra_payment.dialog.' => ['admin', ['done', 'on_its_way']],
             'yiggle_hive.mail.extra_payment.' => ['yiggle_hive', self::values(ExtraPaymentKind::cases())],

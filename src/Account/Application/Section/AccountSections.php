@@ -16,7 +16,7 @@ final readonly class AccountSections
      * @param iterable<AccountSectionInterface> $sections
      */
     public function __construct(
-        #[AutowireIterator(AccountSectionInterface::TAG)]
+        #[AutowireIterator(AccountSectionInterface::class)]
         private iterable $sections,
     ) {
     }

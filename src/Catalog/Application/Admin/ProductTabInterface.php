@@ -13,11 +13,9 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ProductTabInterface extends AdminFormInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.product_tab';
-
     /**
      * Translation key (domain `admin`) of the tab's title.
      */

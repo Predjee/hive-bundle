@@ -17,8 +17,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -27,7 +27,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * @internal
  */
 #[AsTaggedItem(priority: -10)]
-final readonly class ContactDetailContributor implements SubmissionDetailContributorInterface
+final readonly class ContactDetailContributor implements SubmissionSectionsInterface
 {
     public function __construct(
         private ContactLinkRepositoryInterface $links,
@@ -91,17 +91,5 @@ final readonly class ContactDetailContributor implements SubmissionDetailContrib
 
             return null;
         }
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [CrmAdminKeys::CHOOSE_ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 }

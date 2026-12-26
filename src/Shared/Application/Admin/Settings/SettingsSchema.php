@@ -25,7 +25,7 @@ final readonly class SettingsSchema
      * @param iterable<SettingsScreenInterface> $screens
      */
     public function __construct(
-        #[AutowireIterator(SettingsScreenInterface::TAG)]
+        #[AutowireIterator(SettingsScreenInterface::class)]
         private iterable $screens,
         private TranslatorInterface $translator,
         // Sulu's own, so choices from a service are read exactly as Sulu's form metadata reads them.

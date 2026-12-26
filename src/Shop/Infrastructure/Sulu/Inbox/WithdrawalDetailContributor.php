@@ -16,8 +16,10 @@ use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
+use Yiggle\Hive\Submission\Application\Admin\TimelineEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -27,7 +29,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * @internal
  */
 #[AsTaggedItem(priority: 10)]
-final readonly class WithdrawalDetailContributor implements SubmissionDetailContributorInterface
+final readonly class WithdrawalDetailContributor implements SubmissionSectionsInterface, SubmissionTimelineInterface
 {
     private const string ROUTE = 'hive_shop_withdrawal_settle';
 
@@ -62,15 +64,9 @@ final readonly class WithdrawalDetailContributor implements SubmissionDetailCont
     }
 
     #[\Override]
-    public function actionRoutes(): array
+    public function events(SubmissionInterface $submission): array
     {
-        return [self::ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return array_map(static fn (Withdrawal $withdrawal): array => ['order_withdrawn', $withdrawal->getReceivedAt()], $this->withdrawals->ofOrder($submission->getUuid()));
+        return array_map(static fn (Withdrawal $withdrawal): TimelineEvent => new TimelineEvent('yiggle_hive.submission.timeline.order_withdrawn', $withdrawal->getReceivedAt()), $this->withdrawals->ofOrder($submission->getUuid()));
     }
 
     private function aboutOrder(SubmissionInterface $submission, string $locale): SubmissionDetailSection

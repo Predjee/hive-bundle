@@ -9,6 +9,7 @@ use Twig\Extension\AbstractExtension;
 use Twig\Markup;
 use Twig\TwigFunction;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 
 /**
@@ -20,10 +21,13 @@ final class ProductDisplayExtension extends AbstractExtension
 {
     /**
      * @param iterable<ProductDisplayInterface> $displays
+     * @param iterable<ProductOfferInterface> $offers
      */
     public function __construct(
-        #[AutowireIterator(ProductDisplayInterface::TAG)]
+        #[AutowireIterator(ProductDisplayInterface::class)]
         private readonly iterable $displays = [],
+        #[AutowireIterator(ProductOfferInterface::class)]
+        private readonly iterable $offers = [],
     ) {
     }
 
@@ -70,8 +74,8 @@ final class ProductDisplayExtension extends AbstractExtension
     public function offer(ProductView $product, ProductView $shown): array
     {
         $offer = [];
-        foreach ($this->displays as $display) {
-            $offer += $display->offer($product, $shown);
+        foreach ($this->offers as $source) {
+            $offer += $source->offer($product, $shown);
         }
 
         return $offer;

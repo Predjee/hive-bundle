@@ -8,7 +8,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -25,12 +26,12 @@ final readonly class MailVariableBuilder
     private const string FORM = 'form';
 
     /**
-     * @param iterable<MailContextProviderInterface> $contextProviders
+     * @param iterable<MailVariablesInterface> $providers
      */
     public function __construct(
         private MailAnswerText $answers,
-        #[AutowireIterator(MailContextProviderInterface::TAG)]
-        private iterable $contextProviders = [],
+        #[AutowireIterator(MailVariablesInterface::class)]
+        private iterable $providers = [],
     ) {
     }
 
@@ -91,8 +92,9 @@ final readonly class MailVariableBuilder
         ] as $alias => $name) {
             $general[$alias] = $general[$name];
         }
-        foreach ($this->contextProviders as $provider) {
-            $general = [...$general, ...$provider->variables($form, $submission, $receipt)];
+        $total = $receipt->getCurrency() === '' ? null : new Money($receipt->getTotalMinor(), $receipt->getCurrency());
+        foreach ($this->providers as $provider) {
+            $general = [...$general, ...$provider->variables($form, $submission, $total)];
         }
 
         return $general;
@@ -106,7 +108,7 @@ final readonly class MailVariableBuilder
     public function generalVariableNames(FormInterface $form): array
     {
         $names = [self::REFERENCE, self::DATE];
-        foreach ($this->contextProviders as $provider) {
+        foreach ($this->providers as $provider) {
             array_push($names, ...$provider->variableNames($form));
         }
 

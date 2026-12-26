@@ -9,13 +9,14 @@ use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
+use Yiggle\Hive\Submission\Application\Admin\TimelineEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Puts every sent notification on the timeline of the submission detail.
  */
-final readonly class SentMailDetailContributor implements SubmissionDetailContributorInterface
+final readonly class SentMailDetailContributor implements SubmissionTimelineInterface
 {
     private const array NAMED_UNSENT = [ConfirmationDelivery::CUSTOMER_TYPE, ConfirmationDelivery::ADMIN_TYPE];
 
@@ -27,25 +28,13 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     #[\Override]
-    public function sections(SubmissionInterface $submission, string $locale): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
+    public function events(SubmissionInterface $submission): array
     {
         $events = [];
         $canSend = $this->sender->canSend($submission->getForm());
         foreach ($this->sentMails->sentFor($submission->getUuid()) as $type => $sentAt) {
             if ($this->wentOut($submission, $type)) {
-                $events[] = [self::eventKey(explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $canSend), $sentAt];
+                $events[] = new TimelineEvent('yiggle_hive.submission.timeline.' . self::eventKey(explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $canSend), $sentAt);
             }
         }
 

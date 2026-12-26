@@ -9,15 +9,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal Sends a submission's confirmation again from the submissions list (EDIT on submissions).
@@ -25,10 +22,9 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 final class ConfirmationResendAdminController extends AbstractController
 {
     public function __construct(
-        private readonly SubmissionRepositoryInterface $submissions,
+        private readonly GrantedSubmissions $submissions,
         private readonly ConfirmationResender $resender,
         private readonly TranslatorInterface $translator,
-        private readonly FormAccessInterface $formAccess,
     ) {
     }
 
@@ -36,8 +32,7 @@ final class ConfirmationResendAdminController extends AbstractController
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function resendConfirmation(string $uuid, Request $request): JsonResponse
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
-        $this->formAccess->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
+        $submission = $this->submissions->get($uuid, PermissionTypes::EDIT);
         $result = $this->resender->resend($submission);
 
         return new JsonResponse([

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
@@ -30,17 +29,5 @@ final readonly class FulfilmentMailContext implements MailContextProviderInterfa
         return [
             'trackingUrl' => $statusMail?->type === FulfilmentMailType::Sent ? $this->fulfilments->ofSubmission($submission->getUuid())?->getTrackingUrl() : null,
         ];
-    }
-
-    #[\Override]
-    public function variableNames(FormInterface $form): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
-    {
-        return [];
     }
 }

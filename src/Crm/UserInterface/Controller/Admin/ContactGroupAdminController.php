@@ -5,16 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Crm\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
 use Yiggle\Hive\Crm\Application\Admin\Message\CreateContactGroupMessage;
@@ -24,7 +20,8 @@ use Yiggle\Hive\Crm\Application\Groups\GroupMembers;
 use Yiggle\Hive\Crm\Domain\Model\ContactGroup;
 use Yiggle\Hive\Crm\Domain\Repository\ContactGroupRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 
 /**
  * *Contacts > Groups*, with the rights on people.
@@ -32,21 +29,17 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
  * @internal
  */
 #[AsController]
-final class ContactGroupAdminController
+final readonly class ContactGroupAdminController
 {
-    use HandlesSynchronously;
-
     private const string PATH = '/admin/api/hive/contact-groups';
 
     private const string CONTEXT = CrmAdminKeys::CONTACTS_SECURITY_CONTEXT;
 
     public function __construct(
-        private readonly ContactGroupRepositoryInterface $groups,
-        private readonly GroupMembers $members,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private ContactGroupRepositoryInterface $groups,
+        private GroupMembers $members,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(self::PATH, name: 'hive_contact_groups_list', methods: ['GET'])]
@@ -59,15 +52,7 @@ final class ContactGroupAdminController
             'people' => \count($this->members->of($group)),
         ], $this->groups->all());
 
-        return new JsonResponse([
-            '_embedded' => [
-                CrmAdminKeys::RESOURCE_KEY_GROUPS => $rows,
-            ],
-            'total' => \count($rows),
-            'page' => 1,
-            'pages' => 1,
-            'limit' => max(1, \count($rows)),
-        ]);
+        return ListAnswer::whole(CrmAdminKeys::RESOURCE_KEY_GROUPS, $rows);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_contact_groups_detail', methods: ['GET'])]
@@ -102,7 +87,7 @@ final class ContactGroupAdminController
 
     private function send(object $message): ?ContactGroup
     {
-        $group = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
+        $group = $this->commands->send($message);
 
         return $group instanceof ContactGroup ? $group : null;
     }

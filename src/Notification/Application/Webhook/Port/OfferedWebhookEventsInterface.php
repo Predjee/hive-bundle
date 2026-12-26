@@ -12,11 +12,9 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface OfferedWebhookEventsInterface
 {
-    public const string TAG = 'yiggle_hive.offered_webhook_events';
-
     /**
      * @return list<WebhookEvent>
      */

@@ -19,14 +19,13 @@ use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerDisplay;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionTimeline;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionDetailBuilderTest extends TestCase
@@ -88,13 +87,13 @@ final class SubmissionDetailBuilderTest extends TestCase
         self::assertSame(['history'], array_column($detail['sections'], 'type'));
     }
 
-    public function testAnActionOnTheAllowlistGetsItsAdminEndpoint(): void
+    public function testAnActionGetsItsAdminEndpoint(): void
     {
         $contributor = $this->contributor([
             SubmissionDetailSection::documents([])->withActions(new SectionAction('mail_again', 'Mail again', 'hive_test_mail_again', [
                 'uuid' => 'submission',
             ], SectionActionTone::Danger)),
-        ], ['hive_test_mail_again']);
+        ]);
 
         $documents = $this->build([$contributor])[1];
 
@@ -107,26 +106,14 @@ final class SubmissionDetailBuilderTest extends TestCase
         ]], $documents['actions']);
     }
 
-    public function testAnActionOutsideTheAllowlistIsRejectedWhenTheSectionIsBuilt(): void
-    {
-        $contributor = $this->contributor([
-            SubmissionDetailSection::documents([])->withActions(new SectionAction('wipe', 'Wipe', 'hive_test_wipe')),
-        ], ['hive_test_mail_again']);
-
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('hive_test_wipe');
-
-        $this->build([$contributor]);
-    }
-
-    public function testAnAllowedRouteOutsideTheAdminApiIsRejected(): void
+    public function testARouteOutsideTheAdminIsRejected(): void
     {
         $contributor = $this->contributor([
             SubmissionDetailSection::documents([])->withActions(new SectionAction('leave', 'Leave', 'website_page')),
-        ], ['website_page']);
+        ]);
 
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('outside the Yiggle Hive admin API');
+        $this->expectExceptionMessage('outside the admin');
 
         $this->build([$contributor]);
     }
@@ -238,7 +225,7 @@ final class SubmissionDetailBuilderTest extends TestCase
     }
 
     /**
-     * @param list<SubmissionDetailContributorInterface> $contributors
+     * @param list<SubmissionSectionsInterface> $contributors
      *
      * @return list<string>
      */
@@ -248,7 +235,7 @@ final class SubmissionDetailBuilderTest extends TestCase
     }
 
     /**
-     * @param list<SubmissionDetailContributorInterface> $contributors
+     * @param list<SubmissionSectionsInterface> $contributors
      *
      * @return list<array<string, mixed>>
      */
@@ -281,7 +268,7 @@ final class SubmissionDetailBuilderTest extends TestCase
     }
 
     /**
-     * @param list<SubmissionDetailContributorInterface> $contributors
+     * @param list<SubmissionSectionsInterface> $contributors
      */
     private function builder(array $contributors): SubmissionDetailBuilder
     {
@@ -295,40 +282,17 @@ final class SubmissionDetailBuilderTest extends TestCase
                 : '/page',
         );
 
-        return new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator(), $contributors), new IdentityTranslator(), $urls, $contributors);
+        return new SubmissionDetailBuilder(new SubmissionAnswerDisplay(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator()), new SubmissionTimeline(new IdentityTranslator()), new IdentityTranslator(), $urls, $contributors);
     }
 
     /**
      * @param list<SubmissionDetailSection> $sections
-     * @param list<string>                  $routes
      */
-    private function contributor(array $sections, array $routes = []): SubmissionDetailContributorInterface
+    private function contributor(array $sections): SubmissionSectionsInterface
     {
-        return new readonly class($sections, $routes) implements SubmissionDetailContributorInterface {
-            /**
-             * @param list<SubmissionDetailSection> $sections
-             * @param list<string>                  $routes
-             */
-            public function __construct(
-                private array $sections,
-                private array $routes,
-            ) {
-            }
+        $contributor = $this->createStub(SubmissionSectionsInterface::class);
+        $contributor->method('sections')->willReturn($sections);
 
-            public function actionRoutes(): array
-            {
-                return $this->routes;
-            }
-
-            public function sections(SubmissionInterface $submission, string $locale): array
-            {
-                return $this->sections;
-            }
-
-            public function timeline(SubmissionInterface $submission): array
-            {
-                return [];
-            }
-        };
+        return $contributor;
     }
 }

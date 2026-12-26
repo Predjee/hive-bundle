@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Shop\UserInterface\Controller\Website;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Delivery\GoodsToSend;
@@ -20,13 +22,12 @@ use Yiggle\Hive\Shop\UserInterface\Website\ShownTax;
  *
  * @internal
  */
+#[Cache(public: false, noStore: true)]
 final class CartPageController extends AbstractController
 {
     public const string ROUTE = 'hive_shop_cart';
 
     public const string PATH = '/_hive/{_locale}/cart';
-
-    public const string LOCALE = '[a-zA-Z]{2,3}(?:[_-][a-zA-Z]{2,4})?';
 
     public const string RESULT = 'result';
 
@@ -49,7 +50,7 @@ final class CartPageController extends AbstractController
     }
 
     #[Route(self::PATH, name: self::ROUTE, requirements: [
-        '_locale' => self::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
@@ -63,8 +64,6 @@ final class CartPageController extends AbstractController
             'result' => $request->query->getString(self::RESULT),
             'changed' => array_find($cart->lines, static fn ($line): bool => $line->itemId === $request->query->getString(self::ITEM)),
         ]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
         if ($token !== null) {
             $this->cookie->count($request, $response, $cart->units());
         }

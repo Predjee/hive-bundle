@@ -11,8 +11,6 @@ namespace Yiggle\Hive\Shared\Application\Admin\Settings;
  */
 interface SettingsScreenInterface
 {
-    public const string TAG = 'yiggle_hive.admin.settings_screen';
-
     /**
      * The same for every user, as Sulu caches the metadata built from it. Null for a screen it does not serve.
      */

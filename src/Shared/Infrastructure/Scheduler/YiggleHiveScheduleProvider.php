@@ -28,7 +28,7 @@ final readonly class YiggleHiveScheduleProvider implements ScheduleProviderInter
         private CacheInterface $state,
         #[Autowire(service: 'lock.factory')]
         private LockFactory $locks,
-        #[AutowireIterator(ScheduledTasksInterface::TAG)]
+        #[AutowireIterator(ScheduledTasksInterface::class)]
         private iterable $tasks = [],
     ) {
     }

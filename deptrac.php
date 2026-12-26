@@ -105,6 +105,13 @@ return static function (DeptracConfig $config): void {
         ],
     ];
 
+    // What every admin and website controller needs: sending a command, reading a list request, answering it.
+    foreach (array_keys($contextRules) as $context) {
+        if ($context !== 'Shared') {
+            $extraAccesses[$context]['UserInterface'][] = ['Shared', 'UserInterface'];
+        }
+    }
+
     $layers = [];
     foreach ([...$core, ...$money, 'Catalog', 'Shop', 'Crm', 'Account'] as $context) {
         foreach (array_keys($layerRules) as $layer) {

@@ -20,7 +20,7 @@ final readonly class SubmittedAnswers
      */
     public function __construct(
         private ConditionEvaluatorInterface $conditionEvaluator,
-        #[AutowireIterator(SubmittedDataProcessorInterface::TAG)]
+        #[AutowireIterator(SubmittedDataProcessorInterface::class)]
         private iterable $dataProcessors = [],
     ) {
     }

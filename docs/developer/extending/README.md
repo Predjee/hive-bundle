@@ -11,8 +11,8 @@ Every type on these pages is `@api` and keeps its signature within a minor versi
 ([ADR 005](../../adr/005-public-api-boundary.md)). Interfaces you implement, such as field types and form
 kinds, get no new methods outside a major release unless the matching `Abstract*` class supplies them. Interfaces
 marked `@use-only`, such as the form and submission models and repositories, are for injecting and calling: extend the
-`Base*` classes instead of implementing them, because a minor release may add methods. One class implements one autoconfigured interface: two
-of them in one class stop PHP, as both name their tag. Anything else, such as decorating an `@internal` service or
+`Base*` classes instead of implementing them, because a minor release may add methods. A class may implement several of these
+interfaces; without autoconfiguration, tag its service with the interface's name. Anything else, such as decorating an `@internal` service or
 extending a class that is not `Base*` or `Abstract*`, is unsupported and may break in any release.
 
 | You want to | Page | Registered by |

@@ -15,11 +15,9 @@ use Yiggle\Hive\Submission\Domain\Model\ItemReference;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface AvailabilityInterface
 {
-    public const string TAG = 'yiggle_hive.availability';
-
     public function supports(ItemReference $item): bool;
 
     /**

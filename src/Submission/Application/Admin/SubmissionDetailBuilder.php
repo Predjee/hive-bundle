@@ -18,19 +18,19 @@ final readonly class SubmissionDetailBuilder
 {
     private const string DOMAIN = 'admin';
 
-    private const string ADMIN_API = '/admin/api/hive/';
+    private const string ADMIN = '/admin/';
 
     private const string CURRENT_QUESTIONS = 'yiggle_hive.submission.inbox.detail.current_questions';
 
     /**
-     * @param iterable<SubmissionDetailContributorInterface> $contributors
+     * @param iterable<SubmissionSectionsInterface> $contributors
      */
     public function __construct(
         private SubmissionAnswerDisplay $answers,
         private SubmissionTimeline $timeline,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
-        #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
+        #[AutowireIterator(SubmissionSectionsInterface::class)]
         private iterable $contributors = [],
     ) {
     }
@@ -66,9 +66,7 @@ final readonly class SubmissionDetailBuilder
             $sections[] = SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans(self::CURRENT_QUESTIONS, [], self::DOMAIN, $locale));
         }
         foreach ($this->contributors as $contributor) {
-            $contributed = $contributor->sections($submission, $locale);
-            $this->assertAllowedActions($contributor, $contributed);
-            $sections = [...$sections, ...$contributed];
+            $sections = [...$sections, ...$contributor->sections($submission, $locale)];
         }
         $sections[] = SubmissionDetailSection::history($this->timeline->of($submission, $locale));
 
@@ -78,26 +76,11 @@ final readonly class SubmissionDetailBuilder
         return $sections;
     }
 
-    /**
-     * @param list<SubmissionDetailSection> $sections
-     */
-    private function assertAllowedActions(SubmissionDetailContributorInterface $contributor, array $sections): void
-    {
-        $allowed = $contributor->actionRoutes();
-        foreach ($sections as $section) {
-            foreach ($section->actions as $action) {
-                if (! \in_array($action->route, $allowed, true)) {
-                    throw new \LogicException(\sprintf('The action "%s" of %s posts to route "%s", which is not in its actionRoutes().', $action->key, $contributor::class, $action->route));
-                }
-            }
-        }
-    }
-
     private function endpoint(SectionAction $action): string
     {
         $path = $this->urls->generate($action->route, $action->parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
-        if (! str_starts_with($path, self::ADMIN_API)) {
-            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the Yiggle Hive admin API.', $action->key, $path));
+        if (! str_starts_with($path, self::ADMIN)) {
+            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the admin.', $action->key, $path));
         }
 
         return $path;

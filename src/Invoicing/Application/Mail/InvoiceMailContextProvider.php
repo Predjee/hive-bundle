@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Invoicing\Application\Mail;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Domain\Mail\InvoiceMailType;
 use Yiggle\Hive\Invoicing\Domain\Model\Invoice;
@@ -16,8 +15,10 @@ use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterfa
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -26,7 +27,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class InvoiceMailContextProvider implements MailContextProviderInterface
+final readonly class InvoiceMailContextProvider implements MailContextProviderInterface, MailVariablesInterface
 {
     private const string AMOUNT_DUE = 'amount_due';
 
@@ -97,7 +98,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
+    public function variables(FormInterface $form, SubmissionInterface $submission, ?Money $total): array
     {
         $order = $this->orders->findBySubmission($submission);
         $invoice = $order === null ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);

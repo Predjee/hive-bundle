@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Account\UserInterface\Controller\Website;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Account\Application\Login\AccountKeys;
@@ -14,6 +15,8 @@ use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
 use Yiggle\Hive\Account\UserInterface\Website\AccountCookie;
 use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
 use Yiggle\Hive\Account\UserInterface\Website\LoginSite;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
+use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 
 /**
  * Log in with a link in a mail, and log out.
@@ -43,11 +46,11 @@ final class LoginController extends AbstractController
      * Says the same whether the address is known or not.
      */
     #[Route(AccountPageController::PATH . '/ask', name: 'hive_account_ask', requirements: [
-        '_locale' => AccountPageController::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['POST'])]
     public function ask(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
-        $this->guard->requireThisSite($request);
+        SameSite::require($request);
         $email = trim($request->getPayload()->getString('email'));
         if (\strlen($email) > self::MAX_EMAIL_LENGTH || filter_var($email, \FILTER_VALIDATE_EMAIL) === false) {
             return $this->backToLogin($request, self::INVALID);
@@ -65,14 +68,15 @@ final class LoginController extends AbstractController
     /**
      * Opening the link only shows a button, so link scanners in mail clients do not use it up.
      */
+    #[Cache(public: false, noStore: true)]
     #[Route(AccountPageController::PATH . '/open/{token}', name: 'hive_account_open', requirements: [
-        '_locale' => AccountPageController::LOCALE,
+        '_locale' => PageRoute::LOCALE,
         'token' => '[0-9a-f]{64}',
     ], methods: ['GET', 'POST'])]
     public function open(Request $request, string $token): Response
     {
         if ($request->isMethod('POST')) {
-            $this->guard->requireThisSite($request);
+            SameSite::require($request);
             $visit = $this->keys->enter($token);
             if ($visit !== null) {
                 $response = $this->redirectToRoute(AccountPageController::ROUTE, [
@@ -94,11 +98,11 @@ final class LoginController extends AbstractController
     }
 
     #[Route(AccountPageController::PATH . '/leave', name: 'hive_account_leave', requirements: [
-        '_locale' => AccountPageController::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['POST'])]
     public function leave(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {
-        $this->guard->requireThisSite($request);
+        SameSite::require($request);
         $token = $this->cookie->token($request);
         $token === null || $this->keys->leave($token);
         $response = $this->backToLogin($request);

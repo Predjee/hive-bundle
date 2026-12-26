@@ -8,6 +8,7 @@ use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffer;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductOfferInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
@@ -16,7 +17,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
  *
  * @internal
  */
-final readonly class ConnectedOfferDisplay implements ProductDisplayInterface
+final readonly class ConnectedOfferDisplay implements ProductDisplayInterface, ProductOfferInterface
 {
     private const string PRICE = '@YiggleHive/shop/_price.html.twig';
 

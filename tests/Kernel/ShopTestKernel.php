@@ -52,7 +52,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
         $container->setAlias('test.withdrawal_form_kind', WithdrawalFormKind::class)->setPublic(true);
 
         // Sulu's admin classes stay out of the test kernels; these need none of Sulu.
-        $container->register(FulfilmentMailsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::TAG);
+        $container->register(FulfilmentMailsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);
         $container->register(FulfilmentDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->register(WithdrawalDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
 

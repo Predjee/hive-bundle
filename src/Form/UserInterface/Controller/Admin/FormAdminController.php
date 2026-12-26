@@ -6,24 +6,20 @@ namespace Yiggle\Hive\Form\UserInterface\Controller\Admin;
 
 use Sulu\Component\Rest\Exception\ReferencingResourcesFoundExceptionInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormAggregateInput;
 use Yiggle\Hive\Form\Application\Admin\FormNotFound;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Application\Admin\FormRevisionConflict;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Application\Admin\Message\CreateFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Message\ModifyFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
@@ -35,7 +31,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormResource;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormSettingsResource;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
 /**
  * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers.
@@ -45,18 +41,14 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 #[Route('/admin/api/hive/forms')]
 final class FormAdminController extends AbstractController
 {
-    use HandlesSynchronously;
-
     public function __construct(
         private readonly FormRepositoryInterface $forms,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private readonly AdminCommands $commands,
         private readonly FormSettingsSections $sections,
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
-        private readonly FormAccessInterface $formAccess,
+        private readonly GrantedForms $grantedForms,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     /**
@@ -75,7 +67,7 @@ final class FormAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function getOne(string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
         $form = $this->forms->findWithStructure($id);
         if (! $form) {
             return $this->json([
@@ -90,7 +82,7 @@ final class FormAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function update(Request $request, string $id, #[MapRequestPayload] FormAggregateInput $input): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT);
         try {
             $form = $this->write(new ModifyFormMessage($id, $input, $request->toArray()));
         } catch (FormNotFound) {
@@ -112,7 +104,7 @@ final class FormAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(Request $request, string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE);
         if (! $request->query->getBoolean('force')) {
             $referencing = $this->references->referencingResources($id);
             if ($referencing !== []) {
@@ -130,7 +122,7 @@ final class FormAdminController extends AbstractController
             }
         }
 
-        $this->handleSynchronously(new Envelope(new RemoveFormMessage($id), [new EnableFlushStamp()]));
+        $this->commands->send(new RemoveFormMessage($id));
 
         return $this->json(null, 204);
     }
@@ -146,15 +138,10 @@ final class FormAdminController extends AbstractController
     private function write(CreateFormMessage|ModifyFormMessage $message): FormInterface
     {
         try {
-            $form = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
+            return $this->commands->write($message, FormInterface::class);
         } catch (SettingsAccessDenied $exception) {
             throw new AccessDeniedHttpException($exception->getMessage(), $exception);
         }
-        if (! $form instanceof FormInterface) {
-            throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the form.', $message::class));
-        }
-
-        return $form;
     }
 
     /**

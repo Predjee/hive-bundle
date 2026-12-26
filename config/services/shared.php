@@ -34,6 +34,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\WebsitePaths;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
 /*
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
@@ -52,11 +53,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Explicit, as the interfaces live in an excluded directory where their attributes are never read; this also
     // tags a host's own lists and forms.
     $builder->registerForAutoconfiguration(AdminListInterface::class)
-        ->addTag(AdminListInterface::TAG);
+        ->addTag(AdminListInterface::class);
     $builder->registerForAutoconfiguration(AdminFormInterface::class)
-        ->addTag(AdminFormInterface::TAG);
+        ->addTag(AdminFormInterface::class);
     $builder->registerForAutoconfiguration(SettingsScreenInterface::class)
-        ->addTag(SettingsScreenInterface::TAG);
+        ->addTag(SettingsScreenInterface::class);
 
     $services = $container->services();
 
@@ -80,6 +81,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Help/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Metadata/',
             __DIR__ . '/../../src/Shared/Infrastructure/Sulu/Admin/',
+            __DIR__ . '/../../src/Shared/UserInterface/Admin/',
             __DIR__ . '/../../src/Shared/UserInterface/Controller/',
         ]);
 
@@ -88,6 +90,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(AdminFormScreens::class);
         $services->set(SettingsSchema::class);
         $services->load('Yiggle\\Hive\\Shared\\Infrastructure\\Sulu\\Metadata\\', '../../src/Shared/Infrastructure/Sulu/Metadata/');
+        $services->set(AdminCommands::class);
         $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Admin\\', '../../src/Shared/UserInterface/Controller/Admin/');
         // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
         $services->load('Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\', '../../src/Shared/Application/Admin/MessageHandler/');

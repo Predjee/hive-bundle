@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface CatalogFormatInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.format';
-
     /**
      * Static, so duplicates are found when the container is compiled; also the file extension it reads.
      */

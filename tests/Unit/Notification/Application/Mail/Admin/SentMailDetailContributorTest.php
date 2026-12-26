@@ -10,6 +10,7 @@ use Yiggle\Hive\Notification\Application\Mail\Admin\SentMailDetailContributor;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\TimelineEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class SentMailDetailContributorTest extends TestCase
@@ -66,6 +67,6 @@ final class SentMailDetailContributorTest extends TestCase
         $customers = $this->createStub(CustomerMailerInterface::class);
         $customers->method('customerAddress')->willReturn($customerAddress);
 
-        return array_column(new SentMailDetailContributor($sentMails, $customers, new MailSender($defaultSender, 'Shop'))->timeline($submission), 0);
+        return array_map(static fn (TimelineEvent $event): string => str_replace('yiggle_hive.submission.timeline.', '', $event->label), new SentMailDetailContributor($sentMails, $customers, new MailSender($defaultSender, 'Shop'))->events($submission));
     }
 }

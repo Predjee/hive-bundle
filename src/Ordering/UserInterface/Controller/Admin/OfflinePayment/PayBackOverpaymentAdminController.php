@@ -5,39 +5,30 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePayment;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Admin\Input\PayBackOverpaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\PayBackOverpaymentMessage;
-use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * @internal Records money paid back to a customer who paid too much.
  */
 #[AsController]
-final class PayBackOverpaymentAdminController
+final readonly class PayBackOverpaymentAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly GrantedOrders $orders,
-        private readonly AdminAnswers $answers,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private GrantedOrders $orders,
+        private AdminAnswers $answers,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(OfflinePaymentOptionsAdminController::PATH . '/pay-back', name: 'hive_offline_payment_pay_back', methods: ['POST'])]
@@ -48,11 +39,7 @@ final class PayBackOverpaymentAdminController
         $amount = (int) $input->amount;
         $locale = $request->getLocale();
 
-        try {
-            $this->handleSynchronously(new Envelope(new PayBackOverpaymentMessage($uuid, $amount, $input->day()), [new EnableFlushStamp()]));
-        } catch (OfflinePaymentNotPossible $exception) {
-            return $this->answers->refused($exception->getMessage(), $locale);
-        }
+        $this->commands->send(new PayBackOverpaymentMessage($uuid, $amount, $input->day()));
 
         return $this->answers->message('yiggle_hive.commerce.offline_payment.paid_back', [
             '%amount%' => $this->answers->amount($amount, $order->getCurrency(), $locale),

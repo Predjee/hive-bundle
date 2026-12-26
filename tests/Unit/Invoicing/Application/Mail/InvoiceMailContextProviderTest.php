@@ -9,7 +9,6 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\View\InvoicePaymentView;
@@ -61,7 +60,7 @@ final class InvoiceMailContextProviderTest extends TestCase
         $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
 
         $instructions = $this->provider(InvoiceMode::OnPlacement)->context($this->form, $this->submission, null)['paymentInstructions'];
-        $variables = $this->provider(InvoiceMode::OnPlacement)->variables($this->form, $this->submission, new Receipt([], 0));
+        $variables = $this->provider(InvoiceMode::OnPlacement)->variables($this->form, $this->submission, null);
 
         self::assertInstanceOf(InvoicePaymentView::class, $instructions);
         self::assertSame(self::REFERENCE, $instructions->reference);
@@ -79,7 +78,7 @@ final class InvoiceMailContextProviderTest extends TestCase
         $this->issue(null);
 
         self::assertNull($this->provider(InvoiceMode::OnPayment)->context($this->form, $this->submission, null)['paymentInstructions']);
-        self::assertSame('', $this->provider(InvoiceMode::OnPayment)->variables($this->form, $this->submission, new Receipt([], 0))['payment_reference']);
+        self::assertSame('', $this->provider(InvoiceMode::OnPayment)->variables($this->form, $this->submission, null)['payment_reference']);
 
         $this->invoices->issued = [];
         $this->issue(new PaymentRequest(new \DateTimeImmutable('2027-03-01'), 14, self::REFERENCE));
@@ -94,10 +93,10 @@ final class InvoiceMailContextProviderTest extends TestCase
         $this->order->offlinePayments()->receive(1000, new \DateTimeImmutable('2027-03-02'), new \DateTimeImmutable('2027-03-02'));
         $provider = $this->provider(InvoiceMode::OnPlacement);
 
-        self::assertSame('', $provider->variables($this->form, $this->submission, new Receipt([], 0))['reminder_number']);
+        self::assertSame('', $provider->variables($this->form, $this->submission, null)['reminder_number']);
 
         Invoice::of($this->invoices->issued[0])->remind(new \DateTimeImmutable('2027-03-20'), new ReminderSchedule([3]));
-        $variables = $provider->variables($this->form, $this->submission, new Receipt([], 0));
+        $variables = $provider->variables($this->form, $this->submission, null);
 
         self::assertSame(new MoneyFormatter()->format($this->order->getTotal()->minor - 1000, $this->order->getCurrency(), 'en'), $variables['amount_open']);
         self::assertSame($variables['amount_open'], $variables['openstaand_bedrag']);

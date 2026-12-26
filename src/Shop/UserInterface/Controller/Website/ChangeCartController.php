@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
@@ -36,7 +37,7 @@ final readonly class ChangeCartController
     }
 
     #[Route(CartPageController::PATH, name: self::ROUTE, requirements: [
-        '_locale' => CartPageController::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['POST'])]
     public function __invoke(Request $request): \Symfony\Component\HttpFoundation\RedirectResponse
     {

@@ -13,11 +13,9 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ShopSettingsSectionMapperInterface
 {
-    public const string TAG = 'yiggle_hive.shop_settings_section_mapper';
-
     /**
      * @throws InvalidShopSettings
      */

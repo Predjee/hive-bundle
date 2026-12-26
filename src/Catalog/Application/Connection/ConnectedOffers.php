@@ -34,7 +34,7 @@ final class ConnectedOffers implements ConnectedOffersInterface, ResetInterface
         private readonly ProductViewsInterface $products,
         #[Autowire(param: 'kernel.default_locale')]
         private readonly string $locale,
-        #[AutowireIterator(ConnectedShopInterface::TAG)]
+        #[AutowireIterator(ConnectedShopInterface::class)]
         private readonly iterable $shops = [],
         private readonly ?LoggerInterface $logger = null,
     ) {

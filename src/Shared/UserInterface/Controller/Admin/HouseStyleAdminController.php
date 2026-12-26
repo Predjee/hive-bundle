@@ -5,23 +5,19 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleFields;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStylePreview;
 use Yiggle\Hive\Shared\Application\Admin\Brand\Message\ModifyHouseStyleMessage;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyle;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
 /**
  * The house style in the Sulu admin, one record with the fixed id `house_style`: reading needs view, saving edit.
@@ -30,18 +26,14 @@ use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
  * @internal
  */
 #[AsController]
-final class HouseStyleAdminController
+final readonly class HouseStyleAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly HouseStyleRepositoryInterface $houseStyle,
-        private readonly HouseStyleFields $fields,
-        private readonly HouseStylePreview $preview,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private HouseStyleRepositoryInterface $houseStyle,
+        private HouseStyleFields $fields,
+        private HouseStylePreview $preview,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/hive/house-style/{id}', name: 'hive_house_style_detail', methods: ['GET'])]
@@ -59,12 +51,7 @@ final class HouseStyleAdminController
     {
         self::assertKnown($id);
 
-        $houseStyle = $this->handleSynchronously(new Envelope(new ModifyHouseStyleMessage($request->toArray()), [new EnableFlushStamp()]));
-        if (! $houseStyle instanceof HouseStyle) {
-            throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the house style.', ModifyHouseStyleMessage::class));
-        }
-
-        return new JsonResponse($this->serialize($houseStyle));
+        return new JsonResponse($this->serialize($this->commands->write(new ModifyHouseStyleMessage($request->toArray()), HouseStyle::class)));
     }
 
     private static function assertKnown(string $id): void

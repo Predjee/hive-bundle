@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 /**
  * A file made for the mail, not uploaded with the submission.
  *
- * @internal
+ * @api
  */
 final readonly class MailFile
 {

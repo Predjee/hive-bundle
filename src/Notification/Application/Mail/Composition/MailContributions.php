@@ -22,9 +22,9 @@ final readonly class MailContributions
      * @param iterable<MailAttachmentProviderInterface> $attachmentProviders
      */
     public function __construct(
-        #[AutowireIterator(MailContextProviderInterface::TAG)]
+        #[AutowireIterator(MailContextProviderInterface::class)]
         private iterable $contextProviders = [],
-        #[AutowireIterator(MailAttachmentProviderInterface::TAG)]
+        #[AutowireIterator(MailAttachmentProviderInterface::class)]
         private iterable $attachmentProviders = [],
     ) {
     }

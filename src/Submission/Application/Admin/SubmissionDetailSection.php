@@ -21,7 +21,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
  *     refunded?: ?string,
  *     refundHint?: ?string,
  * }
- * @internal
+ * @api
  */
 final readonly class SubmissionDetailSection
 {

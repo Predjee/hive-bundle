@@ -34,7 +34,7 @@ final readonly class WebhookPayloadBuilder
         private FieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private ClockInterface $clock = new NativeClock(),
-        #[AutowireIterator(WebhookPayloadContributorInterface::TAG)]
+        #[AutowireIterator(WebhookPayloadContributorInterface::class)]
         private iterable $contributors = [],
     ) {
     }

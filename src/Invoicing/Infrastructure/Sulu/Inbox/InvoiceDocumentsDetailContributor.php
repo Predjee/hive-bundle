@@ -13,8 +13,8 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -22,7 +22,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class InvoiceDocumentsDetailContributor implements SubmissionDetailContributorInterface
+final readonly class InvoiceDocumentsDetailContributor implements SubmissionSectionsInterface
 {
     private const string DOMAIN = 'admin';
 
@@ -58,17 +58,5 @@ final readonly class InvoiceDocumentsDetailContributor implements SubmissionDeta
                 'id' => $invoice->getId(),
             ]),
         ], $documents))];
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 }

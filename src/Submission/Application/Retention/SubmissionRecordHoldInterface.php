@@ -12,10 +12,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SubmissionRecordHoldInterface
 {
-    public const string TAG = 'yiggle_hive.submission_record_hold';
-
     public function holds(SubmissionInterface $submission): bool;
 }

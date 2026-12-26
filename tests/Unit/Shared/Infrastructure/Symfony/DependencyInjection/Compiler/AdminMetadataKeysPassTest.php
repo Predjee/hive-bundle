@@ -20,9 +20,9 @@ final class AdminMetadataKeysPassTest extends TestCase
     public function testDistinctKeysPass(): void
     {
         $container = new ContainerBuilder();
-        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::TAG);
-        $container->register(FailedMessagesList::class, FailedMessagesList::class)->addTag(AdminListInterface::TAG);
-        $container->register(FormAddForm::class, FormAddForm::class)->addTag(AdminFormInterface::TAG);
+        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::class);
+        $container->register(FailedMessagesList::class, FailedMessagesList::class)->addTag(AdminListInterface::class);
+        $container->register(FormAddForm::class, FormAddForm::class)->addTag(AdminFormInterface::class);
 
         new AdminMetadataKeysPass()->process($container);
 
@@ -32,8 +32,8 @@ final class AdminMetadataKeysPassTest extends TestCase
     public function testTwoListsWithTheSameKeyFailNamingBoth(): void
     {
         $container = new ContainerBuilder();
-        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::TAG);
-        $container->register('app.forms_list', FormsList::class)->addTag(AdminListInterface::TAG);
+        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::class);
+        $container->register('app.forms_list', FormsList::class)->addTag(AdminListInterface::class);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Services "' . FormsList::class . '" and "app.forms_list" both use the key "hive_forms_list".');
@@ -43,22 +43,22 @@ final class AdminMetadataKeysPassTest extends TestCase
     public function testADecoratorReplacesTheListItDecorates(): void
     {
         $container = new ContainerBuilder();
-        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::TAG);
+        $container->register(FormsList::class, FormsList::class)->addTag(AdminListInterface::class);
         $container->register('app.forms_list', FormsList::class)->setDecoratedService(FormsList::class);
 
         new DecoratorServicePass()->process($container);
         new AdminMetadataKeysPass()->process($container);
 
-        self::assertSame(['app.forms_list'], array_keys($container->findTaggedServiceIds(AdminListInterface::TAG)));
+        self::assertSame(['app.forms_list'], array_keys($container->findTaggedServiceIds(AdminListInterface::class)));
     }
 
     public function testATaggedServiceWithoutTheInterfaceFails(): void
     {
         $container = new ContainerBuilder();
-        $container->register('app.list', \stdClass::class)->addTag(AdminListInterface::TAG);
+        $container->register('app.list', \stdClass::class)->addTag(AdminListInterface::class);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Service "app.list" is tagged "' . AdminListInterface::TAG . '" but does not implement ' . AdminListInterface::class . '.');
+        $this->expectExceptionMessage('Service "app.list" is tagged "' . AdminListInterface::class . '" but does not implement ' . AdminListInterface::class . '.');
         new AdminMetadataKeysPass()->process($container);
     }
 }

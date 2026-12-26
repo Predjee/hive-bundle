@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Shared\UserInterface\Admin;
 
 use Symfony\Component\HttpFoundation\Request;
 

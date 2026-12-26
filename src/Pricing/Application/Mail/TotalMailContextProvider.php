@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Pricing\Application\Mail;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
-use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -16,15 +15,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class TotalMailContextProvider implements MailContextProviderInterface
+final readonly class TotalMailContextProvider implements MailVariablesInterface
 {
     private const string TOTAL = 'total';
-
-    #[\Override]
-    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
-    {
-        return [];
-    }
 
     #[\Override]
     public function variableNames(FormInterface $form): array
@@ -33,20 +26,20 @@ final readonly class TotalMailContextProvider implements MailContextProviderInte
     }
 
     #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
+    public function variables(FormInterface $form, SubmissionInterface $submission, ?Money $total): array
     {
-        if ($receipt->getCurrency() === '') {
+        if ($total === null) {
             return [
                 self::TOTAL => '',
                 'totaal' => '',
             ];
         }
-        $currency = Currency::of($receipt->getCurrency());
-        $total = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($receipt->getTotalMinor()), $currency->fractionDigits, ',', '.'));
+        $currency = Currency::of($total->currency);
+        $text = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($total->minor), $currency->fractionDigits, ',', '.'));
 
         return [
-            self::TOTAL => $total,
-            'totaal' => $total,
+            self::TOTAL => $text,
+            'totaal' => $text,
         ];
     }
 }

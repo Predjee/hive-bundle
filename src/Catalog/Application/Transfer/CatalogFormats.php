@@ -21,7 +21,7 @@ final readonly class CatalogFormats
      * @param iterable<string, CatalogFormatInterface> $formats
      */
     public function __construct(
-        #[AutowireIterator(CatalogFormatInterface::TAG, defaultIndexMethod: 'key')]
+        #[AutowireIterator(CatalogFormatInterface::class, defaultIndexMethod: 'key')]
         iterable $formats,
     ) {
         $this->formats = iterator_to_array($formats);

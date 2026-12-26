@@ -62,10 +62,4 @@ final readonly class OrderButton implements ProductDisplayInterface
 
         return SaleTerms::of($terms[$variant?->identity->variantId ?? ''] ?? null, $terms[$product->id()] ?? null)->withdrawal === WithdrawalRight::Excluded;
     }
-
-    #[\Override]
-    public function offer(ProductView $product, ProductView $shown): array
-    {
-        return [];
-    }
 }

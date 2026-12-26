@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
+use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
 
 /**
  * Who may change a cart: a page of this site, within the limit per IP address. The pages with the button are cached for
@@ -33,24 +34,8 @@ final readonly class CartGuard
      */
     public function allows(Request $request): bool
     {
-        if (! self::isFromThisSite($request)) {
-            throw new AccessDeniedHttpException('Another site cannot change a cart.');
-        }
+        SameSite::require($request);
 
         return $this->limiter->create(RateLimitPolicy::key((string) $request->getClientIp()))->consume()->isAccepted();
-    }
-
-    /**
-     * Without both headers it is no browser, which has no visitor's cookie to misuse either.
-     */
-    private static function isFromThisSite(Request $request): bool
-    {
-        $site = $request->headers->get('Sec-Fetch-Site');
-        if ($site !== null) {
-            return $site === 'same-origin';
-        }
-        $origin = $request->headers->get('Origin');
-
-        return $origin === null || parse_url($origin, \PHP_URL_HOST) === $request->getHost();
     }
 }

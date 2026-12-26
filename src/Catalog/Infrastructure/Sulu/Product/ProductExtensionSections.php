@@ -33,9 +33,9 @@ final readonly class ProductExtensionSections
         #[Autowire(service: 'sulu_admin.form_metadata_provider')]
         private MetadataProviderInterface $forms,
         private TranslatorInterface $translator,
-        #[AutowireIterator(ProductTabInterface::TAG)]
+        #[AutowireIterator(ProductTabInterface::class)]
         private iterable $extensions = [],
-        #[AutowireIterator(ItemFieldsInterface::TAG)]
+        #[AutowireIterator(ItemFieldsInterface::class)]
         private iterable $itemFields = [],
     ) {
     }

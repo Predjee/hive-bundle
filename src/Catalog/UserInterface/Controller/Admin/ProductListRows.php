@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin;
 
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
@@ -12,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * The product list as the workspace and Sulu's selection field ask for it: a page of a view with its search and
@@ -21,10 +21,6 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
  */
 final readonly class ProductListRows
 {
-    private const int MAX_LIMIT = 100;
-
-    private const int DEFAULT_LIMIT = 20;
-
     public function __construct(
         private ProductListSearch $list,
         private ProductTypeRepositoryInterface $productTypes,
@@ -35,20 +31,16 @@ final readonly class ProductListRows
     }
 
     /**
-     * @return array{rows: list<array<string, mixed>>, total: int, page: int, limit: int, counts: list<array{key: string, label: string, count: int}>}
+     * @return array{rows: list<array<string, mixed>>, total: int, counts: list<array{key: string, label: string, count: int}>}
      */
-    public function of(Request $request): array
+    public function of(ListQuery $list, string $locale, string $adminLocale): array
     {
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
-        $search = trim($request->query->getString('search'));
-        $search = $search === '' ? null : $search;
-        $locale = ContentLocale::of($request);
-        $ids = AdminListResponse::ids($request);
-        $filter = ProductListFilter::fromList($request->query->all('filter'));
-        $view = ProductListView::fromQuery($request->query->getString('chip'));
+        $search = $list->search();
+        $ids = $list->ids();
+        $filter = ProductListFilter::fromList($list->filter);
+        $view = ProductListView::fromQuery($list->chip);
         $result = $ids === null
-            ? $this->list->page($locale, $page, $limit, $search, $view->narrow($filter))
+            ? $this->list->page($locale, $list->page(), $list->limit(), $search, $view->narrow($filter))
             : $this->list->chosen($locale, $ids);
         $types = $this->typeLabels($locale);
         $labels = $this->attributeLabels($locale);
@@ -62,9 +54,7 @@ final readonly class ProductListRows
                 'missing' => array_map(static fn (string $code): string => $labels[$code] ?? $code, $row['missing']),
             ] + $row, $result['items']),
             'total' => $result['total'],
-            'page' => $page,
-            'limit' => $limit,
-            'counts' => $ids === null ? $this->counts($locale, $search, $filter, $request->getLocale()) : [],
+            'counts' => $ids === null ? $this->counts($locale, $search, $filter, $adminLocale) : [],
         ];
     }
 
@@ -75,7 +65,7 @@ final readonly class ProductListRows
     {
         $types = [];
         foreach ($this->productTypes->all() as $type) {
-            $types[$type->getId()] = AdminListResponse::label($type->getLabels(), $locale);
+            $types[$type->getId()] = $type->getLabels()->shownIn($locale);
         }
 
         return $types;
@@ -88,7 +78,7 @@ final readonly class ProductListRows
     {
         $labels = [];
         foreach ($this->attributes->all() as $attribute) {
-            $labels[$attribute->getCode()->value] = AdminListResponse::label($attribute->getLabels(), $locale);
+            $labels[$attribute->getCode()->value] = $attribute->getLabels()->shownIn($locale);
         }
 
         return $labels;

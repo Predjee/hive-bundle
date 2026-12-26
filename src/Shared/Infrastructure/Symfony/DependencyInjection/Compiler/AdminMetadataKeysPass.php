@@ -19,8 +19,8 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 final readonly class AdminMetadataKeysPass implements CompilerPassInterface
 {
     private const array INTERFACES = [
-        AdminListInterface::TAG => AdminListInterface::class,
-        AdminFormInterface::TAG => AdminFormInterface::class,
+        AdminListInterface::class => AdminListInterface::class,
+        AdminFormInterface::class => AdminFormInterface::class,
     ];
 
     #[\Override]

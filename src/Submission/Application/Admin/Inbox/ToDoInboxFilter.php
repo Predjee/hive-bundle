@@ -19,7 +19,7 @@ final readonly class ToDoInboxFilter implements InboxFilterInterface
      * @param iterable<StillToDoInterface> $stillToDo
      */
     public function __construct(
-        #[AutowireIterator(StillToDoInterface::TAG)]
+        #[AutowireIterator(StillToDoInterface::class)]
         private iterable $stillToDo = [],
     ) {
     }

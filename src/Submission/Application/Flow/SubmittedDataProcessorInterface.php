@@ -12,11 +12,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SubmittedDataProcessorInterface
 {
-    public const string TAG = 'yiggle_hive.submitted_data_processor';
-
     /**
      * @param array<string, array<string, mixed>> $submittedData answers per step uuid
      * @return array<string, array<string, mixed>>

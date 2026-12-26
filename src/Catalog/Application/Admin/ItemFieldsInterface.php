@@ -14,11 +14,9 @@ use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ItemFieldsInterface extends AdminFormInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.item_fields';
-
     /**
      * Every field of the form.
      *

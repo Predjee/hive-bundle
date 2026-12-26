@@ -27,9 +27,9 @@ final readonly class FormSettingsSections
      */
     public function __construct(
         private FormSettingsAccessInterface $access,
-        #[AutowireIterator(FormSettingsSectionInterface::TAG)]
+        #[AutowireIterator(FormSettingsSectionInterface::class)]
         private iterable $sections = [],
-        #[AutowireIterator(PublishBlockerInterface::TAG)]
+        #[AutowireIterator(PublishBlockerInterface::class)]
         private iterable $publishBlockers = [],
     ) {
     }

@@ -31,7 +31,7 @@ final readonly class AdminDigestDelivery
         private SubmissionRepositoryInterface $submissions,
         private AdminDigestMailerInterface $mailer,
         private ClockInterface $clock = new NativeClock(),
-        #[AutowireIterator(AdminDigestNoteInterface::TAG)]
+        #[AutowireIterator(AdminDigestNoteInterface::class)]
         private iterable $notes = [],
     ) {
     }

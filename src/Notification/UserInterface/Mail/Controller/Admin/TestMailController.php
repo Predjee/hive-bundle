@@ -9,13 +9,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Test\TestMails;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
@@ -29,19 +26,17 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 final class TestMailController extends AbstractController
 {
     public function __construct(
-        private readonly FormRepositoryInterface $forms,
         private readonly AdminMailRecipientInterface $recipient,
         private readonly TestMails $testMails,
         private readonly TranslatorInterface $translator,
-        private readonly FormAccessInterface $formAccess,
+        private readonly GrantedForms $grantedForms,
     ) {
     }
 
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)]
     public function __invoke(Request $request, string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD) || throw new AccessDeniedHttpException();
-        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
+        $form = $this->grantedForms->get($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD);
         $to = $this->recipient->current();
         if ($to === null) {
             return $this->json([

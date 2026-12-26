@@ -34,7 +34,7 @@ final class CheckCommand extends Command
      * @param iterable<SetupCheckInterface> $checks
      */
     public function __construct(
-        #[AutowireIterator(SetupCheckInterface::TAG)]
+        #[AutowireIterator(SetupCheckInterface::class)]
         private readonly iterable $checks,
     ) {
         parent::__construct();

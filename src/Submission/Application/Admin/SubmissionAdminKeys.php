@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 
 /**
- * @internal
+ * @api
  */
 final class SubmissionAdminKeys
 {

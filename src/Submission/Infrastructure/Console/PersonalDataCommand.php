@@ -32,7 +32,7 @@ final class PersonalDataCommand extends Command
         /**
          * @var iterable<PersonalDataSectionInterface>
          */
-        #[AutowireIterator(PersonalDataSectionInterface::TAG)]
+        #[AutowireIterator(PersonalDataSectionInterface::class)]
         private readonly iterable $sections = [],
     ) {
         parent::__construct();

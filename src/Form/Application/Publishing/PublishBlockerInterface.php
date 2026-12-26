@@ -13,11 +13,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface PublishBlockerInterface
 {
-    public const string TAG = 'yiggle_hive.publish_blocker';
-
     /**
      * @param bool $goingOnline whether this save takes the form online, or keeps an online form online
      * @return InvalidFormDefinition|null the error to show at the setting that caused it, null when visitors can finish

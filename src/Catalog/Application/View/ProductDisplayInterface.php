@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ProductDisplayInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.product_display';
-
     /**
      * HTML for the cards of a list, asked for all of them at once; a product without any is left out.
      *
@@ -32,13 +30,4 @@ interface ProductDisplayInterface
      * @param ProductView|null $variant the variant the visitor chose
      */
     public function page(ProductView $product, ?ProductView $variant): string;
-
-    /**
-     * Fields of the page's schema.org offer for search engines, such as `price` and `priceCurrency`.
-     *
-     * @param ProductView $shown the product, or the variant the visitor chose
-     *
-     * @return array<string, mixed>
-     */
-    public function offer(ProductView $product, ProductView $shown): array;
 }

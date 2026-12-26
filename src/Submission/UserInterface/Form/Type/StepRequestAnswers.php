@@ -27,7 +27,7 @@ final readonly class StepRequestAnswers
         /**
          * @var iterable<SuggestedAnswersInterface>
          */
-        #[AutowireIterator(SuggestedAnswersInterface::TAG)]
+        #[AutowireIterator(SuggestedAnswersInterface::class)]
         private iterable $suggestions = [],
     ) {
     }

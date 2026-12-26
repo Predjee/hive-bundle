@@ -14,8 +14,8 @@ use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListFilter;
 use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Transfer\CatalogColumns;
-use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\ContentLocale;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * @internal The products the list shows, with the search and filters it has, in the chosen columns and languages.

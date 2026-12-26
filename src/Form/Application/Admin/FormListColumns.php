@@ -16,7 +16,7 @@ final readonly class FormListColumns
      * @param iterable<FormListColumnInterface> $columns
      */
     public function __construct(
-        #[AutowireIterator(FormListColumnInterface::TAG)]
+        #[AutowireIterator(FormListColumnInterface::class)]
         private iterable $columns = [],
     ) {
     }

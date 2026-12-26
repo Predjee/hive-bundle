@@ -21,7 +21,7 @@ final readonly class BulkOperations
      * @param iterable<string, BulkOperationInterface> $operations
      */
     public function __construct(
-        #[AutowireIterator(BulkOperationInterface::TAG, defaultIndexMethod: 'key')]
+        #[AutowireIterator(BulkOperationInterface::class, defaultIndexMethod: 'key')]
         iterable $operations,
     ) {
         $this->operations = iterator_to_array($operations);

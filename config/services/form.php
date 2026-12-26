@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Application\Admin\Help\FormHelpFacts;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
@@ -127,13 +128,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
     // a host's own sections.
     $builder->registerForAutoconfiguration(FormSettingsSectionInterface::class)
-        ->addTag(FormSettingsSectionInterface::TAG);
+        ->addTag(FormSettingsSectionInterface::class);
     $builder->registerForAutoconfiguration(FormOverviewBlockInterface::class)
-        ->addTag(FormOverviewBlockInterface::TAG);
+        ->addTag(FormOverviewBlockInterface::class);
     $builder->registerForAutoconfiguration(FormOverviewWarningsInterface::class)
-        ->addTag(FormOverviewWarningsInterface::TAG);
+        ->addTag(FormOverviewWarningsInterface::class);
     $builder->registerForAutoconfiguration(FormListColumnInterface::class)
-        ->addTag(FormListColumnInterface::TAG);
+        ->addTag(FormListColumnInterface::class);
 
     $services = $container->services();
 
@@ -217,6 +218,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
         // Per-form permissions on Sulu's object permissions, off until a form gets permissions of its own.
         $services->alias(FormAccessInterface::class, SuluFormAccess::class);
+        $services->set(GrantedForms::class);
         $services->get(FormAccessControlProvider::class)
             ->tag('sulu.access_control');
         $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);

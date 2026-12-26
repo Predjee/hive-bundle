@@ -13,11 +13,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface BulkOperationInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.bulk_operation';
-
     /**
      * Static, so duplicates are found when the container is compiled; lower case and underscores.
      */

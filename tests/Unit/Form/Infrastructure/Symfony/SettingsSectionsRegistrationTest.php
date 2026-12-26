@@ -99,7 +99,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         $builder = $this->hostContainer($commerce);
 
         $expected = $commerce ? [...self::CORE, ...self::COMMERCE] : self::CORE;
-        $tagged = array_keys($builder->findTaggedServiceIds(FormSettingsSectionInterface::TAG));
+        $tagged = array_keys($builder->findTaggedServiceIds(FormSettingsSectionInterface::class));
         sort($expected);
         sort($tagged);
 
@@ -109,7 +109,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
     public function testTheInvoiceSectionComesWithTheInvoiceSwitch(): void
     {
-        $sections = static fn (ContainerBuilder $builder): array => array_keys($builder->findTaggedServiceIds(FormSettingsSectionInterface::TAG));
+        $sections = static fn (ContainerBuilder $builder): array => array_keys($builder->findTaggedServiceIds(FormSettingsSectionInterface::class));
 
         self::assertNotContains(InvoiceSection::class, $sections($this->hostContainer(true)));
         self::assertContains(InvoiceSection::class, $sections($this->hostContainer(true, invoices: true)));
@@ -122,11 +122,11 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
         self::assertSame(
             self::sorted($commerce ? [...self::CORE_LISTS, DiscountSeriesCodesList::class] : self::CORE_LISTS),
-            self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
+            self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::class))),
         );
         self::assertSame(
             self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class, DiscountCodeSeriesAddForm::class, DiscountCodeSeriesForm::class, DiscountSeriesCodeForm::class, ShopSettingsForm::class] : self::CORE_FORMS),
-            self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::TAG))),
+            self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::class))),
         );
         self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));
         self::assertTrue($builder->getDefinition(SettingsScreenMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
@@ -139,7 +139,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     {
         self::assertSame(
             self::sorted([FormStatusListColumn::class, PlacesFormListColumn::class]),
-            self::sorted(array_keys($this->hostContainer(false)->findTaggedServiceIds(FormListColumnInterface::TAG))),
+            self::sorted(array_keys($this->hostContainer(false)->findTaggedServiceIds(FormListColumnInterface::class))),
         );
     }
 
@@ -159,7 +159,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
             $builder->register(CostCenterSection::class, CostCenterSection::class)->setAutoconfigured(true);
         });
 
-        self::assertTrue($builder->getDefinition(CostCenterSection::class)->hasTag(FormSettingsSectionInterface::TAG));
+        self::assertTrue($builder->getDefinition(CostCenterSection::class)->hasTag(FormSettingsSectionInterface::class));
     }
 
     /**

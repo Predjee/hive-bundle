@@ -13,11 +13,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface LifecycleMailTypeProviderInterface
 {
-    public const string TAG = 'yiggle_hive.lifecycle_mail_type_provider';
-
     /**
      * @return iterable<LifecycleMailTypeInterface>
      */

@@ -21,7 +21,7 @@ final readonly class StoredPersonalData implements PersonalDataInterface
     public function __construct(
         private SubmissionPurger $purger,
         private EntityManagerInterface $em,
-        #[AutowireIterator(PersonalDataSectionInterface::TAG)]
+        #[AutowireIterator(PersonalDataSectionInterface::class)]
         private iterable $sections = [],
     ) {
     }

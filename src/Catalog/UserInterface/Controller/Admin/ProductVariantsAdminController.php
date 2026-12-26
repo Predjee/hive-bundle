@@ -26,6 +26,8 @@ use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * A product's variants as a list: what the variants screen shows, generation and actions on several at once.
@@ -41,7 +43,7 @@ final class ProductVariantsAdminController extends AbstractController
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly CompletenessCalculator $completeness,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
         private readonly VariantSkuPattern $skus,
     ) {
     }
@@ -58,7 +60,7 @@ final class ProductVariantsAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function generate(string $id, #[MapRequestPayload] GenerateVariantsInput $input, Request $request): JsonResponse
     {
-        $product = $this->writer->write(new GenerateVariantsMessage($id, $input->axes, $input->skuPattern), Product::class);
+        $product = $this->commands->write(new GenerateVariantsMessage($id, $input->axes, $input->skuPattern), Product::class);
 
         return new JsonResponse($this->data($product, ContentLocale::of($request)));
     }
@@ -105,7 +107,7 @@ final class ProductVariantsAdminController extends AbstractController
 
     private function changeVariants(string $id, string $action, SelectedIdsInput $selected, Request $request): JsonResponse
     {
-        $product = $this->writer->write(new ChangeVariantsMessage($id, $selected->ids, $action), Product::class);
+        $product = $this->commands->write(new ChangeVariantsMessage($id, $selected->ids, $action), Product::class);
 
         return new JsonResponse($this->data($product, ContentLocale::of($request)));
     }

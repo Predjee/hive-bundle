@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface InstallChoiceInterface
 {
-    public const string TAG = 'yiggle_hive.install_choice';
-
     public function block(): InstallBlock;
 
     /**

@@ -13,11 +13,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SubmissionExportColumnsInterface
 {
-    public const string TAG = 'yiggle_hive.submission_export_columns';
-
     /**
      * @return list<string> translated column headers, empty when the form has none of these columns
      */

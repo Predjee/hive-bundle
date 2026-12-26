@@ -7,11 +7,10 @@ namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\Application\Admin\OptionPlaces;
@@ -26,7 +25,7 @@ final class OptionPlacesAdminController extends AbstractController
     public function __construct(
         private readonly FormRepositoryInterface $forms,
         private readonly OptionPlaces $places,
-        private readonly FormAccessInterface $formAccess,
+        private readonly GrantedForms $grantedForms,
     ) {
     }
 
@@ -34,7 +33,7 @@ final class OptionPlacesAdminController extends AbstractController
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
         $form = $this->forms->findWithStructure($id) ?? throw new NotFoundHttpException();
 
         $places = $this->places->of($form);

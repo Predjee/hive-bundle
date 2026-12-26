@@ -33,7 +33,7 @@ final readonly class RunCatalogJobHandler
     public function __construct(
         private CatalogJobRepositoryInterface $jobs,
         private ProductRepositoryInterface $products,
-        #[AutowireLocator(CatalogJobWorkerInterface::TAG, defaultIndexMethod: 'kind')]
+        #[AutowireLocator(CatalogJobWorkerInterface::class, defaultIndexMethod: 'kind')]
         private ServiceLocator $workers,
         private MessageBusInterface $bus,
         private ClockInterface $clock,

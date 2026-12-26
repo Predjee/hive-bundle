@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 /**
  * Each has one component in the admin.
  *
- * @internal
+ * @api
  */
 enum SubmissionDetailSectionType: string
 {

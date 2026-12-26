@@ -24,9 +24,9 @@ final readonly class AdminFormMetadataProvider implements MetadataProviderInterf
      * @param iterable<ItemFieldsInterface> $itemFields
      */
     public function __construct(
-        #[AutowireIterator(ProductTabInterface::TAG)]
+        #[AutowireIterator(ProductTabInterface::class)]
         private iterable $extensions = [],
-        #[AutowireIterator(ItemFieldsInterface::TAG)]
+        #[AutowireIterator(ItemFieldsInterface::class)]
         private iterable $itemFields = [],
     ) {
     }

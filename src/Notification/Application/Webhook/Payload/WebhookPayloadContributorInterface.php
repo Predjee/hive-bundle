@@ -13,11 +13,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface WebhookPayloadContributorInterface
 {
-    public const string TAG = 'yiggle_hive.webhook_payload_contributor';
-
     /**
      * @return array<string, scalar|null>
      */

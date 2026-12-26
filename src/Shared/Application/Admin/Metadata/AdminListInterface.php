@@ -11,8 +11,6 @@ namespace Yiggle\Hive\Shared\Application\Admin\Metadata;
  */
 interface AdminListInterface
 {
-    public const string TAG = 'yiggle_hive.admin.list';
-
     /**
      * Static, so duplicates are found when the container is compiled.
      */

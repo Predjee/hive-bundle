@@ -34,7 +34,7 @@ final class AccountTestKernel extends CrmTestKernel
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
     {
         parent::configureContainer($container, $loader);
-        $container->register(ShownInAccountSection::class)->setAutowired(true)->setPublic(true)->addTag(FormSettingsSectionInterface::TAG);
+        $container->register(ShownInAccountSection::class)->setAutowired(true)->setPublic(true)->addTag(FormSettingsSectionInterface::class);
         foreach ([LoggedInRule::class, ContactGroupRule::class] as $rule) {
             $container->register($rule)->setAutowired(true)->setPublic(true);
         }

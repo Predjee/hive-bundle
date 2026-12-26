@@ -25,7 +25,7 @@ final readonly class ProcessingOverviewBuilder
         private string $queueTransport,
         #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
-        #[AutowireIterator(ProcessingSignalProviderInterface::TAG)]
+        #[AutowireIterator(ProcessingSignalProviderInterface::class)]
         private iterable $signalProviders = [],
     ) {
     }

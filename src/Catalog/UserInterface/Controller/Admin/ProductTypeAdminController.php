@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -25,6 +26,10 @@ use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * What products of a type have.
@@ -37,25 +42,25 @@ final class ProductTypeAdminController extends AbstractController
 
     public function __construct(
         private readonly ProductTypeRepositoryInterface $productTypes,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
         private readonly MessageBusInterface $bus,
     ) {
     }
 
     #[Route(self::PATH, name: 'hive_catalog_product_types_list', methods: ['GET'])]
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
         $rows = array_map(static fn (ProductType $type): array => [
             'id' => $type->getId(),
-            'label' => AdminListResponse::label($type->getLabels(), $locale),
+            'label' => $type->getLabels()->shownIn($locale),
             'properties' => \count($type->getAttributes()),
-            'variesIn' => implode(', ', array_map(static fn (ProductTypeAttribute $axis): string => AdminListResponse::label($axis->getAttribute()->getLabels(), $locale), $type->getAxes())),
+            'variesIn' => implode(', ', array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getLabels()->shownIn($locale), $type->getAxes())),
         ], $this->productTypes->all());
         usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['label'], $b['label']));
 
-        return AdminListResponse::of(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $rows, $request);
+        return ListAnswer::searched(CatalogAdminKeys::RESOURCE_KEY_PRODUCT_TYPES, $rows, $list);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_product_types_detail', methods: ['GET'])]
@@ -71,7 +76,7 @@ final class ProductTypeAdminController extends AbstractController
     public function create(#[MapRequestPayload] ProductTypeInput $input, #[MapRequestPayload] ProductTypeRolesInput $roles, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new CreateProductTypeMessage($input, $locale, $roles), ProductType::class);
+        $type = $this->commands->write(new CreateProductTypeMessage($input, $locale, $roles), ProductType::class);
 
         return new JsonResponse($this->data($type, $locale), Response::HTTP_CREATED);
     }
@@ -81,7 +86,7 @@ final class ProductTypeAdminController extends AbstractController
     public function update(string $id, #[MapRequestPayload] ProductTypeInput $input, #[MapRequestPayload] ProductTypeRolesInput $roles, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $type = $this->writer->write(new ModifyProductTypeMessage($id, $input, $locale, $roles), ProductType::class);
+        $type = $this->commands->write(new ModifyProductTypeMessage($id, $input, $locale, $roles), ProductType::class);
         $response = new JsonResponse($this->data($type, $locale));
         // Once the change is saved, as a worker or this request counts the products against it.
         $this->bus->dispatch(new RefreshCompleteness($id));
@@ -93,7 +98,7 @@ final class ProductTypeAdminController extends AbstractController
     #[RequiresPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveProductTypeMessage($id));
+        $this->commands->send(new RemoveProductTypeMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

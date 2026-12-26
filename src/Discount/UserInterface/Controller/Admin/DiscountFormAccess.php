@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 
 /**
@@ -18,6 +18,7 @@ final readonly class DiscountFormAccess
 {
     public function __construct(
         private FormAccessInterface $formAccess,
+        private GrantedForms $forms,
     ) {
     }
 
@@ -35,7 +36,7 @@ final readonly class DiscountFormAccess
     public function require(array $forms, string $permission): void
     {
         foreach ($forms as $formUuid) {
-            $this->formAccess->isGranted($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, $permission) || throw new AccessDeniedHttpException();
+            $this->forms->require($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, $permission);
         }
     }
 }

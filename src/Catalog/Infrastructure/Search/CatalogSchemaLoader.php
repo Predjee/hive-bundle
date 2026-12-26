@@ -30,7 +30,7 @@ final readonly class CatalogSchemaLoader implements LoaderInterface
     public function __construct(
         #[AutowireDecorated]
         private LoaderInterface $inner,
-        #[AutowireIterator(CatalogNumberInterface::TAG)]
+        #[AutowireIterator(CatalogNumberInterface::class)]
         private iterable $added = [],
     ) {
     }

@@ -32,7 +32,7 @@ final readonly class SubmissionPurger
         /**
          * @var iterable<SubmissionRecordHoldInterface>
          */
-        #[AutowireIterator(SubmissionRecordHoldInterface::TAG)]
+        #[AutowireIterator(SubmissionRecordHoldInterface::class)]
         private iterable $holds = [],
     ) {
     }

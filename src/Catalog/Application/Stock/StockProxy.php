@@ -29,7 +29,7 @@ final readonly class StockProxy implements StockInterface
         private ProductDirectoryInterface $directory,
         #[Autowire(service: 'lock.factory')]
         private LockFactory $locks,
-        #[AutowireIterator(ConnectedStockInterface::TAG)]
+        #[AutowireIterator(ConnectedStockInterface::class)]
         private iterable $connected = [],
         private ?LoggerInterface $logger = null,
     ) {

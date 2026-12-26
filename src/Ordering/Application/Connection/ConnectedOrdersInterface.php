@@ -13,11 +13,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ConnectedOrdersInterface
 {
-    public const string TAG = 'yiggle_hive.connected_orders';
-
     /**
      * The system's name as editors know it, such as `WooCommerce`: at most 64 characters and always the same, as it is
      * stored with the orders. Use it as the source of its products, prices and stock too.

@@ -8,13 +8,11 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
@@ -29,17 +27,15 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
 final class SubmissionFileDownloadController extends AbstractController
 {
     public function __construct(
-        private readonly SubmissionRepositoryInterface $submissions,
+        private readonly GrantedSubmissions $submissions,
         private readonly FileStorageInterface $storage,
-        private readonly FormAccessInterface $formAccess,
     ) {
     }
 
     #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(string $submission, string $file): StreamedResponse
     {
-        $found = $this->submissions->findByUuid($submission) ?? throw new NotFoundHttpException();
-        $this->formAccess->isGranted($found->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        $found = $this->submissions->get($submission, PermissionTypes::VIEW);
         $reference = $this->find($found->getData(), $file) ?? throw new NotFoundHttpException();
         $stream = $this->storage->readStream($found->getUuid(), $reference->id) ?? throw new NotFoundHttpException();
 

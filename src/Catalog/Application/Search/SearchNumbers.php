@@ -21,7 +21,7 @@ final readonly class SearchNumbers
      */
     public function __construct(
         private AttributeRepositoryInterface $attributes,
-        #[AutowireIterator(CatalogNumberInterface::TAG)]
+        #[AutowireIterator(CatalogNumberInterface::class)]
         private iterable $added = [],
     ) {
     }

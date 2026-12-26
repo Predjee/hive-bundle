@@ -12,8 +12,6 @@ namespace Yiggle\Hive\Shared\Application\Admin\Metadata;
  */
 interface AdminFormInterface
 {
-    public const string TAG = 'yiggle_hive.admin.form';
-
     /**
      * Static, so duplicates are found when the container is compiled.
      */

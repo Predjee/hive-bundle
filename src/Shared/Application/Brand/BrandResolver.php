@@ -24,7 +24,7 @@ final readonly class BrandResolver
     public function __construct(
         private ConfiguredBrand $configured,
         private HouseStyleRepositoryInterface $houseStyle,
-        #[AutowireIterator(BrandProviderInterface::TAG)]
+        #[AutowireIterator(BrandProviderInterface::class)]
         private iterable $providers = [],
     ) {
     }

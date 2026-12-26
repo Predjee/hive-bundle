@@ -16,6 +16,8 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\OfferChoiceMessage;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * What a choice field on a product creates where it is chosen: a choice of a property, and which records the editor
@@ -27,7 +29,7 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 final readonly class CatalogChoiceAdminController
 {
     public function __construct(
-        private CatalogAdminWriter $writer,
+        private AdminCommands $commands,
         private SecurityCheckerInterface $security,
         private AttributeTypeRegistry $kinds,
     ) {
@@ -38,7 +40,7 @@ final readonly class CatalogChoiceAdminController
     public function offer(string $id, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $choice = $this->writer->write(new OfferChoiceMessage($id, trim((string) ($request->toArray()['label'] ?? '')), $locale), AttributeOption::class);
+        $choice = $this->commands->write(new OfferChoiceMessage($id, trim((string) ($request->toArray()['label'] ?? '')), $locale), AttributeOption::class);
 
         return new JsonResponse([
             'value' => $choice->getId(),

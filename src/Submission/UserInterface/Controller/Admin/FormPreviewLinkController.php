@@ -10,12 +10,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormPreviewController;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
@@ -25,31 +23,26 @@ use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
  *
  * @internal
  */
+#[Cache(public: false, noStore: true)]
 #[Route('/admin/api/hive/forms/{id}/preview-link', name: 'hive_admin_form_preview_link', methods: ['GET'])]
 final class FormPreviewLinkController extends AbstractController
 {
     public function __construct(
-        private readonly FormRepositoryInterface $forms,
         private readonly FormPreviewAccess $access,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
-        private readonly FormAccessInterface $formAccess,
+        private readonly GrantedForms $grantedForms,
     ) {
     }
 
     #[RequiresPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function __invoke(Request $request, string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
-        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
+        $form = $this->grantedForms->get($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
         $url = $request->getSchemeAndHttpHost() . FormPreviewController::PATH . rawurlencode($form->getUuid());
 
-        $response = new JsonResponse([
+        return new JsonResponse([
             'url' => $this->uriSigner->sign($url, $this->access->linkExpiresAt()),
         ]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
-
-        return $response;
     }
 }

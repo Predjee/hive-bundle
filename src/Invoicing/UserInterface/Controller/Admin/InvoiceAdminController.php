@@ -9,10 +9,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Invoicing\Application\EInvoice\EInvoiceFiles;
 use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
@@ -38,7 +37,7 @@ final readonly class InvoiceAdminController
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private InvoiceRendererInterface $renderer,
-        private FormAccessInterface $formAccess,
+        private GrantedForms $grantedForms,
         private EInvoiceFiles $eInvoices,
         private EInvoiceDeliveryRepositoryInterface $deliveries,
     ) {
@@ -87,7 +86,7 @@ final readonly class InvoiceAdminController
     {
         $invoice = $this->invoices->find($id) ?? throw new NotFoundHttpException();
         $form = $invoice->getOrder()?->getSubmission()->getForm() ?? throw new NotFoundHttpException();
-        $this->formAccess->isGranted($form->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($form->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
 
         return $invoice;
     }

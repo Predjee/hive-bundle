@@ -8,11 +8,14 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Crm\Application\Admin\ContactActivity;
 use Yiggle\Hive\Crm\Application\Admin\ContactFamily;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -24,10 +27,6 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 #[RequiresPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
 final readonly class ContactActivityAdminController
 {
-    private const int DEFAULT_LIMIT = 30;
-
-    private const int MAX_LIMIT = 100;
-
     public function __construct(
         private ContactActivity $activity,
         private ContactFamily $family,
@@ -36,22 +35,13 @@ final readonly class ContactActivityAdminController
     }
 
     #[Route('/admin/api/hive/contacts/{id}/activity', name: 'hive_contact_activity', methods: ['GET'])]
-    public function __invoke(string $id, Request $request): JsonResponse
+    public function __invoke(#[MapQueryString] ListQuery $list, string $id, Request $request): JsonResponse
     {
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
-        $view = $request->query->getString('chip') === ContactActivity::ORDERS ? ContactActivity::ORDERS : ContactActivity::ALL;
+        $view = $list->chip === ContactActivity::ORDERS ? ContactActivity::ORDERS : ContactActivity::ALL;
         $denied = $this->formAccess->deniedFormUuids(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $result = $this->activity->page($id, $view, $denied, $page, $limit, $request->getLocale());
+        $result = $this->activity->page($id, $view, $denied, $list->page(), $list->limit(), $request->getLocale());
 
-        return new JsonResponse([
-            '_embedded' => [
-                'hive_contact_activity' => $result['rows'],
-            ],
-            'total' => $result['total'],
-            'page' => $page,
-            'pages' => max(1, (int) ceil($result['total'] / $limit)),
-            'limit' => $limit,
+        return ListAnswer::page('hive_contact_activity', $result['rows'], $result['total'], $list, [
             'counts' => $result['counts'],
             ...$this->family->of($id),
         ]);

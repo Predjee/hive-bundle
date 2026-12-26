@@ -23,6 +23,7 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailAnswerText;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
@@ -40,7 +41,7 @@ use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 trait BuildsSubmissionMailer
 {
     /**
-     * @param iterable<MailContextProviderInterface> $contextProviders
+     * @param iterable<MailContextProviderInterface|MailVariablesInterface> $contextProviders
      * @param iterable<MailAttachmentProviderInterface> $attachmentProviders
      */
     private static function submissionMailer(
@@ -58,7 +59,7 @@ trait BuildsSubmissionMailer
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
-        $variables = new MailVariableBuilder(new MailAnswerText($fieldValueMapper, $translator), $contextProviders);
+        $variables = new MailVariableBuilder(new MailAnswerText($fieldValueMapper, $translator), array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailVariablesInterface));
 
         return new SubmissionMailer(
             $mailer,
@@ -70,7 +71,7 @@ trait BuildsSubmissionMailer
                 new MailAnswers($variables, new FieldTypeRegistry(new ServiceLocator([
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
-                contributions: new MailContributions($contextProviders, $attachmentProviders),
+                contributions: new MailContributions(array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailContextProviderInterface), $attachmentProviders),
             ), $files),
             new CustomerRecipientResolver($conditions),
             new AdminMailReceivers($conditions),

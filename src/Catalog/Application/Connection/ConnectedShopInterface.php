@@ -15,11 +15,9 @@ use Yiggle\Hive\Catalog\Application\View\ProductView;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ConnectedShopInterface
 {
-    public const string TAG = 'yiggle_hive.connected_shop';
-
     /**
      * Asked for a whole list at once. `ProductView::items()` gives what is sold of a product: itself, or its variants.
      *

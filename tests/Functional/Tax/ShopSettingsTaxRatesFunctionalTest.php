@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Tests\Functional\Tax;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Model\Field;
@@ -240,10 +239,11 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 
     public function testAnUnknownRateIsNotFound(): void
     {
-        $this->client->catchExceptions(false);
-        $this->expectException(NotFoundHttpException::class);
+        $this->expectLoggedErrors('/No VAT rate entry with id 999/');
 
         $this->send('DELETE', self::URI . '/999');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
     /**

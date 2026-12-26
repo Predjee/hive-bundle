@@ -17,7 +17,7 @@ final readonly class SubmissionListColumns
      */
     public function __construct(
         private SubmissionRowLabel $rowLabel,
-        #[AutowireIterator(SubmissionListColumnInterface::TAG)]
+        #[AutowireIterator(SubmissionListColumnInterface::class)]
         private iterable $columns = [],
     ) {
     }

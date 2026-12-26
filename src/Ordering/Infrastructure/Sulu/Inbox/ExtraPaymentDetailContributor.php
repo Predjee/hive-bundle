@@ -13,8 +13,8 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -22,7 +22,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class ExtraPaymentDetailContributor implements SubmissionDetailContributorInterface
+final readonly class ExtraPaymentDetailContributor implements SubmissionSectionsInterface
 {
     public const string DIALOG = 'extra_payment';
 
@@ -48,18 +48,6 @@ final readonly class ExtraPaymentDetailContributor implements SubmissionDetailCo
         $maySendBack = $this->access->maySendBack($submission);
 
         return array_map(fn (SubmissionPaymentInterface $payment): SubmissionDetailSection => $this->notice($submission, $payment, $kind, $maySendBack, $locale), $payments);
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [OrderingAdminKeys::EXTRA_PAYMENT_ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 
     private function notice(SubmissionInterface $submission, SubmissionPaymentInterface $payment, ExtraPaymentKind $kind, bool $maySendBack, string $locale): SubmissionDetailSection

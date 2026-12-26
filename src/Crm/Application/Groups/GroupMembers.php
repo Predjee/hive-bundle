@@ -21,7 +21,7 @@ final readonly class GroupMembers
     public function __construct(
         private MergedContacts $merged,
         private ContactFactsInterface $facts,
-        #[AutowireIterator(GroupConditionInterface::TAG)]
+        #[AutowireIterator(GroupConditionInterface::class)]
         private iterable $conditions,
     ) {
     }

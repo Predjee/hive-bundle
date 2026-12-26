@@ -25,7 +25,7 @@ final readonly class InboxFilters
         private SubmissionAdminQueryInterface $submissions,
         private TranslatorInterface $translator,
         private InboxAnswerFilters $answers,
-        #[AutowireIterator(InboxFilterInterface::TAG)]
+        #[AutowireIterator(InboxFilterInterface::class)]
         private iterable $filters = [],
     ) {
     }

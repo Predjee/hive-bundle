@@ -29,7 +29,7 @@ final readonly class FormDefinitionValidator
         /**
          * @var iterable<FormDefinitionCheckInterface>
          */
-        #[AutowireIterator(FormDefinitionCheckInterface::TAG)]
+        #[AutowireIterator(FormDefinitionCheckInterface::class)]
         private iterable $checks = [],
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {

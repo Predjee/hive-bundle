@@ -5,30 +5,23 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Mail\RegistrationMailType;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Application\Admin\Input\CancelSubmissionInput;
 use Yiggle\Hive\Submission\Application\Admin\Message\CancelSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Both need edit on the submissions of the form. Money is never refunded here.
@@ -37,17 +30,12 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  */
 final class CancelSubmissionAdminController extends AbstractController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly SubmissionRepositoryInterface $submissions,
-        private readonly FormAccessInterface $formAccess,
+        private readonly GrantedSubmissions $submissions,
         private readonly SubmissionReservations $reservations,
         private readonly TranslatorInterface $translator,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private readonly AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/hive/submissions/{uuid}/cancel', name: 'hive_submissions_cancel_options', methods: ['GET'])]
@@ -77,7 +65,7 @@ final class CancelSubmissionAdminController extends AbstractController
         if (! $this->granted($uuid)->getStatus()->canBeCancelled()) {
             return $this->alreadyCancelled($request);
         }
-        $this->handleSynchronously(new Envelope(new CancelSubmissionMessage($uuid, $input->releasePlaces), [new EnableFlushStamp()]));
+        $this->commands->send(new CancelSubmissionMessage($uuid, $input->releasePlaces));
 
         return new JsonResponse([
             'message' => $this->trans('done', $request),
@@ -86,11 +74,7 @@ final class CancelSubmissionAdminController extends AbstractController
 
     private function granted(string $uuid): SubmissionInterface
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
-        $this->formAccess->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
-            || throw new AccessDeniedHttpException();
-
-        return $submission;
+        return $this->submissions->get($uuid, PermissionTypes::EDIT);
     }
 
     private function alreadyCancelled(Request $request): JsonResponse

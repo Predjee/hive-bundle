@@ -8,7 +8,6 @@ use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\StatusMailOccasion;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
@@ -44,18 +43,6 @@ final readonly class WithdrawalMailContext implements MailContextProviderInterfa
             'withdrawnAt' => $form->getKind() !== WithdrawalFormKind::KEY || $statusMail !== null ? null : self::moment($submission->getCreatedAt(), $locale),
             'withdrawalUrl' => $statusMail === null || $statusMail->type instanceof FulfilmentMailType ? $this->url($submission, $locale) : null,
         ];
-    }
-
-    #[\Override]
-    public function variableNames(FormInterface $form): array
-    {
-        return [];
-    }
-
-    #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
-    {
-        return [];
     }
 
     private static function moment(\DateTimeImmutable $at, string $locale): string

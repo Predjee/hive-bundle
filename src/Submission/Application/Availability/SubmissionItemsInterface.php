@@ -12,11 +12,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SubmissionItemsInterface
 {
-    public const string TAG = 'yiggle_hive.submission_items';
-
     /**
      * @return array<string, positive-int>
      */

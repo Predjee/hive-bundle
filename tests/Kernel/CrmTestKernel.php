@@ -52,7 +52,7 @@ class CrmTestKernel extends ShopTestKernel
         $container->setAlias('test.mail_consents', MailConsentsInterface::class)->setPublic(true);
         $container->register(ContactDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->setAlias('test.contacts_section', ContactsSection::class)->setPublic(true);
-        $container->register(ContactsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::TAG);
+        $container->register(ContactsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);
         foreach ([ChooseContactMessageHandler::class, MergeContactMessageHandler::class, WithdrawMailConsentMessageHandler::class, ContactGroupHandlers::class, EraseContactMessageHandler::class] as $handler) {
             $container->register($handler)->setAutowired(true)->setAutoconfigured(true);
         }

@@ -44,7 +44,8 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
@@ -80,31 +81,32 @@ return static function (ContainerConfigurator $container): void {
 
     // The test kernel runs with enable_sulu off, so nothing loads the Sulu settings sections.
     $services->set(PaymentSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(CustomerTaxSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(InvoiceSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(InvoiceRemindersSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(PaymentWarnings::class)
-        ->tag(FormOverviewWarningsInterface::TAG);
+        ->tag(FormOverviewWarningsInterface::class);
     $services->set(ShopSetupWarnings::class)
-        ->tag(FormOverviewWarningsInterface::TAG);
+        ->tag(FormOverviewWarningsInterface::class);
     $services->set(DiscountCodesSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(PaymentTextsSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(PaymentMailsSection::class)
-        ->tag(FormSettingsSectionInterface::TAG);
+        ->tag(FormSettingsSectionInterface::class);
     $services->set(PaymentMoneySection::class);
     $services->set(PaymentSubmissionDetailContributor::class)
-        ->tag(SubmissionDetailContributorInterface::TAG);
+        ->tag(SubmissionSectionsInterface::class)
+        ->tag(SubmissionTimelineInterface::class);
     $services->set(InvoiceDocumentsDetailContributor::class)
-        ->tag(SubmissionDetailContributorInterface::TAG);
+        ->tag(SubmissionSectionsInterface::class);
     $services->set(ExtraPaymentAccess::class);
     $services->set(ExtraPaymentDetailContributor::class)
-        ->tag(SubmissionDetailContributorInterface::TAG);
+        ->tag(SubmissionSectionsInterface::class);
 
     foreach (['Discount', 'Tax', 'Ordering', 'Invoicing'] as $context) {
         $services->load(
@@ -146,7 +148,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(InvoiceTextLocalesInterface::class, FixedInvoiceTextLocales::class);
 
     $services->set(ShopSettingsForm::class)
-        ->tag(AdminFormInterface::TAG);
+        ->tag(AdminFormInterface::class);
     $services->set(SellerCountryValuesProvider::class)
         ->autowire()
         ->public();

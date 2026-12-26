@@ -32,7 +32,7 @@ final class DebugHiveCommand extends Command
         private readonly FieldTypeRegistryInterface $fieldTypes,
         #[Autowire(param: 'yiggle_hive.config')]
         private readonly array $config,
-        #[AutowireIterator(DebugSectionInterface::TAG)]
+        #[AutowireIterator(DebugSectionInterface::class)]
         private readonly iterable $sections = [],
         private readonly PriceCalculatorInterface $prices = new NullPriceCalculator(),
     ) {

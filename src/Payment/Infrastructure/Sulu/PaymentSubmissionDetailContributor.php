@@ -13,14 +13,16 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
+use Yiggle\Hive\Submission\Application\Admin\TimelineEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
  */
-final readonly class PaymentSubmissionDetailContributor implements SubmissionDetailContributorInterface
+final readonly class PaymentSubmissionDetailContributor implements SubmissionSectionsInterface, SubmissionTimelineInterface
 {
     public const string REFUND_ROUTE = 'hive_refund';
 
@@ -72,13 +74,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
     }
 
     #[\Override]
-    public function actionRoutes(): array
-    {
-        return [self::REFUND_ROUTE, self::OFFLINE_PAYMENT_ROUTE, self::OFFLINE_PAYMENT_UNDO_ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
+    public function events(SubmissionInterface $submission): array
     {
         $events = [];
         foreach ($this->payments->paymentsOf($submission) as $payment) {
@@ -88,7 +84,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
                 'refunded' => $payment->getRefundedAt(),
             ] as $label => $at) {
                 if ($at !== null) {
-                    $events[] = [$label, $at];
+                    $events[] = new TimelineEvent('yiggle_hive.submission.timeline.' . $label, $at);
                 }
             }
         }

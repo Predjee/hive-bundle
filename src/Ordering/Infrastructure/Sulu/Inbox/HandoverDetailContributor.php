@@ -15,8 +15,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class HandoverDetailContributor implements SubmissionDetailContributorInterface
+final readonly class HandoverDetailContributor implements SubmissionSectionsInterface
 {
     public function __construct(
         private OrderRepositoryInterface $orders,
@@ -44,18 +44,6 @@ final readonly class HandoverDetailContributor implements SubmissionDetailContri
         }
 
         return array_values(array_filter(array_map(fn (OrderHandover $handover): ?SubmissionDetailSection => $this->section($handover, $submission, $locale), $this->handovers->ofOrder($order->getId()))));
-    }
-
-    #[\Override]
-    public function actionRoutes(): array
-    {
-        return [OrderingAdminKeys::HANDOVER_ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
-    {
-        return [];
     }
 
     private function section(OrderHandover $handover, SubmissionInterface $submission, string $locale): ?SubmissionDetailSection

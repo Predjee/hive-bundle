@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,6 +25,10 @@ use Yiggle\Hive\Catalog\Application\Category\Placements;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * The category tree as Sulu's tree list reads it, and one category with its products in order.
@@ -41,25 +46,20 @@ final class CategoryAdminController extends AbstractController
         private readonly Placements $placements,
         private readonly CategoryTree $tree,
         private readonly CategoryOutline $outline,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
     ) {
     }
 
     #[Route(self::PATH, name: 'hive_catalog_categories_list', methods: ['GET'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
         if ($request->query->getBoolean('outline')) {
-            $rows = $this->outline->rows($this->categories->all(), ContentLocale::of($request), $request->query->getString('search'));
+            $rows = $this->outline->rows($this->categories->all(), ContentLocale::of($request), (string) $list->search());
 
-            return new JsonResponse([
-                '_embedded' => [
-                    CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $rows,
-                ],
-                'total' => \count($rows),
-            ]);
+            return ListAnswer::whole(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $rows);
         }
-        $ids = AdminListResponse::ids($request);
+        $ids = $list->ids();
         $rows = $ids !== null ? $this->tree->chosen($this->categories->all(), ContentLocale::of($request), $ids) : $this->tree->rows(
             $this->categories->all(),
             ContentLocale::of($request),
@@ -67,12 +67,7 @@ final class CategoryAdminController extends AbstractController
             array_filter(explode(',', $request->query->getString('expandedIds'))),
         );
 
-        return new JsonResponse([
-            '_embedded' => [
-                CatalogAdminKeys::RESOURCE_KEY_CATEGORIES => $rows,
-            ],
-            'total' => \count($rows),
-        ]);
+        return ListAnswer::whole(CatalogAdminKeys::RESOURCE_KEY_CATEGORIES, $rows);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_categories_detail', methods: ['GET'])]
@@ -88,7 +83,7 @@ final class CategoryAdminController extends AbstractController
     public function create(#[MapRequestPayload] CategoryInput $input, #[MapRequestPayload] CategoryFiltersInput $filters, #[MapRequestPayload] CategorySeoInput $seo, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $category = $this->writer->write(new CreateCategoryMessage($input, $locale, $request->query->getString('parentId') ?: null, $filters, $seo), Category::class);
+        $category = $this->commands->write(new CreateCategoryMessage($input, $locale, $request->query->getString('parentId') ?: null, $filters, $seo), Category::class);
 
         return new JsonResponse($this->data($category, $locale), Response::HTTP_CREATED);
     }
@@ -98,7 +93,7 @@ final class CategoryAdminController extends AbstractController
     public function update(string $id, #[MapRequestPayload] CategoryInput $input, #[MapRequestPayload] CategoryFiltersInput $filters, #[MapRequestPayload] CategorySeoInput $seo, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
-        $category = $this->writer->write(new ModifyCategoryMessage($id, $input, $locale, $filters, $seo), Category::class);
+        $category = $this->commands->write(new ModifyCategoryMessage($id, $input, $locale, $filters, $seo), Category::class);
 
         return new JsonResponse($this->data($category, $locale));
     }
@@ -112,7 +107,7 @@ final class CategoryAdminController extends AbstractController
     {
         $locale = ContentLocale::of($request);
         $destination = $request->query->getString('destination');
-        $category = $this->writer->write(new MoveCategoryMessage($id, $destination === 'root' || $destination === '' ? null : $destination, $locale), Category::class);
+        $category = $this->commands->write(new MoveCategoryMessage($id, $destination === 'root' || $destination === '' ? null : $destination, $locale), Category::class);
 
         return new JsonResponse($this->data($category, $locale));
     }
@@ -121,7 +116,7 @@ final class CategoryAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
     public function delete(string $id, Request $request): JsonResponse
     {
-        $this->writer->remove(new RemoveCategoryMessage($id));
+        $this->commands->send(new RemoveCategoryMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

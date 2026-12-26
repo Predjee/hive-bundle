@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface ThemeHooksInterface
 {
-    public const string TAG = 'yiggle_hive.theme_hooks';
-
     /**
      * @return array<string, string> hook classes by element key
      */

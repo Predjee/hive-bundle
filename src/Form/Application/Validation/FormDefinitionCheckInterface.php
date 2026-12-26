@@ -12,11 +12,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface FormDefinitionCheckInterface
 {
-    public const string TAG = 'yiggle_hive.definition_check';
-
     /**
      * @return list<string>
      */

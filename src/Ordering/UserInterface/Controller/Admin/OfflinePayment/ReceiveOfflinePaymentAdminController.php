@@ -5,45 +5,36 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePayment;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
 use Yiggle\Hive\Ordering\Application\Admin\Input\ReceiveOfflinePaymentInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ReceiveOfflinePaymentMessage;
-use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * @internal Marks an order paid, or partly paid, as a message over `sulu_message_bus`.
  */
 #[AsController]
-final class ReceiveOfflinePaymentAdminController
+final readonly class ReceiveOfflinePaymentAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly GrantedOrders $orders,
-        private readonly AdminAnswers $answers,
-        private readonly InvoiceOnPayment $invoices,
-        private readonly ConfirmationResender $confirmations,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private GrantedOrders $orders,
+        private AdminAnswers $answers,
+        private InvoiceOnPayment $invoices,
+        private ConfirmationResender $confirmations,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(OfflinePaymentOptionsAdminController::PATH, name: 'hive_offline_payment', methods: ['POST'])]
@@ -52,11 +43,7 @@ final class ReceiveOfflinePaymentAdminController
     {
         $order = $this->orders->forSubmissionEditor($uuid);
 
-        try {
-            $payment = $this->handleSynchronously(new Envelope(new ReceiveOfflinePaymentMessage($uuid, $input->day(), $input->amount), [new EnableFlushStamp()]));
-        } catch (OfflinePaymentNotPossible $exception) {
-            return $this->answers->refused($exception->getMessage(), $request->getLocale());
-        }
+        $payment = $this->commands->send(new ReceiveOfflinePaymentMessage($uuid, $input->day(), $input->amount));
 
         return new JsonResponse([
             'message' => implode(' ', $this->messages($order, $payment, $input->sendInvoice, $request->getLocale())),

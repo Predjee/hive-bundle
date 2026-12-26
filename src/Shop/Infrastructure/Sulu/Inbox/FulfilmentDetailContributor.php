@@ -20,8 +20,10 @@ use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionSectionsInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionTimelineInterface;
+use Yiggle\Hive\Submission\Application\Admin\TimelineEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -29,7 +31,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class FulfilmentDetailContributor implements SubmissionDetailContributorInterface
+final readonly class FulfilmentDetailContributor implements SubmissionSectionsInterface, SubmissionTimelineInterface
 {
     public const string DIALOG = 'order_delivery';
 
@@ -77,18 +79,12 @@ final readonly class FulfilmentDetailContributor implements SubmissionDetailCont
     }
 
     #[\Override]
-    public function actionRoutes(): array
-    {
-        return [self::ROUTE];
-    }
-
-    #[\Override]
-    public function timeline(SubmissionInterface $submission): array
+    public function events(SubmissionInterface $submission): array
     {
         $fulfilment = $this->fulfilments->ofSubmission($submission->getUuid());
         $at = $fulfilment?->getChangedAt();
 
-        return $fulfilment === null || $at === null || $fulfilment->getState() === FulfilmentState::Open ? [] : [['order_' . $fulfilment->getState()->value, $at]];
+        return $fulfilment === null || $at === null || $fulfilment->getState() === FulfilmentState::Open ? [] : [new TimelineEvent('yiggle_hive.submission.timeline.order_' . $fulfilment->getState()->value, $at)];
     }
 
     private function packingSlip(SubmissionInterface $submission, string $locale): SubmissionDetailSection

@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Refund;
 
+use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
+use Yiggle\Hive\Shared\Domain\Refusal\RefusesAsAWhole;
+
 /**
  * The reason is a translation key under `yiggle_hive.commerce.refund.errors` in the `admin` domain.
  *
  * @internal
  */
-final class RefundNotPossible extends \DomainException
+final class RefundNotPossible extends \DomainException implements RefusedChangeInterface
 {
+    use RefusesAsAWhole;
+
     public const string NOT_PAID = 'not_paid';
 
     public const string NOTHING_SELECTED = 'nothing_selected';

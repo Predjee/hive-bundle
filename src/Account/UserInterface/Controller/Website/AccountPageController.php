@@ -9,23 +9,24 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
 use Yiggle\Hive\Account\Application\Section\AccountSections;
 use Yiggle\Hive\Crm\Application\Forgetting\PersonalDataOfContact;
+use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 
 /**
  * The account of who is logged in, or the page to log in.
  *
  * @internal
  */
+#[Cache(public: false, noStore: true)]
 final class AccountPageController extends AbstractController
 {
     public const string ROUTE = 'hive_account';
 
     public const string PATH = '/_hive/{_locale}/account';
-
-    public const string LOCALE = '[a-zA-Z]{2,3}(?:[_-][a-zA-Z]{2,4})?';
 
     public function __construct(
         private readonly CurrentCustomerInterface $customer,
@@ -35,7 +36,7 @@ final class AccountPageController extends AbstractController
     }
 
     #[Route(self::PATH, name: self::ROUTE, requirements: [
-        '_locale' => self::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
@@ -54,7 +55,7 @@ final class AccountPageController extends AbstractController
      * Everything that is kept about who is logged in.
      */
     #[Route(self::PATH . '/my-data', name: 'hive_account_data', requirements: [
-        '_locale' => self::LOCALE,
+        '_locale' => PageRoute::LOCALE,
     ], methods: ['GET'])]
     public function data(Request $request): Response
     {
@@ -73,8 +74,6 @@ final class AccountPageController extends AbstractController
 
     public static function personal(Response $response): Response
     {
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
         $response->headers->set('X-Robots-Tag', 'noindex');
 
         return $response;

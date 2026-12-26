@@ -17,7 +17,7 @@ final readonly class HelpFacts
      * @param iterable<HelpFactsProviderInterface> $providers
      */
     public function __construct(
-        #[AutowireIterator(HelpFactsProviderInterface::TAG)]
+        #[AutowireIterator(HelpFactsProviderInterface::class)]
         private iterable $providers = [],
     ) {
     }

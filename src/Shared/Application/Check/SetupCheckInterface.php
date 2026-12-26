@@ -12,11 +12,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SetupCheckInterface
 {
-    public const string TAG = 'yiggle_hive.setup_check';
-
     /**
      * @return list<CheckResult>
      */

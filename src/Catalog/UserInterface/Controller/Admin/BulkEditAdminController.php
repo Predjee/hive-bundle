@@ -21,6 +21,8 @@ use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * *Change products*: how many products a choice reaches, starting the change, and how far it got.
@@ -36,7 +38,7 @@ final class BulkEditAdminController extends AbstractController
     public function __construct(
         private readonly ProductListSearch $search,
         private readonly CatalogJobRepositoryInterface $jobs,
-        private readonly CatalogAdminWriter $writer,
+        private readonly AdminCommands $commands,
         private readonly CatalogJobReport $report,
     ) {
     }
@@ -55,7 +57,7 @@ final class BulkEditAdminController extends AbstractController
     public function start(#[MapRequestPayload] StartBulkEditInput $input, Request $request): JsonResponse
     {
         $message = new StartBulkEditMessage($input->form, ContentLocale::of($request), $input->ids, ProductListFilter::fromList($input->filter), $input->search());
-        $job = $this->writer->write($message, CatalogJob::class);
+        $job = $this->commands->write($message, CatalogJob::class);
 
         return new JsonResponse($this->report->of($job, $request->getLocale()), Response::HTTP_CREATED);
     }

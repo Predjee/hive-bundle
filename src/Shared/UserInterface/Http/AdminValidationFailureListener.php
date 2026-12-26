@@ -8,14 +8,18 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Admin\Input\InputError;
 use Yiggle\Hive\Shared\Application\Admin\Input\RejectedInputInterface;
+use Yiggle\Hive\Shared\Domain\Refusal\MissingRecordInterface;
+use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
 
 /**
- * Refused admin input, from `#[MapRequestPayload]` validation or a `RejectedInputInterface` thrown while handling it,
+ * Refused admin input, from `#[MapRequestPayload]` validation or a {@see RejectedInputInterface} or
+ * {@see RefusedChangeInterface} thrown while handling it,
  * answers in the shape every Yiggle Hive screen reads: the first problem as `message`, `detail` and `property`, and
  * all of them under `errors`. A constraint names an `admin` translation key; Symfony's own messages, such as a value
  * of the wrong type, read as one plain sentence. It runs before the error listener: refused input is no error to log.
@@ -41,6 +45,11 @@ final readonly class AdminValidationFailureListener
     public function __invoke(ExceptionEvent $event): void
     {
         if (! str_starts_with($event->getRequest()->getPathInfo(), self::PATH)) {
+            return;
+        }
+        if ($event->getThrowable() instanceof MissingRecordInterface) {
+            $event->setThrowable(new NotFoundHttpException($event->getThrowable()->getMessage(), $event->getThrowable()));
+
             return;
         }
         $errors = $this->errors($event->getThrowable(), $event->getRequest()->getLocale());
@@ -74,6 +83,12 @@ final readonly class AdminValidationFailureListener
                 'message' => $this->translator->trans($error->message, $error->parameters, self::DOMAIN, $locale),
                 'location' => $error->location,
             ], static fn (mixed $value): bool => $value !== []), $throwable->errors());
+        }
+        if ($throwable instanceof RefusedChangeInterface) {
+            return [[
+                'property' => $throwable->property(),
+                'message' => $this->translator->trans($throwable->getMessage(), $throwable->parameters(), self::DOMAIN, $locale),
+            ]];
         }
         $failure = $throwable->getPrevious();
         if (! $failure instanceof ValidationFailedException) {

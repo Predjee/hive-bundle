@@ -5,20 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
-use Yiggle\Hive\Discount\Application\Admin\DiscountCodeSeriesNotFound;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountCodeSeriesInput;
 use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Application\Admin\Message\CreateDiscountCodeSeriesMessage;
@@ -31,7 +27,9 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
+use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 
 /**
  * @internal Series of single-use discount codes in the Sulu admin, guarded by the payment permission like single codes:
@@ -40,42 +38,23 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
  */
 final class DiscountCodeSeriesAdminController extends AbstractController
 {
-    use HandlesSynchronously;
-
-    private const int DEFAULT_LIMIT = 20;
-
-    private const int MAX_LIMIT = 100;
-
     public function __construct(
         private readonly DiscountCodeSeriesRepositoryInterface $series,
         private readonly DiscountCodeRepositoryInterface $codes,
         private readonly TranslatorInterface $translator,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private readonly AdminCommands $commands,
         private readonly DiscountFormAccess $formAccess,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_list', methods: ['GET'])]
     #[RequiresPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
-    public function list(Request $request): JsonResponse
+    public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
-        $page = max(1, $request->query->getInt('page', 1));
-        $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
-        $search = trim($request->query->getString('search'));
-        $result = $this->series->findPage($page, $limit, $search !== '' ? $search : null, $this->formAccess->deniedForms(PermissionTypes::VIEW));
+        $result = $this->series->findPage($list->page(), $list->limit(), $list->search(), $this->formAccess->deniedForms(PermissionTypes::VIEW));
         $usage = $this->codes->usageBySeries(array_map(static fn (DiscountCodeSeries $series): string => $series->getUuid(), $result['items']));
 
-        return new JsonResponse([
-            '_embedded' => [
-                DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES => array_map(fn (DiscountCodeSeries $series): array => $this->row($series, $usage[$series->getUuid()] ?? null, $request->getLocale()), $result['items']),
-            ],
-            'total' => $result['total'],
-            'page' => $page,
-            'pages' => max(1, (int) ceil($result['total'] / $limit)),
-            'limit' => $limit,
-        ]);
+        return ListAnswer::page(DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES, array_map(fn (DiscountCodeSeries $series): array => $this->row($series, $usage[$series->getUuid()] ?? null, $request->getLocale()), $result['items']), $result['total'], $list);
     }
 
     #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_detail', methods: ['GET'])]
@@ -91,7 +70,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     public function create(#[MapRequestPayload] DiscountCodeSeriesInput $input, #[MapRequestPayload] DiscountTermsInput $terms, Request $request): JsonResponse
     {
         $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
-        $series = $this->write(new CreateDiscountCodeSeriesMessage($input, $terms));
+        $series = $this->commands->write(new CreateDiscountCodeSeriesMessage($input, $terms), DiscountCodeSeries::class);
 
         return new JsonResponse($this->serialize($series, $request->getLocale()), Response::HTTP_CREATED);
     }
@@ -102,7 +81,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     {
         $this->find($id, PermissionTypes::EDIT);
         $this->formAccess->require($terms->forms(), PermissionTypes::EDIT);
-        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $input, $terms));
+        $series = $this->commands->write(new ModifyDiscountCodeSeriesMessage($id, $input, $terms), DiscountCodeSeries::class);
 
         return new JsonResponse($this->serialize($series, $request->getLocale()));
     }
@@ -113,11 +92,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     {
         $this->find($id, PermissionTypes::EDIT);
 
-        try {
-            $this->handleSynchronously(new Envelope(new RemoveDiscountCodeSeriesMessage($id), [new EnableFlushStamp()]));
-        } catch (DiscountCodeSeriesNotFound) {
-            throw new NotFoundHttpException();
-        }
+        $this->commands->send(new RemoveDiscountCodeSeriesMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -126,23 +101,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     {
         $series = $this->series->findByUuid($id) ?? throw new NotFoundHttpException();
         $this->formAccess->require($series->getForms(), $permission);
-
-        return $series;
-    }
-
-    /**
-     * Sulu's middleware rethrows handler exceptions unwrapped and flushes once the handler succeeded.
-     */
-    private function write(CreateDiscountCodeSeriesMessage|ModifyDiscountCodeSeriesMessage $message): DiscountCodeSeries
-    {
-        try {
-            $series = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
-        } catch (DiscountCodeSeriesNotFound) {
-            throw new NotFoundHttpException();
-        }
-        if (! $series instanceof DiscountCodeSeries) {
-            throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the series.', $message::class));
-        }
 
         return $series;
     }

@@ -11,11 +11,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface StillToDoInterface
 {
-    public const string TAG = 'yiggle_hive.still_to_do';
-
     /**
      * @return list<string> uuids of the form's submissions with work left
      */

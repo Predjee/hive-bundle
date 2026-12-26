@@ -27,7 +27,7 @@ final class SettingsSectionKeysPassTest extends TestCase
     public function testTwoSectionsWithTheSameKeyFailNamingBoth(): void
     {
         $container = $this->container(FormPrivacySection::class);
-        $container->register('app.privacy', FormPrivacySection::class)->addTag(FormSettingsSectionInterface::TAG);
+        $container->register('app.privacy', FormPrivacySection::class)->addTag(FormSettingsSectionInterface::class);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Settings sections "' . FormPrivacySection::class . '" and "app.privacy" both use the key "form.privacy".');
@@ -46,7 +46,7 @@ final class SettingsSectionKeysPassTest extends TestCase
     public function testATaggedServiceMustBeASection(): void
     {
         $container = new ContainerBuilder();
-        $container->register('app.not_a_section', \stdClass::class)->addTag(FormSettingsSectionInterface::TAG);
+        $container->register('app.not_a_section', \stdClass::class)->addTag(FormSettingsSectionInterface::class);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('does not implement');
@@ -58,12 +58,12 @@ final class SettingsSectionKeysPassTest extends TestCase
         $container = $this->container(FormPrivacySection::class);
         $container->register('app.privacy', FormPrivacySection::class)
             ->setDecoratedService(FormPrivacySection::class)
-            ->addTag(FormSettingsSectionInterface::TAG);
+            ->addTag(FormSettingsSectionInterface::class);
 
         new DecoratorServicePass()->process($container);
         $this->process($container);
 
-        self::assertSame(['app.privacy'], array_keys($container->findTaggedServiceIds(FormSettingsSectionInterface::TAG)));
+        self::assertSame(['app.privacy'], array_keys($container->findTaggedServiceIds(FormSettingsSectionInterface::class)));
     }
 
     /**
@@ -73,7 +73,7 @@ final class SettingsSectionKeysPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         foreach ($classes as $class) {
-            $container->register($class, $class)->addTag(FormSettingsSectionInterface::TAG);
+            $container->register($class, $class)->addTag(FormSettingsSectionInterface::class);
         }
 
         return $container;

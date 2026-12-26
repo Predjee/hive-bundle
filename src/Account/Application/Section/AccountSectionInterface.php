@@ -13,11 +13,9 @@ use Yiggle\Hive\Account\Application\Customer\Customer;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface AccountSectionInterface
 {
-    public const string TAG = 'yiggle_hive.account.section';
-
     /**
      * Prefixed by its owner, such as `app.warranties`.
      */

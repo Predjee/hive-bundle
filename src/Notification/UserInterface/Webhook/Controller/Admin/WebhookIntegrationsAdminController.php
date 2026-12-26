@@ -5,26 +5,18 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\RotateWebhookSecretMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\SendWebhookTestMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookDeliverySummary;
-use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookNotFound;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookDeliveryResult;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 
 /**
  * @internal The webhook cards on the settings tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
@@ -32,24 +24,18 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
  */
 final class WebhookIntegrationsAdminController extends AbstractController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly FormRepositoryInterface $forms,
         private readonly WebhookAttemptRepositoryInterface $attempts,
-        private readonly FormAccessInterface $formAccess,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private readonly GrantedForms $grantedForms,
+        private readonly AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/hive/forms/{id}/webhook-deliveries', name: 'hive_webhook_deliveries', methods: ['GET'])]
     #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)]
     public function deliveries(string $id): JsonResponse
     {
-        $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
-        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
+        $form = $this->grantedForms->get($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
 
         return new JsonResponse([
             'webhooks' => (object) WebhookDeliverySummary::of($this->attempts->latestForForm($form->getUuid())),
@@ -60,14 +46,9 @@ final class WebhookIntegrationsAdminController extends AbstractController
     #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function test(string $id, string $webhookId): JsonResponse
     {
-        $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
+        $this->grantedForms->require($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
 
-        try {
-            $result = $this->handleSynchronously(new Envelope(new SendWebhookTestMessage($id, $webhookId)));
-        } catch (WebhookNotFound) {
-            throw new NotFoundHttpException();
-        }
-        $result instanceof WebhookDeliveryResult || throw new \LogicException('A webhook test returns its delivery result.');
+        $result = $this->commands->write(new SendWebhookTestMessage($id, $webhookId), WebhookDeliveryResult::class);
 
         return new JsonResponse([
             'succeeded' => $result->isSuccessful(),
@@ -82,17 +63,10 @@ final class WebhookIntegrationsAdminController extends AbstractController
     #[RequiresPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function rotateSecret(string $id, string $webhookId): JsonResponse
     {
-        $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
-
-        try {
-            $secret = $this->handleSynchronously(new Envelope(new RotateWebhookSecretMessage($id, $webhookId), [new EnableFlushStamp()]));
-        } catch (WebhookNotFound) {
-            throw new NotFoundHttpException();
-        }
-        \is_string($secret) || throw new \LogicException('Rotating a webhook secret returns the new secret.');
+        $this->grantedForms->require($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
 
         return new JsonResponse([
-            'secret' => $secret,
+            'secret' => $this->commands->send(new RotateWebhookSecretMessage($id, $webhookId)),
         ]);
     }
 }

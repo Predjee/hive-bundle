@@ -15,10 +15,10 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Input\StartImportInput;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
-use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\CatalogAdminWriter;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\CatalogJobReport;
-use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\ContentLocale;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
+use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
 
 /**
  * @internal Starts an import, or a trial run of it, as a job.
@@ -27,7 +27,7 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 final readonly class StartCatalogImportAdminController
 {
     public function __construct(
-        private CatalogAdminWriter $writer,
+        private AdminCommands $commands,
         private CatalogJobReport $report,
     ) {
     }
@@ -37,7 +37,7 @@ final readonly class StartCatalogImportAdminController
     public function __invoke(string $upload, #[MapRequestPayload] StartImportInput $input, Request $request): JsonResponse
     {
         $message = new StartImportMessage($upload, $input->format, $input->mapping, $input->trial, ContentLocale::of($request));
-        $job = $this->writer->write($message, CatalogJob::class);
+        $job = $this->commands->write($message, CatalogJob::class);
 
         return new JsonResponse($this->report->of($job, $request->getLocale()), Response::HTTP_CREATED);
     }

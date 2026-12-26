@@ -14,11 +14,9 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogJobItem;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface CatalogJobWorkerInterface
 {
-    public const string TAG = 'yiggle_hive.catalog.job_worker';
-
     public static function kind(): string;
 
     /**

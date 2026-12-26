@@ -13,11 +13,9 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface InboxFilterInterface
 {
-    public const string TAG = 'yiggle_hive.inbox_filter';
-
     /**
      * Used in the request (`?chip=`) and the response.
      */

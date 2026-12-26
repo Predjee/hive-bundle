@@ -14,11 +14,9 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface OrderSummaryNoticeProviderInterface
 {
-    public const string TAG = 'yiggle_hive.order_summary_notice_provider';
-
     /**
      * @return iterable<OrderSummaryNotice>
      */

@@ -20,7 +20,7 @@ final readonly class ConnectedOrdersPass implements CompilerPassInterface
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
-        if ($container->findTaggedServiceIds(ConnectedOrdersInterface::TAG) !== []) {
+        if ($container->findTaggedServiceIds(ConnectedOrdersInterface::class) !== []) {
             SetupCheckParameters::addQueuedMessages($container, TellOtherSystems::class);
         }
     }

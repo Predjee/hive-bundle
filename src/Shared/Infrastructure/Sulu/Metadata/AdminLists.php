@@ -29,7 +29,7 @@ final readonly class AdminLists implements ListMetadataLoaderInterface, FieldDes
      * @param ServiceLocator<AdminListInterface> $lists
      */
     public function __construct(
-        #[AutowireLocator(AdminListInterface::TAG, defaultIndexMethod: 'key')]
+        #[AutowireLocator(AdminListInterface::class, defaultIndexMethod: 'key')]
         private ServiceLocator $lists,
         private AdminListMetadataFactory $factory,
         #[Autowire(param: 'kernel.default_locale')]

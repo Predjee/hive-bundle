@@ -27,7 +27,7 @@ final class LifecycleMailTypeRegistry
      * @param iterable<LifecycleMailTypeProviderInterface> $providers
      */
     public function __construct(
-        #[AutowireIterator(LifecycleMailTypeProviderInterface::TAG)]
+        #[AutowireIterator(LifecycleMailTypeProviderInterface::class)]
         private readonly iterable $providers = [],
     ) {
     }

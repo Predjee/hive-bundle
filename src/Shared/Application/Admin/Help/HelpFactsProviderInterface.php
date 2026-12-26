@@ -11,11 +11,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  *
  * @internal
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface HelpFactsProviderInterface
 {
-    public const string TAG = 'yiggle_hive.help_facts';
-
     /**
      * @return list<HelpView>
      */

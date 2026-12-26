@@ -12,11 +12,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface FormOverviewWarningsInterface
 {
-    public const string TAG = 'yiggle_hive.admin.overview_warnings';
-
     /**
      * @return list<OverviewWarning>
      */

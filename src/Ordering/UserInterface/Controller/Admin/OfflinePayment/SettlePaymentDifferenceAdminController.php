@@ -5,40 +5,31 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePayment;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Ordering\Application\Admin\Input\SettlePaymentDifferenceInput;
 use Yiggle\Hive\Ordering\Application\Admin\Message\SettlePaymentDifferenceMessage;
-use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePaymentNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\ReceivedPayment;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\AdminAnswers;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\GrantedOrders;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * @internal Settles what is left between the payments and the total, with a reason.
  */
 #[AsController]
-final class SettlePaymentDifferenceAdminController
+final readonly class SettlePaymentDifferenceAdminController
 {
-    use HandlesSynchronously;
-
     public function __construct(
-        private readonly GrantedOrders $orders,
-        private readonly AdminAnswers $answers,
-        #[Autowire(service: 'sulu_message_bus')]
-        MessageBusInterface $messageBus,
+        private GrantedOrders $orders,
+        private AdminAnswers $answers,
+        private AdminCommands $commands,
     ) {
-        $this->messageBus = $messageBus;
     }
 
     #[Route(OfflinePaymentOptionsAdminController::PATH . '/difference', name: 'hive_offline_payment_difference', methods: ['POST'])]
@@ -48,11 +39,7 @@ final class SettlePaymentDifferenceAdminController
         $order = $this->orders->forSubmissionEditor($uuid);
         $locale = $request->getLocale();
 
-        try {
-            $payment = $this->handleSynchronously(new Envelope(new SettlePaymentDifferenceMessage($uuid, $input->reason, $input->day()), [new EnableFlushStamp()]));
-        } catch (OfflinePaymentNotPossible $exception) {
-            return $this->answers->refused($exception->getMessage(), $locale);
-        }
+        $payment = $this->commands->send(new SettlePaymentDifferenceMessage($uuid, $input->reason, $input->day()));
 
         return $this->answers->message('yiggle_hive.commerce.offline_payment.settled', [
             '%amount%' => $this->answers->amount($payment instanceof ReceivedPayment ? $payment->getAmountMinor() : 0, $order->getCurrency(), $locale),

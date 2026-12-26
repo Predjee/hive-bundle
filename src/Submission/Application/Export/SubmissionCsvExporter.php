@@ -31,7 +31,7 @@ final readonly class SubmissionCsvExporter
         private ExportSummaryCells $summaryCells,
         private ExportAnswerCells $answerCells,
         private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
-        #[AutowireIterator(SubmissionExportColumnsInterface::TAG)]
+        #[AutowireIterator(SubmissionExportColumnsInterface::class)]
         private iterable $columns = [],
     ) {
     }

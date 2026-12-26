@@ -31,10 +31,10 @@ final readonly class SubmissionReservations
     public function __construct(
         private CapacityService $capacity,
         private ReservationRepositoryInterface $reservations,
-        #[AutowireIterator(AvailabilityInterface::TAG)]
+        #[AutowireIterator(AvailabilityInterface::class)]
         private iterable $availabilities = [],
         private ClockInterface $clock = new NativeClock(),
-        #[AutowireIterator(SubmissionItemsInterface::TAG)]
+        #[AutowireIterator(SubmissionItemsInterface::class)]
         private iterable $submissionItems = [],
     ) {
     }

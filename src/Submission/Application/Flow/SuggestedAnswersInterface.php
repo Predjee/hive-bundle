@@ -13,11 +13,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface SuggestedAnswersInterface
 {
-    public const string TAG = 'yiggle_hive.suggested_answers';
-
     /**
      * @return array<string, array<string, mixed>> answers by step uuid and field name, as a submission holds them
      */

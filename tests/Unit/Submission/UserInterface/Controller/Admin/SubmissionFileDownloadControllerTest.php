@@ -7,7 +7,10 @@ namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Controller\Admin;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\GrantedForms;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Admin\GrantedSubmissions;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -53,6 +56,6 @@ final class SubmissionFileDownloadControllerTest extends TestCase
         $formAccess = $this->createStub(FormAccessInterface::class);
         $formAccess->method('isGranted')->willReturn(true);
 
-        return new SubmissionFileDownloadController($submissions, $storage, $formAccess);
+        return new SubmissionFileDownloadController(new GrantedSubmissions($submissions, new GrantedForms($this->createStub(FormRepositoryInterface::class), $formAccess)), $storage);
     }
 }

@@ -13,11 +13,9 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
  *
  * @api
  */
-#[AutoconfigureTag(self::TAG)]
+#[AutoconfigureTag]
 interface GroupConditionInterface
 {
-    public const string TAG = 'yiggle_hive.crm.group_condition';
-
     /**
      * Prefixed by its owner, such as `app.region`.
      */
