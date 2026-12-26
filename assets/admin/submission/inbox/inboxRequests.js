@@ -51,6 +51,12 @@ export function downloadExport(formId, format, query) {
   });
 }
 
+const batch = (what, body) => sendForJson('POST', `/admin/api/hive/submission-batches/${what}`, body);
+
+export const markHandled = (ids, handled) => batch('handled', { ids, handled });
+
+export const removeSubmissions = (ids) => batch('removed', { ids });
+
 const cancelEndpoint = (id) => submission(id, '/cancel');
 
 export const loadCancelOptions = (id) => getJson(cancelEndpoint(id));

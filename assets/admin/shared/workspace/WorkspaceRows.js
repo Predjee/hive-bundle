@@ -8,9 +8,13 @@ const h = React.createElement;
 /**
  * The rows of a workspace as one listbox: arrow keys, Home, End and Enter move through them (`WorkspaceSelection`).
  * `renderRow(row, { optionId, active, onSelect })` draws one row, usually a `WorkspaceRow`. A list whose rows `opens`
- * their record takes an `OpeningSelection` and scrolls with the page.
+ * their record takes an `OpeningSelection` and scrolls with the page. While `marks` is active every row is a checkbox.
  */
-function WorkspaceRows({ selection, rows, label, loading, hasPane = false, opens = false, renderRow }) {
+function WorkspaceRows({ selection, rows, label, loading, hasPane = false, opens = false, marks = null, renderRow }) {
+  if (marks?.active) {
+    return h('ul', { 'aria-label': label, className: classNames(styles.rows, opens && styles.opens) },
+      rows.map((row) => renderRow(row, { check: { checked: marks.has(row.id), disabled: marks.busy, onChange: () => marks.toggle(row.id) } })));
+  }
   const ids = rows.map((row) => row.id);
   const activeId = selection.activeId;
 

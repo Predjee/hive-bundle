@@ -1,12 +1,17 @@
 import React from 'react';
 import { observer } from 'mobx-react';
+import { action, extendObservable } from 'mobx';
+import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
+import { sendForJson } from '../../shared/request';
 import { withHelp } from '../../shared/help';
 import { interfaceLocale } from '../../shared/interfaceLocale';
 import { StatusBadge } from '../../shared/ui';
-import { Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, WorkspaceRows, WorkspaceSelection, emptyStateOf } from '../../shared/workspace';
+import { RowMarks, Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, WorkspaceRows, WorkspaceSelection, emptyStateOf } from '../../shared/workspace';
+import { PART } from '../../shared/workspace/rowMarksState';
 import SubmissionDetail from '../../submission/SubmissionDetail';
 import { EMPTY_CHIPS, moment, rowBadge, rowSummary } from './orderListState';
+import OrderBatchDialog from './OrderBatchDialog';
 import OrderStore from './OrderStore';
 
 const h = React.createElement;
@@ -25,13 +30,16 @@ function emptyOf(store) {
   return h(WorkspaceEmpty, { message, action: { label: t('show_all'), onClick: store.showAll } });
 }
 
-function OrderRow({ row, optionId, active, locale, onSelect }) {
+const slipsOf = (ids) => `/admin/api/hive/shop/packing-slips?ids=${ids.slice(0, PART).map(encodeURIComponent).join(',')}`;
+
+function OrderRow({ row, optionId, active, check, locale, onSelect }) {
   const badge = rowBadge(row);
 
   return h(WorkspaceRow, {
     id: row.id,
     optionId,
     active,
+    check,
     onSelect,
     title: row.customer ?? row.reference,
     sub: rowSummary(row),
@@ -45,6 +53,9 @@ function OrderRow({ row, optionId, active, locale, onSelect }) {
 class OrdersView extends React.Component {
   constructor(props) {
     super(props);
+    extendObservable(this, { handOverOpen: false });
+    this.set = action((values) => Object.assign(this, values));
+    this.marks = new RowMarks();
     this.store = new OrderStore();
     this.selection = new WorkspaceSelection(props.router, 'order', 'hive-orders');
   }
@@ -59,6 +70,25 @@ class OrdersView extends React.Component {
     this.store.dispose();
   }
 
+  handOver = (tellCustomer) => this.marks.run((ids) => sendForJson('POST', '/admin/api/hive/shop/order-batches/handed-over', { ids, tellCustomer })).then((result) => {
+    snackbarStore.add({ type: result.refused > 0 ? 'warning' : 'success', text: result.message }, 8000);
+    this.set({ handOverOpen: false });
+    this.selection.select(null);
+    this.store.load(1);
+  });
+
+  get batch() {
+    const isEditable = this.props.router.route.options.editable === true;
+
+    return {
+      marks: this.marks,
+      actions: [
+        { key: 'slips', icon: 'list', label: t('batch.slips'), href: slipsOf },
+        ...(isEditable ? [{ key: 'hand_over', icon: 'truck', label: t('batch.action'), onClick: () => this.set({ handOverOpen: true }) }] : []),
+      ],
+    };
+  }
+
   renderRows(hasPane) {
     const locale = interfaceLocale();
 
@@ -68,6 +98,7 @@ class OrdersView extends React.Component {
       label: t('list'),
       loading: this.store.loading,
       hasPane,
+      marks: this.marks,
       renderRow: (row, rowProps) => h(OrderRow, { ...rowProps, key: row.id, row, locale }),
     });
   }
@@ -78,7 +109,7 @@ class OrdersView extends React.Component {
     const id = selection.selectedId;
     const row = store.rows.find((one) => one.id === id);
 
-    return h(Workspace, {
+    return h(React.Fragment, null, h(Workspace, {
       selection,
       screen: 'orders',
       hasRows,
@@ -88,10 +119,11 @@ class OrdersView extends React.Component {
         search: { id: 'hive-orders-search', label: t('search'), placeholder: t('search_placeholder') },
         chipsLabel: t('chips'),
         empty: emptyOf(store),
+        batch: this.batch,
       }, this.renderRows(selection.showsPane(hasRows))),
       pane: h(WorkspacePane, { selection, label: row?.customer ?? t('pane'), hint: t('pick_one'), hasRows },
         id ? h(SubmissionDetail, { key: id, id, name: row?.customer ?? '', editable: this.props.router.route.options.editable === true, deletable: false, onChanged: () => store.load(1) }) : null),
-    });
+    }), h(OrderBatchDialog, { open: this.handOverOpen, count: this.marks.ids.length, onConfirm: this.handOver, onCancel: () => this.set({ handOverOpen: false }) }));
   }
 }
 

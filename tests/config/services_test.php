@@ -107,6 +107,7 @@ use Yiggle\Hive\Submission\UserInterface\Controller\Admin\InboxFilterController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\ListSubmissionsAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\RemoveSubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionBatchAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionDetailAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportOptionsController;
@@ -353,7 +354,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
-    foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class] as $controller) {
+    foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class, SubmissionBatchAdminController::class] as $controller) {
         $services->set($controller)
             ->tag('controller.service_arguments');
     }

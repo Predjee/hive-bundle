@@ -735,6 +735,16 @@ yiggle_hive:
       not_applicable: 'Not paid'
       none: 'No confirmation'
     inbox:
+      follow_up_off: 'This form does not follow up its submissions. Switch that on in its settings first.'
+      batch:
+        handled: Handled
+        delete: Delete
+        delete_title: 'Delete {count, plural, one {# submission} other {# submissions}}?'
+        delete_consequence: 'The answers and uploaded files of {count, plural, one {this person} other {these # people}} are deleted.'
+        done:
+          handled: 'Marked as handled: {count}.'
+          unhandled: 'Back to do: {count}.'
+          removed: 'Deleted: {count}.'
       list: People
       pane: 'Selected person'
       search: 'Search by name, email, reference or answer'
@@ -2216,6 +2226,12 @@ yiggle_hive:
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
   workspace:
+    batch:
+      label: 'Several at once'
+      select: Select
+      all: 'Select all'
+      count: '{count} selected'
+      stop: Cancel
     filter:
       button: Filter
       button_count: 'Filter ({count})'
@@ -2494,6 +2510,16 @@ yiggle_hive:
       order_ready_subject_info: 'Empty: "Your order is ready for you", in the language of the form.'
       order_ready_text_info: 'Empty: a standard text. A good place for your address and opening hours.'
     orders:
+      batch:
+        slips: 'Packing slips'
+        action: 'Sent or ready'
+        title: 'Finish {count, plural, one {# order} other {# orders}}?'
+        outcome: 'An order to deliver is marked as sent, an order to pick up as ready.'
+        outcome_other: 'An order that was already finished, cancelled or paid back is left as it is.'
+        tell: 'Tell every customer by email'
+        confirm: 'Finish the orders'
+        done: 'Finished: {count}.'
+        partly: 'Finished: {count}. Left as they were: {refused}.'
       navigation: 'Orders'
       list: 'Orders'
       search: 'Search orders'

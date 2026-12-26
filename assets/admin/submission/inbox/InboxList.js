@@ -12,7 +12,7 @@ const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, 
 const SEARCH_ID = 'hive-inbox-search';
 
 /** Search, filters and view chips over the rows of an InboxStore; `children` is the listbox of rows. */
-function InboxList({ store, locale, onPutOnline, children }) {
+function InboxList({ store, locale, onPutOnline, batch, children }) {
   const empty = emptyStateOf({ rows: store.rows, counts: store.counts, chip: store.chip, search: store.trimmedSearch, filtering: store.filtering });
   const tokens = filterTokens(store.filters, { questions: store.questions, followUp: store.followUp, t, locale });
   // When the last token is gone, focus goes back to the search the tokens sit under.
@@ -39,6 +39,7 @@ function InboxList({ store, locale, onPutOnline, children }) {
     }),
     tokens: h(FilterTokens, { label: t('filter.active'), filters: tokens, onRemove: removeToken }),
     empty: empty ? h(InboxEmpty, { state: empty, store, onPutOnline }) : null,
+    batch,
   }, children);
 }
 

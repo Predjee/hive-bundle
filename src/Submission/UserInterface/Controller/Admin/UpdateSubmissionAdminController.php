@@ -9,8 +9,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
@@ -19,8 +17,6 @@ use Yiggle\Hive\Submission\Application\Admin\Input\UpdateSubmissionInput;
 use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailView;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 
 /**
  * The editor's handled mark and internal note.
@@ -42,13 +38,7 @@ final readonly class UpdateSubmissionAdminController
     public function __invoke(string $uuid, #[MapRequestPayload] UpdateSubmissionInput $input, Request $request): JsonResponse
     {
         $this->submissions->get($uuid, PermissionTypes::EDIT);
-        try {
-            $this->commands->send(new ModifySubmissionMessage($uuid, $input->handled, $input->internalNote));
-        } catch (FollowUpIsOff $exception) {
-            throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
-        } catch (SubmissionNotFound) {
-            throw new NotFoundHttpException();
-        }
+        $this->commands->send(new ModifySubmissionMessage($uuid, $input->handled, $input->internalNote));
 
         return new JsonResponse($this->detail->of($this->submissions->get($uuid, PermissionTypes::VIEW), $request->getLocale()));
     }

@@ -259,6 +259,6 @@ final class Submission implements SubmissionInterface
 
     private function assertFollowedUp(): void
     {
-        $this->form->getSubmissionSettings()->followsUp() || throw FollowUpIsOff::forForm($this->form->getUuid());
+        $this->form->getSubmissionSettings()->followsUp() || throw FollowUpIsOff::onForm();
     }
 }

@@ -139,13 +139,12 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         self::assertSame(['vote'], $this->ids());
 
         $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?filter[handled]=false');
-        self::assertResponseStatusCodeSame(400);
+        self::assertResponseStatusCodeSame(422);
 
         $this->client->request('PUT', '/admin/api/hive/submissions/vote', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: '{"handled":true}');
         self::assertResponseStatusCodeSame(422);
-        $this->expectLoggedErrors('/BadRequestHttpException/', '/UnprocessableEntityHttpException/');
     }
 
     public function testRowsCarryTheNameFromTheNameFields(): void

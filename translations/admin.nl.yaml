@@ -735,6 +735,16 @@ yiggle_hive:
       not_applicable: 'Niet betaald'
       none: 'Geen bevestiging'
     inbox:
+      follow_up_off: 'Dit formulier volgt zijn inzendingen niet op. Zet dat eerst aan in de instellingen.'
+      batch:
+        handled: Afgehandeld
+        delete: Verwijderen
+        delete_title: '{count, plural, one {# inzending} other {# inzendingen}} verwijderen?'
+        delete_consequence: 'De antwoorden en bestanden van {count, plural, one {deze persoon} other {deze # mensen}} worden verwijderd.'
+        done:
+          handled: 'Afgehandeld: {count}.'
+          unhandled: 'Weer te doen: {count}.'
+          removed: 'Verwijderd: {count}.'
       list: Mensen
       pane: 'Geselecteerde persoon'
       search: 'Zoek op naam, e-mail, referentie of antwoord'
@@ -2216,6 +2226,12 @@ yiggle_hive:
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
   workspace:
+    batch:
+      label: 'Meerdere tegelijk'
+      select: Selecteren
+      all: 'Alles selecteren'
+      count: '{count} geselecteerd'
+      stop: Annuleren
     filter:
       button: Filter
       button_count: 'Filter ({count})'
@@ -2494,6 +2510,16 @@ yiggle_hive:
       order_ready_subject_info: 'Leeg: "Je bestelling ligt klaar", in de taal van het formulier.'
       order_ready_text_info: 'Leeg: een standaardtekst. Zet hier bijvoorbeeld je adres en openingstijden.'
     orders:
+      batch:
+        slips: Pakbonnen
+        action: 'Verzonden of klaar'
+        title: '{count, plural, one {# bestelling} other {# bestellingen}} afronden?'
+        outcome: 'Een bestelling om te bezorgen wordt verzonden, een bestelling om op te halen staat klaar.'
+        outcome_other: 'Een bestelling die al klaar, geannuleerd of terugbetaald was, blijft zoals hij is.'
+        tell: 'Laat elke klant het per e-mail weten'
+        confirm: 'Bestellingen afronden'
+        done: 'Afgerond: {count}.'
+        partly: 'Afgerond: {count}. Gebleven zoals ze waren: {refused}.'
       navigation: 'Bestellingen'
       list: 'Bestellingen'
       search: 'Bestellingen zoeken'

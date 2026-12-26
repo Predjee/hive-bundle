@@ -17,7 +17,6 @@ use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxPage;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxPageRequest;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 
 /**
  * Other contexts add list columns through tagged hooks.
@@ -42,7 +41,7 @@ final readonly class ListSubmissionsAdminController
 
         try {
             return new JsonResponse($this->inbox->of($form, $page));
-        } catch (FollowUpIsOff|\InvalidArgumentException $exception) {
+        } catch (\InvalidArgumentException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
     }

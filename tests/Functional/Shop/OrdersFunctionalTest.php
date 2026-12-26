@@ -64,6 +64,30 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(1, $this->counts()['to_do']);
     }
 
+    public function testTheParcelsOfTodayGoInOneTimeAndWhatWasSentStaysAsItIs(): void
+    {
+        $uuid = $this->place();
+        $this->pay('Paid');
+
+        $this->client->request('GET', '/admin/api/hive/shop/packing-slips?ids=' . $uuid);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(1, 'section');
+        self::assertSelectorTextContains('address', 'Jan Bakker');
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/shop/order-batches/handed-over', [
+            'ids' => [$uuid],
+            'tellCustomer' => true,
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Finished: 1.', $this->message());
+        self::assertSame(['send_sent'], array_column($this->rows('done'), 'fulfilmentKey'));
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/shop/order-batches/handed-over', [
+            'ids' => [$uuid],
+        ]);
+        self::assertSame('Finished: 0. Left as they were: 1.', $this->message());
+    }
+
     public function testTheMailSaysWhatTheCheckoutsEmailsTabHolds(): void
     {
         $uuid = $this->place();
@@ -139,6 +163,14 @@ final class OrdersFunctionalTest extends ShopFunctionalTestCase
         self::assertResponseRedirects();
 
         return $this->onlyOrder()->getSubmission()->getUuid();
+    }
+
+    private function message(): string
+    {
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($answer);
+
+        return (string) $answer['message'];
     }
 
     /**

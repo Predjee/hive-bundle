@@ -5,4 +5,5 @@ address { margin: 32px 0; font-size: 18px; font-style: normal; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 8px; border-bottom: 1px solid #cbd5e1; text-align: left; }
 th:first-child, td:first-child { width: 5em; }
-@media print { body { padding: 0; } }
+section + section { break-before: page; margin-top: 48px; }
+@media print { body { padding: 0; } section + section { margin-top: 0; } }

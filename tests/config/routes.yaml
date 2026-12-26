@@ -100,3 +100,7 @@ admin_form_overview_controller:
 copy_form_admin_controller:
     resource: ../../src/Form/UserInterface/Controller/Admin/CopyFormAdminController.php
     type: attribute
+
+submission_batch_admin_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionBatchAdminController.php
+    type: attribute

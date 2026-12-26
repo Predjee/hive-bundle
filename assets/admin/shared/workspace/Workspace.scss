@@ -108,10 +108,62 @@
         transform: translateX(2px);
     }
 
-    &[aria-selected="true"] {
+    &[aria-selected="true"],
+    &.checked {
         border-color: $color-wait-line;
         background: $color-accent-wash;
     }
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: $color-ink;
+    }
+}
+
+.controlsEnd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-xs;
+}
+
+.batch {
+    display: grid;
+    gap: $space-s;
+    padding: $space-s $space-m;
+    border: 1px solid $color-wait-line;
+    border-radius: $radius-field;
+    background: $color-accent-wash;
+}
+
+.batchHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-s;
+}
+
+.batchAll {
+    display: flex;
+    align-items: center;
+    gap: $space-s;
+    font-weight: 600;
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: $color-ink;
+    }
+}
+
+.batchActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs;
 }
 
 .plain {

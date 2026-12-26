@@ -7,13 +7,14 @@ import { relativeTime, rowSummary, rowTitle } from './inboxState';
 const h = React.createElement;
 
 /** One submission in the inbox's listbox. */
-export default function InboxRow({ row, optionId, active, followUp, now, locale, onSelect }) {
+export default function InboxRow({ row, optionId, active, check, followUp, now, locale, onSelect }) {
   const name = rowTitle(row);
 
   return h(WorkspaceRow, {
     id: row.id,
     optionId,
     active,
+    check,
     onSelect,
     leading: h(Avatar, { name, colorKey: row.id }),
     title: name,

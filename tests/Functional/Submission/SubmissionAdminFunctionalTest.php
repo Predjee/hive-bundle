@@ -103,6 +103,41 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         self::assertEmailCount(0);
     }
 
+    public function testSeveralAreHandledOrRemovedAtOnceAndOneThatIsGoneIsPassedOver(): void
+    {
+        $this->client->disableReboot();
+        $this->createForm();
+        $form = $this->em->find(Form::class, 'walk');
+        self::assertNotNull($form);
+        $form->changeSubmissionSettings($form->getSubmissionSettings()->withFollowUp(true));
+        $this->em->flush();
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submission-batches/handled', [
+            'ids' => ['open', 'unsent', 'gone'],
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame([
+            'done' => 2,
+            'refused' => 0,
+            'message' => 'Marked as handled: 2.',
+        ], $this->json());
+        $this->em->clear();
+        self::assertNotNull($this->em->find(Submission::class, 'open')?->getHandledAt());
+        self::assertNull($this->em->find(Submission::class, 'sent')?->getHandledAt());
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submission-batches/removed', [
+            'ids' => ['open', 'sent'],
+        ]);
+        self::assertSame(2, $this->json()['done']);
+        $this->em->clear();
+        self::assertSame(['unsent'], array_map(static fn (Submission $submission): string => $submission->getUuid(), $this->em->getRepository(Submission::class)->findAll()));
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/submission-batches/removed', [
+            'ids' => [],
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     private function createForm(): void
     {
         $form = new Form('walk');
