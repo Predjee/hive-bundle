@@ -2709,6 +2709,22 @@ yiggle_hive:
       cart:
         category: 'producten in %name%'
         type: 'producten van type %name%'
+    sale:
+      title: 'In de aanbieding'
+      value: 'Actieprijs of percentage'
+      value_info: 'Een bedrag, zoals 9,95, of een korting, zoals 20%. Geldt voor elke variant die meer kost. Leeg: niet in de aanbieding.'
+      from: 'Vanaf'
+      from_info: 'Leeg: meteen.'
+      until: 'Tot'
+      until_info: 'Leeg: tot je de actie zelf stopt.'
+      invalid: '"{value}" is geen prijs of percentage. Vul een bedrag in, zoals 9,95, of 1% tot 99%.'
+      no_date: 'Kies een datum en tijd.'
+      until_before_from: 'De actie eindigt voordat hij begint.'
+      until_past: 'Dit moment is al voorbij. Kies een later einde, of maak de actieprijs leeg om de actie nu te stoppen.'
+      no_price: 'Geef het product eerst een prijs; de actie haalt daar iets af.'
+      not_lower: 'De actieprijs is niet lager dan de prijs.'
+      bulk: 'In de aanbieding zetten'
+      bulk_info: 'Een bedrag, zoals 9,95, of een korting, zoals 20%. Leeg: uit de aanbieding halen.'
     price:
       label: 'Prijs'
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'

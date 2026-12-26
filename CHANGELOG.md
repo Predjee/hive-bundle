@@ -15,6 +15,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   deliver, a checkout online. Then it leads to the page with everything you sell.
 - `yiggle:hive:grant-rights` gives a role the rights of everything you switched on, so its menus show at once. `yiggle:hive:check` says when nobody
   may see a part.
+- **Sales with a beginning and an end.** On a product, or on many at once with *Change products*: a price or a percentage off, from when to when. The old
+  price comes back by itself, and visitors read what it cost before and until when it lasts.
 - **Less to fill in.** A new product without an article number gets one from its name, and a new form mails the address of your business settings. Without a
   shop, answer with your own `OrganisationMailboxInterface`.
 - A warning about a missing tax rate only comes when something you sell uses that rate. Your own order lines say so with `TaxedOrderLinesInterface`.

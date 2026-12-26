@@ -27,6 +27,20 @@ When you lower a price, visitors see the lowest price of the 30 days before besi
 you type only the new price. Another period, or none: `shop.lowest_price_days`. The price per kilo, litre or metre shows too, see
 [Selling by the rules](selling-rules.md#price-per-kilo-litre-or-metre).
 
+## Put products in the sale
+
+On a product, under *In the sale*:
+
+1. *Sale price or percentage*: an amount such as `9.95`, or a percentage off such as `20%`. It goes for every variant that costs more; one that is
+   cheaper already keeps its price.
+2. *From* and *Until*: leave *From* empty to start at once, and *Until* empty to end it yourself.
+
+The price itself stays as it is, and comes back by itself when the sale ends. Visitors see the sale price, the lowest price of the time before it
+and the last day. For many products at once: *Change products > Put in the sale*.
+
+To end a sale, empty *Sale price or percentage*. A product has one sale at a time; plan the next one when this one is over. Lists and the search show
+a sale within five minutes after it begins or ends, and the cart and the checkout at once.
+
 ## What the visitor sees
 
 - **On a product's page**: the price, a quantity and *Add to cart*. With variants, the visitor chooses one first.

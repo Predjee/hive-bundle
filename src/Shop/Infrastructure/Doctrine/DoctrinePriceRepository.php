@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shop\Domain\Model\Price;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\SaleRepositoryInterface;
 
 /**
  * @extends ServiceEntityRepository<Price>
@@ -22,6 +23,7 @@ final class DoctrinePriceRepository extends ServiceEntityRepository implements P
         ManagerRegistry $registry,
         #[Autowire(param: 'yiggle_hive.shop.lowest_price_days')]
         private readonly int $lowestPriceDays,
+        private readonly SaleRepositoryInterface $sales,
     ) {
         parent::__construct($registry, Price::class);
     }
@@ -52,7 +54,9 @@ final class DoctrinePriceRepository extends ServiceEntityRepository implements P
             }
         }
 
-        return array_combine($productIds, array_map(fn (string $productId): PriceHistory => new PriceHistory($productId, $byProduct[$productId], $this->lowestPriceDays), $productIds));
+        $sales = $this->sales->ofProducts($productIds, $currency);
+
+        return array_combine($productIds, array_map(fn (string $productId): PriceHistory => new PriceHistory($productId, $byProduct[$productId], $this->lowestPriceDays, $sales[$productId]), $productIds));
     }
 
     #[\Override]

@@ -115,6 +115,7 @@
     "catalog/_price.html.twig": [
         "price_amount",
         "price_before",
+        "price_until",
         "price_unit",
         "price_tax"
     ],

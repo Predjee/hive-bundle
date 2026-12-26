@@ -70,7 +70,14 @@ final readonly class Offers
         $lowest = new Money(min($prices), $this->prices->currency->code);
         $cheapest = array_keys($prices, $lowest->minor, true);
 
-        return new Offer($lowest, max($prices) > $lowest->minor, $this->before($history, $cheapest), $this->unitPrices->of($lowest, $items[$cheapest[0]]));
+        return new Offer($lowest, max($prices) > $lowest->minor, $this->before($history, $cheapest), $this->unitPrices->of($lowest, $items[$cheapest[0]]), $this->isInSale($history, $cheapest[0]) ? $history->saleAt($now)?->getEndsAt() : null);
+    }
+
+    private function isInSale(PriceHistory $history, string $itemId): bool
+    {
+        $now = $this->clock->now();
+
+        return $history->of($itemId, $now)?->minor !== $history->regular($itemId, $now)?->minor;
     }
 
     /**

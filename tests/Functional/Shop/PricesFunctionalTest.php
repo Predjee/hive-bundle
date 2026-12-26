@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use CmsIg\Seal\EngineInterface;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
@@ -127,6 +129,103 @@ final class PricesFunctionalTest extends CatalogFunctionalTestCase
             'operation' => 'set_price',
             'set_price_amount' => 'free',
         ])['refused']);
+    }
+
+    public function testASaleRunsFromOneMomentToAnotherAndTheOldPriceComesBack(): void
+    {
+        $poster = $this->poster('Rose', '12.50');
+        self::assertSame([null, null, null], [$poster['shopSalePrice'], $poster['shopSaleFrom'], $poster['shopSaleUntil']]);
+
+        $this->em->getConnection()->executeStatement('UPDATE hive_shop_prices SET starts_at = :past', [
+            'past' => new \DateTimeImmutable('-90 days')->format('Y-m-d H:i:s'),
+        ]);
+        $this->em->clear();
+        $end = new \DateTimeImmutable('+3 days')->format('Y-m-d\TH:i:s');
+        $saved = $this->save([
+            'shopSalePrice' => '20%',
+            'shopSaleUntil' => $end,
+        ] + $poster);
+        self::assertSame(['12.50', '20%', $end], [$saved['shopPrice'], $saved['shopSalePrice'], $saved['shopSaleUntil']]);
+        $this->save($saved);
+        self::assertSame(1, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM hive_shop_sales'), 'Saving what is there adds nothing.');
+        $this->client->request('GET', '/_hive/en/catalog/search?q=Rose');
+        self::assertSelectorTextContains('.hive-catalog-price', '€10.00');
+        self::assertSelectorTextContains('.hive-catalog-price', '€12.50');
+        self::assertSelectorTextContains('.hive-catalog-price', 'Up to and including');
+
+        $ended = $this->save([
+            'shopSalePrice' => '',
+        ] + $saved);
+        self::assertSame(['12.50', null], [$ended['shopPrice'], $ended['shopSalePrice']]);
+        self::assertSame(1, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM hive_shop_sales'), 'What something cost stays known.');
+    }
+
+    public function testASaleThatCannotBeSaysWhyAtItsField(): void
+    {
+        $poster = $this->poster('Rose', '12.50');
+        foreach ([
+            [[
+                'shopSalePrice' => 'half',
+            ], 'is no price or percentage'],
+            [[
+                'shopSalePrice' => '12.50',
+            ], 'not below the price'],
+            [[
+                'shopSalePrice' => '10',
+                'shopSaleUntil' => '2020-01-01T00:00:00',
+            ], 'ends before it starts'],
+            [[
+                'shopSalePrice' => '10',
+                'shopSaleFrom' => '2020-01-01T00:00:00',
+                'shopSaleUntil' => '2020-01-02T00:00:00',
+            ], 'has passed'],
+            [[
+                'shopSalePrice' => '10',
+                'shopPrice' => '',
+            ], 'a price first'],
+        ] as [$entered, $reason]) {
+            $this->save($entered + $poster, Response::HTTP_UNPROCESSABLE_ENTITY);
+            self::assertStringContainsString($reason, (string) $this->client->getResponse()->getContent());
+        }
+    }
+
+    public function testASaleThatIsStillToComeIsShownOnceItBegins(): void
+    {
+        $poster = $this->poster('Rose', '12.50');
+        $this->save([
+            'shopSalePrice' => '9,95',
+            'shopSaleFrom' => new \DateTimeImmutable('+1 day')->format('Y-m-d\TH:i:s'),
+        ] + $poster);
+        $command = new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('yiggle:hive:turn-sales'));
+        $command->execute([]);
+        self::assertStringContainsString('0 sale(s)', $command->getDisplay());
+
+        $this->em->getConnection()->executeStatement('UPDATE hive_shop_sales SET starts_at = :past', [
+            'past' => new \DateTimeImmutable('-1 minute')->format('Y-m-d H:i:s'),
+        ]);
+        $this->em->clear();
+        $command->execute([]);
+        self::assertStringContainsString('1 sale(s)', $command->getDisplay());
+        $command->execute([]);
+        self::assertStringContainsString('0 sale(s)', $command->getDisplay(), 'It is told once.');
+    }
+
+    public function testManyProductsGoInTheSaleAndOutOfIt(): void
+    {
+        $rose = $this->poster('Rose', '12.50');
+        $fog = $this->poster('Fog', null);
+        $sale = $this->change([$rose['id'], $fog['id']], [
+            'operation' => 'sale',
+            'sale_value' => '10%',
+        ]);
+        self::assertSame([1, 1], [$sale['changed'], $sale['refused']]);
+        self::assertStringContainsString('a price first', $sale['refusals'][0]['reason'] ?? '');
+        self::assertSame('10%', $this->em->getConnection()->fetchOne('SELECT percent FROM hive_shop_sales') . '%');
+
+        $this->change([$rose['id']], [
+            'operation' => 'sale',
+        ]);
+        self::assertNotNull($this->em->getConnection()->fetchOne('SELECT ends_at FROM hive_shop_sales'));
     }
 
     public function testTheSetupCheckCountsActiveProductsWithoutAPrice(): void

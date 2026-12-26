@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Domain;
 
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\Model\Price;
+use Yiggle\Hive\Shop\Domain\Model\Sale;
 
 /**
  * The prices of a product and its variants in one currency, oldest first. A variant without a price of its own costs
@@ -18,11 +19,13 @@ final readonly class PriceHistory
     /**
      * @param list<Price> $prices        oldest first
      * @param int         $referenceDays how long before a reduction the price it is compared with may be; 0 compares with none
+     * @param list<Sale>  $sales         oldest first
      */
     public function __construct(
         private string $productId,
         private array $prices,
         private int $referenceDays,
+        private array $sales = [],
     ) {
     }
 
@@ -49,7 +52,22 @@ final readonly class PriceHistory
      */
     public function of(string $itemId, \DateTimeImmutable $at): ?Money
     {
+        $price = $this->regular($itemId, $at);
+
+        return $price === null ? null : $this->saleAt($at)?->getValue()->of($price) ?? $price;
+    }
+
+    /**
+     * What it costs outside a sale.
+     */
+    public function regular(string $itemId, \DateTimeImmutable $at): ?Money
+    {
         return $this->own($itemId, $at) ?? $this->own($this->productId, $at);
+    }
+
+    public function saleAt(\DateTimeImmutable $at): ?Sale
+    {
+        return array_find(array_reverse($this->sales), static fn (Sale $sale): bool => $sale->hasStarted($at) && ! $sale->hasEnded($at));
     }
 
     /**
@@ -94,6 +112,10 @@ final readonly class PriceHistory
                 $moments[] = $price->getStartsAt();
             }
         }
+        foreach ($this->sales as $sale) {
+            array_push($moments, ...array_filter([$sale->getStartsAt(), $sale->getEndsAt()], static fn (?\DateTimeImmutable $moment): bool => $moment !== null && $moment <= $at));
+        }
+        sort($moments);
 
         return $moments;
     }

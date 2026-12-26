@@ -6,7 +6,7 @@ Coming from an earlier version, do the steps of every version in between.
 
 ### Steps
 
-1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds one column.
+1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds one column and one table.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there.
 3. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
@@ -18,7 +18,7 @@ Coming from an earlier version, do the steps of every version in between.
    - `catalog/_finder.html.twig` marks its answer with `data-fits` and `data-fit-text`, and `shop/_cart_line.html.twig` has a block `cart_line_fits`.
    - `submission/flow/variants/card.html.twig` has a block `form_review` above the buttons: the order in full on a phone, instead of on top. It
      passes `reviews` to `_sidebar.html.twig`, which then leaves the bar at the bottom out. An override without it keeps the bar.
-   - `catalog/_price.html.twig` has a block `price_unit`, and a content block in `form_theme.html.twig` can be folded.
+   - `catalog/_price.html.twig` has the blocks `price_unit` and `price_until`, and a content block in `form_theme.html.twig` can be folded.
    - `catalog/search.html.twig` is titled *Products* until a visitor searches; `yiggle_hive.catalog.search_hint` is gone, as the page then shows
      every product.
    - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.

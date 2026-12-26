@@ -66,9 +66,6 @@ final readonly class ProductExtensions
      */
     public function save(Product $product, array $form, string $locale): void
     {
-        foreach ($this->tabs as $tab) {
-            $tab->write($product->getId(), $form, $locale);
-        }
         $items = [
             $product->getId() => $form,
         ];
@@ -83,6 +80,10 @@ final readonly class ProductExtensions
             foreach ($items as $id => $data) {
                 $extension->write($product->getId(), $id, array_intersect_key($data, $fields) + $fields, $locale);
             }
+        }
+        // After the items, so a tab can go by their price.
+        foreach ($this->tabs as $tab) {
+            $tab->write($product->getId(), $form, $locale);
         }
     }
 

@@ -2709,6 +2709,22 @@ yiggle_hive:
       cart:
         category: 'products in %name%'
         type: 'products of type %name%'
+    sale:
+      title: 'In the sale'
+      value: 'Sale price or percentage'
+      value_info: 'An amount, such as 9.95, or a percentage off, such as 20%. It goes for every variant that costs more. Empty: not in the sale.'
+      from: 'From'
+      from_info: 'Empty: at once.'
+      until: 'Until'
+      until_info: 'Empty: until you end it.'
+      invalid: '"{value}" is no price or percentage. Enter an amount such as 9.95, or 1% to 99%.'
+      no_date: 'Choose a date and time.'
+      until_before_from: 'The sale ends before it starts.'
+      until_past: 'This moment has passed. Choose a later end, or empty the sale price to end the sale now.'
+      no_price: 'Give the product a price first; the sale takes something off it.'
+      not_lower: 'The sale price is not below the price.'
+      bulk: 'Put in the sale'
+      bulk_info: 'An amount, such as 9.95, or a percentage off, such as 20%. Empty: take them out of the sale.'
     price:
       label: 'Price'
       help: 'What one unit costs. Without a price it is shown and cannot be ordered.'

@@ -70,7 +70,9 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
             'price' => $price,
         ]) + [
             'priceCurrency' => $offer->price->currency,
-        ];
+        ] + ($offer->until === null ? [] : [
+            'priceValidUntil' => self::lastDay($offer->until)->format('Y-m-d'),
+        ]);
     }
 
     private function render(Offer $offer, string $locale, bool $page): string
@@ -80,6 +82,15 @@ final readonly class ProductPrices implements ProductDisplayInterface, ProductOf
             'locale' => $locale,
             'days' => $this->lowestPriceDays,
             'tax' => $page ? $this->tax->shown() : null,
+            'until' => $offer->until === null ? null : \IntlDateFormatter::formatObject(self::lastDay($offer->until), [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
         ]);
+    }
+
+    /**
+     * A sale until midnight ends the day before.
+     */
+    private static function lastDay(\DateTimeImmutable $end): \DateTimeImmutable
+    {
+        return $end->modify('-1 second');
     }
 }

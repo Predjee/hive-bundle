@@ -36,6 +36,7 @@ use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\SaleRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\WithdrawalRepositoryInterface;
@@ -50,6 +51,7 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineSaleRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineShopForms;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
@@ -88,6 +90,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
+            __DIR__ . '/../../src/Shop/Application/Sale/{PlannedSale,TurnSales}.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
             // Written through Sulu's bus.
@@ -120,6 +123,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(PriceFeedInterface::class, PriceFeed::class);
     $services->alias(UnseenSalesInterface::class, SoldButNotKnown::class);
     $services->alias(PriceRepositoryInterface::class, DoctrinePriceRepository::class);
+    $services->alias(SaleRepositoryInterface::class, DoctrineSaleRepository::class);
     $services->alias(TermsRepositoryInterface::class, DoctrineTermsRepository::class);
     $services->alias(WithdrawalRepositoryInterface::class, DoctrineWithdrawalRepository::class);
     $services->set(CartGuard::LIMITER, RateLimiterFactory::class)

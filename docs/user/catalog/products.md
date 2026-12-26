@@ -87,6 +87,7 @@ reaches every product the list shows, over all its pages. Pick what to change:
 - **Set stock**, **Add to stock** (a delivery) or **Take from stock**: a product with variants changes every variant.
   Taking more than a product or variant has, or adding to one whose stock is not counted, is refused for that
   product with the reason.
+- **Put in the sale**, with a shop: a price or a percentage off, from when to when. See [Selling products](../shop.md#put-products-in-the-sale).
 - **Categories**: add the products to categories or take them out; their other categories stay.
 
 The screen says how many products the change reaches. It runs in the background; when it is done you see how many

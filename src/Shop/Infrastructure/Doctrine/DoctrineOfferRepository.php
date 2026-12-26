@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Shop\Domain\Model\Price;
+use Yiggle\Hive\Shop\Domain\Model\Sale;
 use Yiggle\Hive\Shop\Domain\Model\Terms;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 
@@ -25,7 +26,7 @@ final readonly class DoctrineOfferRepository implements OfferRepositoryInterface
     public function productIds(): array
     {
         $ids = [];
-        foreach ([Price::class, Terms::class] as $class) {
+        foreach ([Price::class, Sale::class, Terms::class] as $class) {
             $ids = [...$ids, ...$this->em->createQuery(\sprintf('SELECT DISTINCT kept.productId FROM %s kept', $class))->getSingleColumnResult()];
         }
 
@@ -36,7 +37,7 @@ final readonly class DoctrineOfferRepository implements OfferRepositoryInterface
     public function removeOf(array $productIds): void
     {
         foreach (array_chunk($productIds, self::BATCH) as $batch) {
-            foreach ([Price::class, Terms::class] as $class) {
+            foreach ([Price::class, Sale::class, Terms::class] as $class) {
                 $this->em->createQuery(\sprintf('DELETE FROM %s kept WHERE kept.productId IN (:products)', $class))->setParameter('products', $batch)->execute();
             }
         }

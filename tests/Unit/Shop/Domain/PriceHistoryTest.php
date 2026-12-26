@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Tests\Unit\Shop\Domain;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Shop\Domain\Model\Price;
+use Yiggle\Hive\Shop\Domain\Model\Sale;
+use Yiggle\Hive\Shop\Domain\Model\SaleValue;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
 
 final class PriceHistoryTest extends TestCase
@@ -47,6 +49,39 @@ final class PriceHistoryTest extends TestCase
     public function testAFirstPriceIsNoReduction(): void
     {
         self::assertNull($this->history(['shirt', 2000, '2027-01-01'])->before('shirt', $this->day('2027-01-02')));
+    }
+
+    public function testASaleLowersTheProductAndItsVariantsForAWhile(): void
+    {
+        $history = $this->inSale([['shirt', 2000, '2027-01-01'], ['shirt-s', 1500, '2027-01-01'], ['shirt-m', 800, '2027-01-01']], [[SaleValue::amount(1000), '2027-03-01', '2027-03-08']]);
+
+        self::assertSame(2000, $history->of('shirt', $this->day('2027-02-28'))?->minor);
+        self::assertSame([1000, 1000, 800], array_map(fn (string $item): ?int => $history->of($item, $this->day('2027-03-01'))?->minor, ['shirt', 'shirt-s', 'shirt-m']), 'What is cheaper already keeps its price.');
+        self::assertSame(2000, $history->before('shirt', $this->day('2027-03-02'))?->minor);
+        self::assertSame(2000, $history->of('shirt', $this->day('2027-03-08'))?->minor);
+        self::assertNull($history->before('shirt', $this->day('2027-03-09')), 'Back to its price is no reduction.');
+    }
+
+    public function testASecondSaleIsComparedWithTheFirst(): void
+    {
+        $history = $this->inSale([['shirt', 2000, '2027-01-01']], [[SaleValue::percentOff(25), '2027-03-01', '2027-03-08'], [SaleValue::percentOff(50), '2027-03-20', null]]);
+
+        self::assertSame(1000, $history->of('shirt', $this->day('2027-03-21'))?->minor);
+        self::assertSame(1500, $history->before('shirt', $this->day('2027-03-21'))?->minor, 'It cost 15.00 within the thirty days before.');
+    }
+
+    /**
+     * @param list<array{string, ?int, string}>            $prices
+     * @param list<array{SaleValue, string, string|null}> $sales
+     */
+    private function inSale(array $prices, array $sales): PriceHistory
+    {
+        return new PriceHistory(
+            'shirt',
+            array_map(fn (array $price): Price => new Price('shirt', $price[0], 'EUR', $price[1], $this->day($price[2])), $prices),
+            30,
+            array_map(fn (array $sale): Sale => new Sale('shirt', 'EUR', $sale[0], $this->day($sale[1]), $sale[2] === null ? null : $this->day($sale[2])), $sales),
+        );
     }
 
     /**

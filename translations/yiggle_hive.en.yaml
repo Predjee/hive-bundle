@@ -398,6 +398,7 @@ yiggle_hive:
     price_in: 'Price ({currency})'
     price_from: 'From {price}'
     price_before: 'Lowest price of the last {days} days: {price}'
+    price_until: 'Up to and including {date}'
     price_per: '{price} per {unit}'
     tax_included: 'incl. VAT'
     tax_excluded: 'excl. VAT'

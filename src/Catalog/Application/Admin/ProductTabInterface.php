@@ -27,7 +27,7 @@ interface ProductTabInterface extends AdminFormInterface
     public function read(string $productId, string $locale): array;
 
     /**
-     * Called in the transaction that saves the product, with the whole form.
+     * Called in the transaction that saves the product, with the whole form, once its item fields are written.
      *
      * @param array<string, mixed> $data
      */
