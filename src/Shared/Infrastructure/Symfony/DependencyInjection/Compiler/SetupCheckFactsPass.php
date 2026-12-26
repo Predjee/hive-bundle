@@ -19,7 +19,23 @@ final readonly class SetupCheckFactsPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $container->setParameter(SetupCheckParameters::MESSENGER_ROUTING, $this->firstArgument($container, 'messenger.senders_locator'));
+        $container->setParameter(SetupCheckParameters::MESSENGER_TRANSPORTS, self::transports($container));
         $container->setParameter(SetupCheckParameters::MAILER_DSNS, $this->firstArgument($container, 'mailer.transports'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function transports(ContainerBuilder $container): array
+    {
+        $names = [];
+        foreach ($container->findTaggedServiceIds('messenger.receiver') as $tags) {
+            foreach ($tags as $attributes) {
+                $names[] = (string) ($attributes['alias'] ?? '');
+            }
+        }
+
+        return array_values(array_unique(array_filter($names, static fn (string $name): bool => $name !== '')));
     }
 
     /**

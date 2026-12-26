@@ -63,7 +63,8 @@ composer require yiggle/hive-bundle
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
-the website routes (`/_hive/…`), the admin routes and the Stimulus controllers, and asks what your site will use:
+the website routes (`/_hive/…`), the admin routes, the Stimulus controllers, the queue for its background messages and its admin, and asks
+what your site will use:
 
 ```bash
 bin/console yiggle:hive:install
@@ -78,9 +79,14 @@ bin/console yiggle:hive:install
 The answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
 alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`.
 
-It writes `config/routes/yiggle_hive.yaml` unless your routes already import the bundle's, registers the controllers
-in `assets/controllers.json` (see [step 4](#4-enable-the-website-controllers)) and never overwrites what is there, so
-running it again is safe.
+| It writes | Unless |
+|-----------|--------|
+| `config/routes/yiggle_hive.yaml` | your routes already import the bundle's |
+| `assets/controllers.json` | a controller is in it already ([step 4](#4-enable-the-website-controllers)) |
+| `config/packages/yiggle_hive_messenger.yaml` | you route the message or define the transport yourself ([step 5](#5-route-the-background-messages)) |
+| `assets/admin/package.json` and `app.js` | the bundle is in them ([step 3](#3-add-the-admin-to-the-sulu-build)) |
+
+It never overwrites what is there, so running it again is safe. Do so after an update: a new version may have new messages.
 
 A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 
@@ -122,7 +128,7 @@ works this way: [ADR 012](../adr/012-bundle-owned-migrations.md).
 
 ## 3. Add the admin to the Sulu build
 
-Add the bundle's admin code as a package of the Sulu admin build:
+The installer added the bundle's admin code as a package of the Sulu admin build. This is what it looks like:
 
 ```json
 // assets/admin/package.json
@@ -138,7 +144,7 @@ Add the bundle's admin code as a package of the Sulu admin build:
 import '@yiggle/hive-bundle';
 ```
 
-Then rebuild the admin:
+Rebuild the admin:
 
 ```bash
 bin/adminconsole sulu:admin:update-build
@@ -187,11 +193,11 @@ To use the classes of your own CSS framework instead, see [Look of the form](con
 
 ## 5. Route the background messages
 
-Mails, webhooks and the processing after a submission run in the background. Route the bundle's messages to an
-asynchronous transport:
+Mails, webhooks and the processing after a submission run in the background. The installer routed the bundle's messages to an
+asynchronous transport, also those of parts you have off:
 
 ```yaml
-# config/packages/messenger.yaml
+# config/packages/yiggle_hive_messenger.yaml
 framework:
     messenger:
         failure_transport: failed

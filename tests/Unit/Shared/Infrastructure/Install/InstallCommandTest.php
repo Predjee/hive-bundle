@@ -11,8 +11,10 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallCommand;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallQuestions;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Tests\Support\Bridge\OutsideShopChoice;
 
@@ -137,12 +139,76 @@ final class InstallCommandTest extends TestCase
         self::assertSame($own, file_get_contents($this->project . '/config/packages/hive.yaml'));
     }
 
+    public function testFilesSymfonyGeneratesAreNoConfigurationOfTheSite(): void
+    {
+        new Filesystem()->dumpFile($this->project . '/config/schema.json', '{"properties": {"yiggle_hive": {}}}');
+        new Filesystem()->dumpFile($this->project . '/config/reference.php', "<?php\n// 'yiggle_hive'\n");
+
+        $this->command()->execute([
+            '--payments' => true,
+        ]);
+        self::assertSame([
+            'commerce' => [
+                'enabled' => true,
+            ],
+        ], $this->written());
+    }
+
+    public function testMessagesGoToTheQueueAndTheAdminIntoTheBuildOnce(): void
+    {
+        new Filesystem()->dumpFile($this->project . '/assets/admin/package.json', "{\n    \"dependencies\": {\n        \"react\": \"^17.0.0\"\n    }\n}\n");
+        new Filesystem()->dumpFile($this->project . '/assets/admin/app.js', "// Yours\n");
+        $files = fn (): array => array_map(fn (string $file): string => (string) file_get_contents($this->project . '/' . $file), [HostMessenger::FILE, HostAdminBuild::PACKAGE_FILE, HostAdminBuild::APP_FILE]);
+        $this->command()->execute([]);
+        [$messenger, $package, $app] = $written = $files();
+        $this->command()->execute([]);
+        self::assertSame($written, $files());
+
+        $config = Yaml::parse($messenger)['framework']['messenger'];
+        self::assertSame(['failed', ['async', 'failed'], \count(HostMessenger::MESSAGES)], [$config['failure_transport'], array_keys($config['transports']), \count($config['routing'])]);
+        self::assertStringContainsString("    \"dependencies\": {\n        \"react\": \"^17.0.0\",\n        \"@yiggle/hive-bundle\": \"file:", $package);
+        self::assertSame("// Yours\nimport '@yiggle/hive-bundle';\n", $app);
+    }
+
+    public function testEveryMessageThatMustNotRunInTheRequestIsInstalled(): void
+    {
+        $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../config/services/*.php') ?: []), __DIR__ . '/../../../../../src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
+        preg_match_all('/addQueuedMessages\(\$\w+, ([^)]+)\)/', $sources, $calls);
+        preg_match_all('/(\w+)::class/', implode(' ', $calls[1]), $queued);
+        $installed = array_map(static fn (string $message): string => substr($message, (int) strrpos($message, '\\') + 1), HostMessenger::MESSAGES);
+
+        self::assertEqualsCanonicalizing($queued[1], $installed);
+        foreach (HostMessenger::MESSAGES as $message) {
+            self::assertTrue(class_exists(HostMessenger::BUNDLE . $message), $message);
+        }
+    }
+
+    public function testWhatTheSiteRoutesItselfStays(): void
+    {
+        $own = HostMessenger::BUNDLE . HostMessenger::MESSAGES[0];
+        $this->messenger([
+            $own => ['async'],
+        ], ['async', 'failed'])->install();
+        $config = Yaml::parseFile($this->project . '/' . HostMessenger::FILE)['framework']['messenger'];
+        self::assertSame(['routing'], array_keys($config));
+        self::assertArrayNotHasKey($own, $config['routing']);
+    }
+
+    /**
+     * @param array<string, mixed> $routing
+     * @param list<string> $transports
+     */
+    private function messenger(array $routing = [], array $transports = []): HostMessenger
+    {
+        return new HostMessenger($this->project, $routing, $transports, 'async', 'failed');
+    }
+
     /**
      * @param array<string, mixed> $current
      */
     private function command(array $current = self::OFF): CommandTester
     {
-        return new CommandTester(new InstallCommand(new HostInstaller($this->project), new HostConfiguration($this->project, $current), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]))));
+        return new CommandTester(new InstallCommand(new HostInstaller($this->project), new HostConfiguration($this->project, $current), $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]))));
     }
 
     private function written(): mixed

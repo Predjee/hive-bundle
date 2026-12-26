@@ -15,6 +15,8 @@ final class SetupCheckParameters
 {
     public const string MESSENGER_ROUTING = 'yiggle_hive.check.messenger_routing';
 
+    public const string MESSENGER_TRANSPORTS = 'yiggle_hive.check.messenger_transports';
+
     public const string MAILER_DSNS = 'yiggle_hive.check.mailer_dsns';
 
     public const string QUEUED_MESSAGES = 'yiggle_hive.check.queued_messages';

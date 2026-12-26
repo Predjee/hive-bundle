@@ -23,6 +23,11 @@ final readonly class HostConfiguration
     private const array PLACES = ['config/packages/*.*', 'config/packages/*/*.*', 'config/*.*'];
 
     /**
+     * Symfony writes these itself, with every option of every bundle in them.
+     */
+    private const array GENERATED = ['schema.json', 'reference.php'];
+
+    /**
      * @param array<string, mixed> $current what the site runs with now
      */
     public function __construct(
@@ -46,7 +51,7 @@ final readonly class HostConfiguration
 
     private static function configuresTheBundle(string $file): bool
     {
-        return is_file($file) && preg_match('/^\s*yiggle_hive\s*:|[\'"]yiggle_hive[\'"]/m', (string) file_get_contents($file)) === 1;
+        return is_file($file) && ! \in_array(basename($file), self::GENERATED, true) && preg_match('/^\s*yiggle_hive\s*:|[\'"]yiggle_hive[\'"]/m', (string) file_get_contents($file)) === 1;
     }
 
     /**

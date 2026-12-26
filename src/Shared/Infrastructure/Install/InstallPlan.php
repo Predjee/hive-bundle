@@ -35,7 +35,7 @@ final readonly class InstallPlan
                 'enabled' => true,
             ],
         ] : [];
-        $steps = $payments ? ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, and fill in Sales > Settings'] : [];
+        $steps = $payments ? ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, and fill in Hive settings > Shop settings'] : [];
         foreach ($choices as $choice) {
             $configuration = array_replace_recursive($configuration, $choice->configuration());
             $steps = [...$steps, ...$choice->nextSteps()];

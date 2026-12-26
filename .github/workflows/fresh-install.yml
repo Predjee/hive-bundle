@@ -116,7 +116,8 @@ jobs:
           composer config extra.symfony.allow-contrib false
           composer require yiggle/hive-bundle --no-progress
           grep -q 'YiggleHiveBundle' config/bundles.php || { echo '::error::the bundle is not registered in config/bundles.php'; exit 1; }
-          bin/console yiggle:hive:install
+          bin/console yiggle:hive:install --pim=own --shop=own --crm=account --payments
+          grep -q 'shop:' config/packages/yiggle_hive.yaml || { echo '::error::the installer did not write the choices'; exit 1; }
           cp config/routes/yiggle_hive.yaml assets/controllers.json ..
           bin/console yiggle:hive:install
           cmp config/routes/yiggle_hive.yaml ../yiggle_hive.yaml && cmp assets/controllers.json ../controllers.json || { echo '::error::a second install changed the host'; exit 1; }
@@ -137,17 +138,15 @@ jobs:
         working-directory: project/assets/admin
         # sulu:admin:update-build asks questions a CI run cannot answer reliably; after them it runs exactly these.
         run: |
-          jq '.dependencies["@yiggle/hive-bundle"] = "file:../../vendor/yiggle/hive-bundle/assets/admin/"' package.json > package.json.new
-          mv package.json.new package.json
-          echo "import '@yiggle/hive-bundle';" >> app.js
+          grep -q '@yiggle/hive-bundle' package.json app.js || { echo '::error::the installer did not add the admin'; exit 1; }
           npm install --no-audit --no-fund
           npm run build
+          grep -rqs 'hive_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
 
       # The bundle's admin package has peer dependencies only; the tree a site builder ships is this one.
       - name: 'Security: audit the admin build dependencies'
         working-directory: project/assets/admin
         run: npm audit --omit=dev
-          grep -rqs 'hive_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
 
       - name: 'Docs 4: enable the website controllers'
         working-directory: project
@@ -158,18 +157,6 @@ jobs:
       - name: 'Docs 5: route the background messages'
         working-directory: project
         run: |
-          php -r '
-            require "vendor/autoload.php";
-            $file = "config/packages/messenger.yaml";
-            $config = Symfony\Component\Yaml\Yaml::parseFile($file);
-            $config["framework"]["messenger"]["failure_transport"] = "failed";
-            $config["framework"]["messenger"]["transports"]["async"] = "%env(MESSENGER_TRANSPORT_DSN)%";
-            $config["framework"]["messenger"]["transports"]["failed"] = "doctrine://default?queue_name=failed";
-            foreach (["Submission\\Application\\Message\\ProcessSubmission", "Notification\\Application\\Mail\\Message\\SendStatusMail", "Notification\\Application\\Mail\\Message\\SendAdminDigest", "Notification\\Application\\Webhook\\Message\\SendWebhook"] as $message) {
-                $config["framework"]["messenger"]["routing"]["Yiggle\\Hive\\" . $message] = "async";
-            }
-            file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
-          '
           bin/console messenger:setup-transports
           APP_ENV=test bin/console messenger:setup-transports
 

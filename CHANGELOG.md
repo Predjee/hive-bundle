@@ -9,6 +9,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Added
 
+- **Installing takes two steps less.** `yiggle:hive:install` also sends the background messages to the queue and adds the admin to your Sulu
+  build. Run it after an update too: it adds the messages of the new version.
 - **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.
   See its [README](packages/hive-woocommerce/README.md).
 - *Sales > Delivery* shows what each method costs where, and *Contacts > Groups* looks like every other list.
@@ -26,6 +28,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - *Shop settings* said the next invoice is number 1. It now shows the number the next invoice gets.
 - The tax rate of a delivery method said *Please choose* while it follows the products.
 - On a product page the choices come before the price and the button, so *Choose an option above* is true.
+- `yiggle:hive:install` did not write your choices on a new Symfony project, because it took the generated `config/schema.json` for your own
+  configuration.
 - After logging in or out the browser no longer shows pages it kept from before.
 - On a small laptop a chosen order, invoice or discount code opened below the edge of the screen. It now comes into view.
 
