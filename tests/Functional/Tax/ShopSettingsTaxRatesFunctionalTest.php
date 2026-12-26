@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Invoicing\Domain\Model\FormInvoiceSettings;
 use Yiggle\Hive\Invoicing\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -287,7 +288,10 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 
         self::assertSame([], $this->shopWarnings($paying), 'Without invoices or VAT on its prices a paying form needs no shop details.');
         $this->sendInvoicesWithVat($paying);
+        self::assertSame([self::WARNING . 'not_set_up'], array_column($this->shopWarnings($paying), 'key'));
 
+        $this->em->persist(new ShopSettings());
+        $this->em->flush();
         $warnings = $this->shopWarnings($paying);
         self::assertSame([self::WARNING . 'missing_details', self::WARNING . 'rate_overridden'], array_column($warnings, 'key'));
         self::assertSame('shop_settings', $warnings[0]['tab']);

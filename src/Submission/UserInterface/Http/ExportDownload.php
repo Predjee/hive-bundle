@@ -12,6 +12,7 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\String\Slugger\SluggerInterface;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
+use Yiggle\Hive\Submission\Application\Export\CsvNotation;
 use Yiggle\Hive\Submission\Application\Export\ExportAmount;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
@@ -71,21 +72,22 @@ final readonly class ExportDownload
         if (! \is_resource($handle)) {
             throw new \RuntimeException('Unable to open the output stream for a CSV download.');
         }
+        $notation = CsvNotation::of(\Locale::getDefault());
         fwrite($handle, "\xEF\xBB\xBF");
-        fputcsv($handle, array_map($this->cellSanitizer->sanitize(...), $headers), ';', escape: '');
+        fputcsv($handle, array_map($this->cellSanitizer->sanitize(...), $headers), $notation->separator, escape: '');
         foreach ($rows as $row) {
-            fputcsv($handle, array_map(fn (mixed $cell): string => $this->cellSanitizer->sanitize(self::text($cell)), $row), ';', escape: '');
+            fputcsv($handle, array_map(fn (mixed $cell): string => $this->cellSanitizer->sanitize(self::text($cell, $notation)), $row), $notation->separator, escape: '');
         }
         fclose($handle);
     }
 
-    private static function text(string|int|float|\DateTimeInterface|ExportAmount|null $cell): string
+    private static function text(string|int|float|\DateTimeInterface|ExportAmount|null $cell, CsvNotation $notation): string
     {
         return match (true) {
             $cell === null => '',
             \is_int($cell), \is_float($cell) => (string) $cell,
-            $cell instanceof \DateTimeInterface => SubmissionCsvExporter::formatCell(\DateTimeImmutable::createFromInterface($cell)),
-            default => SubmissionCsvExporter::formatCell($cell),
+            $cell instanceof \DateTimeInterface => SubmissionCsvExporter::formatCell(\DateTimeImmutable::createFromInterface($cell), $notation),
+            default => SubmissionCsvExporter::formatCell($cell, $notation),
         };
     }
 

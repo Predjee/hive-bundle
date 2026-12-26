@@ -23,7 +23,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
     public function __construct(
         private ShopFormsInterface $forms,
         private ContentLocalesInterface $locales,
-        #[Autowire(param: 'yiggle_hive.catalog.currency')]
+        #[Autowire(param: 'yiggle_hive.currency')]
         private string $currency,
         #[Autowire(param: 'kernel.default_locale')]
         private string $defaultLocale,
@@ -42,8 +42,8 @@ final readonly class CheckoutCheck implements SetupCheckInterface
         foreach ($forms as $form) {
             $locale = $form['locale'] ?? $this->defaultLocale;
             $perLocale[$locale][] = $form['title'];
-            if (($form['currency'] ?? 'EUR') !== $this->currency) {
-                $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" is in %s, but the shop sells in %s: every order is refused. Change the currency on its Payment tab.', $form['title'], $form['currency'] ?? 'EUR', $this->currency));
+            if (($form['currency'] ?? $this->currency) !== $this->currency) {
+                $results[] = CheckResult::error(self::LABEL, \sprintf('The checkout "%s" is in %s, but the shop sells in %s: every order is refused. Change the currency on its Payment tab.', $form['title'], $form['currency'] ?? $this->currency, $this->currency));
             }
         }
         foreach (array_filter($perLocale, static fn (array $titles): bool => \count($titles) > 1) as $locale => $titles) {

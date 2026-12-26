@@ -139,7 +139,7 @@ final class XlsxWriter
         }
         [$shown, $number, $numberStyle] = match (true) {
             $value instanceof \DateTimeInterface => ['00-00-0000 00:00', ((int) $value->format('U') + $value->getOffset()) / 86400 + 25569, self::STYLE_DATE],
-            $value instanceof ExportAmount => [$value->format(), (float) $value->decimal(), self::STYLE_AMOUNT_BY_DECIMALS[$value->currency->fractionDigits] ?? self::STYLE_AMOUNT],
+            $value instanceof ExportAmount => [$value->format('.'), (float) $value->decimal(), self::STYLE_AMOUNT_BY_DECIMALS[$value->currency->fractionDigits] ?? self::STYLE_AMOUNT],
             default => [(string) $value, $value, $style],
         };
         $this->measure($column, $shown);

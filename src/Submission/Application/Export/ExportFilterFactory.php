@@ -32,13 +32,14 @@ final readonly class ExportFilterFactory
     }
 
     /**
-     * @return array{formats: list<string>, hasPayment: bool, statuses: list<array{value: string, label: string}>, defaultStatuses: list<string>, fields: list<FilterField>}
+     * @return array{formats: list<string>, hasPayment: bool, currency: string, statuses: list<array{value: string, label: string}>, defaultStatuses: list<string>, fields: list<FilterField>}
      */
     public function options(FormInterface $form, string $locale): array
     {
         return [
             'formats' => $this->spreadsheets->isSupported() ? ['xlsx', 'csv'] : ['csv'],
             'hasPayment' => $this->payments->collectsPayment($form),
+            'currency' => $this->payments->currency($form),
             'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
                 'label' => $this->translator->trans('yiggle_hive.submission.status.' . $status->value, [], 'yiggle_hive', $locale),

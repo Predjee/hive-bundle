@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
 /**
@@ -27,13 +28,12 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
 {
     private const string CURRENCY = '/^[A-Z]{3}$/D';
 
-    private const array CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN'];
-
     public function __construct(
         private FormPaymentSettingsStoreInterface $settings,
         private FormCharges $charges,
         private PaymentProviderRegistryInterface $providers,
         private TaxQuoter $taxes,
+        private SiteCurrency $site,
     ) {
     }
 
@@ -94,8 +94,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
             ->help('yiggle_hive.commerce.currency_info')
             ->visibleIf(PaymentConditions::COSTS_MONEY)
-            ->defaultValue(self::CURRENCIES[0])
-            ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
+            ->defaultValue($this->site->currency->code)
+            ->choicesFrom(CurrencyValuesProvider::class);
         $section->switch('showReceipt', 'yiggle_hive.commerce.show_receipt')->colspan(8)
             ->visibleIf(PaymentConditions::COSTS_MONEY);
     }
@@ -104,7 +104,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     {
         $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
             ->visibleIf(PaymentConditions::COSTS_MONEY)
-            ->defaultValue(PaymentSettings::defaultFor(array_keys($this->providers->enabled()))->getPaymentMode()->value)
+            ->defaultValue(PaymentSettings::defaultFor(array_keys($this->providers->enabled()), $this->site->currency->code)->getPaymentMode()->value)
             ->cards([
                 PaymentMode::Offline->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.offline', 'yiggle_hive.commerce.payment.offline_info', 'banknote'),
                 PaymentMode::Online->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.online', 'yiggle_hive.commerce.payment.online_info', 'card'),

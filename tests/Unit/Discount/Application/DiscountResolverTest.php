@@ -9,9 +9,11 @@ use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
+use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
@@ -48,6 +50,23 @@ final class DiscountResolverTest extends TestCase
             new AppliedDiscount('SPRING', DiscountType::Percentage, 10),
             $this->resolver->resolve($this->form, $this->typed(' spring ')),
         );
+    }
+
+    public function testAnAmountOnlyCountsInTheCurrencyOfTheSite(): void
+    {
+        $codes = new InMemoryDiscountCodes(
+            new DiscountCode()->changeCode('TEN-OFF')->changeType(DiscountType::Fixed)->changeValue(1000),
+            new DiscountCode()->changeCode('FROM-FIFTY')->changeValue(10)->changeConditions(new DiscountConditions(5000)),
+            new DiscountCode()->changeCode('TEN-PERCENT')->changeValue(10),
+        );
+        $works = fn (string $site): array => array_map(
+            fn (string $code): bool => new DiscountResolver($codes, new MockClock(), $this->paymentSettings, site: new SiteCurrency($site))->usable($this->form, $code) !== null,
+            ['TEN-OFF', 'FROM-FIFTY', 'TEN-PERCENT'],
+        );
+        $this->paymentSettings->save($this->form, new PaymentSettings(currency: 'USD')->withDiscountCodesEnabled(true));
+
+        self::assertSame([true, true, true], $works('USD'));
+        self::assertSame([false, false, true], $works('EUR'), 'Ten euros off is not ten dollars off.');
     }
 
     public function testUnknownExpiredAndBlankCodesGiveNothing(): void

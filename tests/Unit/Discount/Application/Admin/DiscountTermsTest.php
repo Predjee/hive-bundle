@@ -12,6 +12,7 @@ use Yiggle\Hive\Discount\Application\Admin\InvalidDiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 final class DiscountTermsTest extends TestCase
 {
@@ -27,6 +28,9 @@ final class DiscountTermsTest extends TestCase
         ));
         self::assertSame(DiscountType::Fixed, $fixed->type);
         self::assertSame(1250, $fixed->value);
+
+        $yen = self::terms(self::input(type: DiscountType::Fixed, value: 500, minimum: 2000), 'JPY');
+        self::assertSame([500, 2000], [$yen->value, $yen->conditions->minimumMinor]);
     }
 
     public function testFormsActiveStateAndDatesAreRead(): void
@@ -47,9 +51,9 @@ final class DiscountTermsTest extends TestCase
         self::assertTrue(self::input(value: 10)->isActive(), 'A new code is active unless the editor says otherwise.');
     }
 
-    private static function terms(DiscountTermsInput $input): DiscountTerms
+    private static function terms(DiscountTermsInput $input, string $currency = 'EUR'): DiscountTerms
     {
-        return DiscountTerms::fromInput($input, new SiteClock());
+        return DiscountTerms::fromInput($input, new SiteClock(), Currency::of($currency));
     }
 
     /**

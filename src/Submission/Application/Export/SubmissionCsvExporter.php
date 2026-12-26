@@ -76,8 +76,10 @@ final readonly class SubmissionCsvExporter
             return [];
         }
 
+        $notation = CsvNotation::of(\Locale::getDefault());
+
         return array_map(
-            static fn (array $row): array => array_map(self::formatCell(...), $row),
+            static fn (array $row): array => array_map(static fn (string|\DateTimeImmutable|ExportAmount $cell): string => self::formatCell($cell, $notation), $row),
             $this->exportRows($form, $submission, new SubmissionExportFilter()),
         );
     }
@@ -115,11 +117,11 @@ final readonly class SubmissionCsvExporter
         }
     }
 
-    public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
+    public static function formatCell(string|\DateTimeImmutable|ExportAmount $value, CsvNotation $notation): string
     {
         return match (true) {
             $value instanceof \DateTimeImmutable => $value->format('Y-m-d H:i'),
-            $value instanceof ExportAmount => $value->format(),
+            $value instanceof ExportAmount => $value->format($notation->decimalPoint),
             default => $value,
         };
     }

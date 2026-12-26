@@ -40,9 +40,10 @@ use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
+    /** @var array{enable_sulu: bool, currency: string, theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
+    $builder->setParameter('yiggle_hive.currency', $config['currency']);
     $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
     $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
     $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);

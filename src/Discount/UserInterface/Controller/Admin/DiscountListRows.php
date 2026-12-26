@@ -11,7 +11,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountStanding;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
+use Yiggle\Hive\Discount\UserInterface\DiscountFields;
 
 /**
  * The rows of the discount list: a single code or a series, each with what it gives, until when, how often it was
@@ -28,6 +28,7 @@ final readonly class DiscountListRows
     public function __construct(
         private DiscountCodeRepositoryInterface $codes,
         private TranslatorInterface $translator,
+        private DiscountFields $fields,
     ) {
     }
 
@@ -127,12 +128,12 @@ final readonly class DiscountListRows
      */
     private function discount(DiscountCode|DiscountCodeSeries $item, string $locale): string
     {
-        $label = DiscountCodeUsage::discountLabel($item->getType(), $item->getValue(), $locale);
+        $label = $this->fields->label($item->getType(), $item->getValue(), $locale);
         $minimum = $item->getConditions()->minimumMinor;
 
         return $minimum === 0 ? $label : $this->translator->trans('yiggle_hive.commerce.discount_codes.discount_from', [
             '{discount}' => $label,
-            '{minimum}' => DiscountCodeUsage::discountLabel(DiscountType::Fixed, $minimum, $locale),
+            '{minimum}' => $this->fields->label(DiscountType::Fixed, $minimum, $locale),
         ], 'admin', $locale);
     }
 

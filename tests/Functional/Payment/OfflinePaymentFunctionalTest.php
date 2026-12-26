@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -27,6 +28,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
 
     public function testAFormWithPricesPaidOfflineCompletesAtOnceWithoutWarnings(): void
     {
+        $this->em->persist(new ShopSettings());
         $this->pricedWizard(new PaymentSettings());
 
         $crawler = $this->client->request('GET', '/_hive/form/' . self::ID);

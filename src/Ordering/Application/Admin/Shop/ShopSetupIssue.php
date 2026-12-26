@@ -11,6 +11,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  */
 final readonly class ShopSetupIssue
 {
+    public const string NOT_SET_UP = 'not_set_up';
+
     public const string MISSING_DETAILS = 'missing_details';
 
     public const string RATE_MISSING = 'rate_missing';
@@ -36,6 +38,14 @@ final readonly class ShopSetupIssue
         public ?ShopSetupRate $rate = null,
         public ?int $count = null,
     ) {
+    }
+
+    /**
+     * Nobody said from which country the site sells.
+     */
+    public static function notSetUp(): self
+    {
+        return new self(self::NOT_SET_UP);
     }
 
     /**

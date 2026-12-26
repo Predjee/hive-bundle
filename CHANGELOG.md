@@ -84,10 +84,15 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   Scheduled tasks run on it as well. In your own code and templates, use `SiteClock`, `|hive_date` and `|hive_datetime`.
 - **Dates in the language of the reader** in mails, summaries and the inbox: *3 April 2027* instead of 03-04-2027, which half the world reads as March.
   Exports write them as 2027-04-03, which every spreadsheet understands, and the search finds a date however you type it.
+- **One currency for the site**, in `currency`: products, amounts in discount codes, and what a new form or checkout charges in. A form can choose any
+  currency in the world instead of eight. A discount of an amount, or from an amount, no longer counts in a form with another currency.
+- **Nobody sells from the Netherlands by accident.** The business settings ask for your country instead of filling one in, and the overview of a form with
+  prices says so until you did.
+- Totals in mails and amounts in CSV files are written as in the language of the reader.
 - **Forms can be switched off** with `forms.enabled: false`, for a site that only shows its catalogue. Every part now brings its own fields, menus,
   mail lines and figures, and works without the code of the parts it does not need.
 - A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The
-  currency is `catalog.currency`, and what a price looks like belongs to the catalogue. See [UPGRADE](UPGRADE.md).
+  currency is `currency`, and what a price looks like belongs to the catalogue. See [UPGRADE](UPGRADE.md).
 - *Shop settings* are now *Business settings*: they are there for every site that takes payments, also without a shop. *Sales* comes before *Catalogue*.
 - What visitors send is a *submission* on every screen, no longer sometimes a registration.
 - *Settings > Processing* says in plain words what each figure means and what to do.
@@ -100,6 +105,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - An invoice made just after New Year, while the server was still in the old year, got a number of the old year.
 - A date field refused the first day it should accept.
+- A discount of a fixed amount was a hundred times too large in a currency without cents, such as the yen.
+- The first checkout of a shop in another currency than the euro asked for euros, so every order was refused.
 - A large picture in a *Text / image* made the form wider than a phone.
 - A checkout in another language than the visitor's ordered nothing when the products had no name in it: the overview showed € 0. It now sells
   them in the visitor's language, and `yiggle:hive:check` names a language without a checkout.

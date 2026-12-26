@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application\Mail;
 
+use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailVariablesInterface;
-use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -18,6 +19,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class TotalMailContextProvider implements MailVariablesInterface
 {
     private const string TOTAL = 'total';
+
+    public function __construct(
+        private FormLocaleInterface $locale,
+        private MoneyFormatter $money = new MoneyFormatter(),
+    ) {
+    }
 
     #[\Override]
     public function variableNames(FormInterface $form): array
@@ -34,8 +41,7 @@ final readonly class TotalMailContextProvider implements MailVariablesInterface
                 'totaal' => '',
             ];
         }
-        $currency = Currency::of($total->currency);
-        $text = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($total->minor), $currency->fractionDigits, ',', '.'));
+        $text = $this->money->format($total->minor, $total->currency, $this->locale->of($form));
 
         return [
             self::TOTAL => $text,

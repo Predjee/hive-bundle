@@ -20,11 +20,19 @@ final readonly class ExportAmount
     }
 
     /**
-     * A decimal comma, as the export has always written it.
+     * Without separators between thousands, which not every spreadsheet reads as a number.
      */
-    public function format(): string
+    public function format(string $decimalPoint): string
     {
-        return number_format((float) $this->decimal(), $this->currency->fractionDigits, ',', '.');
+        return str_replace('.', $decimalPoint, $this->decimal());
+    }
+
+    /**
+     * For a cell that only takes text, in the language of the export.
+     */
+    public function text(): string
+    {
+        return $this->format(CsvNotation::of(\Locale::getDefault())->decimalPoint);
     }
 
     public function decimal(): string

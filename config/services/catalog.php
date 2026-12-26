@@ -128,10 +128,10 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * Catalog context: products, variants, properties and categories.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, currency: string, count_stock: ?bool, page_size: int, linked_products: int, picture_format: string}} $config */
+    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, count_stock: ?bool, page_size: int, linked_products: int, picture_format: string}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.catalog.count_stock', $config['catalog']['count_stock']);
-    foreach (['currency', 'page_size', 'linked_products', 'picture_format'] as $option) {
+    foreach (['page_size', 'linked_products', 'picture_format'] as $option) {
         $builder->setParameter('yiggle_hive.catalog.' . $option, $config['catalog'][$option]);
     }
     $builder->registerAttributeForAutoconfiguration(

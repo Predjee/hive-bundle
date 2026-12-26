@@ -38,7 +38,7 @@ Coming from an earlier version, do the steps of every version in between.
    - `submission/form/form_theme.html.twig` has a block `hive_known_answer_row`; a form theme of your own that does not extend it needs one.
    - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
      `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.
-4. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is
+4. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is now `currency`, at the top, and `spam_protection.max_cart_changes` is
    `shop.max_cart_changes`. Stock fields now show only
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
 5. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
@@ -46,8 +46,11 @@ Coming from an earlier version, do the steps of every version in between.
 7. **Look at what still has to end.** Every date and time now follows the *Time zone* in the business settings. A discount code or form with an end keeps
    that moment, but its screen shows it on your own clock: on a server in UTC, what was entered as 18:00 reads 19:00 or 20:00 in Amsterdam, which is when
    it ended all along. Set the ones still to come to what you mean. Check the time zone itself too; it moved from *Invoices* to *Business details*.
-8. **Something that reads your exports** finds dates as `2027-04-03` and `2027-04-03 14:05` now, in every column, instead of `03-04-2027`.
-9. **Your own code.**
+8. **Something that reads your exports** finds dates as `2027-04-03` and `2027-04-03 14:05` now, in every column, instead of `03-04-2027`. Amounts no longer
+   have a separator between thousands, and an export in English has a decimal point and commas between columns. Excel files hold real numbers as before.
+9. **Forms in another currency than the euro.** Set `currency` to the one you sell in. Discount codes with an amount are in that currency, and only count
+   in forms that charge in it.
+10. **Your own code.**
    - Your own templates of an account page or `notification/mail/admin_digest` show dates with `|hive_date` and `|hive_datetime` now; `|date` still works
      and shows the clock of the server.
    - `AttributeRole` has the cases `GoesWith` and `Content`: a `match` on every role needs them too. `FilterKind` has a case `Fit`.

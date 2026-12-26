@@ -119,7 +119,7 @@ dialog:
 
 | Choice | Options |
 |--------|---------|
-| File type | **Excel (.xlsx)** with a bold, frozen header, filter buttons, fitted columns and real dates and amounts; or **CSV**. Excel needs PHP's `zip` extension; without it only CSV is offered. |
+| File type | **Excel (.xlsx)** with a bold, frozen header, filter buttons, fitted columns and real dates and amounts; or **CSV**, with the decimal sign and the separator a spreadsheet in your language expects. Excel needs PHP's `zip` extension; without it only CSV is offered. |
 | Statuses | Pills to tick; none ticked exports every status. Forms with payments export only paid submissions by default, other forms everyone but the cancelled. Both formats have a *Payment status* column. |
 | Period, total range | From/until and a minimum and maximum total. |
 | Answer filters | One sentence per filter, "[field] [is] [value]", with the same operators as the rule builder. A filter on a field inside a repeatable group keeps only the matching rows. |

@@ -67,7 +67,7 @@ final class SubmissionCsvExporterTest extends TestCase
      */
     public static function safeGeneratedCellProvider(): iterable
     {
-        yield 'amount' => ['12,50'];
+        yield 'amount' => ['12.50'];
         yield 'date' => ['2026-04-01 10:00'];
         yield 'plain header' => ['Submission Date'];
     }
@@ -210,10 +210,10 @@ final class SubmissionCsvExporterTest extends TestCase
         self::assertCount(1, $rows);
         self::assertSame('2026-04-01 10:00', $rows[0]['Submission Date']);
         self::assertSame('R2D4-X7YZ', $rows[0]['Reference']);
-        self::assertSame('12,50', $rows[0]['Total Paid']);
+        self::assertSame('12.50', $rows[0]['Total Paid']);
         self::assertSame('Completed', $rows[0]['Status']);
         self::assertSame('Anna', $rows[0]['Participants - Name']);
-        self::assertSame('12,50', $rows[0]['Participants - Row Price']);
+        self::assertSame('12.50', $rows[0]['Participants - Row Price']);
     }
 
     public function testItSkipsSubmissionWhenPaymentIsRequiredButNotCompleted(): void
@@ -274,7 +274,7 @@ final class SubmissionCsvExporterTest extends TestCase
         );
 
         self::assertCount(1, $rows);
-        self::assertSame('5,00', $rows[0]['Total Paid']);
+        self::assertSame('5.00', $rows[0]['Total Paid']);
     }
 
     private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, FormPaymentSettingsRepositoryInterface $settings): SubmissionCsvExporter

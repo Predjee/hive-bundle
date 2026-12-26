@@ -30,13 +30,13 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 {
     private const string URI = '/admin/api/hive/shop-settings/shop';
 
-    public function testBeforeTheFirstSaveTheDutchSellerChargingVatIsShown(): void
+    public function testBeforeTheFirstSaveTheCountryIsAskedAndASellerChargingVatIsShown(): void
     {
         $this->send('GET', self::URI);
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
-        self::assertSame('NL', $data['country']);
+        self::assertNull($data['country']);
         self::assertSame('charged', $data['taxStatus']);
         self::assertSame([], $data['_readOnly']);
         self::assertSame('yiggle_hive.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);

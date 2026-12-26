@@ -23,11 +23,6 @@ interface FormPaymentSettingsStoreInterface extends FormPaymentSettingsRepositor
     public function anyHasOwnBusinessBuyers(): bool;
 
     /**
-     * Null when no form, or forms in different currencies, take codes.
-     */
-    public function discountCodeCurrency(): ?string;
-
-    /**
      * The caller flushes.
      */
     public function save(FormInterface $form, PaymentSettings $settings): void;

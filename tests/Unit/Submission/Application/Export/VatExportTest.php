@@ -50,9 +50,9 @@ final class VatExportTest extends TestCase
 
         $rows = $exporter->rowsForSubmission($form, $this->submission($form, SubmissionStatus::Completed));
         self::assertCount(1, $rows);
-        self::assertSame('20,55', $rows[0][self::TOTAL]);
-        self::assertSame('18,00', $rows[0][self::EXCL_VAT]);
-        self::assertSame('2,55', $rows[0][self::VAT]);
+        self::assertSame('20.55', $rows[0][self::TOTAL]);
+        self::assertSame('18.00', $rows[0][self::EXCL_VAT]);
+        self::assertSame('2.55', $rows[0][self::VAT]);
     }
 
     public function testUnpaidSubmissionIsNotExported(): void
@@ -81,7 +81,7 @@ final class VatExportTest extends TestCase
         self::assertNotContains('yiggle_hive.submission.csv.status', $headers);
 
         $row = $exporter->rowsForSubmission($form, $this->submission($form, SubmissionStatus::Completed))[0];
-        self::assertSame('20,55', $row['yiggle_hive.submission.csv.total']);
+        self::assertSame('20.55', $row['yiggle_hive.submission.csv.total']);
     }
 
     private function paidForm(): Form

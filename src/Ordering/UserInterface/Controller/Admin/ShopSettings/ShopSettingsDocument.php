@@ -33,11 +33,19 @@ final readonly class ShopSettingsDocument
     }
 
     /**
+     * Before the first save the country is open, so nobody sells from one they did not choose.
+     *
      * @return array<string, mixed>
      */
     public function current(string $locale): array
     {
-        return $this->of($this->settings->find() ?? new ShopSettings(), $locale);
+        $settings = $this->settings->find();
+        $document = $this->of($settings ?? new ShopSettings(), $locale);
+
+        return $settings === null ? [
+            ...$document,
+            'country' => null,
+        ] : $document;
     }
 
     /**

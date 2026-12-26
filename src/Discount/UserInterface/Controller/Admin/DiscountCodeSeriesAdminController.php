@@ -21,13 +21,11 @@ use Yiggle\Hive\Discount\Application\Admin\Message\CreateDiscountCodeSeriesMessa
 use Yiggle\Hive\Discount\Application\Admin\Message\ModifyDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Application\Admin\Message\RemoveDiscountCodeSeriesMessage;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
-use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
-use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
+use Yiggle\Hive\Discount\UserInterface\DiscountFields;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
-use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListAnswer;
 use Yiggle\Hive\Shared\UserInterface\Admin\ListQuery;
@@ -45,7 +43,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly AdminCommands $commands,
         private readonly DiscountFormAccess $formAccess,
-        private readonly SiteClock $clock,
+        private readonly DiscountFields $fields,
     ) {
     }
 
@@ -117,11 +115,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return [
             'id' => $series->getUuid(),
             'name' => $series->getName(),
-            'type' => $series->getType()->value,
-            'value' => $series->getType() === DiscountType::Percentage ? (string) $series->getValue() : number_format($series->getValue() / 100, 2, '.', ''),
-            ...DiscountConditionFields::of($series->getConditions()),
-            'validFrom' => $this->clock->write($series->getValidFrom()),
-            'validUntil' => $this->clock->write($series->getValidUntil()),
+            ...$this->fields->of($series),
             'forms' => $series->getForms(),
             'active' => $series->isActive(),
             'prefix' => $series->getPrefix(),
@@ -143,7 +137,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return [
             'id' => $series->getUuid(),
             'name' => $series->getName(),
-            'discount' => DiscountCodeUsage::discountLabel($series->getType(), $series->getValue(), $locale),
+            'discount' => $this->fields->label($series->getType(), $series->getValue(), $locale),
             'validUntil' => $series->getValidUntil()?->format(\DATE_ATOM),
             'codes' => $total,
             'used' => $used,

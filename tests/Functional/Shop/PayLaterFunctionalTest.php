@@ -38,8 +38,8 @@ final class PayLaterFunctionalTest extends ShopFunctionalTestCase
         self::assertInstanceOf(DeliveryWebhookSection::class, $section);
         self::assertSame(['pick_up', 'open', 'Damrak 1'], array_values(array_intersect_key((array) $section->sections($order->getSubmission())['delivery'], array_flip(['way', 'state', 'street']))));
         $export = $this->export();
-        self::assertStringContainsString('"1 × Classic · S TS-0";Collect;"To get ready"', $export);
-        self::assertStringContainsString('Jan;Bakker;jan@example.test;;"Damrak 1";"1012 AB";Amsterdam;No;', $export, 'The billing address stays beside the delivery address that has the same labels.');
+        self::assertStringContainsString('"1 × Classic · S TS-0",Collect,"To get ready"', $export);
+        self::assertStringContainsString('Jan,Bakker,jan@example.test,,"Damrak 1","1012 AB",Amsterdam,No,', $export, 'The billing address stays beside the delivery address that has the same labels.');
     }
 
     public function testWithoutThatAnOrderByTransferWaitsForItsMoney(): void

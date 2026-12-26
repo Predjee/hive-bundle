@@ -12,6 +12,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -24,6 +25,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     public function __construct(
         ManagerRegistry $registry,
         private readonly PaymentProviderRegistryInterface $providers,
+        private readonly SiteCurrency $site,
     ) {
         parent::__construct($registry, FormPaymentSettings::class);
     }
@@ -31,7 +33,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     #[\Override]
     public function settingsFor(FormInterface $form): PaymentSettings
     {
-        return $this->entry($form)?->getSettings() ?? PaymentSettings::defaultFor(array_keys($this->providers->enabled()));
+        return $this->entry($form)?->getSettings() ?? PaymentSettings::defaultFor(array_keys($this->providers->enabled()), $this->site->currency->code);
     }
 
     #[\Override]
@@ -56,20 +58,6 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;
-    }
-
-    #[\Override]
-    public function discountCodeCurrency(): ?string
-    {
-        /** @var list<string> $currencies */
-        $currencies = $this->createQueryBuilder('entry')
-            ->select('DISTINCT entry.settings.currency')
-            ->where('entry.settings.discountCodesEnabled = true')
-            ->setMaxResults(2)
-            ->getQuery()
-            ->getSingleColumnResult();
-
-        return \count($currencies) === 1 ? $currencies[0] : null;
     }
 
     #[\Override]

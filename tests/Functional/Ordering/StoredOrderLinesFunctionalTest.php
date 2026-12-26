@@ -64,7 +64,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $exporter = self::getContainer()->get(SubmissionCsvExporter::class);
         self::assertInstanceOf(SubmissionCsvExporter::class, $exporter);
         $rows = $exporter->rowsForSubmission($form, $submission);
-        self::assertSame('18,00', (string) $rows[0]['Total Paid']);
+        self::assertSame('18.00', (string) $rows[0]['Total Paid']);
 
         $payloads = self::getContainer()->get(WebhookPayloadBuilder::class);
         self::assertInstanceOf(WebhookPayloadBuilder::class, $payloads);

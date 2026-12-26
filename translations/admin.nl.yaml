@@ -122,6 +122,7 @@ yiggle_hive:
           tax_id: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het belastingnummer.'
           billing_country: 'Je verkoopt in het buitenland, maar het formulier heeft geen veld voor het land.'
         shop:
+          not_set_up: 'Er is nog niet ingevuld wie hier verkoopt. Tot je in de bedrijfsinstellingen je land kiest, bevatten prijzen de btw van Nederland.'
           missing_details: '{count, plural, one {In de bedrijfsinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de bedrijfsinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
           rate_missing: 'Er is nog geen {category, select, standard {hoog tarief} reduced {laag tarief} other {tweede laag tarief}} voor jouw land, dus prijzen met dat tarief bevatten geen belasting. Voeg het toe in de bedrijfsinstellingen.'
           rate_overridden: 'Je rekent voor {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} {rate}%, terwijl het officiële tarief {other}% is.'
@@ -725,8 +726,8 @@ yiggle_hive:
       all_statuses: 'Alle statussen'
       from: 'Ingediend vanaf'
       to: 'Ingediend tot en met'
-      min_total: 'Totaalbedrag vanaf (€)'
-      max_total: 'Totaalbedrag tot en met (€)'
+      min_total: 'Totaalbedrag vanaf ({currency})'
+      max_total: 'Totaalbedrag tot en met ({currency})'
       answers: 'Filter op antwoorden'
       answers_hint: 'Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen.'
       add_filter: 'Filter op veld toevoegen'
@@ -2089,7 +2090,7 @@ yiggle_hive:
       amount_percentage: Percentage
       amount_fixed: Bedrag
       minimum: 'Geldig vanaf een bedrag van'
-      minimum_info: 'Wat iemand minstens bestelt, zonder bezorgkosten. Leeg: altijd geldig.'
+      minimum_info: 'Wat iemand minstens bestelt, zonder bezorgkosten. Leeg: altijd geldig. Een formulier in een andere valuta neemt alleen percentages zonder minimum aan.'
       skips_surcharges: 'Geen korting op bezorgkosten'
       skips_surcharges_info: 'De korting gaat alleen over wat iemand bestelt.'
       discount_from: '{discount} vanaf {minimum}'

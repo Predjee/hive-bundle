@@ -43,6 +43,7 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleLink;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsMetadataFactory;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\SettingsScreenMetadataLoader;
@@ -235,7 +236,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new PaymentMailsSection(),
             new DiscountCodesSection($payment),
             new PaymentTextsSection(),
-            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class), new TaxQuoter()),
+            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class), new TaxQuoter(), new SiteCurrency()),
         ];
     }
 }

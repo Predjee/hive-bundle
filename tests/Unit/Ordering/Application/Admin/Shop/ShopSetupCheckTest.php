@@ -68,6 +68,11 @@ final class ShopSetupCheckTest extends TestCase
         self::assertEquals([ShopSetupIssue::rateChangeComing(TaxCategory::Standard, '21', '22', new \DateTimeImmutable('2027-04-01'))], $issues);
     }
 
+    public function testUntilTheBusinessSettingsAreSavedOnlyThatIsAsked(): void
+    {
+        self::assertEquals([ShopSetupIssue::notSetUp()], $this->check([], null)->issues());
+    }
+
     public function testWithoutInvoicesNoDetailIsMissing(): void
     {
         $issues = $this->check([], new ShopSettings(), invoices: false)->issues();
@@ -216,16 +221,16 @@ final class ShopSetupCheckTest extends TestCase
     /**
      * @param list<TaxRateEntry> $entries
      */
-    private function check(array $entries, ShopSettings $settings, bool $invoices = true): ShopSetupCheck
+    private function check(array $entries, ?ShopSettings $settings, bool $invoices = true): ShopSetupCheck
     {
         return new ShopSetupCheck(
             new readonly class($settings) implements ShopSettingsRepositoryInterface {
                 public function __construct(
-                    private ShopSettings $settings,
+                    private ?ShopSettings $settings,
                 ) {
                 }
 
-                public function find(): ShopSettings
+                public function find(): ?ShopSettings
                 {
                     return $this->settings;
                 }

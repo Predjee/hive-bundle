@@ -66,13 +66,13 @@ final class PaymentSettings
      *
      * @param list<string> $enabledProviders aliases of the payment providers enabled for the installation
      */
-    public static function defaultFor(array $enabledProviders): self
+    public static function defaultFor(array $enabledProviders, string $currency = 'EUR'): self
     {
         if (\count($enabledProviders) !== 1) {
-            return new self(PaymentMode::Offline);
+            return new self(PaymentMode::Offline, currency: $currency);
         }
 
-        return new self(PaymentMode::Online, $enabledProviders[0]);
+        return new self(PaymentMode::Online, $enabledProviders[0], $currency);
     }
 
     public function getPaymentMode(): PaymentMode

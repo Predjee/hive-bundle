@@ -93,14 +93,14 @@ final class InvoiceExportColumnsTest extends TestCase
                 self::CREDIT_NOTE => '',
                 self::DUE_DATE => '2027-03-15',
                 self::REFERENCE => 'RF18 0000 1',
-                self::OPEN => '18,00',
+                self::OPEN => '18.00',
             ],
             'paid' => [
                 self::INVOICE => '2027-00002',
                 self::CREDIT_NOTE => '',
                 self::DUE_DATE => '2027-03-15',
                 self::REFERENCE => 'RF18 0000 2',
-                self::OPEN => '0,00',
+                self::OPEN => '0.00',
             ],
             'online' => [
                 self::INVOICE => '2027-00003',

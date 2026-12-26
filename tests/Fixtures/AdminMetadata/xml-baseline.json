@@ -634,7 +634,14 @@
                     "type": "hive_discount_amount",
                     "required": true,
                     "defaultType": null,
-                    "options": [],
+                    "options": [
+                        {
+                            "name": "currency",
+                            "type": "string",
+                            "value": "EUR",
+                            "title": null
+                        }
+                    ],
                     "types": []
                 },
                 {
@@ -648,7 +655,14 @@
                     "type": "hive_money",
                     "required": false,
                     "defaultType": null,
-                    "options": [],
+                    "options": [
+                        {
+                            "name": "currency",
+                            "type": "string",
+                            "value": "EUR",
+                            "title": null
+                        }
+                    ],
                     "types": []
                 },
                 {

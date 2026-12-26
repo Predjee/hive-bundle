@@ -254,57 +254,8 @@
                     },
                     {
                         "name": "values",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "EUR",
-                                "type": null,
-                                "value": null,
-                                "title": "EUR"
-                            },
-                            {
-                                "name": "USD",
-                                "type": null,
-                                "value": null,
-                                "title": "USD"
-                            },
-                            {
-                                "name": "GBP",
-                                "type": null,
-                                "value": null,
-                                "title": "GBP"
-                            },
-                            {
-                                "name": "CHF",
-                                "type": null,
-                                "value": null,
-                                "title": "CHF"
-                            },
-                            {
-                                "name": "SEK",
-                                "type": null,
-                                "value": null,
-                                "title": "SEK"
-                            },
-                            {
-                                "name": "NOK",
-                                "type": null,
-                                "value": null,
-                                "title": "NOK"
-                            },
-                            {
-                                "name": "DKK",
-                                "type": null,
-                                "value": null,
-                                "title": "DKK"
-                            },
-                            {
-                                "name": "PLN",
-                                "type": null,
-                                "value": null,
-                                "title": "PLN"
-                            }
-                        ],
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\Hive\\\\Payment\\\\Infrastructure\\\\Sulu\\\\Settings\\\\CurrencyValuesProvider').getValues()",
                         "title": null
                     }
                 ],

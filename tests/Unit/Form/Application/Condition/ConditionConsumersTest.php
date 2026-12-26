@@ -93,7 +93,7 @@ final class ConditionConsumersTest extends TestCase
         self::assertSame('', $rows[0]['Email']);
         self::assertSame('', $rows[0]['People - Name']);
         self::assertSame('', $rows[0]['People - yiggle_hive.submission.csv.row_price']);
-        self::assertSame('10,00', $rows[0]['yiggle_hive.submission.csv.total_paid']);
+        self::assertSame('10.00', $rows[0]['yiggle_hive.submission.csv.total_paid']);
     }
 
     public function testEmailOmitsHiddenFieldsAndDoesNotUseHiddenRecipient(): void

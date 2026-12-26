@@ -22,7 +22,7 @@ final readonly class ConnectedPrice implements CatalogNumberInterface
     public function __construct(
         private ConnectedOffersInterface $offers,
         private TranslatorInterface $translator,
-        #[Autowire(param: 'yiggle_hive.catalog.currency')]
+        #[Autowire(param: 'yiggle_hive.currency')]
         private string $currency,
     ) {
     }

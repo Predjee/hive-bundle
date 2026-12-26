@@ -73,8 +73,8 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         $content = $this->client->getInternalResponse()->getContent();
         $lines = explode("\n", ltrim($content, "\xEF\xBB\xBF"));
-        $headers = str_getcsv($lines[0], ';', escape: '');
-        $values = str_getcsv($lines[1], ';', escape: '');
+        $headers = str_getcsv($lines[0], ',', escape: '');
+        $values = str_getcsv($lines[1], ',', escape: '');
 
         $column = array_search("'=Dangerous header", $headers, true);
         self::assertIsInt($column, 'The formula in the header is defused.');

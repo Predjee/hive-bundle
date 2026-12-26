@@ -64,10 +64,10 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
 
         $lines = array_slice(explode("\n", trim(ltrim((string) $this->client->getInternalResponse()->getContent(), "\xEF\xBB\xBF"))), 1);
         self::assertCount(self::SUBMISSIONS, $lines);
-        $references = array_map(static fn (string $line): string => str_getcsv($line, ';', escape: '\\')[1] ?? '', $lines);
+        $references = array_map(static fn (string $line): string => str_getcsv($line, ',', escape: '\\')[1] ?? '', $lines);
         self::assertCount(self::SUBMISSIONS, array_unique($references), 'Ties on the creation time neither repeat nor skip a submission.');
         foreach ($lines as $line) {
-            self::assertStringContainsString(';Paid;', $line, 'The latest payment of each submission is shown.');
+            self::assertStringContainsString(',Paid,', $line, 'The latest payment of each submission is shown.');
         }
     }
 

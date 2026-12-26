@@ -50,12 +50,12 @@ final class ExportDefinitionsFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         $lines = array_values(array_filter(explode("\n", ltrim($this->client->getInternalResponse()->getContent(), "\xEF\xBB\xBF"))));
-        $headers = array_map(strval(...), str_getcsv($lines[0], ';', escape: ''));
+        $headers = array_map(strval(...), str_getcsv($lines[0], ',', escape: ''));
         self::assertSame(['Full name', 'Shirt size', 'Diet'], \array_slice($headers, -3), 'A renamed question is one column under its newest label; a removed one comes last.');
 
         $rows = [];
         foreach (\array_slice($lines, 1) as $line) {
-            $row = array_combine($headers, str_getcsv($line, ';', escape: ''));
+            $row = array_combine($headers, str_getcsv($line, ',', escape: ''));
             $rows[(string) $row['Full name']] = $row;
         }
         self::assertSame([

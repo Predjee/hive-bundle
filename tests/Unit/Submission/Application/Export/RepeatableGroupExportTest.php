@@ -67,10 +67,10 @@ final class RepeatableGroupExportTest extends TestCase
         self::assertSame(['date', 'reference', 'total', 'total_excl_vat', 'vat', 'Team', 'People - Name', 'People - Age', 'People - row_price'], $exporter->buildHeaders($form));
         $rows = $exporter->rowsForSubmission($form, $submission);
         self::assertSame([
-            ['Blue', 'Ann', '30', '15,00'],
-            ['Blue', 'Bo', '8', '5,00'],
+            ['Blue', 'Ann', '30', '15.00'],
+            ['Blue', 'Bo', '8', '5.00'],
         ], array_map(static fn (array $row): array => [$row['Team'], $row['People - Name'], $row['People - Age'], $row['People - row_price']], $rows));
-        self::assertSame(['20,00', '20,00'], array_column($rows, 'total'));
+        self::assertSame(['20.00', '20.00'], array_column($rows, 'total'));
     }
 
     private function exporter(Form $form, Receipt $receipt): SubmissionCsvExporter

@@ -6,9 +6,8 @@ namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
-use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeUsage;
-use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Discount\UserInterface\DiscountFields;
 
 /**
  * A discount code as its form, the list of codes and the list of a series show it.
@@ -20,7 +19,7 @@ final readonly class DiscountCodeAnswers
     public function __construct(
         private DiscountCodeUsage $usage,
         private TranslatorInterface $translator,
-        private SiteClock $clock,
+        private DiscountFields $fields,
     ) {
     }
 
@@ -32,11 +31,7 @@ final readonly class DiscountCodeAnswers
         $data = [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
-            'type' => $code->getType()->value,
-            'value' => $code->getType() === DiscountType::Percentage ? (string) $code->getValue() : number_format($code->getValue() / 100, 2, '.', ''),
-            ...DiscountConditionFields::of($code->getConditions()),
-            'validFrom' => $this->clock->write($code->getValidFrom()),
-            'validUntil' => $this->clock->write($code->getValidUntil()),
+            ...$this->fields->of($code),
             'maxUses' => $code->usage()->maxUses(),
             'uses' => $code->usage()->uses(),
             'forms' => $code->getForms(),
@@ -87,7 +82,7 @@ final readonly class DiscountCodeAnswers
         return [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
-            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue(), $locale),
+            'discount' => $this->fields->label($code->getType(), $code->getValue(), $locale),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->usage()->maxUses() === null
                 ? (string) $code->usage()->uses()

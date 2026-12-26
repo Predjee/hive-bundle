@@ -30,6 +30,14 @@ final readonly class AppliedDiscount
     }
 
     /**
+     * An amount means something in one currency only, a percentage in every one.
+     */
+    public function needsCurrency(): bool
+    {
+        return $this->type === DiscountType::Fixed || $this->conditions->minimumMinor > 0;
+    }
+
+    /**
      * Percentages round half up on what is covered; the discount never exceeds that.
      */
     public function amountFor(int $totalMinor): int

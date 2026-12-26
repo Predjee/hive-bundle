@@ -41,6 +41,7 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentMoneySection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\CurrencyValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
@@ -158,6 +159,10 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->public();
     $services->set(PaymentProviderValuesProvider::class)
+        ->autowire()
+        ->public();
+
+    $services->set(CurrencyValuesProvider::class)
         ->autowire()
         ->public();
     $services->set(FixedAmountTaxValuesProvider::class)

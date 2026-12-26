@@ -37,6 +37,7 @@ use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentUrls;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\CurrencyValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
@@ -112,6 +113,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Payment\\Infrastructure\\Sulu\\', '../../src/Payment/Infrastructure/Sulu/');
         $services->get(PaymentProviderValuesProvider::class)->public();
+        $services->get(CurrencyValuesProvider::class)->public();
         $services->get(FixedAmountTaxValuesProvider::class)->public();
     }
 

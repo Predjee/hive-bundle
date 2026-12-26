@@ -122,6 +122,7 @@ yiggle_hive:
           tax_id: 'You sell to businesses, but the form has no tax number field.'
           billing_country: 'You sell abroad, but the form has no country field.'
         shop:
+          not_set_up: 'Nobody filled in yet who sells here. Until you choose your country in the business settings, prices contain the VAT of the Netherlands.'
           missing_details: '{count, plural, one {The business settings still lack one business detail for invoices.} other {The business settings still lack # business details for invoices.}}'
           rate_missing: 'There is no {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} for your country yet, so prices at it carry no tax. Add it in the business settings.'
           rate_overridden: 'You charge {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} at {rate}%, where the official rate is {other}%.'
@@ -725,8 +726,8 @@ yiggle_hive:
       all_statuses: 'All statuses'
       from: 'Submitted from'
       to: 'Submitted up to and including'
-      min_total: 'Total from (€)'
-      max_total: 'Total up to and including (€)'
+      min_total: 'Total from ({currency})'
+      max_total: 'Total up to and including ({currency})'
       answers: 'Filter on answers'
       answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
       add_filter: 'Add a field filter'
@@ -2089,7 +2090,7 @@ yiggle_hive:
       amount_percentage: Percentage
       amount_fixed: Amount
       minimum: 'Counts from an amount of'
-      minimum_info: 'The least somebody orders, without delivery. Empty: always.'
+      minimum_info: 'The least somebody orders, without delivery. Empty: always. A form in another currency takes only percentages without a minimum.'
       skips_surcharges: 'No discount on delivery'
       skips_surcharges_info: 'The discount only covers what somebody orders.'
       discount_from: '{discount} from {minimum}'

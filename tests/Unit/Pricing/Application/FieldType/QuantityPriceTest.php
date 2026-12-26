@@ -15,13 +15,13 @@ final class QuantityPriceTest extends TestCase
     {
         $price = new QuantityPrice();
         $config = [
-            'price' => '15,10',
+            'price' => '15.10',
             'maxQuantity' => 5,
         ];
 
         self::assertSame(4530, self::total($price->priceItems($config, 3, self::euro())));
         self::assertSame(4530, self::total($price->priceItems($config, '3', self::euro())));
-        self::assertSame('3 × 15,10', $price->receiptDescription($config, 3, self::euro()));
+        self::assertSame('3 × 15.10', $price->receiptDescription($config, 3, self::euro()));
     }
 
     public function testThePriceFollowsTheMinorUnitOfTheCurrency(): void
@@ -33,7 +33,7 @@ final class QuantityPriceTest extends TestCase
         ];
 
         self::assertSame(3000, self::total($price->priceItems($config, 2, Currency::of('JPY'))));
-        self::assertSame('2 × 1.500', $price->receiptDescription($config, 2, Currency::of('JPY')));
+        self::assertSame('2 × 1,500', $price->receiptDescription($config, 2, Currency::of('JPY')));
         self::assertSame(2500, self::total($price->priceItems([
             'price' => '1.25',
         ], 2, Currency::of('KWD'))));

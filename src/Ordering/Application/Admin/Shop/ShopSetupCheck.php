@@ -48,16 +48,35 @@ final readonly class ShopSetupCheck
      */
     public function issues(?PaymentSettings $form = null, ?Sales $sales = null, ?array $categories = null, bool $sendsInvoices = false): array
     {
-        $settings = $this->settings->find() ?? new ShopSettings();
-        $missing = ShopSettingsSummaries::missingDetails($settings);
-        $issues = $this->invoices && $missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $sendsInvoices))
-            ? [ShopSetupIssue::missingDetails($missing)]
-            : [];
-        if (! $settings->tax()->chargesTax() || $categories === []) {
-            return $issues;
+        $settings = $this->settings->find();
+        if ($settings === null) {
+            return $categories === [] && ! $sendsInvoices ? [] : [ShopSetupIssue::notSetUp()];
         }
+        $invoiced = $form === null || ($form->getPaymentMode() === PaymentMode::Online && $sendsInvoices);
 
-        $issues = [...$issues, ...self::salesIssues($settings, $sales), ...$this->rateIssues($settings->business()->country(), $categories)];
+        return [...($invoiced ? $this->detailIssues($settings) : []), ...$this->taxIssues($settings, $sales, $categories)];
+    }
+
+    /**
+     * @return list<ShopSetupIssue>
+     */
+    private function detailIssues(ShopSettings $settings): array
+    {
+        $missing = $this->invoices ? ShopSettingsSummaries::missingDetails($settings) : [];
+
+        return $missing === [] ? [] : [ShopSetupIssue::missingDetails($missing)];
+    }
+
+    /**
+     * @param list<TaxCategory>|null $categories
+     * @return list<ShopSetupIssue>
+     */
+    private function taxIssues(ShopSettings $settings, ?Sales $sales, ?array $categories): array
+    {
+        if (! $settings->tax()->chargesTax() || $categories === []) {
+            return [];
+        }
+        $issues = [...self::salesIssues($settings, $sales), ...$this->rateIssues($settings->business()->country(), $categories)];
         $differences = \count($this->officialRates?->open() ?? []);
 
         return $differences > 0 ? [...$issues, ShopSetupIssue::officialRatesDiffer($differences)] : $issues;

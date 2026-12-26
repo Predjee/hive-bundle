@@ -85,7 +85,7 @@ final readonly class InvoiceExportColumns implements SubmissionExportColumnsInte
         return [
             $dueDateHeader => $request->getDueDate()?->format('Y-m-d') ?? '',
             $referenceHeader => $request->getPaymentReference() ?? '',
-            $openHeader => $open === null ? '' : new ExportAmount($open->minor, Currency::of($open->currency))->format(),
+            $openHeader => $open === null ? '' : new ExportAmount($open->minor, Currency::of($open->currency))->text(),
         ];
     }
 

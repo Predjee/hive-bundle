@@ -10,6 +10,7 @@ use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 
 /**
  * Keys start with "fw:", so they never collide with editor field names.
@@ -32,6 +33,7 @@ final readonly class DiscountResolver
         private ClockInterface $clock = new NativeClock(),
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
         private ?DiscountHolderInterface $holder = null,
+        private SiteCurrency $site = new SiteCurrency(),
     ) {
     }
 
@@ -61,12 +63,19 @@ final readonly class DiscountResolver
         return null;
     }
 
+    /**
+     * An amount is in the currency of the site, so a form in another one takes percentages only.
+     */
     public function usable(FormInterface $form, string $code): ?AppliedDiscount
     {
         $discount = $this->codes?->findByCode($code);
         $now = $this->clock->now();
+        if ($discount === null || ! $discount->isUsableFor($form->getUuid(), \DateTimeImmutable::createFromInterface($now), $this->holder?->id())) {
+            return null;
+        }
+        $applied = $discount->toApplied();
 
-        return $discount !== null && $discount->isUsableFor($form->getUuid(), \DateTimeImmutable::createFromInterface($now), $this->holder?->id()) ? $discount->toApplied() : null;
+        return $applied->needsCurrency() && $this->paymentSettings?->settingsFor($form)->getCurrency() !== $this->site->currency->code ? null : $applied;
     }
 
     /**

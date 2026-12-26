@@ -75,8 +75,9 @@ the amounts. Invoices always show the full breakdown.
 Prices are entered including tax by default. A form for consumers only keeps *Prices are entered excluding tax* under
 *Advanced* in the field's settings.
 
-VAT is calculated per receipt line and rounded half up to whole minor units. The **currency** is set per form (EUR by
-default).
+VAT is calculated per receipt line and rounded half up to whole minor units. The **currency** is set per form and starts
+as the one of the site (`currency` in the [configuration](configuration.md)). A discount code with an amount, or from an amount, counts in forms in the
+currency of the site only.
 
 ## What is sold, who buys and where
 

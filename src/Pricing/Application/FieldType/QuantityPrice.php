@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\QuantityRange;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
@@ -38,7 +39,7 @@ final readonly class QuantityPrice implements FieldPriceInterface
             return null;
         }
 
-        return \sprintf('%d × %s', $quantity, number_format((float) $currency->toDecimal($this->unitMinor($config, $currency)), $currency->fractionDigits, ',', '.'));
+        return \sprintf('%d × %s', $quantity, new MoneyFormatter()->amount($this->unitMinor($config, $currency), $currency, \Locale::getDefault()));
     }
 
     #[\Override]

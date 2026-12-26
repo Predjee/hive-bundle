@@ -69,8 +69,8 @@ final class SalesReportFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         $file = $this->client->getInternalResponse()->getContent();
         self::assertStringContainsString('"Order number"', $file);
-        self::assertStringContainsString('14,88;3,12;18,00;EUR;Online', $file);
-        self::assertStringContainsString('9,17;0,83;10,00;EUR;Online', $file);
+        self::assertStringContainsString('14.88,3.12,18.00,EUR,Online', $file);
+        self::assertStringContainsString('9.17,0.83,10.00,EUR,Online', $file);
         self::assertStringNotContainsString('ann@example.test', $file);
     }
 

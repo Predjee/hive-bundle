@@ -22,6 +22,7 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\AdminFormScreens;
+use Yiggle\Hive\Shared\Application\Money\SiteCurrency;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Metadata\FormSchema;
@@ -164,7 +165,7 @@ final class AdminMetadataParityTest extends TestCase
 
     private function formLoader(TranslatorInterface $translator = new IdentityTranslator()): SettingsScreenMetadataLoader
     {
-        $forms = [new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
+        $forms = [new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new SiteCurrency()))];
 
         return new SettingsScreenMetadataLoader(
             [new AdminFormScreens(new ServiceLocator(array_combine(

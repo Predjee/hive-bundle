@@ -10,6 +10,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Processing\Application\Monitoring\Signal;
 use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -30,6 +31,8 @@ final class OfficialTaxRateCheckFunctionalTest extends FunctionalTestCase
 
     public function testAnAnnouncedStandardRateIsShownAndCanBeTakenOver(): void
     {
+        $this->em->persist(new ShopSettings());
+        $this->em->flush();
         $next = new \DateTimeImmutable('first day of january next year');
         $this->source([
             new OfficialTaxRate('NL', OfficialRateType::Standard, 2100, new \DateTimeImmutable('2012-10-01')),

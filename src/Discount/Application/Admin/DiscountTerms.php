@@ -8,6 +8,7 @@ use Yiggle\Hive\Discount\Application\Admin\Input\DiscountTermsInput;
 use Yiggle\Hive\Discount\Domain\Model\DiscountConditions;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
  * @internal
@@ -31,7 +32,7 @@ final readonly class DiscountTerms
     /**
      * @throws InvalidDiscountCode
      */
-    public static function fromInput(DiscountTermsInput $input, SiteClock $clock): self
+    public static function fromInput(DiscountTermsInput $input, SiteClock $clock, Currency $currency): self
     {
         $type = $input->type ?? DiscountType::Percentage;
         $validFrom = self::moment('validFrom', $input->validFrom, $clock);
@@ -40,18 +41,17 @@ final readonly class DiscountTerms
             throw InvalidDiscountCode::at('validUntil', 'yiggle_hive.commerce.discount_codes.until_before_from');
         }
 
-        return new self($type, self::value($type, $input->value), self::conditions($input), $validFrom, $validUntil, $input->forms());
+        return new self($type, self::value($type, $input->value, $currency), self::conditions($input, $currency), $validFrom, $validUntil, $input->forms());
     }
 
     /**
-     * The editor enters a percentage or an amount in the currency; a fixed amount is kept in minor units.
+     * A percentage, or an amount in the currency of the site; that is kept in minor units.
      *
      * @throws InvalidDiscountCode
      */
-    private static function value(DiscountType $type, mixed $entered): int
+    private static function value(DiscountType $type, mixed $entered, Currency $currency): int
     {
-        $amount = is_numeric($entered) ? (float) $entered : 0.0;
-        $value = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
+        $value = $type === DiscountType::Percentage ? (int) round(is_numeric($entered) ? (float) $entered : 0.0) : $currency->toMinor($entered);
         if ($value <= 0 || ($type === DiscountType::Percentage && $value > 100)) {
             throw InvalidDiscountCode::at('value', 'yiggle_hive.commerce.discount_codes.invalid_value');
         }
@@ -62,14 +62,14 @@ final readonly class DiscountTerms
     /**
      * @throws InvalidDiscountCode
      */
-    private static function conditions(DiscountTermsInput $input): DiscountConditions
+    private static function conditions(DiscountTermsInput $input, Currency $currency): DiscountConditions
     {
-        $minimum = is_numeric($input->minimum) ? (float) $input->minimum : 0.0;
+        $minimum = $currency->toMinor($input->minimum);
         if ($minimum < 0) {
             throw InvalidDiscountCode::at('minimum', 'yiggle_hive.commerce.discount_codes.invalid_minimum');
         }
 
-        return new DiscountConditions((int) round($minimum * 100), $input->skipsSurcharges !== true);
+        return new DiscountConditions($minimum, $input->skipsSurcharges !== true);
     }
 
     private static function moment(string $property, ?string $value, SiteClock $clock): ?\DateTimeImmutable

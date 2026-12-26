@@ -42,7 +42,7 @@ use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 trait BuildsSubmissionMailer
 {
     /**
-     * @param iterable<MailContextProviderInterface|MailVariablesInterface> $contextProviders
+     * @param iterable<MailContextProviderInterface|MailVariablesInterface>|null $contextProviders null for the total only
      * @param iterable<MailAttachmentProviderInterface> $attachmentProviders
      */
     private static function submissionMailer(
@@ -55,12 +55,13 @@ trait BuildsSubmissionMailer
         PriceCalculatorInterface $priceCalculator,
         ?FileStorageInterface $files = null,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
-        iterable $contextProviders = [new TotalMailContextProvider()],
+        ?iterable $contextProviders = null,
         iterable $attachmentProviders = [],
         ?MailDocumentsInterface $documents = null,
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
+        $contextProviders ??= [new TotalMailContextProvider($locale)];
         $variables = new MailVariableBuilder(new MailAnswerText($fieldValueMapper, $translator), array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailVariablesInterface));
 
         return new SubmissionMailer(

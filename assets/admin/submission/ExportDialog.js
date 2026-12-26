@@ -7,7 +7,7 @@ import { emptyFilter, exportQuery, isComplete } from './exportQuery';
 import classes from './ExportDialog.scss';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
+const t = (key, parameters) => translate(`yiggle_hive.submission.export.${key}`, parameters);
 
 const ID = 'hive-export';
 
@@ -84,8 +84,8 @@ function ExportSettings({ options, values, set, periodValid }) {
       h(TextField, { id: `${ID}-to`, label: t('to'), type: 'date', value: values.to, invalid: !periodValid, error: periodValid ? null : t('period_invalid'), onChange: set.to })),
     options.hasPayment
       ? h('div', { className: classes.pair },
-        h(TextField, { id: `${ID}-min`, label: t('min_total'), type: 'number', value: values.minTotal, onChange: set.minTotal }),
-        h(TextField, { id: `${ID}-max`, label: t('max_total'), type: 'number', value: values.maxTotal, onChange: set.maxTotal }))
+        h(TextField, { id: `${ID}-min`, label: t('min_total', { currency: options.currency }), type: 'number', value: values.minTotal, onChange: set.minTotal }),
+        h(TextField, { id: `${ID}-max`, label: t('max_total', { currency: options.currency }), type: 'number', value: values.maxTotal, onChange: set.maxTotal }))
       : null,
     h('fieldset', { className: classes.group, 'aria-describedby': `${ID}-answers-hint` },
       h(FieldLabel, { as: 'legend' }, t('answers')),

@@ -84,7 +84,7 @@ car](catalog/examples.md#parts-that-fit-a-car).
    [business settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
 2. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
    remove questions like on any form.
-3. On *Payment*, choose how visitors pay. The currency has to be the shop's.
+3. On *Payment*, choose how visitors pay. The currency is the one of the [site](configuration.md); leave it.
 4. Set the status to *Online*. The cart now has a *Checkout* button.
 
 Make one checkout per language; a visitor gets the one in their language, else another that is online, with the products in their own

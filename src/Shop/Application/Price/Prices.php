@@ -39,7 +39,7 @@ final readonly class Prices
         private ClockInterface $clock,
         private OfferChangesInterface $offers,
         private ItemFeedsInterface $feeds,
-        #[Autowire(param: 'yiggle_hive.catalog.currency')]
+        #[Autowire(param: 'yiggle_hive.currency')]
         string $currency,
     ) {
         $this->currency = Currency::of($currency);
