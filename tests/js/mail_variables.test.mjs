@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generalVariables, groupedVariables, insertAt, mailVariables, setFieldTypes } from '../../assets/admin/notification/mail/mailVariables.js';
+import { generalVariables, groupedVariables, mailVariables, setFieldTypes } from '../../assets/admin/notification/mail/mailVariables.js';
+import { insertAt } from '../../assets/admin/shared/insertAt.js';
 
 setFieldTypes({ content_block: { answers: false, rows: false }, repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
 

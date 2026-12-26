@@ -17,6 +17,7 @@ final readonly class FormThemeHooks implements ThemeHooksInterface
      * Part of the documented markup contract.
      */
     private const array HOOKS = [
+        'output' => 'hive-output',
         'later' => 'hive-later',
         'later_row' => 'hive-later__row',
         'card' => 'hive-card',

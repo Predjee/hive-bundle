@@ -55,6 +55,7 @@ final class PriceFieldTypesOfferedTest extends IntegrationTestCase
         foreach (self::PRICE_TYPES as $type) {
             self::assertSame('false', $offered[$type] ?? null, $type);
         }
+        self::assertSame('true', $offered[CoreFieldType::CALCULATION], 'A result is useful without a price.');
         self::assertSame('true', $offered[CoreFieldType::TEXT]);
     }
 

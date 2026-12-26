@@ -1,6 +1,7 @@
 // Plain functions without React or Sulu, so node tests cover them. A moved field keeps its object, so its uuid, name
 // and unknown keys survive a save.
 
+import { renameInFormulas } from './formulas.js';
 import { fieldsOf } from './builderState.js';
 import { fieldAt, nameOf, refersTo, textOf, uses } from './fieldParts.js';
 import { nameFromLabel } from './fieldNames.js';
@@ -119,7 +120,7 @@ export function updateField(state, index, key, value, followLabel = false) {
 
   return {
     ...state,
-    steps: replaceAt(state.steps, state.selectedStep, { ...step, fields: replaceAt(fieldsOf(step), index, updated) }),
+    steps: renameInFormulas(replaceAt(state.steps, state.selectedStep, { ...step, fields: replaceAt(fieldsOf(step), index, updated) }), nameOf(field), nameOf(updated)),
   };
 }
 

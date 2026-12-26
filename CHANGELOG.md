@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Calculations in a form.** Square metres, nights or the number of packs, worked out while somebody types and again on the server, also per row of a group and
+  with a price per unit. Work something out your own way with `CalculatedFieldTypeInterface`.
 - **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
   everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
   another system come in with `BuyerGroupsInterface`. When you enter an order for a customer, you choose above the cart whose prices they pay.

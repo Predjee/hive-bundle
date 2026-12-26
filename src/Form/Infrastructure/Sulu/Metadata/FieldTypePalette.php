@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\CalculatedFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
@@ -28,7 +29,7 @@ final readonly class FieldTypePalette
     /**
      * Tag on every field type with the `icon` and `category` the builder palette shows, whether it adds a price, and
      * whether the palette offers it: a type with price settings only while the installation offers prices, never
-     * depending on the form, because a price field is what makes a free form cost money, and what the site knows only
+     * depending on the form, because a price field is what makes a free form cost money (a calculation is useful without), and what the site knows only
      * while something tells it.
      */
     public const string PRESENTATION_TAG = 'hive_builder';
@@ -105,7 +106,7 @@ final readonly class FieldTypePalette
             return $this->fieldFactory->hasKnownAnswers($locale);
         }
 
-        return $this->payments->offersPrices() || ! self::declaresPricePart($handler->getSuluProperties());
+        return $this->payments->offersPrices() || $handler instanceof CalculatedFieldTypeInterface || ! self::declaresPricePart($handler->getSuluProperties());
     }
 
     /**

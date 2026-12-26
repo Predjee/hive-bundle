@@ -1,7 +1,7 @@
 import React from 'react';
 import { Input } from 'sulu-admin-bundle/components';
 import VariablePicker from './VariablePicker';
-import { insertAt } from './mailVariables';
+import { insertAt } from '../../shared/insertAt';
 import classes from './MailSubjectField.scss';
 
 const h = React.createElement;

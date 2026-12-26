@@ -28,6 +28,7 @@ final class FieldTypePartsTest extends KernelTestCase
 
         self::assertSame([
             RatingFieldTypeHandler::KEY,
+            CoreFieldType::CALCULATION,
             CoreFieldType::CHECKBOX_WITH_PRICE,
             CoreFieldType::CHOICE_WITH_PRICE,
             CoreFieldType::QUANTITY_WITH_PRICE,

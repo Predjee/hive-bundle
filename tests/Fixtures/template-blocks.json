@@ -424,6 +424,7 @@
         "hive_describedby",
         "hive_condition_row_attributes",
         "hive_known_answer_row",
+        "hive_calculation_widget",
         "form_row",
         "form_label_content",
         "form_label",

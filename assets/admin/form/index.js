@@ -4,6 +4,7 @@ import StepsBuilder from './builder/StepsBuilder';
 import ConditionBlockPreviewTransformer from './ConditionBlockPreviewTransformer';
 import MoneyBlockPreviewTransformer from './MoneyBlockPreviewTransformer';
 import ConditionBuilder from './ConditionBuilder';
+import FormulaField from './FormulaField';
 import CopyFormToolbarAction from './CopyFormToolbarAction';
 import FormPreviewToolbarAction from './FormPreviewToolbarAction';
 import FormSaveBarToolbarAction from './FormSaveBarToolbarAction';
@@ -21,6 +22,7 @@ import FormVersionsToolbarAction from './versions/FormVersionsToolbarAction';
 
 export function registerForm() {
   fieldRegistry.add('hive_condition', ConditionBuilder);
+  fieldRegistry.add('hive_formula', FormulaField);
   fieldRegistry.add('hive_uuid', UuidField);
   fieldRegistry.add('hive_option_capacity', OptionCapacityField);
   fieldRegistry.add('hive_steps_builder', StepsBuilder);

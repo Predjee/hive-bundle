@@ -10,6 +10,7 @@
         "Yiggle\\Hive\\Form\\Application\\Publishing\\PublishBlockerInterface",
         "Yiggle\\Hive\\Form\\Application\\Url\\SubmissionFlowQuery",
         "Yiggle\\Hive\\Form\\Application\\Validation\\FormDefinitionCheckInterface",
+        "Yiggle\\Hive\\Form\\Domain\\Calculation\\CalculationSettings",
         "Yiggle\\Hive\\Form\\Domain\\FieldType\\QuantityRange",
         "Yiggle\\Hive\\Form\\Domain\\Mail\\StatusMail",
         "Yiggle\\Hive\\Form\\Domain\\Model\\Field",

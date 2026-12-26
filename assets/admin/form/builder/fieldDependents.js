@@ -2,6 +2,7 @@
 // Sulu, so node tests cover it.
 
 import { fieldsOf } from './builderState.js';
+import { calculationsWith } from './formulas.js';
 import { fieldAt, labelOf, listOf, nameOf, rulesOf, textOf, unique, uses } from './fieldParts.js';
 
 // The mails and the settings in each that can use a field: variables in subjects and texts, rules and the
@@ -28,7 +29,8 @@ export function fieldDeleteImpact(steps, at, mail = null) {
 
   const dependents = unique(Array.from(conditionOwners(steps))
     .filter((owner) => !(owner.step === at.step && owner.field === at.field) && uses(owner.conditions, reference))
-    .map((owner) => owner.label));
+    .map((owner) => owner.label)
+    .concat(calculationsWith(steps, reference.name)));
 
   return { dependents, mails: mailsUsing(mail, reference), prefill: textOf(field.prefillParam) };
 }

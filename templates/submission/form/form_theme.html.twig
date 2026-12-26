@@ -26,6 +26,11 @@
     <template{{ block('hive_condition_row_attributes') }} data-hive-condition-value="{{ form.vars.data|default([])|json_encode|e('html_attr') }}"></template>
 {%- endblock -%}
 
+{#- What the site works out itself. `calculation.steps` is the formula for the script, `result_text` the answer without it. -#}
+{%- block hive_calculation_widget -%}
+    <output class="{{ hive_class('output', attr.class|default('')) }}" id="{{ id }}" name="{{ full_name }}" data-controller="yiggle--hive-bundle--calculation" data-yiggle--hive-bundle--calculation-sum-value="{{ calculation|json_encode|e('html_attr') }}"{% if result is not null %} data-value="{{ result }}"{% endif %}{% if attr['data-action'] is defined %} data-action="{{ attr['data-action'] }}"{% endif %}>{{ result_text ?? '–' }}</output>
+{%- endblock -%}
+
 {%- block form_row -%}
     {%- if compound -%}
         {%- for child in form -%}

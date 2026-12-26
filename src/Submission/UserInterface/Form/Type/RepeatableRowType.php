@@ -38,7 +38,7 @@ final class RepeatableRowType extends AbstractType
     {
         $rowFieldConfigs = array_values(array_filter(\is_array($options['row_fields_config']) ? $options['row_fields_config'] : [], \is_array(...)));
         $full = $options['full_options'];
-        $definitions = $this->addFields($builder, $rowFieldConfigs, $full);
+        $definitions = $this->addFields($builder, $rowFieldConfigs, $full, $options['condition_context'] instanceof ConditionContext ? $options['condition_context']->answers : []);
 
         $context = $options['condition_context'];
         $step = $options['condition_step'];
@@ -93,10 +93,11 @@ final class RepeatableRowType extends AbstractType
      * @param FormBuilderInterface<mixed> $builder
      * @param list<array<string, mixed>> $rowFieldConfigs
      * @param array<string, list<string>> $full full option values per row field name
+     * @param array<string, mixed> $answers those outside the row
      *
      * @return array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, array<string, mixed>}> per field name its form type, options and config
      */
-    private function addFields(FormBuilderInterface $builder, array $rowFieldConfigs, array $full): array
+    private function addFields(FormBuilderInterface $builder, array $rowFieldConfigs, array $full, array $answers): array
     {
         $definitions = [];
         foreach ($rowFieldConfigs as $fieldConfig) {
@@ -106,7 +107,7 @@ final class RepeatableRowType extends AbstractType
             }
             $name = (string) ($fieldConfig['name'] ?? '');
             [$symfonyType, $opts] = $field;
-            $opts = $this->fullOptions->labelAndRefuse($opts, $full[$name] ?? []);
+            $opts = $this->fullOptions->labelAndRefuse($this->websiteFields->calculated((string) $fieldConfig['type'], $opts, $answers), $full[$name] ?? []);
             $definitions[$name] = [$symfonyType, $opts, $fieldConfig];
             $builder->add($name, $symfonyType, $this->fullOptions->disable($opts, $full[$name] ?? []));
         }

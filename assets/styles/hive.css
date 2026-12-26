@@ -360,6 +360,14 @@
        Inputs (Bootstrap-safe)
        ========================================================================== */
 
+    .hive-shell .hive-output {
+        display: block;
+        padding-block: 0.5rem;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
     .hive-shell .hive-input {
         width: 100%;
         min-height: 52px;

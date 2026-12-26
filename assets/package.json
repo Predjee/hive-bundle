@@ -6,6 +6,11 @@
   "type": "module",
   "symfony": {
     "controllers": {
+      "calculation": {
+        "main": "controllers/submission/calculation_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "condition": {
         "main": "controllers/submission/condition_controller.js",
         "fetch": "lazy",

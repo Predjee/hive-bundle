@@ -83,14 +83,6 @@ export function groupedVariables(variables, generalTitle) {
   return Array.from(groups, ([title, members]) => ({ title, variables: members }));
 }
 
-export function insertAt(value, insertion, start, end) {
-  const text = value ?? '';
-  const from = Number.isInteger(start) ? start : text.length;
-  const to = Number.isInteger(end) ? end : from;
-
-  return { value: text.slice(0, from) + insertion + text.slice(to), cursor: from + insertion.length };
-}
-
 // Repeat block markers ({{#…}}, {{/…}}) stay text.
 const SIMPLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+(?:\|[^{}<>]*)?)\s*\}\}/g;
 const CHIP = /<span data-hive-variable="[^"]*">[^<]*<\/span>/g;

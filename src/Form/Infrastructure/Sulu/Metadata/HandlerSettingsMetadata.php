@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Form\Domain\FieldType\CalculatedFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
@@ -49,7 +50,7 @@ final readonly class HandlerSettingsMetadata
     {
         $handler instanceof KnownAnswerFieldTypeInterface
             ? $this->settings->addKnownAnswer($fieldType, $this->optionSources->labels($locale, true), $locale)
-            : $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
+            : $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers(), ! $handler instanceof CalculatedFieldTypeInterface);
     }
 
     /**

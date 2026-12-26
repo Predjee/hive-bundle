@@ -4,6 +4,7 @@ import { sourceKey } from '../conditionSources.js';
 import { conditionStatuses } from './conditionStatus.js';
 import { fieldsOf, rowFieldsOf } from './builderState.js';
 import { rowFieldsSchema } from './builderRows.js';
+import { earlierNames, formulaProblem } from './formulas.js';
 
 const OPPOSITES = [['is_filled', 'is_empty'], ['is_checked', 'is_not_checked']];
 
@@ -45,6 +46,10 @@ export function definitionProblems(steps, types, fieldTypes) {
         roles.add(role);
       }
 
+      if (isBrokenCalculation(list, field, { step: stepIndex, field: fieldIndex })) {
+        add('broken_formula', fieldIndex);
+      }
+
       if (!rowFieldsSchema(types, field?.type)) {
         return;
       }
@@ -54,6 +59,9 @@ export function definitionProblems(steps, types, fieldTypes) {
       }
       duplicateNames(rows).forEach((row) => add('duplicate_name', fieldIndex, row, { name: textOf(rows[row]?.name) }));
       rows.forEach((row, rowIndex) => {
+        if (isBrokenCalculation(list, row, { step: stepIndex, field: fieldIndex, row: rowIndex })) {
+          add('broken_formula', fieldIndex, rowIndex);
+        }
         fieldProblems(row, (option) => isBroken(stepIndex, fieldIndex, rowIndex, option)).forEach(([kind, extra]) => add(kind, fieldIndex, rowIndex, extra));
       });
     });
@@ -83,6 +91,9 @@ function fieldProblems(field, isBroken) {
 
   return problems;
 }
+
+const isBrokenCalculation = (steps, field, at) =>
+  field?.type === 'calculation' && formulaProblem(field.formula, earlierNames(steps, at).map(({ name }) => name)) !== null;
 
 // Like the server's per-step (and per-group) name check.
 function duplicateNames(fields) {

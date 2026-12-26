@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\Form\FormTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\CalculatedFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
@@ -75,5 +76,33 @@ final readonly class WebsiteFieldOptions
         ]);
 
         return [$website->getSymfonyType(), $options];
+    }
+
+    /**
+     * A field the site answers itself shows the answer it has now, and is not asked.
+     *
+     * @param array<string, mixed>                $options
+     * @param array<string, array<string, mixed>> $answers
+     *
+     * @return array<string, mixed>
+     */
+    public function calculated(string $type, array $options, array $answers, mixed $result = null): array
+    {
+        if (! $this->registry->get($type) instanceof CalculatedFieldTypeInterface) {
+            return $options;
+        }
+        $options = [
+            ...$options,
+            'required' => false,
+            'disabled' => true,
+        ];
+        if ($result !== null) {
+            $options['data'] = $result;
+        }
+
+        return is_a($this->websiteTypes->get($type)->getSymfonyType(), CalculationType::class, true) ? [
+            ...$options,
+            'answers' => $answers,
+        ] : $options;
     }
 }

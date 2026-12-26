@@ -257,6 +257,7 @@ stay auto-escaped.
 | `choice` | `hive-selection-card` |
 | `choice_input` | `hive-selection-input` |
 | `choice_label` | `hive-selection-label` |
+| `output` | `hive-output` |
 | `later` | `hive-later` |
 | `later_row` | `hive-later__row` |
 | `actions` | `hive-actions` |

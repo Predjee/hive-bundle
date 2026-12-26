@@ -41,14 +41,14 @@ final readonly class FieldSettingsMetadata
     ) {
     }
 
-    public function addCommon(FormMetadata $typeForm, string $locale, bool $takesInput): void
+    public function addCommon(FormMetadata $typeForm, string $locale, bool $takesInput, bool $isAsked = true): void
     {
         $width = $this->select('width', 'yiggle_hive.form.field.width', self::WIDTHS, $locale, 12, translateTitles: false);
         $typeForm->addItem($width);
 
         $labels = [
             'name' => 'yiggle_hive.form.field.name',
-            'label' => $takesInput ? 'yiggle_hive.form.field.question' : 'yiggle_hive.form.field.label',
+            'label' => $takesInput && $isAsked ? 'yiggle_hive.form.field.question' : 'yiggle_hive.form.field.label',
         ];
         foreach ($labels as $name => $labelKey) {
             $typeForm->addItem($this->requiredText($name, $labelKey, $locale));
@@ -57,7 +57,7 @@ final readonly class FieldSettingsMetadata
         if (! $takesInput) {
             return;
         }
-        foreach (self::INPUT_CHECKBOXES as $name => $labelKey) {
+        foreach (\array_slice(self::INPUT_CHECKBOXES, $isAsked ? 0 : 1) as $name => $labelKey) {
             $typeForm->addItem($this->checkbox($name, $labelKey, $locale, 4));
         }
     }

@@ -321,6 +321,7 @@ yiggle_hive:
         duplicate_role: 'Veld "{field}" wordt voor dezelfde gegevens gebruikt als een eerder veld. Kies "Gebruikt voor" bij maar één veld.'
         duplicate_name_in_group: 'Twee velden in de groep "{field}" hebben de naam "{name}". Elk veld heeft een eigen naam nodig.'
         broken_condition: 'De zichtbaarheidsregel van "{owner}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
+        broken_formula: 'De berekening "{owner}" is niet uit te rekenen, of gebruikt een vraag die er niet vóór staat.'
         broken_option_condition: 'De regel van de keuze "{option}" in "{field}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
         never_visible: '"{owner}" is verplicht, maar de zichtbaarheidsregels kunnen nooit tegelijk kloppen, dus het wordt nooit getoond.'
         empty_group: 'De groep "{field}" heeft nog geen velden om te herhalen.'
@@ -506,6 +507,7 @@ yiggle_hive:
         content_block: 'Tekst / afbeelding'
         hidden: 'Verborgen waarde'
         known_answer: 'Wat we al weten'
+        calculation: 'Berekening'
       text:
         placeholder: Placeholder
         help: Helptekst
@@ -612,6 +614,18 @@ yiggle_hive:
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
         row_fields: 'Velden per rij'
+      calculation:
+        formula: Formule
+        info: 'Reken met + - * / en haakjes, of gebruik up() om naar boven af te ronden, down() naar beneden, round(), min(a; b) en max(a; b). Een vinkje telt als 1, een keuze telt het getal in de waarde, twee datums van elkaar af geven dagen. Wat niet is ingevuld telt als 0.'
+        insert: 'Vraag invoegen'
+        sums: 'Opgeteld over alle rijen'
+        no_questions: 'Zet de vragen waarmee je rekent vóór dit veld.'
+        unreadable: 'Dit is nog niet uit te rekenen. Mist er een teken of een haakje?'
+        unknown: 'Dit gebruikt een vraag die niet vóór dit veld staat.'
+        unit: 'Eenheid achter de uitkomst, zoals m² of dagen'
+        decimals: 'Decimalen (leeg is 2)'
+        price: 'Prijs per eenheid'
+        price_info: 'De uitkomst keer deze prijs komt op de bon. Vul 1 in als de uitkomst zelf een bedrag is.'
       known_answer:
         source: 'Waar kijken we naar'
         info: 'Bezoekers zien dit niet. Gebruik het in de voorwaarden van de vragen eronder, bijvoorbeeld om alleen bij auto-onderdelen het kenteken te vragen.'

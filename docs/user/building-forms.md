@@ -124,6 +124,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
 | File upload | Attachments, see [File uploads](#file-uploads). |
 | Text / image | An explanation or image between fields. Takes no input. *Show only the heading* folds it, to open on a click. |
+| Calculation | A result the site works out from earlier answers, see [Calculations](#calculations). |
 | Hidden value | A value from the page link, or a fixed value, stored without being shown. |
 | What we already know | What the site knows by itself, such as [what is in the cart](shop.md#ask-only-what-this-order-needs) or the group of a customer, for the rules of other questions. Visitors do not see it. Shown when there is something to know. |
 
@@ -154,6 +155,27 @@ says so before saving.
 A repeatable group repeats its fields per row, for example once per participant. Set the minimum and maximum number of
 rows; the server enforces both, and never allows more than the site limit (50 by default). Visitors add and remove rows
 themselves. Prices inside a group count per row. File uploads cannot be used inside a group.
+
+### Calculations
+
+A *Calculation* works something out while the visitor fills in the form: the surface of a floor, the nights of a stay, the
+number of packs. Pick the questions with *Insert a question* and put the signs between them:
+
+| You want | Formula |
+|----------|---------|
+| Square metres | `{width} * {height}` |
+| Packs of 2.5 m², always enough | `up({width} * {height} / 2.5)` |
+| Nights | `{departure} - {arrival}` |
+| At least 50 | `max({hours} * 45; 50)` |
+| All rooms of a repeatable group together | `{rooms.surface}` |
+| How many rows somebody added | `{rooms}` |
+
+`+`, `-`, `*` and `/` work as in a sum, with brackets where needed; `up()`, `down()` and `round()` make a whole number. A tick counts as 1, and a
+choice counts when its value is a number. What is not filled in, or not shown, counts as 0. The questions come before the calculation, and
+inside a repeatable group it works per row.
+
+With payments switched on, *Price per unit* puts the result times that price on the receipt. Is the result an amount itself, fill in 1.
+Rules, mails, exports and webhooks use the result like any answer. The site works it out again itself, so nobody can send another number.
 
 ### File uploads
 

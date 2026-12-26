@@ -321,6 +321,7 @@ yiggle_hive:
         duplicate_role: 'Field "{field}" is used for the same details as an earlier field. Choose "Used for" on one field only.'
         duplicate_name_in_group: 'Two fields in the group "{field}" have the name "{name}". Every field needs its own name.'
         broken_condition: 'The visibility rule of "{owner}" uses a field or option that no longer comes earlier in the form.'
+        broken_formula: 'The calculation "{owner}" cannot be worked out, or uses a question that does not come before it.'
         broken_option_condition: 'The rule of the choice "{option}" in "{field}" uses a field or option that no longer comes earlier in the form.'
         never_visible: '"{owner}" is required, but its visibility rules can never all be true at once, so it is never shown.'
         empty_group: 'The group "{field}" has no fields to repeat yet.'
@@ -506,6 +507,7 @@ yiggle_hive:
         content_block: 'Text / image'
         hidden: 'Hidden value'
         known_answer: 'What we already know'
+        calculation: 'Calculation'
       text:
         placeholder: Placeholder
         help: 'Help text'
@@ -612,6 +614,18 @@ yiggle_hive:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'
+      calculation:
+        formula: Formula
+        info: 'Add, subtract, multiply and divide with + - * / and brackets, or use up(), down(), round(), min(a; b) and max(a; b). A tick counts as 1, a choice counts the number in its value, two dates apart give days. What is not filled in counts as 0.'
+        insert: 'Insert a question'
+        sums: 'Added up over all rows'
+        no_questions: 'Put the questions to count with before this field.'
+        unreadable: 'This cannot be worked out yet. Is a sign or a bracket missing?'
+        unknown: 'This uses a question that does not come before this field.'
+        unit: 'Unit after the result, such as m² or days'
+        decimals: 'Decimals (2 when empty)'
+        price: 'Price per unit'
+        price_info: 'The result times this price goes on the receipt. Fill in 1 when the result is an amount of money itself.'
       known_answer:
         source: 'What to look at'
         info: 'Visitors do not see this. Use it in the rules of the questions below it, for example to ask for a licence plate only with car parts in the cart.'

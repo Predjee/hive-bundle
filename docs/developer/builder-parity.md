@@ -80,6 +80,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Date (`date`) | `min`, `max`, `minAge`, `maxAge` | Done |
 | Checkbox (`checkbox`) | `defaultChecked` | Done |
 | Consent (`consent`) | `linkUrl`, `linkText` | Done |
+| Calculation (`calculation`) | `formula`, `unit`, `decimals`, `price`; no required flag | Done |
 | Hidden value (`hidden`) | `value`, `prefillParam` (not lockable) | Done |
 | Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`, `folded`; no required or mail flags | Done |
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | Done |

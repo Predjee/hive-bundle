@@ -148,6 +148,7 @@ bundle type does.
 |-----------|-------------------|
 | `PrefillableFieldTypeInterface` | A page link may fill in the answer (`prefillValue()`). The link is untrusted: return only values the field itself could produce, else `null`. |
 | `FixedValueFieldTypeInterface` | The server always sets the value (`fixedValue()`); a posted value is ignored, and a page link cannot lock it. |
+| `CalculatedFieldTypeInterface` | The site works the answer out from the answers before it (`calculate()`), such as a distance or a score; what is posted is ignored, and rules, prices, mails and exports use the result. |
 | `FixedOptionsFieldTypeInterface` | The field brings its own options, such as countries (`getFixedOptionValues()`, `getFixedOptionLabel()`); conditions and export filters offer them. |
 | `AnswerDisplayInterface` | The stored answer reads differently for people (`displayValue()`), such as a code shown as its name; the inbox, export, mails and webhook display values use it. |
 | `EmailAnswerInterface` | The answer is an e-mail address, so the confirmation can go to it. |

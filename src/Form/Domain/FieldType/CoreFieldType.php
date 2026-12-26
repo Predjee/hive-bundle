@@ -11,6 +11,8 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
  */
 final class CoreFieldType
 {
+    public const string CALCULATION = 'calculation';
+
     public const string CHECKBOX = 'checkbox';
 
     public const string CHECKBOX_WITH_PRICE = 'checkbox_with_price';

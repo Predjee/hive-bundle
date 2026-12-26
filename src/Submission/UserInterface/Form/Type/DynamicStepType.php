@@ -44,7 +44,9 @@ final class DynamicStepType extends AbstractType
         $step = $options['step'];
         $step instanceof Step || throw new \LogicException('The "step" option holds a step.');
 
-        $savedAnswers = $this->requestAnswers->saved($step);
+        $savedAnswers = $this->requestAnswers->saved($step) + [
+            $step->getUuid() => [],
+        ];
         $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $savedAnswers);
         $context = new ConditionContext($visibility->filter($savedAnswers));
         [$suggested, $enforced] = $this->requestAnswers->prefilled($step);
@@ -179,6 +181,8 @@ final class DynamicStepType extends AbstractType
      */
     private function fieldOptions(Step $step, StepField $stepField, string $type, array $fieldOptions, ConditionContext $context, bool $hidden): array
     {
+        $field = $stepField->getField();
+        $fieldOptions = $this->websiteFields->calculated($field->getType(), $fieldOptions, $context->answers, $context->answers[$step->getUuid()][$field->getName()] ?? null);
         $rowAttr = $fieldOptions['row_attr'] ?? [];
         $fieldOptions['row_attr'] = array_replace(\is_array($rowAttr) ? $rowAttr : [], $this->conditionRowAttributes->build($step->getUuid(), $stepField, $context->answers, $hidden));
 
@@ -188,12 +192,12 @@ final class DynamicStepType extends AbstractType
         }
 
         if ($hidden) {
-            return $this->conditionalFieldOptions->hidden($fieldOptions, $stepField->getField()->getConfig(), $step->getUuid(), $context->answers);
+            return $this->conditionalFieldOptions->hidden($fieldOptions, $field->getConfig(), $step->getUuid(), $context->answers);
         }
 
         return $this->conditionalFieldOptions->withOptionRules(
             $fieldOptions,
-            $stepField->getField()->getConfig(),
+            $field->getConfig(),
             $step->getUuid(),
             $context->answers,
             static fn (): array => $context->answers,

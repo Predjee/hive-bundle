@@ -13,11 +13,13 @@ final readonly class VisibilityMap
      * @param array<string, array<string, bool>> $fields
      * @param array<string, bool> $steps
      * @param array<string, array<string, mixed>> $answers visible answers without hidden row fields or options
+     * @param array<string, array<string, true>> $calculated which of them the site worked out itself, so they are there without being given
      */
     public function __construct(
         private array $fields,
         private array $steps = [],
         private array $answers = [],
+        private array $calculated = [],
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class VisibilityMap
         $filtered = [];
         foreach ($data as $stepUuid => $fields) {
             if (\is_array($fields) && \array_key_exists($stepUuid, $this->fields)) {
-                $filtered[$stepUuid] = $this->filterStep((string) $stepUuid, $fields);
+                $filtered[$stepUuid] = $this->filterStep((string) $stepUuid, $fields) + array_intersect_key($this->answers[$stepUuid] ?? [], $this->calculated[$stepUuid] ?? []);
             }
         }
 
