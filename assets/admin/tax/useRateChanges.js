@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { interfaceDate } from '../shared/interfaceLocale';
 import { addRate, removeRate } from './taxRateRequests';
-import { categoryLabel, formatDate, t } from './taxRateText';
+import { categoryLabel, t } from './taxRateText';
 
 /** Adding and removing a rate, with the error, the status line and the rate waiting to be removed. */
 export default function useRateChanges({ change, mounted }) {
@@ -20,7 +21,7 @@ export default function useRateChanges({ change, mounted }) {
     return change(addRate(rate))
       .then((applied) => {
         if (applied) {
-          setStatus(t('added', { category: categoryLabel(rate.category), rate: rate.rate, date: formatDate(rate.validFrom) }));
+          setStatus(t('added', { category: categoryLabel(rate.category), rate: rate.rate, date: interfaceDate(rate.validFrom) }));
         }
 
         return applied;

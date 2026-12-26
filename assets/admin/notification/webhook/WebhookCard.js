@@ -1,5 +1,6 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
+import { interfaceDateTime } from '../../shared/interfaceLocale';
 import { Badge, Button, Card, ConsequenceDialog, Select, SentenceRow, SwitchRow, TextInput } from '../../shared/ui';
 import { WHEN_CHOICES, eventLabel, eventsWithWhen, hasEvent, maskSecret, outcomeOf, shownEvents, whenOf, withEvent } from './webhookRows';
 import classes from './WebhookCard.scss';
@@ -7,11 +8,9 @@ import classes from './WebhookCard.scss';
 const h = React.createElement;
 export const t = (key, parameters) => translate(`yiggle_hive.webhook.card.${key}`, parameters);
 
-const formatTime = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
 export function Outcome({ result, at }) {
   const outcome = outcomeOf(result);
-  const text = at ? t(`outcome.${outcome.key}_at`, { ...outcome.params, time: formatTime(at) }) : t(`outcome.${outcome.key}`, outcome.params);
+  const text = at ? t(`outcome.${outcome.key}_at`, { ...outcome.params, time: interfaceDateTime(at) }) : t(`outcome.${outcome.key}`, outcome.params);
 
   return h(Badge, { tone: outcome.tone }, text);
 }

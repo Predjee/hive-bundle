@@ -17,6 +17,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
@@ -32,17 +33,6 @@ use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInterface
 {
     private const string LABEL = 'yiggle_hive.catalog.product.';
-
-    /**
-     * Name, field type, label, help and width of the fields in *Search engines*.
-     */
-    private const array SEARCH_FIELDS = [
-        ['seoTitle', 'text_line', 'yiggle_hive.catalog.search.title', 'yiggle_hive.catalog.search.title_info', 12],
-        ['seoDescription', 'text_area', 'yiggle_hive.catalog.search.description', 'yiggle_hive.catalog.search.description_info', 12],
-        ['seoSlug', 'text_line', 'yiggle_hive.catalog.search.slug', 'yiggle_hive.catalog.search.slug_info', 6],
-        ['seoNoIndex', 'checkbox', 'yiggle_hive.catalog.search.no_index', 'yiggle_hive.catalog.search.no_index_info', 3],
-        ['seoHideInSitemap', 'checkbox', 'yiggle_hive.catalog.search.hide_in_sitemap', 'yiggle_hive.catalog.search.hide_in_sitemap_info', 3],
-    ];
 
     public function __construct(
         private ProductRepositoryInterface $products,
@@ -71,7 +61,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $items = [
             ...$this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale)),
             ...($product->getProductType()->hasVariants() ? [$this->variantsSection($product->getProductType(), $locale)] : []),
-            $this->searchSection($locale),
+            new SearchEngineSection($this->translator)->in($locale),
             $this->advancedSection($locale),
             ...$this->extensions->sections($locale),
         ];
@@ -84,25 +74,40 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
     }
 
     /**
+     * What it is called first, then what identifies it, then one section per tab.
+     *
      * @param list<string> $missing codes of required properties without a value in the locale, marked as such
      *
      * @return list<FieldMetadata|SectionMetadata>
      */
     private function productItems(ProductType $type, string $locale, array $missing): array
     {
+        $name = [];
         $sections = [];
         foreach ($this->links($type, $type->productLevel()) as $link) {
-            $group = $link->getAttribute()->getGroup();
-            if (! isset($sections[$group->getId()])) {
-                $sections[$group->getId()] = new SectionMetadata($group->getCode()->value);
-                $sections[$group->getId()]->setLabel($group->getLabels()->in($locale) ?? $group->getLabels()->first(), $locale);
+            $attribute = $link->getAttribute();
+            $code = $attribute->getCode()->value;
+            $fields = $this->properties->fields($attribute, $locale, \in_array($code, $missing, true) ? $this->trans('missing', $locale) : null);
+            if ($code === Attribute::NAME) {
+                $name = $fields;
+
+                continue;
             }
-            $help = \in_array($link->getAttribute()->getCode()->value, $missing, true) ? $this->trans('missing', $locale) : null;
-            foreach ($this->properties->fields($link->getAttribute(), $locale, $help) as $field) {
-                $sections[$group->getId()]->addItem($field);
+            $section = $sections[$attribute->getGroup()->getId()] ??= self::groupSection($attribute->getGroup(), $locale);
+            foreach ($fields as $field) {
+                $section->addItem($field);
             }
         }
-        return [...$this->identity($type, $locale), ...array_values($sections)];
+
+        return [...$name, ...$this->identity($type, $locale), ...array_values($sections)];
+    }
+
+    private static function groupSection(AttributeGroup $group, string $locale): SectionMetadata
+    {
+        $section = new SectionMetadata($group->getCode()->value);
+        $section->setLabel($group->getLabels()->in($locale) ?? $group->getLabels()->first(), $locale);
+
+        return $section;
     }
 
     private function advancedSection(string $locale): SectionMetadata
@@ -130,35 +135,6 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
             ...$this->extensions->itemFields($locale),
             $this->field('categories', CatalogAdminKeys::CATEGORY_PICKER, 'categories', $locale, 12),
         ];
-    }
-
-    /**
-     * Its search engine texts in this language, with the result they give.
-     */
-    private function searchSection(string $locale): SectionMetadata
-    {
-        $section = new SectionMetadata('search');
-        $section->setLabel($this->translator->trans('yiggle_hive.catalog.search.section', [], 'admin', $locale), $locale);
-        $snippet = $this->field('searchSnippet', CatalogAdminKeys::SEARCH_SNIPPET, 'name', $locale, 12);
-        $snippet->setLabel('', $locale);
-        foreach ([
-            'title_field' => ProductFormData::field(Attribute::NAME),
-            'description_field' => ProductFormData::field('description'),
-        ] as $name => $value) {
-            $option = new OptionMetadata();
-            $option->setName($name);
-            $option->setValue($value);
-            $snippet->addOption($option);
-        }
-        $section->addItem($snippet);
-        foreach (self::SEARCH_FIELDS as [$name, $type, $label, $help, $colSpan]) {
-            $field = $this->field($name, $type, 'name', $locale, $colSpan);
-            $field->setLabel($this->translator->trans($label, [], 'admin', $locale), $locale);
-            $field->setDescription($this->translator->trans($help, [], 'admin', $locale), $locale);
-            $section->addItem($field);
-        }
-
-        return $section;
     }
 
     /**

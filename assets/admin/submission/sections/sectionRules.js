@@ -6,6 +6,7 @@ const isList = (value) => Array.isArray(value);
 // So data the pane does not understand is skipped rather than shown raw.
 const validators = {
   notice: (section) => isText(section.text) && TONES.includes(section.tone),
+  goods: (section) => isList(section.items) && section.items.every((item) => isText(item?.label) && Number.isInteger(item.quantity)),
   answers: (section) => isList(section.steps),
   money: (section) => isList(section.lines) && isText(section.total),
   documents: (section) => isList(section.items) && section.items.every((item) => isText(item?.label)),

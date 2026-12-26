@@ -11,7 +11,7 @@ import InvoiceLayoutStore, { VERSIONS_TITLE_ID } from './InvoiceLayoutStore';
 import LayoutPanel from './LayoutPanel';
 import LayoutVersions from './LayoutVersions';
 import { save, toolbarItems } from './layoutToolbar';
-import VersionLine, { formatDate } from './VersionLine';
+import VersionLine from './VersionLine';
 
 const h = React.createElement;
 
@@ -93,7 +93,6 @@ class InvoiceLayoutEditor extends React.Component {
         versions: store.versions,
         failed: store.versionsFailed,
         titleId: VERSIONS_TITLE_ID,
-        formatDate,
         onOpen: store.openVersion,
         onBack: store.backToLayout,
       });

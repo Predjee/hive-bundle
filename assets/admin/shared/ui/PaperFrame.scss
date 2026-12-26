@@ -1,0 +1,22 @@
+@import './tokens.scss';
+
+.frame {
+    position: relative;
+    max-width: 794px;
+    aspect-ratio: 210 / 297;
+    overflow: hidden;
+    border: 1px solid $color-line;
+    border-radius: $radius-card;
+    background: $color-paper;
+}
+
+.paper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    height: 1123px;
+    border: 0;
+    transform: scale(var(--hive-paper-scale));
+    transform-origin: 0 0;
+}

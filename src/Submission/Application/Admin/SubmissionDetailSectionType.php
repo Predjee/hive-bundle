@@ -12,6 +12,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 enum SubmissionDetailSectionType: string
 {
     case Notice = 'notice';
+    case Goods = 'goods';
     case Answers = 'answers';
     case Money = 'money';
     case Documents = 'documents';
@@ -24,6 +25,7 @@ enum SubmissionDetailSectionType: string
     {
         return match ($this) {
             self::Notice => 10,
+            self::Goods => 12,
             self::Answers => 20,
             self::Money => $moneyFirst ? 15 : 30,
             self::Documents => 40,

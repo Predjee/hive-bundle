@@ -20,7 +20,7 @@
                 <table>
                     <thead><tr><th scope="col">{{ 'yiggle_hive.shop.packing_slip.number'|trans({}, 'yiggle_hive', locale) }}</th><th scope="col">{{ 'yiggle_hive.shop.packing_slip.product'|trans({}, 'yiggle_hive', locale) }}</th></tr></thead>
                     <tbody>
-                        {% for line in lines %}<tr><td>{{ line.quantity }}</td><td>{{ line.label }}</td></tr>{% endfor %}
+                        {% for line in lines %}<tr><td>{{ line.quantity }}</td><td>{{ line.label }}{% if line.articleNumber %}<br><small>{{ line.articleNumber }}</small>{% endif %}</td></tr>{% endfor %}
                     </tbody>
                 </table>
                 {% block hive_packing_slip_foot %}{% endblock %}

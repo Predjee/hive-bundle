@@ -1,4 +1,5 @@
 // No React or Sulu, so node tests cover it.
+import { dateText } from '../../shared/moments.js';
 
 export const WHEN = ['any', 'today', 'week', 'period'];
 
@@ -150,8 +151,7 @@ function whenLabel(filters, period, t, locale) {
     return t(`filter.token_${filters.when}`);
   }
 
-  const day = (iso) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
-    .format(new Date(`${iso}T00:00:00`));
+  const day = (iso) => dateText(iso, locale);
   if (period.from && period.to) {
     return t('filter.period_between', { from: day(period.from), to: day(period.to) });
   }

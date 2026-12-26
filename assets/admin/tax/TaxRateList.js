@@ -1,13 +1,14 @@
 import React from 'react';
 import { Badge, Button } from '../shared/ui';
+import { interfaceDate } from '../shared/interfaceLocale';
 import classes from './TaxRatesField.scss';
-import { categoryLabel, formatDate, t } from './taxRateText';
+import { categoryLabel, t } from './taxRateText';
 
 const h = React.createElement;
 
 function UpcomingRate({ category, rate, editable, onRemove }) {
   return h('div', { className: classes.change },
-    h('span', null, t('becomes', { rate: rate.rate, date: formatDate(rate.since) })),
+    h('span', null, t('becomes', { rate: rate.rate, date: interfaceDate(rate.since) })),
     rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
     editable && rate.removable
       ? h('span', { className: classes.push },
@@ -15,7 +16,7 @@ function UpcomingRate({ category, rate, editable, onRemove }) {
           variant: 'ghost',
           small: true,
           icon: 'trash',
-          'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
+          'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: interfaceDate(rate.since) }),
           onClick: () => onRemove({ category, rate }),
         }, t('remove')))
       : null);

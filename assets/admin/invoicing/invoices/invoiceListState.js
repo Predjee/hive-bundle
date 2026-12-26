@@ -1,4 +1,5 @@
 // No React or Sulu, so node tests cover it.
+import { dateText } from '../../shared/moments.js';
 
 export const NO_FILTERS = Object.freeze({ forms: Object.freeze([]), from: '', to: '' });
 
@@ -63,16 +64,12 @@ export function withoutToken(filters, id) {
   return id === PERIOD_TOKEN ? withPeriod(filters, '', '') : filters;
 }
 
-export function day(iso, locale) {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T00:00:00`));
-}
-
 function periodLabel(filters, t, locale) {
   if (filters.from && filters.to) {
-    return t('filter.period_between', { from: day(filters.from, locale), to: day(filters.to, locale) });
+    return t('filter.period_between', { from: dateText(filters.from, locale), to: dateText(filters.to, locale) });
   }
 
-  return filters.from ? t('filter.period_from', { from: day(filters.from, locale) }) : t('filter.period_until', { to: day(filters.to, locale) });
+  return filters.from ? t('filter.period_from', { from: dateText(filters.from, locale) }) : t('filter.period_until', { to: dateText(filters.to, locale) });
 }
 
 /** A credit note has no status of its own; it reads as what it is. */

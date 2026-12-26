@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answerRows, renderableSections, sectionTypes } from '../../assets/admin/submission/sections/sectionRules.js';
 
-test('the pane knows the five section types of the detail response', () => {
-  assert.deepEqual(sectionTypes().sort(), ['answers', 'documents', 'history', 'money', 'notice']);
+test('the pane knows the section types of the detail response', () => {
+  assert.deepEqual(sectionTypes().sort(), ['answers', 'documents', 'goods', 'history', 'money', 'notice']);
 });
 
 test('unknown section types are skipped, not rendered as raw data', () => {
@@ -59,4 +59,10 @@ test('a repeatable group answer is shown per entry only when every field is a la
   assert.equal(answerRows({ label: 'E-mail', value: 'a@b.test' }), null);
   assert.equal(answerRows({ label: 'Participants', value: '1', rows: [[{ label: 'Note', value: { html: '<b>x</b>' } }]] }), null);
   assert.equal(answerRows({ label: 'Participants', value: '1', rows: 'Jan' }), null);
+});
+
+test('goods without a whole number of them are left out rather than guessed', () => {
+  const goods = { type: 'goods', items: [{ quantity: 2, label: 'Classic tee', number: 'TS-1' }] };
+  assert.equal(renderableSections([goods]).length, 1);
+  assert.equal(renderableSections([{ type: 'goods', items: [{ label: 'Classic tee' }] }]).length, 0);
 });

@@ -8,15 +8,5 @@ export const t = (key, parameters) => translate(KEY + key, parameters);
 
 export const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);
 
-export function dateOf(iso) {
-  const [year, month, day] = iso.split('-').map(Number);
-
-  return new Date(year, month - 1, day);
-}
-
-export function formatDate(iso) {
-  return dateOf(iso).toLocaleDateString(userStore.systemLocale || undefined, { dateStyle: 'medium' });
-}
-
 /** In the language of the admin, as the heading around it. */
 export const countryName = (code) => regionName(code, userStore.systemLocale);

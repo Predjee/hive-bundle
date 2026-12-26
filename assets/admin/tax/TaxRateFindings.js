@@ -1,7 +1,8 @@
 import React from 'react';
 import { Button, Note } from '../shared/ui';
+import { interfaceDate } from '../shared/interfaceLocale';
 import classes from './TaxRatesField.scss';
-import { categoryLabel, countryName, formatDate, t } from './taxRateText';
+import { categoryLabel, countryName, t } from './taxRateText';
 
 const h = React.createElement;
 
@@ -10,7 +11,7 @@ const findingText = (finding) => t(`finding.${finding.kind}`, {
   category: categoryLabel(finding.category),
   official: finding.official.map((rate) => `${rate}%`).join(', '),
   yours: finding.yours === null ? t('finding_none') : `${finding.yours}%`,
-  date: formatDate(finding.appliesOn),
+  date: interfaceDate(finding.appliesOn),
 });
 
 /** Where the shop's rates differ from the official ones, each with a way to take the official rate over. */

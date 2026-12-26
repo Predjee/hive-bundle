@@ -5,12 +5,3 @@
     font-size: 13px;
     overflow-wrap: anywhere;
 }
-
-.document {
-    width: 100%;
-    height: calc(100vh - 320px);
-    min-height: 560px;
-    border: 1px solid $color-line;
-    border-radius: $radius-card;
-    background: $color-paper;
-}

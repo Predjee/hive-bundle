@@ -19,7 +19,7 @@ import {
 import RowBadge from '../../submission/inbox/RowBadge';
 import classes from './FormOverview.scss';
 import { withHelp } from '../../shared/help';
-import { interfaceLocale } from '../../shared/interfaceLocale';
+import { interfaceDate } from '../../shared/interfaceLocale';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.overview.${key}`, parameters);
@@ -28,12 +28,6 @@ const TAB_TITLES = {
   settings: 'yiggle_hive.form.tabs.settings',
   emails: 'yiggle_hive.form.tabs.email',
   payment: 'yiggle_hive.commerce.tabs.payment',
-};
-
-const formatDate = (value) => {
-  const date = value ? new Date(value) : null;
-
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(interfaceLocale(), { dateStyle: 'medium' }) : '';
 };
 
 // A tab the user may not open (e.g. *Payment* without payment rights) has no view, so it gets no link.
@@ -108,7 +102,7 @@ class FormOverview extends React.Component {
       h(SectionHeader, { title: t('status_title') }),
       h('div', { className: classes.status },
         h(Badge, { tone: online ? 'success' : 'warning' }, translate(online ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft')),
-        h('span', { className: classes.muted }, data.openUntil ? t('closes_on', { date: formatDate(data.openUntil) }) : t('never_closes'))));
+        h('span', { className: classes.muted }, data.openUntil ? t('closes_on', { date: interfaceDate(data.openUntil) }) : t('never_closes'))));
   }
 
   renderWarnings(warnings) {
@@ -142,9 +136,9 @@ class FormOverview extends React.Component {
           h('span', { className: classes.submission },
             typeof item.person === 'string' && canOpen
               ? h(LinkButton, { label: item.person, variant: 'ghost', onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
-              : h('span', null, item.person ?? formatDate(item.createdAt)),
+              : h('span', null, item.person ?? interfaceDate(item.createdAt)),
             typeof item.person === 'string'
-              ? h('span', { className: classes.submissionDate }, formatDate(item.createdAt))
+              ? h('span', { className: classes.submissionDate }, interfaceDate(item.createdAt))
               : null),
           h(RowBadge, { row: item.row ?? { submissionStatus: item.status } })))),
       latest.total > 0 && canOpen

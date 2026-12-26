@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { DatePicker } from 'sulu-admin-bundle/components';
+import { momentOf } from '../shared/moments';
 import { Button, Select, TextInput } from '../shared/ui';
 import classes from './TaxRatesField.scss';
 import { isoDate, isValidStartDate, suggestedRate, toPpm } from './taxRates';
-import { categoryLabel, dateOf, t } from './taxRateText';
+import { categoryLabel, t } from './taxRateText';
 
 const h = React.createElement;
 const TYPE_ID = 'hive-tax-rate-type';
@@ -66,7 +67,7 @@ export default function TaxRateForm({ draft, types, error, adding, onChange, onI
       h('label', { className: classes.label }, t('start'),
         h('span', { className: classes.date },
           h(DatePicker, {
-            value: draft.validFrom === '' ? null : dateOf(draft.validFrom),
+            value: draft.validFrom === '' ? null : momentOf(draft.validFrom),
             valid: valid('validFrom'),
             onChange: (date) => onChange({ ...draft, validFrom: date ? isoDate(date) : '' }),
           }))),

@@ -2,7 +2,8 @@ import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, StatusBadge } from '../../shared/ui';
 import { WorkspaceRow } from '../../shared/workspace';
-import { day, rowBadge, rowSummary } from './invoiceListState';
+import { dateText } from '../../shared/moments.js';
+import { rowBadge, rowSummary } from './invoiceListState';
 
 const h = React.createElement;
 
@@ -26,7 +27,7 @@ export default function InvoiceRow({ row, optionId, active, locale, onSelect }) 
     onSelect,
     title: row.number,
     sub: rowSummary(row),
-    detail: row.issuedAt ? h('time', { dateTime: row.issuedAt }, day(row.issuedAt, locale)) : null,
+    detail: row.issuedAt ? h('time', { dateTime: row.issuedAt }, dateText(row.issuedAt, locale)) : null,
     amount: row.amount,
     badge: h(RowBadge, { row }),
   });

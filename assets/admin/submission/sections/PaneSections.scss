@@ -161,6 +161,33 @@
     font-size: $font-size-small;
 }
 
+.goods {
+    display: grid;
+    gap: $space-s;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: $space-m;
+        align-items: baseline;
+        overflow-wrap: anywhere;
+    }
+
+    strong {
+        flex: none;
+        min-width: 32px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    small {
+        display: block;
+        color: $color-muted;
+        font-size: $font-size-small;
+    }
+}
+
 .documents {
     display: grid;
     gap: $space-xs;

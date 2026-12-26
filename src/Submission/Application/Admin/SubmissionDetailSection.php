@@ -56,6 +56,18 @@ final readonly class SubmissionDetailSection
     }
 
     /**
+     * What has to be got ready for the customer.
+     *
+     * @param list<array{quantity: int, label: string, number: ?string}> $items `number` is the article number
+     */
+    public static function goods(array $items): self
+    {
+        return new self(SubmissionDetailSectionType::Goods, [
+            'items' => $items,
+        ]);
+    }
+
+    /**
      * @param list<array{title: string, answers: list<array{label: string, value: string}>}> $steps
      */
     public static function answers(array $steps): self

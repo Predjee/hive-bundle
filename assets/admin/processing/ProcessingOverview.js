@@ -2,8 +2,8 @@ import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
-import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
+import { interfaceDateTime, interfaceLocale } from '../shared/interfaceLocale';
 import { Badge, Card, DashboardFrame, FullWidth, Icon, VisuallyHidden } from '../shared/ui';
 import classes from './ProcessingOverview.scss';
 import { withHelp } from '../shared/help';
@@ -23,13 +23,10 @@ const TONES = {
 
 const tone = (status) => TONES[status] || TONES.unknown;
 
-const formatDateTime = (value) =>
-  new Date(value).toLocaleString(userStore.systemLocale || undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
 const formatTime = (value) =>
-  new Date(value).toLocaleTimeString(userStore.systemLocale || undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  new Date(value).toLocaleTimeString(interfaceLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-const formatNumber = (value) => new Intl.NumberFormat(userStore.systemLocale || undefined).format(value);
+const formatNumber = (value) => new Intl.NumberFormat(interfaceLocale()).format(value);
 
 function hintParameters(signal, data) {
   const { thresholds, transports } = data;
@@ -52,7 +49,7 @@ function hintParameters(signal, data) {
 
 function SignalValue({ signal }) {
   if (signal.key === 'worker') {
-    return h('div', { className: classes.valueSmall }, signal.at ? formatDateTime(signal.at) : t('never'));
+    return h('div', { className: classes.valueSmall }, signal.at ? interfaceDateTime(signal.at) : t('never'));
   }
 
   return h('div', { className: classes.value }, signal.count === null ? t('unknown') : formatNumber(signal.count));

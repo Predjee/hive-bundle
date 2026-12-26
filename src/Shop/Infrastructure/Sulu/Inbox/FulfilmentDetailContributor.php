@@ -9,9 +9,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\AddressLines;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderedGoods;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderProgress;
 use Yiggle\Hive\Shop\Domain\FulfilmentMailType;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
@@ -44,6 +46,7 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
     public function __construct(
         private FulfilmentRepositoryInterface $fulfilments,
         private OrderRepositoryInterface $orders,
+        private OrderedGoods $goods,
         private FormAccessInterface $access,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
@@ -63,7 +66,7 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
             $notice = $notice->withLink($fulfilment->getTrackingUrl(), $this->trans('notice.follow', [], $locale));
         }
         if (! $this->access->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
-            return [$notice, $this->packingSlip($submission, $locale)];
+            return [$notice, ...$this->toPack($submission, $order, $locale)];
         }
 
         return [$notice->withActions(...array_map(fn (FulfilmentState $next): SectionAction => new SectionAction(
@@ -75,7 +78,7 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
                 'state' => $next->value,
             ],
             dialog: FulfilmentMailType::of($next) === null ? null : self::DIALOG,
-        ), $fulfilment->getState()->next($fulfilment->getWay()))), $this->packingSlip($submission, $locale)];
+        ), $fulfilment->getState()->next($fulfilment->getWay()))), ...$this->toPack($submission, $order, $locale)];
     }
 
     #[\Override]
@@ -87,14 +90,21 @@ final readonly class FulfilmentDetailContributor implements SubmissionSectionsIn
         return $fulfilment === null || $at === null || $fulfilment->getState() === FulfilmentState::Open ? [] : [new TimelineEvent('yiggle_hive.submission.timeline.order_' . $fulfilment->getState()->value, $at)];
     }
 
-    private function packingSlip(SubmissionInterface $submission, string $locale): SubmissionDetailSection
+    /**
+     * @return list<SubmissionDetailSection>
+     */
+    private function toPack(SubmissionInterface $submission, OrderInterface $order, string $locale): array
     {
-        return SubmissionDetailSection::documents([[
+        return [SubmissionDetailSection::goods(array_map(static fn (OrderLineInterface $line): array => [
+            'quantity' => $line->getQuantity(),
+            'label' => $line->getLabel(),
+            'number' => $line->getArticleNumber(),
+        ], $this->goods->linesOf($order))), SubmissionDetailSection::documents([[
             'label' => $this->trans('packing_slip', [], $locale),
             'href' => $this->urls->generate(self::PACKING_SLIP, [
                 'uuid' => $submission->getUuid(),
             ]),
-        ]]);
+        ]])];
     }
 
     /**

@@ -19,6 +19,7 @@ export { default as MenuGroup } from './MenuGroup';
 export { default as MoneyInput } from './MoneyInput';
 export { default as MoneyText } from './MoneyText';
 export { default as Note } from './Note';
+export { default as PaperFrame } from './PaperFrame';
 export { default as PillChoices } from './PillChoices';
 export { default as Popover } from './Popover';
 export { default as SearchField } from './SearchField';

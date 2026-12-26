@@ -3,7 +3,7 @@ import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Note } from '../../shared/ui';
+import { Button, Note, PaperFrame } from '../../shared/ui';
 import { deliveryNote, documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, loadInvoiceSummary, submissionTarget } from './invoiceRequests';
 import { invoiceFacts } from './invoiceFacts';
 import { RecordSummary } from '../../shared/workspace';
@@ -68,7 +68,7 @@ class InvoiceDetail extends React.Component {
       facts: this.props.row ? invoiceFacts(this.props.row) : [],
     },
     h(Notes, { summary: this.summary }),
-    h('iframe', { className: styles.document, src: documentUrl(this.summary.id), title: this.summary.number }));
+    h(PaperFrame, { src: documentUrl(this.summary.id), title: this.summary.number }));
   }
 }
 

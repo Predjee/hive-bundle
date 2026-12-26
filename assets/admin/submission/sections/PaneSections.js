@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
+import { interfaceDateTime } from '../../shared/interfaceLocale';
 import { Block, Button, StatusBadge } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
 import styles from './PaneSections.scss';
@@ -10,9 +11,6 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
 
 const NOTICE_TONES = ['info', 'pending', 'problem'];
-
-const formatTime = (value) =>
-  new Date(value).toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function AmountRow({ label, detail = null, amount }) {
   const details = (Array.isArray(detail) ? detail : [detail]).filter(Boolean);
@@ -59,6 +57,15 @@ function renderAnswer(answer) {
         ),
       ),
     ),
+  );
+}
+
+function Goods({ section, actions }) {
+  return h(Block, { title: t('goods') },
+    h('ul', { className: styles.goods },
+      ...section.items.map((item, index) =>
+        h('li', { key: index }, h('strong', null, t('goods_quantity', { quantity: item.quantity })), h('span', null, item.label, item.number ? h('small', null, item.number) : null)))),
+    actions,
   );
 }
 
@@ -128,7 +135,7 @@ function History({ section, actions }) {
   return h(Block, { title: t('timeline') },
     h('ol', { className: styles.timeline },
       ...section.events.map((event, index) =>
-        h('li', { key: index }, event.label, h('time', { dateTime: event.at }, formatTime(event.at))),
+        h('li', { key: index }, event.label, h('time', { dateTime: event.at }, interfaceDateTime(event.at))),
       ),
     ),
     actions,
@@ -170,7 +177,7 @@ function SectionActions({ section, post, onDone }) {
   );
 }
 
-const renderers = { notice: Notice, answers: Answers, money: Money, documents: Documents, history: History };
+const renderers = { notice: Notice, goods: Goods, answers: Answers, money: Money, documents: Documents, history: History };
 
 /**
  * In the order the server decided; `beforeHistory` (the pane's own note) goes before the history, or last when there is

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Loader } from 'sulu-admin-bundle/components';
+import { interfaceDate } from '../../shared/interfaceLocale';
 import { Badge, Button, EmptyState, Note, VisuallyHidden } from '../../shared/ui';
 import { t } from './editorText';
 import styles from './LayoutVersions.scss';
@@ -15,7 +16,7 @@ function savedBy(version) {
 }
 
 /** Every saved version, newest first; a version opens to look at, never to change. */
-export default function LayoutVersions({ versions, failed, titleId, formatDate, onOpen, onBack }) {
+export default function LayoutVersions({ versions, failed, titleId, onOpen, onBack }) {
   let content;
   if (failed) {
     content = h(Note, { tone: 'attention' }, t('versions_load_failed'));
@@ -36,7 +37,7 @@ export default function LayoutVersions({ versions, failed, titleId, formatDate, 
         h('th', { scope: 'row' },
           t('versions_name', { number: version.number }),
           version.current ? h('span', { className: styles.badge }, h(Badge, { tone: 'success' }, t('versions_current'))) : null),
-        h('td', null, formatDate(version.savedAt)),
+        h('td', null, interfaceDate(version.savedAt)),
         h('td', null, savedBy(version)),
         h('td', { className: styles.count }, version.invoices),
         h('td', { className: styles.action },
