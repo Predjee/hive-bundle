@@ -463,7 +463,7 @@
     ],
     "submission/pages/later.html.twig": [
         "title",
-        "page_content",
+        "body",
         "later_title",
         "later_sent",
         "later_again",

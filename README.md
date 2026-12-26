@@ -42,6 +42,7 @@ changes only come in a major release and are listed in
 - **Work on a form while it is online:** save changes for later, preview them and publish when they are ready. Every version is kept and can be put
   back.
 - **Fields:** text, choices, dates, file uploads, consent, content blocks, hidden values and repeatable groups.
+- **Go on later:** visitors stop halfway through a long form and go on with a link in a mail, on any device.
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **By phone or on paper:** fill in a form or place an order for somebody, and mail them a link to pay.
@@ -75,7 +76,7 @@ changes only come in a major release and are listed in
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See
   [Selling by the rules](https://github.com/Predjee/hive-bundle/blob/main/docs/user/selling-rules.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
-  bought, and *was here 3 times before* on every submission. Two contacts of one person are merged, and taken apart again. Organisations are
+  bought, and *was here 3 times before* on every submission. Colleagues leave notes with a day to follow up, and labels group people. Two contacts of one person are merged, and taken apart again. Organisations are
   filled by their number, and a consent field keeps who may get mailings. *Groups* hold
   who bought a product or has been away for months, always up to date. One button shows or erases everything about
   somebody. Off unless `crm.enabled` is set. See

@@ -73,6 +73,19 @@ final class ContinueLaterFunctionalTest extends FunctionalTestCase
         self::assertSame(0, $this->em->getRepository(SavedAnswers::class)->count([]));
     }
 
+    public function testTheAnswerIsInTheLanguageOfTheForm(): void
+    {
+        $this->form();
+        $this->client->request('GET', self::FORM . '?_locale=nl');
+        self::assertSelectorExists('html[lang=nl]');
+        $this->client->submitForm('Mail me de link', [
+            'hive_later_email' => 'nobody',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('html[lang=nl]');
+        self::assertSelectorExists('turbo-frame#hive-frame-long .hive-shell .hive-input', 'The frame takes its house style along.');
+    }
+
     public function testAFormThatDoesNotOfferItHasNoButtonAndNoAddress(): void
     {
         $form = $this->form();

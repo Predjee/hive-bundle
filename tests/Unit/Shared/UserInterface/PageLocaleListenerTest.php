@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Shared\UserInterface\Http\PageLocaleListener;
 
@@ -42,9 +43,11 @@ final class PageLocaleListenerTest extends TestCase
             $request->attributes->set('_locale', $locale);
         }
 
-        new PageLocaleListener($translator)(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+        $locales = new LocaleSwitcher('en', [$translator]);
+        new PageLocaleListener($locales)(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
 
         self::assertSame($expected, $translator->getLocale());
+        self::assertSame($expected, $locales->getLocale(), 'What a template reads as app.locale.');
         self::assertSame($expected === 'nl', $request->getLocale() === 'nl');
     }
 }

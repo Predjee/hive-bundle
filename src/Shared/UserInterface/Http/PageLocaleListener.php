@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\UserInterface\Http;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Contracts\Translation\LocaleAwareInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 /**
  * The bundle's own pages have no Sulu page behind them, so Sulu translates them in the webspace's default language. An
@@ -26,8 +25,7 @@ final readonly class PageLocaleListener
     private const string LOCALE = '/^[a-z]{2,3}(?:_[A-Za-z0-9]{2,8})*$/D';
 
     public function __construct(
-        #[Autowire(service: 'translator')]
-        private LocaleAwareInterface $translator,
+        private LocaleSwitcher $locales,
     ) {
     }
 
@@ -41,7 +39,7 @@ final readonly class PageLocaleListener
         $locale = $request->attributes->get('_locale') ?? $this->asked($request);
         if (\is_string($locale)) {
             $request->setLocale($locale);
-            $this->translator->setLocale($locale);
+            $this->locales->setLocale($locale);
         }
     }
 

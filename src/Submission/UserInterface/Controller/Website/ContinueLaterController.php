@@ -94,6 +94,7 @@ final class ContinueLaterController extends AbstractController
     private function answer(FormInterface $form, string $result, string $email, int $status): Response
     {
         return $this->render('@YiggleHive/submission/pages/later.html.twig', [
+            'hiveForm' => $form,
             'formId' => $form->getUuid(),
             'result' => $result,
             'email' => $email,
