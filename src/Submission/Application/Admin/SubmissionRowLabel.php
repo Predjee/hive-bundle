@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
@@ -117,7 +118,7 @@ final readonly class SubmissionRowLabel
         // A number reads as typed; the mapper would read 0 and 1 as no and yes.
         $value = match ($kind) {
             FieldValueKind::Number => $answer->value,
-            FieldValueKind::Date => DateAnswer::fromStored($answer->value)?->format('d-m-Y'),
+            FieldValueKind::Date => self::day($answer->value, $locale),
             default => $this->values->mapAnswer($answer),
         };
         if ($value instanceof TranslatableInterface) {
@@ -125,6 +126,13 @@ final readonly class SubmissionRowLabel
         }
 
         return \is_string($value) || \is_int($value) || \is_float($value) ? self::filled((string) $value) : null;
+    }
+
+    private static function day(mixed $stored, string $locale): ?string
+    {
+        $day = DateAnswer::fromStored($stored);
+
+        return $day === null ? null : SiteClock::dayText($day, $locale, \IntlDateFormatter::MEDIUM);
     }
 
     private static function filled(mixed $value): ?string

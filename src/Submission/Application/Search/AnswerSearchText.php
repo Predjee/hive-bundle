@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
@@ -23,8 +24,6 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
  */
 final readonly class AnswerSearchText
 {
-    private const string DATE_FORMAT = 'd-m-Y';
-
     public function __construct(
         private FieldValueMapper $values,
         private FieldTypeRegistryInterface $fieldTypes,
@@ -63,7 +62,7 @@ final readonly class AnswerSearchText
     }
 
     /**
-     * Only the answers are searched.
+     * Only the answers are searched; a date in every way someone may type it.
      *
      * @return list<string>
      */
@@ -72,7 +71,7 @@ final readonly class AnswerSearchText
         return match (true) {
             \is_array($value) && \array_key_exists('value', $value) && \array_key_exists('label', $value) => $this->texts($value['value']),
             \is_array($value) => array_merge(...array_map($this->texts(...), array_values($value))),
-            $value instanceof \DateTimeInterface => [$value->format(self::DATE_FORMAT)],
+            $value instanceof \DateTimeInterface => [$value->format('d-m-Y'), $value->format('Y-m-d'), SiteClock::dayText($value, $this->translator->getLocale())],
             $value instanceof TranslatableInterface => [$value->trans($this->translator)],
             \is_bool($value) => [],
             \is_scalar($value), $value instanceof \Stringable => [(string) $value],

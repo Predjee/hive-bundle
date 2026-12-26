@@ -32,6 +32,9 @@ final class SiteTimeTest extends TestCase
         'writes a date out for people' => ['/IntlDateFormatter::formatObject|new \\\\IntlDateFormatter/', [
             'src/Catalog/Infrastructure/AttributeType/DateType.php',
         ]],
+        'writes a date as one country does' => ['/format\(\'d[-\/.]m[-\/.]Y/', [
+            'src/Submission/Application/Search/AnswerSearchText.php',
+        ]],
         'asks for the time zone of the server' => ['/date_default_timezone_get/', [
             'src/Ordering/Domain/Model/ShopSettings.php',
         ]],

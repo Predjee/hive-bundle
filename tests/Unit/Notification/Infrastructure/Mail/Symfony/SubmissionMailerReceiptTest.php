@@ -102,6 +102,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);
+        $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable('2027-03-01 10:00'));
 
         $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
@@ -151,6 +152,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);
+        $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable('2027-03-01 10:00'));
 
         $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([

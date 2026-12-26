@@ -144,7 +144,7 @@ final readonly class SiteClock
     /**
      * A calendar day, written out: "31 December 2026".
      */
-    public static function dayText(\DateTimeImmutable $day, string $locale, int $style = \IntlDateFormatter::LONG): string
+    public static function dayText(\DateTimeInterface $day, string $locale, int $style = \IntlDateFormatter::LONG): string
     {
         return (string) \IntlDateFormatter::formatObject($day, [$style, \IntlDateFormatter::NONE], $locale);
     }

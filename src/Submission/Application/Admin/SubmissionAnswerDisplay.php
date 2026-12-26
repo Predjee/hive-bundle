@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -149,7 +150,7 @@ final readonly class SubmissionAnswerDisplay
     {
         return match (true) {
             $value === null, $value === '', $value === [] => '–',
-            $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
+            $value instanceof \DateTimeInterface => SiteClock::dayText($value, $locale),
             $value instanceof TranslatableInterface => $value->trans($this->translator, $locale),
             \is_bool($value) => $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale),
             \is_array($value) => $this->displayList($value, $locale),

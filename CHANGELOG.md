@@ -82,6 +82,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   when a discount code or a form ends, which VAT rate applies, the day money came in, filters, mails and exports. On most servers they followed UTC and were
   an hour or two off. Codes and forms that already have an end keep that moment, so their screen now shows it on your clock: check the ones still to come.
   Scheduled tasks run on it as well. In your own code and templates, use `SiteClock`, `|hive_date` and `|hive_datetime`.
+- **Dates in the language of the reader** in mails, summaries and the inbox: *3 April 2027* instead of 03-04-2027, which half the world reads as March.
+  Exports write them as 2027-04-03, which every spreadsheet understands, and the search finds a date however you type it.
 - **Forms can be switched off** with `forms.enabled: false`, for a site that only shows its catalogue. Every part now brings its own fields, menus,
   mail lines and figures, and works without the code of the parts it does not need.
 - A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The

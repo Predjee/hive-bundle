@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\KnownAnswerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Submission\Domain\Answer\Answers;
@@ -24,8 +25,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class AnswerSummaryBuilder
 {
-    private const string DATE_FORMAT = 'd-m-Y';
-
     public function __construct(
         private FieldTypeRegistryInterface $fieldTypes,
         private ConditionEvaluatorInterface $conditions,
@@ -126,7 +125,7 @@ final readonly class AnswerSummaryBuilder
     {
         return trim(match (true) {
             $value instanceof TranslatableInterface => $value->trans($this->translator),
-            $value instanceof \DateTimeInterface => $value->format(self::DATE_FORMAT),
+            $value instanceof \DateTimeInterface => SiteClock::dayText($value, $this->translator->getLocale()),
             \is_bool($value) => $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive'),
             \is_array($value) => implode(', ', array_filter(array_map($this->text(...), $value), static fn (string $part): bool => $part !== '')),
             \is_scalar($value), $value instanceof \Stringable => (string) $value,

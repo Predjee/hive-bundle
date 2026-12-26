@@ -46,7 +46,8 @@ Coming from an earlier version, do the steps of every version in between.
 7. **Look at what still has to end.** Every date and time now follows the *Time zone* in the business settings. A discount code or form with an end keeps
    that moment, but its screen shows it on your own clock: on a server in UTC, what was entered as 18:00 reads 19:00 or 20:00 in Amsterdam, which is when
    it ended all along. Set the ones still to come to what you mean. Check the time zone itself too; it moved from *Invoices* to *Business details*.
-8. **Your own code.**
+8. **Something that reads your exports** finds dates as `2027-04-03` and `2027-04-03 14:05` now, in every column, instead of `03-04-2027`.
+9. **Your own code.**
    - Your own templates of an account page or `notification/mail/admin_digest` show dates with `|hive_date` and `|hive_datetime` now; `|date` still works
      and shows the clock of the server.
    - `AttributeRole` has the cases `GoesWith` and `Content`: a `match` on every role needs them too. `FilterKind` has a case `Fit`.

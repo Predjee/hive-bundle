@@ -68,7 +68,7 @@ final class SubmissionCsvExporterTest extends TestCase
     public static function safeGeneratedCellProvider(): iterable
     {
         yield 'amount' => ['12,50'];
-        yield 'date' => ['01-04-2026 10:00'];
+        yield 'date' => ['2026-04-01 10:00'];
         yield 'plain header' => ['Submission Date'];
     }
 
@@ -120,7 +120,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         self::assertCount(1, $rows);
         self::assertSame([
-            'Submission Date' => '01-04-2026 10:00',
+            'Submission Date' => '2026-04-01 10:00',
             'Reference' => 'K7M4-Q2XP',
             'First name' => 'Michel',
         ], $rows[0]);
@@ -208,7 +208,7 @@ final class SubmissionCsvExporterTest extends TestCase
         );
 
         self::assertCount(1, $rows);
-        self::assertSame('01-04-2026 10:00', $rows[0]['Submission Date']);
+        self::assertSame('2026-04-01 10:00', $rows[0]['Submission Date']);
         self::assertSame('R2D4-X7YZ', $rows[0]['Reference']);
         self::assertSame('12,50', $rows[0]['Total Paid']);
         self::assertSame('Completed', $rows[0]['Status']);

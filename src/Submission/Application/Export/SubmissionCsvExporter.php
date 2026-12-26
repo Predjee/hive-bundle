@@ -118,7 +118,7 @@ final readonly class SubmissionCsvExporter
     public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
     {
         return match (true) {
-            $value instanceof \DateTimeImmutable => $value->format('d-m-Y H:i'),
+            $value instanceof \DateTimeImmutable => $value->format('Y-m-d H:i'),
             $value instanceof ExportAmount => $value->format(),
             default => $value,
         };

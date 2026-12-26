@@ -146,7 +146,7 @@ final readonly class ExportFieldCells
     private function text(mixed $value): string
     {
         if ($value instanceof \DateTimeInterface) {
-            return $value->format('d-m-Y');
+            return $value->format('Y-m-d');
         }
         if ($value instanceof TranslatableInterface) {
             return $value->trans($this->translator);

@@ -84,7 +84,7 @@ final class PersonalDataCommand extends Command
             array_map(static fn (SubmissionInterface $submission): array => [
                 $submission->getForm()->getTitle(),
                 $submission->getUuid(),
-                $submission->getCreatedAt()->format('d-m-Y H:i'),
+                $submission->getCreatedAt()->format('Y-m-d H:i'),
                 $submission->getStatus()->value,
                 ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->summarize($submission), $sections),
             ], $found),

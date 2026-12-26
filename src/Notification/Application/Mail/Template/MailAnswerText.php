@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 
 /**
@@ -23,7 +24,16 @@ final readonly class MailAnswerText
     public function __construct(
         private FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
+        private SiteClock $clock = new SiteClock(),
     ) {
+    }
+
+    /**
+     * The day of a moment, such as when the form was sent.
+     */
+    public function dayOf(\DateTimeImmutable $moment): string
+    {
+        return $this->clock->dateText($moment, $this->translator->getLocale());
     }
 
     public function text(Field $field, mixed $answer): string
@@ -83,7 +93,7 @@ final readonly class MailAnswerText
             \is_array($value) => implode(', ', array_filter(array_map($this->stringify(...), $value), static fn (string $part): bool => $part !== '')),
             \is_bool($value) => $value ? $this->trans('mail.yes') : $this->trans('mail.no'),
             \is_scalar($value) => (string) $value,
-            $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
+            $value instanceof \DateTimeInterface => SiteClock::dayText($value, $this->translator->getLocale()),
             default => '',
         };
     }
