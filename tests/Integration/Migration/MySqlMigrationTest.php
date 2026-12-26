@@ -169,6 +169,7 @@ final class MySqlMigrationTest extends TestCase
             'hive_forms' => [
                 'kind' => 'form',
                 'place_per_row_of' => null,
+                'changes_waiting' => 0,
             ],
             'hive_steps' => [
                 'kind_step' => null,
