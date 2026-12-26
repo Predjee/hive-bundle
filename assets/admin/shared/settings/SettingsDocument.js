@@ -107,13 +107,11 @@ class SettingsDocument extends React.Component {
     return this.schema?.sections ?? [];
   }
 
+  // Plain, as an observable list is no array to the condition language: `x in list` would never hold.
   get conditionData() {
-    const data = this.formStore.data;
+    const data = toJS(this.formStore.data);
 
-    return conditionDataProviderRegistry.getAll().reduce(
-      (merged, provider) => ({ ...merged, ...provider(data, '', this.formInspector) }),
-      { ...data },
-    );
+    return Object.assign(data, ...conditionDataProviderRegistry.getAll().map((provider) => provider(data, '', this.formInspector)));
   }
 
   jumpToRequestedSection() {

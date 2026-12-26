@@ -78,3 +78,23 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await expect(dialog).toBeHidden();
   await expect(rates.getByRole('listitem').filter({ hasText: '5.5%' })).toHaveCount(0);
 });
+
+// Which bank fields show hangs on a list of countries that comes with the settings.
+test('the bank fields of other countries only show there', async ({ page }) => {
+  await logInToAdmin(page);
+  const show = async (country) => {
+    await page.route('**/admin/api/hive/shop-settings/shop*', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), country } });
+    });
+    await page.goto('/admin/#/shop-settings/details?id=shop');
+    await page.reload();
+    await expect(page.getByText('Bank account', { exact: true })).toBeVisible();
+  };
+
+  await show('DE');
+  await expect(page.getByText('Bank code', { exact: true })).toHaveCount(0);
+  await page.unrouteAll();
+  await show('US');
+  await expect(page.getByText('Bank code', { exact: true })).toBeVisible();
+});

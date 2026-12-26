@@ -105,6 +105,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - An invoice made just after New Year, while the server was still in the old year, got a number of the old year.
 - A date field refused the first day it should accept.
+- The business settings asked everybody for a bank code and bank name, also where an IBAN is enough, and parts of a form's settings an editor may not see or change
+  looked as if they could.
 - A discount of a fixed amount was a hundred times too large in a currency without cents, such as the yen.
 - The first checkout of a shop in another currency than the euro asked for euros, so every order was refused.
 - A large picture in a *Text / image* made the form wider than a phone.
