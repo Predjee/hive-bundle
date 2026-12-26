@@ -131,6 +131,9 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('6', $english['variants'][1]['value_age__from']);
         self::assertSame('12.50', $english['testPrice'], 'The extra tab reads what it wrote.');
 
+        self::assertSame([$id], array_column($this->send('GET', '?search=klassiek', null, 'en')['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS] ?? [], 'id'), 'Its name in another language finds it.');
+        self::assertSame([$id], array_column($this->send('GET', '?search=ts-m', null, 'en')['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS] ?? [], 'id'), 'So does the number of a variant.');
+        self::assertSame(['Classic T-shirt'], array_column($this->send('GET', '', null, 'de')['_embedded'][CatalogAdminKeys::RESOURCE_KEY_PRODUCTS] ?? [], 'name'), 'Not named in German yet, still recognised.');
         $list = $this->send('GET', '?search=classic', null, 'en');
         self::assertSame([[
             'productType' => 'T-shirt',

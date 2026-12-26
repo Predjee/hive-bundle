@@ -131,6 +131,7 @@ test('every checkbox is drawn as a switch', () => {
 
 test('the save state counts changed sections', () => {
   assert.deepEqual(saveState(0), { key: 'yiggle_hive.settings.all_saved', parameters: {} });
+  assert.deepEqual(saveState(0, true), { key: 'yiggle_hive.settings.not_saved_yet', parameters: {} });
   assert.deepEqual(saveState(2), { key: 'yiggle_hive.settings.changed', parameters: { count: 2 } });
 });
 

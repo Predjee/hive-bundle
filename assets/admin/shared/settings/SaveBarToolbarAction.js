@@ -10,7 +10,7 @@ const h = React.createElement;
 const FormSaveBar = observer(function FormSaveBar({ store, onSave, onUndo }) {
   const changed = store.dirty ? 1 : 0;
 
-  return h(SaveBar, { state: saveState(changed), changedCount: changed, saving: store.saving, justSaved: false, onSave, onUndo });
+  return h(SaveBar, { state: saveState(changed, !store.id), changedCount: changed, saving: store.saving, justSaved: false, onSave, onUndo });
 });
 
 /** In place of Sulu's toolbar Save on a Hive screen whose form Sulu renders: no button, the bar under the form. */

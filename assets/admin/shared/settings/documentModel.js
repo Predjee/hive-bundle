@@ -155,7 +155,11 @@ export function isDisabled(field, data, evaluate) {
   }
 }
 
-export function saveState(changedCount) {
+export function saveState(changedCount, isNew = false) {
+  if (changedCount === 0 && isNew) {
+    return { key: 'yiggle_hive.settings.not_saved_yet', parameters: {} };
+  }
+
   return changedCount === 0
     ? { key: 'yiggle_hive.settings.all_saved', parameters: {} }
     : { key: 'yiggle_hive.settings.changed', parameters: { count: changedCount } };

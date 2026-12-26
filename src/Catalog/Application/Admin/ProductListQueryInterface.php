@@ -10,9 +10,8 @@ namespace Yiggle\Hive\Catalog\Application\Admin;
 interface ProductListQueryInterface
 {
     /**
-     * Products by name in the locale, newest first; each row with its id, name, product type id, article number,
-     * active flag, number of variants, completeness in the locale, the locales it is not complete in and its picture. `$ids`
-     * keeps only those, as a search found them.
+     * Products by name in the locale (in another language when it has none there), newest first; each row with its id, name, product type id, article number,
+     * active flag, number of variants, completeness in the locale, the locales it is not complete in and its picture. `$ids` keeps only those; with a search they are what an index found for it.
      *
      * @param list<string>|null $ids
      *

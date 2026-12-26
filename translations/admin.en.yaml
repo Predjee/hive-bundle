@@ -679,6 +679,7 @@ yiggle_hive:
     mark_error: Error
     mark_attention: 'Needs attention'
     all_saved: 'Everything is saved'
+    not_saved_yet: 'Not saved yet'
     changed: '{count, plural, one {# part changed} other {# parts changed}}'
     undo: 'Undo changes'
     undone: 'Changes undone'
@@ -2145,31 +2146,31 @@ yiggle_hive:
     signal:
       queue:
         label: Queue
-        hint: 'Messages on transport "{transport}" that can be processed now. Delayed messages (such as payment reminders) count once they are due.'
+        hint: 'Emails, invoices and connections that can go out now. If this keeps growing, they arrive late. Reminders count once they are due. For whoever runs the site: transport "{transport}".'
       worker:
-        label: 'Consumer last active'
-        hint: 'Updated while messenger:consume runs. Silent for more than {minutes} minutes means the cron job is not running. Empty after a deploy or cache:clear until the next run.'
+        label: 'Processing last seen'
+        hint: 'The program that sends emails and connections in the background. If it is silent for more than {minutes} minutes, ask whoever runs the site to keep messenger:consume running. Right after an update this is empty for a moment.'
       failed:
         label: 'Failed messages'
-        hint: 'Messages on transport "{transport}" whose retries all failed. Fix the cause, then retry them on the Failed messages tab.'
+        hint: 'Every attempt for these failed. The Failed messages tab says why for each one; retry it there once the cause is solved. For whoever runs the site: transport "{transport}".'
       unconfirmed:
         label: 'Missing confirmation'
-        hint: 'Paid or free registrations older than {minutes} minutes without a logged confirmation.'
+        hint: 'Paid or free submissions from more than {minutes} minutes ago without a confirmation. Send them after all on the Missing confirmation tab.'
       open_payments:
         label: 'Open payments'
-        hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+        hint: 'Payments of the last {days} days still open after {minutes} minutes. A few are normal: someone stopped while paying. If there are suddenly many, the message from the payment provider (the webhook) does not arrive.'
       e_invoices_failed:
         label: 'Failed e-invoices'
-        hint: 'E-invoices an access point refused or that ran out of attempts. Open the invoice under Sales > Invoices for the access point''s error; yiggle:hive:check tests the access point.'
+        hint: 'E-invoices that could not be delivered. Open the invoice under Sales > Invoices to read why. For whoever runs the site: yiggle:hive:check tests the connection.'
       missed_invoices:
         label: 'Paid orders without invoice'
-        hint: 'Paid orders that are owed an invoice and did not get one, usually because a business detail was missing. Completing the business details issues them; otherwise run yiggle:hive:invoices:issue-missed and read the log.'
+        hint: 'Paid orders that still need an invoice, usually because a business detail is missing. Complete the business details and they are made after all. If they stay, ask whoever runs the site to run yiggle:hive:invoices:issue-missed.'
       setup:
         label: 'Setup'
-        hint: 'Findings of bin/console yiggle:hive:check about mail, invoices and e-invoices, checked at most every 5 minutes. Each line names what to fix; the console shows every check.'
+        hint: 'What still has to happen before emails, invoices and e-invoices work well. Looked at every 5 minutes. For whoever runs the site: yiggle:hive:check shows every check.'
       tax_rate_check:
         label: 'Official VAT rate check'
-        hint: 'Weekly comparison with the rates of the European Commission. The count is the differences that concern this shop, shown in the shop settings. An error means the last check could not read the official rates; the log says why.'
+        hint: 'Compared every week with the rates of the European Commission. The count is how many rates of your shop differ; you find them in the shop settings. An error means the official rates could not be read; the next check tries again.'
     throughput:
       title: Throughput
       day: 'Last 24 hours'

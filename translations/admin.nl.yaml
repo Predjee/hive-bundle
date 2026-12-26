@@ -679,6 +679,7 @@ yiggle_hive:
     mark_error: Fout
     mark_attention: Aandacht
     all_saved: 'Alles is opgeslagen'
+    not_saved_yet: 'Nog niet opgeslagen'
     changed: '{count, plural, one {# onderdeel gewijzigd} other {# onderdelen gewijzigd}}'
     undo: 'Wijzigingen ongedaan maken'
     undone: 'Wijzigingen ongedaan gemaakt'
@@ -2144,32 +2145,32 @@ yiggle_hive:
       error: 'Actie nodig'
     signal:
       queue:
-        label: Wachtrij
-        hint: 'Berichten in transport "{transport}" die nu verwerkt kunnen worden. Uitgestelde berichten (zoals betaalherinneringen) tellen pas mee als ze aan de beurt zijn.'
+        label: 'Wachtrij'
+        hint: 'E-mails, facturen en koppelingen die nu verstuurd kunnen worden. Loopt dit op, dan komen ze te laat aan. Herinneringen tellen pas mee als ze aan de beurt zijn. Voor de beheerder van de site: transport "{transport}".'
       worker:
-        label: 'Consumer laatst actief'
-        hint: 'Wordt bijgewerkt zolang messenger:consume draait. Langer dan {minutes} minuten stil betekent dat de cronjob niet draait. Na een deploy of cache:clear is dit leeg tot de volgende run.'
+        label: 'Verwerking voor het laatst gezien'
+        hint: 'Het programma dat e-mails en koppelingen op de achtergrond verstuurt. Is het langer dan {minutes} minuten stil, vraag dan de beheerder van de site om messenger:consume te laten draaien. Vlak na een update is dit even leeg.'
       failed:
         label: 'Mislukte berichten'
-        hint: 'Berichten in transport "{transport}" waarvan alle pogingen mislukt zijn. Los de oorzaak op en probeer ze opnieuw op het tabblad Mislukte berichten.'
+        hint: 'Hiervan zijn alle pogingen mislukt. Het tabblad Mislukte berichten zegt per bericht waarom; probeer het daar opnieuw als de oorzaak is opgelost. Voor de beheerder van de site: transport "{transport}".'
       unconfirmed:
         label: 'Bevestiging ontbreekt'
-        hint: 'Betaalde of gratis inschrijvingen, ouder dan {minutes} minuten, waarvoor geen bevestiging is gelogd.'
+        hint: 'Betaalde of gratis inzendingen van meer dan {minutes} minuten geleden waarvoor geen bevestiging is verstuurd. Verstuur ze alsnog op het tabblad Bevestiging ontbreekt.'
       open_payments:
         label: 'Openstaande betalingen'
-        hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+        hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Een paar is normaal: iemand stopte tijdens het betalen. Zijn het er opeens veel, dan komt het bericht van de betaalprovider (de webhook) niet aan.'
       e_invoices_failed:
         label: 'Mislukte e-facturen'
-        hint: 'E-facturen die een access point weigerde of waarvan de pogingen op zijn. Open de factuur onder Verkoop > Facturen voor de fout van het access point; yiggle:hive:check test het access point.'
+        hint: 'E-facturen die niet konden worden afgeleverd. Open de factuur onder Verkoop > Facturen om te lezen waarom. Voor de beheerder van de site: yiggle:hive:check test de verbinding.'
       missed_invoices:
         label: 'Betaalde bestellingen zonder factuur'
-        hint: 'Betaalde bestellingen die een factuur moeten krijgen en die nog niet hebben, meestal omdat er een bedrijfsgegeven ontbrak. Het aanvullen van de bedrijfsgegevens maakt ze alsnog; anders draai je yiggle:hive:invoices:issue-missed en lees je het log.'
+        hint: 'Betaalde bestellingen die nog een factuur moeten krijgen, meestal omdat er een bedrijfsgegeven ontbreekt. Vul de bedrijfsgegevens aan, dan worden ze alsnog gemaakt. Blijven ze staan, vraag dan de beheerder van de site om yiggle:hive:invoices:issue-missed te draaien.'
       setup:
         label: 'Instellingen'
-        hint: 'Bevindingen van bin/console yiggle:hive:check over mail, facturen en e-facturen, hoogstens elke 5 minuten gecontroleerd. Elke regel zegt wat er moet gebeuren; de console toont alle controles.'
+        hint: 'Wat er nog moet gebeuren voor e-mail, facturen en e-facturen goed werken. Wordt elke 5 minuten bekeken. Voor de beheerder van de site: yiggle:hive:check toont alle controles.'
       tax_rate_check:
         label: 'Controle officiële btw-tarieven'
-        hint: 'Wekelijkse vergelijking met de tarieven van de Europese Commissie. Het aantal is het aantal verschillen dat deze winkel raakt; je ziet ze in de winkelinstellingen. Een fout betekent dat de laatste controle de officiële tarieven niet kon lezen; het log zegt waarom.'
+        hint: 'Elke week vergeleken met de tarieven van de Europese Commissie. Het aantal is hoeveel tarieven van je winkel afwijken; je ziet ze in de winkelinstellingen. Bij een fout konden de officiële tarieven niet worden gelezen; de volgende controle probeert het opnieuw.'
     throughput:
       title: Doorvoer
       day: 'Afgelopen 24 uur'

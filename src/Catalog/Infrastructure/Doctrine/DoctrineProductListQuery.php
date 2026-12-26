@@ -41,6 +41,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
 
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ProductListNames $names,
     ) {
     }
 
@@ -95,10 +96,11 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     private function rows(array $rows): array
     {
         $incomplete = $this->incompleteIn(array_values(array_map(static fn (array $row): string => (string) $row['id'], $rows)));
+        $names = $this->names->of($rows);
 
         return array_values(array_map(static fn (array $row): array => [
             'id' => (string) $row['id'],
-            'name' => \is_string($row['productName']) ? $row['productName'] : null,
+            'name' => $names[(string) $row['id']] ?? null,
             'productType' => (string) $row['productType'],
             'sku' => \is_string($row['sku']) ? $row['sku'] : null,
             'enabled' => (bool) $row['enabled'],
@@ -183,11 +185,10 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             ->setParameter('locale', $locale)
             ->setParameter('name', Attribute::NAME);
         $this->narrow($query, $filter);
-        if ($ids !== null) {
+        if ($search !== null) {
+            $this->names->search($query, $search, $ids);
+        } elseif ($ids !== null) {
             $query->andWhere('product.id IN (:ids)')->setParameter('ids', $ids === [] ? [''] : $ids);
-        } elseif ($search !== null) {
-            $query->andWhere('LOWER(name.stringValue) LIKE :search OR LOWER(product.sku) LIKE :search')
-                ->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
         }
 
         return $query;
