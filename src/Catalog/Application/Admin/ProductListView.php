@@ -14,6 +14,7 @@ enum ProductListView: string
     case All = 'all';
     case Enabled = 'enabled';
     case Disabled = 'disabled';
+    case Draft = 'draft';
     case Incomplete = 'incomplete';
     case Low = 'low';
     case SoldOut = 'sold_out';
@@ -32,11 +33,12 @@ enum ProductListView: string
     {
         return match ($this) {
             self::All => $filter,
-            self::Enabled => $filter->standing(true, null),
-            self::Disabled => $filter->standing(false, null),
-            self::Incomplete => $filter->standing(null, false),
-            self::Low => $filter->inStock(StockStanding::Low),
-            self::SoldOut => $filter->inStock(StockStanding::SoldOut),
+            self::Enabled => $filter->standing(new ProductStanding(enabled: true)),
+            self::Disabled => $filter->standing(new ProductStanding(enabled: false)),
+            self::Draft => $filter->standing(new ProductStanding(hasDraft: true)),
+            self::Incomplete => $filter->standing(new ProductStanding(complete: false)),
+            self::Low => $filter->standing(new ProductStanding(stock: StockStanding::Low)),
+            self::SoldOut => $filter->standing(new ProductStanding(stock: StockStanding::SoldOut)),
         };
     }
 }

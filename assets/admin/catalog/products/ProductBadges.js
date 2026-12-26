@@ -8,6 +8,7 @@ const h = React.createElement;
 
 const LOOKS = {
   disabled: () => ({ label: translate('yiggle_hive.catalog.product.badge_disabled') }),
+  draft: () => ({ tone: 'info', label: translate('yiggle_hive.catalog.product.badge_draft') }),
   incomplete: ({ filled, required }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_incomplete', { filled, required }) }),
   missing: ({ names, more }) => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_missing', { names, more }) }),
   no_variant: () => ({ tone: 'warning', label: translate('yiggle_hive.catalog.product.badge_no_variant') }),

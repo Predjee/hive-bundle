@@ -5,3 +5,5 @@ const endpoint = (id, action, locale) => `/admin/api/hive/catalog/products/${enc
 export const copyProduct = (id, locale, sku, withVariants) => sendForJson('POST', endpoint(id, 'copy', locale), { sku, withVariants });
 
 export const copyLanguage = (id, locale, from, overwrite) => sendForJson('POST', endpoint(id, 'copy-language', locale), { from, overwrite });
+
+export const discardDraft = (id, locale) => sendForJson('DELETE', endpoint(id, 'draft', locale));

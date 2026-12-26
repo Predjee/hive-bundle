@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Catalog;
+
+use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
+
+/**
+ * Prepared today, live when it is right.
+ */
+final class ProductDraftFunctionalTest extends ShopFunctionalTestCase
+{
+    private const string API = '/admin/api/hive/catalog/products';
+
+    public function testChangesWaitUntilTheyArePublished(): void
+    {
+        $this->client->disableReboot();
+        $url = self::API . '/' . $this->shirt->getId();
+        $form = $this->json('GET', $url . '?locale=en');
+        self::assertSame([null, true], [$form['draftSavedAt'], $form['mayPublish']]);
+
+        $form['value_name'] = 'Classic II';
+        $saved = $this->json('PUT', $url . '?locale=en&action=draft', $form);
+        self::assertSame('Classic II', $saved['value_name']);
+        self::assertNotNull($saved['draftSavedAt']);
+        $this->open();
+        self::assertSelectorTextSame('h1', 'Classic');
+        $list = $this->json('GET', self::API . '?locale=en&chip=draft');
+        self::assertSame([[$this->shirt->getId(), true], 1], [[$list['_embedded']['hive_catalog_products'][0]['id'], $list['_embedded']['hive_catalog_products'][0]['hasDraft']], array_column($list['counts'], 'count', 'key')['draft']]);
+
+        $published = $this->json('PUT', $url . '?locale=en&action=publish', $this->json('GET', $url . '?locale=en'));
+        self::assertNull($published['draftSavedAt']);
+        $this->open();
+        self::assertSelectorTextSame('h1', 'Classic II');
+
+        $this->json('PUT', $url . '?locale=en&action=draft', [
+            'value_name' => 'Oops',
+        ] + $published);
+        $this->client->jsonRequest('DELETE', $url . '/draft?locale=en');
+        self::assertResponseStatusCodeSame(204);
+        self::assertSame(['Classic II', null], array_values(array_intersect_key($this->json('GET', $url . '?locale=en'), array_flip(['value_name', 'draftSavedAt']))));
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function json(string $method, string $url, array $data = []): mixed
+    {
+        $this->client->jsonRequest($method, $url, $data);
+        self::assertResponseIsSuccessful((string) $this->client->getResponse()->getContent());
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+    }
+}

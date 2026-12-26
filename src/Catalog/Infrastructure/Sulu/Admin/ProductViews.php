@@ -14,7 +14,6 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
-use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
 
 /**
@@ -58,7 +57,7 @@ final readonly class ProductViews
         $delete = $canDelete ? [new ToolbarAction('sulu_admin.delete')] : [];
         // The product's form depends on its type and on the tabs other slices add, so Sulu renders it; it saves in the
         // save bar like every Hive document.
-        $save = $canEdit ? [new ToolbarAction(HiveAdminKeys::SAVE_BAR_ACTION)] : [];
+        $save = $canEdit ? [new ToolbarAction(CatalogAdminKeys::SAVE_BAR_TOOLBAR_ACTION)] : [];
         $this->list($views, $locales, $canAdd, $canEdit);
         $this->forms($views, $locales, $canAdd);
         if ($canEdit) {

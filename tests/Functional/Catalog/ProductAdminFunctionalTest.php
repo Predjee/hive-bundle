@@ -149,6 +149,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
             'filled' => 1,
             'required' => 1,
             'complete' => true,
+            'hasDraft' => false,
             'imageId' => null,
             'onHand' => null,
             'stock' => null,

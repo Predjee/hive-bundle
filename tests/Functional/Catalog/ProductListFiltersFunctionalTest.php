@@ -119,6 +119,7 @@ final class ProductListFiltersFunctionalTest extends CatalogFunctionalTestCase
                 'all' => 4,
                 'enabled' => 3,
                 'disabled' => 1,
+                'draft' => 0,
                 'incomplete' => 0,
                 'low' => 0,
                 'sold_out' => 0,

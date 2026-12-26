@@ -20,6 +20,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListSearch;
 use Yiggle\Hive\Catalog\Application\Bulk\Message\StartBulkEditMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ChangesLiveProducts;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
@@ -54,6 +55,7 @@ final class BulkEditAdminController extends AbstractController
 
     #[Route(self::PATH, name: 'hive_catalog_bulk_edits_start', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    #[ChangesLiveProducts]
     public function start(#[MapRequestPayload] StartBulkEditInput $input, Request $request): JsonResponse
     {
         $message = new StartBulkEditMessage($input->form, ContentLocale::of($request), $input->ids, ProductListFilter::fromList($input->filter), $input->search());

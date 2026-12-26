@@ -70,6 +70,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CompletenessRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ItemFeedRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\PlacementRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\ProductDraftRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductSeoRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductSyncRepositoryInterface;
@@ -86,6 +87,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineItemFeedRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineLowStockLevels;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductDraftRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductListQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductRepository;
@@ -120,6 +122,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
 use Yiggle\Hive\Catalog\Infrastructure\Transfer\LocalImportFiles;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ProductPublishing;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CacheReferences;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogPreviewDefaults;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogRouteDefaults;
@@ -130,10 +133,10 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * Catalog context: products, variants, properties and categories.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, count_stock: ?bool, page_size: int, linked_products: int, picture_format: string}} $config */
+    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, count_stock: ?bool, approval: bool, page_size: int, linked_products: int, picture_format: string}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.catalog.count_stock', $config['catalog']['count_stock']);
-    foreach (['page_size', 'linked_products', 'picture_format'] as $option) {
+    foreach (['page_size', 'linked_products', 'picture_format', 'approval'] as $option) {
         $builder->setParameter('yiggle_hive.catalog.' . $option, $config['catalog'][$option]);
     }
     $builder->registerAttributeForAutoconfiguration(
@@ -166,6 +169,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Catalog/Application/Bulk/Message/',
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
+            __DIR__ . '/../../src/Catalog/Application/Draft/FormChanges.php',
+            __DIR__ . '/../../src/Catalog/UserInterface/Admin/',
             __DIR__ . '/../../src/Catalog/Application/Connection/ConnectedOffer.php',
             __DIR__ . '/../../src/Catalog/Application/Feed/{FedItem,FeedReport}.php',
             __DIR__ . '/../../src/Catalog/Application/Fit/{FinderAnswer,FinderQuestion,FinderResult,FinderStep,FinderView,FitView,FoundByLookup,Subject,SubjectSearch}.php',
@@ -194,6 +199,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CompletenessRepositoryInterface::class, DoctrineCompletenessRepository::class);
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class);
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class);
+    $services->alias(ProductDraftRepositoryInterface::class, DoctrineProductDraftRepository::class);
     $services->alias(ProductSeoRepositoryInterface::class, DoctrineProductSeoRepository::class);
     $services->alias(StockInterface::class, StockProxy::class);
     $services->alias(ItemFeedsInterface::class, ItemFeeds::class);
@@ -259,6 +265,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->get(ProductLinkProvider::class)->tag('sulu.link.provider', [
         'alias' => CatalogAdminKeys::RESOURCE_KEY_PRODUCTS,
     ]);
+    $services->set(ProductPublishing::class);
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\', '../../src/Catalog/UserInterface/Controller/Admin/');
     $services->load('Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\', '../../src/Catalog/UserInterface/Controller/Website/');
     $services->remove(CatalogPreviewDefaults::class);

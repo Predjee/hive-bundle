@@ -1024,6 +1024,15 @@ yiggle_hive:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   catalog:
+    draft:
+      save_only: 'Opslaan, nog niet live'
+      publish: 'Opslaan en publiceren'
+      publish_only: 'Publiceren'
+      prepare: 'Opslaan voor akkoord'
+      discard: 'Gooi deze wijzigingen weg'
+      waiting: 'Opgeslagen. Bezoekers zien deze wijzigingen nog niet.'
+      waits_for_approval: 'Opgeslagen. Iemand die mag publiceren, zet het live.'
+      not_allowed: 'Dit verandert meteen wat bezoekers zien, en jij mag wijzigingen alleen voorbereiden. Vraag iemand die mag publiceren.'
     navigation:
       setup: 'Inrichting'
       catalog: Catalogus
@@ -1279,6 +1288,7 @@ yiggle_hive:
       empty_filters: 'Geen product past bij deze filters.'
       show_all: 'Alle producten tonen'
       empty_chip:
+        draft: 'Alles wat je wijzigde, staat live.'
         all: 'Hier staan geen producten.'
         enabled: 'Geen product staat aan.'
         disabled: 'Geen product staat uit.'
@@ -1289,9 +1299,11 @@ yiggle_hive:
         all: Alle
         enabled: Actief
         disabled: 'Uitgezet'
+        draft: 'Wijzigingen niet live'
         incomplete: 'Onvolledig'
         low: 'Bijna op'
         sold_out: 'Uitverkocht'
+      badge_draft: 'Wijzigingen niet live'
       badge_disabled: 'Uitgezet'
       badge_incomplete: 'Onvolledig: {filled} van {required}'
       badge_missing: 'Ontbreekt: {names}{more, plural, =0 {} other { en nog #}}'

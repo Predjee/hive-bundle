@@ -245,6 +245,7 @@ before anything is stored.
 | `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Catalogue > Setup*; see [Setting up the catalogue](catalog/setting-up.md). |
 | `currency` | `EUR` | You sell in another currency. Prices of products, amounts in discount codes and new forms are in this one; prices of products entered before a change are kept but no longer used, and forms you have keep theirs. |
 | `catalog.count_stock` | on when something is sold | Another system counts the stock, through a developer's [`StockInterface`](../developer/extending/another-shop.md#the-stock): `false` takes the stock fields and bulk changes away from editors. A catalogue without a shop has no stock at all; `true` lets editors fill it in anyway. |
+| `catalog.approval` | `false` | Changes to products should wait for somebody with the right to publish. See [Before it goes live](catalog/products.md#before-it-goes-live). |
 | `catalog.page_size` | `24` | A category or the search should show more or fewer products per page (up to 100). |
 | `catalog.linked_products` | `12` | A product page should show more or fewer accessories, or parts that fit (up to 50). |
 | `catalog.picture_format` | `sulu-400x400` | Your product photos need another shape or quality: a Sulu image format, one of Sulu's or your own, for lists, the cart and forms. |

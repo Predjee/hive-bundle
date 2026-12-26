@@ -25,6 +25,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ChangesLiveProducts;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
@@ -58,6 +59,7 @@ final class ProductVariantsAdminController extends AbstractController
 
     #[Route(self::PATH . '/generate', name: 'hive_catalog_product_variants_generate', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    #[ChangesLiveProducts]
     public function generate(string $id, #[MapRequestPayload] GenerateVariantsInput $input, Request $request): JsonResponse
     {
         $product = $this->commands->write(new GenerateVariantsMessage($id, $input->axes, $input->skuPattern), Product::class);
@@ -93,6 +95,7 @@ final class ProductVariantsAdminController extends AbstractController
         'action' => 'activate|deactivate',
     ])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    #[ChangesLiveProducts]
     public function change(string $id, string $action, #[MapRequestPayload] SelectedIdsInput $selected, Request $request): JsonResponse
     {
         return $this->changeVariants($id, $action, $selected, $request);
@@ -100,6 +103,7 @@ final class ProductVariantsAdminController extends AbstractController
 
     #[Route(self::PATH . '/' . ChangeVariantsMessage::REMOVE, name: 'hive_catalog_product_variants_remove', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::DELETE)]
+    #[ChangesLiveProducts]
     public function remove(string $id, #[MapRequestPayload] SelectedIdsInput $selected, Request $request): JsonResponse
     {
         return $this->changeVariants($id, ChangeVariantsMessage::REMOVE, $selected, $request);

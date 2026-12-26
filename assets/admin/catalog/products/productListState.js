@@ -1,6 +1,6 @@
 // No React or Sulu, so node tests cover it.
 
-export const KNOWN_CHIPS = ['all', 'enabled', 'disabled', 'incomplete', 'low', 'sold_out'];
+export const KNOWN_CHIPS = ['all', 'enabled', 'disabled', 'draft', 'incomplete', 'low', 'sold_out'];
 
 export const NO_FILTERS = Object.freeze({});
 
@@ -8,6 +8,7 @@ export const NO_FILTERS = Object.freeze({});
 const VIEW_FILTERS = {
   enabled: { enabled: 'yes' },
   disabled: { enabled: 'no' },
+  draft: { draft: 'yes' },
   incomplete: { complete: 'no' },
   low: { stock: ['low'] },
   sold_out: { stock: ['sold_out'] },
@@ -72,11 +73,14 @@ export function scopeOf({ chip, filters, search }) {
   return { ids: [], filter: { ...filters, ...(VIEW_FILTERS[chip] ?? {}) }, search: search ? search : null };
 }
 
-/** Switched off, then incomplete, then sold out or running low; a product shows every one that applies. */
+/** Switched off, changes that are not live, then incomplete, then sold out or running low; a product shows every one that applies. */
 export function rowBadges(row) {
   const badges = [];
   if (row?.enabled === false) {
     badges.push({ kind: 'disabled' });
+  }
+  if (row?.hasDraft === true) {
+    badges.push({ kind: 'draft' });
   }
   if (row?.complete === false && Number.isInteger(row.filled) && Number.isInteger(row.required)) {
     badges.push(incompleteBadge(row));

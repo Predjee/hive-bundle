@@ -37,6 +37,8 @@ final class CatalogAdminKeys
 
     public const string COPY_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy';
 
+    public const string SAVE_BAR_TOOLBAR_ACTION = 'yiggle_hive.catalog_product_save_bar';
+
     public const string COPY_LANGUAGE_TOOLBAR_ACTION = 'yiggle_hive.catalog_copy_language';
 
     public const string CATEGORY_MOVE_TOOLBAR_ACTION = 'yiggle_hive.catalog_category_move';

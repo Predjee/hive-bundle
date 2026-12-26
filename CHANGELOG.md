@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Changes to a product that are not live yet.** Save without publishing, see them in the preview, and publish or throw them away. With `catalog.approval` only who has the
+  right to publish puts them live.
 - **Reviews.** Customers review what they bought, from their account or a mail; you read, show and answer them under *Sales > Reviews*.
 - **A cart for later.** Visitors mail themselves a link to their cart, and customers who agreed to mailings can get one reminder of a cart they left.
 - **Delivery by weight.** A price for sending can hold up to a number of kilos, per country. A product type says which property is the weight.

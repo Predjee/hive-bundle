@@ -223,7 +223,7 @@ final class ProductsFunctionalTest extends CatalogFunctionalTestCase
         self::assertIsArray($form);
         self::assertIsArray($form['variants']);
         self::assertCount(50, $form['variants']);
-        self::assertLessThanOrEqual(13, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
+        self::assertLessThanOrEqual(14, QueryCounter::count(), 'The form of a product loads in a fixed number of queries, whatever its variants.');
     }
 
     public function testManyProductsLoadInTheOrderAskedInTwoQueries(): void

@@ -1024,6 +1024,15 @@ yiggle_hive:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   catalog:
+    draft:
+      save_only: 'Save, not live yet'
+      publish: 'Save and publish'
+      publish_only: 'Publish'
+      prepare: 'Save for approval'
+      discard: 'Throw these changes away'
+      waiting: 'Saved. Visitors do not see these changes yet.'
+      waits_for_approval: 'Saved. Somebody who may publish puts it live.'
+      not_allowed: 'This changes what visitors see at once, and you may only prepare changes. Ask somebody who may publish.'
     navigation:
       setup: 'Setup'
       catalog: Catalogue
@@ -1279,6 +1288,7 @@ yiggle_hive:
       empty_filters: 'No product matches these filters.'
       show_all: 'Show all products'
       empty_chip:
+        draft: 'Everything you changed is live.'
         all: 'No products here.'
         enabled: 'No product is active.'
         disabled: 'No product is switched off.'
@@ -1289,9 +1299,11 @@ yiggle_hive:
         all: All
         enabled: Active
         disabled: 'Switched off'
+        draft: 'Changes not live'
         incomplete: 'Incomplete'
         low: 'Running low'
         sold_out: 'Sold out'
+      badge_draft: 'Changes not live'
       badge_disabled: 'Switched off'
       badge_incomplete: 'Incomplete: {filled} of {required}'
       badge_missing: 'Missing: {names}{more, plural, =0 {} other { and # more}}'

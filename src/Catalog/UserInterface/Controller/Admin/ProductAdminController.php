@@ -22,9 +22,12 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\ModifyProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\RemoveProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
+use Yiggle\Hive\Catalog\Application\Draft\ProductDrafts;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductRepositoryInterface;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ChangesLiveProducts;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ProductPublishing;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shared\UserInterface\Admin\ContentLocale;
@@ -43,7 +46,8 @@ final class ProductAdminController extends AbstractController
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly ProductListRows $rows,
-        private readonly ProductFormData $data,
+        private readonly ProductDrafts $drafts,
+        private readonly ProductPublishing $publishing,
         private readonly AdminCommands $commands,
     ) {
     }
@@ -64,7 +68,7 @@ final class ProductAdminController extends AbstractController
     public function detail(string $id, Request $request): JsonResponse
     {
 
-        return new JsonResponse($this->data->of($this->products->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request)));
+        return $this->answer($this->products->get($id) ?? throw new NotFoundHttpException(), ContentLocale::of($request));
     }
 
     #[Route(self::PATH, name: 'hive_catalog_products_create', methods: ['POST'])]
@@ -75,9 +79,18 @@ final class ProductAdminController extends AbstractController
         $form = ProductFormData::input($payload);
         $locale = ContentLocale::of($request);
         $type = \is_string($payload['productType'] ?? null) ? $payload['productType'] : '';
-        $product = $this->commands->write(new CreateProductMessage($type, ProductChange::of($form, $locale), $form), Product::class);
+        // Without the right to publish it starts hidden, and showing it is the first change to publish.
+        $live = $this->publishing->isAllowed() ? $form : [
+            'enabled' => false,
+        ] + $form;
+        $product = $this->commands->write(new CreateProductMessage($type, ProductChange::of($live, $locale), $live), Product::class);
+        if (! $this->publishing->isAllowed()) {
+            $this->drafts->keep($product, $locale, [
+                'enabled' => $payload['enabled'] ?? true,
+            ] + $this->drafts->form($product, $locale));
+        }
 
-        return new JsonResponse($this->data->of($product, $locale), Response::HTTP_CREATED);
+        return $this->answer($product, $locale, Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_products_update', methods: ['PUT'])]
@@ -86,31 +99,52 @@ final class ProductAdminController extends AbstractController
     {
         $locale = ContentLocale::of($request);
         $payload = $request->toArray();
+        if ($request->query->getString('action') === 'draft' || ! $this->publishing->isAllowed()) {
+            $product = $this->products->get($id) ?? throw new NotFoundHttpException();
+            $this->drafts->keep($product, $locale, $payload);
+
+            return $this->answer($product, $locale);
+        }
         unset($payload['id'], $payload['productType']);
         $form = ProductFormData::saved($payload);
         $product = $this->commands->write(new ModifyProductMessage($id, ProductChange::of($form, $locale), $form), Product::class);
+        $this->drafts->forget($id, $locale);
 
-        return new JsonResponse($this->data->of($product, $locale));
+        return $this->answer($product, $locale);
+    }
+
+    /**
+     * What is live is the product again.
+     */
+    #[Route(self::PATH . '/{id}/draft', name: 'hive_catalog_products_draft_delete', methods: ['DELETE'])]
+    #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    public function dropDraft(string $id, Request $request): JsonResponse
+    {
+        $this->drafts->forget($id, ContentLocale::of($request));
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
     #[Route(self::PATH . '/{id}/copy', name: 'hive_catalog_products_copy', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::ADD)]
+    #[ChangesLiveProducts]
     public function copy(string $id, #[MapRequestPayload] CopyProductInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
         $copy = $this->commands->write(new CopyProductMessage($id, $input->sku, $input->withVariants, $locale), Product::class);
 
-        return new JsonResponse($this->data->of($copy, $locale), Response::HTTP_CREATED);
+        return $this->answer($copy, $locale, Response::HTTP_CREATED);
     }
 
     #[Route(self::PATH . '/{id}/copy-language', name: 'hive_catalog_products_copy_language', methods: ['POST'])]
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
+    #[ChangesLiveProducts]
     public function copyLanguage(string $id, #[MapRequestPayload] CopyProductLanguageInput $input, Request $request): JsonResponse
     {
         $locale = ContentLocale::of($request);
         $product = $this->commands->write(new CopyProductLanguageMessage($id, $input->from, $locale, $input->overwrite), Product::class);
 
-        return new JsonResponse($this->data->of($product, $locale));
+        return $this->answer($product, $locale);
     }
 
     #[Route(self::PATH . '/{id}', name: 'hive_catalog_products_delete', methods: ['DELETE'])]
@@ -120,5 +154,12 @@ final class ProductAdminController extends AbstractController
         $this->commands->send(new RemoveProductMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    private function answer(Product $product, string $locale, int $status = Response::HTTP_OK): JsonResponse
+    {
+        return new JsonResponse($this->drafts->form($product, $locale) + [
+            'mayPublish' => $this->publishing->isAllowed(),
+        ], $status);
     }
 }

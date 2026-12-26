@@ -62,7 +62,7 @@ changes only come in a major release and are listed in
 - **Your own markup:** `bin/console yiggle:hive:template` starts an override with only the block you want to change, and
   the setup check tells you when an update changed its original
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
-- **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
+- **Catalogue (optional):** products with properties and variants, changes that wait until you publish them, categories, import and export, changing many at
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
   house style, with fast search (also on article numbers) and filters, products that belong
   together, and *what fits my car, printer or machine*. See the [examples](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/examples.md). Off unless `catalog.enabled` is set, and complete without forms or a shop.

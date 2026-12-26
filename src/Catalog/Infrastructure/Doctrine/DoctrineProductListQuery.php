@@ -36,6 +36,8 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     private const string LOW = 'EXISTS (SELECT low.itemId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock low, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType lowType'
         . ' WHERE low.product = product AND lowType = product.productType AND low.onHand <= lowType.lowStockAt)';
 
+    private const string DRAFT = 'EXISTS (SELECT draft.productId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductDraft draft WHERE draft.productId = product.id)';
+
     private const string LEAST_LEFT = '(SELECT MIN(lowest.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock lowest, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductType lowestType'
         . ' WHERE lowest.product = product AND lowestType = product.productType AND lowest.onHand <= lowestType.lowStockAt) AS lowLeft';
 
@@ -55,6 +57,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             ->addSelect('(SELECT SUM(stock.onHand) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stock WHERE stock.product = product) AS onHand')
             ->addSelect('(SELECT COUNT(stockItem.itemId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Stock stockItem WHERE stockItem.product = product) AS counted')
             ->addSelect(self::LEAST_LEFT)
+            ->addSelect('(SELECT COUNT(prepared.productId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductDraft prepared WHERE prepared.productId = product.id) AS drafts')
             ->addSelect('(SELECT MIN(image.referenceId) FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\ValueRow image, Yiggle\\Hive\\Catalog\\Domain\\Model\\ProductTypeAttribute imageRole WHERE image.ownerId = product.id AND image.position = 0 AND image.locale IN (:locale, :allLocales) AND imageRole.productType = product.productType AND imageRole.attribute = image.attribute AND imageRole.role = :imageRole) AS imageId')
             ->setParameter('allLocales', ValueKey::ALL_LOCALES)
             ->setParameter('imageRole', AttributeRole::Image->value)
@@ -91,7 +94,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
     /**
      * @param array<array-key, mixed> $rows
      *
-     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, missing: list<string>, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string, lowLeft: ?int}>
+     * @return list<array{id: string, name: ?string, productType: string, sku: ?string, enabled: bool, variants: int, filled: int, required: int, complete: bool, hasDraft: bool, missing: list<string>, incompleteIn: list<string>, imageId: ?int, onHand: ?int, stock: ?string, lowLeft: ?int}>
      */
     private function rows(array $rows): array
     {
@@ -108,6 +111,7 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
             'filled' => (int) $row['filled'],
             'required' => (int) $row['required'],
             'complete' => (bool) $row['complete'],
+            'hasDraft' => (int) $row['drafts'] > 0,
             'missing' => self::codes($row['missing'] ?? null),
             'incompleteIn' => $incomplete[(string) $row['id']] ?? [],
             'imageId' => is_numeric($row['imageId'] ?? null) ? (int) $row['imageId'] : null,
@@ -196,16 +200,19 @@ final readonly class DoctrineProductListQuery implements ProductListQueryInterfa
 
     private function narrow(QueryBuilder $query, ProductListFilter $filter): void
     {
-        match ($filter->stock) {
+        match ($filter->standing->stock) {
             StockStanding::SoldOut => $query->andWhere(self::SOLD_OUT),
             StockStanding::Low => $query->andWhere(self::LOW),
             null => null,
         };
-        if ($filter->complete !== null) {
-            $query->andWhere('COALESCE(completeness.complete, false) = :complete')->setParameter('complete', $filter->complete);
+        if ($filter->standing->complete !== null) {
+            $query->andWhere('COALESCE(completeness.complete, false) = :complete')->setParameter('complete', $filter->standing->complete);
         }
-        if ($filter->enabled !== null) {
-            $query->andWhere('product.enabled = :enabled')->setParameter('enabled', $filter->enabled);
+        if ($filter->standing->enabled !== null) {
+            $query->andWhere('product.enabled = :enabled')->setParameter('enabled', $filter->standing->enabled);
+        }
+        if ($filter->standing->hasDraft) {
+            $query->andWhere(self::DRAFT);
         }
         if ($filter->productTypeIds !== []) {
             $query->andWhere('product.productType IN (:productTypes)')->setParameter('productTypes', $filter->productTypeIds);

@@ -18,6 +18,7 @@ import { describeRecords } from '../shared/records/recordRows';
 import { setupDescribers } from './setup/setupKinds';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
+import ProductSaveBarToolbarAction from './product/ProductSaveBarToolbarAction';
 import VariantTable from './variants/VariantTable';
 import VariantMaker from './variants/VariantMaker';
 import SearchSnippetField from './search/SearchSnippetField';
@@ -39,6 +40,7 @@ export function registerCatalog() {
   viewRegistry.add('yiggle_hive.catalog_categories', CategoriesView);
   Object.entries(setupDescribers((key, parameters) => translate(`yiggle_hive.catalog.setup.${key}`, parameters))).forEach(([resourceKey, describe]) => describeRecords(resourceKey, describe));
   formToolbarActionRegistry.add('yiggle_hive.catalog_copy', CopyProductToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.catalog_product_save_bar', ProductSaveBarToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_category_move', CategoryMoveToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_category_add_below', CategoryAddBelowToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_copy_language', CopyLanguageToolbarAction);

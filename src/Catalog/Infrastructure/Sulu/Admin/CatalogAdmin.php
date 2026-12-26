@@ -11,6 +11,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 
@@ -42,6 +43,8 @@ final class CatalogAdmin extends Admin
         private readonly CatalogSetupViews $setupViews,
         private readonly ProductViews $productViews,
         private readonly CategoryViews $categoryViews,
+        #[Autowire(param: 'yiggle_hive.catalog.approval')]
+        private readonly bool $needsApproval = false,
     ) {
     }
 
@@ -91,7 +94,10 @@ final class CatalogAdmin extends Admin
 
         return [
             'Sulu' => [
-                HiveAdminKeys::SECURITY_GROUP => array_fill_keys(self::CONTEXTS, $permissions),
+                HiveAdminKeys::SECURITY_GROUP => [
+                    ...array_fill_keys(self::CONTEXTS, $permissions),
+                    CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT => [...$permissions, ...($this->needsApproval ? [PermissionTypes::LIVE] : [])],
+                ],
             ],
         ];
     }

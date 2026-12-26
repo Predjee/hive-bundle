@@ -290,6 +290,21 @@ final class Version20280501120000 extends AbstractMigration
                 'hive_shop_stock_alerts_once' => ['item_id', 'email'],
             ],
         ],
+        'hive_catalog_product_drafts' => [
+            'columns' => [
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'locale' => [
+                    Types::STRING, [
+                        'length' => 15,
+                    ]],
+                'changes' => [Types::JSON, []],
+                'saved_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['product_id', 'locale'],
+        ],
         'hive_shop_reviews' => [
             'columns' => [
                 'id' => [

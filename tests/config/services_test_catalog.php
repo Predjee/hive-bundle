@@ -47,6 +47,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\ProductFormMetadataLoader;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ProductPublishing;
 use Yiggle\Hive\Tests\Support\Catalog\AdminFormMetadataProvider;
 use Yiggle\Hive\Tests\Support\Catalog\PlateLookup;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
@@ -111,6 +112,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProductExtensionSections::class)->autowire();
     $services->set(ProductFormMetadataLoader::class)->autowire()->public();
     $services->set(ProductsList::class)->autowire()->public();
+    $services->set(ProductPublishing::class)->autowire()->autoconfigure();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\',
         '../../src/Catalog/UserInterface/Controller/Admin/'

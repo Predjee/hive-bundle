@@ -11,7 +11,7 @@ const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, paramete
 
 /**
  * Right after a save the status briefly shows a tick. `saveLabel` names another primary action, `canSave` allows it without
- * changes, and `secondary` is another way to save: `{ label, onClick }`.
+ * changes, and `secondary` is another way to save: `{ label, onClick }`, shown without changes too when `always`.
  */
 export default function SaveBar({ state, changedCount, saving, justSaved, onSave, onUndo, saveLabel = null, canSave = false, secondary = null }) {
   const dirty = changedCount > 0;
@@ -32,7 +32,7 @@ export default function SaveBar({ state, changedCount, saving, justSaved, onSave
     translate(state.key, state.parameters)),
   h('div', { className: styles.actions },
     dirty && !saving ? h(Button, { variant: 'secondary', onClick: onUndo }, t('undo')) : null,
-    dirty && secondary ? h(Button, { variant: 'secondary', disabled: saving, onClick: secondary.onClick }, secondary.label) : null,
+    secondary && (dirty || secondary.always) ? h(Button, { variant: 'secondary', disabled: saving, onClick: secondary.onClick }, secondary.label) : null,
     h(Button, {
       variant: 'primary',
       icon: saving ? null : 'check',

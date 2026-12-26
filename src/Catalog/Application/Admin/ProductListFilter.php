@@ -22,6 +22,8 @@ final readonly class ProductListFilter
 
     public const string STOCK = 'stock';
 
+    public const string DRAFT = 'draft';
+
     public const string PROPERTY_PREFIX = 'property_';
 
     public const string YES = 'yes';
@@ -35,20 +37,18 @@ final readonly class ProductListFilter
      */
     public function __construct(
         public array $productTypeIds = [],
-        public ?bool $enabled = null,
-        public ?bool $complete = null,
         public array $categoryIds = [],
         public array $choices = [],
-        public ?StockStanding $stock = null,
+        public ProductStanding $standing = new ProductStanding(),
     ) {
     }
 
     /**
-     * The same filter, also narrowed to where the products stand; null keeps what the filter already says.
+     * The same filter, also narrowed to where the products stand.
      */
-    public function standing(?bool $enabled, ?bool $complete): self
+    public function standing(ProductStanding $standing): self
     {
-        return new self($this->productTypeIds, $enabled ?? $this->enabled, $complete ?? $this->complete, $this->categoryIds, $this->choices, $this->stock);
+        return new self($this->productTypeIds, $this->categoryIds, $this->choices, $this->standing->and($standing));
     }
 
     /**
@@ -60,12 +60,7 @@ final readonly class ProductListFilter
     {
         $left = $this->productTypeIds === [] ? $productTypeIds : array_values(array_intersect($this->productTypeIds, $productTypeIds));
 
-        return $productTypeIds === [] ? $this : new self($left === [] ? $productTypeIds : $left, $this->enabled, $this->complete, $this->categoryIds, $this->choices, $this->stock);
-    }
-
-    public function inStock(StockStanding $stock): self
-    {
-        return new self($this->productTypeIds, $this->enabled, $this->complete, $this->categoryIds, $this->choices, $stock);
+        return $productTypeIds === [] ? $this : new self($left === [] ? $productTypeIds : $left, $this->categoryIds, $this->choices, $this->standing);
     }
 
     /**
@@ -82,7 +77,9 @@ final readonly class ProductListFilter
             }
         }
 
-        return new self(self::values($filter[self::PRODUCT_TYPE] ?? null), self::yesNo($filter[self::ENABLED] ?? null), self::yesNo($filter[self::COMPLETE] ?? null), self::values($filter[self::CATEGORY] ?? null), $choices, StockStanding::tryFrom(implode(',', self::values($filter[self::STOCK] ?? null))));
+        $standing = new ProductStanding(self::yesNo($filter[self::ENABLED] ?? null), self::yesNo($filter[self::COMPLETE] ?? null), StockStanding::tryFrom(implode(',', self::values($filter[self::STOCK] ?? null))), self::yesNo($filter[self::DRAFT] ?? null) === true);
+
+        return new self(self::values($filter[self::PRODUCT_TYPE] ?? null), self::values($filter[self::CATEGORY] ?? null), $choices, $standing);
     }
 
     /**

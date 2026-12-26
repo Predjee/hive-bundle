@@ -92,7 +92,7 @@ final class CatalogAdminTest extends TestCase
         self::assertSame(CatalogAdminKeys::FORM_PRODUCT_ADD, $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('formKey'));
         self::assertSame(CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit', $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.add.details']->getOption('editView'));
         $actions = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.details']->getOption('toolbarActions'));
-        self::assertContains(HiveAdminKeys::SAVE_BAR_ACTION, $actions);
+        self::assertContains(CatalogAdminKeys::SAVE_BAR_TOOLBAR_ACTION, $actions);
         self::assertNotContains('sulu_admin.save', $actions);
         self::assertSame(
             [CatalogAdminKeys::PRODUCTS_LIST_VIEW . '.edit.details'],

@@ -21,6 +21,16 @@ their product type. You can make a product type while adding a product; for more
    - *In stock* is how many units are left. Leave it empty when you do not count stock: the product can then always
      be ordered. A product with variants has this field on each variant instead.
 
+
+## Before it goes live
+
+*Save and publish* changes the website at once. *Save, not live yet* keeps your changes aside, per language: the preview beside the form shows them, visitors do not. The
+list names them under *Changes not live*. Open the product to publish them or throw them away. Only what you changed is kept, so stock that is sold meanwhile, or a price
+somebody else changes, stays as it is.
+
+Should somebody look first? Set `catalog.approval` to `true` and give the *Live* permission on products to the roles that may publish. Everybody else then saves for approval;
+making variants, changing many products at once and importing need that permission too, as those change the website at once.
+
 ## See it as visitors will
 
 Beside the product's page the admin shows the product as the website shows it, and follows what you type before you

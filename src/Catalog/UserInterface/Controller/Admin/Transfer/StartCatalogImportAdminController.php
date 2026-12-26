@@ -16,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\Input\StartImportInput;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
+use Yiggle\Hive\Catalog\UserInterface\Admin\ChangesLiveProducts;
 use Yiggle\Hive\Catalog\UserInterface\Controller\Admin\CatalogJobReport;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
@@ -36,6 +37,7 @@ final readonly class StartCatalogImportAdminController
 
     #[Route(TransferFormats::PATH . 'imports/{upload}', name: 'hive_catalog_imports_start', methods: ['POST'])]
     #[RequiresPermission(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
+    #[ChangesLiveProducts]
     public function __invoke(string $upload, #[MapRequestPayload] StartImportInput $input, Request $request): JsonResponse
     {
         $message = new StartImportMessage($upload, $input->format, $input->mapping, $input->trial, ContentLocale::of($request), $input->newChoices && $this->security->hasPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT));
