@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Payment\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -62,6 +64,17 @@ final class PaymentMethodStepTypeExtension extends AbstractTypeExtension
             ],
             'constraints' => [new Assert\Choice(choices: array_values($choices))],
         ]);
+        $builder->get(PaymentMethodChoice::FIELD)->addEventListener(FormEvents::PRE_SET_DATA, self::chooseOnline(...));
+    }
+
+    /**
+     * What most customers want is chosen already; what somebody chose before stays.
+     */
+    private static function chooseOnline(FormEvent $event): void
+    {
+        if ($event->getData() === null) {
+            $event->setData(OrderPaymentMethod::Online->value);
+        }
     }
 
     /**

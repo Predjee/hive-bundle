@@ -151,6 +151,7 @@ final class AccountFunctionalTest extends CrmFunctionalTestCase
 
         $this->client->request('GET', $this->link('jan@example.test'));
         $this->client->submitForm('Log in');
+        self::assertResponseHeaderSame('Clear-Site-Data', '"cache"');
         $cookie = $this->client->getCookieJar()->get('hive_account')?->getValue();
         self::assertSame([true, false, true], $this->rules($cookie, $buyers));
         self::assertSame([true, false, false], $this->rules($cookie, $others));

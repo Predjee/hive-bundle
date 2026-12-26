@@ -53,6 +53,7 @@
         "connected_order_button"
     ],
     "catalog/_filters.html.twig": [
+        "filters_summary",
         "filters_label",
         "filters_control",
         "filters_submit"
@@ -105,8 +106,8 @@
         "catalog_product_name",
         "catalog_product_number",
         "catalog_product_availability",
-        "selling",
         "choices",
+        "selling",
         "description",
         "details"
     ],

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
+use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
@@ -14,6 +17,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Overview\CheckoutWarnings;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
@@ -180,6 +184,30 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         self::assertRouteSame('hive_shop_cart');
         self::assertSelectorTextContains('.hive-cart__note', 'Only 2 left.');
         self::assertSelectorTextContains('.hive-cart__total', '€40.00');
+    }
+
+    public function testTheOverviewSaysThatNobodyCanReadTheTerms(): void
+    {
+        $this->checkout();
+        $warnings = function (): array {
+            $this->em->clear();
+            $form = $this->em->find(Form::class, 'checkout');
+            self::assertInstanceOf(Form::class, $form);
+
+            return array_map(static fn (OverviewWarning $warning): string => $warning->key, new CheckoutWarnings()->warnings($form));
+        };
+        self::assertSame(['yiggle_hive.form.overview.warnings.checkout.no_terms_link'], $warnings());
+
+        $terms = $this->em->getRepository(Field::class)->findOneBy([
+            'name' => 'terms',
+        ]);
+        self::assertInstanceOf(Field::class, $terms);
+        $terms->configure([
+            ...$terms->getConfig(),
+            'linkUrl' => '/terms',
+        ]);
+        $this->em->flush();
+        self::assertSame([], $warnings());
     }
 
     public function testWithoutACheckoutOnlineTheCartOffersNone(): void

@@ -64,12 +64,13 @@
                 <p class="{{ hive_class('catalog_sold_out') }}">{{ 'yiggle_hive.catalog.sold_out'|trans({}, 'yiggle_hive') }}</p>
             {% endif %}
         {% endif %}{% endblock %}
-        {% block selling %}{{ hive_product_selling(product, variant) }}{% endblock %}
         {% block choices %}
             {% for axis in product.variantChoices(variant, chosen ?? []) %}
                 {% include '@YiggleHive/catalog/_choice.html.twig' with { axis: axis } only %}
             {% endfor %}
         {% endblock %}
+        {#- After the choices, so a visitor chooses, sees the price of that and orders. -#}
+        {% block selling %}{{ hive_product_selling(product, variant) }}{% endblock %}
         {% block description %}
             {% set description = shown.description %}
             {% if description %}

@@ -321,6 +321,7 @@ yiggle_hive:
   catalog:
     order: 'Order'
     filter: 'Filter'
+    filter_and_sort: 'Filter and sort'
     available_only: 'Only what is available'
     sold_out: 'Sold out'
     search: 'Search products'
@@ -370,6 +371,7 @@ yiggle_hive:
     cart: 'Cart'
     cart_link: 'Cart ({count})'
     cart_empty: 'Your cart is empty.'
+    all_products: 'See all products'
     each: '{price} each'
     gone: 'This product is no longer available. It is not in the total.'
     sold_out: 'Sold out. It is not in the total.'

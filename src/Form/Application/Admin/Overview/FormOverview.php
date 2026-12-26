@@ -17,11 +17,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 final readonly class FormOverview
 {
     /**
-     * No settings tab.
-     */
-    public const string STEPS_TAB = 'steps';
-
-    /**
      * @param iterable<FormOverviewBlockInterface> $blocks
      * @param iterable<FormOverviewWarningsInterface> $warnings
      */

@@ -8,9 +8,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Only those the current user may see.
+ * What *Needs your attention* on a form's overview says. Answer only what the current user may see. Autoconfigured.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface FormOverviewWarningsInterface

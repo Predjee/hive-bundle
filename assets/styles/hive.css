@@ -2195,6 +2195,11 @@
         text-align: center;
     }
 
+    .hive-catalog-empty a.hive-catalog-button {
+        width: fit-content;
+        margin: 20px auto 0;
+    }
+
     .hive-catalog-paging {
         display: flex;
         flex-wrap: wrap;
@@ -2216,10 +2221,75 @@
         text-decoration: none;
     }
 
-    .hive-catalog-filters {
+    .hive-catalog-filters__fields {
         display: grid;
         gap: 20px;
-        padding: 20px;
+        padding: 0 20px 20px;
+    }
+
+    .hive-catalog-filters__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 52px;
+        padding: 0 20px;
+        color: var(--hive-text);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .hive-catalog-filters__summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .hive-catalog-filters__summary::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border: solid currentcolor;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-2px) rotate(45deg);
+    }
+
+    .hive-catalog-filters__fold[open] > .hive-catalog-filters__summary::after {
+        transform: translateY(2px) rotate(225deg);
+    }
+
+    .hive-catalog-filters__summary:focus-visible {
+        outline: 2px solid var(--hive-primary-dark);
+        outline-offset: 2px;
+        border-radius: var(--hive-radius-lg);
+    }
+
+    /* Beside the products there is room for all of it. A browser that cannot open the fold by style keeps the summary. */
+    @media (min-width: 900px) {
+        @supports selector(::details-content) {
+            .hive-catalog-filters__summary {
+                display: none;
+            }
+
+            .hive-catalog-filters__fold::details-content {
+                display: block;
+                content-visibility: visible;
+            }
+
+            .hive-catalog-filters__fields {
+                padding-top: 20px;
+            }
+        }
+    }
+
+    .hive-withdrawal-link {
+        color: var(--hive-muted);
+        font-size: 0.9375rem;
+        text-underline-offset: 3px;
+    }
+
+    .hive-withdrawal-link:hover {
+        color: var(--hive-primary-text);
+    }
+
+    .hive-catalog-filters {
         background: var(--hive-card);
         border: 1px solid var(--hive-border);
         border-radius: var(--hive-radius-lg);

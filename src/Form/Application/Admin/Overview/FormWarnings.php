@@ -34,11 +34,11 @@ final readonly class FormWarnings implements FormOverviewWarningsInterface
         }
 
         if ($form->formSteps()->ordered() === []) {
-            $warnings[] = new OverviewWarning(self::PREFIX . 'no_steps', FormOverview::STEPS_TAB);
+            $warnings[] = new OverviewWarning(self::PREFIX . 'no_steps', OverviewWarning::STEPS_TAB);
         } else {
             $problems = \count($this->validator->stepProblems($form));
             if ($problems > 0) {
-                $warnings[] = new OverviewWarning(self::PREFIX . 'step_problems', FormOverview::STEPS_TAB, parameters: [
+                $warnings[] = new OverviewWarning(self::PREFIX . 'step_problems', OverviewWarning::STEPS_TAB, parameters: [
                     'count' => $problems,
                 ]);
             }

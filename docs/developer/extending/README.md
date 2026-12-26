@@ -37,6 +37,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a kind of catalogue property or measurement | [Property types](property-types.md) | `#[AsAttributeType('key')]`, `#[AsMeasurementFamily('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
+| Say something under *Needs your attention* on a form | Implement `Form\Application\Admin\Overview\FormOverviewWarningsInterface` | Autoconfigured interface |
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | Own entity, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |

@@ -71,6 +71,9 @@ yiggle_hive:
       add_first: 'Add the first question'
       load_error: 'The overview could not be loaded. Reload the page to try again.'
       warnings:
+        checkout:
+          no_delivery: 'The checkout does not ask how to deliver, so nobody can order goods. Add a "Choice with price" whose options are the delivery methods.'
+          no_terms_link: 'Customers agree to your terms, but there is no link to read them. Add it to the question.'
         draft: 'The form is a draft: visitors cannot see it.'
         no_steps: 'The form has no questions yet.'
         step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'

@@ -7,10 +7,15 @@ namespace Yiggle\Hive\Form\Application\Admin\Overview;
 /**
  * An `admin` translation key and parameters, plus the tab (and settings section) where it is fixed.
  *
- * @internal
+ * @api
  */
 final readonly class OverviewWarning
 {
+    /**
+     * *Steps & fields*.
+     */
+    public const string STEPS_TAB = 'steps';
+
     /**
      * @param array<string, string|int> $parameters
      */
@@ -23,6 +28,8 @@ final readonly class OverviewWarning
     }
 
     /**
+     * @internal
+     *
      * @return array{key: string, tab: string, section: string|null, parameters: object}
      */
     public function toArray(): array

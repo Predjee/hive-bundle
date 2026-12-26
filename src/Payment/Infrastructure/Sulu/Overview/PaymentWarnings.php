@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Overview;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
@@ -55,7 +54,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
         }
 
         foreach ($this->missingRoles->of($form) as $role) {
-            $warnings[] = new OverviewWarning(self::PREFIX . 'missing_role.' . $role->value, FormOverview::STEPS_TAB);
+            $warnings[] = new OverviewWarning(self::PREFIX . 'missing_role.' . $role->value, OverviewWarning::STEPS_TAB);
         }
 
         return $warnings;

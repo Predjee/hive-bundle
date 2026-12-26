@@ -58,5 +58,7 @@ final readonly class AccountCookie
         foreach (self::SULU_TARGET_GROUP as $cookie) {
             $response->headers->clearCookie($cookie);
         }
+        // Pages the browser kept from before show what is meant for somebody else.
+        $response->headers->set('Clear-Site-Data', '"cache"');
     }
 }

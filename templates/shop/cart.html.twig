@@ -19,7 +19,10 @@
             <turbo-frame id="hive-cart-added">{% include '@YiggleHive/shop/_added.html.twig' with { result: result, line: changed, link: app.request.headers.get('Turbo-Frame') == 'hive-cart-added' } only %}</turbo-frame>
         {% endif %}{% endblock %}
         {% if cart.lines is empty %}
-            {% block empty %}<p class="{{ hive_class('catalog_empty') }}">{{ 'yiggle_hive.shop.cart_empty'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+            {% block empty %}<div class="{{ hive_class('catalog_empty') }}">
+                {{ 'yiggle_hive.shop.cart_empty'|trans({}, 'yiggle_hive') }}
+                <a class="{{ hive_class('catalog_button') }}" href="{{ path('hive_catalog_search_in', { _locale: locale }) }}" data-turbo-frame="_top">{{ 'yiggle_hive.shop.all_products'|trans({}, 'yiggle_hive') }}</a>
+            </div>{% endblock %}
         {% else %}
             <form id="hive-cart-remove" method="post" action="{{ hive_cart_change_url() }}"></form>
             <form id="hive-cart-form" class="{{ hive_class('cart_form') }}" method="post" action="{{ hive_cart_change_url() }}">

@@ -24,6 +24,7 @@ export default class extends Controller {
 
     clearTimeout(this.timer)
     this.focusKey = focusKeyOf(control)
+    this.foldIsOpen = Boolean(control.closest("details")?.open)
     if (timing === "now") {
       control.form.requestSubmit()
       return
@@ -37,8 +38,10 @@ export default class extends Controller {
     if (link) this.focusKey = focusKeyOf(link)
   }
 
-  // After the frame is drawn: back to the control the visitor used, and the new count read out.
+  // After the frame is drawn: the filters still open, back to the control the visitor used, and the new count read out.
   render(event) {
+    const fold = this.foldIsOpen ? event.target.querySelector("details") : null
+    if (fold) fold.open = true
     const control = controlFor(event.target, this.focusKey ?? null)
     if (control && !control.contains(document.activeElement)) control.focus()
     if (this.hasStatusTarget) {

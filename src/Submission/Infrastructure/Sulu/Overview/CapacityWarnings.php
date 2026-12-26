@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 
-use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
@@ -48,7 +47,7 @@ final readonly class CapacityWarnings implements FormOverviewWarningsInterface
             static fn (array $option): bool => $option['taken'] > $option['capacity'],
         ));
         if ($optionsOver > 0) {
-            $warnings[] = new OverviewWarning(self::PREFIX . 'options_over_limit', FormOverview::STEPS_TAB, parameters: [
+            $warnings[] = new OverviewWarning(self::PREFIX . 'options_over_limit', OverviewWarning::STEPS_TAB, parameters: [
                 'count' => $optionsOver,
             ]);
         }

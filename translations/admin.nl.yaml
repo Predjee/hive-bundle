@@ -71,6 +71,9 @@ yiggle_hive:
       add_first: 'Voeg de eerste vraag toe'
       load_error: 'Het overzicht kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
       warnings:
+        checkout:
+          no_delivery: 'De bestelpagina vraagt niet hoe er bezorgd moet worden, dus niemand kan goederen bestellen. Voeg een "Keuze met prijs" toe met de bezorgmethoden als opties.'
+          no_terms_link: 'Klanten gaan akkoord met je voorwaarden, maar er is geen link om ze te lezen. Zet die bij de vraag.'
         draft: 'Het formulier is een concept: bezoekers zien het niet.'
         no_steps: 'Het formulier heeft nog geen vragen.'
         step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'

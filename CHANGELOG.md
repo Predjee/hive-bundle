@@ -12,6 +12,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.
   See its [README](packages/hive-woocommerce/README.md).
 - *Sales > Delivery* shows what each method costs where, and *Contacts > Groups* looks like every other list.
+- On a phone the filters of a product list are folded, so the products come first. An empty cart leads to all products.
+- The overview of a checkout says when it does not ask how to deliver, or lets customers agree to terms without a link. Your code can add its
+  own warnings with `FormOverviewWarningsInterface`.
+- *Online, now* is chosen already when a customer can also pay afterwards.
 - A bridge can add its own checks and scheduled tasks: `SetupCheckInterface` and `ScheduledTasksInterface` are public API.
 
 ### Fixed
@@ -19,6 +23,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Get it ready before it is paid** on a delivery method always showed as off, so it could not be turned off again.
 - *Shop settings* said the next invoice is number 1. It now shows the number the next invoice gets.
 - The tax rate of a delivery method said *Please choose* while it follows the products.
+- On a product page the choices come before the price and the button, so *Choose an option above* is true.
+- After logging in or out the browser no longer shows pages it kept from before.
 - On a small laptop a chosen order, invoice or discount code opened below the edge of the screen. It now comes into view.
 
 ---
