@@ -44,7 +44,8 @@ changes only come in a major release and are listed in
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **Submissions:** an inbox with search, filters and history, several handled at once, CSV/Excel export, retention per form and personal data requests.
 - **Places and closing dates:** a maximum number of places and a date after which the form closes.
-- **On your clock:** every date you enter or read follows the time zone of the business, whatever the server runs in.
+- **On your clock, in your currency:** every date you enter or read follows the time zone of the business, whatever the server runs in. One setting says
+  what you sell in, and amounts and dates read as in the language of the reader.
 - **Webhooks:** signed deliveries with retries and a log per attempt.
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
