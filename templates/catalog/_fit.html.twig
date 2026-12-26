@@ -1,0 +1,16 @@
+{#- Above a product list: what the products have to fit, or the finder to say so. Takes `filter` (a CatalogFilter of the kind `fit`) and the
+    `context` the finder leads back to. On a category the list shows at once what fits the one the visitor's browser remembers. -#}
+{% set controller = 'yiggle--hive-bundle--catalog-fit' %}
+{% set chosen = filter.choices|keys|first %}
+<div class="{{ hive_class('fit') }}" data-controller="{{ controller }}" data-{{ controller }}-code-value="{{ filter.code }}"{% if context.category is defined %} data-{{ controller }}-follows-value="true"{% endif %}>
+{% if chosen %}
+    {% block fit_chosen %}<p class="{{ hive_class('fit_chosen') }}" data-fit-item="{{ chosen }}">{{ 'yiggle_hive.catalog.finder.fitting'|trans({}, 'yiggle_hive') }} <strong>{{ filter.choices[chosen].label }}</strong>
+        <a class="{{ hive_class('finder_again') }}" href="?{{ app.request.query.all|merge({ page: 1, fit: { (filter.code): 'all' } })|url_encode }}" data-focus-key="fit-{{ filter.code }}">{{ 'yiggle_hive.catalog.finder.show_all'|trans({}, 'yiggle_hive') }}</a>
+    </p>{% endblock %}
+{% else %}
+    {% block fit_finder %}<details class="{{ hive_class('fit_fold') }}">
+        <summary class="{{ hive_class('fit_summary') }}">{{ 'yiggle_hive.catalog.finder.choose'|trans({ '{asks}': filter.label }, 'yiggle_hive') }}</summary>
+        {{ hive_finder(filter.code, context) }}
+    </details>{% endblock %}
+{% endif %}
+</div>

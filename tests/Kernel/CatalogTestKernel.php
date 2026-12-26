@@ -59,5 +59,6 @@ class CatalogTestKernel extends MinimalTestKernel
         $routes->add('test_catalog_product', '/test-catalog/products/{productId}')->controller(ProductPageController::class);
         $routes->add('test_catalog_category', '/test-catalog/categories/{categoryId}')->controller(CategoryPageController::class);
         $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/SearchPageController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/FinderController.php', 'attribute');
     }
 }

@@ -56,7 +56,8 @@ changes only come in a major release and are listed in
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
 - **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
-  house style, with fast search (also on article numbers) and filters, and products that belong together. Off unless `catalog.enabled` is set, and complete without forms or a shop.
+  house style, with fast search (also on article numbers) and filters, products that belong
+  together, and *what fits my car, printer or machine*. See the [examples](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/examples.md). Off unless `catalog.enabled` is set, and complete without forms or a shop.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.

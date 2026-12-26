@@ -21,6 +21,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add a section to every product, such as selling details | [Property types](property-types.md#a-section-on-every-product) | `ProductTabInterface` |
 | Add fields to every product and variant, such as a price, with a column in files | [Property types](property-types.md#fields-on-every-sellable-item) | `ItemFieldsInterface` |
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
+| Let visitors say what they have by a licence plate or serial number, or put the finder in a page | [The finder](finder.md) | `FinderLookupInterface`, `hive_finder()` |
 | Show something of your own with every product on the website, or tell search engines what it costs | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface`, `ProductOfferInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |
 | Sell products of this catalogue in another shop, any that has an API | [Connecting another shop or stock](another-shop.md) | `ConnectedShopInterface` |

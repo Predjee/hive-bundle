@@ -168,6 +168,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
             ...($query->filters->shownOnly ? [Condition::equal(CatalogIndexFields::SHOWN, true)] : []),
             ...($query->filters->availableOnly ? [Condition::equal(CatalogIndexFields::AVAILABLE, true)] : []),
             ...($query->categoryId !== null ? [Condition::equal(CatalogIndexFields::CATEGORIES, $query->categoryId)] : []),
+            ...self::fitting($query),
         ];
         foreach (array_diff_key($query->filters->choices, [
             (string) $without => true,
@@ -182,6 +183,21 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         foreach ($conditions as $condition) {
             $search->addFilter($condition);
         }
+    }
+
+    /**
+     * What names the one a visitor has, and what fits everything.
+     *
+     * @return list<object>
+     */
+    private static function fitting(CatalogQuery $query): array
+    {
+        $conditions = [];
+        foreach ($query->filters->fits as $code => $subject) {
+            $conditions[] = Condition::in(CatalogIndexFields::FITS, [CatalogIndexFields::token($code, $subject->id), CatalogIndexFields::token($code, CatalogIndexFields::EVERYTHING)]);
+        }
+
+        return $conditions;
     }
 
     /**

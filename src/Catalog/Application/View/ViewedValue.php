@@ -9,7 +9,8 @@ use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 
 /**
  * One property of a product as the website shows it: its label in the locale, its value, its role, if any, and its
- * kind of property, so a page can show formatted text as such.
+ * kind of property, so a page can show formatted text as such. `isShown` is false for
+ * what is only for those who work with the products.
  *
  * @api
  */
@@ -21,6 +22,7 @@ final readonly class ViewedValue
         public PresentedValue $value,
         public ?AttributeRole $role = null,
         public string $type = '',
+        public bool $isShown = true,
     ) {
     }
 

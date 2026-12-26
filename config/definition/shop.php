@@ -31,6 +31,12 @@ return static function (NodeBuilder $options): void {
         ->min(1)
         ->max(365)
         ->end()
+        ->integerNode('cart_offers')
+        ->info('How many products the cart offers that go with what is in it; 0 offers none.')
+        ->defaultValue(4)
+        ->min(0)
+        ->max(12)
+        ->end()
         ->end()
         ->end();
 };

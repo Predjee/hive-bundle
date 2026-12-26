@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeBehaviourInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeFilteringInput;
 use Yiggle\Hive\Catalog\Application\Admin\Input\AttributeInput;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Application\Fit\FitProperties;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeTypeInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
@@ -131,10 +132,13 @@ final readonly class AttributeDataMapper
         if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::None) {
             throw CatalogRuleViolation::at('filterable', 'yiggle_hive.catalog.error.cannot_be_filtered');
         }
+        if ($filterable && $type->filterKind($attribute->getSettings()) === FilterKind::Fit && $attribute->getSettings()->strings(FitProperties::PRODUCT_TYPES) === []) {
+            throw CatalogRuleViolation::at(AttributeFormData::settingField($attribute->getType(), FitProperties::PRODUCT_TYPES), 'yiggle_hive.catalog.error.fit_needs_type');
+        }
         $display = $filtering->filterDisplay === null || $filtering->filterDisplay === ''
             ? $attribute->getFiltering()->display()
             : FilterDisplay::tryFrom($filtering->filterDisplay) ?? throw CatalogRuleViolation::at('filterDisplay', 'yiggle_hive.catalog.error.unknown_filter_display');
-        $attribute->filter($attribute->getFiltering()->withFilterable($filterable)->withDisplay($display));
+        $attribute->filter($attribute->getFiltering()->withFilterable($filterable)->withDisplay($display)->withShown($filtering->shownToVisitors ?? $attribute->getFiltering()->isShown()));
     }
 
     private function group(AttributeInput $input, ?AttributeGroup $current = null): AttributeGroup

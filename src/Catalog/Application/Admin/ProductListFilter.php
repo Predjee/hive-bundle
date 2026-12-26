@@ -51,6 +51,18 @@ final readonly class ProductListFilter
         return new self($this->productTypeIds, $enabled ?? $this->enabled, $complete ?? $this->complete, $this->categoryIds, $this->choices, $this->stock);
     }
 
+    /**
+     * Never wider than these product types, for a field that takes only some; an empty list takes them all.
+     *
+     * @param list<string> $productTypeIds
+     */
+    public function within(array $productTypeIds): self
+    {
+        $left = $this->productTypeIds === [] ? $productTypeIds : array_values(array_intersect($this->productTypeIds, $productTypeIds));
+
+        return $productTypeIds === [] ? $this : new self($left === [] ? $productTypeIds : $left, $this->enabled, $this->complete, $this->categoryIds, $this->choices, $this->stock);
+    }
+
     public function inStock(StockStanding $stock): self
     {
         return new self($this->productTypeIds, $this->enabled, $this->complete, $this->categoryIds, $this->choices, $stock);

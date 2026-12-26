@@ -30,9 +30,28 @@ final readonly class ModifyAttributeMessageHandler
     public function __invoke(ModifyAttributeMessage $message): Attribute
     {
         $entity = $this->attributes->get($message->id) ?? throw CatalogItemNotFound::of('property', $message->id);
+        $before = self::searchedAs($entity);
         $this->mapper->apply($entity, $message->input, $message->behaviour, $message->filtering, $message->locale);
 
-        $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale));
+        $this->events->dispatch(new CatalogSetupChangedEvent(CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, $entity->getId(), $entity->getLabels()->shownIn($message->locale), $message->locale, changesSearch: self::searchedAs($entity) !== $before));
         return $entity;
+    }
+
+    /**
+     * What decides how products are found by it: another answer means they have to be indexed again.
+     *
+     * @return array<string, mixed>
+     */
+    private static function searchedAs(Attribute $attribute): array
+    {
+        // A database gives the keys back in an order of its own.
+        $settings = $attribute->getSettings()->toArray();
+        ksort($settings);
+
+        return [
+            'type' => $attribute->getType(),
+            'filterable' => $attribute->getFiltering()->isOn(),
+            'settings' => $settings,
+        ];
     }
 }

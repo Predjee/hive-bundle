@@ -244,11 +244,15 @@ before anything is stored.
 |--------|---------|----------------|
 | `catalog.enabled` | `false` | You keep products with properties and variants. `true` adds the catalogue and *Catalogue > Setup*; see [Setting up the catalogue](catalog/setting-up.md). |
 | `catalog.count_stock` | on when something is sold | Another system counts the stock, through a developer's [`StockInterface`](../developer/extending/another-shop.md#the-stock): `false` takes the stock fields and bulk changes away from editors. A catalogue without a shop has no stock at all; `true` lets editors fill it in anyway. |
+| `catalog.page_size` | `24` | A category or the search should show more or fewer products per page (up to 100). |
+| `catalog.linked_products` | `12` | A product page should show more or fewer accessories, or parts that fit (up to 50). |
+| `catalog.picture_format` | `sulu-400x400` | Your product photos need another shape or quality: a Sulu image format, one of Sulu's or your own, for lists, the cart and forms. |
 | `shop.enabled` | `false` | You sell what is in the catalogue. Needs `catalog.enabled` and `commerce.enabled`; the container build says so when one is off. |
 | `shop.selling` | `true` | You move to another shop. `false` takes no new orders and shows no prices, while the orders there are can still be sent and refunded; see [Moving to another PIM or shop](../developer/extending/switching.md). |
 | `catalog.currency` | `EUR` | You sell in another currency. Every price is in this one; prices entered before a change are kept but no longer used. |
 | `shop.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
+| `shop.cart_offers` | `4` | The cart should offer more or fewer products that go with it (up to 12); `0` offers none. |
 | `crm.enabled` | `false` | You want to see who sent and bought what. `true` finds or makes a contact in Sulu for everybody who completes a form with an email address; say so in your privacy statement. See [Contacts](contacts.md). |
 | `account.enabled` | `false` | Customers should find their own orders. It needs `crm.enabled`. See [Customer account](account.md). |
 | `account.days` | `30` | A browser should stay logged in for a shorter or longer time. |

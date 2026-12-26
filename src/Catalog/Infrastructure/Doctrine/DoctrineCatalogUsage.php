@@ -78,12 +78,12 @@ final readonly class DoctrineCatalogUsage implements CatalogUsageInterface
     }
 
     #[\Override]
-    public function productIdsWithValuesFor(Attribute $attribute): array
+    public function productIdsThatCanHave(Attribute $attribute): array
     {
         $rows = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT IDENTITY(row.product) AS id')
-            ->from(ValueRow::class, 'row')
-            ->where('row.attribute = :attribute')
+            ->select('DISTINCT product.id AS id')
+            ->from(Product::class, 'product')
+            ->join(ProductTypeAttribute::class, 'link', 'WITH', 'link.productType = product.productType AND link.attribute = :attribute')
             ->setParameter('attribute', $attribute->getId())
             ->getQuery()
             ->getSingleColumnResult();

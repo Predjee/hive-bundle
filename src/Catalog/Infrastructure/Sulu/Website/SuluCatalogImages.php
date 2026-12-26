@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Website;
 
 use Sulu\Bundle\MediaBundle\Api\Media;
 use Sulu\Bundle\MediaBundle\Media\Manager\MediaManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 
 /**
@@ -13,12 +14,12 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
  */
 final readonly class SuluCatalogImages implements CatalogImagesInterface
 {
-    private const string PICTURE = 'sulu-400x400';
-
     private const string THUMBNAIL = 'sulu-50x50';
 
     public function __construct(
         private MediaManagerInterface $media,
+        #[Autowire(param: 'yiggle_hive.catalog.picture_format')]
+        private string $format,
     ) {
     }
 
@@ -41,7 +42,7 @@ final readonly class SuluCatalogImages implements CatalogImagesInterface
     #[\Override]
     public function picture(int $mediaId, string $locale): ?string
     {
-        return $this->inFormat(self::PICTURE, $mediaId, $locale);
+        return $this->inFormat($this->format, $mediaId, $locale);
     }
 
     #[\Override]

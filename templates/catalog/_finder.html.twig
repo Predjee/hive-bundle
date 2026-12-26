@@ -1,0 +1,53 @@
+{#- Asks a visitor which one they have, a question at a time, and says what fits it. Takes `finder` (a FinderView), the `context` it stands
+    in, the `locale`, and once one is found its `url` and, on the page of a product, whether that one `fits`. It is a Turbo frame, so an
+    answer redraws only this part; without JavaScript every answer is a page. The controller remembers the one found in the visitor's
+    browser: keep `data-fit-item`. -#}
+{% set controller = 'yiggle--hive-bundle--catalog-finder' %}
+{% set action = path('hive_catalog_finder', { _locale: locale, code: finder.code }) %}
+{% set again = action ~ (context is empty ? '' : '?' ~ context|url_encode) %}
+<turbo-frame id="hive-finder-{{ finder.code }}" class="{{ hive_class('finder') }}" data-controller="{{ controller }}" data-{{ controller }}-code-value="{{ finder.code }}" data-{{ controller }}-url-value="{{ again }}">
+{% if finder.found %}
+    {% block finder_found %}<div class="{{ hive_class('finder_found', fits is same as(true) ? 'is-fitting' : (fits is same as(false) ? 'is-not-fitting' : '')) }}" data-fit-item="{{ finder.found.id }}" role="status">
+        {% block finder_answer %}<p class="{{ hive_class('finder_answer') }}">
+            {%- if fits is null %}{{ 'yiggle_hive.catalog.finder.yours'|trans({ '{asks}': finder.asks }, 'yiggle_hive') }} <strong>{{ finder.found.name }}</strong>
+            {%- else %}{{ (fits ? 'yiggle_hive.catalog.finder.fits' : 'yiggle_hive.catalog.finder.fits_not')|trans({ '{name}': finder.found.name }, 'yiggle_hive') }}{% endif -%}
+        </p>{% endblock %}
+        {% block finder_actions %}<p class="{{ hive_class('finder_actions') }}">
+            {% if fits is not same as(true) %}<a class="{{ hive_class('catalog_button') }}" href="{{ url }}" data-turbo-frame="_top">{{ 'yiggle_hive.catalog.finder.show'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+            <a class="{{ hive_class('finder_again') }}" href="{{ again }}" data-action="{{ controller }}#forget">{{ 'yiggle_hive.catalog.finder.other'|trans({}, 'yiggle_hive') }}</a>
+        </p>{% endblock %}
+    </div>{% endblock %}
+{% else %}
+    {% block finder_questions %}<form class="{{ hive_class('finder_form') }}" method="get" action="{{ action }}" data-action="change->{{ controller }}#answer" aria-label="{{ 'yiggle_hive.catalog.finder.choose'|trans({ '{asks}': finder.asks }, 'yiggle_hive') }}">
+        {% for name, value in context %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        {% block finder_lookups %}{% for lookup in finder.lookups %}
+            <div class="{{ hive_class('finder_field') }}">
+                <label class="{{ hive_class('finder_label') }}" for="hive-finder-{{ finder.code }}-{{ lookup.key }}">{{ lookup.label }}</label>
+                <input class="{{ hive_class('catalog_input') }}" id="hive-finder-{{ finder.code }}-{{ lookup.key }}" type="text" name="lookup[{{ lookup.key }}]" value="{{ lookup.sent }}" autocomplete="off"{% if lookup.failed %} aria-invalid="true" aria-describedby="hive-finder-{{ finder.code }}-{{ lookup.key }}-error"{% endif %}>
+                {% if lookup.failed %}<p class="{{ hive_class('finder_error') }}" id="hive-finder-{{ finder.code }}-{{ lookup.key }}-error">{{ 'yiggle_hive.catalog.finder.not_found'|trans({}, 'yiggle_hive') }}</p>{% endif %}
+            </div>
+        {% endfor %}{% endblock %}
+        {% block finder_steps %}{% for step in finder.steps %}
+            <div class="{{ hive_class('finder_field') }}">
+                <label class="{{ hive_class('finder_label') }}" for="hive-finder-{{ finder.code }}-{{ step.code }}">{{ step.label }}</label>
+                <select class="{{ hive_class('catalog_input') }}" id="hive-finder-{{ finder.code }}-{{ step.code }}" name="step[{{ step.code }}]">
+                    <option value="">{{ 'yiggle_hive.catalog.finder.pick'|trans({}, 'yiggle_hive') }}</option>
+                    {% for value, label in step.choices %}<option value="{{ value }}"{% if value ~ '' == step.chosen %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+        {% endfor %}{% endblock %}
+        {% block finder_matches %}{% if finder.matches is not empty %}
+            <div class="{{ hive_class('finder_field') }}">
+                <label class="{{ hive_class('finder_label') }}" for="hive-finder-{{ finder.code }}-item">{{ finder.asks }}</label>
+                <select class="{{ hive_class('catalog_input') }}" id="hive-finder-{{ finder.code }}-item" name="item">
+                    <option value="">{{ 'yiggle_hive.catalog.finder.pick'|trans({}, 'yiggle_hive') }}</option>
+                    {% for subject in finder.matches %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}
+                </select>
+            </div>
+        {% elseif finder.steps is empty and finder.lookups is empty %}
+            <p class="{{ hive_class('catalog_empty') }}">{{ 'yiggle_hive.catalog.finder.nothing'|trans({}, 'yiggle_hive') }}</p>
+        {% endif %}{% endblock %}
+        {% block finder_submit %}<button class="{{ hive_class('catalog_button') }}" type="submit"{% if finder.lookups is empty %} data-{{ controller }}-target="submit"{% endif %}>{{ 'yiggle_hive.catalog.finder.next'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
+    </form>{% endblock %}
+{% endif %}
+</turbo-frame>

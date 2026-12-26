@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\View;
 
-use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Product\ResolvedValue;
 use Yiggle\Hive\Catalog\Application\Stock\Availability;
-use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
-use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
-use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductSeo;
 use Yiggle\Hive\Catalog\Domain\Model\ProductTypeAttribute;
@@ -26,7 +22,7 @@ final readonly class ProductViewBuilder
 {
     public function __construct(
         private ProductValues $values,
-        private AttributeTypeRegistry $types,
+        private PropertyPresenter $presenter,
         private CompletenessCalculator $completeness,
         private LocaleChain $chain,
         private Availability $availability,
@@ -83,11 +79,8 @@ final readonly class ProductViewBuilder
         $presented = [];
         foreach ($this->resolved($product, $variant, $locale) as $code => [$resolved, $foundIn]) {
             $attribute = $resolved->attribute;
-            $value = $resolved->value->isEmpty()
-                ? PresentedValue::none()
-                : $this->types->get($attribute->getType())->present($resolved->value, new PresentationContext($attribute->getSettings(), $foundIn, self::choiceLabels($attribute, $foundIn)));
             $label = $attribute->getLabels()->in($locale) ?? $attribute->getLabels()->first();
-            $presented[$code] = new ViewedValue($code, $label, $value, $product->getProductType()->find($attribute)?->getRole(), $attribute->getType());
+            $presented[$code] = new ViewedValue($code, $label, $this->presenter->present($attribute, $resolved->value, $foundIn), $product->getProductType()->find($attribute)?->getRole(), $attribute->getType(), $attribute->getFiltering()->isShown());
         }
 
         return new ProductView(
@@ -117,18 +110,5 @@ final readonly class ProductViewBuilder
         }
 
         return $resolved;
-    }
-
-    /**
-     * @return array<string, string> option id => label
-     */
-    private static function choiceLabels(Attribute $attribute, string $locale): array
-    {
-        $labels = [];
-        foreach ($attribute->getChoices() as $choice) {
-            $labels[$choice->getId()] = $choice->getLabels()->in($locale) ?? $choice->getLabels()->first();
-        }
-
-        return $labels;
     }
 }

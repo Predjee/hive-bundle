@@ -42,6 +42,7 @@ final class AttributeFormData
             'translatable' => $attribute->isTranslatable(),
             'uniqueValues' => $attribute->hasUniqueValues(),
             'filterable' => $attribute->getFiltering()->isOn(),
+            'shownToVisitors' => $attribute->getFiltering()->isShown(),
             'filterDisplay' => $attribute->getFiltering()->display()->value,
             'externalId' => $attribute->getExternalId(),
             'fixedKind' => $attribute->isName(),

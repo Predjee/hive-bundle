@@ -42,9 +42,9 @@ final class SettingsProperties
     /**
      * @return array<string, mixed>
      */
-    public static function toggle(string $name, string $title): array
+    public static function toggle(string $name, string $title, ?string $help = null): array
     {
-        return self::property($name, 'checkbox', $title) + [
+        return self::property($name, 'checkbox', $title, $help) + [
             'options' => [
                 'type' => [
                     'name' => 'type',
@@ -81,16 +81,31 @@ final class SettingsProperties
     }
 
     /**
+     * Several choices that change while the site runs, from a public service with `getValues()`.
+     *
+     * @param class-string $provider
+     *
      * @return array<string, mixed>
      */
-    private static function property(string $name, string $type, string $title): array
+    public static function choicesFrom(string $name, string $title, string $provider, ?string $help = null): array
+    {
+        return self::property($name, 'select', $title, $help) + [
+            'choices_from' => $provider,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function property(string $name, string $type, string $title, ?string $help = null): array
     {
         return [
             'name' => $name,
             'type' => $type,
-            'meta' => [
+            'meta' => array_filter([
                 'title' => $title,
-            ],
+                'info_text' => $help,
+            ]),
             'colspan' => 6,
         ];
     }

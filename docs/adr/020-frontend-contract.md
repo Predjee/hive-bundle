@@ -44,7 +44,7 @@ announce, and the bridge drifts from the bundle.
 7. **Styling API.** The stylesheet sits in cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so
    host styles win without specificity. Custom property names listed in the user docs and `yw_class` names are
    covered by the backward compatibility promise; other selectors are not.
-8. **Budget.** At most 15 kB gzip JavaScript from the bundle per form page, controllers lazy, no layout shift from
+8. **Budget.** At most 15 kB gzip JavaScript from the bundle per form page and 8 kB per catalogue page, controllers lazy, no layout shift from
    live fragments. The budget counts every website controller and module of the bundle, each gzipped, as if one page
    loaded them all; AssetMapper serves them unchanged apart from import paths, so the source files are the measure.
 9. **Cache-friendly.** Personal fragments (order summary, cart badge) load in lazy `turbo-frame`s, so pages keep the

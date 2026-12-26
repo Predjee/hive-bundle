@@ -1,8 +1,9 @@
-{#- The filter block of a product list: `filters` (CatalogFilter) and the `q` to keep. A plain GET form, so it works
+{#- The filter block of a product list: `filters` (CatalogFilter) the `q` and what the products have to fit (`fits`) to keep. A plain GET form, so it works
     without JavaScript; with live filtering its button is hidden. On a
     narrow screen it is folded, open while something is filtered; a wide one always shows it. -#}
 {% if filters is not empty %}
 <form class="{{ hive_class('catalog_filters') }}" method="get" aria-label="{{ 'yiggle_hive.catalog.filter'|trans({}, 'yiggle_hive') }}">
+    {% for code, subject in fits|default({}) %}<input type="hidden" name="fit[{{ code }}]" value="{{ subject }}">{% endfor %}
     {% if q is defined and q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
     {% set active = filters|filter(filter => filter.kind == 'range' ? filter.range.min is not empty or filter.range.max is not empty : filter.kind != 'sort' and filter.choices|filter(choice => choice.selected) is not empty)|length %}
     <details class="{{ hive_class('catalog_filters_fold') }}"{% if active %} open{% endif %}>

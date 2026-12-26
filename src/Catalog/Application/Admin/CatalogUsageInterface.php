@@ -28,9 +28,11 @@ interface CatalogUsageInterface
     public function productsWithValuesFor(Attribute $attribute, ?ProductType $productType = null): int;
 
     /**
+     * The products of every type with the property, with a value or without.
+     *
      * @return list<string>
      */
-    public function productIdsWithValuesFor(Attribute $attribute): array;
+    public function productIdsThatCanHave(Attribute $attribute): array;
 
     public function productsChoosing(AttributeOption $option): int;
 }

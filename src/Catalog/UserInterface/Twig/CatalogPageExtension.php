@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
+use Yiggle\Hive\Catalog\Application\Website\ListPages;
 
 /**
  * What the catalogue's pages draw beyond a product's own data: a card's picture and the category a
@@ -24,6 +25,7 @@ final class CatalogPageExtension extends AbstractExtension
         private readonly CatalogImagesInterface $images,
         private readonly CatalogUrlsInterface $urls,
         private readonly CatalogPageRecords $records,
+        private readonly ListPages $pages,
         private readonly RequestStack $requestStack,
     ) {
     }
@@ -33,6 +35,7 @@ final class CatalogPageExtension extends AbstractExtension
     {
         return [
             new TwigFunction('hive_product_thumbnail', $this->thumbnail(...)),
+            new TwigFunction('hive_catalog_pages', $this->pages->count(...)),
             new TwigFunction('hive_product_category', $this->category(...)),
         ];
     }

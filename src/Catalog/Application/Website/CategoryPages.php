@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Yiggle\Hive\Catalog\Application\Category\Placements;
-use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Search\CatalogSearchInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
@@ -17,16 +16,13 @@ use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
  */
 final readonly class CategoryPages
 {
-    public const int MAX_PAGE = 500;
-
-    public const int PAGE_SIZE = 24;
-
     public function __construct(
         private CategoryRepositoryInterface $categories,
         private Placements $placements,
         private ProductViewProviderInterface $views,
         private CatalogSearchInterface $search,
         private CatalogFilters $filters,
+        private ListPages $pages,
     ) {
     }
 
@@ -47,7 +43,7 @@ final readonly class CategoryPages
             return new CategoryPage($category->getId(), $name, $products, $this->place($category, $locale), total: \count($products));
         }
         $offered = $category->getFilters();
-        $query = $this->filters->query($locale, null, $category->getId(), $filters, self::paging($page), $offered);
+        $query = $this->filters->query($locale, null, $category->getId(), $filters, $this->pages->paging($page), $offered);
         $result = $this->search->search($query);
 
         return new CategoryPage($category->getId(), $name, $this->shown($result->productIds, $locale), $this->place($category, $locale), $this->filters->block($query, $result, $offered), $result->total);
@@ -96,18 +92,5 @@ final readonly class CategoryPages
         }
 
         return $children;
-    }
-
-    public static function paging(int $page): CatalogPaging
-    {
-        return new CatalogPaging(self::PAGE_SIZE, (self::reachable($page) - 1) * self::PAGE_SIZE);
-    }
-
-    /**
-     * Within the pages a visitor can reach, so a made-up page number never asks the database for a huge offset.
-     */
-    public static function reachable(int $page): int
-    {
-        return min(max(1, $page), self::MAX_PAGE);
     }
 }

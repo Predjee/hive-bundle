@@ -2,7 +2,8 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Card, FieldLabel, FilePicker, Hint, Note, SectionHeader } from '../../shared/ui';
+import { Button, Card, FieldLabel, FilePicker, Hint, Note, SectionHeader, SwitchRow } from '../../shared/ui';
+import { createRights } from '../fields/createRequests';
 import { loadJob } from '../bulk/bulkRequests';
 import JobProgress from '../jobs/JobProgress';
 import { isFinished } from '../jobs/jobState';
@@ -20,7 +21,13 @@ const POLL_MS = 1500;
 class ImportView extends React.Component {
   constructor(props) {
     super(props);
-    extendObservable(this, { preview: null, mapping: [], job: null, error: null, busy: false }, { preview: observable.ref, mapping: observable.ref, job: observable.ref });
+    extendObservable(this, { preview: null, mapping: [], newChoices: false, mayAddChoices: false, job: null, error: null, busy: false }, { preview: observable.ref, mapping: observable.ref, job: observable.ref });
+  }
+
+  componentDidMount() {
+    createRights().then(action((rights) => {
+      this.mayAddChoices = rights.choices === true;
+    }));
   }
 
   componentWillUnmount() {
@@ -56,7 +63,7 @@ class ImportView extends React.Component {
   run = (trial) => action(() => {
     this.busy = true;
     this.error = null;
-    startImport(this.preview, this.mapping, trial, this.locale()).then(this.follow).catch(this.fail);
+    startImport(this.preview, { mapping: this.mapping, trial, newChoices: this.newChoices }, this.locale()).then(this.follow).catch(this.fail);
   });
 
   render() {
@@ -82,6 +89,22 @@ class ImportView extends React.Component {
         })));
   }
 
+  renderNewChoices() {
+    return h('div', { className: styles.choices },
+      h(SwitchRow, {
+        id: 'hive-import-new-choices',
+        label: t('new_choices'),
+        checked: this.newChoices,
+        disabled: this.busy,
+        describedBy: 'hive-import-new-choices-help',
+        onChange: action((checked) => {
+          this.newChoices = checked;
+          this.job = null;
+        }),
+      }),
+      h(Hint, { as: 'p', id: 'hive-import-new-choices-help' }, t('new_choices_help')));
+  }
+
   renderMapping() {
     const job = this.job;
 
@@ -91,6 +114,7 @@ class ImportView extends React.Component {
         this.mapping = remap(this.mapping, index, key);
         this.job = null;
       }) }),
+      this.mayAddChoices && this.renderNewChoices(),
       h('div', { className: styles.actions },
         h(Button, { disabled: this.busy || mappedCount(this.mapping) === 0, onClick: this.run(true) }, t('check')),
         h(Button, { variant: 'primary', disabled: this.busy || mappedCount(this.mapping) === 0 || job?.trial === false, onClick: this.run(false) }, t('run'))),

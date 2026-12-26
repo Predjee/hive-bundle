@@ -13,6 +13,13 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
   copies a form you have. Add your own examples with `FormTemplateInterface`.
+- **What fits my car?** Or my printer, my phone, my machine. Say per product what it fits, and visitors choose make, model and engine once: lists
+  show what fits, each product says yes or no, and the page of the car shows its parts. A licence plate or serial number can start it with
+  `FinderLookupInterface`. It is a kind of property, so it works for everything that fits something. See the
+  [examples](docs/user/catalog/examples.md) for this and other shops.
+- **Properties only you see**, such as a supplier or a note, with *Visitors see it* off.
+- **An import that takes names.** Choices are read by name too, and new ones are added when you ask. A refusal says which value and column.
+- **Your own numbers.** `catalog.page_size`, `catalog.linked_products`, `catalog.picture_format` and `shop.cart_offers`.
 - **Products that belong together.** A property of the kind *Linked products*, such as *You also need* or *Parts that fit*, shows on the product
   page as products with picture and price instead of as names. Choose one of them under *Offer with it in the cart*, and the cart offers what
   the customer does not have yet, added with one button.
@@ -61,6 +68,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 ### Fixed
 
 - Pictures of products in lists and in the cart were blurred: they were made for the admin's lists.
+- Visitors never got a filter for a property of the kind *Text* or *Yes or no*, though it could be switched on. Switching a filter on indexes the
+  products again; for choices it did not. *Yes or no* without words of its own showed nothing on the product page.
 - A product without a price said *Available* with the shop on. A price sent along when the admin's API makes a product was left out.
 - `yiggle:hive:check` stopped at the first check that broke, such as before the migrations ran. It now names that one and goes on.
 - The list of products took half a minute with thousands of products on MySQL.

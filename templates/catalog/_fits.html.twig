@@ -1,0 +1,15 @@
+{#- What a product fits, below it on its page. Takes `fit` (a FitView). -#}
+<section class="{{ hive_class('fits') }}">
+    {% block fits_title %}<h2 class="{{ hive_class('catalog_linked_title') }}">{{ fit.label }}</h2>{% endblock %}
+    {% if fit.fitsAll %}
+        {% block fits_all %}<p class="{{ hive_class('fits_all') }}">{{ 'yiggle_hive.catalog.finder.fits_all'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    {% else %}
+        {% block fits_list %}<details class="{{ hive_class('fits_fold') }}"{% if fit.total <= 5 %} open{% endif %}>
+            <summary class="{{ hive_class('fits_summary') }}">{{ 'yiggle_hive.catalog.finder.named'|trans({ '%count%': fit.total }, 'yiggle_hive') }}</summary>
+            <ul class="{{ hive_class('fits_list') }}">
+                {% for subject in fit.subjects %}<li>{% if subject.url %}<a href="{{ subject.url }}">{{ subject.name }}</a>{% else %}{{ subject.name }}{% endif %}</li>{% endfor %}
+                {% if fit.total > fit.subjects|length %}<li>{{ 'yiggle_hive.catalog.finder.more'|trans({ '{count}': fit.total - fit.subjects|length }, 'yiggle_hive') }}</li>{% endif %}
+            </ul>
+        </details>{% endblock %}
+    {% endif %}
+</section>

@@ -60,12 +60,13 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
-| `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `description` the `ViewedValue` its type uses as description, or null), `variant` one of its shown variants or null (`?variant=<id>`), `chosen` the values chosen so far while no variant is (`?choose[colour]=Red`), `images` the resolved Sulu media of its picture. A value leads to a variant once every property is chosen. The gallery and the information sit in the Turbo frame `hive-catalog-product`, so a choice redraws only them. Blocks `meta` (in the page head when your page template has that block), `preview_notice` (in Sulu's preview, `preview` true: why visitors cannot see the product yet), `back`, `choices`, `description`, `details`, `selling` (for the Shop) and `linked` (`linked` has the products each *Linked products* property names, by its label). Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so what an override reads is set inside `catalog_content` |
+| `catalog/product.html.twig` | A product's page (catalogue on): `product` is a `ProductView` (`name`, `details` with labels, `seoTitle` and `seoDescription` (its own, else its name and description), `imageIds`, `available`: false when it is sold out, `listing` with its search engine settings), `description` the `ViewedValue` its type uses as description, or null), `variant` one of its shown variants or null (`?variant=<id>`), `chosen` the values chosen so far while no variant is (`?choose[colour]=Red`), `images` the resolved Sulu media of its picture. A value leads to a variant once every property is chosen. The gallery and the information sit in the Turbo frame `hive-catalog-product`, so a choice redraws only them. Blocks `meta` (in the page head when your page template has that block), `preview_notice` (in Sulu's preview, `preview` true: why visitors cannot see the product yet), `back`, `choices`, `description`, `details`, `selling` (for the Shop) and `linked` (`linked` has the products each *Linked products* property names, by its label), `fits_check` and `fits` (`fits` has a `FitView` per property that says what it fits) and `fitting` (`fitting` has the products that fit this one). Sulu's preview beside the product form renders it with `variant` null and then re-renders only its `body` block while the editor types, so what an override reads is set inside `catalog_content` |
 | `catalog/category.html.twig`, `catalog/search.html.twig` | A category's page (`category` is a `CategoryPage` with its name, its shown products in order and its `place`, a `CategoryPlace` with the category above it and its subcategories; blocks `back` and `children`) and the search page (`search` is a `CatalogSearchPage`) |
 | `catalog/_page.html.twig` | The frame of every catalogue page: the brand's stylesheet, the shell and the page; extends `theme.page_template`. A page names its element in block `catalog_element` and fills `catalog_content` |
 | `catalog/_listing.html.twig`, `catalog/_choice.html.twig` | A list of products beside its filters (count, cards, paging, the text when nothing is found), and one property the variants differ in with a link per value. The list is the Turbo frame `hive-catalog-listing`: the filters inside it and a search form with `data-turbo-frame="hive-catalog-listing"` submit into it, a page that sets block `catalog_live` to `true` gets the `catalog-search` controller that submits them as the visitor types or ticks, and a link that leaves the list carries `data-turbo-frame="_top"`. The count keeps `data-yiggle--hive-bundle--catalog-search-target="count"` so it is read out |
 | `catalog/_card.html.twig`, `catalog/_gallery.html.twig`, `catalog/_paging.html.twig`, `catalog/_filters.html.twig` | The parts of the catalogue's pages: a product in a list, a product's pictures, the links to other pages of a list, and the filter block. Override one to change that part on every page; every element's class comes from `hive_class()`, so the class map restyles them without an override. The pages are drawn in the house style, scoped by `data-hive-brand="catalog"` and `hive_catalog_brand()`; `hive_product_thumbnail(product)` gives a card's picture and `hive_product_category(id)` the category a product page leads back to |
 | `catalog/_linked.html.twig` | Products that belong with the one on the page, as cards: `label` and `products`. Blocks `linked_title` and `linked_products` |
+| `catalog/_finder.html.twig`, `catalog/_fit.html.twig`, `catalog/_fit_check.html.twig`, `catalog/_fits.html.twig`, `catalog/finder.html.twig` | Asking what a visitor has and saying what fits: see [The finder](finder.md#what-it-consists-of) |
 | `catalog/_price.html.twig` | The price on a card and on a product's page: from-price, reduction with the lowest price of the last 30 days, and whether VAT is in it. |
 | `shop/_order.html.twig` | *Add to cart* on a product's page, or the hint to choose a variant first: `url`, `product`, `item` and `max`. The page is cached for every visitor, so show nothing of one visitor in it. The form submits into the Turbo frame `hive-cart-added` |
 | `shop/cart.html.twig`, `shop/_cart_line.html.twig` | The cart: `cart` is a `CartView` (`lines`, `total`, `units`, `orderable`), a line a `CartLineView` (`name`, `units`, `item`, `total`, `was` when the price changed, `onlyLeft`, `tooMany`, `forSale`). Blocks `empty`, `checkout` and `cart_offers`. A changed number redraws the Turbo frame `hive-cart` |
@@ -112,6 +113,8 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_product_cards(products)` – what other slices show on the cards of these products, such as prices, by product id;
   `hive_product_selling(product, variant)` the same for a product's page, `hive_product_offer(product, shown)` for its
   schema.org offer, and `hive_sells_products()` whether anything sells at all (catalogue on).
+- `hive_finder(code, context = {})` – asks a visitor which car, printer or other thing they have, `hive_fit_url(code, productId)` the
+  address of everything that fits one ([The finder](finder.md)). `hive_catalog_pages(total)` – how many pages a list has.
 - `hive_tax_included(row, currency, locale = null)` – a consumer's line under the total: `Including €2.10 VAT (21%)`.
 
 ## Order summary
@@ -362,6 +365,26 @@ The catalogue's pages use `shell` and `page` from the table above and these keys
 | `catalog_count` | `hive-catalog-listing__count` |
 | `catalog_empty` | `hive-catalog-empty` |
 | `catalog_products` | `hive-catalog-products` |
+| `finder` | `hive-finder` |
+| `finder_form` | `hive-finder__form` |
+| `finder_field` | `hive-finder__field` |
+| `finder_label` | `hive-finder__label` |
+| `finder_error` | `hive-finder__error` |
+| `finder_found` | `hive-finder__found` |
+| `finder_answer` | `hive-finder__answer` |
+| `finder_actions` | `hive-finder__actions` |
+| `finder_again` | `hive-finder__again` |
+| `fit` | `hive-fit` |
+| `fit_chosen` | `hive-fit__chosen` |
+| `fit_fold` | `hive-fit__fold` |
+| `fit_summary` | `hive-fit__summary` |
+| `fits` | `hive-fits` |
+| `fits_check` | `hive-fits__check` |
+| `fits_question` | `hive-fits__question` |
+| `fits_all` | `hive-fits__all` |
+| `fits_fold` | `hive-fits__fold` |
+| `fits_summary` | `hive-fits__summary` |
+| `fits_list` | `hive-fits__list` |
 | `catalog_card` | `hive-catalog-card` |
 | `catalog_card_picture` | `hive-catalog-card__picture` |
 | `catalog_card_name` | `hive-catalog-card__name` |

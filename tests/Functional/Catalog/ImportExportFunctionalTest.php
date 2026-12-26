@@ -11,6 +11,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
@@ -161,6 +162,35 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
         ], array_filter(array_column(array_map(static fn (array $row): array => array_combine($rows[0], $row), \array_slice($rows, 1)), 'fits_with', 'sku')));
     }
 
+    public function testChoicesAreReadByNameAndNewOnesAreAddedWhenAsked(): void
+    {
+        $file = [['sku', 'parent', 'size'], ['TS-S', 'TS', 'S'], ['TS-XL', 'TS', 'Extra large'], ['TS-XXL', 'TS', 'extra LARGE']];
+
+        $refused = $this->import($this->csv($file), trial: true);
+        self::assertSame([1, 2], [$refused['changed'], $refused['refused']]);
+        self::assertStringContainsString('Extra large is not a choice of Size.', (string) json_encode($refused['refusals']));
+
+        $trial = $this->import($this->csv($file), trial: true, newChoices: true);
+        self::assertSame(3, $trial['changed'], (string) json_encode($trial['refusals']));
+        self::assertNotContains('extra_large', $this->sizeCodes(), 'A trial keeps nothing.');
+
+        $job = $this->import($this->csv(\array_slice($file, 0, 3)), trial: false, newChoices: true);
+        self::assertSame([2, 0], [$job['changed'], $job['refused']], (string) json_encode($job['refusals']));
+        self::assertSame(['s', 'm', 'extra_large'], $this->sizeCodes());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sizeCodes(): array
+    {
+        $this->em->clear();
+
+        return array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $this->em->getRepository(Attribute::class)->findOneBy([
+            'code' => 'size',
+        ])?->getChoices() ?? []);
+    }
+
     public function testAColumnOfAnotherSliceTravelsWithProductsAndVariants(): void
     {
         TestItemFields::$shelves = [];
@@ -256,7 +286,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private function import(string $csv, bool $trial): array
+    private function import(string $csv, bool $trial, bool $newChoices = false): array
     {
         $this->client->request('POST', '/admin/api/hive/catalog/imports?locale=en', server: [
             'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
@@ -269,6 +299,7 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
             'format' => 'csv',
             'mapping' => $preview['mapping'],
             'trial' => $trial,
+            'newChoices' => $newChoices,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED, (string) $this->client->getResponse()->getContent());
         $this->client->request('GET', '/admin/api/hive/catalog/bulk-edits/' . $this->json()['id']);

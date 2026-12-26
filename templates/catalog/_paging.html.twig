@@ -1,6 +1,5 @@
 {#- Links to the other pages of a product list, keeping its filters. Takes `total`, the number of products found. -#}
-{% set size = constant('Yiggle\\Hive\\Catalog\\Application\\Website\\CategoryPages::PAGE_SIZE') %}
-{% set pages = (total / size)|round(0, 'ceil') %}
+{% set pages = hive_catalog_pages(total) %}
 {% if pages > 1 %}
     {% set current = max(1, min(pages, app.request.query.getInt('page', 1))) %}
     <nav class="{{ hive_class('catalog_paging') }}" aria-label="{{ 'yiggle_hive.catalog.pages'|trans({}, 'yiggle_hive') }}">

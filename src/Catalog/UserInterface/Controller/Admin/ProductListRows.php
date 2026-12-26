@@ -31,13 +31,15 @@ final readonly class ProductListRows
     }
 
     /**
+     * @param list<string> $productTypeIds only products of these types, for a field that takes no others
+     *
      * @return array{rows: list<array<string, mixed>>, total: int, counts: list<array{key: string, label: string, count: int}>}
      */
-    public function of(ListQuery $list, string $locale, string $adminLocale): array
+    public function of(ListQuery $list, string $locale, string $adminLocale, array $productTypeIds = []): array
     {
         $search = $list->search();
         $ids = $list->ids();
-        $filter = ProductListFilter::fromList($list->filter);
+        $filter = ProductListFilter::fromList($list->filter)->within($productTypeIds);
         $view = ProductListView::fromQuery($list->chip);
         $result = $ids === null
             ? $this->list->page($locale, $list->page(), $list->limit(), $search, $view->narrow($filter))

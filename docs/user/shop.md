@@ -47,14 +47,13 @@ Who buys brake discs needs pads too. Say so once per product, and the shop offer
    [import file](catalog/import-export.md), with article numbers.
 
 The product page shows each of these properties as a row of products with picture and price. The cart shows at most four products
-that go with what is in it. It leaves out what is in the cart already, sold out or not for sale. *Add* puts one in the cart at once;
+that go with what is in it (`shop.cart_offers`). It leaves out what is in the cart already, sold out or not for sale. *Add* puts one in the cart at once;
 a product with variants says *Choose* and opens its page.
 
 It works one way: linking pads to a disc does not link the disc to the pads.
 
-**Parts per car.** Make a product type *Car* without a price, with a property *Parts that fit*. Each car then has a page with every
-part that fits it (at most 12 per property), and visitors find the car by name and a part by its
-[number](catalog/search.md) with the catalogue's search.
+Does something fit something else, such as a part a car? Then let visitors choose what they have: [Parts that fit a
+car](catalog/examples.md#parts-that-fit-a-car).
 
 ## Let visitors order
 

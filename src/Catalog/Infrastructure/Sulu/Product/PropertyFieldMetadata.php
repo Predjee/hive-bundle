@@ -67,6 +67,9 @@ final readonly class PropertyFieldMetadata
         $field->setType(\is_string($property['type'] ?? null) ? $property['type'] : 'text_line');
         $field->setLabel($label, $locale);
         $field->setColSpan(12);
+        if (\is_array($property['request_parameters'] ?? null)) {
+            $field->addOption(self::collection('request_parameters', $property['request_parameters']));
+        }
         foreach ($property as $option => $value) {
             if (\in_array($option, ['type', 'title', 'suffix', 'parts'], true) || ! (\is_string($value) || \is_int($value) || \is_bool($value))) {
                 continue;
@@ -78,6 +81,24 @@ final readonly class PropertyFieldMetadata
         }
 
         return $field;
+    }
+
+    /**
+     * @param array<array-key, mixed> $values texts by name
+     */
+    private static function collection(string $name, array $values): OptionMetadata
+    {
+        $collection = new OptionMetadata();
+        $collection->setName($name);
+        $collection->setType('collection');
+        foreach (array_filter($values, is_string(...)) as $key => $value) {
+            $option = new OptionMetadata();
+            $option->setName((string) $key);
+            $option->setValue($value);
+            $collection->addValueOption($option);
+        }
+
+        return $collection;
     }
 
     /**

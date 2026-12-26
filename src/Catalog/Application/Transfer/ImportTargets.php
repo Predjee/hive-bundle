@@ -28,6 +28,7 @@ final readonly class ImportTargets
         private ProductTypeRepositoryInterface $types,
         private CategoryRepositoryInterface $categories,
         private LinkedItemCells $links,
+        private ChoiceCells $choices,
     ) {
     }
 
@@ -35,14 +36,15 @@ final readonly class ImportTargets
      * @param array<string, string>         $cells
      * @param array<string, TransferColumn> $columns
      * @param list<string>                  $expected keys of products a trial may miss, as the file makes them
+     * @param string|null                   $newIn    the language of names that become new choices, null to refuse those
      *
-     * @return array<string, string> the cells, with ids where they link to products
+     * @return array<string, string> the cells, with ids where they choose or link
      *
      * @throws ItemRefused
      */
-    public function linked(array $cells, array $columns, array $expected): array
+    public function resolved(array $cells, array $columns, array $expected, ?string $newIn): array
     {
-        return $this->links->resolve($cells, $columns, $expected);
+        return $this->links->resolve($this->choices->resolve($cells, $columns, $newIn), $columns, $expected);
     }
 
     public function product(string $externalId, string $sku): ?Product

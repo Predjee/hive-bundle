@@ -52,7 +52,7 @@ final class ProductAdminController extends AbstractController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::VIEW)]
     public function list(#[MapQueryString] ListQuery $list, Request $request): JsonResponse
     {
-        $found = $this->rows->of($list, ContentLocale::of($request), $request->getLocale());
+        $found = $this->rows->of($list, ContentLocale::of($request), $request->getLocale(), array_values(array_filter(explode(',', $request->query->getString('productTypes')))));
 
         return ListAnswer::page(CatalogAdminKeys::RESOURCE_KEY_PRODUCTS, $found['rows'], $found['total'], $list, [
             'counts' => $found['counts'],

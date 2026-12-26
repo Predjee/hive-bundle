@@ -24,7 +24,7 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 | `AttributeValue` | A value as parts of `StoredValue`, the only thing a type reads or writes; it never sees a column. |
 | `StoredValue` | What one row holds, made by `string()`, `text()`, `integer()`, `boolean()`, `date()`, `dateTime()`, `option()`, `reference()` or `structured()`. |
 | `AttributeSettings` | The property's validated settings, read through typed getters. |
-| `FilterKind` | Enum: `None`, `Choice` (facet), `Range`; decides how search indexes the value. |
+| `FilterKind` | Enum: `None`, `Choice` (facet), `Range`, `Fit` (what a product fits); decides how search indexes the value. |
 | `InvalidAttributeInput` | Thrown for settings or a value the type refuses; its message is an `admin` translation key, and the admin answers it with the same 422 as every refused input. |
 | `PresentationContext` | The settings, the locale and the labels of the options and references a value points to. |
 | `PresentedValue` | The text a visitor reads and the raw value a template may use. |
@@ -71,6 +71,8 @@ filterable without search code of its own:
   `number_<slot>` to filter on, and the lowest of them into `sort_<slot>` to sort on. The schema has every slot from
   the start, so making a number filterable only indexes the products with its values again; a seventeenth filterable
   number is refused.
+- `Fit`: a linked product becomes a token `<code>:<product id>` in the field `fits`, or `<code>:*` for a product that fits everything. Visitors
+  filter on it with a [finder](../extending/finder.md).
 - `Text` parts of translatable properties are searchable text in the locale's document.
 
 `CatalogSearchInterface` (`@api`) searches the index with a `CatalogQuery`; the Shop will add price to the documents
@@ -95,7 +97,7 @@ Editor words are EN / NL. *Axis*: can be a variant axis. *Unique*: can be *No tw
 | `choices` | Several choices / Meerdere keuzes | `Option`, multiple | the choices, at most how many | `Choice` | | |
 | `link` | Web address / Webadres | `String`, `https` or `http` only | | `None` | | |
 | `media` | Images and files / Afbeeldingen en bestanden | `Reference` to Sulu media, multiple | images only or any file, at most how many | `None` | | |
-| `product` | Linked products / Gekoppelde producten | `Reference` to product or variant, multiple | products, variants or both; product types allowed | `None` | | |
+| `product` | Linked products / Gekoppelde producten | `Reference` to product or variant, multiple | products, variants or both; product types allowed; whether a product without any fits everything | `Fit`, for products | | |
 | `page` | Linked page / Gekoppelde pagina | `Reference` to a Sulu page | | `None` | | |
 
 Relations such as accessories, cross-sell and spare parts are `product` properties

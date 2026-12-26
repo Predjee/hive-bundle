@@ -17,6 +17,7 @@ final readonly class CatalogSearchPages
         private CatalogSearchInterface $search,
         private CatalogFilters $filters,
         private CategoryPages $categories,
+        private ListPages $pages,
     ) {
     }
 
@@ -25,7 +26,7 @@ final readonly class CatalogSearchPages
         if (! $this->search->available()) {
             return new CatalogSearchPage($text, [], 0, [], false);
         }
-        $query = $this->filters->query($locale, mb_substr($text, 0, self::MAX_TEXT), null, $filters, CategoryPages::paging($page));
+        $query = $this->filters->query($locale, mb_substr($text, 0, self::MAX_TEXT), null, $filters, $this->pages->paging($page));
         $result = $this->search->search($query);
 
         return new CatalogSearchPage($text, $this->categories->shown($result->productIds, $locale), $result->total, $this->filters->block($query, $result), true);

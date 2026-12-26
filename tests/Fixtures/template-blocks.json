@@ -58,14 +58,39 @@
         "filters_control",
         "filters_submit"
     ],
+    "catalog/_finder.html.twig": [
+        "finder_found",
+        "finder_answer",
+        "finder_actions",
+        "finder_questions",
+        "finder_lookups",
+        "finder_steps",
+        "finder_matches",
+        "finder_submit"
+    ],
+    "catalog/_fit.html.twig": [
+        "fit_chosen",
+        "fit_finder"
+    ],
+    "catalog/_fit_check.html.twig": [
+        "fit_question",
+        "fit_answer"
+    ],
+    "catalog/_fits.html.twig": [
+        "fits_title",
+        "fits_all",
+        "fits_list"
+    ],
     "catalog/_gallery.html.twig": [
         "gallery_image"
     ],
     "catalog/_linked.html.twig": [
         "linked_title",
-        "linked_products"
+        "linked_products",
+        "linked_all"
     ],
     "catalog/_listing.html.twig": [
+        "listing_fit",
         "listing_filters",
         "listing_empty",
         "listing_count",
@@ -103,6 +128,13 @@
         "children",
         "catalog_listing"
     ],
+    "catalog/finder.html.twig": [
+        "catalog_element",
+        "title",
+        "catalog_content",
+        "catalog_finder_title",
+        "catalog_finder"
+    ],
     "catalog/product.html.twig": [
         "catalog_element",
         "catalog_live",
@@ -117,8 +149,11 @@
         "catalog_product_availability",
         "choices",
         "selling",
+        "fits_check",
         "description",
         "details",
+        "fits",
+        "fitting",
         "linked"
     ],
     "catalog/search.html.twig": [

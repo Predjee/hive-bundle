@@ -1,5 +1,5 @@
 {#- Products that belong with the one on the page, such as its accessories. Takes the `label` of the property that links them
-    and the `products` (ProductViews). -#}
+    and the `products` (ProductViews), and `all`, the address of a list with more of them, or null. -#}
 {% set cards = hive_product_cards(products|slice(0)) %}
 <section class="{{ hive_class('catalog_linked') }}">
     {% block linked_title %}<h2 class="{{ hive_class('catalog_linked_title') }}">{{ label }}</h2>{% endblock %}
@@ -8,4 +8,5 @@
             <li>{% include '@YiggleHive/catalog/_card.html.twig' with { product: product, extra: cards[product.id]|default('') } only %}</li>
         {% endfor %}
     </ul>{% endblock %}
+    {% block linked_all %}{% if all|default(null) %}<p><a class="{{ hive_class('finder_again') }}" href="{{ all }}">{{ 'yiggle_hive.catalog.finder.see_all'|trans({ '{count}': total }, 'yiggle_hive') }}</a></p>{% endif %}{% endblock %}
 </section>

@@ -71,6 +71,7 @@
         {% endblock %}
         {#- After the choices, so a visitor chooses, sees the price of that and orders. -#}
         {% block selling %}{{ hive_product_selling(product, variant) }}{% endblock %}
+        {% block fits_check %}{% for fit in fits|default([])|filter(fit => not fit.fitsAll) %}{% include '@YiggleHive/catalog/_fit_check.html.twig' with { fit: fit, product: product } only %}{% endfor %}{% endblock %}
         {% block description %}
             {% set description = shown.description %}
             {% if description %}
@@ -91,5 +92,7 @@
         {% endblock %}
     </div>
     </turbo-frame>
+    {% block fits %}{% for fit in fits|default([]) %}{% include '@YiggleHive/catalog/_fits.html.twig' with { fit: fit } only %}{% endfor %}{% endblock %}
+    {% block fitting %}{% for code, one in fitting|default({}) %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: 'yiggle_hive.catalog.finder.fits_this'|trans({ '{name}': product.name }, 'yiggle_hive'), products: one.products, total: one.total, all: one.total > one.products|length ? hive_fit_url(code, product.id) : null } only %}{% endfor %}{% endblock %}
     {% block linked %}{% for label, products in linked|default({}) %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: label, products: products } only %}{% endfor %}{% endblock %}
 {% endblock %}

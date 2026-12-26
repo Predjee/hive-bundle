@@ -23,7 +23,7 @@ spreadsheet opens. Each product has a row, followed by a row per variant. The fi
 
 A property whose code is already one of the names above is `property.` and its code, such as `property.price`.
 
-A choice is written as its code, several values as `red | blue`, yes and no as `1` and `0`. A new property in the
+A choice is written as its code or its name in any language, several values as `red | blue`, yes and no as `1` and `0`. A new property in the
 catalogue is a new column; nothing needs to be set up.
 
 Linked products are written as article numbers, `BRAKE-12 | BRAKE-14`; an external ID works too. Products in one file can
@@ -35,8 +35,10 @@ link to each other in any order. A link to a product further down is filled in a
    is read as well.
 2. Check what each column fills in. Columns named as in an export are matched already; choose *Leave out* for a
    column the import must not touch.
-3. **Check** reads every row and says which rows cannot be imported and why, without changing anything.
-4. **Import** makes the products and variants that are not there yet and changes those that are. It never deletes.
+3. **Add new choices**: a name a property does not have yet, such as a new brand, becomes a choice. Off, that row is refused, which also
+   finds typing errors. You see it when you may change the setup.
+4. **Check** reads every row and says which rows cannot be imported and why, without changing anything.
+5. **Import** makes the products and variants that are not there yet and changes those that are. It never deletes.
 
 A row is matched by its external ID, else its article number. A filled-in cell sets the value; an empty cell in a
 column you import empties it. A row that cannot be imported, such as one with an unknown product type, is listed

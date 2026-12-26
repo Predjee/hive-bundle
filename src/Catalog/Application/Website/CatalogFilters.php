@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Application\Fit\FitFilters;
 use Yiggle\Hive\Catalog\Application\Search\CatalogFilterSelection;
 use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
-use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
-use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
-use Yiggle\Hive\Catalog\Domain\Repository\ProductTypeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 
 /**
@@ -26,12 +23,12 @@ use Yiggle\Hive\Catalog\Domain\Repository\StockRepositoryInterface;
 final readonly class CatalogFilters
 {
     public function __construct(
-        private AttributeRepositoryInterface $attributes,
-        private AttributeTypeRegistry $types,
-        private StockRepositoryInterface $stock,
-        private ProductTypeRepositoryInterface $productTypes,
-        private TranslatorInterface $translator,
+        private FilterableProperties $properties,
+        private FilterChoices $choices,
         private AddedNumberFilters $added,
+        private FitFilters $fits,
+        private StockRepositoryInterface $stock,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -40,23 +37,18 @@ final readonly class CatalogFilters
      */
     public function query(string $locale, ?string $text, ?string $categoryId, VisitorFilters $visitor, CatalogPaging $paging, ?array $offered = null): CatalogQuery
     {
-        $choices = $visitor->choices;
-        $ranges = $visitor->ranges;
-        $kinds = self::within($this->filterable(), $offered);
         $chosen = [];
-        $bounds = [];
-        foreach (array_keys(array_filter($kinds, static fn (FilterKind $kind): bool => $kind === FilterKind::Choice)) as $code) {
-            $chosen[$code] = \is_array($choices[$code] ?? null) ? array_values(array_intersect($this->choiceCodes((string) $code), array_filter($choices[$code], is_string(...)))) : [];
+        foreach ($this->properties->ofKind(FilterKind::Choice, $offered) as $code => $attribute) {
+            $chosen[$code] = $this->choices->sent($attribute, $visitor->choices[$code] ?? null);
         }
-        foreach (array_keys(array_filter($kinds, static fn (FilterKind $kind): bool => $kind === FilterKind::Range)) as $code) {
-            $bounds[$code] = self::bounds($ranges[$code] ?? null);
+        $bounds = $this->added->bounds($visitor->ranges, $offered);
+        foreach (array_keys($this->properties->ofKind(FilterKind::Range, $offered)) as $code) {
+            $bounds[$code] ??= self::bounds($visitor->ranges[$code] ?? null);
         }
-        $bounds = $this->added->bounds($ranges, $offered) + $bounds;
-
         $selection = new CatalogFilterSelection(array_filter($chosen), array_filter($bounds, static fn (array $bound): bool => $bound !== [
             'min' => null,
             'max' => null,
-        ]), array_keys($chosen), availableOnly: $visitor->availableOnly && self::offers($offered, CatalogFilter::AVAILABLE), spans: array_keys($bounds));
+        ]), array_keys($chosen), availableOnly: $visitor->availableOnly && self::offers($offered, CatalogFilter::AVAILABLE), spans: array_keys($bounds))->thatFit($this->fits->chosen($visitor->fits, $offered, $locale));
 
         return new CatalogQuery($locale, $text, $categoryId, $selection, $this->added->sort($visitor->sort), $paging);
     }
@@ -85,8 +77,11 @@ final readonly class CatalogFilters
      */
     public function block(CatalogQuery $query, CatalogResult $result, ?array $offered = null): array
     {
-        $attributes = array_filter($this->attributes->all(), static fn (Attribute $attribute): bool => self::offers($offered, $attribute->getCode()->value));
-        $filters = [...$this->added->block($query, $result, $offered), ...array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $attributes))];
+        $filters = [
+            ...$this->fits->block($query, $result, fn (Attribute $attribute): bool => $this->heldByFound($attribute, $result), $offered),
+            ...$this->added->block($query, $result, $offered),
+            ...array_values(array_filter(array_map(fn (Attribute $attribute): ?CatalogFilter => $this->filterOf($attribute, $query, $result), $this->properties->offered($offered)))),
+        ];
         if ($this->stock->anyCounted() && self::offers($offered, CatalogFilter::AVAILABLE)) {
             $filters[] = new CatalogFilter(CatalogFilter::AVAILABLE, $this->translator->trans('yiggle_hive.catalog.availability', [], 'yiggle_hive', $query->locale), CatalogFilter::AVAILABLE, [
                 'yes' => [
@@ -106,19 +101,17 @@ final readonly class CatalogFilters
     private function choices(Attribute $attribute, CatalogQuery $query, CatalogResult $result): array
     {
         $code = $attribute->getCode()->value;
-        $ticked = array_fill_keys($query->filters->choices[$code] ?? [], true);
+        $counts = $result->facets[$code] ?? [];
+        $ticked = $query->filters->choices[$code] ?? [];
+        // A choice that would find nothing is left out; a ticked one stays, so it can be unticked.
+        $values = array_map(strval(...), array_keys(array_filter($counts)));
         $choices = [];
-        foreach ($attribute->getChoices() as $choice) {
-            $count = $result->facets[$code][$choice->getCode()] ?? 0;
-            $selected = isset($ticked[$choice->getCode()]);
-            // A choice that would find nothing is left out; a ticked one stays, so it can be unticked.
-            if ($count > 0 || $selected) {
-                $choices[$choice->getCode()] = [
-                    'label' => $choice->getLabels()->in($query->locale) ?? $choice->getLabels()->first(),
-                    'count' => $count,
-                    'selected' => $selected,
-                ];
-            }
+        foreach ($this->choices->labels($attribute, array_values(array_unique([...$values, ...$ticked])), $query->locale) as $value => $label) {
+            $choices[(string) $value] = [
+                'label' => $label,
+                'count' => $counts[$value] ?? 0,
+                'selected' => \in_array((string) $value, $ticked, true),
+            ];
         }
 
         return $choices;
@@ -126,7 +119,7 @@ final readonly class CatalogFilters
 
     private function filterOf(Attribute $attribute, CatalogQuery $query, CatalogResult $result): ?CatalogFilter
     {
-        $kind = $this->kind($attribute);
+        $kind = $this->properties->kind($attribute);
         $label = $attribute->getLabels()->in($query->locale) ?? $attribute->getLabels()->first();
         $code = $attribute->getCode()->value;
         if ($kind === FilterKind::Range) {
@@ -141,7 +134,7 @@ final readonly class CatalogFilters
 
     private function heldByFound(Attribute $attribute, CatalogResult $result): bool
     {
-        return array_any(array_keys($result->productTypes), fn (string $id): bool => $this->productTypes->get($id)?->find($attribute) !== null);
+        return array_any(array_keys($result->productTypes), fn (string $id): bool => $this->properties->isHeldBy($attribute, $id));
     }
 
     /**
@@ -150,50 +143,6 @@ final readonly class CatalogFilters
     private static function offers(?array $offered, string $code): bool
     {
         return $offered === null || \in_array($code, $offered, true);
-    }
-
-    /**
-     * @param array<string, FilterKind> $kinds
-     * @param list<string>|null         $offered
-     *
-     * @return array<string, FilterKind>
-     */
-    private static function within(array $kinds, ?array $offered): array
-    {
-        return $offered === null ? $kinds : array_intersect_key($kinds, array_flip($offered));
-    }
-
-    /**
-     * @return array<string, FilterKind> by code
-     */
-    private function filterable(): array
-    {
-        $kinds = [];
-        foreach ($this->attributes->all() as $attribute) {
-            $kind = $this->kind($attribute);
-            if ($kind !== FilterKind::None) {
-                $kinds[$attribute->getCode()->value] = $kind;
-            }
-        }
-
-        return $kinds;
-    }
-
-    /**
-     * Only codes of the property's own choices reach the search engine.
-     *
-     * @return list<string>
-     */
-    private function choiceCodes(string $code): array
-    {
-        $attribute = array_find($this->attributes->all(), static fn (Attribute $one): bool => $one->getCode()->value === $code);
-
-        return $attribute === null ? [] : array_map(static fn (AttributeOption $choice): string => $choice->getCode(), $attribute->getChoices());
-    }
-
-    private function kind(Attribute $attribute): FilterKind
-    {
-        return $attribute->getFiltering()->isOn() && $this->types->has($attribute->getType()) ? $this->types->get($attribute->getType())->filterKind($attribute->getSettings()) : FilterKind::None;
     }
 
     private static function bound(?int $bound): ?string

@@ -46,9 +46,34 @@ final readonly class StartImportMessageHandler
         $path = $this->files->path($message->upload, $format::key()) ?? throw CatalogRuleViolation::because('yiggle_hive.catalog.transfer.error.file_gone');
         $known = $this->columns->all($message->locale);
         $mapping = array_filter($message->mapping, static fn (string $key): bool => isset($known[$key]));
+        $rows = self::rows($format->read($path), $mapping);
+        $columns = array_intersect_key($known, array_flip($mapping));
+        $job = $this->queue($message, [
+            ImportWorker::COLUMNS => array_map(static fn (TransferColumn $column): array => $column->toArray(), $columns),
+            ImportWorker::PRODUCTS => self::productKeys($rows),
+            ImportWorker::NEW_CHOICES => $message->newChoices,
+            ImportWorker::LINKABLE => $message->trial ? LinksWithinFile::keys($rows) : [],
+        ], $message->trial ? self::items($rows) : self::inOrder($rows, $columns));
+        if (! $message->trial) {
+            $this->files->remove($message->upload, $format::key());
+        }
+
+        return $job;
+    }
+
+    /**
+     * @param iterable<list<string>> $lines
+     * @param array<int, string>     $mapping
+     *
+     * @return array<int, array<string, string>> cells by column key, by row number in the file
+     *
+     * @throws CatalogRuleViolation
+     */
+    private static function rows(iterable $lines, array $mapping): array
+    {
         $rows = [];
         $line = 0;
-        foreach ($format->read($path) as $row) {
+        foreach ($lines as $row) {
             if (++$line > self::MAX_ROWS + 1) {
                 throw CatalogRuleViolation::because('yiggle_hive.catalog.transfer.error.too_many_rows', [
                     '{max}' => self::MAX_ROWS,
@@ -58,17 +83,8 @@ final readonly class StartImportMessageHandler
                 $rows[$line] = self::cells($row, $mapping);
             }
         }
-        $columns = array_intersect_key($known, array_flip($mapping));
-        $job = $this->queue($message, [
-            ImportWorker::COLUMNS => array_map(static fn (TransferColumn $column): array => $column->toArray(), $columns),
-            ImportWorker::PRODUCTS => self::productKeys($rows),
-            ImportWorker::LINKABLE => $message->trial ? LinksWithinFile::keys($rows) : [],
-        ], $message->trial ? self::items($rows) : self::inOrder($rows, $columns));
-        if (! $message->trial) {
-            $this->files->remove($message->upload, $format::key());
-        }
 
-        return $job;
+        return $rows;
     }
 
     /**

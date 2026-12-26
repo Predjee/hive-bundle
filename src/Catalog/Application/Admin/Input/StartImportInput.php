@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Catalog\Application\Admin\Input;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * How an uploaded file is read: its format, the column each field comes from, and whether it is only a trial run.
+ * How an uploaded file is read: its format, the column each field comes from, whether it is only a trial run
+ * and whether names that are no choices yet become them.
  *
  * @internal
  */
@@ -21,6 +22,7 @@ final readonly class StartImportInput
         #[Assert\All([new Assert\Type('string')])]
         public array $mapping = [],
         public bool $trial = true,
+        public bool $newChoices = false,
     ) {
     }
 }

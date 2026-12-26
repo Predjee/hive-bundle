@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Application\Search;
 
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Fit\FitProperties;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Stock\Availability;
@@ -14,6 +15,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
+use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
 /**
@@ -48,6 +50,7 @@ final readonly class ProductDocuments
             CatalogIndexFields::NAME => '',
             CatalogIndexFields::TEXT => [],
             CatalogIndexFields::VALUES => [],
+            CatalogIndexFields::FITS => [],
             CatalogIndexFields::SHOWN => $product->isEnabled() && $this->completeness->score($product, null, $locale)->complete,
             CatalogIndexFields::AVAILABLE => $this->availability->of($product)['product'],
         ];
@@ -58,9 +61,30 @@ final readonly class ProductDocuments
                 $document = $this->add($document, $resolved->attribute, $resolved->value->toParts());
             }
         }
+        $document[CatalogIndexFields::FITS] = $this->withThoseThatFitAll($product->getProductType(), $document[CatalogIndexFields::FITS]);
         $document[CatalogIndexFields::NAME] = (string) ($this->values->normalised($product, null, $locale)['name'] ?? '');
 
         return self::withSortNumbers(array_map(static fn (mixed $field): mixed => \is_array($field) ? array_values(array_unique($field)) : $field, $document)) + $this->numbers->document($product);
+    }
+
+    /**
+     * A product that names nothing can fit everything, when its property says so.
+     *
+     * @param list<string> $fits
+     *
+     * @return list<string>
+     */
+    private function withThoseThatFitAll(ProductType $type, array $fits): array
+    {
+        foreach ($type->getAttributes() as $link) {
+            $attribute = $link->getAttribute();
+            $code = $attribute->getCode()->value;
+            if ($attribute->getSettings()->bool(FitProperties::FITS_ALL) && ! array_any($fits, static fn (string $token): bool => str_starts_with($token, $code . ':'))) {
+                $fits[] = CatalogIndexFields::token($code, CatalogIndexFields::EVERYTHING);
+            }
+        }
+
+        return $fits;
     }
 
     /**
@@ -114,6 +138,9 @@ final readonly class ProductDocuments
         if ($filter === FilterKind::Range && $slot !== null && $value->kind === StorageKind::Integer) {
             $document[CatalogIndexFields::number($slot)][] = $value->asInteger();
         }
+        if ($filter === FilterKind::Fit) {
+            $document[CatalogIndexFields::FITS][] = CatalogIndexFields::token($attribute->getCode()->value, $value->asString());
+        }
         $token = $filter === FilterKind::Choice ? self::token($value, $codes) : null;
         if ($token !== null) {
             $document[CatalogIndexFields::VALUES][] = CatalogIndexFields::token($attribute->getCode()->value, $token);
@@ -130,7 +157,7 @@ final readonly class ProductDocuments
         return match ($value->kind) {
             StorageKind::Option => $codes[$value->asString()] ?? null,
             StorageKind::Boolean => $value->asBoolean() ? '1' : '0',
-            StorageKind::String => mb_strtolower($value->asString()),
+            StorageKind::String => $value->asString(),
             default => null,
         };
     }

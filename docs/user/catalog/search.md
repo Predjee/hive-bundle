@@ -38,8 +38,8 @@ Create the index once:
 bin/console cmsig:seal:reindex --index=hive_catalog --drop
 ```
 
-Making a property *Use as filter* or switching that off needs no new index: the products with its values are
-indexed again by themselves. At most 16 number properties can be filters at once.
+Making a property *Visitors can filter on it* or switching that off needs no new index: the products that can have it are
+indexed again by themselves. Text and *Yes or no* become a list to tick, as choices are. At most 16 number properties can be filters at once.
 
 Every save of a product, its variants, its categories or its completeness queues
 `Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged`. Route it to your worker, as in
@@ -52,6 +52,8 @@ Every save of a product, its variants, its categories or its completeness queues
   yes-or-no that some product shows, with their counts, and numbers and measurements *From* – *To* of the product
   types shown, with the lowest and highest value found as a hint, or as a slider where the property says so. With the bundle's JavaScript the list follows each
   change, so the *Filter* button is only there without it.
+- **What fits**: where products have a property that says what they fit, lists start with *Choose: Car* and show what fits; see
+  [Examples](examples.md#parts-that-fit-a-car).
 - **Only what is available**: once the catalogue counts stock, category pages and the search offer a checkbox under
   *Availability* that
   leaves out what is sold out (`?available=1`). A product with variants stays while one active variant can be

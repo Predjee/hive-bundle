@@ -9,12 +9,14 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\AbstractAttributeType;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentationContext;
 use Yiggle\Hive\Catalog\Domain\AttributeType\PresentedValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 
 /**
  * Linked products or variants, such as accessories or spare parts, in order. The catalogue checks that each one exists
@@ -30,6 +32,10 @@ final class ProductReferenceType extends AbstractAttributeType
     public const string PRODUCT = 'product';
 
     public const string VARIANT = 'variant';
+
+    private const string PRODUCT_TYPES = 'productTypes';
+
+    private const string FITS_ALL = 'fitsAll';
 
     #[\Override]
     public function valueParts(AttributeSettings $settings): array
@@ -47,12 +53,13 @@ final class ProductReferenceType extends AbstractAttributeType
     public function normaliseSettings(array $input): AttributeSettings
     {
         $settings = SettingsInput::of($input);
-        $types = \is_array($input['productTypes'] ?? null) ? array_values(array_filter($input['productTypes'], is_string(...))) : [];
+        $types = \is_array($input[self::PRODUCT_TYPES] ?? null) ? array_values(array_filter($input[self::PRODUCT_TYPES], is_string(...))) : [];
 
         return AttributeSettings::of([
             'targets' => $settings->oneOf('targets', ['products', 'variants', 'both'], 'products'),
-            'productTypes' => $types === [] ? null : $types,
+            self::PRODUCT_TYPES => $types === [] ? null : $types,
             'max' => $settings->int('max', 1, 100),
+            self::FITS_ALL => filter_var($input[self::FITS_ALL] ?? false, \FILTER_VALIDATE_BOOL) ?: null,
         ]);
     }
 
@@ -96,15 +103,32 @@ final class ProductReferenceType extends AbstractAttributeType
                 'both' => 'yiggle_hive.catalog.setting.targets_both',
             ]),
             SettingsProperties::number('max', 'yiggle_hive.catalog.setting.max_products'),
+            SettingsProperties::choicesFrom(self::PRODUCT_TYPES, 'yiggle_hive.catalog.setting.product_types', ProductTypeValuesProvider::class, 'yiggle_hive.catalog.setting.product_types_info'),
+            SettingsProperties::toggle(self::FITS_ALL, 'yiggle_hive.catalog.setting.fits_all', 'yiggle_hive.catalog.setting.fits_all_info'),
         ];
+    }
+
+    /**
+     * Products can fit products; which variant somebody has is not asked.
+     */
+    #[\Override]
+    public function filterKind(AttributeSettings $settings): FilterKind
+    {
+        return $settings->string('targets', 'products') === 'products' ? FilterKind::Fit : FilterKind::None;
     }
 
     #[\Override]
     public function valueProperty(AttributeSettings $settings): array
     {
+        $types = $settings->strings(self::PRODUCT_TYPES);
+
         return [
             'type' => CatalogAdminKeys::PRODUCT_SELECTION,
-        ];
+        ] + ($types === [] ? [] : [
+            'request_parameters' => [
+                self::PRODUCT_TYPES => implode(',', $types),
+            ],
+        ]);
     }
 
     #[\Override]

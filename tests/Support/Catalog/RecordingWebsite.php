@@ -18,6 +18,11 @@ final class RecordingWebsite implements WebsitePublicationInterface
      */
     public array $changed = [];
 
+    /**
+     * @var list<string>
+     */
+    public array $offers = [];
+
     #[\Override]
     public function productChanged(Product $product): void
     {
@@ -27,6 +32,7 @@ final class RecordingWebsite implements WebsitePublicationInterface
     #[\Override]
     public function offerChanged(string $productId): void
     {
+        $this->offers[] = $productId;
     }
 
     #[\Override]

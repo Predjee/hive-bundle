@@ -17,8 +17,8 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 
 /**
- * Gives a filterable number a free search slot and takes it back when it no longer filters, then indexes the products
- * with its values again; the schema stays as it is.
+ * Gives a filterable number a free search slot and takes it back when it no longer filters. Products are indexed again when
+ * a property is searched in another way; the schema stays as it is.
  *
  * @internal
  */
@@ -43,11 +43,11 @@ final readonly class SearchSlots
             return;
         }
         $slot = $this->wanted($attribute);
-        if ($slot === $attribute->getFiltering()->searchSlot()) {
+        if ($slot === $attribute->getFiltering()->searchSlot() && ! $event->changesSearch) {
             return;
         }
         $attribute->filter($attribute->getFiltering()->withSearchSlot($slot));
-        $ids = $this->usage->productIdsWithValuesFor($attribute);
+        $ids = $this->usage->productIdsThatCanHave($attribute);
         if ($ids !== []) {
             $this->bus->dispatch(new ProductsChanged($ids));
         }

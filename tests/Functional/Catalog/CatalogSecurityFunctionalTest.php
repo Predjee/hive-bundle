@@ -10,7 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Search\CatalogPaging;
 use Yiggle\Hive\Catalog\Application\Website\CatalogFilters;
-use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
+use Yiggle\Hive\Catalog\Application\Website\ListPages;
 use Yiggle\Hive\Catalog\Application\Website\VisitorFilters;
 use Yiggle\Hive\Catalog\Domain\AttributeType\InvalidAttributeInput;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -116,8 +116,8 @@ final class CatalogSecurityFunctionalTest extends CatalogFunctionalTestCase
             'colour' => ['red'],
         ], $query->filters->choices);
         self::assertFalse($query->filters->availableOnly, 'Only a yes the browser sends turns it on.');
-        self::assertSame(500, CategoryPages::reachable(PHP_INT_MAX));
-        self::assertSame(1, CategoryPages::reachable(-5));
+        self::assertSame(500, ListPages::reachable(PHP_INT_MAX));
+        self::assertSame(1, ListPages::reachable(-5));
     }
 
     /**

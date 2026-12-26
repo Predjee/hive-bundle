@@ -39,6 +39,11 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
      */
     public const string LINKABLE = 'linkable';
 
+    /**
+     * Whether a name that is no choice yet becomes one.
+     */
+    public const string NEW_CHOICES = 'newChoices';
+
     public const string CELLS = 'cells';
 
     public const string LABEL = 'label';
@@ -66,7 +71,7 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
         $columns = array_map(TransferColumn::fromArray(...), array_filter(\is_array($job->getInput()[self::COLUMNS] ?? null) ? $job->getInput()[self::COLUMNS] : [], is_array(...)));
         $expected = $job->isTrial() ? array_values(array_filter((array) ($job->getInput()[self::LINKABLE] ?? []), is_string(...))) : [];
         try {
-            $cells = $this->targets->linked($cells, $columns, $expected);
+            $cells = $this->targets->resolved($cells, $columns, $expected, ($job->getInput()[self::NEW_CHOICES] ?? false) === true ? $job->getLocale() : null);
             $parent = $cells[TransferColumn::PARENT] ?? '';
             $parent === '' ? $this->product($job, $cells, $columns) : $this->variant($job, $cells, $columns, $parent);
         } catch (CatalogRuleViolation|InvalidAttributeInput $refused) {

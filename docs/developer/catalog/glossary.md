@@ -22,6 +22,10 @@ a later import maps onto them. The model behind the terms is in [model.md](model
 | Required | (setting on the product type's property) | Required | Verplicht | The value must be filled in for the product to be complete. Per product type. | *Name* |
 | Unique | (setting on `Attribute`) | No two products the same | Bij elk product anders | No two products or variants have the same value, per locale. | *EAN* |
 | Filterable | (setting on `Attribute`) | Visitors can filter on it | Bezoekers kunnen erop filteren | The property is a filter on the website and a column filter in the admin list. | *Colour* |
+| Shown | (setting on `Attribute`) | Visitors see it | Bezoekers zien het | Off for what only editors need. It is still searched. | *Supplier* |
+| Fits | `FilterKind::Fit` | (the property's name) | (de naam van de eigenschap) | A *Linked products* property that says what a product fits. | *Fits*, *For printer* |
+| Subject | `Subject` | (the product type's name) | (de naam van het producttype) | What other products fit: a product of its own, for sale or not. | *Volkswagen Golf VII 1.6 TDI* |
+| Finder | `FinderView` | Choose: Car | Kies: Auto | Asks a visitor which subject they have, a question at a time. | Make, model, engine |
 | Measurement family | `MeasurementFamilyInterface` | Kind of measurement | Soort maat | A group of units with one base unit; a host adds one in PHP. | *Weight*: g, kg, base unit mg |
 | Value part | `ValuePart` | (never shown) | (never shown) | One stored part of a value that has more than one. | A range has `from` and `to` |
 

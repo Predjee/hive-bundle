@@ -205,6 +205,61 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorExists('input[name="range[test_distance][min]"][value="12.5"]');
     }
 
+    public function testVisitorsFilterOnTextAndOnYesOrNo(): void
+    {
+        $brand = $this->property([
+            'label' => 'Brand',
+            'type' => 'text',
+        ]);
+        $framed = $this->property([
+            'label' => 'Framed',
+            'type' => 'yes_no',
+        ]);
+        $note = $this->property([
+            'label' => 'Supplier',
+            'type' => 'text',
+            'shownToVisitors' => false,
+        ]);
+        $type = $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Print',
+            'attributes' => array_map(static fn (Attribute $attribute): array => [
+                'attribute' => $attribute->getId(),
+            ], [$brand, $framed, $note]),
+        ]), 'en'));
+        self::assertInstanceOf(ProductType::class, $type);
+        foreach ([
+            'Tulip' => ['Zebra: prints', true],
+            'Lily' => ['acme', false],
+            'Iris' => ['acme', true],
+        ] as $name => [$of, $has]) {
+            $this->products[$name] = $this->product($type, $name, [
+                'brand' => $of,
+                'framed' => $has,
+                'supplier' => 'Warehouse 12',
+            ]);
+        }
+        foreach ([$brand, $framed] as $attribute) {
+            $this->dispatch($this->modifyAttribute($attribute->getId(), [
+                'filterable' => true,
+            ]));
+        }
+
+        $page = $this->client->request('GET', '/_hive/en/catalog/search?q=');
+        $labels = static fn (string $code): array => $page->filter('input[name="filter[' . $code . '][]"]')->each(static fn ($input): string => trim($input->closest('label')?->text() ?? ''));
+        self::assertSame(['acme (2)', 'Zebra: prints (1)'], $labels('brand'), 'Turning a filter on is enough: the products are indexed again.');
+        self::assertSame(['Yes (2)', 'No (1)'], $labels('framed'));
+
+        $this->client->request('GET', '/_hive/en/catalog/search?filter[brand][]=acme&filter[framed][]=1');
+        self::assertSame(['Iris'], $this->client->getCrawler()->filter('.hive-catalog-card__name')->each(static fn ($name): string => $name->text()));
+        $this->client->request('GET', '/_hive/en/catalog/search?filter[brand][]=Zebra: prints');
+        self::assertSelectorCount(1, '.hive-catalog-card');
+
+        $this->client->request('GET', '/test-catalog/products/' . $this->products['Lily']);
+        self::assertSelectorTextContains('.hive-catalog-product__values', 'Framed No');
+        self::assertStringNotContainsString('Warehouse', (string) $this->client->getResponse()->getContent(), 'What is only for editors stays with them.');
+        self::assertSame(3, $this->search(new CatalogQuery('en', 'warehouse'))->total);
+    }
+
     public function testACategoryCanOfferANumberOfAnotherSlice(): void
     {
         $category = $this->dispatch(new CreateCategoryMessage($this->input(CategoryInput::class, [

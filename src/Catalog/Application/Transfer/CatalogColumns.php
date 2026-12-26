@@ -139,6 +139,7 @@ final readonly class CatalogColumns
             $type->multiple($settings),
             $type->valueParts($settings)[0]->kind === StorageKind::Boolean,
             $attribute->getType() === ProductView::LINKED ? $settings->string('targets', 'products') : null,
+            $type->usesChoices(),
         );
     }
 

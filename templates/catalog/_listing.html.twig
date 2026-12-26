@@ -1,10 +1,12 @@
 {#- A list of products beside its filters: how many were found, a card per product and links to its other pages.
-    Takes `products` (ProductViews), `total`, `filters` (CatalogFilters), `empty` (the text when nothing is found) and
-    the `q` to keep, if any. It is the Turbo frame `hive-catalog-listing`, which the search field and the filters
+    Takes `products` (ProductViews), `total`, `filters` (CatalogFilters), `empty` (the text when nothing is found) the
+    `q` to keep, if any, and the id of the `category` it belongs to. It is the Turbo frame `hive-catalog-listing`, which the search field and the filters
     submit into, so only this part is drawn again. -#}
 <turbo-frame id="hive-catalog-listing" data-turbo-action="replace">
+{% block listing_fit %}{% for filter in filters|filter(filter => filter.kind == 'fit') %}{% include '@YiggleHive/catalog/_fit.html.twig' with { filter: filter, context: { category: category|default(null), q: q|default(null) }|filter(value => value) } only %}{% endfor %}{% endblock %}
+{% set filters = filters|filter(filter => filter.kind != 'fit') %}
 <div class="{{ hive_class('catalog_listing', filters is empty ? 'is-unfiltered') }}">
-    {% block listing_filters %}{% include '@YiggleHive/catalog/_filters.html.twig' with { filters: filters, q: q|default(null) } only %}{% endblock %}
+    {% block listing_filters %}{% include '@YiggleHive/catalog/_filters.html.twig' with { filters: filters, q: q|default(null), fits: app.request.query.all('fit') } only %}{% endblock %}
     <div class="{{ hive_class('catalog_results') }}">
         {% if products is empty %}
             {% block listing_empty %}<p class="{{ hive_class('catalog_empty') }}">{{ empty }}</p>{% endblock %}

@@ -5,6 +5,8 @@
 
 Switch the catalogue on with `yiggle_hive.catalog.enabled: true` (see [Configuration](../configuration.md)).
 
+Not sure how to put your products in? Start with the [examples](examples.md).
+
 You rarely need this page to start: adding a product creates its product type when you type a new one, and a new
 category or a new choice of a property is added straight from the product. Come here to give a type its properties,
 to set what its variants differ in, to rename, to order or to remove.
@@ -32,9 +34,13 @@ A property is one thing a product can have, such as *Colour* or *Weight*.
 4. Switch on what applies:
    - **Different per language**: a value per language, such as a description. Off for an EAN or a weight.
    - **No two products the same**: refuses a value another product already has, such as an EAN.
+   - **Visitors see it**: on by default. Off for what only you need, such as a supplier or a note. A visitor who searches for it still finds
+     the product, so a hidden list of numbers or synonyms helps the search.
    - **Visitors can filter on it**: a filter on the website and in the product list. For a number, **How visitors
      filter it** offers *From and to* (two boxes) or *Slider* (a slider between the lowest and highest value of the
-     products shown, with the boxes beneath it, which also work without JavaScript).
+     products shown, with the boxes beneath it, which also work without JavaScript). For *Linked products* it asks
+     visitors which car, printer or other thing they have and shows what fits it; first choose *Only products of these types*. See
+     [Parts that fit a car](examples.md#parts-that-fit-a-car).
 
 The code under *Advanced* is made from the name and never changes. *Name* is part of every product type and keeps
 its kind. A property that a product type uses cannot be removed; take it out of the product types first.

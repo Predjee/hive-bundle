@@ -50,6 +50,7 @@ final readonly class PropertyForm implements AdminFormInterface
             ->disabledIf('fixedKind == true');
         $form->switch('uniqueValues', self::LABEL . 'unique')->colspan(6)->help(self::LABEL . 'unique_info')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->canBeUnique())));
+        $form->switch('shownToVisitors', self::LABEL . 'shown')->colspan(6)->help(self::LABEL . 'shown_info')->defaultValue(1);
         $form->switch('filterable', self::LABEL . 'filterable')->colspan(6)->help(self::LABEL . 'filterable_info')
             ->visibleIf(self::typeIn(array_filter($types, static fn (AttributeTypeInterface $type): bool => $type->filterKind(AttributeSettings::none()) !== FilterKind::None)));
         $form->singleSelect('filterDisplay', self::LABEL . 'filter_display')->colspan(6)->help(self::LABEL . 'filter_display_info')

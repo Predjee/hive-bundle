@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Cart;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\View\LinkedProductsInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 
@@ -14,8 +15,6 @@ use Yiggle\Hive\Catalog\Application\View\ProductView;
  */
 final readonly class CartOffers
 {
-    private const int SHOWN = 4;
-
     /**
      * Enough to have some left when others are sold out.
      */
@@ -24,6 +23,8 @@ final readonly class CartOffers
     public function __construct(
         private LinkedProductsInterface $links,
         private SellableItems $items,
+        #[Autowire(param: 'yiggle_hive.shop.cart_offers')]
+        private int $shown,
     ) {
     }
 
@@ -32,6 +33,9 @@ final readonly class CartOffers
      */
     public function of(CartView $cart, string $locale): array
     {
+        if ($this->shown === 0) {
+            return [];
+        }
         $products = array_filter(array_map(static fn (CartLineView $line): ?ProductView => $line->item?->product, $cart->lines));
         $inCart = array_fill_keys(array_map(static fn (ProductView $product): string => $product->id(), $products), true);
         $links = array_merge(...array_map(static fn (ProductView $product): array => $product->goesWith(), array_values($products)));
@@ -44,6 +48,6 @@ final readonly class CartOffers
             }
         }
 
-        return \array_slice(array_values($offers), 0, self::SHOWN);
+        return \array_slice(array_values($offers), 0, $this->shown);
     }
 }

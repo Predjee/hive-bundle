@@ -48,6 +48,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Product\PropertyFieldMetadata;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Tests\Support\Catalog\AdminFormMetadataProvider;
+use Yiggle\Hive\Tests\Support\Catalog\PlateLookup;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingCatalogActivityLog;
 use Yiggle\Hive\Tests\Support\Catalog\RecordingWebsite;
 use Yiggle\Hive\Tests\Support\Catalog\TestCatalogNumber;
@@ -92,6 +93,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestProductTab::class)->autowire()->autoconfigure();
     $services->set(TestItemFields::class)->autowire()->autoconfigure();
     $services->set(TestCatalogNumber::class)->autowire()->autoconfigure();
+    $services->set(PlateLookup::class)->autowire()->autoconfigure();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\',
         '../../src/Catalog/UserInterface/Controller/Website/'
@@ -104,6 +106,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('sulu_admin.schema_metadata_provider', SchemaMetadataProvider::class)
         ->args([inline_service(PropertyMetadataMapperRegistry::class)->args([inline_service(ServiceLocator::class)->args([[]])])]);
     $services->set(PropertyFieldMetadata::class)->autowire();
+    $services->alias('test.property_fields', PropertyFieldMetadata::class)->public();
     $services->set('sulu_admin.form_metadata_provider', AdminFormMetadataProvider::class)->autowire();
     $services->set(ProductExtensionSections::class)->autowire();
     $services->set(ProductFormMetadataLoader::class)->autowire()->public();

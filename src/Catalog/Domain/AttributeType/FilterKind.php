@@ -22,4 +22,9 @@ enum FilterKind: string
      * From and to.
      */
     case Range = 'range';
+
+    /**
+     * What a product fits, such as a car or a printer: visitors say which one they have and see what fits it.
+     */
+    case Fit = 'fit';
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\UserInterface\Controller\Admin\Transfer;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,6 +30,7 @@ final readonly class StartCatalogImportAdminController
     public function __construct(
         private AdminCommands $commands,
         private CatalogJobReport $report,
+        private SecurityCheckerInterface $security,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class StartCatalogImportAdminController
     #[RequiresPermission(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::EDIT)]
     public function __invoke(string $upload, #[MapRequestPayload] StartImportInput $input, Request $request): JsonResponse
     {
-        $message = new StartImportMessage($upload, $input->format, $input->mapping, $input->trial, ContentLocale::of($request));
+        $message = new StartImportMessage($upload, $input->format, $input->mapping, $input->trial, ContentLocale::of($request), $input->newChoices && $this->security->hasPermission(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::EDIT));
         $job = $this->commands->write($message, CatalogJob::class);
 
         return new JsonResponse($this->report->of($job, $request->getLocale()), Response::HTTP_CREATED);

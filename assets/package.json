@@ -52,6 +52,16 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "catalog-finder": {
+        "main": "controllers/catalog/finder_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "catalog-fit": {
+        "main": "controllers/catalog/fit_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "cart": {
         "main": "controllers/shop/cart_controller.js",
         "fetch": "lazy",

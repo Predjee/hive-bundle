@@ -122,20 +122,25 @@ final readonly class ProductView
     }
 
     /**
-     * The properties that link other products, such as *Accessories* or *Spare parts*, by their label.
+     * The properties that link other products, such as *Accessories* or *Spare parts*.
      *
-     * @return array<string, list<string>> the items linked, by the label of the property
+     * @return array<string, list<string>> the items linked, by the code of the property
      */
     public function links(): array
     {
-        $links = [];
-        foreach ($this->values as $value) {
-            if ($value->type === self::LINKED && self::linked($value->value) !== []) {
-                $links[$value->label] = self::linked($value->value);
-            }
-        }
+        return array_filter(array_map(static fn (ViewedValue $value): array => $value->isShown && $value->type === self::LINKED ? self::linked($value->value) : [], $this->values));
+    }
 
-        return $links;
+    /**
+     * What a property links: of the product, else of any of its variants.
+     *
+     * @return list<string>
+     */
+    public function linkedIn(string $code): array
+    {
+        $own = $this->links()[$code] ?? [];
+
+        return $own !== [] ? $own : array_values(array_unique(array_merge([], ...array_map(static fn (self $variant): array => $variant->links()[$code] ?? [], $this->shownVariants()))));
     }
 
     /**
@@ -183,7 +188,7 @@ final readonly class ProductView
      */
     public function details(): array
     {
-        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
+        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => $value->isShown && ! $value->isEmpty() && $value->role === null && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
     }
 
     /**

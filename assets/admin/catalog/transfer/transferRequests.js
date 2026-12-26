@@ -9,5 +9,6 @@ export function uploadImport(file, locale) {
   return sendForJson('POST', `${ENDPOINT}?locale=${encodeURIComponent(locale)}`, body);
 }
 
-export const startImport = (preview, mapping, trial, locale) =>
-  sendForJson('POST', `${ENDPOINT}/${encodeURIComponent(preview.upload)}?locale=${encodeURIComponent(locale)}`, { format: preview.format, mapping, trial });
+/** `options`: the `mapping`, whether it is a `trial`, and whether unknown names become `newChoices`. */
+export const startImport = (preview, options, locale) =>
+  sendForJson('POST', `${ENDPOINT}/${encodeURIComponent(preview.upload)}?locale=${encodeURIComponent(locale)}`, { format: preview.format, ...options });

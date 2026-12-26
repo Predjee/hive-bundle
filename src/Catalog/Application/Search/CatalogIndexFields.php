@@ -32,6 +32,13 @@ final class CatalogIndexFields
 
     public const string VALUES = 'attributeValues';
 
+    /**
+     * What it fits, as `<property>:<product id>`, or `<property>:*` for everything.
+     */
+    public const string FITS = 'fits';
+
+    public const string EVERYTHING = '*';
+
     public const string SHOWN = 'shown';
 
     /**

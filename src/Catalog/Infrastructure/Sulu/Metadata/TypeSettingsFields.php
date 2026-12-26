@@ -41,23 +41,30 @@ final class TypeSettingsFields
         if (! \is_string($name) || ! \is_string($fieldType)) {
             return;
         }
-        $field = $form->field(AttributeFormData::settingField($type, $name), $fieldType, self::title($property))
+        $field = $form->field(AttributeFormData::settingField($type, $name), $fieldType, self::meta($property, 'title'))
             ->colspan(\is_int($property['colspan'] ?? null) ? $property['colspan'] : 6)
             ->visibleIf(\sprintf("type == '%s'", $type));
         $choices = self::choices($property);
         if ($choices !== []) {
             $field->choices($choices);
         }
+        if (\is_string($property['choices_from'] ?? null)) {
+            $field->choicesFrom($property['choices_from']);
+        }
+        $help = self::meta($property, 'info_text');
+        if ($help !== null) {
+            $field->help($help);
+        }
     }
 
     /**
      * @param array<string, mixed> $property
      */
-    private static function title(array $property): ?string
+    private static function meta(array $property, string $key): ?string
     {
         $meta = $property['meta'] ?? null;
 
-        return \is_array($meta) && \is_string($meta['title'] ?? null) ? $meta['title'] : null;
+        return \is_array($meta) && \is_string($meta[$key] ?? null) ? $meta[$key] : null;
     }
 
     /**

@@ -1,0 +1,5 @@
+{#- Beside a product: whether it fits the one the visitor has. Takes `fit` (a FitView) and the `product`. -#}
+<div class="{{ hive_class('fits_check') }}">
+    {% block fit_question %}<p class="{{ hive_class('fits_question') }}">{{ 'yiggle_hive.catalog.finder.question'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
+    {% block fit_answer %}{{ hive_finder(fit.code, { product: product.id }) }}{% endblock %}
+</div>

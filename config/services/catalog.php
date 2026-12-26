@@ -25,6 +25,7 @@ use Yiggle\Hive\Catalog\Application\Feed\NothingUnseen;
 use Yiggle\Hive\Catalog\Application\Feed\StockFeed;
 use Yiggle\Hive\Catalog\Application\Feed\StockFeedInterface;
 use Yiggle\Hive\Catalog\Application\Feed\UnseenSalesInterface;
+use Yiggle\Hive\Catalog\Application\Fit\SubjectsInterface;
 use Yiggle\Hive\Catalog\Application\Job\Message\RunCatalogJob;
 use Yiggle\Hive\Catalog\Application\Product\CatalogReferencesInterface;
 use Yiggle\Hive\Catalog\Application\Product\Message\ProductsChanged;
@@ -89,6 +90,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductSyncRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineProductTypeRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineShownProductsQuery;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineStockRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineSubjects;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineUniqueValues;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogIndex;
 use Yiggle\Hive\Catalog\Infrastructure\Search\SealCatalogSearch;
@@ -98,6 +100,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductLinkProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Content\ProductTeaserProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\AxisValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\FilterValuesProvider;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\ProductTypeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyCodeValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\PropertyValuesProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata\RoleValuesProvider;
@@ -123,10 +126,12 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
  * Catalog context: products, variants, properties and categories.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, currency: string, count_stock: ?bool}} $config */
+    /** @var array{enable_sulu: bool, catalog: array{enabled: bool, currency: string, count_stock: ?bool, page_size: int, linked_products: int, picture_format: string}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.catalog.count_stock', $config['catalog']['count_stock']);
-    $builder->setParameter('yiggle_hive.catalog.currency', $config['catalog']['currency']);
+    foreach (['currency', 'page_size', 'linked_products', 'picture_format'] as $option) {
+        $builder->setParameter('yiggle_hive.catalog.' . $option, $config['catalog'][$option]);
+    }
     $builder->registerAttributeForAutoconfiguration(
         AsAttributeType::class,
         static function (ChildDefinition $definition, AsAttributeType $attribute): void {
@@ -159,6 +164,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Catalog/Application/Job/Message/',
             __DIR__ . '/../../src/Catalog/Application/Connection/ConnectedOffer.php',
             __DIR__ . '/../../src/Catalog/Application/Feed/{FedItem,FeedReport}.php',
+            __DIR__ . '/../../src/Catalog/Application/Fit/{FinderAnswer,FinderQuestion,FinderResult,FinderStep,FinderView,FitView,FoundByLookup,Subject,SubjectSearch}.php',
             __DIR__ . '/../../src/Catalog/Application/Stock/ConnectedCount.php',
             __DIR__ . '/../../src/Catalog/Infrastructure/Symfony/WhatIsSoldPass.php',
             __DIR__ . '/../../src/Catalog/Application/Job/ItemRefused.php',
@@ -202,6 +208,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
     $services->alias(ProductViewsInterface::class, ProductViewProvider::class);
     $services->alias(LinkedProductsInterface::class, LinkedProducts::class);
+    $services->alias(SubjectsInterface::class, DoctrineSubjects::class);
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class);
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);
@@ -269,7 +276,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Without Sulu's HTTP cache the pages are simply not tagged.
     $services->get(CacheReferences::class)->arg('$store', service('sulu_http_cache.reference_store')->nullOnInvalid());
     // Sulu reads the choices through an expression in the form metadata, so the providers are public.
-    foreach ([TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class, FilterValuesProvider::class] as $provider) {
+    foreach ([ProductTypeValuesProvider::class, TabValuesProvider::class, PropertyValuesProvider::class, AxisValuesProvider::class, FilterValuesProvider::class] as $provider) {
         $services->get($provider)->public();
     }
     $services->alias(BulkFields::PROPERTY_CHOICES, PropertyCodeValuesProvider::class)->public();

@@ -27,6 +27,12 @@ final readonly class CatalogFilter
     public const string SORT = 'sort';
 
     /**
+     * What the products have to fit, sent as `fit[<code>]`: labelled with what a visitor has, such as *Car*, with the one
+     * chosen as its only choice.
+     */
+    public const string FIT = 'fit';
+
+    /**
      * @param array<string, array{label: string, count: int, selected: bool}> $choices by choice code
      */
     public function __construct(

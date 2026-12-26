@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Yiggle\Hive\Catalog\Application\Fit\FitProperties;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryChangedEvent;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryCreatedEvent;
 use Yiggle\Hive\Catalog\Domain\Event\CategoryRemovedEvent;
@@ -25,6 +26,7 @@ final readonly class WebsitePublicationSubscriber
         private WebsitePublicationInterface $website,
         private ProductRepositoryInterface $products,
         private CategoryRepositoryInterface $categories,
+        private FitProperties $fits,
     ) {
     }
 
@@ -35,6 +37,8 @@ final readonly class WebsitePublicationSubscriber
         $product = $this->products->get($event->productId);
         if ($product !== null) {
             $this->website->productChanged($product);
+            // The page of what it fits shows it too.
+            array_map($this->website->offerChanged(...), $this->fits->namedBy($product));
         }
     }
 
