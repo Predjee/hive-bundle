@@ -349,6 +349,7 @@
         "cart_saved",
         "cart_notes",
         "checkout",
+        "cart_later",
         "cart_offers",
         "withdrawal"
     ],
@@ -362,6 +363,12 @@
         "form"
     ],
     "shop/mail/back_in_stock.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
+    "shop/mail/cart.html.twig": [
         "hive_mail_header",
         "hive_mail_intro",
         "hive_mail_actions",

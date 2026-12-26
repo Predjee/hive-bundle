@@ -2259,6 +2259,13 @@
         color: var(--hive-muted);
     }
 
+    .hive-cart__later > summary {
+        width: fit-content;
+        color: var(--hive-muted);
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
     .hive-stock-alert {
         display: block;
     }

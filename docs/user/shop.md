@@ -138,7 +138,11 @@ a product with variants says *Choose* and opens its page.
 - **Back in stock.** A product or variant that is sold out asks for an email address instead of an order. As soon as it has stock again, everybody who asked gets one
   mail, and their address is gone. Units of an order that was never paid count too, within the hour.
 
-Both are part of what somebody downloads or has erased. Switch them off with `shop.wish_list` and `shop.stock_alerts`.
+- **The cart by mail.** *Go on later or on another device* below the cart mails a link that opens it in any browser, for 30 days, at the prices of that day.
+- **A reminder**, when you switch it on with `shop.cart_reminder_hours`: one mail about a cart that was left, only to customers who are logged in and agreed to
+  mailings, with a link to stop them. Many countries ask for that consent, so nobody else gets one.
+
+The list and the address are part of what somebody downloads or has erased. Switch them off with `shop.wish_list` and `shop.stock_alerts`.
 
 It works one way: linking pads to a disc does not link the disc to the pads.
 

@@ -15,11 +15,11 @@ use Yiggle\Hive\Shared\UserInterface\Http\SameSite;
  *
  * @internal
  */
-final readonly class StockAlertGuard
+final readonly class AskedMailGuard
 {
-    public const string PER_VISITOR = 'yiggle_hive.rate_limit.stock_alert_visitor';
+    public const string PER_VISITOR = 'yiggle_hive.rate_limit.asked_mail_visitor';
 
-    public const string PER_ADDRESS = 'yiggle_hive.rate_limit.stock_alert_address';
+    public const string PER_ADDRESS = 'yiggle_hive.rate_limit.asked_mail_address';
 
     public function __construct(
         #[Autowire(service: self::PER_VISITOR)]

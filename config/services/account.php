@@ -11,6 +11,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
 use Yiggle\Hive\Account\Application\Customer\CustomerAsBuyer;
 use Yiggle\Hive\Account\Application\Customer\CustomerBuyerGroups;
+use Yiggle\Hive\Account\Application\Customer\MailableCustomers;
 use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
 use Yiggle\Hive\Account\Domain\Repository\AccountKeyRepositoryInterface;
@@ -26,6 +27,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Customer\KnownBuyerInterface;
+use Yiggle\Hive\Shop\Application\Customer\MailableBuyersInterface;
 use Yiggle\Hive\Shop\Application\Price\BuyerGroupsInterface;
 
 /*
@@ -47,7 +49,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Account/Application/Section/AccountPage.php',
             __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
             // Interfaces of the shop, which may not be installed.
-            __DIR__ . '/../../src/Account/Application/Customer/{CustomerAsBuyer,CustomerBuyerGroups}.php',
+            __DIR__ . '/../../src/Account/Application/Customer/{CustomerAsBuyer,CustomerBuyerGroups,MailableCustomers}.php',
         ]);
     $services->alias(AccountKeyRepositoryInterface::class, DoctrineAccountKeyRepository::class);
     $services->alias(ShownFormsInterface::class, DoctrineShownForms::class);
@@ -56,6 +58,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if (interface_exists(BuyerGroupsInterface::class)) {
         $services->set(BuyerGroupsInterface::class, CustomerBuyerGroups::class);
         $services->set(KnownBuyerInterface::class, CustomerAsBuyer::class);
+        $services->set(MailableBuyersInterface::class, MailableCustomers::class);
     }
     // Enough for somebody who mistypes; too few to try a list of addresses or fill a mailbox.
     foreach ([

@@ -266,10 +266,11 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `yiggle:hive:tax-rates:check` | Weekly, only with `commerce.tax_rate_check.enabled` | Compares your VAT rates with the official rates, see [Business settings](shop-settings.md#checking-against-the-official-rates). |
 | `yiggle:hive:turn-sales` | Every 5 minutes, only with `shop.enabled` | Shows a sale or promotion that began or ended in lists, in the search and on cached pages. The cart and the checkout charge the right price without it. |
 | `yiggle:hive:clean-shop` | Daily, only with `shop.enabled` | Deletes carts nobody changed for `shop.cart_days` days, and the prices of products that are gone for good. |
+| `yiggle:hive:send-shop-mails` | Hourly, only with `shop.enabled` | Mails who waits for a product that is back in stock, and reminds customers of a cart they left. |
 
 With `symfony/scheduler` installed, the bundle schedules the hourly upload purge (at minute 17), the nightly purge
 (03:17), the check for overdue invoices (06:00), the invoice reminders (06:30), the daily summaries (07:00) and, when
-switched on, the weekly rate check (Monday 04:41) the shop's cleanup (03:43) and, every 5 minutes, sales that begin or end itself. It keeps their last runs in the app cache, so a worker that
+switched on, the weekly rate check (Monday 04:41) the shop's cleanup (03:43), its mails (hourly) and, every 5 minutes, sales that begin or end itself. It keeps their last runs in the app cache, so a worker that
 was not running at that time catches up once when it starts. Overdue invoices and invoice reminders have no command:
 a form that invoices when the order is placed needs the scheduler for them. Consume its transport instead of the
 second, third and fourth cron line:

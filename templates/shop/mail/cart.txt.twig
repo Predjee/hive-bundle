@@ -1,0 +1,12 @@
+{{ (withdrawUrl ? 'yiggle_hive.shop.cart_mail.reminder_subject' : 'yiggle_hive.shop.cart_mail.subject')|trans({}, 'yiggle_hive', language) }}
+
+{{ (withdrawUrl ? 'yiggle_hive.shop.cart_mail.reminder_text' : 'yiggle_hive.shop.cart_mail.text')|trans({ '{days}': days }, 'yiggle_hive', language) }}
+
+{% for line in lines %}{{ line.units }} × {{ line.name }}
+{% endfor %}
+
+{{ url }}
+{% if withdrawUrl %}
+
+{{ 'yiggle_hive.shop.cart_mail.why'|trans({}, 'yiggle_hive', language) }} {{ 'yiggle_hive.shop.cart_mail.stop'|trans({}, 'yiggle_hive', language) }}: {{ withdrawUrl }}
+{% endif %}

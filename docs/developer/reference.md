@@ -181,6 +181,7 @@ Templates, form-theme blocks and the `hive-*` element keys are listed in [Templa
 | `yiggle:hive:purge` | Deletes or anonymises submissions older than their retention period. |
 | `yiggle:hive:purge-uploads` | Deletes uploads of forms that were never finished. |
 | `yiggle:hive:turn-sales` | Shows sales and promotions that began or ended in lists, in the search and on cached pages. |
+| `yiggle:hive:send-shop-mails` | Mails who waits for a product that is back in stock, and reminds customers of a cart they left. |
 | `yiggle:hive:clean-shop` | Deletes unused carts, and prices of products that no longer exist. |
 | `yiggle:hive:send-digests` | Sends the daily summary of every form that wants one. |
 | `yiggle:hive:invoices:issue-missed` | Issues the invoices of paid orders that did not get one. |

@@ -55,6 +55,16 @@
                     {% if checkout and cart.isOrderable %}<button class="{{ hive_class('catalog_button', hive_class('cart_checkout')) }}" type="submit" form="hive-cart-form" name="checkout" value="1" data-turbo-frame="_top">{{ 'yiggle_hive.shop.checkout.go'|trans({}, 'yiggle_hive') }}</button>{% endif %}
                 {% endblock %}
             </div>
+            {% block cart_later %}<details class="{{ hive_class('cart_later') }}">
+                <summary>{{ 'yiggle_hive.shop.cart_mail.summary'|trans({}, 'yiggle_hive') }}</summary>
+                <form method="post" action="{{ path('hive_shop_cart_mail', { _locale: locale }) }}">
+                    <label class="{{ hive_class('label') }}" for="hive-cart-mail">{{ 'yiggle_hive.shop.cart_mail.label'|trans({}, 'yiggle_hive') }}</label>
+                    <div class="{{ hive_class('stock_alert_row') }}">
+                        <input class="{{ hive_class('catalog_input') }}" id="hive-cart-mail" type="email" name="email" autocomplete="email" maxlength="190" required>
+                        <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.shop.cart_mail.button'|trans({}, 'yiggle_hive') }}</button>
+                    </div>
+                </form>
+            </details>{% endblock %}
             {% block cart_offers %}{% if offers|default([]) is not empty %}{% include '@YiggleHive/shop/_cart_offers.html.twig' with { offers: offers } only %}{% endif %}{% endblock %}
         {% endif %}
     </turbo-frame>

@@ -35,6 +35,39 @@ final readonly class DoctrineCartRepository implements CartRepositoryInterface
     }
 
     #[\Override]
+    public function get(string $id): ?Cart
+    {
+        return $this->em->find(Cart::class, $id);
+    }
+
+    #[\Override]
+    public function recognise(string $token, string $buyerId, string $locale, string $site): void
+    {
+        if ($this->find($token)?->belongsTo($buyerId, $locale, $site) === true) {
+            $this->em->flush();
+        }
+    }
+
+    #[\Override]
+    public function leftBehind(\DateTimeImmutable $from, \DateTimeImmutable $until): array
+    {
+        /** @var list<Cart> $carts */
+        $carts = $this->em->createQuery('SELECT cart FROM ' . Cart::class . ' cart WHERE cart.usedAt >= :from AND cart.usedAt < :until AND cart.buyerId IS NOT NULL AND cart.remindedAt IS NULL AND cart.orderedWith IS NULL AND SIZE(cart.lines) > 0 ORDER BY cart.id')
+            ->setParameter('from', $from)
+            ->setParameter('until', $until)
+            ->getResult();
+
+        return $carts;
+    }
+
+    #[\Override]
+    public function reminded(Cart $cart, \DateTimeImmutable $at): void
+    {
+        $cart->reminded($at);
+        $this->em->flush();
+    }
+
+    #[\Override]
     public function change(string $token, callable $change): mixed
     {
         $this->start(self::hash($token));

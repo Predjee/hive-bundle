@@ -1,5 +1,5 @@
 {#- What came of a change to the cart, below *Add to cart* and on the cart itself. Takes `result` (`added`, `added_all`, `added_some`, `fewer`,
-    `unavailable`, `full` or `busy`), the `line` it is about, if any, and `link`: whether to link to the cart. -#}
+    `unavailable`, `full`, `busy`, and for a cart by mail `mailed`, `no_address`, `opened`, `opened_some` or `cart_gone`), the `line` it is about, if any, and `link`: whether to link to the cart. -#}
 {% set texts = {
     added: 'yiggle_hive.shop.added',
     fewer: 'yiggle_hive.shop.added_fewer',
@@ -8,9 +8,14 @@
     unavailable: 'yiggle_hive.shop.unavailable',
     full: 'yiggle_hive.shop.cart_full',
     busy: 'yiggle_hive.shop.busy',
+    mailed: 'yiggle_hive.shop.cart_mail.mailed',
+    no_address: 'yiggle_hive.shop.cart_mail.no_address',
+    opened: 'yiggle_hive.shop.cart_mail.opened',
+    opened_some: 'yiggle_hive.shop.cart_mail.opened_some',
+    cart_gone: 'yiggle_hive.shop.cart_mail.gone',
 } %}
 {% if texts[result] is defined and (line or result not in ['added', 'fewer']) %}
-    <p class="{{ hive_class('shop_notice', result in ['added', 'added_all'] ? 'is-success' : 'is-warning') }}">
+    <p class="{{ hive_class('shop_notice', result in ['added', 'added_all', 'mailed', 'opened'] ? 'is-success' : 'is-warning') }}">
         {% block added_text %}<span>{{ texts[result]|trans({ '{name}': line.name|default(''), '{units}': line.units|default(0) }, 'yiggle_hive') }}</span>{% endblock %}
         {% block added_link %}{% if link %}<a href="{{ hive_cart_url() }}" data-turbo-frame="_top">{{ 'yiggle_hive.shop.to_cart'|trans({}, 'yiggle_hive') }}</a>{% endif %}{% endblock %}
     </p>

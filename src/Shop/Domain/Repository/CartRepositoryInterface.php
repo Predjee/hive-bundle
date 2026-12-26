@@ -15,6 +15,22 @@ interface CartRepositoryInterface
 {
     public function find(string $token): ?Cart;
 
+    public function get(string $id): ?Cart;
+
+    /**
+     * Remembers who shops with it, without counting that as use.
+     */
+    public function recognise(string $token, string $buyerId, string $locale, string $site): void;
+
+    /**
+     * Carts of known buyers with something in them, last used in this time, not ordered and never reminded of.
+     *
+     * @return list<Cart>
+     */
+    public function leftBehind(\DateTimeImmutable $from, \DateTimeImmutable $until): array;
+
+    public function reminded(Cart $cart, \DateTimeImmutable $at): void;
+
     /**
      * Changes the token's cart, made when there is none, while no other request changes it.
      *

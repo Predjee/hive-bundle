@@ -229,6 +229,28 @@ final class Version20280501120000 extends AbstractMigration
         ],
     ];
 
+    private const array CART_BUYER = [
+        'buyer_id' => [
+            Types::STRING, [
+                'length' => 64,
+                'notnull' => false,
+            ]],
+        'locale' => [
+            Types::STRING, [
+                'length' => 16,
+                'notnull' => false,
+            ]],
+        'site' => [
+            Types::STRING, [
+                'length' => 255,
+                'notnull' => false,
+            ]],
+        'reminded_at' => [
+            Types::DATETIME_IMMUTABLE, [
+                'notnull' => false,
+            ]],
+    ];
+
     /**
      * Those that lean on no other table.
      *
@@ -383,6 +405,9 @@ final class Version20280501120000 extends AbstractMigration
                         'default' => false,
                     ]],
             ]);
+        }
+        if (! $schema->getTable('hive_shop_carts')->hasColumn('buyer_id')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_carts', self::CART_BUYER);
         }
         if (! $schema->hasTable(self::SAVED)) {
             $to = MigrationSchema::withTables($to, self::SAVED_TABLE, $this->tableOptions($schema->getTable(self::FORMS)));

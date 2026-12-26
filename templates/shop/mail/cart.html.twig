@@ -1,0 +1,17 @@
+{#- A cart to go on with: asked for, or a reminder when there is a `withdrawUrl`. Read `lines` (each `name` and `units`), `url`, `days`, `senderName`, `branding` and `language`. -#}
+{%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
+
+{% block hive_mail_header %}
+    {% if branding.logoUrl %}<p style="{{ s.logo_wrap }}"><img src="{{ branding.logoUrl }}" alt="{{ senderName }}" style="{{ s.logo }}"></p>{% endif %}
+    <h1 style="{{ s.title }}">{{ (withdrawUrl ? 'yiggle_hive.shop.cart_mail.reminder_subject' : 'yiggle_hive.shop.cart_mail.subject')|trans({}, 'yiggle_hive', language) }}</h1>
+{% endblock %}
+
+{% block hive_mail_intro %}<p style="{{ s.lead }}">{{ (withdrawUrl ? 'yiggle_hive.shop.cart_mail.reminder_text' : 'yiggle_hive.shop.cart_mail.text')|trans({ '{days}': days }, 'yiggle_hive', language) }}</p>
+    <p style="{{ s.lead }}">{% for line in lines %}{{ line.units }} × {{ line.name }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>{% endblock %}
+
+{% block hive_mail_actions %}
+    <p style="{{ s.button_wrap }}"><a href="{{ url }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.cart_mail.open'|trans({}, 'yiggle_hive', language) }}</a></p>
+    {% if withdrawUrl %}<p style="{{ s.lead }}">{{ 'yiggle_hive.shop.cart_mail.why'|trans({}, 'yiggle_hive', language) }} <a href="{{ withdrawUrl }}">{{ 'yiggle_hive.shop.cart_mail.stop'|trans({}, 'yiggle_hive', language) }}</a></p>{% endif %}
+{% endblock %}
+
+{% block hive_mail_footer %}{% if branding.footerText %}{{ branding.footerText|nl2br }}{% else %}&copy; {{ "now"|date("Y") }} {{ senderName }}{% endif %}{% endblock %}

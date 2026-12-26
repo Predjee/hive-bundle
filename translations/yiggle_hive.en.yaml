@@ -467,6 +467,22 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    cart_mail:
+      summary: 'Go on later or on another device'
+      label: 'We mail you a link to this cart'
+      button: 'Mail me the cart'
+      mailed: 'The link to your cart is on its way.'
+      no_address: 'This is no email address. See whether there is a typo in it.'
+      opened: 'Here is your cart again, at the prices of today.'
+      opened_some: 'Here is your cart again, at the prices of today. Not everything in it can be ordered any more.'
+      gone: 'This link no longer works. It is too old, or the cart was ordered.'
+      subject: 'Your cart'
+      text: 'Here is the cart you asked us for. The link works for {days} days, on any device, at the prices of the day you open it.'
+      reminder_subject: 'You left something in your cart'
+      reminder_text: 'Your cart is still there. Open it to order, or do nothing: we remind you once.'
+      open: 'Open my cart'
+      why: 'You get this mail because you agreed to mailings.'
+      stop: 'Stop these mails'
     stock_alert:
       label: 'Sold out. Shall we mail you when it is back?'
       button: 'Mail me'

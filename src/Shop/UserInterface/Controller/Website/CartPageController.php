@@ -16,6 +16,7 @@ use Yiggle\Hive\Shop\Application\Delivery\GoodsToSend;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Shop\UserInterface\Website\AroundTheCart;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
+use Yiggle\Hive\Shop\UserInterface\Website\RecogniseBuyer;
 
 /**
  * The cart. After a change the visitor comes back here, `result` and `item` saying what came of it.
@@ -46,6 +47,7 @@ final class CartPageController extends AbstractController
         private readonly ShopFormsInterface $checkouts,
         private readonly GoodsToSend $goods,
         private readonly AroundTheCart $around,
+        private readonly RecogniseBuyer $buyer,
     ) {
     }
 
@@ -55,6 +57,7 @@ final class CartPageController extends AbstractController
     public function __invoke(Request $request): Response
     {
         $token = $this->cookie->token($request);
+        $this->buyer->in($request, $token);
         $cart = $this->carts->of($token, $request->getLocale());
         $response = $this->render(self::TEMPLATE, [
             'cart' => $cart,

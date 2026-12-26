@@ -38,6 +38,24 @@ final class Cart
     private ?\DateTimeImmutable $orderedAt = null;
 
     /**
+     * Who shops with it, once they are known; only then can they be reminded of it.
+     */
+    #[ORM\Column(name: 'buyer_id', length: 64, nullable: true)]
+    private ?string $buyerId = null;
+
+    #[ORM\Column(name: 'locale', length: 16, nullable: true)]
+    private ?string $locale = null;
+
+    /**
+     * Scheme and host of the site they shop on.
+     */
+    #[ORM\Column(name: 'site', length: 255, nullable: true)]
+    private ?string $site = null;
+
+    #[ORM\Column(name: 'reminded_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $remindedAt = null;
+
+    /**
      * @var Collection<int, CartLine>
      */
     #[ORM\OneToMany(targetEntity: CartLine::class, mappedBy: 'cart', cascade: ['persist'], orphanRemoval: true)]
@@ -74,6 +92,47 @@ final class Cart
     public function used(\DateTimeImmutable $now): void
     {
         $this->usedAt = $now;
+    }
+
+    /**
+     * @return bool whether that was not known yet
+     */
+    public function belongsTo(string $buyerId, string $locale, string $site): bool
+    {
+        $known = [$this->buyerId, $this->locale, $this->site] === [$buyerId, $locale, $site];
+        $this->buyerId = $buyerId;
+        $this->locale = $locale;
+        $this->site = $site;
+
+        return ! $known;
+    }
+
+    public function getBuyerId(): ?string
+    {
+        return $this->buyerId;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function getSite(): ?string
+    {
+        return $this->site;
+    }
+
+    /**
+     * Once, however long it is left.
+     */
+    public function reminded(\DateTimeImmutable $at): void
+    {
+        $this->remindedAt = $at;
+    }
+
+    public function getRemindedAt(): ?\DateTimeImmutable
+    {
+        return $this->remindedAt;
     }
 
     /**

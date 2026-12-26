@@ -77,6 +77,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `shop/_withdrawal_link.html.twig` | The link to withdraw from a purchase, for your site's footer: `{{ hive_withdrawal_link() }}`. Empty while no withdrawal form is online |
 | `shop/packing_slip.html.twig` | The page to print for a parcel: `locale` and `slips`, one per order. The blocks inside a slip read its `reference`, `date`, `address` (lines) and `lines`. Blocks `hive_packing_slip_styles`, `hive_packing_slip_head` for a logo and `hive_packing_slip_foot` |
 | `shop/_stock_alert.html.twig`, `shop/stock_alert.html.twig`, `shop/mail/back_in_stock.html.twig`, `.txt.twig` | *Mail me when it is back*, what came of it and the mail |
+| `shop/mail/cart.html.twig`, `shop/mail/cart.txt.twig` | *Mail me this cart*, and the reminder of a cart that was left |
 | `shop/_wish.html.twig`, `shop/_wishes.html.twig`, `shop/wish_list.html.twig`, `account/_wishes.html.twig` | *Keep on my wish list*, the products of a list, and the list as a page and in the account |
 | `shop/_wish_list_link.html.twig` | The link to the wish list for your site's header: `{{ hive_wish_list_link() }}` |
 | `shop/_cart_link.html.twig` | The link to the cart with the number of units, for your site's header: `{{ hive_cart_link() }}`. The browser fills in the number, so the page around it can be cached |

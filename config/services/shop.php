@@ -17,6 +17,8 @@ use Yiggle\Hive\Shop\Application\Admin\Order\OrderListQueryInterface;
 use Yiggle\Hive\Shop\Application\Bulk\ChangePriceOperation;
 use Yiggle\Hive\Shop\Application\Bulk\SetPriceOperation;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
+use Yiggle\Hive\Shop\Application\Cart\Later\CartLinkInterface;
+use Yiggle\Hive\Shop\Application\Cart\Later\CartMailerInterface;
 use Yiggle\Hive\Shop\Application\Catalog\PriceFields;
 use Yiggle\Hive\Shop\Application\Catalog\PriceNumber;
 use Yiggle\Hive\Shop\Application\Catalog\TermsFields;
@@ -24,7 +26,9 @@ use Yiggle\Hive\Shop\Application\Checkout\CartContents;
 use Yiggle\Hive\Shop\Application\Customer\KeptForBuyer;
 use Yiggle\Hive\Shop\Application\Customer\KeptForBuyerInterface;
 use Yiggle\Hive\Shop\Application\Customer\KnownBuyerInterface;
+use Yiggle\Hive\Shop\Application\Customer\MailableBuyersInterface;
 use Yiggle\Hive\Shop\Application\Customer\NoKnownBuyer;
+use Yiggle\Hive\Shop\Application\Customer\NoMailableBuyers;
 use Yiggle\Hive\Shop\Application\Customer\OrderAftercare;
 use Yiggle\Hive\Shop\Application\Customer\OrderAftercareInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
@@ -82,25 +86,28 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ProductCollectionValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
+use Yiggle\Hive\Shop\Infrastructure\Symfony\CartMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
+use Yiggle\Hive\Shop\Infrastructure\Symfony\SignedCartLink;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\StockAlertMailer;
+use Yiggle\Hive\Shop\UserInterface\Website\AskedMailGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\AssistedBuyer;
 use Yiggle\Hive\Shop\UserInterface\Website\BesideTheOrder;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\OrderButton;
 use Yiggle\Hive\Shop\UserInterface\Website\ProductPrices;
 use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
-use Yiggle\Hive\Shop\UserInterface\Website\StockAlertGuard;
 
 /*
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     $builder->setParameter('yiggle_hive.shop.cart_offers', $config['shop']['cart_offers']);
+    $builder->setParameter('yiggle_hive.shop.cart_reminder_hours', $config['shop']['selling'] ? $config['shop']['cart_reminder_hours'] : 0);
     $builder->setParameter('yiggle_hive.shop.stock_alerts', $config['shop']['selling'] && $config['shop']['stock_alerts']);
     $builder->setParameter('yiggle_hive.shop.wish_list', $config['shop']['selling'] && $config['shop']['wish_list']);
     $builder->setParameter('yiggle_hive.shop.lowest_price_days', $config['shop']['lowest_price_days']);
@@ -115,7 +122,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Domain/',
             __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,ReducedUnits,SellableItem}.php',
             __DIR__ . '/../../src/Shop/Application/Fulfilment/{Delivery,PackedItem}.php',
-            __DIR__ . '/../../src/Shop/Application/Customer/OrderAgain.php',
+            __DIR__ . '/../../src/Shop/Application/Customer/{MailableBuyer,OrderAgain}.php',
+            __DIR__ . '/../../src/Shop/Application/Cart/Later/RemindCarts.php',
             __DIR__ . '/../../src/Shop/Application/Market/SellingFacts.php',
             __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
@@ -166,6 +174,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(PriceAgreementRepositoryInterface::class, DoctrinePriceAgreementRepository::class);
     $services->alias(BuyerGroupsInterface::class, NoBuyerGroups::class);
     $services->alias(KnownBuyerInterface::class, NoKnownBuyer::class);
+    $services->alias(MailableBuyersInterface::class, NoMailableBuyers::class);
+    $services->alias(CartMailerInterface::class, CartMailer::class);
+    $services->alias(CartLinkInterface::class, SignedCartLink::class);
     $services->alias(KeptForBuyerInterface::class, KeptForBuyer::class);
     $services->alias(WishListsInterface::class, WishLists::class);
     $services->alias(WishRepositoryInterface::class, DoctrineWishRepository::class);
@@ -173,8 +184,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(StockAlertMailerInterface::class, StockAlertMailer::class);
     SetupCheckParameters::addQueuedMessages($builder, TellBackInStock::class);
     foreach ([
-        StockAlertGuard::PER_VISITOR => 20,
-        StockAlertGuard::PER_ADDRESS => 10,
+        AskedMailGuard::PER_VISITOR => 20,
+        AskedMailGuard::PER_ADDRESS => 10,
     ] as $limiter => $max) {
         $services->set($limiter, RateLimiterFactory::class)
             ->args([RateLimitPolicy::of($limiter, $max, 3600), service(RateLimitPolicy::STORAGE), service('lock.factory')]);

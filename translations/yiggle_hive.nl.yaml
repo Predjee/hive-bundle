@@ -467,6 +467,22 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    cart_mail:
+      summary: 'Later of op een ander apparaat verder'
+      label: 'We mailen je een link naar deze winkelwagen'
+      button: 'Mail mij de winkelwagen'
+      mailed: 'De link naar je winkelwagen is onderweg.'
+      no_address: 'Dit is geen e-mailadres. Kijk of er een typefout in zit.'
+      opened: 'Hier is je winkelwagen weer, tegen de prijzen van vandaag.'
+      opened_some: 'Hier is je winkelwagen weer, tegen de prijzen van vandaag. Niet alles is nog te bestellen.'
+      gone: 'Deze link werkt niet meer. Hij is te oud, of de winkelwagen is al besteld.'
+      subject: 'Je winkelwagen'
+      text: 'Hier is de winkelwagen waar je om vroeg. De link werkt {days} dagen, op elk apparaat, tegen de prijzen van de dag waarop je hem opent.'
+      reminder_subject: 'Er ligt nog iets in je winkelwagen'
+      reminder_text: 'Je winkelwagen staat er nog. Open hem om te bestellen, of doe niets: we herinneren je één keer.'
+      open: 'Open mijn winkelwagen'
+      why: 'Je krijgt deze mail omdat je akkoord ging met mailings.'
+      stop: 'Stop deze mails'
     stock_alert:
       label: 'Uitverkocht. Zullen we je mailen als het er weer is?'
       button: 'Mail mij'

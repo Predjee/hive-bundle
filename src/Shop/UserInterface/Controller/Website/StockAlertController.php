@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shared\UserInterface\Http\SiteOrigin;
 use Yiggle\Hive\Shop\Application\Stock\StockAlerts;
 use Yiggle\Hive\Shop\Domain\Model\StockAlert;
-use Yiggle\Hive\Shop\UserInterface\Website\StockAlertGuard;
+use Yiggle\Hive\Shop\UserInterface\Website\AskedMailGuard;
 
 /**
  * *Mail me when it is back* on the page of a product that is sold out.
@@ -27,7 +27,7 @@ final class StockAlertController extends AbstractController
 
     public function __construct(
         private readonly StockAlerts $alerts,
-        private readonly StockAlertGuard $guard,
+        private readonly AskedMailGuard $guard,
         private readonly SiteOrigin $site,
     ) {
     }
