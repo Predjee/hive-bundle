@@ -1,0 +1,3 @@
+{% if forOrganisation|default(false) and extraPayment|default(null) %}
+    <p style="{{ s.notice }}">{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans({}, 'yiggle_hive') }}</p>
+{% endif %}

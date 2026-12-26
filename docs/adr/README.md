@@ -23,6 +23,7 @@ reopen settled questions without new arguments.
 | [058](058-product-preview-and-seo-on-the-record.md) | Show products and categories as visitors see them while editing, and keep their SEO on the record | Accepted | `Catalog` |
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
 | [070](070-one-way-for-every-admin-controller.md) | Every admin controller works the same way | Accepted | all with admin screens |
+| [071](071-slices-that-can-be-packages.md) | A slice says itself what it is made of | Accepted | all with admin screens |
 | [069](069-an-extension-point-answers-one-question.md) | An extension point answers one question and is tagged with its own name | Accepted | `Form`, `Submission`, `Notification`, `Catalog`, `Shared` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |

@@ -43,7 +43,7 @@ test('warnings carry the view and section where they are fixed', () => {
       { key: 'draft', tab: 'settings', section: 'form.general', parameters: {} },
       { key: 'step_problems', tab: 'steps', section: null, parameters: { count: 2 } },
       { key: 'host', tab: 'app_costs', section: 'app.cost_center', parameters: [] },
-      { key: 'shop', tab: 'shop_settings', section: 'tax', parameters: { rate: '9' } },
+      { key: 'shop', tab: 'shop_settings', section: 'tax', parameters: { rate: '9' }, view: 'yiggle_hive.shop_settings.details', attributes: { id: 'shop' } },
       { tab: 'settings' },
     ],
   });

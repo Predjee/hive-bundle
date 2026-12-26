@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if accountUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.account.mail.see'|trans }}: {{ accountUrl }}
+
+{% endif %}

@@ -1,0 +1,3 @@
+{% if trackingUrl|default(null) %}
+    <p style="{{ s.button_wrap }}"><a href="{{ trackingUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.delivery.follow'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

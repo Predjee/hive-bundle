@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 

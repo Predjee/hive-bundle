@@ -9,6 +9,7 @@
 | `Form\Domain\Mail\LifecycleMailTypeInterface` | One mail type: its key and whether it is delayed. |
 | `Notification\Application\Mail\Port\MailVariablesInterface` | Variables an editor can use in subjects and texts (autoconfigured). |
 | `Notification\Application\Mail\Port\MailAttachmentProviderInterface` | Files with the mail to the customer (autoconfigured). |
+| `Notification\Application\Mail\Port\MailPartsInterface` | A button, a line or a notice of your own in every mail (autoconfigured). |
 | `Notification\Application\Mail\Port\MailContextProviderInterface` | Extra variables for a mail template of your own (autoconfigured). |
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
@@ -148,6 +149,36 @@ final readonly class MembershipMail implements MailVariablesInterface, MailAttac
 
 `$statusMail` is null for the confirmation, else it says which lifecycle mail is written.
 `MailContextProviderInterface::context()` returns variables for the Twig template of a mail, for a design of your own.
+
+### Something of your own in every mail
+
+Payments, invoices, the shop and the account put their buttons and lines in the mails this way, and so can you.
+`MailPartsInterface` names a template by the place it comes in; the templates read what your
+`MailContextProviderInterface` adds, and `s` has the styles of the mail. The same class can implement both:
+
+```php
+final readonly class TicketInMails implements MailContextProviderInterface, MailPartsInterface
+{
+    public function context(FormInterface $form, SubmissionInterface $submission, ?StatusMailOccasion $statusMail): array
+    {
+        return ['ticketUrl' => $this->tickets->urlFor($submission)];
+    }
+
+    public function templates(): array
+    {
+        return [MailPlace::Action->value => 'mail/_ticket'];
+    }
+}
+```
+
+```twig
+{# templates/mail/_ticket.html.twig, with a _ticket.txt.twig beside it #}
+{% if ticketUrl and not forOrganisation %}<p style="{{ s.button_wrap }}"><a href="{{ ticketUrl }}" style="{{ s.button }}">Your ticket</a></p>{% endif %}
+```
+
+The places are `Warning` before the text, `Notice` after it, `Action` for buttons, `Link` for less important ways on and
+`Reference` below what was ordered. A mail template of your own shows them with `{{ hive_mail_parts('action') }}`, or
+`hive_mail_parts('action', 'txt')` in plain text.
 
 ## Mail templates
 

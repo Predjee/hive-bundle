@@ -22,7 +22,7 @@ use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
- * Discount context: discount codes and series. Registers nothing while yiggle_hive.commerce.enabled is false.
+ * Discount context: discount codes and series.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -33,10 +33,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
-    if (! $config['commerce']['enabled']) {
-        return;
-    }
-
     $builder->setParameter('yiggle_hive.commerce.discount_codes.max_codes_per_run', $config['commerce']['discount_codes']['max_codes_per_run']);
     ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Discount/UserInterface/Controller/Admin/']);
 

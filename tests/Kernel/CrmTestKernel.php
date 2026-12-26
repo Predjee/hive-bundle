@@ -7,11 +7,6 @@ namespace Yiggle\Hive\Tests\Kernel;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Yiggle\Hive\Crm\Application\Admin\MessageHandler\ChooseContactMessageHandler;
-use Yiggle\Hive\Crm\Application\Admin\MessageHandler\ContactGroupHandlers;
-use Yiggle\Hive\Crm\Application\Admin\MessageHandler\EraseContactMessageHandler;
-use Yiggle\Hive\Crm\Application\Admin\MessageHandler\MergeContactMessageHandler;
-use Yiggle\Hive\Crm\Application\Admin\MessageHandler\WithdrawMailConsentMessageHandler;
 use Yiggle\Hive\Crm\Application\Consent\MailConsentsInterface;
 use Yiggle\Hive\Crm\Application\Organisations\OrganisationsInterface;
 use Yiggle\Hive\Crm\Application\People\PeopleInterface;
@@ -45,6 +40,7 @@ class CrmTestKernel extends ShopTestKernel
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
     {
         parent::configureContainer($container, $loader);
+        $loader->load(\dirname(__DIR__) . '/config/services_test_crm.php');
         $container->register(InMemoryPeople::class)->setPublic(true);
         $container->setAlias(PeopleInterface::class, InMemoryPeople::class);
         $container->register(InMemoryOrganisations::class)->setPublic(true);
@@ -53,9 +49,6 @@ class CrmTestKernel extends ShopTestKernel
         $container->register(ContactDetailContributor::class)->setAutowired(true)->setAutoconfigured(true);
         $container->setAlias('test.contacts_section', ContactsSection::class)->setPublic(true);
         $container->register(ContactsSection::class)->setAutowired(true)->addTag(FormSettingsSectionInterface::class);
-        foreach ([ChooseContactMessageHandler::class, MergeContactMessageHandler::class, WithdrawMailConsentMessageHandler::class, ContactGroupHandlers::class, EraseContactMessageHandler::class] as $handler) {
-            $container->register($handler)->setAutowired(true)->setAutoconfigured(true);
-        }
         $container->setAlias('test.forget_contacts', ForgetContactsCommand::class)->setPublic(true);
         $container->setAlias('test.link_contacts', LinkContactsCommand::class)->setPublic(true);
         $container->loadFromExtension($this->configurationKey(), [

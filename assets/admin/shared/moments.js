@@ -14,3 +14,6 @@ export const dateText = (iso, locale) => written(iso, locale, { dateStyle: 'medi
 
 /** "2 jan 2026, 14:05" */
 export const dateTimeText = (iso, locale) => written(iso, locale, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** "2 jan, 14:05", for a list */
+export const shortMoment = (iso, locale) => written(iso, locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

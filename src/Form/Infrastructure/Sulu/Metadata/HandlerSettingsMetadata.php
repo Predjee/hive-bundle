@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Application\Admin\Field\RoleUsersInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
@@ -28,14 +29,17 @@ final readonly class HandlerSettingsMetadata
 {
     private FieldSettingsMetadata $settings;
 
+    /**
+     * @param iterable<RoleUsersInterface> $roleUsers
+     */
     public function __construct(
         TranslatorInterface $translator,
         private FormPaymentProfileInterface $payments,
         TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
         private PriceCalculatorInterface $prices = new NullPriceCalculator(),
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
-        #[Autowire(param: 'yiggle_hive.crm.enabled')]
-        private bool $keepsContacts = false,
+        #[AutowireIterator(RoleUsersInterface::class)]
+        private iterable $roleUsers = [],
     ) {
         $this->settings = new FieldSettingsMetadata($translator, $taxRates);
     }
@@ -94,12 +98,14 @@ final readonly class HandlerSettingsMetadata
     }
 
     /**
-     * Payment and tax details only while the installation takes payments, charges tax or keeps contacts.
+     * Payment and tax details only while the installation takes payments or charges tax, and what another slice uses.
      */
     private function offers(FieldRole $role): bool
     {
-        if ($role->isForContacts() && $this->keepsContacts) {
-            return true;
+        foreach ($this->roleUsers as $user) {
+            if (\in_array($role, $user->roles(), true)) {
+                return true;
+            }
         }
 
         return $role !== FieldRole::MailConsent && (! $role->isForPayments() || $this->payments->offersPayments()) && (! $role->isForTax() || $this->payments->chargesTax());

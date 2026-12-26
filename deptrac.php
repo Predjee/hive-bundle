@@ -133,8 +133,8 @@ return static function (DeptracConfig $config): void {
     $euVat = Layer::withName('TaxEuVat')->collectors($regex($euVatPattern));
     $euVatInfrastructure = Layer::withName('TaxEuVatInfrastructure')->collectors($regex($euVatInfrastructurePattern));
 
-    // The bundle class is the composition root: it only wires and may use everything, including the money contexts.
-    $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleHiveBundle$'));
+    // The bundle class and the slices are the composition root: they only wire and may use everything.
+    $bundle = Layer::withName('Bundle')->collectors($regex($ns . '(?:YiggleHiveBundle$|Slice\\)'));
 
     // Vendor code the Domain may use; framework code the Application may not use; everything else.
     $domainVendorPattern = '(?:Doctrine\ORM\Mapping\|Doctrine\DBAL\Types\|Doctrine\Common\Collections\\'

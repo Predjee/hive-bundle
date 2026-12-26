@@ -1,0 +1,3 @@
+{% if withdrawnAt|default(null) %}
+    <p style="{{ s.notice }}">{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}, 'yiggle_hive') }}</p>
+{% endif %}

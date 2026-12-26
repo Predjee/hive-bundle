@@ -28,6 +28,7 @@ use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepos
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
  * Notification context: lifecycle mails with their sender, branding and templates, and outgoing webhooks.
@@ -58,6 +59,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ];
     }
     $builder->setParameter('yiggle_hive.mail.templates', $templates);
+
+    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Notification/UserInterface/Mail/Controller/Admin/', '@YiggleHiveBundle/src/Notification/UserInterface/Webhook/Controller/Admin/']);
 
     $services = $container->services();
 

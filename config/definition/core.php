@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+use Symfony\Component\Config\Definition\Builder\NodeBuilder;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\BrandConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Configuration\MailConfiguration;
+
+/*
+ * What every slice uses: the house style, mail, styling and the queue.
+ */
+return static function (NodeBuilder $options): void {
+    $options
+        ->booleanNode('enable_sulu')
+        ->info('Register the Sulu admin integration (admin controllers, navigation, media and trash support). Null turns it on when SuluAdminBundle is registered.')
+        ->defaultNull()
+        ->end()
+        ->arrayNode('theme')
+        ->info('Framework-agnostic styling of the form and catalogue templates; see docs/developer/extending/templates.md.')
+        ->addDefaultsIfNotSet()
+        ->children()
+        ->arrayNode('classes')
+        ->info('Extra CSS classes per element (hive_class keys, plus width_1 … width_12), e.g. button_primary: "btn btn-primary".')
+        ->example([
+            'button_primary' => 'btn btn-primary',
+            'input' => 'form-control',
+        ])
+        ->useAttributeAsKey('element')
+        ->scalarPrototype()->end()
+        ->end()
+        ->integerNode('heading_level')
+        ->info('Heading level of the step title (1-5); lower levels follow it.')
+        ->defaultValue(2)
+        ->min(1)
+        ->max(5)
+        ->end()
+        ->scalarNode('page_template')
+        ->info('Twig template the stand-alone pages (payment retry) extend; it must define a "body" block. Null renders a minimal page.')
+        ->example('base.html.twig')
+        ->defaultNull()
+        ->end()
+        ->end()
+        ->end()
+        ->arrayNode('processing')
+        ->info('Messenger transports shown on the processing dashboard.')
+        ->addDefaultsIfNotSet()
+        ->children()
+        ->scalarNode('queue_transport')
+        ->info('Transport the bundle messages are routed to (framework.messenger.routing).')
+        ->defaultValue('async')
+        ->cannotBeEmpty()
+        ->end()
+        ->scalarNode('failure_transport')
+        ->info('Transport failed messages end up in (framework.messenger.failure_transport).')
+        ->defaultValue('failed')
+        ->cannotBeEmpty()
+        ->end()
+        ->end()
+        ->end()
+        ->append(BrandConfiguration::node())
+        ->append(MailConfiguration::node());
+};

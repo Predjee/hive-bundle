@@ -7,43 +7,11 @@
 {% if forOrganisation|default(false) and overLimitItems|default(0) > 0 %}{{ 'yiggle_hive.mail.over_limit_items'|trans({'%count%': overLimitItems}) }}
 
 {% endif %}
-{% if forOrganisation|default(false) and extraPayment|default(null) %}{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans }}
-
-{% endif %}
+{{- hive_mail_parts('warning', 'txt') -}}
 {% if introPlain|default('') %}{{ introPlain }}
 
 {% endif %}
-{%- if withdrawnAt|default(null) %}{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}) }}
-
-{% endif %}
-{%- if paymentUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.pay_now'|trans }}: {{ paymentUrl }}
-
-{% endif %}
-{%- if trackingUrl|default(null) %}{{ 'yiggle_hive.shop.delivery.follow'|trans }}: {{ trackingUrl }}
-
-{% endif %}
-{%- if invoiceUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.invoice'|trans }}: {{ invoiceUrl }}
-
-{% endif %}
-{%- set payment = paymentInstructions|default(null) %}
-{%- if payment %}{{ 'yiggle_hive.commerce.mail.payment_instructions'|trans }}
-{{ 'yiggle_hive.commerce.invoice.amount_due'|trans }}: {{ payment.amountDue }}
-{{ 'yiggle_hive.commerce.invoice.due_date'|trans }}: {{ payment.dueDate }}
-{{ 'yiggle_hive.commerce.invoice.payment_reference'|trans }}: {{ payment.reference }}
-{% if payment.bankAccount %}{{ 'yiggle_hive.commerce.invoice.pay_to'|trans }}: {{ payment.bankAccount }}{{ payment.accountHolder ? ' · ' ~ payment.accountHolder }}
-{% endif %}
-{{ paymentOverdue|default(false) ? 'yiggle_hive.commerce.invoice.payment_terms_overdue'|trans({'%date%': payment.dueDate}) : payment.terms }}
-
-{% endif %}
-{%- if creditNoteUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.credit_note'|trans }}: {{ creditNoteUrl }}
-
-{% endif %}
-{%- if accountUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.account.mail.see'|trans }}: {{ accountUrl }}
-
-{% endif %}
-{%- if withdrawalUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.shop.withdrawal.link'|trans }}: {{ withdrawalUrl }}
-
-{% endif %}
+{{- hive_mail_parts('notice', 'txt') }}{{ hive_mail_parts('action', 'txt') }}{{ hive_mail_parts('link', 'txt') -}}
 {%- if showData and fields|length > 0 %}{{ 'yiggle_hive.mail.summary_title'|trans }}
 {% for field in fields %}
 {% if field.value is iterable and field.value is not empty and field.value|first is iterable %}
@@ -60,7 +28,8 @@
 {% endfor %}
 
 {% endif %}
-{%- if receipt or paymentStatus|default(null) %}{{ 'yiggle_hive.mail.receipt_title'|trans }}
+{%- set about = hive_mail_parts('reference', 'txt') %}
+{%- if receipt or about is not empty %}{{ 'yiggle_hive.mail.receipt_title'|trans }}
 {% if receipt %}
 {% for line in receipt.ungroupedLines %}{{ line.label }}: {{ line.amountMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}
@@ -76,8 +45,7 @@
 {% if receipt.hasVat and not receipt.buyer.business %}{% for row in receipt.taxIncludedRows %}{{ hive_tax_included(row, receipt.currency) }}
 {% endfor %}{% endif %}{% endif %}
 {{ 'yiggle_hive.mail.reference'|trans }}: {{ reference }}
-{% if paymentStatus|default(null) %}{{ 'yiggle_hive.commerce.mail.payment_status'|trans }}: {{ ('yiggle_hive.commerce.payment_status.' ~ paymentStatus)|trans }}
-{% endif %}
+{{ about }}
 
 {% endif %}
 --

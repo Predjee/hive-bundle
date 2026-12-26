@@ -1,0 +1,3 @@
+{% if withdrawalUrl|default(null) and not forOrganisation|default(false) %}
+    <p style="{{ s.intro }}"><a href="{{ withdrawalUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.shop.withdrawal.link'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

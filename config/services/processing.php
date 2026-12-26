@@ -11,6 +11,7 @@ use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\Hive\Processing\Infrastructure\Messenger\WorkerHeartbeat;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
  * Processing context: background queue monitoring and the processing dashboard.
@@ -20,6 +21,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.processing.queue_transport', $config['processing']['queue_transport']);
     $builder->setParameter('yiggle_hive.processing.failure_transport', $config['processing']['failure_transport']);
+
+    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Processing/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

@@ -62,7 +62,7 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
     {
         $without = array_values(array_filter(
             new BundleTemplates()->names(),
-            static fn (string $name): bool => str_ends_with($name, '.html.twig') && preg_match('~^(catalog|payment|pricing|shop|submission/flow)/~', $name) === 1 && self::original($name)->blocks === [],
+            static fn (string $name): bool => str_ends_with($name, '.html.twig') && preg_match('~^(catalog|payment|pricing|shop|submission/flow)/(?!mail/)~', $name) === 1 && self::original($name)->blocks === [],
         ));
 
         self::assertSame(self::WITHOUT_BLOCKS, $without, 'Give what a site may want to change a block.');

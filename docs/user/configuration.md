@@ -33,6 +33,19 @@ yiggle_hive:
         months: 24
 ```
 
+## Which parts the site has
+
+| Option | Default | What it adds |
+|--------|---------|--------------|
+| `forms.enabled` | `true` | Forms, submissions, uploads and mails. Turn it off for a site that only shows its catalogue. |
+| `commerce.enabled` | `false` | Prices, payments, discount codes, VAT, orders and invoices. Needs forms. |
+| `catalog.enabled` | `false` | Products with properties, variants and categories. Needs nothing else. |
+| `shop.enabled` | `false` | Selling what is in the catalogue. Needs the catalogue and commerce. |
+| `crm.enabled` | `false` | Contacts: who sent what. Needs forms. |
+| `account.enabled` | `false` | The customer account. Needs contacts. |
+
+What is off has no menus, fields, pages or services. Its tables stay, so nothing is lost when you turn it off. Clear the cache after a change.
+
 ## Sender of the mails
 
 | Option | Default | Change it when |

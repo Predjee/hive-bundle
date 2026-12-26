@@ -50,7 +50,7 @@ function ShopSample() {
       h('span', { className: classes.link }, t('shop_back'))));
 }
 
-// One sample per place the house style reaches; invoices and the catalogue only when the site uses them.
+// One sample per place the house style reaches; a slice adds its own when the site has it.
 function BrandPreviewField({ formInspector, schemaOptions }) {
   const { colors, radii, bodyFont, headingFont } = previewValues(toJS(formInspector?.formStore?.data));
 
@@ -75,7 +75,7 @@ function BrandPreviewField({ formInspector, schemaOptions }) {
       '--brand-font-heading': headingFont,
     },
   },
-  h(FormSample),
+  schemaOptions?.form?.value ? h(FormSample) : null,
   h(MailSample),
   schemaOptions?.invoices?.value ? h(InvoiceSample) : null,
   schemaOptions?.shop?.value ? h(ShopSample) : null);

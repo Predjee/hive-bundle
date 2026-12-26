@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\FormShopSetup;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
@@ -58,7 +59,9 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
             ], static fn (?string $value): bool => $value !== null),
         };
 
-        return new OverviewWarning(self::PREFIX . $issue->type, OrderingAdminKeys::OVERVIEW_TAB_SHOP_SETTINGS, $section, $parameters);
+        return new OverviewWarning(self::PREFIX . $issue->type, OrderingAdminKeys::OVERVIEW_TAB_SHOP_SETTINGS, $section, $parameters, OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details', [
+            'id' => OrderingActivity::SHOP_SETTINGS_ID,
+        ]);
     }
 
     private function date(\DateTimeImmutable $date): string

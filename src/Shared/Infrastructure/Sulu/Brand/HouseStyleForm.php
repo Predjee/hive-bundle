@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Sulu\Brand;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Shared\Application\Admin\Brand\BrandAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleFields;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Shared\Application\Brand\BrandPreviewPartInterface;
 use Yiggle\Hive\Shared\Domain\Brand\BrandColorRole;
 use Yiggle\Hive\Shared\Domain\Brand\BrandRadius;
 
@@ -21,11 +22,12 @@ final readonly class HouseStyleForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.brand.house_style.';
 
+    /**
+     * @param iterable<BrandPreviewPartInterface> $parts
+     */
     public function __construct(
-        #[Autowire('%yiggle_hive.commerce.enabled%')]
-        private bool $invoices = false,
-        #[Autowire('%yiggle_hive.catalog.enabled%')]
-        private bool $shop = false,
+        #[AutowireIterator(BrandPreviewPartInterface::class)]
+        private iterable $parts = [],
     ) {
     }
 
@@ -38,12 +40,13 @@ final readonly class HouseStyleForm implements AdminFormInterface
     #[\Override]
     public function build(AdminFormBuilder $form): void
     {
-        $form->section('preview')
+        $preview = $form->section('preview')
             ->title(self::LABEL . 'preview.title')
             ->help(self::LABEL . 'preview.info')
-            ->field('preview', 'hive_brand_preview')
-            ->param('invoices', $this->invoices)
-            ->param('shop', $this->shop);
+            ->field('preview', 'hive_brand_preview');
+        foreach ($this->parts as $part) {
+            $preview->param($part->part(), true);
+        }
         $this->colors($form->section('colors'));
         $this->typography($form->section('typography'));
         $this->corners($form->section('corners'));

@@ -2,11 +2,11 @@
 {% set hiveForm = hiveForm|default(null) %}
 <aside class="{{ hive_class('aside') }}">
     <div class="{{ hive_class('aside_card') }}" id="hive-receipt-container">
-        {% block sidebar_receipt %}{% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}{% endblock %}
+        {% block sidebar_receipt %}{{ hive_flow_part('receipt', { receipt: receipt, hiveForm: hiveForm }) }}{% endblock %}
     </div>
 </aside>
 
-{% block sidebar_mobile %}{% include '@YiggleHive/pricing/flow/_receipt_mobile.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}{% endblock %}
+{% block sidebar_mobile %}{{ hive_flow_part('mobile_receipt', { receipt: receipt, hiveForm: hiveForm }) }}{% endblock %}
 
 {# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
 <p class="hive-sr-only" id="hive-receipt-announcer" aria-live="polite" aria-atomic="true">

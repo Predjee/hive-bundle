@@ -24,10 +24,6 @@ final class ThemeExtension extends AbstractExtension
         private readonly UrlGeneratorInterface $urls,
         #[Autowire(param: 'yiggle_hive.theme.classes')]
         private readonly array $classes = [],
-        #[Autowire(param: 'yiggle_hive.theme.heading_level')]
-        private readonly int $headingLevel = 2,
-        #[Autowire(param: 'yiggle_hive.theme.page_template')]
-        private readonly ?string $pageTemplate = null,
     ) {
     }
 
@@ -36,8 +32,6 @@ final class ThemeExtension extends AbstractExtension
     {
         return [
             new TwigFunction('hive_width_class', $this->widthClass(...)),
-            new TwigFunction('hive_heading', fn (int $offset = 0): string => 'h' . min(6, max(1, $this->headingLevel + $offset))),
-            new TwigFunction('hive_page_template', fn (): ?string => $this->pageTemplate),
             new TwigFunction('hive_form_attributes', $this->formAttributes(...)),
         ];
     }

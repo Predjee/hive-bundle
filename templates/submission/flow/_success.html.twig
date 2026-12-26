@@ -1,9 +1,9 @@
 {% trans_default_domain 'yiggle_hive' %}
 <div class="{{ hive_class('status') }}" role="status">
     <div class="{{ hive_class('status_card') }}">
-        {% block success_title %}<{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.commerce.payment.success_title'|trans }}</{{ hive_heading() }}>{% endblock %}
+        {% block success_title %}<{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.submission.flow.success_title'|trans }}</{{ hive_heading() }}>{% endblock %}
         {% block success_text %}<div class="{{ hive_class('status_text') }}">
-            {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : (hive_form_defaults(hiveForm).successText ?? 'yiggle_hive.commerce.payment.success_text')|trans }}
+            {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : (hive_form_defaults(hiveForm).successText ?? 'yiggle_hive.submission.flow.success_text')|trans }}
         </div>{% endblock %}
 
         {% block success_reference %}{% if reference|default(null) and receipt|default(null) is not null and not receipt.isEmpty() %}<p class="{{ hive_class('status_reference') }}">{{ 'yiggle_hive.submission.flow.summary.reference'|trans }} <strong>{{ reference }}</strong></p>{% endif %}{% endblock %}
@@ -12,7 +12,7 @@
         {% block success_receipt %}{% if receipt|default(null) is not null and receipt.totalMinor > 0 %}
             <div class="{{ hive_class('summary') }}">
                 <{{ hive_heading(1) }} class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.details_title'|trans }}</{{ hive_heading(1) }}>
-                {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false } only %}
+                {{ hive_flow_part('ordered', { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false }) }}
             </div>
         {% endif %}{% endblock %}
 

@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Form\Application\Admin\Structure;
 
 use Yiggle\Hive\Form\Application\Admin\StepFieldInput;
 use Yiggle\Hive\Form\Application\Admin\StepInput;
+use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Form\Application\Validation\FormLocation;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
-use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 
 /**
  * Field names become form names and keys of the stored answers, and a prefill name a parameter of the form's link:

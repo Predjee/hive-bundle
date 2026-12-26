@@ -40,8 +40,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 
 /*
- * Payment context: payment attempts and the providers that take them. Registers nothing while
- * yiggle_hive.commerce.enabled is false.
+ * Payment context: payment attempts and the providers that take them.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -54,10 +53,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
-    if (! $config['commerce']['enabled']) {
-        return;
-    }
-
     $payment = $config['commerce']['payment'];
     $fakeEnabled = $payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug');
 

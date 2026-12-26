@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\OptionSource\VisitorAnswersInterface;
+use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
@@ -56,7 +59,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     enable_sulu: bool,
      *     capacity: array{reservation_minutes: int},
      *     retention: array{months: ?int, anonymize_paid: bool},
-     *     theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string},
      *     preview: array{template: ?string},
      *     spam_protection: array{
      *         honeypot: bool,
@@ -76,13 +78,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
     $builder->setParameter('yiggle_hive.retention.months', $config['retention']['months']);
     $builder->setParameter('yiggle_hive.retention.anonymize_paid', $config['retention']['anonymize_paid']);
-    $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
-    $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
-    $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
     $builder->setParameter('yiggle_hive.preview.template', $config['preview']['template']);
     foreach (['honeypot', 'min_seconds'] as $option) {
         $builder->setParameter('yiggle_hive.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
+
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 
@@ -105,6 +106,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
+
+    $services->set('yiggle_hive.uri_signer', UriSigner::class)
+        ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);
 
     $services->alias(PersonalDataInterface::class, StoredPersonalData::class);
     $services->alias(VisitorAnswersInterface::class, SessionAnswers::class);

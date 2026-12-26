@@ -144,6 +144,8 @@ yiggle_hive:
       option_unavailable: 'This choice is not available for your earlier answers.'
       required: 'This field is required.'
     flow:
+      success_title: 'Thank you'
+      success_text: 'Your submission has been completed.'
       fill_in_again: 'Fill in again'
       prev: Previous
       next: Next
@@ -279,8 +281,6 @@ yiggle_hive:
       amount_open: 'Amount open'
     payment:
       description: '%form% %reference%'
-      success_title: 'Thank you'
-      success_text: 'Your submission has been completed.'
       pending_title: 'Your payment is being processed'
       pending_text: 'Your payment has not been confirmed yet. Refresh this page to check its status.'
       failed_title: 'Payment unsuccessful'

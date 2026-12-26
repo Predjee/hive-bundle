@@ -33,16 +33,11 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
- * Crm context: who sent what. Registers nothing while yiggle_hive.crm.enabled is false.
+ * Crm context: who sent what.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, crm: array{enabled: bool}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    $builder->setParameter('yiggle_hive.crm.enabled', $config['crm']['enabled']);
-    if (! $config['crm']['enabled']) {
-        return;
-    }
-
     $services = $container->services();
     $services->defaults()
         ->autowire()
@@ -57,6 +52,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Crm/Application/Organisations/NewOrganisation.php',
             __DIR__ . '/../../src/Crm/Application/People/',
             __DIR__ . '/../../src/Crm/Infrastructure/Sulu/',
+            ...($config['enable_sulu'] ? [] : [__DIR__ . '/../../src/Crm/UserInterface/Controller/Admin/']),
         ]);
     $services->alias(ContactLinkRepositoryInterface::class, DoctrineContactLinkRepository::class);
     $services->alias(ContactMergeRepositoryInterface::class, DoctrineContactMergeRepository::class);

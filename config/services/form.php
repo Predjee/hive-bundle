@@ -78,6 +78,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\FormCopy;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -139,6 +140,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->addTag(FormOverviewWarningsInterface::class);
     $builder->registerForAutoconfiguration(FormListColumnInterface::class)
         ->addTag(FormListColumnInterface::class);
+
+    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

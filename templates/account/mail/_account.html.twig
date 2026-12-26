@@ -1,0 +1,3 @@
+{% if accountUrl|default(null) and not forOrganisation|default(false) %}
+    <p style="{{ s.intro }}"><a href="{{ accountUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.account.mail.see'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

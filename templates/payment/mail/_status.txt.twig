@@ -1,0 +1,3 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{% if paymentStatus|default(null) %}{{ 'yiggle_hive.commerce.mail.payment_status'|trans }}: {{ ('yiggle_hive.commerce.payment_status.' ~ paymentStatus)|trans }}
+{% endif %}

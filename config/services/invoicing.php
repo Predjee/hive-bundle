@@ -50,7 +50,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
  * Invoicing context: invoices and credit notes of orders, their numbers, documents and the per-form answer to
- * "Send an invoice?". Registers nothing while yiggle_hive.commerce.enabled is false.
+ * "Send an invoice?".
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -60,10 +60,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
-    if (! $config['commerce']['enabled']) {
-        return;
-    }
-
     $invoices = $config['commerce']['invoices']['enabled'];
     $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $config['commerce']['invoices']['keep_years']);
     $peppol = $config['commerce']['invoices']['peppol'];

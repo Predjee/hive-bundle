@@ -144,6 +144,8 @@ yiggle_hive:
       option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
       required: 'Dit veld is verplicht.'
     flow:
+      success_title: Bedankt
+      success_text: 'Je inzending is afgerond.'
       fill_in_again: 'Nog een keer invullen'
       prev: Vorige
       next: Volgende
@@ -279,8 +281,6 @@ yiggle_hive:
       amount_open: 'Openstaand bedrag'
     payment:
       description: '%form% %reference%'
-      success_title: Bedankt
-      success_text: 'Je inzending is afgerond.'
       pending_title: 'Betaling wordt verwerkt'
       pending_text: 'Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken.'
       failed_title: 'Betaling niet gelukt'

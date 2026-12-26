@@ -7,7 +7,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { interfaceLocale } from '../shared/interfaceLocale';
 import { StatusBadge } from '../shared/ui';
 import { Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, WorkspaceRow, WorkspaceRows, WorkspaceSelection } from '../shared/workspace';
-import { moment } from '../shop/orders/orderListState';
+import { shortMoment as moment } from '../shared/moments';
 import SubmissionDetail from '../submission/SubmissionDetail';
 import ActivityStore from './ActivityStore';
 import ContactMerging from './ContactMerging';

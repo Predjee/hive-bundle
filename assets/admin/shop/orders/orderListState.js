@@ -26,10 +26,6 @@ export function rowSummary(row) {
   return [row?.method, row?.reference].filter((part) => typeof part === 'string' && part.trim() !== '').join(' · ') || null;
 }
 
-export function moment(iso, locale) {
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-}
-
 const ACTION = /\/(sent|ready)$/;
 
 /** Which of the two the dialog's endpoint asks for. */

@@ -59,18 +59,13 @@ use Yiggle\Hive\Shop\UserInterface\Website\ProductPrices;
 use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
 
 /*
- * Shop context: selling catalogue items. Registers nothing while yiggle_hive.shop.enabled is false.
+ * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, cart_days: int}, spam_protection: array{max_cart_changes: int, interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    $builder->setParameter('yiggle_hive.shop.enabled', $config['shop']['enabled']);
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
-    if (! $config['shop']['enabled']) {
-        return;
-    }
-
     $services = $container->services();
     $services->defaults()
         ->autowire()
@@ -84,6 +79,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
+            // Written through Sulu's bus.
+            ...($config['enable_sulu'] ? [] : [
+                __DIR__ . '/../../src/Shop/Application/Admin/Delivery/DeliveryMethodHandlers.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal}MessageHandler.php',
+                __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
+            ]),
         ]);
     // What sells, as opposed to what handles an order that was placed.
     foreach ($config['shop']['selling'] ? [SellingStoppedCheck::class] : [ProductPrices::class, OrderButton::class, PriceNumber::class, PriceFields::class, SetPriceOperation::class, ChangePriceOperation::class, CheckoutCheck::class, PricesCheck::class, DeliveryMethodsCheck::class] as $unused) {

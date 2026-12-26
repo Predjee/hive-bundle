@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Console;
 
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -102,7 +103,18 @@ final class CheckCommand extends Command
     private function results(): iterable
     {
         foreach ($this->checks as $check) {
-            yield from $check->check();
+            try {
+                yield from $check->check();
+            } catch (TableNotFoundException) {
+                yield CheckResult::error(self::nameOf($check), 'Its tables are not there yet. Run "bin/console doctrine:migrations:migrate".');
+            } catch (\Throwable $problem) {
+                yield CheckResult::error(self::nameOf($check), $problem->getMessage());
+            }
         }
+    }
+
+    private static function nameOf(SetupCheckInterface $check): string
+    {
+        return new \ReflectionClass($check)->getShortName();
     }
 }

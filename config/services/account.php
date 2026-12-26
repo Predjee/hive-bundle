@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\AudienceTargetingBundle\SuluAudienceTargetingBundle;
-use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
@@ -26,20 +25,12 @@ use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
- * Account context: what a customer sees of what is theirs. Registers nothing while yiggle_hive.account.enabled is false.
+ * Account context: what a customer sees of what is theirs.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, crm: array{enabled: bool}, account: array{enabled: bool, days: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    $builder->setParameter('yiggle_hive.account.enabled', $config['account']['enabled']);
     $builder->setParameter('yiggle_hive.account.days', $config['account']['days']);
-    if (! $config['account']['enabled']) {
-        return;
-    }
-    if (! $config['crm']['enabled']) {
-        throw new InvalidConfigurationException('"yiggle_hive.account.enabled" needs "yiggle_hive.crm.enabled: true": an account shows what belongs to a contact.');
-    }
-
     $services = $container->services();
     $services->defaults()
         ->autowire()

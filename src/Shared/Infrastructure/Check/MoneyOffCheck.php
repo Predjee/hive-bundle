@@ -22,7 +22,7 @@ final readonly class MoneyOffCheck implements SetupCheckInterface
 
     public function __construct(
         private Connection $connection,
-        #[Autowire(param: 'yiggle_hive.commerce.enabled')]
+        #[Autowire(expression: "'commerce' in parameter('yiggle_hive.slices')")]
         private bool $commerceEnabled,
     ) {
     }

@@ -20,6 +20,10 @@ There is no migration in this version. Coming from an earlier one, do the steps 
      `hive_class('shop_price…')` and `.hive-shop-price…` became `catalog_price…` and `.hive-catalog-price…`, and the button and the hint to order
      `catalog_order_button`, `catalog_order_hint` and `.hive-catalog-order__…`. Their texts moved from `yiggle_hive.shop.*` to
      `yiggle_hive.catalog.*`.
+   - `notification/mail/form_mail.html.twig` and its `.txt.twig` show what payments, the shop and the account add with `hive_mail_parts()`. An
+     override that writes those lines itself keeps working.
+   - `submission/flow/_sidebar.html.twig`, `_widget_inner.html.twig` and `_success.html.twig` show the receipt and the payment with
+     `hive_flow_part()`. The texts `yiggle_hive.commerce.payment.success_*` are now `yiggle_hive.submission.flow.success_*`.
 3. **Another currency than the euro?** Rename `shop.currency` to `catalog.currency` in `config/packages/yiggle_hive.yaml`. Stock fields now show only
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
 4. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.

@@ -47,7 +47,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |
 | Count stock kept elsewhere, with places held while a payment is open | [Availability and reservations](availability.md) | Autoconfigured interface |
 | Send mails for own lifecycle states, or own mail designs | [Mails](mails.md) | Autoconfigured interface, `mail.templates` |
-| Offer editors a variable of your own in mails, or attach a file such as a ticket | [Mails](mails.md#variables-files-and-data-of-your-own) | `MailVariablesInterface`, `MailAttachmentProviderInterface`, `MailContextProviderInterface` |
+| Offer editors a variable of your own in mails, show a button in them, or attach a file such as a ticket | [Mails](mails.md#variables-files-and-data-of-your-own) | `MailVariablesInterface`, `MailPartsInterface`, `MailAttachmentProviderInterface`, `MailContextProviderInterface` |
 | Include own data in privacy exports | [Personal data](personal-data.md) | Autoconfigured interface |
 | Send own data to webhook receivers or the export | [Webhook keys and export columns](webhook-and-export-data.md) | Autoconfigured interface |
 | Use another captcha than Turnstile | [Captcha](captcha.md) | Service alias |

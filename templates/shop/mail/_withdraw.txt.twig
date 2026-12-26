@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if withdrawalUrl|default(null) and not forOrganisation|default(false) %}{{ 'yiggle_hive.shop.withdrawal.link'|trans }}: {{ withdrawalUrl }}
+
+{% endif %}

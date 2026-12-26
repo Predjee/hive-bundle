@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Shared\Application\Url;
+namespace Yiggle\Hive\Form\Application\Url;
 
 /**
  * @internal

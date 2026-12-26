@@ -23,7 +23,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **More to build on.** Show something of your own beside a submission or an order, with buttons (`SubmissionSectionsInterface`), add to its history, offer
   editors a mail variable (`MailVariablesInterface`), attach a file to a mail, tell search engines what a product costs, and let your own work on
   the queue say what it does, name what a failed message was about, and add your own figures to *Settings > Processing*. One class can implement
-  several of these.
+  several of these. Show a button or a line in every mail with `MailPartsInterface`.
 - **Installing takes two steps less.** `yiggle:hive:install` also sends the background messages to the queue and adds the admin to your Sulu
   build. Run it after an update too: it adds the messages of the new version.
 - **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.
@@ -39,7 +39,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Changed
 
-- **Each part brings its own.** A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The
+- **Forms can be switched off** with `forms.enabled: false`, for a site that only shows its catalogue. Every part now brings its own fields, menus,
+  mail lines and figures, and works without the code of the parts it does not need.
+- A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The
   currency is `catalog.currency`, and what a price looks like belongs to the catalogue. See [UPGRADE](UPGRADE.md).
 - What visitors send is a *submission* on every screen, no longer sometimes a registration.
 - *Settings > Processing* says in plain words what each figure means and what to do.
@@ -50,6 +52,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- `yiggle:hive:check` stopped at the first check that broke, such as before the migrations ran. It now names that one and goes on.
 - The list of products took half a minute with thousands of products on MySQL.
 - An invoice in the admin was cut off at the right. It now shows as a whole page.
 - Times in the history of a submission followed the language of the browser instead of the admin's.

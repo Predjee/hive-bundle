@@ -41,6 +41,7 @@ class ShopTestKernel extends CatalogSearchTestKernel
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
     {
         parent::configureContainer($container, $loader);
+        $loader->load(\dirname(__DIR__) . '/config/services_test_shop.php');
         $container->setAlias('test.shop_availability', ShopAvailability::class)->setPublic(true);
         if ($this->sells()) {
             $container->setAlias('test.shop_prices_check', PricesCheck::class)->setPublic(true);

@@ -27,7 +27,7 @@ use Yiggle\Hive\Tax\Infrastructure\Tedb\TedbTaxRateSource;
 
 /*
  * Tax context: tax rates, the official rate check, VAT numbers and the tax regimes around the neutral core in
- * Shared. Registers nothing while yiggle_hive.commerce.enabled is false.
+ * Shared.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -39,11 +39,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      */
     $config = $builder->getParameter('yiggle_hive.config');
     $commerce = $config['commerce'];
-    $builder->setParameter('yiggle_hive.commerce.tax_rate_check.enabled', $commerce['enabled'] && $commerce['tax_rate_check']['enabled']);
-    if (! $commerce['enabled']) {
-        return;
-    }
-
+    $builder->setParameter('yiggle_hive.commerce.tax_rate_check.enabled', $commerce['tax_rate_check']['enabled']);
     $builder->registerAttributeForAutoconfiguration(
         AsTaxRegime::class,
         static function (ChildDefinition $definition, AsTaxRegime $attribute): void {

@@ -34,11 +34,11 @@ use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieMisconfigured;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieOrderDetails;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentRequests;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MolliePaymentUrls;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
-use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -156,7 +156,7 @@ final class MollieProviderTest extends TestCase
 
         $provider = new MollieProvider($client, new MolliePaymentUrls($urlGenerator, $this->createStub(ReturnUrlServiceInterface::class)), new MolliePaymentRequests(new PaymentDescription(new IdentityTranslator())), logger: $logger);
 
-        $this->expectException(Misconfiguration::class);
+        $this->expectException(MollieMisconfigured::class);
         $this->expectExceptionMessage('webhook_url_base');
         $provider->startPayment($payment);
     }

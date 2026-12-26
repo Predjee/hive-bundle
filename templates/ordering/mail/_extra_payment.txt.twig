@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{% if forOrganisation|default(false) and extraPayment|default(null) %}{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans }}
+
+{% endif %}

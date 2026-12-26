@@ -18,17 +18,7 @@ final class HiveRouteLoader extends Loader
 {
     public const string TYPE = 'yiggle_hive';
 
-    private const array DIRECTORIES = [
-        'website' => ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Website/'],
-        'admin' => [
-            '@YiggleHiveBundle/src/Shared/UserInterface/Controller/Admin/',
-            '@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/',
-            '@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/',
-            '@YiggleHiveBundle/src/Notification/UserInterface/Mail/Controller/Admin/',
-            '@YiggleHiveBundle/src/Notification/UserInterface/Webhook/Controller/Admin/',
-            '@YiggleHiveBundle/src/Processing/UserInterface/Controller/Admin/',
-        ],
-    ];
+    private const array ROUTE_SETS = ['website', 'admin'];
 
     /**
      * @param array<string, list<string>> $moduleDirectories route set => controller directories
@@ -45,12 +35,12 @@ final class HiveRouteLoader extends Loader
     #[\Override]
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
-        if (! \is_string($resource) || ! isset(self::DIRECTORIES[$resource])) {
+        if (! \in_array($resource, self::ROUTE_SETS, true)) {
             throw new \InvalidArgumentException(\sprintf('Unknown Yiggle Hive route set "%s", use "website" or "admin".', \is_string($resource) ? $resource : get_debug_type($resource)));
         }
 
         $routes = new RouteCollection();
-        foreach ([...self::DIRECTORIES[$resource], ...$this->moduleDirectories[$resource] ?? []] as $directory) {
+        foreach ($this->moduleDirectories[$resource] ?? [] as $directory) {
             $routes->addCollection($this->importDirectory($directory));
         }
 

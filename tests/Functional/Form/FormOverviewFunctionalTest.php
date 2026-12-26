@@ -54,6 +54,8 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
                 'to' => '',
                 'more' => 0,
             ],
+            'view' => null,
+            'attributes' => [],
         ], $overview['warnings'][3]);
         self::assertSame('missing', $overview['summaries']['emails']['mail.admin_mail']['parameters']['state']);
         self::assertArrayHasKey('form.privacy', $overview['summaries']['settings']);

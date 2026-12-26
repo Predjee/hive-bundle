@@ -37,8 +37,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /*
- * Ordering context: orders and their lines, refunds and the shop settings. Registers nothing while
- * yiggle_hive.commerce.enabled is false.
+ * Ordering context: orders and their lines, refunds and the shop settings.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -48,10 +47,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
-    if (! $config['commerce']['enabled']) {
-        return;
-    }
-
     // Read by the shop settings too: invoice numbers and business details only matter while invoices are on.
     $builder->setParameter('yiggle_hive.commerce.invoices.enabled', $config['commerce']['invoices']['enabled']);
     ModuleRoutes::add(

@@ -9,7 +9,7 @@ namespace Yiggle\Hive\Shared\Application\Check;
  */
 final class Misconfiguration extends \LogicException
 {
-    private const string CHECK_HINT = 'Run "bin/console yiggle:hive:check" to verify the setup.';
+    public const string CHECK_HINT = 'Run "bin/console yiggle:hive:check" to verify the setup.';
 
     /**
      * @param class-string $message
@@ -32,23 +32,5 @@ final class Misconfiguration extends \LogicException
             . ' config/bundles.php and clear the admin cache with "bin/adminconsole cache:clear".',
             $list,
         ));
-    }
-
-    public static function mollieNotConfigured(): self
-    {
-        return new self(
-            'Mollie is not configured, so no Mollie payment can be created or refreshed. Set the environment variable'
-            . ' YIGGLE_HIVE_MOLLIE_API_KEY (or "yiggle_hive.commerce.payment.mollie.api_key"), or choose another payment'
-            . ' provider on the form. '
-            . self::CHECK_HINT,
-        );
-    }
-
-    public static function mollieWebhookOnLocalhost(): self
-    {
-        return new self(
-            'Mollie cannot call a webhook on localhost. Set "yiggle_hive.commerce.payment.mollie.webhook_url_base"'
-            . ' to a public tunnel URL, or use the "fake" payment provider for local testing.',
-        );
     }
 }

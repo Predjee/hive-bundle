@@ -6,14 +6,14 @@ namespace Yiggle\Hive\Tests\Unit\Shared\UserInterface\Twig;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Catalog\UserInterface\Twig\CatalogThemeHooks;
+use Yiggle\Hive\Shared\UserInterface\Twig\PageThemeHooks;
 use Yiggle\Hive\Shared\UserInterface\Twig\ThemeClassExtension;
-use Yiggle\Hive\Submission\UserInterface\Twig\FormThemeHooks;
 
 final class ThemeClassExtensionTest extends TestCase
 {
     public function testAnElementHasItsHookTheProjectsClassesAndTheExtraOnes(): void
     {
-        $extension = new ThemeClassExtension([new FormThemeHooks(), new CatalogThemeHooks()], [
+        $extension = new ThemeClassExtension([new PageThemeHooks(), new CatalogThemeHooks()], [
             'catalog_button' => 'btn btn-primary',
             'input' => 'form-control',
         ]);
@@ -26,7 +26,7 @@ final class ThemeClassExtensionTest extends TestCase
 
     public function testTwoSetsOfTemplatesCannotClaimTheSameElement(): void
     {
-        $extension = new ThemeClassExtension([new FormThemeHooks(), new FormThemeHooks()]);
+        $extension = new ThemeClassExtension([new PageThemeHooks(), new PageThemeHooks()]);
 
         $this->expectException(\LogicException::class);
 

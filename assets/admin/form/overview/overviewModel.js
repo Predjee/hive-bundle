@@ -10,19 +10,12 @@ export const TAB_VIEWS = {
 
 export const SUBMISSIONS_VIEW = `${EDIT_VIEW}.submissions`;
 
-// Warnings fixed outside the form, by tab key, with the route attributes of the view they open.
-const OUTSIDE_VIEWS = {
-  shop_settings: { view: 'yiggle_hive.shop_settings.details', attributes: { id: 'shop' } },
-};
-
 const TAB_ORDER = ['settings', 'emails', 'payment'];
 
 /** `null` for a tab the overview cannot link to, such as a host's own tab. */
 export function viewOf(tab) {
   return Object.prototype.hasOwnProperty.call(TAB_VIEWS, tab) ? TAB_VIEWS[tab] : null;
 }
-
-const outsideOf = (tab) => (Object.prototype.hasOwnProperty.call(OUTSIDE_VIEWS, tab) ? OUTSIDE_VIEWS[tab] : null);
 
 /** Bundle tabs first: `[{ tab, sections: [{ section, key, parameters }] }]`. */
 export function summaryGroups(summaries) {
@@ -52,8 +45,8 @@ export function warningsOf(data) {
     .map((warning) => ({
       key: warning.key,
       parameters: plainObject(warning.parameters),
-      view: viewOf(warning.tab) ?? outsideOf(warning.tab)?.view ?? null,
-      attributes: outsideOf(warning.tab)?.attributes ?? null,
+      view: typeof warning.view === 'string' ? warning.view : viewOf(warning.tab),
+      attributes: typeof warning.view === 'string' ? plainObject(warning.attributes) : null,
       section: typeof warning.section === 'string' ? warning.section : null,
     }));
 }

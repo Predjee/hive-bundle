@@ -1,4 +1,4 @@
-// Mirrors Yiggle\Hive\Form\Application\Condition\ConditionEvaluator; tests/Fixtures/condition-cases.json keeps both in sync.
+// Mirrors the ConditionEvaluator of the forms; tests/Fixtures/condition-cases.json keeps both in sync.
 
 const CHECKED = [true, 1, '1', 'true', 'on'];
 const NOT_CHECKED = [null, false, 0, '0', '', 'false', 'off'];

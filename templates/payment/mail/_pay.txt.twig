@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if paymentUrl|default(null) %}{{ 'yiggle_hive.commerce.mail.pay_now'|trans }}: {{ paymentUrl }}
+
+{% endif %}

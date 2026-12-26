@@ -118,19 +118,13 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
- * Catalog context: products, variants, properties and categories. Registers nothing while yiggle_hive.catalog.enabled
- * is false.
+ * Catalog context: products, variants, properties and categories.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, catalog: array{enabled: bool, currency: string, count_stock: ?bool}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    $builder->setParameter('yiggle_hive.catalog.enabled', $config['catalog']['enabled']);
     $builder->setParameter('yiggle_hive.catalog.count_stock', $config['catalog']['count_stock']);
     $builder->setParameter('yiggle_hive.catalog.currency', $config['catalog']['currency']);
-    if (! $config['catalog']['enabled']) {
-        return;
-    }
-
     $builder->registerAttributeForAutoconfiguration(
         AsAttributeType::class,
         static function (ChildDefinition $definition, AsAttributeType $attribute): void {

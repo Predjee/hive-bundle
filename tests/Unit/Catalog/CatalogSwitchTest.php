@@ -7,29 +7,11 @@ namespace Yiggle\Hive\Tests\Unit\Catalog;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin\CatalogAdmin;
 use Yiggle\Hive\YiggleHiveBundle;
 
 final class CatalogSwitchTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../..';
-
-    private const string SWITCH = "/\\['catalog'\\]\\['enabled'\\]|catalog\\.enabled'/";
-
-    public function testOnlyTheCatalogServiceFileReadsTheSwitch(): void
-    {
-        $root = (string) realpath(self::ROOT);
-        $readers = [];
-        foreach (new Finder()->files()->name('*.php')->in([$root . '/src', $root . '/config']) as $file) {
-            if (preg_match(self::SWITCH, $file->getContents()) === 1) {
-                $readers[] = substr($file->getRealPath(), \strlen($root) + 1);
-            }
-        }
-
-        self::assertSame(['config/services/catalog.php'], $readers);
-    }
-
     public function testSwitchedOffNoCatalogServiceIsRegistered(): void
     {
         $builder = $this->load([]);

@@ -1,0 +1,3 @@
+{% if paymentUrl|default(null) %}
+    <p style="{{ s.button_wrap }}"><a href="{{ paymentUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.pay_now'|trans({}, 'yiggle_hive') }}</a></p>
+{% endif %}

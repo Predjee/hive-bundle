@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
 use Yiggle\Hive\Shared\Application\Admin\Brand\HouseStyleAccessInterface;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormInterface;
@@ -18,7 +17,6 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Application\Mail\MailVolumeInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
-use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Application\Url\WebsitePathsInterface;
 use Yiggle\Hive\Shared\Domain\Brand\HouseStyleRepositoryInterface;
 use Yiggle\Hive\Shared\Infrastructure\Check\MailVolumeCheck;
@@ -40,10 +38,11 @@ use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
  * Shared kernel: money, Doctrine and Symfony plumbing used by every context.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, commerce: array{enabled: bool}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
+    /** @var array{enable_sulu: bool, theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string}, brand: array<string, mixed>, mail: array{transport: ?string, daily_limit: ?int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    // Each money context registers nothing while it is off.
-    $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
+    $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
+    $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
+    $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
     $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
@@ -66,7 +65,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Website\\', '../../src/Shared/UserInterface/Controller/Website/');
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Website/']);
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Admin/']);
 
     // Compiler passes are instantiated by the bundle class, not the container.
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')
@@ -107,9 +106,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
         $services->set(YiggleHiveScheduleProvider::class);
     }
-
-    $services->set('yiggle_hive.uri_signer', UriSigner::class)
-        ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);
 
     $services->get(HiveRouteLoader::class)->tag('routing.loader');
     $services->alias(WebsitePathsInterface::class, WebsitePaths::class);

@@ -25,7 +25,6 @@ use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
-use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -88,7 +87,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     {
         $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_hive.commerce.payment.mollie.webhook_url_base.');
 
-        throw Misconfiguration::mollieWebhookOnLocalhost();
+        throw MollieMisconfigured::webhookOnLocalhost();
     }
 
     /**
@@ -202,7 +201,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
 
     private function client(): MollieApiClient
     {
-        return $this->mollie ?? throw Misconfiguration::mollieNotConfigured();
+        return $this->mollie ?? throw MollieMisconfigured::noKey();
     }
 
     /**

@@ -1,0 +1,4 @@
+{%- trans_default_domain 'yiggle_hive' -%}
+{%- if withdrawnAt|default(null) %}{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}) }}
+
+{% endif %}

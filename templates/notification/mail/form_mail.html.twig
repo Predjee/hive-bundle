@@ -1,48 +1,20 @@
 {%- extends '@YiggleHive/notification/mail/_layout.html.twig' -%}
 
 {% block hive_mail_intro %}
+    {{ hive_mail_parts('warning') }}
     {% if forOrganisation|default(false) and overLimitPlaces|default(0) > 0 %}
         <p style="{{ s.notice }}">{{ 'yiggle_hive.mail.over_limit'|trans({'%count%': overLimitPlaces}, 'yiggle_hive') }}</p>
     {% endif %}{% if forOrganisation|default(false) and overLimitItems|default(0) > 0 %}
         <p style="{{ s.notice }}">{{ 'yiggle_hive.mail.over_limit_items'|trans({'%count%': overLimitItems}, 'yiggle_hive') }}</p>
     {% endif %}
-    {% if forOrganisation|default(false) and extraPayment|default(null) %}
-        <p style="{{ s.notice }}">{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans({}, 'yiggle_hive') }}</p>
-    {% endif %}
     {% if introText %}
         <p style="{{ s.intro }}">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
-    {% endif %}{% if withdrawnAt|default(null) %}
-        <p style="{{ s.notice }}">{{ 'yiggle_hive.shop.withdrawal.received_at'|trans({'%moment%': withdrawnAt}, 'yiggle_hive') }}</p>
     {% endif %}
+    {{ hive_mail_parts('notice') }}
 {% endblock %}
 
 {% block hive_mail_actions %}
-    {% if paymentUrl|default(null) %}
-        <p style="{{ s.button_wrap }}"><a href="{{ paymentUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.pay_now'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}{% if trackingUrl|default(null) %}
-        <p style="{{ s.button_wrap }}"><a href="{{ trackingUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.shop.delivery.follow'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}
-    {% if invoiceUrl|default(null) %}
-        <p style="{{ s.button_wrap }}"><a href="{{ invoiceUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.invoice'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}
-    {% set payment = paymentInstructions|default(null) %}
-    {% if payment %}
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="{{ s.panel }}">
-            <tr><td colspan="2" style="{{ s.panel_heading }}">{{ 'yiggle_hive.commerce.mail.payment_instructions'|trans({}, 'yiggle_hive') }}</td></tr>
-            <tr><td style="{{ s.panel_label }}">{{ 'yiggle_hive.commerce.invoice.amount_due'|trans({}, 'yiggle_hive') }}</td><td style="{{ s.panel_value_strong }}">{{ payment.amountDue }}</td></tr>
-            <tr><td style="{{ s.panel_label }}">{{ 'yiggle_hive.commerce.invoice.due_date'|trans({}, 'yiggle_hive') }}</td><td style="{{ s.panel_value }}">{{ payment.dueDate }}</td></tr>
-            <tr><td style="{{ s.panel_label }}">{{ 'yiggle_hive.commerce.invoice.payment_reference'|trans({}, 'yiggle_hive') }}</td><td style="{{ s.panel_value }}">{{ payment.reference }}</td></tr>
-            {% if payment.bankAccount %}<tr><td style="{{ s.panel_label_top }}">{{ 'yiggle_hive.commerce.invoice.pay_to'|trans({}, 'yiggle_hive') }}</td><td style="{{ s.panel_value }}">{{ payment.bankAccount }}{% if payment.accountHolder %}<br>{{ payment.accountHolder }}{% endif %}</td></tr>{% endif %}
-            <tr><td colspan="2" style="{{ s.panel_note }}">{{ paymentOverdue|default(false) ? 'yiggle_hive.commerce.invoice.payment_terms_overdue'|trans({'%date%': payment.dueDate}, 'yiggle_hive') : payment.terms }}</td></tr>
-        </table>
-    {% endif %}
-    {% if creditNoteUrl|default(null) %}
-        <p style="{{ s.button_wrap }}"><a href="{{ creditNoteUrl }}" style="{{ s.button }}">{{ 'yiggle_hive.commerce.mail.credit_note'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}{% if accountUrl|default(null) and not forOrganisation|default(false) %}
-        <p style="{{ s.intro }}"><a href="{{ accountUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.account.mail.see'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}{% if withdrawalUrl|default(null) and not forOrganisation|default(false) %}
-        <p style="{{ s.intro }}"><a href="{{ withdrawalUrl }}" style="{{ s.link }}">{{ 'yiggle_hive.shop.withdrawal.link'|trans({}, 'yiggle_hive') }}</a></p>
-    {% endif %}
+    {{ hive_mail_parts('action') }}{{ hive_mail_parts('link') }}
 {% endblock %}
 
 {% block hive_mail_answers %}
@@ -86,7 +58,8 @@
 {% endblock %}
 
 {% block hive_mail_receipt %}
-    {% if receipt or paymentStatus|default(null) %}
+    {% set about = hive_mail_parts('reference') %}
+    {% if receipt or about is not empty %}
         {% set money = receipt.currency|default(currency|default('EUR')) %}
         <p style="{{ s.section_title }}">{{ 'yiggle_hive.mail.receipt_title'|trans({}, 'yiggle_hive') }}</p>
         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="{{ s.receipt }}">
@@ -143,9 +116,7 @@
             <tr>
                 <td colspan="2" style="{{ s.receipt_reference }}">
                     {{ 'yiggle_hive.mail.reference'|trans({}, 'yiggle_hive') }}: {{ reference }}
-                    {% if paymentStatus|default(null) %}
-                        <br>{{ 'yiggle_hive.commerce.mail.payment_status'|trans({}, 'yiggle_hive') }}: {{ ('yiggle_hive.commerce.payment_status.' ~ paymentStatus)|trans({}, 'yiggle_hive') }}
-                    {% endif %}
+                    {{ about }}
                 </td>
             </tr>
         </table>

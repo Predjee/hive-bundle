@@ -18,47 +18,35 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 ## Context map
 
-`src/` holds thirteen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`src/` holds sixteen bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
-[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable; the money contexts
-(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Invoicing`) and `Catalog` are off by default. A new context may start `@experimental`,
+[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable. A new context may start `@experimental`,
 and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
+
+The contexts are grouped in **slices**, the parts a site has or does not have ([ADR 071](../adr/071-slices-that-can-be-packages.md)). An arrow
+is something a slice cannot do without; a dotted one shows more when the other is there.
 
 ```mermaid
 flowchart LR
-    subgraph Core
-        Form
-        Submission
-        Upload
-        Notification
-        Processing
-    end
-    subgraph Money["Money (yiggle_hive.commerce)"]
-        Pricing
-        Discount
-        Tax
-        Payment
-        Ordering
-        Invoicing
-    end
-    subgraph CatalogSlice["Catalogue (yiggle_hive.catalog)"]
-        Catalog
-    end
-    subgraph ShopSlice["Shop (yiggle_hive.shop)"]
-        Shop
-    end
-    Upload --> Form
-    Submission --> Form
-    Submission --> Upload
-    Notification --> Submission
-    Notification --> Upload
-    Processing --> Notification
-    Invoicing --> Ordering
-    Money --> Core
-    ShopSlice --> Core
-    ShopSlice --> Money
-    ShopSlice --> CatalogSlice
+    Core["core<br/>Shared, Processing"]
+    Forms["forms<br/>Form, Submission, Notification, Upload"]
+    Commerce["commerce<br/>Pricing, Discount, Tax, Payment, Ordering, Invoicing"]
+    Catalog["catalog<br/>Catalog"]
+    Shop["shop<br/>Shop"]
+    Crm["crm<br/>Crm"]
+    Account["account<br/>Account"]
+    Forms --> Core
+    Catalog --> Core
+    Commerce --> Forms
+    Shop --> Commerce
+    Shop --> Catalog
+    Crm --> Forms
+    Account --> Crm
+    Crm -.-> Commerce
+    Crm -.-> Shop
+    Account -.-> Commerce
+    Account -.-> Shop
 ```
 
 `Catalog` uses `Shared` only, and only `Shop` uses it: the catalogue never knows it is sold or offered in a form
@@ -66,8 +54,8 @@ flowchart LR
 `Shop` sells its items through orders and may use every other context; nothing uses `Shop`
 ([Shop](shop/glossary.md)).
 
-Every context also uses `Shared`, and the arrows into `Form` from `Notification` and `Processing` are left out. No
-core context depends on a money context, and none reads the commerce switch: where core code needs a price or a
+No
+context of forms depends on a money context, and none reads the commerce switch: where core code needs a price or a
 payment, it asks an `Application` port that a money context implements and that has a neutral default without it
 (`FormPaymentProfileInterface` with `NoPaymentProfile`, `PriceCalculatorInterface` with `NullPriceCalculator`), and
 where a mail, webhook payload or export carries more, the money contexts add it through the core's autoconfigured
@@ -76,24 +64,28 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 
 | Context | Owns |
 |---------|------|
-| `Shared` | Model replacement, compiler passes, setup checks, migration helpers, money and the neutral tax core. |
+| `Shared` | The house style, admin building blocks, model replacement, compiler passes, setup checks, migration helpers, money and the neutral tax core. |
 | `Form` | The form definition: steps, fields, field types, conditions, mail and webhook settings, the form admin. |
 | `Submission` | The website form, completion, the submissions admin, export, retention and privacy. |
 | `Upload` | Files sent through file fields, and their storage. |
 | `Notification` | Confirmation, notification and lifecycle mails (`…\Mail\…`), outgoing webhooks and their attempts (`…\Webhook\…`). |
-| `Processing` | Monitoring the asynchronous work after completion. |
+| `Processing` | The background queue and its screen; every other context adds its own figures. |
 | `Pricing` | What a form costs: price lines, the receipt and the order summary. |
 | `Discount` | Discount codes and series. |
 | `Tax` | Tax regimes around the neutral core (`eu_vat` with the official rate check and VIES, `own_rates`), tax rates and the customer's tax profile. |
 | `Payment` | Payment attempts, payment providers and the payment tab of a form. |
 | `Ordering` | Orders and their lines, refunds and the shop settings. |
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
-| `Catalog` | Products, variants, properties, product types and categories; registers nothing while `yiggle_hive.catalog.enabled` is false. |
-| `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment; registers nothing while `yiggle_hive.shop.enabled` is false and needs the catalogue and commerce. |
+| `Catalog` | Products, variants, properties, product types and categories. |
+| `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment. |
+| `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
+| `Account` | What customers see of what is theirs. |
 
-`YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
-`config/services/<context>.php` per context with the money contexts, the catalogue and the shop last, so they can replace core aliases. Each
-money context registers nothing while `yiggle_hive.commerce.enabled` is false.
+`YiggleHiveBundle` and the classes in `src/Slice` are the only composition root. A slice names its contexts, its options in
+`config/definition/<slice>.php`, its compiler passes and the slices it needs; the bundle loads `config/services/<context>.php` of every slice
+that is on, each after what it needs, so it can replace an alias. A slice that is off is not loaded, so no other code asks whether it is on.
+To add something to another slice, look for the interface it offers: fields of a product, a section beside a submission, a part of a mail,
+a figure on *Processing*.
 
 The names from before the rename to Yiggle Hive are gone without aliases; only the released migrations keep their
 namespace `Yiggle\FormWizardBundle\Migrations`, so `doctrine_migration_versions` keeps matching. Hosts rename
