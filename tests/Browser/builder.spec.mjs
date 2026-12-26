@@ -18,7 +18,7 @@ test('an editor adds a field in the admin builder and saves it', async ({ page }
   expect(form.steps[0].fields).toHaveLength(2);
 });
 
-test('an editor keeps a change back, publishes it, and puts the first version back', async ({ page }, testInfo) => {
+test('an editor keeps a change back, publishes it, and puts the first version back', async ({ page }) => {
   await logInToAdmin(page);
   const id = await createForm(page, 'Browser smoke versions', [['About you', 'Full name']]);
   const save = async (name) => {
@@ -31,11 +31,9 @@ test('an editor keeps a change back, publishes it, and puts the first version ba
   await page.goto(`/admin/#/forms/${id}/steps`);
   await page.getByRole('button', { name: 'Add field' }).click();
   await page.getByRole('group', { name: 'Add field' }).locator('li button').first().click();
-  await page.screenshot({ path: testInfo.outputPath('1-changed.png') });
   await save('Save, not live yet');
   await expect(page.getByText('Visitors still see the previous version.')).toBeVisible();
   expect((await fetchForm(page, id)).changesWaiting).toBe(true);
-  await page.screenshot({ path: testInfo.outputPath('2-waiting.png') });
 
   await save('Publish');
   await expect(page.getByText('Visitors still see the previous version.')).toBeHidden();
@@ -46,10 +44,8 @@ test('an editor keeps a change back, publishes it, and puts the first version ba
   await expect(dialog.getByRole('listitem')).toHaveCount(2);
   await expect(dialog.getByRole('listitem').first()).toContainText('Live now');
   await expectAccessible(page, '[role="dialog"]', 'the versions of a form');
-  await page.screenshot({ path: testInfo.outputPath('3-versions.png') });
   await dialog.getByRole('button', { name: 'Put back version 1' }).click();
   await expect(dialog).toBeHidden();
-  await page.screenshot({ path: testInfo.outputPath('4-put-back.png') });
   await save('Save and publish');
   expect((await fetchForm(page, id)).steps[0].fields).toHaveLength(1);
 });

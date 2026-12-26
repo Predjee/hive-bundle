@@ -16,8 +16,8 @@ function published({ publishedAt, publishedBy }) {
   return publishedBy === null ? date : t('published', { date, name: publishedBy });
 }
 
-/** What visitors got, newest first, each with a way to go on from there. */
-export default function FormVersions({ versions, busy, onRestore }) {
+/** What visitors got, newest first, each with a way to go on from there; the live one only while the builder differs from it. */
+export default function FormVersions({ versions, changesWaiting, busy, onRestore }) {
   if (versions.length === 0) {
     return h(EmptyState, { allClear: true, title: t('none') });
   }
@@ -30,5 +30,7 @@ export default function FormVersions({ versions, busy, onRestore }) {
           t('number', { number: version.number }),
           version.live ? h('span', { className: styles.live }, h(Badge, { tone: 'success' }, t('live'))) : null),
         h('p', { className: styles.meta }, `${published(version)} · ${t('questions', { count: version.questions })}`)),
-      h(Button, { small: true, disabled: busy, 'aria-label': t('restore_number', { number: version.number }), onClick: () => onRestore(version) }, t('restore'))))));
+      version.live && !changesWaiting
+        ? null
+        : h(Button, { small: true, disabled: busy, 'aria-label': t('restore_number', { number: version.number }), onClick: () => onRestore(version) }, t('restore'))))));
 }

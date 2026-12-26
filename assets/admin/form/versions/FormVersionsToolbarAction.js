@@ -41,7 +41,7 @@ export default class FormVersionsToolbarAction extends AbstractFormToolbarAction
     getJson(`${this.url}/${number}`).then(({ steps }) => {
       this.resourceFormStore.change('/steps', steps);
       this.close();
-      snackbarStore.add({ type: 'success', text: t('restored', { number }) }, 8000);
+      snackbarStore.add({ type: 'success', text: t('restored', { number }) }, 5000);
     }).catch(this.fail);
   };
 
@@ -56,7 +56,9 @@ export default class FormVersionsToolbarAction extends AbstractFormToolbarAction
       cancelText: t('close'),
       describedByContent: false,
       onCancel: this.close,
-    }, this.versions === null ? null : h(FormVersions, { versions: this.versions, busy: this.busy, onRestore: this.restore }));
+    }, this.versions === null ? null : h(FormVersions, {
+      versions: this.versions, changesWaiting: this.resourceFormStore.data.changesWaiting === true, busy: this.busy, onRestore: this.restore,
+    }));
   }
 
   getToolbarItemConfig() {
