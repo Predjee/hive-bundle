@@ -157,6 +157,7 @@ final class MySqlMigrationTest extends TestCase
         }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
+            'hive_submission' => ['entered_by'],
         ]);
         $before = array_combine($renamed, $before);
         $limited = array_filter(array_map(static fn (string $forms): array => json_decode($forms, true, flags: \JSON_THROW_ON_ERROR), array_column($before['hive_discount_codes'], 'forms', 'uuid')));
