@@ -6,19 +6,22 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Yiggle\Hive\Catalog\Application\Fit\FinderAnswer;
 use Yiggle\Hive\Catalog\Application\Fit\FinderQuestion;
+use Yiggle\Hive\Catalog\Application\Fit\NumberSpan;
 use Yiggle\Hive\Catalog\Application\Fit\Subject;
 use Yiggle\Hive\Catalog\Application\Fit\SubjectSearch;
 use Yiggle\Hive\Catalog\Application\Fit\SubjectsInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeOption;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
 use Yiggle\Hive\Catalog\Domain\Model\ValueRow;
 
 /**
- * Each answer narrows the products by an index of its own, so a hundred thousand of them are no work.
+ * The database narrows by every answer at once, so no list of ids travels, however many products there are.
  *
  * @internal
  */
@@ -32,44 +35,53 @@ final readonly class DoctrineSubjects implements SubjectsInterface
     #[\Override]
     public function values(SubjectSearch $search, FinderQuestion $question): array
     {
-        $ids = $this->narrowed($search);
-        if ($ids === []) {
-            return [];
-        }
-        $query = $this->withValue($this->shown($search, $ids), $question, $search->locale);
-        match ($question->kept) {
-            StorageKind::Option => $query->join('value.option', 'choice')->select('DISTINCT choice.code AS found'),
-            StorageKind::Boolean => $query->select('DISTINCT value.booleanValue AS found')->andWhere('value.booleanValue IS NOT NULL'),
-            default => $query->select('DISTINCT value.stringValue AS found')->andWhere('value.stringValue IS NOT NULL'),
+        $having = $this->withValue($this->answered($search), 'value', $question);
+        $query = match ($question->kept) {
+            StorageKind::Option => $this->choices($having),
+            StorageKind::Boolean => $having->select('DISTINCT value.booleanValue AS found')->andWhere('value.booleanValue IS NOT NULL'),
+            StorageKind::Integer => $having->select('DISTINCT value.integerValue AS found')->andWhere('value.integerValue IS NOT NULL'),
+            default => $having->select('DISTINCT value.stringValue AS found')->andWhere('value.stringValue IS NOT NULL'),
         };
 
         return array_values(array_map(static fn (array $row): string => \is_bool($row['found']) ? ($row['found'] ? '1' : '0') : (string) $row['found'], $query->getQuery()->getArrayResult()));
     }
 
     #[\Override]
+    public function spans(SubjectSearch $search, FinderQuestion $question): array
+    {
+        $rows = $this->withSpan($this->answered($search), 'value', $question)
+            ->select('DISTINCT valueFrom.integerValue AS first', 'valueTo.integerValue AS last')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_values(array_map(static fn (array $row): NumberSpan => new NumberSpan($row['first'], $row['last']), $rows));
+    }
+
+    #[\Override]
+    public function areSeveral(SubjectSearch $search): bool
+    {
+        return \count($this->answered($search)->select('DISTINCT product.id AS id')->setMaxResults(2)->getQuery()->getArrayResult()) > 1;
+    }
+
+    #[\Override]
     public function find(SubjectSearch $search, int $limit): array
     {
-        return $this->subjects($search, $this->narrowed($search), $limit);
+        return self::subjects($this->answered($search), $limit);
     }
 
     #[\Override]
     public function named(SubjectSearch $search, array $ids, int $limit): array
     {
-        return $this->subjects($search, $ids, $limit);
+        return $ids === [] ? [] : self::subjects($this->shown($search)->andWhere('product.id IN (:ids)')->setParameter('ids', $ids), $limit);
     }
 
     /**
-     * @param list<string>|null $ids null for all
-     *
      * @return list<Subject>
      */
-    private function subjects(SubjectSearch $search, ?array $ids, int $limit): array
+    private static function subjects(QueryBuilder $query, int $limit): array
     {
-        if ($ids === []) {
-            return [];
-        }
-        $rows = $this->shown($search, $ids)
-            ->select('product.id AS id', 'name.stringValue AS label')
+        $rows = $query
+            ->select('DISTINCT product.id AS id', 'name.stringValue AS label')
             ->join(ValueRow::class, 'name', 'WITH', 'name.ownerId = product.id AND name.locale = :locale AND name.attribute = (SELECT nameProperty.id FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\Attribute nameProperty WHERE nameProperty.code = :name)')
             ->setParameter('name', Attribute::NAME)
             ->orderBy('name.stringValue', 'ASC')
@@ -81,47 +93,83 @@ final readonly class DoctrineSubjects implements SubjectsInterface
     }
 
     /**
-     * @return list<string>|null the ids left after every answer, null when nothing is answered
+     * Asks per choice whether anything has it, which stops at the first one; reading them all to find a few brands does not.
      */
-    private function narrowed(SubjectSearch $search): ?array
+    private function choices(QueryBuilder $having): QueryBuilder
     {
-        $ids = null;
-        foreach ($search->answers as $answer) {
-            $query = $this->withValue($this->shown($search, $ids), $answer->question, $search->locale)->select('DISTINCT product.id AS id')->setParameter('answer', $answer->value);
-            match ($answer->question->kept) {
-                StorageKind::Option => $query->join('value.option', 'choice')->andWhere('choice.code = :answer'),
-                StorageKind::Boolean => $query->andWhere('value.booleanValue = :answer')->setParameter('answer', $answer->value === '1'),
-                default => $query->andWhere('value.stringValue = :answer'),
-            };
-            $ids = array_values(array_map(strval(...), $query->getQuery()->getSingleColumnResult()));
-            if ($ids === []) {
-                return [];
-            }
-        }
+        $query = $this->entityManager->createQueryBuilder();
 
-        return $ids;
+        return $query->select('choice.code AS found')
+            ->from(AttributeOption::class, 'choice')
+            ->where('choice.attribute = :valueProperty')
+            ->andWhere($query->expr()->exists($having->select('value.id')->andWhere('value.option = choice')->getDQL()))
+            ->setParameters($having->getParameters());
     }
 
-    private function withValue(QueryBuilder $query, FinderQuestion $question, string $locale): QueryBuilder
+    private function answered(SubjectSearch $search): QueryBuilder
     {
-        return $query->join(ValueRow::class, 'value', 'WITH', 'value.product = product AND value.attribute = :attribute AND value.locale IN (:locales)')
-            ->setParameter('locales', [$locale, ValueKey::ALL_LOCALES])
-            ->setParameter('attribute', $question->attributeId);
+        $query = $this->shown($search);
+        foreach (array_values($search->answers) as $number => $answer) {
+            $this->narrow($query, 'answer' . $number, $answer);
+        }
+
+        return $query;
+    }
+
+    private function narrow(QueryBuilder $query, string $value, FinderAnswer $answer): void
+    {
+        if ($answer->question->spans) {
+            $this->withSpan($query, $value, $answer->question)
+                ->andWhere($query->expr()->orX($query->expr()->isNull($value . 'From.id'), $query->expr()->lte($value . 'From.integerValue', ':' . $value)))
+                ->andWhere($query->expr()->orX($query->expr()->isNull($value . 'To.id'), $query->expr()->gte($value . 'To.integerValue', ':' . $value)))
+                ->setParameter($value, (int) $answer->value);
+
+            return;
+        }
+        $this->withValue($query, $value, $answer->question);
+        match ($answer->question->kept) {
+            StorageKind::Option => $query->join($value . '.option', $value . 'Choice', 'WITH', $value . 'Choice.code = :' . $value),
+            StorageKind::Boolean => $query->andWhere($query->expr()->eq($value . '.booleanValue', ':' . $value)),
+            StorageKind::Integer => $query->andWhere($query->expr()->eq($value . '.integerValue', ':' . $value)),
+            default => $query->andWhere($query->expr()->eq($value . '.stringValue', ':' . $value)),
+        };
+        $query->setParameter($value, match ($answer->question->kept) {
+            StorageKind::Boolean => $answer->value === '1',
+            StorageKind::Integer => (int) $answer->value,
+            default => $answer->value,
+        });
+    }
+
+    private function withValue(QueryBuilder $query, string $value, FinderQuestion $question): QueryBuilder
+    {
+        return $query->join(ValueRow::class, $value, 'WITH', $value . '.product = product AND ' . $value . '.attribute = :' . $value . 'Property AND ' . $value . '.locale IN (:locales)')
+            ->setParameter('locales', [$query->getParameter('locale')?->getValue(), ValueKey::ALL_LOCALES])
+            ->setParameter($value . 'Property', $question->attributeId);
     }
 
     /**
-     * @param list<string>|null $ids
+     * Joins both ends, each of which may be open, of the products that have at least one.
      */
-    private function shown(SubjectSearch $search, ?array $ids): QueryBuilder
+    private function withSpan(QueryBuilder $query, string $value, FinderQuestion $question): QueryBuilder
     {
-        $query = $this->entityManager->createQueryBuilder()
+        foreach (['From', 'To'] as $end) {
+            $row = $value . $end;
+            $query->leftJoin(ValueRow::class, $row, 'WITH', $row . '.ownerId = product.id AND ' . $row . '.attribute = :' . $value . 'Property AND ' . $row . '.part = :' . $row . 'Part')
+                ->setParameter($row . 'Part', lcfirst($end));
+        }
+
+        return $query->andWhere($query->expr()->orX($query->expr()->isNotNull($value . 'From.id'), $query->expr()->isNotNull($value . 'To.id')))
+            ->setParameter($value . 'Property', $question->attributeId);
+    }
+
+    private function shown(SubjectSearch $search): QueryBuilder
+    {
+        return $this->entityManager->createQueryBuilder()
             ->from(Product::class, 'product')
             ->join(Completeness::class, 'completeness', 'WITH', 'completeness.ownerId = product.id AND completeness.locale = :locale AND completeness.complete = true')
             ->where('product.enabled = true')
             ->andWhere('product.productType IN (:types)')
             ->setParameter('locale', $search->locale)
             ->setParameter('types', $search->productTypeIds);
-
-        return $ids === null ? $query : $query->andWhere('product.id IN (:ids)')->setParameter('ids', $ids);
     }
 }

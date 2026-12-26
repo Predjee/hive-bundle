@@ -13,9 +13,13 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
  */
 final readonly class FinderQuestion
 {
+    /**
+     * @param bool $spans whether a value is every number from one to another, such as the years a car was made
+     */
     public function __construct(
         public string $attributeId,
         public StorageKind $kept,
+        public bool $spans = false,
     ) {
     }
 }

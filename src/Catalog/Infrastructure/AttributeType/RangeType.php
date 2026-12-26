@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\AttributeType;
 
 use Yiggle\Hive\Catalog\Domain\AttributeType\AbstractAttributeType;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AsAttributeType;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AsksNumberInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeSettings;
 use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
@@ -22,7 +23,7 @@ use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
  * @internal
  */
 #[AsAttributeType(self::KEY)]
-final class RangeType extends AbstractAttributeType
+final class RangeType extends AbstractAttributeType implements AsksNumberInterface
 {
     public const string KEY = 'range';
 
@@ -44,6 +45,7 @@ final class RangeType extends AbstractAttributeType
         return AttributeSettings::of(NumberBounds::settings($input, $scale) + [
             'scale' => $scale,
             'suffix' => SettingsInput::of($input)->string('suffix', 20),
+            NumberText::PLAIN => SettingsInput::of($input)->bool(NumberText::PLAIN),
         ]);
     }
 
@@ -95,9 +97,15 @@ final class RangeType extends AbstractAttributeType
     }
 
     #[\Override]
+    public function asksNumber(AttributeSettings $settings): bool
+    {
+        return self::scale($settings) === 0;
+    }
+
+    #[\Override]
     public function settingsProperties(): array
     {
-        return [SettingsProperties::number('scale', 'yiggle_hive.catalog.setting.scale'), ...NumberBounds::properties()];
+        return [SettingsProperties::number('scale', 'yiggle_hive.catalog.setting.scale'), ...NumberBounds::properties(), NumberText::plainProperty()];
     }
 
     /**
@@ -134,13 +142,12 @@ final class RangeType extends AbstractAttributeType
             return PresentedValue::none();
         }
         $scale = self::scale($context->settings);
-        $suffix = $context->settings->string('suffix');
         $from = $value->first(self::FROM)?->asInteger();
         $to = $value->first(self::TO)?->asInteger();
         $text = match (true) {
-            $from !== null && $to !== null => NumberText::of($from, $scale, $context->locale) . ' – ' . NumberText::of($to, $scale, $context->locale, $suffix),
-            $from !== null => '≥ ' . NumberText::of($from, $scale, $context->locale, $suffix),
-            default => '≤ ' . NumberText::of((int) $to, $scale, $context->locale, $suffix),
+            $from !== null && $to !== null => NumberText::in($context, $from, $scale, false) . ' – ' . NumberText::in($context, $to, $scale),
+            $from !== null => '≥ ' . NumberText::in($context, $from, $scale),
+            default => '≤ ' . NumberText::in($context, (int) $to, $scale),
         };
 
         return new PresentedValue($text, $raw);

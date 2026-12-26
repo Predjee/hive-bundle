@@ -85,7 +85,8 @@ final readonly class FitProperties
     }
 
     /**
-     * What a visitor answers, in the order of the product type: the properties of the subject that can be filtered on.
+     * What a visitor answers, in the order of the product type: the properties of the subject that can be filtered on
+     * and have a list to pick from.
      *
      * @return array<string, Attribute> by code
      */
@@ -94,7 +95,7 @@ final readonly class FitProperties
         $questions = [];
         foreach ($this->subjectTypes($attribute) as $type) {
             foreach (array_map(static fn (ProductTypeAttribute $link): Attribute => $link->getAttribute(), $type->getAttributes()) as $one) {
-                if ($this->properties->kind($one) === FilterKind::Choice) {
+                if ($this->properties->kind($one) === FilterKind::Choice || $this->properties->asksNumber($one)) {
                     $questions[$one->getCode()->value] = $one;
                 }
             }
@@ -105,7 +106,7 @@ final readonly class FitProperties
 
     public function question(Attribute $attribute): FinderQuestion
     {
-        return new FinderQuestion($attribute->getId(), $this->properties->storage($attribute));
+        return new FinderQuestion($attribute->getId(), $this->properties->storage($attribute), $this->properties->spansNumbers($attribute));
     }
 
     public function search(Attribute $attribute, string $locale): SubjectSearch

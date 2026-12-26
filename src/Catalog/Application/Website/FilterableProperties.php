@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AsksNumberInterface;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
@@ -66,7 +67,25 @@ final readonly class FilterableProperties
     }
 
     /**
-     * How the values visitors choose from are kept: as choices, as yes or no, or as text.
+     * Whether visitors can pick one of its numbers, besides narrowing from and to.
+     */
+    public function asksNumber(Attribute $attribute): bool
+    {
+        if ($this->kind($attribute) !== FilterKind::Range) {
+            return false;
+        }
+        $type = $this->types->get($attribute->getType());
+
+        return $type instanceof AsksNumberInterface && $type->asksNumber($attribute->getSettings());
+    }
+
+    public function spansNumbers(Attribute $attribute): bool
+    {
+        return $this->asksNumber($attribute) && \count($this->types->get($attribute->getType())->valueParts($attribute->getSettings())) === 2;
+    }
+
+    /**
+     * How the values visitors choose from are kept: as choices, as yes or no, as numbers or as text.
      */
     public function storage(Attribute $attribute): StorageKind
     {

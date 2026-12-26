@@ -77,7 +77,7 @@ final readonly class Finder
         $steps = [];
         foreach ($this->fits->questions($attribute) as $code => $property) {
             $question = $this->fits->question($property);
-            $labels = $this->choices->labels($property, $this->subjects->values($search, $question), $locale);
+            $labels = $this->choices->labels($property, $this->values($property, $question, $search), $locale);
             if (\count($labels) < 2) {
                 continue;
             }
@@ -87,9 +87,25 @@ final readonly class Finder
                 break;
             }
             $search = $search->with(new FinderAnswer($question, $chosen));
+            if (! $this->subjects->areSeveral($search)) {
+                break;
+            }
         }
 
         return [$steps, $search];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function values(Attribute $property, FinderQuestion $question, SubjectSearch $search): array
+    {
+        if (! $question->spans) {
+            return $this->subjects->values($search, $question);
+        }
+        $allowed = static fn (string $end): ?int => is_numeric($number = $property->getSettings()->string($end)) ? (int) $number : null;
+
+        return NumberSpan::numbers($this->subjects->spans($search, $question), new NumberSpan($allowed('min'), $allowed('max')));
     }
 
     /**

@@ -120,7 +120,8 @@ remember nothing.
 
 ## How it scales
 
-- The questions come from the database, an index per answer; the lists from the search index. Without a
+- With 10,000 cars and 2,000 parts that fit 60 of them each, a question takes about 0.2 seconds, a list less.
+- The questions come from the database, which narrows by every answer at once; the lists from the search index. Without a
   [search engine](../../user/catalog/search.md) the finder works, and lists cannot be narrowed.
 - Each product holds the ids of what it fits. Thousands of parts with hundreds of cars each are fine; when everything fits everything, use *A
   product without any fits everything* instead of naming it all.

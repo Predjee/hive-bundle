@@ -25,11 +25,13 @@ Visitors choose make, model and engine once. From then on every category shows w
 |----------|------|---------------------------|
 | Make | One choice | Yes |
 | Model | Text | Yes |
+| Built | From – to: *Highest value* the current year, *Show as digits* on | Yes |
 | Engine | Text | Yes |
 
 These are the questions visitors get, in the order of the product type. A question offers only what still leads to a car, and one with a
 single answer is skipped. *One choice* keeps spelling equal and can be translated, up to 500 choices. *Text* suits long lists such as
-models: there is nothing to keep up, visitors choose from what the cars have.
+models: there is nothing to keep up, visitors choose from what the cars have. With *From – to* you type 2012 and 2019 and visitors pick their
+year; leave *To* empty for a model still made, and raise the highest value each January. As soon as one car is left, the questions stop.
 
 **2. What a part has.**
 
@@ -42,7 +44,7 @@ models: there is nothing to keep up, visitors choose from what the cars have.
 
 Switch on *A product without any fits everything* when you also sell oil or tools under the same type.
 
-**3. The product types.** *Car* with Make, Model and Engine. *Part* with the four above; choose *You also need* under *Offer with it in the
+**3. The product types.** *Car* with Make, Model, Built and Engine. *Part* with the four above; choose *You also need* under *Offer with it in the
 cart*. A car needs no price: it gets a page and cannot be ordered.
 
 **4. Bring them in.** Type a few to try it, then use the [import file](import-export.md). Cars and parts can be in one file, in any order:
@@ -75,13 +77,11 @@ A visitor can also start with a licence plate; that takes [a small piece of code
 | You sell | *Car* becomes | with the questions | *Fits* becomes |
 |----------|---------------|--------------------|----------------|
 | Ink and toner | Printer | Brand, Series, Type | For printer |
-| Bicycle parts | Bicycle | Brand, Model, Year (*Several choices*) | Fits |
+| Bicycle parts | Bicycle | Brand, Model, Year (*From – to*) | Fits |
 | Phone cases | Phone | Brand, Model | For |
 | Filters and bags | Vacuum cleaner | Brand, Type number | Suits |
-| Blades and lines | Mower | Brand, Cutting width (*One choice*) | Fits |
+| Blades and lines | Mower | Brand, Cutting width (*Whole number*) | Fits |
 | Coffee pods | Coffee machine | System | Works with |
-
-A year with a range, such as 2012 to 2019, is *Several choices* with every year in it: the visitor picks one.
 
 A product can fit several kinds of things: choose both *Car* and *Van* as product types, or make a second property. Each property has a finder
 of its own.

@@ -1339,6 +1339,8 @@ yiggle_hive:
       max_products: 'At most this many links'
       product_types: 'Only products of these types'
       product_types_info: 'For example only cars. Needed when visitors filter on this property.'
+      plain: 'Show as digits, such as a year'
+      plain_info: '2019 instead of 2,019.'
       fits_all: 'A product without any fits everything'
       fits_all_info: 'For example oil or a tool. Off: visitors who chose what they have do not see it.'
     error:

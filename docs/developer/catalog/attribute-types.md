@@ -18,6 +18,7 @@ no form fragment, list XML or admin JavaScript per type ([ADR 023](../../adr/023
 | `AttributeTypeDefinitionInterface` | The rules: value parts, multiple values, settings, constraints, axis and uniqueness support, filter and sort. |
 | `AdminAttributeTypeInterface` | The settings properties of the property form, the value field of the product form, its icon and its editor word. |
 | `WebsiteAttributeTypeInterface` | The text and raw value a `ProductView` shows. |
+| `AsksNumberInterface` | Optional: its values are whole numbers a visitor can pick one of in a [finder](../extending/finder.md), such as a year. |
 | `AbstractAttributeType` | Base class with the defaults: one value, no settings or choices, not an axis, not unique, not filterable or sortable. |
 | `ValuePart` | A part's name and its `StorageKind`. |
 | `StorageKind` | Enum: `String`, `Text`, `Integer`, `Boolean`, `Date`, `DateTime`, `Option`, `Reference`, `Structured`; each maps to one column of the value table. |
@@ -87,9 +88,9 @@ Editor words are EN / NL. *Axis*: can be a variant axis. *Unique*: can be *No tw
 | `text` | Text / Tekst | `String` | max length (≤ 255), pattern hint | `Choice` | | yes |
 | `long_text` | Long text / Lange tekst | `Text` | max length | `None` | | |
 | `rich_text` | Formatted text / Opgemaakte tekst | `Text`, sanitized with `symfony/html-sanitizer` | allowed formatting (headings, lists, links) | `None` | | |
-| `whole_number` | Whole number / Geheel getal | `Integer` | min, max, suffix | `Range` | | yes |
+| `whole_number` | Whole number / Geheel getal | `Integer` | min, max, suffix, plain | `Range` | | yes |
 | `decimal` | Number with decimals / Getal met decimalen | `Integer` at scale | scale (1–6), min, max, suffix | `Range` | | |
-| `range` | From – to / Van – tot | `from`, `to`: `Integer` at scale | scale, min, max, suffix | `Range` | | |
+| `range` | From – to / Van – tot | `from`, `to`: `Integer` at scale | scale, min, max, suffix, plain | `Range` | | |
 | `measurement` | Measurement / Maat | `Integer` in the family's base unit | family, unit shown and entered, decimals shown | `Range` | | |
 | `yes_no` | Yes or no / Ja of nee | `Boolean` | labels for yes and no | `Choice` | yes | |
 | `date` | Date / Datum | `Date` | earliest, latest | `Range` | | |

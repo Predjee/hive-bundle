@@ -113,6 +113,58 @@ final class FitFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame('/_hive/en/catalog/search?fit%5Bfits%5D=' . $this->ids['Ibiza'], $this->client->getCrawler()->filter('.hive-finder__actions a')->attr('href'));
     }
 
+    public function testTheYearsSomethingWasMadeAreAQuestion(): void
+    {
+        $years = $this->dispatch($this->createAttribute([
+            'label' => 'Built',
+            'type' => 'range',
+            'filterable' => true,
+            'settings' => [
+                'max' => 2021,
+                'plain' => true,
+            ],
+        ]));
+        $doors = $this->dispatch($this->createAttribute([
+            'label' => 'Doors',
+            'type' => 'whole_number',
+            'filterable' => true,
+        ]));
+        self::assertInstanceOf(Attribute::class, $years);
+        self::assertInstanceOf(Attribute::class, $doors);
+        $van = $this->type('Van', [$years, $doors]);
+        $made = static fn (?int $from, ?int $to, int $count): array => [
+            'built' => [
+                'from' => $from,
+                'to' => $to,
+            ],
+            'doors' => $count,
+        ];
+        $this->product($van, 'Caddy III', $made(2015, 2017, 4));
+        $this->product($van, 'Caddy III Maxi', $made(2016, 2017, 5));
+        $this->product($van, 'Caddy IV', $made(2019, null, 5));
+        $this->product($van, 'Prototype', [
+            'doors' => 2,
+        ]);
+        $this->dispatch($this->modifyAttribute($this->fits->getId(), [
+            'settings' => [
+                'productTypes' => [$van->getId()],
+            ],
+        ]));
+
+        $page = $this->client->request('GET', self::FINDER);
+        self::assertSame(['2015', '2016', '2017', '2019', '2020', '2021'], self::choices($page, 'step[built]'), 'Nothing was made in 2018; the last one is still made.');
+        $this->client->request('GET', self::FINDER . '?step[built]=2020');
+        self::assertSelectorTextContains('.hive-finder__answer', 'Van: Caddy IV');
+        $this->client->request('GET', self::FINDER . '?step[built]=2015');
+        self::assertSelectorTextContains('.hive-finder__answer', 'Van: Caddy III');
+        $page = $this->client->request('GET', self::FINDER . '?step[built]=2016');
+        self::assertSame(['4', '5'], self::choices($page, 'step[doors]'));
+        $this->client->request('GET', self::FINDER . '?step[built]=2016&step[doors]=5');
+        self::assertSelectorTextContains('.hive-finder__answer', 'Van: Caddy III Maxi');
+        $this->client->request('GET', '/test-catalog/products/' . $this->ids['Caddy III']);
+        self::assertSelectorTextContains('body', '2015 – 2017');
+    }
+
     public function testNonsenseGivesTheQuestionsAgain(): void
     {
         foreach (['?step[make]=tesla', '?step=make', '?step[make][]=seat', '?item=nothing', '?item=' . $this->ids['Brake pads'], '?lookup=x'] as $query) {

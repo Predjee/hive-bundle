@@ -1339,6 +1339,8 @@ yiggle_hive:
       max_products: 'Hoogstens zoveel koppelingen'
       product_types: 'Alleen producten van deze typen'
       product_types_info: 'Bijvoorbeeld alleen auto''s. Nodig als bezoekers op deze eigenschap filteren.'
+      plain: 'Toon als cijfers, zoals een jaartal'
+      plain_info: '2019 in plaats van 2.019.'
       fits_all: 'Een product zonder keuze past altijd'
       fits_all_info: 'Bijvoorbeeld olie of gereedschap. Uit: bezoekers die kozen wat ze hebben, zien het niet.'
     error:

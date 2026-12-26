@@ -57,6 +57,7 @@ final readonly class FilterChoices
                 '1' => $this->presenter->present($attribute, AttributeValue::of(StoredValue::boolean(true)), $locale)->text,
                 '0' => $this->presenter->present($attribute, AttributeValue::of(StoredValue::boolean(false)), $locale)->text,
             ],
+            StorageKind::Integer => self::numbers($values ?? [], $attribute),
             default => self::texts($values ?? []),
         };
 
@@ -74,6 +75,21 @@ final readonly class FilterChoices
         }
 
         return $labels;
+    }
+
+    /**
+     * As digits, since most numbers to pick are years and sizes.
+     *
+     * @param list<string> $values
+     *
+     * @return array<array-key, string>
+     */
+    private static function numbers(array $values, Attribute $attribute): array
+    {
+        sort($values, \SORT_NUMERIC);
+        $suffix = $attribute->getSettings()->string('suffix');
+
+        return array_combine($values, array_map(static fn (string $value): string => trim($value . ' ' . $suffix), $values));
     }
 
     /**
