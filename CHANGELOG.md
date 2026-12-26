@@ -17,6 +17,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   may see a part.
 - **Sales with a beginning and an end.** On a product, or on many at once with *Change products*: a price or a percentage off, from when to when. The old
   price comes back by itself, and visitors read what it cost before and until when it lasts.
+- **Revenue and VAT.** *Sales > Revenue and VAT* shows what was sold in a month, quarter, year or any period: per country and rate, with what was paid back
+  taken off, by the day an order was paid or placed. Every order and refund behind it is one file, for all checkouts and forms together.
 - **Less to fill in.** A new product without an article number gets one from its name, and a new form mails the address of your business settings. Without a
   shop, answer with your own `OrganisationMailboxInterface`.
 - A warning about a missing tax rate only comes when something you sell uses that rate. Your own order lines say so with `TaxedOrderLinesInterface`.

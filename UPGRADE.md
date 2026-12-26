@@ -8,7 +8,8 @@ Coming from an earlier version, do the steps of every version in between.
 
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds one column and one table.
 2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
-   `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there.
+   `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there. Then run
+   `bin/adminconsole yiggle:hive:grant-rights` for the roles that may see *Revenue and VAT*, which has a permission of its own.
 3. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
    - `catalog/product.html.twig`: the block `selling` comes after `choices`.
    - `catalog/product.html.twig` has a block `linked` after the product: properties of the kind *Linked products* show there as cards, and

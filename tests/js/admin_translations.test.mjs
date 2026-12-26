@@ -111,6 +111,10 @@ const BUILT = {
   ),
   'assets/admin/shared/settings/SettingsIndex.js|MARKS[entry.mark]': each(matches('assets/admin/shared/settings/SettingsIndex.js', /\w+: '(mark_[a-z_]+)'/g), (mark) => `yiggle_hive.settings.${mark}`),
   ...Object.fromEntries(['title', 'outcome', 'confirm'].map((part) => [`assets/admin/shop/orders/OrderDeliveryDialog.js|\`${part}_\${kind}\``, each(['sent', 'ready'], (kind) => `yiggle_hive.shop.orders.dialog.${part}_${kind}`)])),
+  'assets/admin/ordering/report/ReportControls.js|`periods.${key}`': each([...matches('assets/admin/ordering/report/salesPeriods.js', /PERIODS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]).concat('custom'), (key) => `yiggle_hive.commerce.sales_report.periods.${key}`),
+  'assets/admin/ordering/report/ReportControls.js|`bases.${key}`': each(enumValues('src/Ordering/Application/Report/SalesBasis.php'), (key) => `yiggle_hive.commerce.sales_report.bases.${key}`),
+  'assets/admin/ordering/report/ReportControls.js|name': each(['from', 'until'], (key) => `yiggle_hive.commerce.sales_report.${key}`),
+  'assets/admin/ordering/report/CurrencyReport.js|`scheme.${rate.scheme}`': each(enumValues('src/Shared/Domain/Tax/TaxScheme.php').concat('none'), (key) => `yiggle_hive.commerce.sales_report.scheme.${key}`),
   ...Object.fromEntries(['what', 'why'].map((part) => [`assets/admin/shop/orders/ShopStart.js|\`${part}.\${step.key}\``, each(matches('src/Shop/Application/Admin/Order/ShopStart.php', /self::step\('([a-z]+)'/g), (step) => `yiggle_hive.shop.start.${part}.${step}`)])),
   'assets/admin/shop/orders/OrdersView.js|`empty_chip.${store.chip}`': each(EMPTY_CHIPS, (chip) => `yiggle_hive.shop.orders.empty_chip.${chip}`),
   'assets/admin/submission/inbox/CancelDialog.js|options?.order === true ? `order.${key}` : key': each(

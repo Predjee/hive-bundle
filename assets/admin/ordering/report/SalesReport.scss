@@ -1,0 +1,88 @@
+@import '../../shared/ui/tokens.scss';
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: $space-l;
+}
+
+.control {
+    display: grid;
+    gap: $space-xs;
+    min-width: 180px;
+}
+
+.label {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.value {
+    margin: $space-s 0 0;
+    color: $color-ink;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.hint {
+    margin: $space-s 0 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+}
+
+.heading {
+    margin: 0 0 $space-m;
+    color: $color-muted;
+    font-size: $font-size-small;
+    font-weight: 700;
+}
+
+.scroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $font-size-body;
+
+    th,
+    td {
+        padding: $space-m $space-l;
+        border-bottom: 1px solid $color-line;
+        color: $color-ink;
+        font-weight: 400;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th:first-child {
+        text-align: left;
+        white-space: normal;
+    }
+
+    thead th {
+        background: $color-canvas;
+        color: $color-muted;
+        font-size: $font-size-small;
+        font-weight: 700;
+    }
+
+    tfoot th,
+    tfoot td {
+        border-bottom: 0;
+        font-weight: 700;
+    }
+
+    small {
+        display: block;
+        color: $color-muted;
+        font-size: $font-size-small;
+    }
+}

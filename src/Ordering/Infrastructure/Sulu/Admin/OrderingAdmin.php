@@ -17,7 +17,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * Only registered with commerce enabled.
@@ -28,6 +30,11 @@ use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 final class OrderingAdmin extends Admin
 {
     private const int POSITION = 10;
+
+    /**
+     * Under *Sales*, after the orders and invoices it adds up.
+     */
+    private const int POSITION_REPORT = 20;
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -46,6 +53,12 @@ final class OrderingAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
+        if ($this->canReport()) {
+            $report = new NavigationItem(OrderingAdminKeys::NAVIGATION_SALES_REPORT);
+            $report->setPosition(self::POSITION_REPORT);
+            $report->setView(OrderingAdminKeys::SALES_REPORT_VIEW);
+            SalesNavigation::in($navigationItemCollection)->addChild($report);
+        }
         if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canShopSettings(PermissionTypes::VIEW)) {
             return;
         }
@@ -59,6 +72,9 @@ final class OrderingAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
+        if ($this->canReport()) {
+            $viewCollection->add($this->viewBuilderFactory->createViewBuilder(OrderingAdminKeys::SALES_REPORT_VIEW, '/sales-report', OrderingAdminKeys::SALES_REPORT_VIEW));
+        }
         if ($this->canForm(PermissionTypes::VIEW) && $this->canShopSettings(PermissionTypes::VIEW)) {
             $this->configureShopSettings($viewCollection, $this->canShopSettings(PermissionTypes::EDIT));
         }
@@ -71,6 +87,7 @@ final class OrderingAdmin extends Admin
             'Sulu' => [
                 HiveAdminKeys::SECURITY_GROUP => [
                     OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+                    OrderingAdminKeys::SALES_REPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
                 ],
             ],
         ];
@@ -106,6 +123,12 @@ final class OrderingAdmin extends Admin
                     ->setParent(OrderingAdminKeys::SHOP_SETTINGS_VIEW)
             );
         }
+    }
+
+    private function canReport(): bool
+    {
+        return $this->securityChecker->hasPermission(OrderingAdminKeys::SALES_REPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)
+            && $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
     }
 
     private function canForm(string $permission): bool

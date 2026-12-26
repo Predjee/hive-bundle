@@ -1,13 +1,15 @@
-import { fieldRegistry } from 'sulu-admin-bundle/containers';
+import { fieldRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import { registerActionDialog } from '../submission/sections/actionDialogs';
 import ExtraPaymentDialog from './extraPayment/ExtraPaymentDialog';
 import InvoiceNumberPreviewField from './InvoiceNumberPreviewField';
 import OfflinePaymentDialog from './offlinePayment/OfflinePaymentDialog';
 import RefundDialog from './refund/RefundDialog';
+import SalesReport from './report/SalesReport';
 import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry';
 import { SHOP_SETTINGS_EXTENSIONS } from './shopSettingsExtensions';
 
 export function registerOrdering() {
+  viewRegistry.add('yiggle_hive.sales_report', SalesReport);
   fieldRegistry.add('hive_invoice_number_preview', InvoiceNumberPreviewField);
   registerActionDialog('refund', RefundDialog);
   registerActionDialog('offline_payment', OfflinePaymentDialog);

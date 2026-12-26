@@ -1432,10 +1432,88 @@ yiggle_hive:
   commerce:
     navigation:
       invoices: Facturen
+      sales_report: 'Omzet en btw'
       sales: Verkoop
       discount_codes: 'Kortingscodes'
       shop_settings: 'Bedrijfsinstellingen'
       invoice_layout: Factuuropmaak
+    sales_report:
+      period: 'Periode'
+      from: 'Van'
+      until: 'Tot en met'
+      basis: 'Een bestelling telt op de dag dat hij is'
+      periods:
+        this_month: 'Deze maand'
+        last_month: 'Vorige maand'
+        this_quarter: 'Dit kwartaal'
+        last_quarter: 'Vorig kwartaal'
+        this_year: 'Dit jaar'
+        last_year: 'Vorig jaar'
+        custom: 'Andere periode'
+      bases:
+        paid: 'Betaald'
+        placed: 'Geplaatst'
+      net: 'Omzet excl. btw ({currency})'
+      tax: 'Btw'
+      gross: 'Incl. btw'
+      orders: '{count, plural, one {# bestelling} other {# bestellingen}}'
+      refunded: 'Na aftrek van {amount} terugbetaald'
+      charged_back: '{count, plural, one {De bank haalde het geld van # bestelling terug} other {De bank haalde het geld van # bestellingen terug}}, samen {amount}. Dat is hier niet afgetrokken: of dat mag, weet je boekhouder.'
+      per_rate: 'Per land en tarief'
+      per_form: 'Per formulier, vóór terugbetalingen'
+      total: 'Totaal'
+      column:
+        rate: 'Land en tarief'
+        net: 'Excl. btw'
+        tax: 'Btw'
+        gross: 'Incl. btw'
+        form: 'Formulier'
+        orders: 'Bestellingen'
+        sold: 'Incl. btw'
+      scheme:
+        origin: 'Je eigen land'
+        destination: 'Het land van de klant'
+        reverse_charge: 'Btw verlegd'
+        zero_rated: 'Nultarief, zoals export'
+        exempt: 'Vrijgesteld'
+        none: 'Zonder btw'
+      empty: 'Niets verkocht in deze periode'
+      empty_text: 'Kies een andere periode, of tel bestellingen op de dag dat ze zijn geplaatst.'
+      hides_forms: 'Bestellingen van formulieren die je niet mag zien, tellen niet mee.'
+      may_miss: 'Formulieren kunnen inzendingen na een tijd verwijderen, met de bestellingen erbij, dus oudere periodes kunnen onvolledig zijn. Wie de site beheert, bewaart wat betaald is met retention.anonymize_paid.'
+      load_failed: 'De cijfers konden niet worden geladen. Probeer het zo nog eens.'
+      export_xlsx: 'Bestellingen als Excel'
+      export_csv: 'Bestellingen als CSV'
+      export:
+        column:
+          date: 'Datum'
+          kind: 'Wat'
+          number: 'Bestelnummer'
+          form: 'Formulier'
+          country: 'Land van de klant'
+          company: 'Bedrijf'
+          tax_id: 'Btw-nummer'
+          place: 'Btw-land'
+          rate: 'Btw-tarief'
+          scheme: 'Btw-regel'
+          net: 'Excl. btw'
+          tax: 'Btw'
+          gross: 'Incl. btw'
+          currency: 'Valuta'
+          payment: 'Betaling'
+        kind:
+          order: 'Bestelling'
+          refund: 'Terugbetaling'
+        payment:
+          online: 'Online'
+          offline: 'Via overboeking of handmatig'
+        scheme:
+          origin: 'Eigen land'
+          destination: 'Land van de klant'
+          reverse_charge: 'Verlegd'
+          zero_rated: 'Nultarief'
+          exempt: 'Vrijgesteld'
+          none: 'Zonder btw'
     shop_settings:
       title: 'Bedrijfsinstellingen'
       business:
@@ -2361,6 +2439,7 @@ yiggle_hive:
       discount_code_series_edit_details: 'De voorwaarden van alle codes in deze reeks. Voeg codes toe of download ze om uit te delen.'
       discount_code_series_edit_codes: 'De codes van deze reeks en of elke code al gebruikt is.'
       discount_series_code_edit_details: 'Eén code uit een reeks. Hij volgt de voorwaarden van de reeks; alleen uitzetten kan per code.'
+      sales_report: 'Wat je in een periode verkocht, de btw daarover per land en tarief, en wat is terugbetaald. Kies of een bestelling telt op de dag van betalen of van bestellen, en download elke bestelling voor de boekhouding.'
       shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden, voor elk formulier waarin betaald wordt. Facturen en bonnen nemen deze gegevens over.'
       shop_settings_activity: 'Wie de bedrijfsinstellingen wijzigde en wanneer.'
       house_style_details: 'De kleuren, lettertypes, hoeken en het logo van je formulieren, mails en facturen. Een leeg veld houdt de stijl van je website aan.'

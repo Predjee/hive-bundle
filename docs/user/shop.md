@@ -33,7 +33,8 @@ On a product, under *In the sale*:
 
 1. *Sale price or percentage*: an amount such as `9.95`, or a percentage off such as `20%`. It goes for every variant that costs more; one that is
    cheaper already keeps its price.
-2. *From* and *Until*: leave *From* empty to start at once, and *Until* empty to end it yourself.
+2. *From* and *Until*, in the time zone of the [business settings](shop-settings.md): leave *From* empty to start at once, and *Until* empty to end
+   it yourself.
 
 The price itself stays as it is, and comes back by itself when the sale ends. Visitors see the sale price, the lowest price of the time before it
 and the last day. For many products at once: *Change products > Put in the sale*.
@@ -165,8 +166,8 @@ does not ask for delivery.
 *Ready for pick-up*, *Done* and *All*. Search by name, email address or order number. An order from any form shows here
 once it holds a product.
 
-For your bookkeeping, *Export* on the checkout's *Submissions* gives a file with the products, amounts, VAT, payment and
-delivery of every order.
+For your bookkeeping, *Sales > Revenue and VAT* adds up what you sold: see [Revenue and VAT](revenue.md). *Export* on the checkout's *Submissions* gives
+a file with the products, amounts, VAT, payment and delivery of every order of that checkout.
 
 Choose an order to see where it goes, how many of what to get ready with the article numbers, and what the customer
 wrote. *Packing slip* opens a page to print, in the customer's language and without prices.

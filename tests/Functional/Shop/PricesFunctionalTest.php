@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Input\ProductTypeInput;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Tests\Functional\Catalog\CatalogFunctionalTestCase;
@@ -133,6 +134,10 @@ final class PricesFunctionalTest extends CatalogFunctionalTestCase
 
     public function testASaleRunsFromOneMomentToAnotherAndTheOldPriceComesBack(): void
     {
+        $settings = new ShopSettings();
+        $settings->changeTimeZone(new \DateTimeZone('Europe/Amsterdam'));
+        $this->em->persist($settings);
+        $this->em->flush();
         $poster = $this->poster('Rose', '12.50');
         self::assertSame([null, null, null], [$poster['shopSalePrice'], $poster['shopSaleFrom'], $poster['shopSaleUntil']]);
 
@@ -152,6 +157,9 @@ final class PricesFunctionalTest extends CatalogFunctionalTestCase
         self::assertSelectorTextContains('.hive-catalog-price', '€10.00');
         self::assertSelectorTextContains('.hive-catalog-price', '€12.50');
         self::assertSelectorTextContains('.hive-catalog-price', 'Up to and including');
+        $stored = $this->em->getConnection()->fetchOne('SELECT ends_at FROM hive_shop_sales');
+        self::assertIsString($stored);
+        self::assertSame(new \DateTimeImmutable($end, new \DateTimeZone('Europe/Amsterdam'))->getTimestamp(), new \DateTimeImmutable($stored)->getTimestamp(), 'The time an editor enters is that of the business.');
 
         $ended = $this->save([
             'shopSalePrice' => '',

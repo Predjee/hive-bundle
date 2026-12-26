@@ -61,9 +61,9 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $items = [
             ...$this->productItems($product->getProductType(), $locale, $this->completeness->missing($product, null, $locale)),
             ...($product->getProductType()->hasVariants() ? [$this->variantsSection($product->getProductType(), $locale)] : []),
+            ...$this->extensions->sections($locale),
             new SearchEngineSection($this->translator)->in($locale),
             $this->advancedSection($locale),
-            ...$this->extensions->sections($locale),
         ];
         foreach ($items as $item) {
             $form->addItem($item);

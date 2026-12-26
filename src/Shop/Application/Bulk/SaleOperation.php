@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Bulk\BulkOperationInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkRefusal;
 use Yiggle\Hive\Catalog\Application\Bulk\ProductEditorInterface;
 use Yiggle\Hive\Shop\Application\Sale\PlannedSale;
+use Yiggle\Hive\Shop\Application\Sale\SaleMoments;
 use Yiggle\Hive\Shop\Application\Sale\SaleRefused;
 use Yiggle\Hive\Shop\Application\Sale\Sales;
 
@@ -30,6 +31,7 @@ final readonly class SaleOperation implements BulkOperationInterface
 
     public function __construct(
         private Sales $sales,
+        private SaleMoments $moments,
     ) {
     }
 
@@ -66,21 +68,9 @@ final readonly class SaleOperation implements BulkOperationInterface
             '{value}' => $entered,
         ]);
         try {
-            $this->sales->plan($product->id(), new PlannedSale($value, self::moment($input->string(self::FROM)), self::moment($input->string(self::UNTIL))));
+            $this->sales->plan($product->id(), new PlannedSale($value, $this->moments->read($input->string(self::FROM), self::FROM), $this->moments->read($input->string(self::UNTIL), self::UNTIL)));
         } catch (SaleRefused $refused) {
             throw BulkRefusal::because($refused->getMessage());
-        }
-    }
-
-    /**
-     * @throws BulkRefusal
-     */
-    private static function moment(?string $entered): ?\DateTimeImmutable
-    {
-        try {
-            return $entered === null ? null : new \DateTimeImmutable($entered);
-        } catch (\DateMalformedStringException) {
-            throw BulkRefusal::because(self::LABEL . 'no_date');
         }
     }
 }

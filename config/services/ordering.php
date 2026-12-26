@@ -22,6 +22,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLinesInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
+use Yiggle\Hive\Ordering\Application\Report\SalesFiguresInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderHandoverRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
@@ -32,6 +33,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderHandoverRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrdersElsewhereQuery;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\SalesFiguresQuery;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
@@ -93,6 +95,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ordering/Application/Admin/Message/',
             __DIR__ . '/../../src/Ordering/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Ordering/Application/Handover/Message/',
+            __DIR__ . '/../../src/Ordering/Application/Report/{CurrencySales,RateTotals,RefundedRates,SalesBasis,SalesPeriod,SalesQuestion}.php',
             __DIR__ . '/../../src/Ordering/Domain/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Maker/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/',
@@ -106,6 +109,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OrganisationMailboxInterface::class, BusinessMailbox::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(OrderStoreInterface::class, OrderRepository::class);
+    $services->alias(SalesFiguresInterface::class, SalesFiguresQuery::class);
     $services->alias(OrdersElsewhereInterface::class, OrdersElsewhereQuery::class);
     $services->alias(OrderHandoverRepositoryInterface::class, OrderHandoverRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);

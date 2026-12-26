@@ -24,6 +24,7 @@ Prices, payments, discount codes, VAT, invoices and refunds are switched on with
 | Page | Covers |
 |------|--------|
 | [Payments](payments.md) | Prices, paying online or offline, VAT on a form, discount codes, what happens to a payment |
+| [Revenue and VAT](revenue.md) | What was sold in a period, the VAT on it per country, and every order as a file |
 | [Selling products](shop.md) | Prices, what visitors see and how the cart behaves |
 | [Selling by the rules](selling-rules.md) | What the law asks per country, what Hive does and what you fill in, cookies |
 | [Contacts](contacts.md) | Who sent and bought what, and how often they were here |

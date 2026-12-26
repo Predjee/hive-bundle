@@ -1,0 +1,36 @@
+# Revenue and VAT
+
+> **Who is this for:** whoever does the books or the VAT return.
+> **What you will know:** what you sold in a period, how much VAT is in it, and which orders are behind it.
+
+*Sales > Revenue and VAT* adds up every order: those of the shop and those of any form that takes payments, in every language. It needs the
+permission `yiggle.hive.sales_report`, and the one to see submissions; orders of a form whose submissions you may not see are left out, and the
+page says so.
+
+This page is no tax advice. It shows what the orders say; which figure goes in which box of your return is for you or your bookkeeper.
+
+## Read a period
+
+1. Choose a *Period*, or two days of your own. Days begin and end in the time zone of the [business settings](shop-settings.md).
+2. Choose on which day an order counts:
+   - **Paid**: the day the whole amount was in. An order you still wait for is not there yet.
+   - **Placed**: the day it was ordered, also when it is still to be paid by transfer or by hand. An online payment that failed or was never made does
+     not count.
+
+You see the revenue without VAT, the VAT, and both together, per currency. Below it is a row per country and rate: your own country, a customer's
+country whose VAT you charge, VAT reverse-charged, the zero rate, and what carries no VAT.
+
+**What you paid back** is taken off in the period in which the refund was done, at the rate it was sold at. The page says how much it was.
+
+**Money the bank took back** (a chargeback) is named apart and not taken off, as the rules for that differ.
+
+## Every order behind it
+
+*Orders as Excel* and *Orders as CSV* give a row per order and rate, and one per refund with a minus: date, order number, form, country, company
+and VAT number of a business customer, rate, amounts and how it was paid. Names and addresses of customers are not in it.
+
+## Keep what the tax office asks for
+
+Forms delete their submissions after the time you set, and an order goes with its submission. An order with an invoice stays, see
+[Invoices](invoices.md#keeping-invoices). Do you sell without invoices? Have whoever runs the site set `retention.anonymize_paid: true`: answers go, and
+what was paid stays. Without it the page warns you when you look further back than three months.

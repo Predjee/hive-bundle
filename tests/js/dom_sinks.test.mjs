@@ -25,6 +25,9 @@ const ALLOWLIST = {
         'tab.location.href = url;',
     ],
     // The bundle's own export endpoint; the query is built with URLSearchParams from the workspace's filters.
+    'admin/ordering/report/SalesReport.js': [
+      'onClick: () => window.location.assign(fileUrl(format, this)),',
+    ],
     'admin/crm/ContactActivityView.js': [
       'const downloadPersonalData = (contactId) => window.location.assign(personalDataEndpoint(contactId));',
     ],

@@ -14,6 +14,15 @@ final class OrderingAdminKeys
      */
     public const string SHOP_SETTINGS_SECURITY_CONTEXT = 'yiggle.hive.shop_settings';
 
+    /**
+     * What the business earns, so apart from the orders and invoices themselves.
+     */
+    public const string SALES_REPORT_SECURITY_CONTEXT = 'yiggle.hive.sales_report';
+
+    public const string SALES_REPORT_VIEW = 'yiggle_hive.sales_report';
+
+    public const string NAVIGATION_SALES_REPORT = 'yiggle_hive.commerce.navigation.sales_report';
+
     public const string RESOURCE_KEY_SHOP_SETTINGS = 'hive_shop_settings';
 
     public const string FORM_SHOP_SETTINGS = 'hive_shop_settings_details';

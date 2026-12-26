@@ -25,9 +25,9 @@ final readonly class SearchEngineSection
     private const array FIELDS = [
         ['seoTitle', 'text_line', 'yiggle_hive.catalog.search.title', 'yiggle_hive.catalog.search.title_info', 12],
         ['seoDescription', 'text_area', 'yiggle_hive.catalog.search.description', 'yiggle_hive.catalog.search.description_info', 12],
-        ['seoSlug', 'text_line', 'yiggle_hive.catalog.search.slug', 'yiggle_hive.catalog.search.slug_info', 6],
-        ['seoNoIndex', 'checkbox', 'yiggle_hive.catalog.search.no_index', 'yiggle_hive.catalog.search.no_index_info', 3],
-        ['seoHideInSitemap', 'checkbox', 'yiggle_hive.catalog.search.hide_in_sitemap', 'yiggle_hive.catalog.search.hide_in_sitemap_info', 3],
+        ['seoSlug', 'text_line', 'yiggle_hive.catalog.search.slug', 'yiggle_hive.catalog.search.slug_info', 12],
+        ['seoNoIndex', 'checkbox', 'yiggle_hive.catalog.search.no_index', 'yiggle_hive.catalog.search.no_index_info', 6],
+        ['seoHideInSitemap', 'checkbox', 'yiggle_hive.catalog.search.hide_in_sitemap', 'yiggle_hive.catalog.search.hide_in_sitemap_info', 6],
     ];
 
     public function __construct(

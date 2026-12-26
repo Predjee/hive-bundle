@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\Business;
 
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Shop\BusinessDetails;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
@@ -47,6 +48,12 @@ final readonly class BusinessProfile implements BusinessProfileInterface
     public function salesRegion(): SalesRegion
     {
         return $this->settings->find()?->tax()->salesRegion() ?? SalesRegion::HomeCountry;
+    }
+
+    #[\Override]
+    public function timeZone(): \DateTimeZone
+    {
+        return ($this->settings->find() ?? new ShopSettings())->getTimeZone();
     }
 
     #[\Override]

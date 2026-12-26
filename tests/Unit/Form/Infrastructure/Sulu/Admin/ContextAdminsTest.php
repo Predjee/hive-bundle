@@ -54,7 +54,7 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $menu->get(FormAdminKeys::NAVIGATION_FORMS)->getChildren());
         self::assertNull($menu->get(PaymentAdminKeys::NAVIGATION_SALES)->getView());
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
             $this->childViews($menu, PaymentAdminKeys::NAVIGATION_SALES),
         );
         self::assertSame(
@@ -94,10 +94,14 @@ final class ContextAdminsTest extends TestCase
     public function testWithoutThePaymentPermissionSalesHasNoDiscountCodes(): void
     {
         self::assertSame(
-            [InvoicingAdminKeys::LIST_VIEW],
+            [InvoicingAdminKeys::LIST_VIEW, OrderingAdminKeys::SALES_REPORT_VIEW],
             $this->childViews($this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
         );
-        self::assertFalse($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT))->has(PaymentAdminKeys::NAVIGATION_SALES), 'Without an item Sales is left out.');
+        self::assertSame(
+            [OrderingAdminKeys::SALES_REPORT_VIEW],
+            $this->childViews($this->navigation($this->denying(FormAdminPermissions::SECURITY_CONTEXT)), PaymentAdminKeys::NAVIGATION_SALES),
+            'A bookkeeper needs no forms.',
+        );
     }
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
@@ -321,6 +325,7 @@ final class ContextAdminsTest extends TestCase
             WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             PaymentAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+            OrderingAdminKeys::SALES_REPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
             BrandAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             InvoicingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW],
