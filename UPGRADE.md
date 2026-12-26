@@ -9,6 +9,7 @@
    `hive_crm_made_contacts` and `hive_crm_mail_consents`, whether the CRM is on or not.
 2. **To see who sent what,** set `crm.enabled: true` and route its message as in [Installation](docs/user/installation.md). Build Sulu's
    admin again, as for every release.
+3. **Code that matches on `FieldRole`** without a `default` meets a new case, for permission to mail (`mail_consent`).
 
 ## 0.11 to 0.12
 

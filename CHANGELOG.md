@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [0.13.0] - 2026-12-26
+
+Know who your customers are, on the contacts Sulu already has.
+
 ### Added
 
 - **Who sent what.** With `crm.enabled` everybody who completes a form with an email address is a contact in Sulu. The tab *Activity* on the
