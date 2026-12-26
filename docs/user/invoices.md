@@ -14,14 +14,14 @@ On a form that costs money, the *Payment* tab asks **Send an invoice?**:
   [Payments](payments.md#payments-in-cash-or-by-transfer).
 - **When the order is placed, to be paid by transfer**: on a form paid in cash or by transfer, and for a business that
   chose to pay by transfer on an online form, the order gets its invoice the moment it is placed. The invoice asks the customer to pay: it shows the amount due, the due date and a
-  payment reference to write in the transfer. The due date follows the payment term in the shop settings, or the
+  payment reference to write in the transfer. The due date follows the payment term in the business settings, or the
   **Payment term in days** you set for this form. When you mark the payment as received later, no second invoice is
   made. An order paid online works as *When the payment comes in*: nobody gets an invoice for a payment that
   failed. When you cancel a submission whose invoice is not paid yet, a credit note for the whole invoice follows.
   When part of it was paid, the order stays open: refund or settle what came in first.
 
-An invoice needs your business details. While the [shop settings](shop-settings.md) still lack one of them, the choice
-cannot be changed and the tab shows **Fill in business details**, which opens the shop settings. A form that already
+An invoice needs your business details. While the [business settings](shop-settings.md) still lack one of them, the choice
+cannot be changed and the tab shows **Fill in business details**, which opens the business settings. A form that already
 sends invoices keeps doing so. When a detail is missing at the moment a payment comes in, the payment is remembered as
 owed an invoice: once you fill in the missing detail, the invoice is made, dated that day, followed by a credit note
 for every refund made in the meantime. Until then *Paid orders without invoice* on the
@@ -30,7 +30,7 @@ for every refund made in the meantime. Until then *Paid orders without invoice* 
 ## When an invoice is not paid in time
 
 An invoice made when the order is placed is **overdue** from the day after its due date while money is still open.
-The day counts in the time zone of the [shop settings](shop-settings.md). A part payment keeps it overdue; once the
+The day counts in the time zone of the [business settings](shop-settings.md). A part payment keeps it overdue; once the
 amounts received reach the amount due, or the rest is settled as a payment difference, it no longer is. A cancelled
 order and a credit note are never overdue.
 
@@ -88,7 +88,7 @@ With Peppol on, an invoice to a business on the Peppol network goes straight int
 You need an account with a Peppol access point; the bundle works with [Recommand](https://recommand.eu) out of the box.
 
 1. In Recommand, create a team, then your company in it with the same VAT and chamber of commerce or enterprise number
-   as in *Hive settings > Shop settings*. Create an API key and secret.
+   as in *Hive settings > Business settings*. Create an API key and secret.
 2. Add a webhook in Recommand to `https://your-site/_hive/e-invoice/webhook` with a signing secret.
 3. Set the keys and turn Peppol on:
 
@@ -172,7 +172,7 @@ discount. A full refund made in the payment provider's dashboard gets a credit n
 
 ## Numbers
 
-Invoices and credit notes share one series in the format you set in the [shop settings](shop-settings.md#invoices).
+Invoices and credit notes share one series in the format you set in the [business settings](shop-settings.md#invoices).
 Numbers run on without gaps: two payments at the same moment never get the same number, and no number is skipped.
 With the year in the number, the series starts at 1 again each year.
 

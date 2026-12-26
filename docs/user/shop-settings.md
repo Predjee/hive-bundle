@@ -1,12 +1,12 @@
-# Shop settings
+# Business settings
 
 > **Who is this for:** administrators of a site whose forms take payments.
 > **What you will know:** how to enter your business details, tax status, tax rates and invoice numbers, what the
 > setup check on a form's overview tells you, and who is told when something changes.
 
-The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
-every form and every webspace. Open them under *Hive settings > Shop settings*. The menu item is there when
-payments are switched on (`yiggle_hive.commerce.enabled`) and your role has the *Shop settings* permission
+The business settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
+every form and every webspace. Open them under *Hive settings > Business settings*. The menu item is there when
+payments are switched on (`yiggle_hive.commerce.enabled`) and your role has the *Business settings* permission
 (`yiggle.hive.shop_settings`) in *Settings > User roles*: *View* to read them, *Edit* to change them. It is separate
 from the *Payment* permission on purpose: someone who handles the payments of one form should not be able to change
 the bank account on every invoice. The shop setup check on a form's overview also shows only with *View*.
@@ -52,7 +52,7 @@ tax, tax disappears from the whole shop:
 
 What you set while charging tax is kept: turn the switch on again and every price field has its tax rate back.
 
-Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT. The
+Until the business settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT. The
 questions below about the EU threshold, registrations outside the EU and checking VAT numbers only show for a seller
 in an EU member state, once the country is saved.
 
@@ -75,7 +75,7 @@ new rate from today. A rate of your own that has not started yet can be removed 
 they were calculated with, so no change of rate alters what a customer already paid. You stay responsible for the rates
 you enter.
 
-The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
+The rates follow the country as it is saved: after choosing another country, save the business settings to see its rates.
 The bundle ships the official rates of the EU member states, the United Kingdom, Norway and Switzerland; a seller in
 another country starts with an empty list and adds a rate for every rate type their prices use. Until a rate type has
 a rate, its prices carry no tax and the form's overview says so.
@@ -166,8 +166,8 @@ the website; set it when you sell from another time zone than your server runs i
 
 ## The setup check on a form's overview
 
-The *Overview* tab of every form with prices shows, to whoever may see the shop settings, one sentence for each
-of these, with a link to the part of the shop settings where you deal with it:
+The *Overview* tab of every form with prices shows, to whoever may see the business settings, one sentence for each
+of these, with a link to the part of the business settings where you deal with it:
 
 - business details an invoice still lacks, when the form is paid online and sends invoices;
 - a rate you set that differs from the official rate in force, or that replaces an official change still to come;
@@ -176,11 +176,11 @@ of these, with a link to the part of the shop settings where you deal with it:
 
 The last three only show while you charge VAT, and the rate sentences only for the rate types the form's prices
 carry. A form paid in cash or by transfer without VAT on its prices, such as the sign-up of a volunteer organisation,
-needs nothing from the shop settings and shows none of these.
+needs nothing from the business settings and shows none of these.
 
 ## Who is told about a change
 
-Every save that changes something is listed on the *Activity* tab of the shop settings, with who saved it and when.
+Every save that changes something is listed on the *Activity* tab of the business settings, with who saved it and when.
 The old and new value of each setting are kept with it.
 
 Adding or removing a tax rate is listed there too, with the rate type, the rate and its start date.
@@ -189,6 +189,6 @@ When the **bank account**, the **tax number**, the **tax status**, the **VAT num
 **e-mail address for invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
 changes, both the old and the new address get the message. Before you save, a note beside the changed setting names
 who will get it, or warns that nobody will while no address for invoices is filled in. If nobody in your organisation made the change, check the
-shop settings and your user accounts straight away.
+business settings and your user accounts straight away.
 
 The mail goes out from the sender in `yiggle_hive.notifiers.email` (see [Configuration](configuration.md)).

@@ -16,7 +16,7 @@ refreshes every 30 seconds and shows one status per signal:
 | Processing last seen | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
 | Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
-| Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the shop settings, or issuing failed; see the log. |
+| Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the business settings, or issuing failed; see the log. |
 | Setup | What `yiggle:hive:check` finds about the mail sender, the mails of the last 24 hours, invoice reminders, the invoice layout and Peppol, at most 5 minutes old; one line per finding | Follow the line; `bin/console yiggle:hive:check` shows every check. |
 
 Below the signals, **Throughput** compares the last 24 hours with the last 7 days: submissions started, cancelled
@@ -86,7 +86,7 @@ bin/console messenger:failed:retry
 | Mails fail on a busy day, the error names a limit or quota | The mail host's daily limit is reached. | See [Mail limits of your host](#mail-limits-of-your-host); retry the failed messages once the limit allows. |
 | Mails end up as spam | The sender address is not allowed by SPF/DKIM of its domain. | Set `notifiers.email.default_from_email` to an address of your own domain. |
 | Payments stay *open*, *Open payments* is orange | Mollie cannot reach the webhook. | Make sure `/_hive/…` is publicly reachable and not behind a login or firewall; locally, use a tunnel and `webhook_url_base`. |
-| *Paid orders without invoice* is above 0 | A payment came in while a business detail was missing, or issuing the invoice failed. | Fill in the business details in the shop settings; the invoices follow by themselves. Otherwise read the log and run `bin/console yiggle:hive:invoices:issue-missed`. |
+| *Paid orders without invoice* is above 0 | A payment came in while a business detail was missing, or issuing the invoice failed. | Fill in the business details in the business settings; the invoices follow by themselves. Otherwise read the log and run `bin/console yiggle:hive:invoices:issue-missed`. |
 | Starting a payment fails on `localhost` | Mollie cannot call `localhost`. | Use the *Test payment* provider or a tunnel, see [Configuration](configuration.md#testing-payments-locally). |
 | Every visitor is blocked by the spam limits | Behind a proxy all visitors share its IP address. | Set `framework.trusted_proxies`, see [Before you go live](#before-you-go-live). |
 | Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
@@ -175,7 +175,7 @@ your hosting setup. Go through this list before you go live.
    | `yiggle.hive.forms` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
    | `yiggle.hive.integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
    | `yiggle.hive.payment` | The *Payment* tab, discount codes and series of codes, refunds (only with payments enabled). |
-   | `yiggle.hive.shop_settings` | The shop settings: business details, bank account, VAT and invoice numbers, for every form. |
+   | `yiggle.hive.shop_settings` | The business settings: business details, bank account, VAT and invoice numbers, for every form. |
    | `yiggle.hive.submissions` | Submissions and their answers, file downloads, resent confirmations. |
    | `yiggle.hive.submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.hive.processing` | The processing dashboard. |

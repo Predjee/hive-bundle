@@ -5,7 +5,7 @@
 > what happens to invoices you already sent.
 
 The invoice layout is a shop setting: one look for every invoice and credit note. Open *Hive settings > Invoice layout*.
-Viewing the shop settings lets you look at it; editing them lets you change it. The menu item shows when invoices are
+Viewing the business settings lets you look at it; editing them lets you change it. The menu item shows when invoices are
 on (`commerce.invoices.enabled`, see [Configuration](configuration.md#payments)).
 
 <!-- Screenshot: the Invoice layout tab, the A4 page on the left and the Look panel on the right. -->

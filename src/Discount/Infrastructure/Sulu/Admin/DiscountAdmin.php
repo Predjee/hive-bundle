@@ -15,7 +15,6 @@ use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * Only registered with commerce enabled.
@@ -25,6 +24,8 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 #[AutoconfigureTag('sulu.admin')]
 final class DiscountAdmin extends Admin
 {
+    private const int POSITION = 20;
+
     private const array DISCOUNT_DETAIL_VIEWS = [
         DiscountAdminKeys::DISCOUNT_KIND_VIEW,
         DiscountAdminKeys::DISCOUNT_OPEN_VIEW,
@@ -63,7 +64,7 @@ final class DiscountAdmin extends Admin
         }
 
         $codes = new NavigationItem(DiscountAdminKeys::NAVIGATION_DISCOUNT_CODES);
-        $codes->setPosition(NavigationPositions::DISCOUNT_CODES);
+        $codes->setPosition(self::POSITION);
         $codes->setView(DiscountAdminKeys::DISCOUNT_LIST_VIEW);
         $codes->setChildViews(self::DISCOUNT_DETAIL_VIEWS);
         SalesNavigation::in($navigationItemCollection)->addChild($codes);

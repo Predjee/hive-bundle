@@ -74,7 +74,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Discount` | Discount codes and series. |
 | `Tax` | Tax regimes around the neutral core (`eu_vat` with the official rate check and VIES, `own_rates`), tax rates and the customer's tax profile. |
 | `Payment` | Payment attempts, payment providers and the payment tab of a form. |
-| `Ordering` | Orders and their lines, refunds and the shop settings. |
+| `Ordering` | Orders and their lines, refunds and the business settings. |
 | `Invoicing` | Invoices and credit notes: numbering, issuing, rendering and each form's answer to *Send an invoice?*. `Ordering` asks about them only through `OrderDocumentsInterface`, which `Invoicing` implements. |
 | `Catalog` | Products, variants, properties, product types and categories. |
 | `Shop` | What the products cost and on which terms they are sold, cart, shipping and fulfilment. |

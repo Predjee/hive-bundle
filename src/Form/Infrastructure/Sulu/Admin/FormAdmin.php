@@ -36,6 +36,11 @@ use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
 #[AutoconfigureTag('sulu.admin')]
 final class FormAdmin extends Admin
 {
+    /**
+     * After Sulu's content and media (30), before its contacts (40).
+     */
+    private const int POSITION = 35;
+
     private const array FORM_DETAIL_VIEWS = [
         FormAdminKeys::ADD_VIEW,
         FormAdminKeys::ADD_VIEW . '.details',
@@ -93,7 +98,7 @@ final class FormAdmin extends Admin
 
         $forms = new NavigationItem(FormAdminKeys::NAVIGATION_FORMS);
         $forms->setIcon('su-list-check');
-        $forms->setPosition(35);
+        $forms->setPosition(self::POSITION);
         $forms->setView(FormAdminKeys::LIST_VIEW);
         // Adding and editing a form live outside /hive, so the path prefix does not cover them.
         $forms->setChildViews(self::FORM_DETAIL_VIEWS);

@@ -56,7 +56,7 @@ changes only come in a major release and are listed in
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
   house style, with fast search and filters. Off unless `catalog.enabled` is set.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
-  reminder mails, all under one *Sales* menu (invoices, discount codes, shop settings, invoice layout). Off unless
+  reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant with the lowest price of the last 30 days beside a reduction, a
   cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with

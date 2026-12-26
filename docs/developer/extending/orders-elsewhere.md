@@ -130,7 +130,7 @@ customer. When that may never happen, let the system answer live instead with
 $this->prices->reprice('WooCommerce', $this->shop->prices()); // ['TS-1' => 1995, …], in cents
 ```
 
-They become prices of Hive's shop: with or without VAT as the shop settings say, in the filter, and kept for the lowest price of the last 30 days.
+They become prices of Hive's shop: with or without VAT as the business settings say, in the filter, and kept for the lowest price of the last 30 days.
 Null takes an item's own price away; a variant then costs what its product does.
 
 ## Sent

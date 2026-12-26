@@ -25,6 +25,11 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 final class CrmAdmin extends Admin
 {
     /**
+     * After Sulu's *People* (10) and *Organizations* (20).
+     */
+    private const int POSITION_GROUPS = 30;
+
+    /**
      * Between Sulu's *Details* (1024) and *Documents* (2048).
      */
     private const int TAB_ORDER = 1536;
@@ -54,8 +59,7 @@ final class CrmAdmin extends Admin
             return;
         }
         $groups = new NavigationItem('yiggle_hive.crm.group.navigation');
-        // After Sulu's *People* (10) and *Organizations* (20).
-        $groups->setPosition(30);
+        $groups->setPosition(self::POSITION_GROUPS);
         $groups->setView(CrmAdminKeys::GROUPS_VIEW);
         $navigationItemCollection->get(self::NAVIGATION_CONTACTS)->addChild($groups);
     }

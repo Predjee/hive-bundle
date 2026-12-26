@@ -18,7 +18,6 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * Only registered with commerce enabled.
@@ -28,6 +27,8 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 #[AutoconfigureTag('sulu.admin')]
 final class OrderingAdmin extends Admin
 {
+    private const int POSITION = 10;
+
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
@@ -50,7 +51,7 @@ final class OrderingAdmin extends Admin
         }
 
         $shop = new NavigationItem(OrderingAdminKeys::NAVIGATION_SHOP_SETTINGS);
-        $shop->setPosition(NavigationPositions::SHOP_SETTINGS);
+        $shop->setPosition(self::POSITION);
         $shop->setView(OrderingAdminKeys::SHOP_SETTINGS_VIEW);
         $navigationItemCollection->get(HiveAdminKeys::NAVIGATION_SETTINGS)->addChild($shop);
     }

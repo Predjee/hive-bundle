@@ -17,7 +17,6 @@ use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolve
 use Yiggle\Hive\Notification\Application\Monitoring\DeliveryQueryInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
-use Yiggle\Hive\Notification\Infrastructure\Mail\Check\MailerCheck;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
@@ -44,9 +43,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      */
     $config = $builder->getParameter('yiggle_hive.config');
     SetupCheckParameters::addQueuedMessages($builder, SendStatusMail::class, SendAdminDigest::class, SendWebhook::class);
-    // What the sender defaults to without YIGGLE_HIVE_DEFAULT_FROM_EMAIL / _NAME; the setup check warns about the address.
-    $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_email', MailerCheck::PLACEHOLDER_SENDER);
-    $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_name', 'Yiggle Hive');
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_email', $config['notifiers']['email']['default_from_email']);
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_name', $config['notifiers']['email']['default_from_name']);
     $builder->setParameter('yiggle_hive.mail.footer_text', $config['mail']['footer_text']);

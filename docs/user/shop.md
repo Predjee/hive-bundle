@@ -14,7 +14,7 @@ The shop sells the products of the [catalogue](catalog/products.md). A developer
    product costs.
 3. *VAT rate* and *What is it?* only need an answer when the product is not a normal good at the standard rate.
 
-Prices are with VAT, unless the [shop settings](shop-settings.md) say that you sell to businesses only. Change many
+Prices are with VAT, unless the [business settings](shop-settings.md) say that you sell to businesses only. Change many
 prices at once with *Change products* or the [import file](catalog/import-export.md).
 
 When you lower a price, visitors see the lowest price of the 30 days before beside the new one. The shop works it out;
@@ -38,7 +38,7 @@ A cart holds at most 50 different products, and 999 units of each.
 
 1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
    address, *Deliver to another address*, delivery, remarks and the terms. Who you sell to, in the
-   [shop settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
+   [business settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
 2. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
    remove questions like on any form.
 3. On *Payment*, choose how visitors pay. The currency has to be the shop's.

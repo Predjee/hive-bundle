@@ -49,7 +49,7 @@ A billing country alone does not prove where a consumer of an electronic service
 art. 24b), so outside the EU something digital and an online event keep the seller's VAT unless the seller is
 registered in the customer's country.
 
-The EU threshold is the seller's answer in the shop settings, read by the EU regime only: more
+The EU threshold is the seller's answer in the business settings, read by the EU regime only: more
 than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.
 The bundle does not count it. The countries outside the EU where the seller is registered for VAT come from
 `SellerTaxProfileInterface::registrations()` (ADR 028); a consumer or business there buying something digital
@@ -68,7 +68,7 @@ The rounding is the same for every decision: per line, half up to whole minor un
   current by bundle releases. `reduced` is a country's higher reduced rate, `reduced_2` its lower one.
   `config/tax/rates-outside-eu.php` holds the United Kingdom, Norway and Switzerland in the same shape.
 - **Administrator rates** in `hive_tax_rates`, in parts per million (`rate_ppm`), for the seller's country anywhere:
-  a rate with a start date from today on, added in the shop settings. They
+  a rate with a start date from today on, added in the business settings. They
   are never changed, and once in force never deleted; a correction is a new entry. An entry that has not started yet
   may be removed.
 
@@ -134,7 +134,7 @@ final readonly class SwissVat implements TaxRegimeInterface
 A regime runs on the server only, with answers that passed validation. Exempt lines and a seller who charges no tax
 never reach it. `checkTaxId()` returns `null` for a tax id the regime does not know, and `taxIdChangesTax()` says
 whether a business customer's tax id can change the tax, so a form selling to businesses needs a tax id question.
-`taxesPerRegion()` says whether the seller's state or province matters; the shop settings only ask for it then.
+`taxesPerRegion()` says whether the seller's state or province matters; the business settings only ask for it then.
 
 Each decision carries the regime's name of the tax (`TaxDecision::$taxName`: `vat` for `eu_vat`, `tax` otherwise, up to
 30 lowercase letters, digits or `_`). Receipts, mails, invoices and the admin show it through three translation keys in
@@ -152,7 +152,7 @@ yiggle_hive:
 
 The customer side of the question comes from who buys and where, and from the form's answers. Who buys and where
 is the form's own *Payment* tab answer (`PaymentSettings::getBuyers()` and `getSalesRegion()`, null while the form
-follows the shop), else the shop settings. The answers that count come from the fields with a role (`Form\Domain\FieldType\FieldRole`: `billing_country`,
+follows the shop), else the business settings. The answers that count come from the fields with a role (`Form\Domain\FieldType\FieldRole`: `billing_country`,
 `billing_region`, `billing_postal_code`, `company_name`, `tax_id`). A form for consumers never asks as a business and a
 form for the own country never with another country; once a form sells abroad any existing country counts, and the
 regime decides what it changes. Only visible answers count. The order keeps the result as
@@ -164,14 +164,14 @@ The regime of the seller's country reads the tax id: `TaxRegimeInterface::checkT
 writes it with a `TaxIdCheck` (`format_only`, `verified`, `not_registered`, `unavailable`), or null for a number it
 does not know, which the form refuses. `taxIdChangesTax()` says whether a form selling to businesses needs the
 question; a form asks it when the number changes the tax of any kind it sells, and checks it as that kind. `own_rates` takes any number for the invoice. `eu_vat` takes an EU VAT number in the format of the state that
-issued it and, when the shop settings turn on the check, asks the EU VAT register (VIES) for a number of the customer's
+issued it and, when the business settings turn on the check, asks the EU VAT register (VIES) for a number of the customer's
 own country: a fixed European Commission host, a five-second timeout, cached answers and
 `spam_protection.max_vat_checks` checks per IP address. An `unavailable` number is never reverse charged.
 
 ## Who sells
 
-`SellerTaxProfileInterface` answers the country and VAT status an administrator saved in the shop settings (see
-[Shop settings](../../user/shop-settings.md)); until they are saved, a Dutch seller who charges VAT. Alias the
+`SellerTaxProfileInterface` answers the country and VAT status an administrator saved in the business settings (see
+[Business settings](../../user/shop-settings.md)); until they are saved, a Dutch seller who charges VAT. Alias the
 interface to your own service only when the seller follows from something else, such as the webspace:
 
 ```yaml

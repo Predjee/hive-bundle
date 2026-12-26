@@ -1,10 +1,10 @@
 # Payment references
 
 > **Who is this for:** developers who sell where payers refer to an invoice in another way than the bundle ships.
-> **What you will know:** how to add a payment reference scheme and how the shop settings use it.
+> **What you will know:** how to add a payment reference scheme and how the business settings use it.
 
 A customer who pays by bank transfer writes a reference in the payment, so the seller can match the money to the
-invoice. Countries do this differently. The bundle ships three schemes, chosen in *Hive settings > Shop settings > Invoices >
+invoice. Countries do this differently. The bundle ships three schemes, chosen in *Hive settings > Business settings > Invoices >
 Payment reference*:
 
 | Alias | Reference | Example |
@@ -56,8 +56,8 @@ final class NorwegianKid implements PaymentReferenceSchemeInterface
 }
 ```
 
-- `label()` is a translation key in the `admin` domain; it names the scheme in the shop settings.
+- `label()` is a translation key in the `admin` domain; it names the scheme in the business settings.
 - `reference()` throws `\InvalidArgumentException` when an invoice number does not fit the scheme, for example
   too many digits. Choose an invoice number format that fits.
-- The alias is stored in the shop settings: never change it once a shop uses it. Two schemes with one alias fail the
+- The alias is stored in the business settings: never change it once a shop uses it. Two schemes with one alias fail the
   container build.

@@ -120,14 +120,14 @@ yiggle_hive:
           tax_id: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het belastingnummer.'
           billing_country: 'Je verkoopt in het buitenland, maar het formulier heeft geen veld voor het land.'
         shop:
-          missing_details: '{count, plural, one {In de winkelinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de winkelinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
-          rate_missing: 'Er is nog geen {category, select, standard {hoog tarief} reduced {laag tarief} other {tweede laag tarief}} voor jouw land, dus prijzen met dat tarief bevatten geen belasting. Voeg het toe in de winkelinstellingen.'
+          missing_details: '{count, plural, one {In de bedrijfsinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de bedrijfsinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
+          rate_missing: 'Er is nog geen {category, select, standard {hoog tarief} reduced {laag tarief} other {tweede laag tarief}} voor jouw land, dus prijzen met dat tarief bevatten geen belasting. Voeg het toe in de bedrijfsinstellingen.'
           rate_overridden: 'Je rekent voor {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} {rate}%, terwijl het officiële tarief {other}% is.'
           rate_change_overridden: 'Het officiële {category, select, standard {hoge tarief} reduced {lage tarief} other {tweede lage tarief}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
           rate_change_coming: 'Op {date} gaat {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
-          vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
-          official_rates_differ: '{count, plural, one {Eén btw-tarief wijkt} other {# btw-tarieven wijken}} af van de officiële tarieven van de Europese Commissie. Bekijk ze in de winkelinstellingen.'
-          eu_threshold_unanswered: 'Dit formulier verkoopt producten die je opstuurt of iets digitaals. Geef in de winkelinstellingen aan of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen; dat bepaalt welke btw geldt.'
+          vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de bedrijfsinstellingen de controle in het EU-btw-register aan.'
+          official_rates_differ: '{count, plural, one {Eén btw-tarief wijkt} other {# btw-tarieven wijken}} af van de officiële tarieven van de Europese Commissie. Bekijk ze in de bedrijfsinstellingen.'
+          eu_threshold_unanswered: 'Dit formulier verkoopt producten die je opstuurt of iets digitaals. Geef in de bedrijfsinstellingen aan of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen; dat bepaalt welke btw geldt.'
     settings:
       appearance:
         title: Uitstraling
@@ -627,7 +627,7 @@ yiggle_hive:
         house_style: 'Leeg, dus de huisstijl geldt:'
       preview:
         title: Voorbeeld
-        info: 'Hoe de formulieren, de e-mails en, als je site ze gebruikt, de facturen en de catalogus eruitzien met deze keuzes. Een leeg veld houdt de stijl van je website aan.'
+        info: 'Hoe wat bezoekers en klanten zien eruitziet met deze keuzes. Een leeg veld houdt de stijl van je website aan.'
         form: Formulier
         form_heading: Aanmelden
         form_help: 'We sturen de bevestiging naar dit adres.'
@@ -635,9 +635,9 @@ yiggle_hive:
         form_error: 'Vul je e-mailadres in.'
         form_button: 'Volgende stap'
         mail: E-mail
-        mail_heading: 'Bedankt voor je aanmelding'
-        mail_body: 'We hebben je aanmelding ontvangen. Hieronder vind je de gegevens.'
-        mail_link: 'Bekijk je aanmelding'
+        mail_heading: 'Bedankt voor je bericht'
+        mail_body: 'We hebben je inzending ontvangen. Hieronder vind je de gegevens.'
+        mail_link: 'Bekijk je inzending'
         invoice: Factuur
         invoice_heading: Factuur
         invoice_body: 'Factuurnummer, datum en het te betalen bedrag'
@@ -1403,10 +1403,10 @@ yiggle_hive:
       invoices: Facturen
       sales: Verkoop
       discount_codes: 'Kortingscodes'
-      shop_settings: 'Winkelinstellingen'
+      shop_settings: 'Bedrijfsinstellingen'
       invoice_layout: Factuuropmaak
     shop_settings:
-      title: 'Winkelinstellingen'
+      title: 'Bedrijfsinstellingen'
       business:
         title: 'Bedrijfsgegevens'
         info: 'Wie verkoopt: deze gegevens staan op facturen en bonnen.'
@@ -1497,7 +1497,7 @@ yiggle_hive:
         invalid_rate: 'Vul een tarief in van 0 tot 100%, met hoogstens vier decimalen.'
         invalid_date: 'Kies een startdatum vanaf vandaag.'
         load_error: 'De btw-tarieven konden niet worden geladen. Laad de pagina opnieuw.'
-        country_changed: 'Sla de winkelinstellingen op om de btw-tarieven van {country} te zien.'
+        country_changed: 'Sla de bedrijfsinstellingen op om de btw-tarieven van {country} te zien.'
         findings_title: 'Verschillen met de officiële tarieven'
         findings_info: 'De wekelijkse controle heeft je tarieven vergeleken met de officiële tarieven van de Europese Commissie. Controleer een verschil aan de wet voordat je iets wijzigt.'
         finding_add: 'Dit tarief toevoegen'
@@ -1537,8 +1537,8 @@ yiggle_hive:
         tax_rate_date: 'Kies een startdatum vanaf vandaag.'
         tax_rate_in_force: 'Dit tarief geldt al en kan niet worden verwijderd. Voeg in plaats daarvan een nieuw tarief toe vanaf een datum.'
       alert:
-        subject: 'Je winkelinstellingen zijn gewijzigd'
-        body: "Deze winkelinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de winkelinstellingen dan meteen: betalingen en facturen hangen ervan af."
+        subject: 'Je bedrijfsinstellingen zijn gewijzigd'
+        body: "Deze bedrijfsinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de bedrijfsinstellingen dan meteen: betalingen en facturen hangen ervan af."
         settings:
           bankAccount: 'Bankrekening'
           taxNumber: 'Belastingnummer'
@@ -1573,14 +1573,14 @@ yiggle_hive:
       transfer_up_to_info: 'Voor een hoger bedrag moet iemand online betalen. Leeg: geen maximum.'
     customers:
       title: 'Klanten'
-      info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De winkelinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'
+      info: 'Wie er koopt en waar die woont, bepalen welke btw elke klant betaalt. De bedrijfsinstellingen beantwoorden dat voor elk formulier; een formulier kan afwijken.'
       customers: 'Klanten van dit formulier'
-      customers_shop: 'Dezelfde als in de winkelinstellingen'
+      customers_shop: 'Dezelfde als in de bedrijfsinstellingen'
       customers_own: 'Anders voor dit formulier'
       customers_invalid: 'Kies wie er koopt en waar die woont.'
       tax_id_invoice_only: 'Voor wat dit formulier verkoopt, verandert een belastingnummer de belasting niet. Vraag er alleen om als bedrijven het op hun factuur willen.'
       abroad_eu_vat_export: 'Klanten buiten de EU betalen geen btw over producten die je hun opstuurt: dat is export. Bewaar het bewijs dat de producten de EU hebben verlaten. Hun eigen land kan invoerbelasting heffen.'
-      abroad_eu_vat_registration: 'Klanten buiten de EU betalen hierover jouw btw, tenzij je in hun land geregistreerd bent voor btw: kies zulke landen in de winkelinstellingen, dan rekent Yiggle Hive de btw van dat land.'
+      abroad_eu_vat_registration: 'Klanten buiten de EU betalen hierover jouw btw, tenzij je in hun land geregistreerd bent voor btw: kies zulke landen in de bedrijfsinstellingen, dan rekent Yiggle Hive de btw van dat land.'
       abroad_eu_vat_seller_vat: 'Klanten buiten de EU betalen hierover jouw btw. Hun eigen land kan het ook belasten.'
       abroad_own_rates: 'Elke klant betaalt jouw eigen tarief, waar die ook woont. Het land van de klant kan de verkoop ook belasten.'
       buyers: 'Wie koopt er?'
@@ -1591,7 +1591,7 @@ yiggle_hive:
       region_info: 'Met klanten in het buitenland voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke belasting dan geldt, volgt uit wat er verkocht wordt en de belastingregels van jouw land.'
       region_home_country: 'Alleen in mijn eigen land'
       region_abroad: 'Ook in het buitenland'
-      summary: '{own, select, yes {Dit formulier: } other {Zoals de winkel: }}{buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
+      summary: '{own, select, yes {Dit formulier: } other {Zoals bij het bedrijf: }}{buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
     offline_payment:
       done: '%amount% is als betaald gemarkeerd.'
       received: '%amount% is als ontvangen geboekt; er staat nog %open% open.'
@@ -1659,15 +1659,15 @@ yiggle_hive:
         download_e_invoice: 'E-factuur downloaden'
         e_invoice_missing: 'Deze factuur heeft geen e-factuur (UBL), want:'
         e_invoice_gap:
-          seller_address_incomplete: 'Je bedrijfsnaam, straat, postcode en plaats zijn niet allemaal ingevuld onder Verkoop > Winkelinstellingen.'
-          seller_electronic_address_missing: 'Je winkel heeft geen adres voor e-facturen. Vul je KvK- of ondernemingsnummer in onder Verkoop > Winkelinstellingen.'
-          seller_tax_number_missing: 'Je btw-nummer ontbreekt onder Verkoop > Winkelinstellingen.'
+          seller_address_incomplete: 'Je bedrijfsnaam, straat, postcode en plaats zijn niet allemaal ingevuld onder Hive-instellingen > Bedrijfsinstellingen.'
+          seller_electronic_address_missing: 'Je bedrijf heeft geen adres voor e-facturen. Vul je KvK- of ondernemingsnummer in onder Hive-instellingen > Bedrijfsinstellingen.'
+          seller_tax_number_missing: 'Je btw-nummer ontbreekt onder Hive-instellingen > Bedrijfsinstellingen.'
           buyer_address_incomplete: 'Het formulier vroeg niet om de straat, postcode en plaats van de klant.'
           buyer_electronic_address_missing: 'De klant gaf geen btw-nummer op, dus de klant is niet te bereiken.'
           buyer_tax_number_missing: 'Het btw-nummer van de klant ontbreekt, en dat is nodig bij verlegde btw.'
           buyer_reference_missing: 'De factuur heeft geen kenmerk waaraan de klant hem herkent.'
           tax_category_unknown: 'Een regel heeft geen btw-tarief. Stel het in bij het prijsveld, of voor het vaste bedrag op het tabblad Betaling van het formulier.'
-          payment_account_missing: 'De factuur vraagt om betaling, maar je winkel heeft geen bankrekening.'
+          payment_account_missing: 'De factuur vraagt om betaling, maar je bedrijf heeft geen bankrekening.'
         download: Downloaden
         open_submission: 'Inzending openen'
         load_failed: 'Deze factuur kon niet worden geladen. Misschien mag je de inzendingen van het formulier niet bekijken.'
@@ -1694,10 +1694,10 @@ yiggle_hive:
       send_on_payment: 'Als de betaling binnen is'
       send_on_placement: 'Bij de bestelling, te betalen per overboeking'
       payment_term: 'Betaaltermijn in dagen'
-      payment_term_info: 'Leeg laten voor de betaaltermijn uit de winkelinstellingen. Bestellingen die online betaald worden, krijgen hun factuur nog steeds als de betaling binnen is.'
+      payment_term_info: 'Leeg laten voor de betaaltermijn uit de bedrijfsinstellingen. Bestellingen die online betaald worden, krijgen hun factuur nog steeds als de betaling binnen is.'
       payment_term_invalid: 'Kies een betaaltermijn van 0 tot 365 dagen, of laat het veld leeg.'
       blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
-      blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
+      blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de bedrijfsinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} on_placement {Factuur bij de bestelling} other {Geen factuur}}'
       list: 'Facturen en creditnota''s'
@@ -2178,7 +2178,7 @@ yiggle_hive:
         hint: 'Wat er nog moet gebeuren voor e-mail, facturen en e-facturen goed werken. Wordt elke 5 minuten bekeken. Voor de beheerder van de site: yiggle:hive:check toont alle controles.'
       tax_rate_check:
         label: 'Controle officiële btw-tarieven'
-        hint: 'Elke week vergeleken met de tarieven van de Europese Commissie. Het aantal is hoeveel tarieven van je winkel afwijken; je ziet ze in de winkelinstellingen. Bij een fout konden de officiële tarieven niet worden gelezen; de volgende controle probeert het opnieuw.'
+        hint: 'Elke week vergeleken met de tarieven van de Europese Commissie. Het aantal is hoeveel van je tarieven afwijken; je ziet ze in de bedrijfsinstellingen. Bij een fout konden de officiële tarieven niet worden gelezen; de volgende controle probeert het opnieuw.'
     throughput:
       title: Doorvoer
       day: 'Afgelopen 24 uur'
@@ -2331,7 +2331,7 @@ yiggle_hive:
       discount_code_series_edit_codes: 'De codes van deze reeks en of elke code al gebruikt is.'
       discount_series_code_edit_details: 'Eén code uit een reeks. Hij volgt de voorwaarden van de reeks; alleen uitzetten kan per code.'
       shop_settings_details: 'Wie verkoopt, de btw die je rekent en hoe facturen genummerd worden, voor elk formulier waarin betaald wordt. Facturen en bonnen nemen deze gegevens over.'
-      shop_settings_activity: 'Wie de winkelinstellingen wijzigde en wanneer.'
+      shop_settings_activity: 'Wie de bedrijfsinstellingen wijzigde en wanneer.'
       house_style_details: 'De kleuren, lettertypes, hoeken en het logo van je formulieren, mails en facturen. Een leeg veld houdt de stijl van je website aan.'
       invoices: 'Alle facturen en creditnota''s, nieuwste eerst, naast de gekozen factuur zoals hij is verstuurd. Filter op wat nog betaald moet worden, op formulier of op datum; download een factuur of ga naar de inzending waar hij bij hoort.'
       invoice_layout: 'Hoe je facturen eruitzien: sleep blokken op de pagina en bekijk een voorbeeld. Een opgeslagen opmaak geldt voor de volgende factuur.'
@@ -2365,7 +2365,7 @@ yiggle_hive:
     open:
       catalog_setup: 'Open de inrichting'
       forms: 'Formulieren bekijken'
-      shop_settings: 'Winkelinstellingen openen'
+      shop_settings: 'Bedrijfsinstellingen openen'
       invoice_layout: 'Factuuropmaak openen'
     load_failed: 'De hulp kon niet worden geladen. Probeer het zo nog eens.'
     topics:
@@ -2678,7 +2678,7 @@ sulu_activity:
     hive_discount_codes: 'Kortingscode'
     hive_discount_code_series: 'Kortingscodereeks'
     hive_failed_messages: 'Mislukt achtergrondbericht'
-    hive_shop_settings: 'Winkelinstellingen'
+    hive_shop_settings: 'Bedrijfsinstellingen'
   description:
     hive_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
@@ -2701,4 +2701,4 @@ sulu_activity:
     hive_failed_messages:
       removed: '{userFullName} heeft het mislukte achtergrondbericht "{resourceTitle}" verwijderd'
     hive_shop_settings:
-      modified: '{userFullName} heeft de winkelinstellingen gewijzigd'
+      modified: '{userFullName} heeft de bedrijfsinstellingen gewijzigd'

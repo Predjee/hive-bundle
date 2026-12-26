@@ -89,7 +89,7 @@ final readonly class AustralianGst implements TaxRegimeInterface
   `Verified` count for a decision.
 - `taxIdChangesTax()` says whether a form selling to businesses needs a tax number question; the *Payment* tab and
   the form's *Overview* follow it.
-- `taxesPerRegion()` says whether the seller's tax depends on their state or province; the shop settings ask for it
+- `taxesPerRegion()` says whether the seller's tax depends on their state or province; the business settings ask for it
   only for a country whose regime returns true. `TaxJurisdiction::$subdivision` then holds the answer.
 
 Add the tax's name in every language you serve, in the `yiggle_hive` domain:
@@ -103,7 +103,7 @@ yiggle_hive:
     number: { gst: ABN }
 ```
 
-The shop settings take the seller's state or province (`TaxJurisdiction::$subdivision`) and customers' billing state
+The business settings take the seller's state or province (`TaxJurisdiction::$subdivision`) and customers' billing state
 and postal code (`TaxAddress`), so a regime that charges per state reads both.
 
 ## A regime backed by an external tax service
@@ -121,5 +121,5 @@ lines with their keys, amounts and `amountIncludesTax`, and turn the answer into
 ## Testing a regime
 
 Unit test the rules with a `TaxTransaction` and `TaxLine`s, and the registration with a functional test that saves the
-shop settings in your country and asks `TaxRegimeInterface::quote()` through the price calculator. Run the bundle's
+business settings in your country and asks `TaxRegimeInterface::quote()` through the price calculator. Run the bundle's
 decision matrix (`tests/Fixtures/tax-decisions.json`) as an example of cases per answer.

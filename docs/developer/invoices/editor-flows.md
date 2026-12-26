@@ -2,8 +2,8 @@
 
 > **Status:** definitions for 0.8, approved 2026-12-16 ([ADR 046](../../adr/046-invoices-get-their-own-context.md)).
 
-The invoice layout is a shop setting: one look for every invoice of the installation. It sits in the shop settings
-menu as **Invoice layout** (*Factuuropmaak*) and needs the shop settings permission: view to look, edit to change.
+The invoice layout is a shop setting: one look for every invoice of the installation. It sits in the business settings
+menu as **Invoice layout** (*Factuuropmaak*) and needs the business settings permission: view to look, edit to change.
 
 ## The screen
 

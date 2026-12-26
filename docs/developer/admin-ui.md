@@ -14,7 +14,7 @@ behind the screen ([ADR 055](../adr/055-four-screen-types-one-action-model.md),
 |---|---|---|---|
 | works through records one by one, and needs what a row cannot show | Workspace | `WorkspaceFrame` | submissions, invoices, discount codes |
 | looks for records to open and manage | List | `ListFrame` | products, categories, catalogue setup |
-| edits one record in sections | Document | `DocumentFrame` | form settings, shop settings, a category |
+| edits one record in sections | Document | `DocumentFrame` | form settings, business settings, a category |
 | arranges parts on a canvas | Builder | `BuilderFrame` | steps and fields, invoice layout |
 | checks what needs attention | Dashboard | `DashboardFrame` | form overview, processing |
 

@@ -17,7 +17,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * @internal
@@ -25,6 +24,11 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 #[AutoconfigureTag('sulu.admin')]
 final class ProcessingAdmin extends Admin
 {
+    /**
+     * Last under Sulu's Settings, with the other technical tools.
+     */
+    private const int POSITION = 100;
+
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
@@ -46,7 +50,7 @@ final class ProcessingAdmin extends Admin
         }
 
         $item = new NavigationItem('yiggle_hive.processing.navigation');
-        $item->setPosition(NavigationPositions::PROCESSING);
+        $item->setPosition(self::POSITION);
         $item->setView(ProcessingAdminKeys::VIEW);
         $navigationItemCollection->get(Admin::SETTINGS_NAVIGATION_ITEM)->addChild($item);
     }

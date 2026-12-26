@@ -29,9 +29,11 @@ final class SliceTestKernel extends Kernel
 
     /**
      * @param list<string> $slices without the core, which is always there
+     * @param list<string> $off    installed and switched off
      */
     public function __construct(
         private readonly array $slices,
+        private readonly array $off = [],
     ) {
         parent::__construct('test', false);
     }
@@ -48,7 +50,7 @@ final class SliceTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/cache/slices_' . implode('_', $this->slices);
+        return sys_get_temp_dir() . '/hive_bundle/cache/slices_' . implode('_', $this->slices) . ($this->off === [] ? '' : '_without_' . implode('_', $this->off));
     }
 
     #[\Override]
@@ -73,6 +75,8 @@ final class SliceTestKernel extends Kernel
         ]);
         $container->loadFromExtension('yiggle_hive', array_fill_keys($this->slices, [
             'enabled' => true,
+        ]) + array_fill_keys($this->off, [
+            'enabled' => false,
         ]));
         foreach (array_filter(self::FROM_SULU, interface_exists(...)) as $port) {
             $container->register($port, $port)->setSynthetic(true)->setPublic(true);

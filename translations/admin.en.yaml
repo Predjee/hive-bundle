@@ -120,14 +120,14 @@ yiggle_hive:
           tax_id: 'You sell to businesses, but the form has no tax number field.'
           billing_country: 'You sell abroad, but the form has no country field.'
         shop:
-          missing_details: '{count, plural, one {The shop settings still lack one business detail for invoices.} other {The shop settings still lack # business details for invoices.}}'
-          rate_missing: 'There is no {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} for your country yet, so prices at it carry no tax. Add it in the shop settings.'
+          missing_details: '{count, plural, one {The business settings still lack one business detail for invoices.} other {The business settings still lack # business details for invoices.}}'
+          rate_missing: 'There is no {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} for your country yet, so prices at it carry no tax. Add it in the business settings.'
           rate_overridden: 'You charge {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} at {rate}%, where the official rate is {other}%.'
           rate_change_overridden: 'The official {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes to {other}% on {date}, but you set {rate}% from then on.'
           rate_change_coming: 'On {date} the {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes from {other}% to {rate}%. This happens by itself.'
-          vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
-          official_rates_differ: '{count, plural, one {One VAT rate differs} other {# VAT rates differ}} from the official rates of the European Commission. Check them in the shop settings.'
-          eu_threshold_unanswered: 'This form sells products you send or something digital. Answer in the shop settings whether you sell more than €10,000 a year to consumers in other EU countries; it decides whose VAT applies.'
+          vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the business settings.'
+          official_rates_differ: '{count, plural, one {One VAT rate differs} other {# VAT rates differ}} from the official rates of the European Commission. Check them in the business settings.'
+          eu_threshold_unanswered: 'This form sells products you send or something digital. Answer in the business settings whether you sell more than €10,000 a year to consumers in other EU countries; it decides whose VAT applies.'
     settings:
       appearance:
         title: Appearance
@@ -627,7 +627,7 @@ yiggle_hive:
         house_style: 'Left empty, so the house style applies:'
       preview:
         title: Preview
-        info: 'How the forms, the emails and, where your site uses them, the invoices and the catalogue look with these choices. An empty field keeps the look your website sets.'
+        info: 'How what visitors and customers see looks with these choices. An empty field keeps the look your website sets.'
         form: Form
         form_heading: 'Sign up'
         form_help: 'We send the confirmation to this address.'
@@ -635,9 +635,9 @@ yiggle_hive:
         form_error: 'Fill in your email address.'
         form_button: 'Next step'
         mail: Email
-        mail_heading: 'Thank you for signing up'
-        mail_body: 'We have received your registration. You find the details below.'
-        mail_link: 'View your registration'
+        mail_heading: 'Thank you for your message'
+        mail_body: 'We have received your submission. You find the details below.'
+        mail_link: 'View your submission'
         invoice: Invoice
         invoice_heading: Invoice
         invoice_body: 'Invoice number, date and the amount to pay'
@@ -1403,10 +1403,10 @@ yiggle_hive:
       invoices: Invoices
       sales: Sales
       discount_codes: 'Discount codes'
-      shop_settings: 'Shop settings'
+      shop_settings: 'Business settings'
       invoice_layout: 'Invoice layout'
     shop_settings:
-      title: 'Shop settings'
+      title: 'Business settings'
       business:
         title: 'Business details'
         info: 'Who sells: these details appear on invoices and receipts.'
@@ -1497,7 +1497,7 @@ yiggle_hive:
         invalid_rate: 'Enter a rate from 0 to 100%, with at most four decimals.'
         invalid_date: 'Choose a start date from today on.'
         load_error: 'The VAT rates could not be loaded. Reload the page.'
-        country_changed: 'Save the shop settings to see the VAT rates of {country}.'
+        country_changed: 'Save the business settings to see the VAT rates of {country}.'
         findings_title: 'Differences with the official rates'
         findings_info: 'The weekly check compared your rates with the official rates of the European Commission. Check a difference against the law before you change anything.'
         finding_add: 'Add this rate'
@@ -1537,8 +1537,8 @@ yiggle_hive:
         tax_rate_date: 'Choose a start date from today on.'
         tax_rate_in_force: 'This rate is in force and cannot be removed. Add a new rate from a date instead.'
       alert:
-        subject: 'Your shop settings have been changed'
-        body: "These shop settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the shop settings right away: payments and invoices depend on them."
+        subject: 'Your business settings have been changed'
+        body: "These business settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the business settings right away: payments and invoices depend on them."
         settings:
           bankAccount: 'Bank account'
           taxNumber: 'Tax number'
@@ -1573,14 +1573,14 @@ yiggle_hive:
       transfer_up_to_info: 'A larger order has to be paid online. Empty: no limit.'
     customers:
       title: 'Customers'
-      info: 'Who buys and where they live decide the VAT each customer pays. The shop settings answer it for every form; a form can differ.'
+      info: 'Who buys and where they live decide the VAT each customer pays. The business settings answer it for every form; a form can differ.'
       customers: 'Customers of this form'
-      customers_shop: 'The same as in the shop settings'
+      customers_shop: 'The same as in the business settings'
       customers_own: 'Different for this form'
       customers_invalid: 'Choose who buys and where they live.'
       tax_id_invoice_only: 'For what this form sells, a tax number does not change the tax. Ask for it only if businesses want it on their invoice.'
       abroad_eu_vat_export: 'Customers outside the EU pay no VAT on products you send them: it is an export. Keep proof that the products left the EU. Their own country may charge import taxes.'
-      abroad_eu_vat_registration: 'Customers outside the EU pay your VAT on this, unless you are registered for VAT in their country: choose such countries in the shop settings and Yiggle Hive charges that country''s VAT instead.'
+      abroad_eu_vat_registration: 'Customers outside the EU pay your VAT on this, unless you are registered for VAT in their country: choose such countries in the business settings and Yiggle Hive charges that country''s VAT instead.'
       abroad_eu_vat_seller_vat: 'Customers outside the EU pay your VAT on this. Their own country may tax it too.'
       abroad_own_rates: 'Every customer pays your own rate, wherever they live. Their own country may tax the sale too.'
       buyers: 'Who buys?'
@@ -1591,7 +1591,7 @@ yiggle_hive:
       region_info: 'With customers abroad, add a Country field used for the billing country. Whose tax applies then follows from what is sold and the tax rules of your country.'
       region_home_country: 'Only in my own country'
       region_abroad: 'Also abroad'
-      summary: '{own, select, yes {This form: } other {As the shop: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+      summary: '{own, select, yes {This form: } other {As the business: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
     offline_payment:
       done: '%amount% is marked as paid.'
       received: '%amount% is recorded as received; %open% is still open.'
@@ -1659,15 +1659,15 @@ yiggle_hive:
         download_e_invoice: 'Download e-invoice'
         e_invoice_missing: 'This invoice has no e-invoice (UBL) because:'
         e_invoice_gap:
-          seller_address_incomplete: 'Your company name, street, postal code and city are not all filled in under Sales > Shop settings.'
-          seller_electronic_address_missing: 'Your shop has no e-invoicing address. Fill in your chamber of commerce or enterprise number under Sales > Shop settings.'
-          seller_tax_number_missing: 'Your VAT number is missing under Sales > Shop settings.'
+          seller_address_incomplete: 'Your company name, street, postal code and city are not all filled in under Hive settings > Business settings.'
+          seller_electronic_address_missing: 'Your business has no e-invoicing address. Fill in your chamber of commerce or enterprise number under Hive settings > Business settings.'
+          seller_tax_number_missing: 'Your VAT number is missing under Hive settings > Business settings.'
           buyer_address_incomplete: 'The customer''s street, postal code and city were not all asked on the form.'
           buyer_electronic_address_missing: 'The customer gave no VAT number, so they cannot be reached.'
           buyer_tax_number_missing: 'The customer''s VAT number is missing, which a reverse-charged invoice needs.'
           buyer_reference_missing: 'The invoice has no reference the customer can match it by.'
           tax_category_unknown: 'A line has no tax rate. Set it on its price field, or for the fixed amount on the form''s Payment tab.'
-          payment_account_missing: 'The invoice asks for payment, but your shop has no bank account.'
+          payment_account_missing: 'The invoice asks for payment, but your business has no bank account.'
         download: Download
         open_submission: 'Open submission'
         load_failed: 'This invoice could not be loaded. You may lack the permission to view the submissions of its form.'
@@ -1694,10 +1694,10 @@ yiggle_hive:
       send_on_payment: 'When the payment comes in'
       send_on_placement: 'When the order is placed, to be paid by transfer'
       payment_term: 'Payment term in days'
-      payment_term_info: 'Leave empty for the payment term in the shop settings. Orders paid online still get their invoice once the payment comes in.'
+      payment_term_info: 'Leave empty for the payment term in the business settings. Orders paid online still get their invoice once the payment comes in.'
       payment_term_invalid: 'Choose a payment term from 0 to 365 days, or leave it empty.'
       blocked: 'An invoice needs your business details. Fill them in first.'
-      blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
+      blocked_ask: 'An invoice needs your business details. Ask someone who may change the business settings to fill them in.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} on_placement {Invoice when the order is placed} other {No invoice}}'
       list: 'Invoices and credit notes'
@@ -2178,7 +2178,7 @@ yiggle_hive:
         hint: 'What still has to happen before emails, invoices and e-invoices work well. Looked at every 5 minutes. For whoever runs the site: yiggle:hive:check shows every check.'
       tax_rate_check:
         label: 'Official VAT rate check'
-        hint: 'Compared every week with the rates of the European Commission. The count is how many rates of your shop differ; you find them in the shop settings. An error means the official rates could not be read; the next check tries again.'
+        hint: 'Compared every week with the rates of the European Commission. The count is how many of your rates differ; you find them in the business settings. An error means the official rates could not be read; the next check tries again.'
     throughput:
       title: Throughput
       day: 'Last 24 hours'
@@ -2331,7 +2331,7 @@ yiggle_hive:
       discount_code_series_edit_codes: 'The codes of this series and whether each has been used.'
       discount_series_code_edit_details: 'One code of a series. It follows the series'' terms; you can only switch it off on its own.'
       shop_settings_details: 'Who sells, the VAT you charge and how invoices are numbered, for every form that takes payment. Invoices and receipts take these details.'
-      shop_settings_activity: 'Who changed the shop settings and when.'
+      shop_settings_activity: 'Who changed the business settings and when.'
       house_style_details: 'The colours, fonts, corners and logo of your forms, mails and invoices. An empty field keeps the look your website sets.'
       invoices: 'Every invoice and credit note, newest first, beside the one you choose as it was sent. Filter by what is still to be paid, by form or by date; download an invoice or go to the submission it belongs to.'
       invoice_layout: 'How your invoices look: drag blocks onto the page and preview them. A saved layout applies to the next invoice.'
@@ -2365,7 +2365,7 @@ yiggle_hive:
     open:
       catalog_setup: 'Open the setup'
       forms: 'Show the forms'
-      shop_settings: 'Open shop settings'
+      shop_settings: 'Open business settings'
       invoice_layout: 'Open invoice layout'
     load_failed: 'The help could not be loaded. Try again in a moment.'
     topics:
@@ -2678,7 +2678,7 @@ sulu_activity:
     hive_discount_codes: 'Discount code'
     hive_discount_code_series: 'Discount code series'
     hive_failed_messages: 'Failed background message'
-    hive_shop_settings: 'Shop settings'
+    hive_shop_settings: 'Business settings'
   description:
     hive_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
@@ -2701,4 +2701,4 @@ sulu_activity:
     hive_failed_messages:
       removed: '{userFullName} has deleted the failed background message "{resourceTitle}"'
     hive_shop_settings:
-      modified: '{userFullName} has changed the shop settings'
+      modified: '{userFullName} has changed the business settings'

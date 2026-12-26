@@ -47,10 +47,17 @@ final class SlicesTest extends TestCase
     #[DataProvider('installations')]
     public function testASiteWorksWithoutTheCodeOfWhatItDoesNotHave(array $slices, array $templates): void
     {
-        exec(implode(' ', array_map(escapeshellarg(...), [\PHP_BINARY, self::ROOT . '/tests/Support/Slice/boot.php', implode(',', $slices), implode(',', $templates)])) . ' 2>&1', $output, $code);
+        self::assertEqualsCanonicalizing(['core', ...$slices], self::boot($slices, $templates));
+    }
 
-        self::assertSame(0, $code, implode("\n", $output));
-        self::assertEqualsCanonicalizing(['core', ...$slices], json_decode((string) end($output), true));
+    /**
+     * @param list<string> $slices
+     * @param list<string> $templates
+     */
+    #[DataProvider('installations')]
+    public function testASiteWorksWithTheOthersSwitchedOff(array $slices, array $templates): void
+    {
+        self::assertEqualsCanonicalizing(['core', ...$slices], self::boot($slices, $templates, 'off'));
     }
 
     public function testASliceNamesOnlyWhatItNeeds(): void
@@ -92,6 +99,18 @@ final class SlicesTest extends TestCase
         }
 
         self::assertSame([], $readers, 'A slice that is off is not loaded, so nobody has to ask; let the slice add what only shows with it.');
+    }
+
+    /**
+     * @param list<string> $slices
+     * @param list<string> $templates
+     */
+    private static function boot(array $slices, array $templates, string $others = 'absent'): mixed
+    {
+        exec(implode(' ', array_map(escapeshellarg(...), [\PHP_BINARY, self::ROOT . '/tests/Support/Slice/boot.php', implode(',', $slices), implode(',', $templates), $others])) . ' 2>&1', $output, $code);
+        self::assertSame(0, $code, implode("\n", $output));
+
+        return json_decode((string) end($output), true);
     }
 
     /**

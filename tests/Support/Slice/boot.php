@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /*
  * Boots a project with only the slices named in argv[1], a comma between them, and none of the others' code, and has Symfony
- * check its services and the templates in the directories named in argv[2]. Prints the slices that are on, as JSON.
+ * check its services and the templates in the directories named in argv[2]. With `off` as argv[3] the others are installed and
+ * switched off. Prints the slices that are on, as JSON.
  */
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -26,14 +27,16 @@ const CONTEXTS = [
 ];
 
 $slices = array_values(array_filter(explode(',', $argv[1] ?? '')));
+$others = array_diff_key(CONTEXTS, array_flip($slices));
+$off = ($argv[3] ?? '') === 'off' ? array_keys($others) : [];
 $absent = [];
-foreach (array_diff_key(CONTEXTS, array_flip($slices)) as $slice => $contexts) {
+foreach ($off === [] ? $others : [] as $slice => $contexts) {
     array_push($absent, 'Yiggle\\Hive\\Slice\\' . ucfirst($slice) . 'Slice', ...array_map(static fn (string $context): string => 'Yiggle\\Hive\\' . $context . '\\', $contexts));
 }
 OnlyInstalled::without($absent);
 
 try {
-    $kernel = new SliceTestKernel($slices);
+    $kernel = new SliceTestKernel($slices, $off);
     new Filesystem()->remove($kernel->getCacheDir());
     $kernel->boot();
 

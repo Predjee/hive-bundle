@@ -43,9 +43,9 @@ view).
    `HelpFactsProviderInterface` reports on; the panel then shows the section overview, the facts where a provider
    has them, and the written topic. A field with money, tax, privacy or legal consequences carries one short line of
    help (`SettingsSectionBuilder::help()`) that says why it matters.
-4. **Navigation by task.** Positions live in `NavigationPositions`:
+4. **Navigation by task.** Each slice places its own items ([ADR 071](071-slices-that-can-be-packages.md)):
    - *Forms*: the forms.
-   - *Sales*: invoices and discount codes.
+   - *Sales*: orders, invoices and discount codes, then what is set up once: the checkout, delivery and withdrawal.
    - *Catalogue*: products, categories, and product types and properties (moved from *Hive settings*).
    - *Hive settings*: shop settings, house style and invoice layout, in that order.
    - *Processing*: under Sulu's *Settings*, for the technical roles that hold its security context.
@@ -78,7 +78,7 @@ view).
 
 ## Affected contexts
 
-`Shared` (frames, `HelpAdmin`, `NavigationPositions`), `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`,
+`Shared` (frames, `HelpAdmin`), `Form`, `Submission`, `Discount`, `Invoicing`, `Ordering`,
 `Catalog`, `Processing`: their admin classes and admin JavaScript.
 
 ## Enforcement

@@ -16,6 +16,11 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
  */
 final class SalesNavigation
 {
+    /**
+     * What comes in every day, so before the catalogue it is sold from.
+     */
+    private const int POSITION = 36;
+
     private function __construct()
     {
     }
@@ -28,7 +33,7 @@ final class SalesNavigation
 
         $sales = new NavigationItem(PaymentAdminKeys::NAVIGATION_SALES);
         $sales->setIcon('su-euro');
-        $sales->setPosition(37);
+        $sales->setPosition(self::POSITION);
         $navigation->add($sales);
 
         return $sales;

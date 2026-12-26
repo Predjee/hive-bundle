@@ -13,7 +13,6 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * Only registered with the catalogue enabled.
@@ -23,6 +22,15 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 #[AutoconfigureTag('sulu.admin')]
 final class CatalogAdmin extends Admin
 {
+    private const int POSITION_PRODUCTS = 10;
+
+    private const int POSITION_CATEGORIES = 20;
+
+    /**
+     * Product types and properties set the catalogue up, so they come after the daily work.
+     */
+    private const int POSITION_SETUP = 30;
+
     private const array CONTEXTS = [
         CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT,
         CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT,
@@ -42,20 +50,20 @@ final class CatalogAdmin extends Admin
     {
         if ($this->can(CatalogAdminKeys::PRODUCTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $products = new NavigationItem(CatalogAdminKeys::NAVIGATION_PRODUCTS);
-            $products->setPosition(NavigationPositions::CATALOG_PRODUCTS);
+            $products->setPosition(self::POSITION_PRODUCTS);
             $products->setView(CatalogAdminKeys::PRODUCTS_LIST_VIEW);
             $products->setChildViews(ProductViews::names());
             CatalogNavigation::in($navigationItemCollection)->addChild($products);
         }
         if ($this->can(CatalogAdminKeys::CATEGORIES_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $categories = new NavigationItem(CatalogAdminKeys::NAVIGATION_CATEGORIES);
-            $categories->setPosition(NavigationPositions::CATALOG_CATEGORIES);
+            $categories->setPosition(self::POSITION_CATEGORIES);
             $categories->setView(CatalogAdminKeys::CATEGORIES_LIST_VIEW);
             CatalogNavigation::in($navigationItemCollection)->addChild($categories);
         }
         if ($this->can(CatalogAdminKeys::SETUP_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $setup = new NavigationItem(CatalogAdminKeys::NAVIGATION_SETUP);
-            $setup->setPosition(NavigationPositions::CATALOG_SETUP);
+            $setup->setPosition(self::POSITION_SETUP);
             $setup->setView(CatalogAdminKeys::SETUP_VIEW);
             $setup->setChildViews(CatalogSetupViews::names());
             CatalogNavigation::in($navigationItemCollection)->addChild($setup);

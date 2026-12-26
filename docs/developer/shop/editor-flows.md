@@ -14,7 +14,7 @@ shop is set up.
 
 ## 1. Open the shop, once
 
-1. *Shop settings* asks what every shop needs: who the seller is, prices with or without VAT, where is sold.
+1. *Business settings* asks what every shop needs: who the seller is, prices with or without VAT, where is sold.
 2. *Shipping*: a method (*Sent by post*), its countries and price, and optionally from which amount it is free; or
    *Pick up*.
 3. *Checkout*: the form that comes with the shop works as it is; the editor adds questions in the form builder.

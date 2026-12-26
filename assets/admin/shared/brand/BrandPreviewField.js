@@ -76,7 +76,7 @@ function BrandPreviewField({ formInspector, schemaOptions }) {
     },
   },
   schemaOptions?.form?.value ? h(FormSample) : null,
-  h(MailSample),
+  schemaOptions?.form?.value ? h(MailSample) : null,
   schemaOptions?.invoices?.value ? h(InvoiceSample) : null,
   schemaOptions?.shop?.value ? h(ShopSample) : null);
 }

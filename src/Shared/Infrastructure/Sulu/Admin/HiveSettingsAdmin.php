@@ -8,7 +8,6 @@ use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Yiggle\Hive\Shared\Application\Admin\HiveAdminKeys;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * *Hive settings*: one menu for everything that sets Yiggle Hive up, apart from Sulu's own *Settings*. It runs before
@@ -19,6 +18,11 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
  */
 final class HiveSettingsAdmin extends Admin
 {
+    /**
+     * After the menus of daily work, before Sulu's own Settings.
+     */
+    private const int POSITION = 90;
+
     #[\Override]
     public static function getPriority(): int
     {
@@ -30,7 +34,7 @@ final class HiveSettingsAdmin extends Admin
     {
         $settings = new NavigationItem(HiveAdminKeys::NAVIGATION_SETTINGS);
         $settings->setIcon('su-cog');
-        $settings->setPosition(NavigationPositions::HIVE_SETTINGS);
+        $settings->setPosition(self::POSITION);
         $navigationItemCollection->add($settings);
     }
 }

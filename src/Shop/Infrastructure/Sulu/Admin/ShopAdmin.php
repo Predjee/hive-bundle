@@ -16,7 +16,6 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View\FormKindViews;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\SalesNavigation;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
@@ -32,6 +31,17 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 #[AutoconfigureTag('sulu.admin')]
 final class ShopAdmin extends Admin
 {
+    /**
+     * First under *Sales*: what a shop does every day; what is set up once comes after the invoices and discount codes.
+     */
+    private const int POSITION_ORDERS = 5;
+
+    private const int POSITION_CHECKOUT = 30;
+
+    private const int POSITION_DELIVERY = 40;
+
+    private const int POSITION_WITHDRAWAL = 50;
+
     public const string NAVIGATION_CHECKOUT = 'yiggle_hive.shop.checkout.navigation';
 
     public const string NAVIGATION_WITHDRAWAL = 'yiggle_hive.shop.withdrawal.navigation';
@@ -57,21 +67,21 @@ final class ShopAdmin extends Admin
     {
         if ($this->canSeeOrders()) {
             $orders = new NavigationItem(ShopAdminKeys::NAVIGATION_ORDERS);
-            $orders->setPosition(NavigationPositions::ORDERS);
+            $orders->setPosition(self::POSITION_ORDERS);
             $orders->setView(ShopAdminKeys::ORDERS_VIEW);
             SalesNavigation::in($navigationItemCollection)->addChild($orders);
         }
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $delivery = new NavigationItem(ShopAdminKeys::NAVIGATION_DELIVERY);
-            $delivery->setPosition(NavigationPositions::DELIVERY);
+            $delivery->setPosition(self::POSITION_DELIVERY);
             $delivery->setView(ShopAdminKeys::DELIVERY_LIST_VIEW);
             SalesNavigation::in($navigationItemCollection)->addChild($delivery);
         }
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
-        self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, NavigationPositions::CHECKOUT);
-        self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, NavigationPositions::WITHDRAWAL);
+        self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, self::POSITION_CHECKOUT);
+        self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, self::POSITION_WITHDRAWAL);
     }
 
     private static function addForms(NavigationItemCollection $navigation, string $kind, string $label, int $position): void

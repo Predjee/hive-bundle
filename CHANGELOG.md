@@ -43,6 +43,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   mail lines and figures, and works without the code of the parts it does not need.
 - A catalogue without a shop no longer shows stock fields, a stock column in files or *Available* to visitors. The
   currency is `catalog.currency`, and what a price looks like belongs to the catalogue. See [UPGRADE](UPGRADE.md).
+- *Shop settings* are now *Business settings*: they are there for every site that takes payments, also without a shop. *Sales* comes before *Catalogue*.
 - What visitors send is a *submission* on every screen, no longer sometimes a registration.
 - *Settings > Processing* says in plain words what each figure means and what to do.
 - The name comes first on a product's page.

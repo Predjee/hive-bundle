@@ -16,7 +16,7 @@ With prices the tab asks **How do visitors pay?**:
 
 - **Themselves, in cash or by bank transfer.** Visitors see the prices and the total, the submission
   completes at once and the inbox, export and mails show the amount. Nothing else needs setting up: no way of paying
-  and no shop settings. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what to
+  and no business settings. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what to
   transfer. Once the money is in, mark it as paid in the inbox (see [below](#payments-in-cash-or-by-transfer));
   *Invoices* appears here too when the site sends invoices.
 - **Online, when they send the form.** Visitors pay through a payment provider before the submission completes.
@@ -41,7 +41,7 @@ a provider is added later; forms saved before 0.7 keep *themselves* until you ch
   the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
-- **Customers:** whether the form sells to the customers of the [shop settings](shop-settings.md#tax) or to its own
+- **Customers:** whether the form sells to the customers of the [business settings](shop-settings.md#tax) or to its own
   (*Who buys?* and *Where are your customers?*). Only shown while you charge tax; see
   [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
 - **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
@@ -49,15 +49,15 @@ a provider is added later; forms saved before 0.7 keep *themselves* until you ch
 
 ## Prices, VAT and currency
 
-While you charge tax (see [Shop settings](shop-settings.md)), every price field has a **Tax rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No tax (exempt)*,
-and *Prices are entered excluding tax*. *Second reduced rate* is offered once your country or your shop settings give it a
-rate (see [Shop settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
+While you charge tax (see [Business settings](shop-settings.md)), every price field has a **Tax rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No tax (exempt)*,
+and *Prices are entered excluding tax*. *Second reduced rate* is offered once your country or your business settings give it a
+rate (see [Business settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
 date without editing them; orders placed earlier keep the VAT they were placed with. The fixed amount on the
 **Payment** tab has the same two settings, below the amount; without a rate it carries no tax.
 
 The bundle ships the EU rates and keeps them current in its releases; your country and whether you charge VAT are set
-in the [Shop settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the
+in the [Business settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the
 dropdown shows.
 
 With rates set, the order summary and the confirmation mail show each customer the prices the way they expect them:
@@ -98,7 +98,7 @@ Three facts decide which VAT each customer pays. None of them is a question on a
   digital and an online event carry your VAT, unless you are registered for VAT in the customer's country, which then
   charges its own VAT on something digital. A seller outside the EU charges their own rate to every customer. A live event
   people follow online is an online event; a recording they watch later is something digital.
-- **Who buys?** and **Where are your customers?** are answered once in the [Shop settings](shop-settings.md#tax), and
+- **Who buys?** and **Where are your customers?** are answered once in the [Business settings](shop-settings.md#tax), and
   every form follows them. A form that sells to other customers chooses *Different for this form* under **Customers**
   on its **Payment** tab and answers both there. Neither shows while you charge no tax.
   - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
@@ -137,7 +137,7 @@ the form has no tax number field." The receipt shows the effect while the visito
 decides when the order is placed, and the order keeps the country and business details the VAT was based on.
 
 In the EU, a VAT number only leads to a reverse charge when it is in the right format, was issued by the customer's billing
-country and what is sold allows one. To also check it in the EU VAT register, turn on the check in the shop settings, see
+country and what is sold allows one. To also check it in the EU VAT register, turn on the check in the business settings, see
 [Checking customers' VAT numbers](shop-settings.md#checking-customers-vat-numbers).
 
 ## Discount codes

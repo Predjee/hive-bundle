@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createForm, expectAccessible, logInToAdmin } from './support.mjs';
 
 // axe on every Yiggle Hive screen: only the part each screen draws itself, marked with data-hive-screen,
-// so findings in Sulu's own chrome do not hide ours. Shop settings need Commerce in the host project.
+// so findings in Sulu's own chrome do not hide ours. Business settings need Commerce in the host project.
 
 const formScreens = [
   ['overview', 'overview', 'overview'],
@@ -40,7 +40,7 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
 
   await page.goto('/admin/#/shop-settings/details?id=shop');
   await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
-  await expectAccessible(page, '[data-hive-screen="settings"]', 'shop settings');
+  await expectAccessible(page, '[data-hive-screen="settings"]', 'business settings');
 
   const id = await createForm(page, 'Browser shop screens', [['About you', 'Full name']]);
   // A form without prices asks no payment questions; the discount screens open on the kind of discount.

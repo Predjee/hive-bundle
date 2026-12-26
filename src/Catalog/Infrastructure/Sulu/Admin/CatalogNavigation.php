@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
-use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
 
 /**
  * The *Catalogue* menu item the catalogue screens hang under; Sulu hides it while it has no screen.
@@ -16,6 +15,11 @@ use Yiggle\Hive\Shared\Application\Admin\NavigationPositions;
  */
 final class CatalogNavigation
 {
+    /**
+     * After what is sold with it, before Sulu's contacts (40).
+     */
+    private const int POSITION = 37;
+
     private function __construct()
     {
     }
@@ -28,7 +32,7 @@ final class CatalogNavigation
 
         $catalog = new NavigationItem(CatalogAdminKeys::NAVIGATION_CATALOG);
         $catalog->setIcon('su-tag');
-        $catalog->setPosition(NavigationPositions::CATALOG);
+        $catalog->setPosition(self::POSITION);
         $navigation->add($catalog);
 
         return $catalog;
