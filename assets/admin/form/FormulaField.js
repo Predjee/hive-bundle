@@ -21,7 +21,9 @@ class FormulaField extends React.Component {
 
   insert(name) {
     const { onChange, onFinish, value } = this.props;
-    const { value: next, cursor } = insertAt(value, `{${name}}`, this.input?.selectionStart, this.input?.selectionEnd);
+    const start = this.input?.selectionStart ?? (value ?? '').length;
+    const space = /[^\s(]$/.test((value ?? '').slice(0, start)) ? ' ' : '';
+    const { value: next, cursor } = insertAt(value, `${space}{${name}}`, start, this.input?.selectionEnd);
     onChange(next);
     onFinish();
     requestAnimationFrame(() => {

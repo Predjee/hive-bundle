@@ -86,7 +86,7 @@ final class RichTextType extends AbstractAttributeType
     #[\Override]
     public function icon(): string
     {
-        return 'su-text';
+        return 'su-align-justify';
     }
 
     /**

@@ -41,7 +41,7 @@ changes only come in a major release and are listed in
   problems overview before saving and a preview as visitors see it.
 - **Work on a form while it is online:** save changes for later, preview them and publish when they are ready. Every version is kept and can be put
   back.
-- **Fields:** text, choices, dates, file uploads, consent, content blocks, hidden values and repeatable groups.
+- **Fields:** text, choices, dates, file uploads, signatures, consent, content blocks, hidden values and repeatable groups.
 - **Calculations:** square metres, nights or the number of packs from earlier answers, with a price per unit.
 - **Go on later:** visitors stop halfway through a long form and go on with a link in a mail, on any device.
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.

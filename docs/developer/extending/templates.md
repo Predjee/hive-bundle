@@ -258,6 +258,10 @@ stay auto-escaped.
 | `choice_input` | `hive-selection-input` |
 | `choice_label` | `hive-selection-label` |
 | `output` | `hive-output` |
+| `signature` | `hive-signature` |
+| `signature_pad` | `hive-signature__pad` |
+| `signature_tools` | `hive-signature__tools` |
+| `signature_done` | `hive-signature__done` |
 | `later` | `hive-later` |
 | `later_row` | `hive-later__row` |
 | `actions` | `hive-actions` |

@@ -159,6 +159,13 @@ yiggle_hive:
       'yes': 'Yes'
       'no': 'No'
   submission:
+    signature:
+      draw: 'Draw your signature here'
+      type: 'Or type your name'
+      clear: 'Clear'
+      upload: 'Choose a photo of your signature.'
+      done: 'You signed this.'
+      again: 'Sign again'
     later:
       action: 'Save and go on later'
       title: 'Go on later'

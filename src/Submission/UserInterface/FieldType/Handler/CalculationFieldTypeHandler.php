@@ -86,7 +86,7 @@ final class CalculationFieldTypeHandler extends AbstractFieldTypeHandler impleme
     #[\Override]
     public function getAdminIcon(): string
     {
-        return 'su-calculator';
+        return 'su-chart';
     }
 
     #[\Override]

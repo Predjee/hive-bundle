@@ -123,6 +123,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Quantity with price | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
 | Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
 | File upload | Attachments, see [File uploads](#file-uploads). |
+| Signature | Drawn with a finger or mouse, or a typed name. Kept as a picture, with the same rules as an upload: only admins open it, and it goes when the submission goes. It shows somebody agreed; it is not a certified digital signature. |
 | Text / image | An explanation or image between fields. Takes no input. *Show only the heading* folds it, to open on a click. |
 | Calculation | A result the site works out from earlier answers, see [Calculations](#calculations). |
 | Hidden value | A value from the page link, or a fixed value, stored without being shown. |

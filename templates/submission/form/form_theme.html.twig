@@ -256,3 +256,38 @@
         {{- form_help(form) -}}
     </div>
 {%- endblock -%}
+
+{#- A pad to draw on or a name to type, both put as a picture in the file input that is there without the script. -#}
+{%- block hive_signature_row -%}
+    <div class="{{ hive_class('field', hive_class('signature') ~ ' ' ~ block('hive_width')) }}"{{ block('hive_condition_row_attributes') }}>
+        {{- form_label(form) -}}
+        <div class="{{ hive_class('control') }}">
+            {%- if files|length > 0 -%}
+                {%- do form.upload.setRendered() -%}
+                <input type="hidden" name="{{ kept_name }}" value="{{ files|first.id }}"{% if disabled %} disabled{% endif %}>
+                <p class="{{ hive_class('signature_done') }}">{{ 'yiggle_hive.submission.signature.done'|trans }}</p>
+                <label class="{{ hive_class('file_remove') }}">
+                    <input type="checkbox" name="{{ remove_name }}" value="{{ files|first.id }}"{% if disabled %} disabled{% endif %}>
+                    {{ 'yiggle_hive.submission.signature.again'|trans }}
+                </label>
+            {%- else -%}
+                <div data-controller="yiggle--hive-bundle--signature">
+                    <div data-yiggle--hive-bundle--signature-target="pad" hidden>
+                        <canvas class="{{ hive_class('signature_pad') }}" data-yiggle--hive-bundle--signature-target="canvas" aria-label="{{ 'yiggle_hive.submission.signature.draw'|trans }}" role="img"></canvas>
+                        <div class="{{ hive_class('signature_tools') }}">
+                            <label class="{{ hive_class('label') }}" for="{{ id }}_name">{{ 'yiggle_hive.submission.signature.type'|trans }}</label>
+                            <input class="{{ hive_class('input') }}" id="{{ id }}_name" type="text" maxlength="80" autocomplete="name" data-yiggle--hive-bundle--signature-target="name" data-action="input->yiggle--hive-bundle--signature#type">
+                            <button class="{{ hive_class('button_secondary') }}" type="button" data-action="yiggle--hive-bundle--signature#clear">{{ 'yiggle_hive.submission.signature.clear'|trans }}</button>
+                        </div>
+                    </div>
+                    <div data-yiggle--hive-bundle--signature-target="file">
+                        <p>{{ 'yiggle_hive.submission.signature.upload'|trans }}</p>
+                        {{- form_widget(form.upload) -}}
+                    </div>
+                </div>
+            {%- endif -%}
+        </div>
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
+    </div>
+{%- endblock -%}

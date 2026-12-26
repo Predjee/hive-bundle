@@ -508,6 +508,7 @@ yiggle_hive:
         hidden: 'Hidden value'
         known_answer: 'What we already know'
         calculation: 'Calculation'
+        signature: 'Signature'
       text:
         placeholder: Placeholder
         help: 'Help text'

@@ -97,7 +97,7 @@ final class ChoicesType extends AbstractAttributeType
     #[\Override]
     public function icon(): string
     {
-        return 'su-check-square';
+        return 'su-check-circle';
     }
 
     #[\Override]

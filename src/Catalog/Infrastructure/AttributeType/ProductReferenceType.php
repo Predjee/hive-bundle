@@ -140,7 +140,7 @@ final class ProductReferenceType extends AbstractAttributeType
     #[\Override]
     public function icon(): string
     {
-        return 'su-shop';
+        return 'su-th-large';
     }
 
     #[\Override]

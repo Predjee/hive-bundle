@@ -8,6 +8,7 @@ use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -60,6 +61,23 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         self::assertSame('application/pdf', $files[0]->mimeType);
         self::assertTrue($this->filesystem()->fileExists('submissions/' . $submission->getUuid() . '/' . $files[0]->id));
         self::assertFalse($this->filesystem()->fileExists('tmp/' . $files[0]->id));
+    }
+
+    public function testASignatureIsKeptAsAPicture(): void
+    {
+        $form = $this->em->find(Form::class, 'uploads');
+        self::assertNotNull($form);
+        $form->formSteps()->ordered()[0]->getStepFields()[0]->getField()->changeType(CoreFieldType::SIGNATURE);
+        $this->em->flush();
+        $picture = \dirname($this->pdf) . '/signature.png';
+        file_put_contents($picture, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true));
+
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->pdf);
+        self::assertStringContainsString('not an allowed file type', $crawler->filter('.hive-signature')->text(), 'Only a picture is a signature.');
+        $crawler = $this->next($crawler, $picture);
+        self::assertCount(1, $crawler->filter('input[name="hive_flow[contact][name]"]'));
+        $this->client->submit($crawler->filter('button[name$="[back]"]')->form());
+        self::assertSelectorTextContains('.hive-signature__done', 'You signed this.');
     }
 
     public function testContentDecidesTheTypeNotTheExtension(): void

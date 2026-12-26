@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Export;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
@@ -24,7 +25,7 @@ final readonly class ExportFieldCells
 {
     private const string REPEATABLE_GROUP = 'repeatable_group';
 
-    private const string FILE_UPLOAD = 'file_upload';
+    private const array FILES = [CoreFieldType::FILE_UPLOAD, CoreFieldType::SIGNATURE];
 
     /**
      * @param \Closure(string): string $trans translates a key of the export's translation domain
@@ -75,7 +76,7 @@ final readonly class ExportFieldCells
      */
     public function answer(FieldDefinition $column, Answer $answer, SubmissionInterface $submission): array
     {
-        if ($answer->field->type === self::FILE_UPLOAD) {
+        if (\in_array($answer->field->type, self::FILES, true)) {
             return [
                 self::label($column) => implode(', ', array_map(
                     fn (FileReference $file): string => trim($file->name . ' ' . ($this->downloads?->generate($submission->getUuid(), $file->id) ?? '')),

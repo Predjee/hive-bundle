@@ -508,6 +508,7 @@ yiggle_hive:
         hidden: 'Verborgen waarde'
         known_answer: 'Wat we al weten'
         calculation: 'Berekening'
+        signature: 'Handtekening'
       text:
         placeholder: Placeholder
         help: Helptekst

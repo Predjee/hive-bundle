@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
- * `label` is a translation key (domain `admin`), `icon` a Sulu icon such as `su-shop`, and `position` its place among
+ * `label` is a translation key (domain `admin`), `icon` a Sulu icon such as `su-storage`, and `position` its place among
  * Sulu's top-level items. Without `inMenu` the kind has its list, and your own Sulu admin puts the item where it fits.
  * `emptyTitle` and `emptyText` are translation keys too: what the list says while there is none, and why to add one.
  *

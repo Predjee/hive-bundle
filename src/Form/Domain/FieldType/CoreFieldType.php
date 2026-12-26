@@ -45,6 +45,8 @@ final class CoreFieldType
 
     public const string REPEATABLE_GROUP = 'repeatable_group';
 
+    public const string SIGNATURE = 'signature';
+
     public const string TEL = 'tel';
 
     public const string TEXT = 'text';

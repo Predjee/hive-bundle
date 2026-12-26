@@ -440,7 +440,8 @@
         "hive_repeatable_row",
         "hive_content_block_row",
         "hive_content_block_body",
-        "hive_file_upload_row"
+        "hive_file_upload_row",
+        "hive_signature_row"
     ],
     "submission/mail/later.html.twig": [
         "hive_mail_header",

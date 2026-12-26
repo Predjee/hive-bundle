@@ -159,6 +159,13 @@ yiggle_hive:
       'yes': Ja
       'no': Nee
   submission:
+    signature:
+      draw: 'Teken hier je handtekening'
+      type: 'Of typ je naam'
+      clear: 'Wissen'
+      upload: 'Kies een foto van je handtekening.'
+      done: 'Je hebt getekend.'
+      again: 'Opnieuw tekenen'
     later:
       action: 'Opslaan en later verdergaan'
       title: 'Later verdergaan'

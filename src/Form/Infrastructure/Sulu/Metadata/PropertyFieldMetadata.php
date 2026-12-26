@@ -39,6 +39,9 @@ final readonly class PropertyFieldMetadata
             $field->setLabel($label, $locale);
         }
 
+        if (isset($config['meta']['info_text'])) {
+            $field->setDescription($this->translator->trans($config['meta']['info_text'], [], 'admin', $locale), $locale);
+        }
         if (isset($config['visibleCondition'])) {
             $field->setVisibleCondition((string) $config['visibleCondition']);
         }

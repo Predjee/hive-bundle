@@ -31,6 +31,11 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "signature": {
+        "main": "controllers/submission/signature_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "repeatable": {
         "main": "controllers/submission/repeatable_controller.js",
         "name": "hive-repeatable",
