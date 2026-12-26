@@ -16,7 +16,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\RejectedCatalogChange;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -26,6 +25,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\CreateDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\DeliveryMethodInput;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\DeliveryMethodNotFound;
+use Yiggle\Hive\Shop\Application\Admin\Delivery\DeliveryMethodRow;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\ModifyDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\Delivery\RemoveDeliveryMethodMessage;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
@@ -49,7 +49,7 @@ final class DeliveryMethodAdminController
 
     public function __construct(
         private readonly DeliveryMethodRepositoryInterface $methods,
-        private readonly TranslatorInterface $translator,
+        private readonly DeliveryMethodRow $rows,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -61,13 +61,7 @@ final class DeliveryMethodAdminController
     public function list(Request $request): JsonResponse
     {
         $locale = self::locale($request);
-        $rows = array_map(fn (DeliveryMethod $method): array => [
-            'id' => $method->getId(),
-            'name' => $method->getNames()->shownIn($locale),
-            'way' => $this->translator->trans('yiggle_hive.shop.delivery.way.' . $method->getWay()->value, [], 'admin', $request->getLocale()),
-            'active' => $method->isActive(),
-            'beforePayment' => $method->isBeforePayment(),
-        ], $this->methods->all());
+        $rows = array_map(fn (DeliveryMethod $method): array => $this->rows->of($method, $locale, $request->getLocale()), $this->methods->all());
 
         return new JsonResponse([
             '_embedded' => [
@@ -152,7 +146,8 @@ final class DeliveryMethodAdminController
             'way' => $method->getWay()->value,
             'active' => $method->isActive(),
             'position' => $method->getPosition(),
-            'taxCategory' => $method->getTaxCategory()->value ?? '',
+            'taxCategory' => $method->getTaxCategory()->value ?? ShopAdminKeys::DELIVERY_TAX_AS_GOODS,
+            'beforePayment' => $method->isBeforePayment(),
             'currency' => $currency->code,
             'rates' => array_map(static fn (DeliveryRate $rate): array => [
                 'type' => 'rate',

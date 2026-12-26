@@ -224,4 +224,10 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
             ->where('IDENTITY(submission.form) = :form')
             ->setParameter('form', $formUuid);
     }
+
+    #[\Override]
+    public function lastSequence(string $series, int $year): int
+    {
+        return new InvoiceNumberSequence($this->em->getConnection())->last($series, $year);
+    }
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { invoiceNumber } from '../../assets/admin/ordering/invoiceNumber.js';
+import { invoiceNumber, nextInvoiceNumber } from '../../assets/admin/ordering/invoiceNumber.js';
 
 // Same cases as InvoiceNumberFormatTest, so the preview shows what the server stores.
 test('the number is the prefix, the year and the padded running number', () => {
@@ -15,4 +15,12 @@ test('a format the server refuses has no preview', () => {
   assert.equal(invoiceNumber({ prefix: '', withYear: true, digits: 2 }, 1, 2027), null);
   assert.equal(invoiceNumber({ prefix: '', withYear: true, digits: 9 }, 1, 2027), null);
   assert.equal(invoiceNumber({ prefix: '', withYear: true, digits: 'five' }, 1, 2027), null);
+});
+
+test('the next number goes on from the last one, with a count of its own per year', () => {
+  const data = { invoicePrefix: 'INV-', invoiceNumberDigits: 4, nextInvoice: { perYear: 29, always: 3 } };
+
+  assert.equal(nextInvoiceNumber({ ...data, invoiceNumberWithYear: true }, 2027), 'INV-2027-0029');
+  assert.equal(nextInvoiceNumber({ ...data, invoiceNumberWithYear: false }, 2027), 'INV-0003');
+  assert.equal(nextInvoiceNumber({ invoiceNumberDigits: 4, invoiceNumberWithYear: true }, 2027), '2027-0001');
 });

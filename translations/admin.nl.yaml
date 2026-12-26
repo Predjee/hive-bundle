@@ -10,6 +10,10 @@ yiggle_hive:
       yes: 'Ja'
       no: 'Nee'
       group: 'Hive: in een groep contacten'
+  records:
+    search: 'Zoeken'
+    empty_search: 'Niets past bij “{search}”.'
+    show_all: 'Alles tonen'
   navigation:
     settings: 'Hive-instellingen'
   form:
@@ -740,7 +744,7 @@ yiggle_hive:
       paid_twice: 'Twee keer betaald'
       paid_after_cancelling: 'Betaald na annuleren'
       row_reference: 'Inzending %reference%'
-      pick_someone: 'Kies links iemand om de antwoorden te zien.'
+      pick_someone: 'Kies iemand om de antwoorden te zien.'
       download_list: 'Lijst downloaden'
       empty:
         nobody: 'Nog niemand heeft dit formulier ingevuld.'
@@ -1214,10 +1218,7 @@ yiggle_hive:
       column:
         translatable: 'Per taal'
         filterable: 'Filterbaar'
-      search: Zoeken
       search_placeholder: 'Naam'
-      empty_search: 'Niets past bij “{search}”.'
-      show_all: 'Alles tonen'
       properties_count_text: '{count, plural, one {# eigenschap} other {# eigenschappen}}'
       varies_in_text: 'varieert in {properties}'
       list:
@@ -1656,7 +1657,7 @@ yiggle_hive:
       search_placeholder: 'Nummer of klant'
       chips: Toon
       pane: Factuur
-      pick_one: 'Kies links een factuur om hem te zien zoals hij is verstuurd.'
+      pick_one: 'Kies een factuur om hem te zien zoals hij is verstuurd.'
       show_all: 'Alle facturen tonen'
       empty_search: 'Geen factuur of creditnota past bij “{search}”.'
       empty_filters: 'Geen factuur of creditnota past bij deze filters.'
@@ -1959,7 +1960,7 @@ yiggle_hive:
       search_placeholder: 'Code of naam'
       chips: Toon
       pane: Kortingscode
-      pick_one: 'Kies links een code of reeks om te zien hoe hij wordt gebruikt.'
+      pick_one: 'Kies een code of reeks om te zien hoe hij wordt gebruikt.'
       show_all: 'Alle kortingscodes tonen'
       empty_search: 'Geen code of reeks past bij “{search}”.'
       empty_chip:
@@ -2401,7 +2402,7 @@ yiggle_hive:
         info: 'Wie ja zei en dat niet introk.'
       people:
         tab: 'Wie erin zit'
-        now: 'Mensen nu'
+        count: '{count, plural, =0 {Nu niemand} one {Nu # persoon} other {Nu # mensen}}'
         name: 'Naam'
         email: 'E-mailadres'
         may_be_mailed: 'Mag mailings krijgen'
@@ -2523,6 +2524,10 @@ yiggle_hive:
         send: 'Versturen'
         pick_up: 'Afhalen'
       active: 'Aan'
+      inactive: 'Uit'
+      row_cost: '{countries} {price}'
+      row_cost_free_from: '{countries} {price}, gratis vanaf {free}'
+      row_everywhere: 'Elk ander land'
       rates: 'Wat het kost'
       rates_info: 'Eén prijs per groep landen. Een land zonder prijs is niet te kiezen.'
       add_rate: 'Prijs toevoegen'

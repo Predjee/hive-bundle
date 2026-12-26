@@ -151,4 +151,10 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
 
         return $invoice;
     }
+
+    #[\Override]
+    public function lastSequence(string $series, int $year): int
+    {
+        return 0;
+    }
 }

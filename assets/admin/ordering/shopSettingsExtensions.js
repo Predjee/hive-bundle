@@ -1,7 +1,7 @@
 // The sentences of ShopSettingsSummaries while typing, *Needs attention* while a form sends invoices that lack business
 // details, and a note on every setting whose change is reported to the invoice address
 // (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests cover it.
-import { invoiceNumber } from './invoiceNumber.js';
+import { nextInvoiceNumber } from './invoiceNumber.js';
 
 const KEY = 'yiggle_hive.commerce.shop_settings.';
 const CHARGED = 'charged';
@@ -42,11 +42,7 @@ export const needsThresholdAnswer = (data) => data.taxStatus === CHARGED && data
   && (data.euThreshold === null || data.euThreshold === undefined);
 
 export function invoicesSummary(data, server, year = new Date().getFullYear()) {
-  const number = invoiceNumber({
-    prefix: data.invoicePrefix ?? '',
-    withYear: data.invoiceNumberWithYear === true,
-    digits: data.invoiceNumberDigits,
-  }, 1, year);
+  const number = nextInvoiceNumber(data, year);
 
   return number === null ? null : { key: `${KEY}invoices.summary`, parameters: { number } };
 }

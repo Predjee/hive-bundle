@@ -123,12 +123,15 @@ final class DeliveryFunctionalTest extends ShopFunctionalTestCase
         $this->client->jsonRequest('PUT', self::API . '/' . $id . '?locale=nl', [
             'name' => 'Thuisbezorgd',
             'active' => false,
+            'beforePayment' => true,
         ]);
         self::assertResponseIsSuccessful();
         $this->client->request('GET', self::API . '/' . $id . '?locale=en');
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
-        self::assertSame(['Home delivery', false, '4.95', '50.00'], [$data['name'], $data['active'], $data['rates'][0]['price'], $data['rates'][0]['freeFrom']]);
+        self::assertSame(['Home delivery', false, true, 'as_goods', '4.95', '50.00'], [$data['name'], $data['active'], $data['beforePayment'], $data['taxCategory'], $data['rates'][0]['price'], $data['rates'][0]['freeFrom']]);
+        $this->client->request('GET', self::API . '?locale=en');
+        self::assertStringContainsString('"label":"Home delivery","sub":"Send \u00b7 Netherlands \u20ac4.95, free from \u20ac50.00","badges":[{"tone":"neutral","text":"Off"}]', (string) $this->client->getResponse()->getContent());
         $this->client->request('DELETE', self::API . '/' . $id);
         self::assertResponseStatusCodeSame(204);
     }

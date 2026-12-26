@@ -28,7 +28,7 @@ export default class OpeningSelection {
     return `${this.idPrefix}-option-${id}`;
   }
 
-  select(id) {
+  choose(id) {
     if (id !== null) {
       this.open(id);
     }

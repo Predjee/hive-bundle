@@ -2,6 +2,7 @@ import { blockPreviewTransformerRegistry, fieldRegistry, viewRegistry } from 'su
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import StepsBuilder from './builder/StepsBuilder';
 import ConditionBlockPreviewTransformer from './ConditionBlockPreviewTransformer';
+import MoneyBlockPreviewTransformer from './MoneyBlockPreviewTransformer';
 import ConditionBuilder from './ConditionBuilder';
 import FormPreviewToolbarAction from './FormPreviewToolbarAction';
 import MoneySetting from './builder/MoneySetting';
@@ -26,6 +27,7 @@ export function registerForm() {
   viewRegistry.add('yiggle_hive.forms_workspace', FormsView);
   formToolbarActionRegistry.add('yiggle_hive.form_preview', FormPreviewToolbarAction);
   blockPreviewTransformerRegistry.add('hive_condition', new ConditionBlockPreviewTransformer(), 2048);
+  blockPreviewTransformerRegistry.add('hive_money', new MoneyBlockPreviewTransformer(), 512);
   Object.entries(FORM_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => {
     settingsSectionRegistry.add(sectionKey, sectionKey === 'form.registering'
       ? { ...extension, addons: { maxRegistrations: PlacesLine } }

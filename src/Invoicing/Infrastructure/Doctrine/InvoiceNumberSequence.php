@@ -62,6 +62,11 @@ final readonly class InvoiceNumberSequence
             throw new \LogicException(\sprintf('The invoice number series "%s" for %d is not prepared.', $series, $year));
         }
 
+        return $this->last($series, $year);
+    }
+
+    public function last(string $series, int $year): int
+    {
         return (int) $this->connection->fetchOne(
             'SELECT last_number FROM hive_invoice_sequences WHERE series = ? AND number_year = ?',
             [$series, $year],

@@ -33,6 +33,11 @@ final class HiveAdminKeys
 
     public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
+    /**
+     * A short list whose rows open a record, see RecordList.
+     */
+    public const string RECORD_LIST_VIEW_TYPE = 'yiggle_hive.record_list';
+
     private function __construct()
     {
     }

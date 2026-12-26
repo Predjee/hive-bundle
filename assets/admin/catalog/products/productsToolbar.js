@@ -1,13 +1,7 @@
 import { translate } from 'sulu-admin-bundle/utils';
+import { localeChoice } from '../../shared/localeChoice';
 
 const t = (key) => translate(`yiggle_hive.catalog.${key}`);
-
-/** The content language choice of a catalogue workspace, when the site has more than one. */
-export function localeChoice(locales, value, onChange) {
-  const options = Array.isArray(locales) ? locales : [];
-
-  return options.length > 1 ? { value, onChange, options: options.map((locale) => ({ value: locale, label: locale })) } : undefined;
-}
 
 /**
  * The product workspace's toolbar, called on the view: the content language, then add, change many, import and

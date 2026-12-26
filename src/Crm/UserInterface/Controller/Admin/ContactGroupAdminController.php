@@ -55,7 +55,7 @@ final class ContactGroupAdminController
     {
         $rows = array_map(fn (ContactGroup $group): array => [
             'id' => $group->getId(),
-            'name' => $group->getName(),
+            'label' => $group->getName(),
             'people' => \count($this->members->of($group)),
         ], $this->groups->all());
 

@@ -1,20 +1,14 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { invoiceNumber } from './invoiceNumber';
+import { nextInvoiceNumber } from './invoiceNumber';
 import classes from './InvoiceNumberPreviewField.scss';
+
+const FIELDS = ['invoicePrefix', 'invoiceNumberWithYear', 'invoiceNumberDigits', 'nextInvoice'];
 
 function InvoiceNumberPreviewField({ formInspector }) {
   const value = (path) => formInspector?.getValueByPath(`/${path}`);
-  const number = invoiceNumber(
-    {
-      prefix: value('invoicePrefix') ?? '',
-      withYear: value('invoiceNumberWithYear') === true,
-      digits: value('invoiceNumberDigits'),
-    },
-    1,
-    new Date().getFullYear(),
-  );
+  const number = nextInvoiceNumber(Object.fromEntries(FIELDS.map((name) => [name, value(name)])));
 
   return React.createElement(
     'p',

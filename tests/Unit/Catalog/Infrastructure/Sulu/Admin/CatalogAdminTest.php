@@ -108,7 +108,7 @@ final class CatalogAdminTest extends TestCase
         self::assertSame(CatalogAdminKeys::PRODUCTS_VIEW_TYPE, $views[CatalogAdminKeys::PRODUCTS_LIST_VIEW]->getType());
         self::assertSame(CatalogAdminKeys::CATEGORIES_VIEW_TYPE, $views[CatalogAdminKeys::CATEGORIES_LIST_VIEW]->getType());
         foreach ([CatalogAdminKeys::PRODUCT_TYPES_LIST_VIEW, CatalogAdminKeys::PROPERTIES_LIST_VIEW, CatalogAdminKeys::TABS_LIST_VIEW] as $list) {
-            self::assertSame(CatalogAdminKeys::SETUP_LIST_VIEW_TYPE, $views[$list]->getType(), $list);
+            self::assertSame(HiveAdminKeys::RECORD_LIST_VIEW_TYPE, $views[$list]->getType(), $list);
             self::assertSame($list . '.edit', $views[$list]->getOption('editView'), $list);
         }
         $category = array_map(static fn (ToolbarAction $action): string => $action->getType(), $views[CatalogAdminKeys::CATEGORIES_LIST_VIEW . '.edit.details']->getOption('toolbarActions'));

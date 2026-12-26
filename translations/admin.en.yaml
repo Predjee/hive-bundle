@@ -10,6 +10,10 @@ yiggle_hive:
       yes: 'Yes'
       no: 'No'
       group: 'Hive: in a group of contacts'
+  records:
+    search: 'Search'
+    empty_search: 'Nothing matches “{search}”.'
+    show_all: 'Show all'
   navigation:
     settings: 'Hive settings'
   form:
@@ -740,7 +744,7 @@ yiggle_hive:
       paid_twice: 'Paid twice'
       paid_after_cancelling: 'Paid after cancelling'
       row_reference: 'Submission %reference%'
-      pick_someone: 'Choose someone on the left to see their answers.'
+      pick_someone: 'Choose someone to see their answers.'
       download_list: 'Download list'
       empty:
         nobody: 'Nobody has filled in this form yet.'
@@ -1214,10 +1218,7 @@ yiggle_hive:
       column:
         translatable: 'Per language'
         filterable: 'Filterable'
-      search: Search
       search_placeholder: 'Name'
-      empty_search: 'Nothing matches “{search}”.'
-      show_all: 'Show all'
       properties_count_text: '{count, plural, one {# property} other {# properties}}'
       varies_in_text: 'varies in {properties}'
       list:
@@ -1656,7 +1657,7 @@ yiggle_hive:
       search_placeholder: 'Number or customer'
       chips: 'Show'
       pane: Invoice
-      pick_one: 'Choose an invoice on the left to see it as it was sent.'
+      pick_one: 'Choose an invoice to see it as it was sent.'
       show_all: 'Show all invoices'
       empty_search: 'No invoice or credit note matches “{search}”.'
       empty_filters: 'No invoice or credit note matches these filters.'
@@ -1959,7 +1960,7 @@ yiggle_hive:
       search_placeholder: 'Code or name'
       chips: Show
       pane: 'Discount code'
-      pick_one: 'Choose a code or series on the left to see how it is used.'
+      pick_one: 'Choose a code or series to see how it is used.'
       show_all: 'Show all discount codes'
       empty_search: 'No code or series matches “{search}”.'
       empty_chip:
@@ -2401,7 +2402,7 @@ yiggle_hive:
         info: 'Who said yes and did not take it back.'
       people:
         tab: 'Who is in it'
-        now: 'People now'
+        count: '{count, plural, =0 {Nobody now} one {# person now} other {# people now}}'
         name: 'Name'
         email: 'Email address'
         may_be_mailed: 'May get mailings'
@@ -2523,6 +2524,10 @@ yiggle_hive:
         send: 'Send'
         pick_up: 'Pick up'
       active: 'On'
+      inactive: 'Off'
+      row_cost: '{countries} {price}'
+      row_cost_free_from: '{countries} {price}, free from {free}'
+      row_everywhere: 'Every other country'
       rates: 'What it costs'
       rates_info: 'One price per group of countries. A country without a price cannot be chosen.'
       add_rate: 'Add a price'

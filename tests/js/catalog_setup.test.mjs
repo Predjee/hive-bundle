@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TOP, destinationsOf, subtreeOf } from '../../assets/admin/catalog/categories/categoryOutline.js';
-import { flagsOf, summaryOf } from '../../assets/admin/catalog/setup/setupKinds.js';
+import { flagsOf, setupDescribers, summaryOf } from '../../assets/admin/catalog/setup/setupKinds.js';
+import { describe, describeRecords } from '../../assets/admin/shared/records/recordRows.js';
 
 const ROWS = [
   { id: 'clothing', path: 'Clothing', depth: 0, parentId: null },
@@ -30,4 +31,11 @@ test('each setup list tells its rows in its own words', () => {
   assert.equal(summaryOf('tabs', { properties: 0 }, t), 'properties_count_text {"count":0}');
   assert.deepEqual(flagsOf('properties', { translatable: true, filterable: false }), ['translatable']);
   assert.deepEqual(flagsOf('tabs', { translatable: true }), []);
+});
+
+test('a record is told by its part, or by the server', () => {
+  const row = { id: 1, label: 'Colour', kind: 'Choice', filterable: true, sub: 'from the server' };
+  assert.deepEqual(describe('hive_catalog_properties', row), { title: 'Colour', sub: 'from the server', badges: [] });
+  describeRecords('hive_catalog_properties', setupDescribers((key) => key).hive_catalog_properties);
+  assert.deepEqual(describe('hive_catalog_properties', row), { title: 'Colour', sub: 'Choice', badges: [{ text: 'column.filterable' }] });
 });

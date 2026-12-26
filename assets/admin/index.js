@@ -13,6 +13,7 @@ import { registerPayment } from './payment';
 import { registerProcessing } from './processing';
 import BrandPreviewField from './shared/brand/BrandPreviewField';
 import EmptyStateTableAdapter from './shared/EmptyStateTableAdapter';
+import RecordListView from './shared/records/RecordListView';
 import SaveBarToolbarAction from './shared/settings/SaveBarToolbarAction';
 import SettingsDocument from './shared/settings/SettingsDocument';
 import ViewLinkField from './shared/ViewLinkField';
@@ -23,6 +24,7 @@ import { registerTax } from './tax';
 fieldRegistry.add('hive_view_link', ViewLinkField);
 fieldRegistry.add('hive_brand_preview', BrandPreviewField);
 viewRegistry.add('yiggle_hive.settings_document', SettingsDocument);
+viewRegistry.add('yiggle_hive.record_list', RecordListView);
 formToolbarActionRegistry.add('yiggle_hive.save_bar', SaveBarToolbarAction);
 listAdapterRegistry.add('hive_table', EmptyStateTableAdapter);
 

@@ -38,4 +38,9 @@ interface OrderDocumentsInterface
      * The day the order's invoice asks the money by; null without an invoice that asks for it.
      */
     public function dueDate(OrderInterface $order): ?\DateTimeImmutable;
+
+    /**
+     * The sequence number the next invoice gets, counted per year or not at all; it is not taken yet.
+     */
+    public function nextInvoiceSequence(?int $year): int;
 }

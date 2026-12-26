@@ -8,6 +8,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsConditions;
@@ -25,6 +26,11 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsScreenSection;
 final readonly class SettingsMetadataFactory
 {
     private const string DOMAIN = 'admin';
+
+    /**
+     * What Sulu shows of a closed block.
+     */
+    private const string PREVIEW_TAG = 'sulu.block_preview';
 
     public function __construct(
         private TranslatorInterface $translator,
@@ -106,7 +112,13 @@ final readonly class SettingsMetadataFactory
             $type->setTitle($this->trans($blockType->title(), $locale), $locale);
         }
         foreach ($blockType->fields() as $child) {
-            $type->addItem($this->field($child, $locale));
+            $metadata = $this->field($child, $locale);
+            if ($blockType->shows($child)) {
+                $tag = new TagMetadata();
+                $tag->setName(self::PREVIEW_TAG);
+                $metadata->addTag($tag);
+            }
+            $type->addItem($metadata);
         }
 
         return $type;

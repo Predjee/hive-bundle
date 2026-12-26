@@ -59,4 +59,10 @@ final readonly class InvoiceOrderDocuments implements OrderDocumentsInterface
     {
         return $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY)?->getDueDate();
     }
+
+    #[\Override]
+    public function nextInvoiceSequence(?int $year): int
+    {
+        return $this->invoices->lastSequence(Invoice::SERIES, $year ?? 0) + 1;
+    }
 }

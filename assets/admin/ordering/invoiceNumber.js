@@ -14,3 +14,14 @@ export function invoiceNumber({ prefix = '', withYear = true, digits = 5 }, sequ
 
   return `${text}${withYear ? `${year}-` : ''}${String(sequence).padStart(width, '0')}`;
 }
+
+/** The number the next invoice gets with these settings; a format counted per year has its own count. */
+export function nextInvoiceNumber(data, year = new Date().getFullYear()) {
+  const withYear = data.invoiceNumberWithYear === true;
+
+  return invoiceNumber(
+    { prefix: data.invoicePrefix ?? '', withYear, digits: data.invoiceNumberDigits },
+    (withYear ? data.nextInvoice?.perYear : data.nextInvoice?.always) ?? 1,
+    year,
+  );
+}

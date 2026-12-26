@@ -23,6 +23,11 @@ final class ShopAdminKeys
 
     public const string NAVIGATION_DELIVERY = 'yiggle_hive.shop.delivery.navigation';
 
+    /**
+     * No tax category, so none is stored; Sulu does not show a choice without a name as chosen.
+     */
+    public const string DELIVERY_TAX_AS_GOODS = 'as_goods';
+
     private function __construct()
     {
     }

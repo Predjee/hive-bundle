@@ -9,6 +9,7 @@
 
 .pane {
     min-width: 0;
+    scroll-margin-top: $space-l;
 }
 
 .pane,
@@ -167,6 +168,13 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+}
+
+/* Under the list: high enough to come into view before its record is loaded. */
+@container hive-page (max-width: 900px) {
+    .pane {
+        min-height: 70vh;
+    }
 }
 
 @media (max-width: 899px) {

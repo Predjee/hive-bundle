@@ -5,7 +5,6 @@ import { EMPTY_CHIPS } from '../../assets/admin/shop/orders/orderListState.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { SETUP_KINDS } from '../../assets/admin/catalog/setup/setupKinds.js';
 import { DISCOUNT_KINDS } from '../../assets/admin/discount/discountKinds.js';
 import { FIELD_TYPE_CATEGORIES } from '../../assets/admin/form/builder/builderState.js';
 import { PANEL_TABS, PREVIEW_SOURCES } from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
@@ -21,7 +20,6 @@ const matches = (path, pattern) => [...new Set([...read(path).matchAll(pattern)]
 const enumValues = (path) => matches(path, /case \w+ = '([^']+)';/g);
 const constants = (path) => matches(path, /const string \w+ = '([^']+)';/g);
 const each = (values, key) => values.map(key);
-const SETUP_KIND_NAMES = Object.keys(SETUP_KINDS);
 
 const operators = enumValues('src/Form/Domain/Condition/ConditionOperator.php');
 const mailTypes = [...enumValues('src/Form/Domain/Mail/RegistrationMailType.php'), ...enumValues('src/Payment/Domain/Mail/StatusMailType.php')];
@@ -83,9 +81,7 @@ const BUILT = {
     [...matches('assets/admin/catalog/products/productListState.js', /KNOWN_CHIPS = \[([^\]]+)\]/g)[0].matchAll(/'([a-z_]+)'/g)].map((match) => match[1]),
     (chip) => `yiggle_hive.catalog.product.empty_chip.${chip}`,
   ),
-  'assets/admin/catalog/setup/SetupView.js|`column.${flag}`': each(['translatable', 'filterable'], (flag) => `yiggle_hive.catalog.setup.column.${flag}`),
-  'assets/admin/catalog/setup/SetupView.js|`list.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.list.${kind}`),
-  'assets/admin/catalog/setup/SetupView.js|`empty.${this.kind}`': each(SETUP_KIND_NAMES, (kind) => `yiggle_hive.catalog.setup.empty.${kind}`),
+  'assets/admin/catalog/index.js|`yiggle_hive.catalog.setup.${key}`': ['column.translatable', 'column.filterable', 'properties_count_text', 'varies_in_text'].map((key) => `yiggle_hive.catalog.setup.${key}`),
   'assets/admin/catalog/fields/fieldTexts.js|`new_${kind}`': each(['category', 'choice', 'type'], (kind) => `yiggle_hive.catalog.create.new_${kind}`),
   'assets/admin/catalog/fields/fieldTexts.js|`placeholder_${kind}`': each(['category', 'choice', 'type'], (kind) => `yiggle_hive.catalog.create.placeholder_${kind}`),
   'assets/admin/invoicing/layout/layoutToolbar.js|choice.labelKey': [

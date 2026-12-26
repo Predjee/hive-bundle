@@ -61,7 +61,7 @@ final readonly class TermsFields implements ItemFieldsInterface
             '' => self::LABEL . 'withdrawal_default',
             WithdrawalRight::Allowed->value => self::LABEL . 'withdrawal_allowed',
             WithdrawalRight::Excluded->value => self::LABEL . 'withdrawal_excluded',
-        ])->help(self::LABEL . 'withdrawal_info')->colspan(4);
+        ])->help(self::LABEL . 'withdrawal_info')->colspan(8);
     }
 
     #[\Override]

@@ -3,6 +3,7 @@ import { action, extendObservable } from 'mobx';
 import { debounce, moveSelection, selectionFromAttribute } from './workspaceState';
 
 const NARROW_QUERY = '(max-width: 899px)';
+const CALM_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
  * The chosen row of a workspace, kept in the route attribute `attribute` so Back, a reload and a shared link open the
@@ -58,6 +59,17 @@ export default class WorkspaceSelection {
     this.set({ highlighted: null });
     const { [this.attribute]: selected, ...attributes } = this.router.attributes;
     this.router.redirect(this.router.route.name, id === null ? attributes : { ...attributes, [this.attribute]: id });
+  }
+
+  /** A click on a row; a pane that is under the list instead of beside it comes into view. */
+  choose(id) {
+    this.select(id);
+    window.requestAnimationFrame(() => {
+      const [list, pane] = [this.listRef.current, this.paneRef.current];
+      if (list && pane && pane.getBoundingClientRect().top >= list.getBoundingClientRect().bottom) {
+        pane.scrollIntoView({ block: 'start', behavior: window.matchMedia?.(CALM_QUERY).matches ? 'auto' : 'smooth' });
+      }
+    });
   }
 
   showsPane(hasRows) {

@@ -11,6 +11,8 @@ use Sulu\Bundle\ContactBundle\Admin\ContactAdmin;
 use Yiggle\Hive\Crm\Application\Admin\CrmAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordList;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 
 /**
  * *Contacts > Groups*: the list, what a group asks and who is in it.
@@ -34,17 +36,8 @@ final readonly class ContactGroupViews
 
     public function add(ViewCollection $views, bool $canEdit): void
     {
-        $list = $this->views->createListViewBuilder(CrmAdminKeys::GROUPS_VIEW, self::PATH)
-            ->setResourceKey(CrmAdminKeys::RESOURCE_KEY_GROUPS)
-            ->setListKey(CrmAdminKeys::RESOURCE_KEY_GROUPS)
-            ->setTitle('yiggle_hive.crm.group.navigation')
-            ->addListAdapters([EmptyListState::ADAPTER])
-            ->addAdapterOptions(new EmptyListState('yiggle_hive.crm.group.empty', 'yiggle_hive.crm.group.empty_next')->adapterOptions())
-            ->setEditView(self::EDIT)
-            ->disableSearching()
-            ->disableSelection()
-            ->disableColumnOptions();
-        $views->add($canEdit ? $list->setAddView(self::ADD)->addToolbarActions([new ToolbarAction('sulu_admin.add')]) : $list);
+        $texts = new RecordListTexts('yiggle_hive.crm.group.navigation', 'yiggle_hive.crm.group.empty', 'yiggle_hive.crm.group.empty_next');
+        $views->add(RecordList::of($this->views, CrmAdminKeys::GROUPS_VIEW, self::PATH, CrmAdminKeys::RESOURCE_KEY_GROUPS, $texts, $canEdit));
         $save = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
         $this->form($views, self::ADD, self::PATH . '/add', $save);
         $this->form($views, self::EDIT, self::PATH . '/:id', [

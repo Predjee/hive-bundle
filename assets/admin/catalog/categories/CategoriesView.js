@@ -6,7 +6,7 @@ import { ListFrame } from '../../shared/ui';
 import { OpeningSelection, WorkspaceEmpty, WorkspaceList, WorkspaceRows, emptyStateOf } from '../../shared/workspace';
 import CategoryRow from './CategoryRow';
 import CategoryStore from './CategoryStore';
-import { localeChoice } from '../products/productsToolbar';
+import { localeChoice } from '../../shared/localeChoice';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.catalog.category.${key}`, parameters);

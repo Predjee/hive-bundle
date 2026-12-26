@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
 /**
@@ -28,6 +29,7 @@ final readonly class ShopSettingsSummaries
         private ClockInterface $clock,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
+        private ?OrderDocumentsInterface $documents = null,
     ) {
     }
 
@@ -53,11 +55,19 @@ final readonly class ShopSettingsSummaries
         ];
         if ($this->invoices) {
             $summaries[self::INVOICES] = new SettingsSummary(self::KEY . 'invoices.summary', [
-                'number' => $settings->invoicing()->numberFormat()->format(1, $this->clock->now()),
+                'number' => $this->nextNumber($settings),
             ]);
         }
 
         return $summaries;
+    }
+
+    private function nextNumber(ShopSettings $settings): string
+    {
+        $format = $settings->invoicing()->numberFormat();
+        $now = $this->clock->now();
+
+        return $format->format($this->documents?->nextInvoiceSequence($format->withYear ? (int) $now->format('Y') : null) ?? 1, $now);
     }
 
     /**

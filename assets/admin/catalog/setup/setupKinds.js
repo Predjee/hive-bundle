@@ -1,10 +1,9 @@
 // No React or Sulu, so node tests cover it.
 
-/** The setup's lists by the `kind` their view names: where their rows come from and how a row is told. */
-export const SETUP_KINDS = {
-  'product-types': { endpoint: '/admin/api/hive/catalog/product-types', resourceKey: 'hive_catalog_product_types' },
-  properties: { endpoint: '/admin/api/hive/catalog/properties', resourceKey: 'hive_catalog_properties' },
-  tabs: { endpoint: '/admin/api/hive/catalog/tabs', resourceKey: 'hive_catalog_tabs' },
+const SETUP_KINDS = {
+  hive_catalog_product_types: 'product-types',
+  hive_catalog_properties: 'properties',
+  hive_catalog_tabs: 'tabs',
 };
 
 const nonEmpty = (parts) => parts.filter((part) => typeof part === 'string' && part.trim() !== '').join(' · ') || null;
@@ -27,3 +26,9 @@ export function flagsOf(kind, row) {
 
   return ['translatable', 'filterable'].filter((flag) => row?.[flag] === true);
 }
+
+/** The setup's lists by their resource: `t` translates under `yiggle_hive.catalog.setup`. */
+export const setupDescribers = (t) => Object.fromEntries(Object.entries(SETUP_KINDS).map(([resourceKey, kind]) => [resourceKey, (row) => ({
+  sub: summaryOf(kind, row, t),
+  badges: flagsOf(kind, row).map((flag) => ({ text: t(`column.${flag}`) })),
+})]));

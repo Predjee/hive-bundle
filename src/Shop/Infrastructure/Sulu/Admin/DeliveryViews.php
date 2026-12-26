@@ -8,8 +8,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
-use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordList;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
@@ -33,20 +34,8 @@ final readonly class DeliveryViews
 
     public function add(ViewCollection $views, bool $canEdit): void
     {
-        $locales = $this->locales->all();
-        $list = $this->views->createListViewBuilder(ShopAdminKeys::DELIVERY_LIST_VIEW, self::PATH)
-            ->setResourceKey(ShopAdminKeys::RESOURCE_KEY_DELIVERY)
-            ->setListKey(ShopAdminKeys::RESOURCE_KEY_DELIVERY)
-            ->setTitle(ShopAdminKeys::NAVIGATION_DELIVERY)
-            ->addListAdapters([EmptyListState::ADAPTER])
-            ->addAdapterOptions(new EmptyListState('yiggle_hive.shop.delivery.empty', 'yiggle_hive.shop.delivery.empty_next')->adapterOptions())
-            ->addLocales($locales)
-            ->setDefaultLocale($locales[0])
-            ->setEditView(self::EDIT)
-            ->disableSearching()
-            ->disableSelection()
-            ->disableColumnOptions();
-        $views->add($canEdit ? $list->setAddView(self::ADD)->addToolbarActions([new ToolbarAction('sulu_admin.add')]) : $list);
+        $texts = new RecordListTexts(ShopAdminKeys::NAVIGATION_DELIVERY, 'yiggle_hive.shop.delivery.empty', 'yiggle_hive.shop.delivery.empty_next');
+        $views->add(RecordList::of($this->views, ShopAdminKeys::DELIVERY_LIST_VIEW, '/shop/delivery', ShopAdminKeys::RESOURCE_KEY_DELIVERY, $texts, $canEdit, $this->locales->all()));
         $save = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
         $this->form($views, self::ADD, self::PATH . '/add', $save);
         $this->form($views, self::EDIT, self::PATH . '/:id', $canEdit ? [...$save, new ToolbarAction('sulu_admin.delete')] : []);

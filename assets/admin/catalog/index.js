@@ -1,4 +1,5 @@
 import { blockPreviewTransformerRegistry, fieldRegistry, listFieldTransformerRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
+import { translate } from 'sulu-admin-bundle/utils';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import BulkEditView from './bulk/BulkEditView';
 import CompletenessFieldTransformer from './list/CompletenessFieldTransformer';
@@ -13,7 +14,8 @@ import ProductTypeField from './fields/ProductTypeField';
 import CategoryAddBelowToolbarAction from './categories/CategoryAddBelowToolbarAction';
 import CategoryMoveToolbarAction from './categories/CategoryMoveToolbarAction';
 import ProductsView from './products/ProductsView';
-import SetupView from './setup/SetupView';
+import { describeRecords } from '../shared/records/recordRows';
+import { setupDescribers } from './setup/setupKinds';
 import CopyLanguageToolbarAction from './product/CopyLanguageToolbarAction';
 import CopyProductToolbarAction from './product/CopyProductToolbarAction';
 import VariantTable from './variants/VariantTable';
@@ -35,7 +37,7 @@ export function registerCatalog() {
   viewRegistry.add('yiggle_hive.catalog_import', ImportView);
   viewRegistry.add('yiggle_hive.catalog_products', ProductsView);
   viewRegistry.add('yiggle_hive.catalog_categories', CategoriesView);
-  viewRegistry.add('yiggle_hive.catalog_setup_list', SetupView);
+  Object.entries(setupDescribers((key, parameters) => translate(`yiggle_hive.catalog.setup.${key}`, parameters))).forEach(([resourceKey, describe]) => describeRecords(resourceKey, describe));
   formToolbarActionRegistry.add('yiggle_hive.catalog_copy', CopyProductToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_category_move', CategoryMoveToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.catalog_category_add_below', CategoryAddBelowToolbarAction);

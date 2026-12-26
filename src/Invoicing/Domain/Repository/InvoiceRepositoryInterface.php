@@ -69,4 +69,9 @@ interface InvoiceRepositoryInterface
      * @param \Closure(int): InvoiceInterface $create receives the sequence number
      */
     public function issueNumbered(string $series, int $year, \Closure $create): InvoiceInterface;
+
+    /**
+     * The last number given in a series, 0 as the year when it does not start again each year; 0 before the first.
+     */
+    public function lastSequence(string $series, int $year): int;
 }

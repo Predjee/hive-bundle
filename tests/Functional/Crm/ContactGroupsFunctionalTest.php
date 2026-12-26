@@ -86,7 +86,7 @@ final class ContactGroupsFunctionalTest extends CrmFunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(201);
         $group = $this->json(self::URL)['_embedded']['hive_contact_groups'][0];
-        self::assertSame(['Customers', 0], [$group['name'], $group['people']]);
+        self::assertSame(['Customers', 0], [$group['label'], $group['people']]);
         self::assertSame(['groupBought', 'id', 'name'], array_keys($this->json(self::URL . '/' . $group['id'])));
 
         $this->client->jsonRequest('PUT', self::URL . '/' . $group['id'], [

@@ -27,7 +27,7 @@ function WorkspaceRows({ selection, rows, label, loading, hasPane = false, opens
   }, rows.map((row) => renderRow(row, {
     optionId: selection.optionId(row.id),
     active: row.id === activeId,
-    onSelect: (id) => selection.select(id),
+    onSelect: (id) => selection.choose(id),
   })));
 }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettings;
 
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
@@ -22,6 +23,7 @@ final readonly class ShopSettingsFacts
     public function __construct(
         private FormPaymentSettingsStoreInterface $paymentSettings,
         private TaxQuoter $taxes,
+        private ClockInterface $clock,
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
         private ?OrderDocumentsInterface $documents = null,
@@ -36,6 +38,10 @@ final readonly class ShopSettingsFacts
         return [
             'invoicesEnabled' => $this->invoices,
             'invoicesInUse' => $this->invoices && $this->documents?->anyFormSendsInvoices() === true,
+            'nextInvoice' => [
+                'perYear' => $this->documents?->nextInvoiceSequence((int) $this->clock->now()->format('Y')) ?? 1,
+                'always' => $this->documents?->nextInvoiceSequence(null) ?? 1,
+            ],
             'taxRegime' => $this->taxes->regimeAlias(),
             ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
             ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES => $this->paymentSettings->anyHasOwnBusinessBuyers(),

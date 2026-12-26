@@ -38,6 +38,7 @@ final readonly class DeliveryMethodForm implements AdminFormInterface
             ->help(self::LABEL . 'rates_info')
             ->translatedParam('add_button_text', self::LABEL . 'add_rate')
             ->blockType('rate', self::LABEL . 'rate', static function (SettingsBlockType $rate): void {
+                $rate->preview('countries', 'price');
                 $rate->select('countries', self::LABEL . 'countries')->colspan(12)->help(self::LABEL . 'countries_info')->choicesFrom(DeliveryCountryValuesProvider::class);
                 $rate->field('price', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'price')->colspan(6)->param('currency_field', 'currency');
                 $rate->field('freeFrom', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'free_from')->colspan(6)->param('currency_field', 'currency')->help(self::LABEL . 'free_from_info');

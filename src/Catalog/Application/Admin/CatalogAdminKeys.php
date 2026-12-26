@@ -95,8 +95,6 @@ final class CatalogAdminKeys
 
     public const string CATEGORIES_VIEW_TYPE = 'yiggle_hive.catalog_categories';
 
-    public const string SETUP_LIST_VIEW_TYPE = 'yiggle_hive.catalog_setup_list';
-
     public const string NAVIGATION_PRODUCTS = 'yiggle_hive.catalog.navigation.products';
 
     public const string NAVIGATION_CATEGORIES = 'yiggle_hive.catalog.navigation.categories';

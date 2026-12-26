@@ -10,6 +10,8 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordDocument;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordList;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 
 /**
  * *Settings > Catalogue*: product types, properties and tabs, each a list with its add and edit form, per locale.
@@ -26,6 +28,8 @@ final readonly class CatalogSetupViews
         CatalogAdminKeys::PROPERTIES_LIST_VIEW => [CatalogAdminKeys::RESOURCE_KEY_PROPERTIES, 'properties', 'yiggle_hive.catalog.setup.properties'],
         CatalogAdminKeys::TABS_LIST_VIEW => [CatalogAdminKeys::RESOURCE_KEY_TABS, 'tabs', 'yiggle_hive.catalog.setup.tabs'],
     ];
+
+    private const string TEXTS = 'yiggle_hive.catalog.setup.';
 
     public function __construct(
         private ViewBuilderFactoryInterface $views,
@@ -68,19 +72,13 @@ final readonly class CatalogSetupViews
     }
 
     /**
-     * One of the setup's lists; a row opens its document, and `kind` tells the admin how to describe a row.
+     * One of the setup's lists; a row opens its document.
      */
     private function list(ViewCollection $views, string $list, string $resourceKey, string $path, string $title, bool $canAdd): void
     {
-        $locales = $this->locales->all();
-        $views->add($this->views->createViewBuilder($list, '/' . $path . '/:locale', CatalogAdminKeys::SETUP_LIST_VIEW_TYPE)
+        $texts = new RecordListTexts(self::TEXTS . 'list.' . $path, self::TEXTS . 'empty.' . $path, searchPlaceholder: self::TEXTS . 'search_placeholder');
+        $views->add(RecordList::of($this->views, $list, '/' . $path, $resourceKey, $texts, $canAdd, $this->locales->all())
             ->setOption('tabTitle', $title)
-            ->setOption('resourceKey', $resourceKey)
-            ->setOption('kind', $path)
-            ->setOption('locales', $locales)
-            ->setOption('addView', $canAdd ? $list . '.add' : null)
-            ->setOption('editView', $list . '.edit')
-            ->setAttributeDefault('locale', $locales[0])
             ->setParent(CatalogAdminKeys::SETUP_VIEW));
     }
 
