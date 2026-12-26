@@ -63,7 +63,10 @@ final readonly class ProductTypeDataMapper
             AttributeRole::Description->value => $this->basics->description(...),
             AttributeRole::Image->value => $this->basics->pictures(...),
         ];
-        $roles = [];
+        $goesWith = $productType->withRole(AttributeRole::GoesWith);
+        $roles = $goesWith === null ? [] : [
+            AttributeRole::GoesWith->value => $goesWith,
+        ];
         foreach ($basics as $value => $basic) {
             $role = AttributeRole::from($value);
             $holder = $productType->withRole($role) ?? $basic();

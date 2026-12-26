@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
+use Yiggle\Hive\Shop\Application\Cart\CartOffers;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Delivery\GoodsToSend;
@@ -46,6 +47,7 @@ final class CartPageController extends AbstractController
         private readonly ShownTax $tax,
         private readonly ShopFormsInterface $checkouts,
         private readonly GoodsToSend $goods,
+        private readonly CartOffers $offers,
     ) {
     }
 
@@ -58,6 +60,7 @@ final class CartPageController extends AbstractController
         $cart = $this->carts->of($token, $request->getLocale());
         $response = $this->render(self::TEMPLATE, [
             'cart' => $cart,
+            'offers' => $this->offers->of($cart, $request->getLocale()),
             'tax' => $this->tax->shown(),
             'checkout' => $this->checkouts->idFor(CheckoutFormKind::KEY, $request->getLocale()) !== null,
             'delivery' => $this->goods->costExtra($request->getLocale()),

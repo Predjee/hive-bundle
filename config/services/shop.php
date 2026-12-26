@@ -73,7 +73,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shop\\', '../../src/Shop/')
         ->exclude([
             __DIR__ . '/../../src/Shop/Domain/',
-            __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartView,SellableItem}.php',
+            __DIR__ . '/../../src/Shop/Application/Cart/{AddedToCart,CartLineView,CartOffer,CartView,SellableItem}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',

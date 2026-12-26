@@ -13,6 +13,13 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 - **Start a form from an example**: contact, a registration, a request for a quote or a newsletter, with its questions in place. *Duplicate*
   copies a form you have. Add your own examples with `FormTemplateInterface`.
+- **Products that belong together.** A property of the kind *Linked products*, such as *You also need* or *Parts that fit*, shows on the product
+  page as products with picture and price instead of as names. Choose one of them under *Offer with it in the cart*, and the cart offers what
+  the customer does not have yet, added with one button.
+- **Products with pictures in a form.** A field that offers products from the shop shows their pictures when it has all choices in view. Your
+  own lists can too, with `SourceOption::withImage()`.
+- **Found by number.** Visitors find a product by its article number, that of a variant, and any number in a text of the product, with or
+  without the spaces and dashes in it. The best match comes first; it was always by name. Linked products travel in a file by article number instead of by id.
 - **Several at once.** Select submissions to mark as handled or delete, and orders to print the packing slips of or to finish, with a mail to
   every customer.
 - An order shows how many of what to get ready, with the article numbers, on the screen and on the packing slip.
@@ -53,6 +60,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- Pictures of products in lists and in the cart were blurred: they were made for the admin's lists.
+- A product without a price said *Available* with the shop on. A price sent along when the admin's API makes a product was left out.
 - `yiggle:hive:check` stopped at the first check that broke, such as before the migrations ran. It now names that one and goes on.
 - The list of products took half a minute with thousands of products on MySQL.
 - An invoice in the admin was cut off at the right. It now shows as a whole page.

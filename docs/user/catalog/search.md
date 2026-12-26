@@ -7,6 +7,10 @@ The catalogue searches through [SEAL](https://github.com/PHP-CMSIG/search). With
 their products in order without filters, the product search finds nothing, and the admin list searches names and
 article numbers only.
 
+Visitors find products by name, by every text of the product and by article number, also that of a variant. A number with spaces, dots
+or dashes, such as `04E 115 561 H`, is also found as `04E115561H`. So put the numbers of other brands or the maker's own in a
+*Text* property, with commas between them. The best match comes first, and visitors can sort by name or price instead.
+
 ## Loupe on shared hosting
 
 [Loupe](https://github.com/loupe-php/loupe) keeps the index in SQLite files and needs no search server:

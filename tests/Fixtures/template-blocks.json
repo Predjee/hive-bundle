@@ -61,6 +61,10 @@
     "catalog/_gallery.html.twig": [
         "gallery_image"
     ],
+    "catalog/_linked.html.twig": [
+        "linked_title",
+        "linked_products"
+    ],
     "catalog/_listing.html.twig": [
         "listing_filters",
         "listing_empty",
@@ -114,7 +118,8 @@
         "choices",
         "selling",
         "description",
-        "details"
+        "details",
+        "linked"
     ],
     "catalog/search.html.twig": [
         "catalog_live",
@@ -210,6 +215,13 @@
         "cart_link_label",
         "cart_link_count"
     ],
+    "shop/_cart_offers.html.twig": [
+        "cart_offers_title",
+        "cart_offer_picture",
+        "cart_offer_name",
+        "cart_offer_price",
+        "cart_offer_button"
+    ],
     "shop/_order.html.twig": [
         "order_units",
         "order_button",
@@ -232,6 +244,7 @@
         "cart_total",
         "cart_notes",
         "checkout",
+        "cart_offers",
         "withdrawal"
     ],
     "shop/checkout.html.twig": [

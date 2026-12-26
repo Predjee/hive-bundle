@@ -127,6 +127,15 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(CheckStatus::Skipped, new CatalogIndexCheck($products)->check()[0]->status);
     }
 
+    public function testAProductIsFoundByItsNumberWithoutTheSpacesInIt(): void
+    {
+        $this->dispatch(new ModifyProductMessage($this->products['Rose'], ProductChange::of([
+            'sku' => '04E-115 561 H',
+        ], 'en')));
+
+        self::assertSame([$this->products['Rose']], $this->search(new CatalogQuery('en', '04E115561H'))->productIds);
+    }
+
     public function testFilterByAChoiceAndANumberRangeAndSort(): void
     {
         $result = $this->search(new CatalogQuery('en', filters: new CatalogFilterSelection([

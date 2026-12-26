@@ -13,16 +13,18 @@ final readonly class CellShape
 {
     /**
      * @param array<string, string> $choices choice id => code
+     * @param string|null           $links   what a link in it can lead to: `products`, `variants` or `both`
      */
     public function __construct(
         public array $choices = [],
         public bool $multiple = false,
         public bool $boolean = false,
+        public ?string $links = null,
     ) {
     }
 
     /**
-     * @return array{choices: array<string, string>, multiple: bool, boolean: bool}
+     * @return array{choices: array<string, string>, multiple: bool, boolean: bool, links: string|null}
      */
     public function toArray(): array
     {
@@ -30,6 +32,7 @@ final readonly class CellShape
             'choices' => $this->choices,
             'multiple' => $this->multiple,
             'boolean' => $this->boolean,
+            'links' => $this->links,
         ];
     }
 
@@ -40,6 +43,6 @@ final readonly class CellShape
     {
         $choices = \is_array($data['choices'] ?? null) ? array_map(strval(...), array_filter($data['choices'], is_scalar(...))) : [];
 
-        return new self($choices, (bool) ($data['multiple'] ?? false), (bool) ($data['boolean'] ?? false));
+        return new self($choices, (bool) ($data['multiple'] ?? false), (bool) ($data['boolean'] ?? false), \is_string($data['links'] ?? null) ? $data['links'] : null);
     }
 }

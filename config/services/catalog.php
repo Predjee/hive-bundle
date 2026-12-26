@@ -41,6 +41,8 @@ use Yiggle\Hive\Catalog\Application\Sync\ProductSynchroniser;
 use Yiggle\Hive\Catalog\Application\Sync\ProductSyncInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\MessageHandler\StartImportMessageHandler;
+use Yiggle\Hive\Catalog\Application\View\LinkedProducts;
+use Yiggle\Hive\Catalog\Application\View\LinkedProductsInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductPreviewInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProvider;
 use Yiggle\Hive\Catalog\Application\View\ProductViewProviderInterface;
@@ -199,6 +201,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(PlacementRepositoryInterface::class, DoctrinePlacementRepository::class);
     $services->alias(ProductViewProviderInterface::class, ProductViewProvider::class);
     $services->alias(ProductViewsInterface::class, ProductViewProvider::class);
+    $services->alias(LinkedProductsInterface::class, LinkedProducts::class);
     $services->alias(ProductPreviewInterface::class, DoctrineProductPreview::class);
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class);
     SetupCheckParameters::addQueuedMessages($builder, RefreshCompleteness::class);

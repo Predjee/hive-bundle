@@ -27,7 +27,22 @@ final readonly class ImportTargets
         private ProductRepositoryInterface $products,
         private ProductTypeRepositoryInterface $types,
         private CategoryRepositoryInterface $categories,
+        private LinkedItemCells $links,
     ) {
+    }
+
+    /**
+     * @param array<string, string>         $cells
+     * @param array<string, TransferColumn> $columns
+     * @param list<string>                  $expected keys of products a trial may miss, as the file makes them
+     *
+     * @return array<string, string> the cells, with ids where they link to products
+     *
+     * @throws ItemRefused
+     */
+    public function linked(array $cells, array $columns, array $expected): array
+    {
+        return $this->links->resolve($cells, $columns, $expected);
     }
 
     public function product(string $externalId, string $sku): ?Product

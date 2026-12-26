@@ -19,6 +19,11 @@ final readonly class ProductView
     private const string DESCRIPTION = 'description';
 
     /**
+     * The kind of property that links other products.
+     */
+    public const string LINKED = 'product';
+
+    /**
      * @param array<string, ViewedValue>    $values   by property code, in the product type's order
      * @param list<ProductView>             $variants  a product's variants; a variant has none
      */
@@ -107,6 +112,41 @@ final readonly class ProductView
     }
 
     /**
+     * The items offered with it in the cart, as {@see LinkedProductsInterface} reads them.
+     *
+     * @return list<string>
+     */
+    public function goesWith(): array
+    {
+        return self::linked($this->withRole(AttributeRole::GoesWith));
+    }
+
+    /**
+     * The properties that link other products, such as *Accessories* or *Spare parts*, by their label.
+     *
+     * @return array<string, list<string>> the items linked, by the label of the property
+     */
+    public function links(): array
+    {
+        $links = [];
+        foreach ($this->values as $value) {
+            if ($value->type === self::LINKED && self::linked($value->value) !== []) {
+                $links[$value->label] = self::linked($value->value);
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function linked(PresentedValue $value): array
+    {
+        return \is_array($value->raw) ? array_values(array_filter($value->raw, is_string(...))) : [];
+    }
+
+    /**
      * Whether it can be ordered, see ProductListing.
      */
     public function isAvailable(): bool
@@ -136,13 +176,14 @@ final readonly class ProductView
     }
 
     /**
-     * The values a page lists: filled, without the name, those with a role and those a variant is chosen by.
+     * The values a page lists: filled, without the name, those with a role, those a variant is chosen by and linked products,
+     * which are shown as products.
      *
      * @return list<ViewedValue>
      */
     public function details(): array
     {
-        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
+        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => ! $value->isEmpty() && $value->role === null && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
     }
 
     /**

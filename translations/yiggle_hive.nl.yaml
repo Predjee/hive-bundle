@@ -101,6 +101,7 @@ yiggle_hive:
         min: 'Minimum moet groter zijn dan'
         max: 'Maximum moet kleiner zijn dan'
     choice:
+      none: 'Geen van deze'
       select_option: 'Maak je keuze...'
       sold_out: 'uitverkocht'
     country:
@@ -369,6 +370,7 @@ yiggle_hive:
     range_from: '{label} vanaf'
     range_to: '{label} tot en met'
     sort: 'Sorteren op'
+    sort_best: 'Beste resultaat'
     sort_name: 'Naam'
     sort_low: '{label}, laag naar hoog'
     sort_high: '{label}, hoog naar laag'
@@ -393,6 +395,11 @@ yiggle_hive:
     cart_empty: 'Je winkelwagen is leeg.'
     all_products: 'Bekijk alle producten'
     keep_shopping: 'Verder winkelen'
+    offers: 'Past goed bij je bestelling'
+    offer_add: 'Toevoegen'
+    offer_add_name: '{name} toevoegen aan de winkelwagen'
+    offer_choose: 'Kiezen'
+    offer_choose_name: 'Kies een uitvoering van {name}'
     each: '{price} per stuk'
     gone: 'Dit product is niet meer verkrijgbaar en telt niet mee in het totaal.'
     sold_out: 'Uitverkocht. Telt niet mee in het totaal.'

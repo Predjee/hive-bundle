@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\UserInterface\Twig;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Twig\Extension\AbstractExtension;
 use Twig\Markup;
@@ -28,6 +29,8 @@ final class ProductDisplayExtension extends AbstractExtension
         private readonly iterable $displays = [],
         #[AutowireIterator(ProductOfferInterface::class)]
         private readonly iterable $offers = [],
+        #[Autowire(param: 'yiggle_hive.catalog.is_sold')]
+        private readonly bool $isSold = false,
     ) {
     }
 
@@ -38,6 +41,7 @@ final class ProductDisplayExtension extends AbstractExtension
             new TwigFunction('hive_product_cards', $this->cards(...)),
             new TwigFunction('hive_product_selling', $this->page(...)),
             new TwigFunction('hive_product_offer', $this->offer(...)),
+            new TwigFunction('hive_sells_products', $this->sells(...)),
         ];
     }
 
@@ -66,6 +70,14 @@ final class ProductDisplayExtension extends AbstractExtension
         }
 
         return new Markup($html, 'UTF-8');
+    }
+
+    /**
+     * Whether anything sells the products, so that one without an offer is not for sale.
+     */
+    public function sells(): bool
+    {
+        return $this->isSold;
     }
 
     /**

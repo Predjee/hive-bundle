@@ -48,13 +48,13 @@ final readonly class AddedNumberFilters
     }
 
     /**
-     * By name unless the visitor chose a number: its key, with a dash before it for the highest first.
+     * What the visitor chose: the name, or a number by its key, with a dash before it for the highest first. Null when nothing.
      */
-    public function sort(string $wanted): CatalogSort
+    public function sort(string $wanted): ?CatalogSort
     {
         $key = ltrim($wanted, self::DESCENDING);
 
-        return isset($this->numbers->added()[$key]) ? new CatalogSort($key, str_starts_with($wanted, self::DESCENDING)) : new CatalogSort();
+        return $wanted === CatalogSort::NAME || isset($this->numbers->added()[$key]) ? new CatalogSort($key, str_starts_with($wanted, self::DESCENDING)) : null;
     }
 
     /**
@@ -101,7 +101,10 @@ final readonly class AddedNumberFilters
      */
     private function orders(CatalogQuery $query, CatalogResult $result): array
     {
-        $labels = [
+        $labels = $query->text === null ? [] : [
+            CatalogSort::BEST_MATCH => $this->trans('yiggle_hive.catalog.sort_best', $query->locale),
+        ];
+        $labels += [
             CatalogSort::NAME => $this->trans('yiggle_hive.catalog.sort_name', $query->locale),
         ];
         foreach ($this->numbers->added() as $key => $number) {

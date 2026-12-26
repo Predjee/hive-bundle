@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Transfer\CatalogColumns;
 use Yiggle\Hive\Catalog\Application\Transfer\CatalogFormats;
 use Yiggle\Hive\Catalog\Application\Transfer\ImportFilesInterface;
 use Yiggle\Hive\Catalog\Application\Transfer\ImportWorker;
+use Yiggle\Hive\Catalog\Application\Transfer\LinksWithinFile;
 use Yiggle\Hive\Catalog\Application\Transfer\Message\StartImportMessage;
 use Yiggle\Hive\Catalog\Application\Transfer\TransferColumn;
 use Yiggle\Hive\Catalog\Domain\Model\CatalogJob;
@@ -57,11 +58,12 @@ final readonly class StartImportMessageHandler
                 $rows[$line] = self::cells($row, $mapping);
             }
         }
-        $input = [
-            ImportWorker::COLUMNS => array_map(static fn (TransferColumn $column): array => $column->toArray(), array_intersect_key($known, array_flip($mapping))),
+        $columns = array_intersect_key($known, array_flip($mapping));
+        $job = $this->queue($message, [
+            ImportWorker::COLUMNS => array_map(static fn (TransferColumn $column): array => $column->toArray(), $columns),
             ImportWorker::PRODUCTS => self::productKeys($rows),
-        ];
-        $job = $this->queue($message, $input, $rows);
+            ImportWorker::LINKABLE => $message->trial ? LinksWithinFile::keys($rows) : [],
+        ], $message->trial ? self::items($rows) : self::inOrder($rows, $columns));
         if (! $message->trial) {
             $this->files->remove($message->upload, $format::key());
         }
@@ -70,17 +72,39 @@ final readonly class StartImportMessageHandler
     }
 
     /**
-     * @param array<string, mixed>                   $input
-     * @param array<int, array<string, string>>      $rows  cells by column key, by row number in the file
+     * @param array<int, array<string, string>> $rows
+     * @param array<string, TransferColumn>     $columns
+     *
+     * @return list<array{int, array<string, string>}> every row, then the links that had to wait for a product further down
+     */
+    private static function inOrder(array $rows, array $columns): array
+    {
+        $links = LinksWithinFile::of($rows, $columns);
+
+        return [...self::items($links->rows), ...self::items($links->later)];
+    }
+
+    /**
+     * @param array<int, array<string, string>> $rows
+     *
+     * @return list<array{int, array<string, string>}>
+     */
+    private static function items(array $rows): array
+    {
+        return array_map(static fn (int $number): array => [$number, $rows[$number]], array_keys($rows));
+    }
+
+    /**
+     * @param array<string, mixed>                    $input
+     * @param list<array{int, array<string, string>}> $rows  row number in the file, and its cells by column key
      */
     private function queue(StartImportMessage $message, array $input, array $rows): CatalogJob
     {
         $job = CatalogJob::queue(ImportWorker::KIND, $message->locale, $input, \count($rows), $message->trial, $this->clock->now());
         $this->jobs->add($job);
-        $position = 0;
-        foreach ($rows as $number => $cells) {
+        foreach ($rows as $position => [$number, $cells]) {
             $name = $cells[TransferColumn::SKU] ?? $cells[TransferColumn::EXTERNAL_ID] ?? '';
-            $this->jobs->addItem($job->item($position++, (string) $number, [
+            $this->jobs->addItem($job->item($position, (string) $number, [
                 ImportWorker::LABEL => '#' . $number . ($name === '' ? '' : ' ' . $name),
                 ImportWorker::CELLS => $cells,
             ]));

@@ -133,6 +133,34 @@ final class ImportExportFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame($unchanged($before), $unchanged($after));
     }
 
+    public function testLinkedProductsTravelByArticleNumberInAnyOrder(): void
+    {
+        $related = $this->dispatch($this->createAttribute([
+            'label' => 'Fits with',
+            'type' => 'product',
+        ], 'en'));
+        self::assertInstanceOf(Attribute::class, $related);
+        $this->dispatch(new CreateProductTypeMessage($this->input(ProductTypeInput::class, [
+            'label' => 'Part',
+            'attributes' => [[
+                'attribute' => $related->getId(),
+            ]],
+        ]), 'en'));
+        $file = [['sku', 'product_type', 'name@en', 'fits_with'], ['DISC', 'part', 'Disc', 'PADS | TS-M'], ['PADS', 'part', 'Pads', 'DISC'], ['BOLT', 'part', 'Bolt', 'GONE']];
+
+        $trial = $this->import($this->csv($file), trial: true);
+        self::assertSame(1, $trial['refused'], (string) json_encode($trial['refusals']));
+        self::assertStringContainsString('There is no product GONE to link to.', (string) json_encode($trial['refusals']));
+
+        $job = $this->import($this->csv($file), trial: false);
+        self::assertSame(1, $job['refused'], (string) json_encode($job['refusals']));
+        $rows = $this->export();
+        self::assertEquals([
+            'DISC' => 'PADS | TS',
+            'PADS' => 'DISC',
+        ], array_filter(array_column(array_map(static fn (array $row): array => array_combine($rows[0], $row), \array_slice($rows, 1)), 'fits_with', 'sku')));
+    }
+
     public function testAColumnOfAnotherSliceTravelsWithProductsAndVariants(): void
     {
         TestItemFields::$shelves = [];

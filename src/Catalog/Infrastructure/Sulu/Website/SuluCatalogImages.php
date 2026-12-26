@@ -13,6 +13,8 @@ use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
  */
 final readonly class SuluCatalogImages implements CatalogImagesInterface
 {
+    private const string PICTURE = 'sulu-400x400';
+
     private const string THUMBNAIL = 'sulu-50x50';
 
     public function __construct(
@@ -37,10 +39,21 @@ final readonly class SuluCatalogImages implements CatalogImagesInterface
     }
 
     #[\Override]
+    public function picture(int $mediaId, string $locale): ?string
+    {
+        return $this->inFormat(self::PICTURE, $mediaId, $locale);
+    }
+
+    #[\Override]
     public function thumbnail(int $mediaId, string $locale): ?string
     {
+        return $this->inFormat(self::THUMBNAIL, $mediaId, $locale);
+    }
+
+    private function inFormat(string $format, int $mediaId, string $locale): ?string
+    {
         $media = $this->resolve([$mediaId], $locale)[0] ?? null;
-        $url = $media instanceof Media ? ($media->getThumbnails()[self::THUMBNAIL] ?? null) : null;
+        $url = $media instanceof Media ? ($media->getThumbnails()[$format] ?? null) : null;
 
         return \is_string($url) ? $url : null;
     }

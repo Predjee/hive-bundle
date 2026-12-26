@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Domain\Model;
 
 /**
- * What a property means for the product's page, beyond its value: its picture, or its title and description for
- * search engines. At most one property of a product type has each role.
+ * What a property means for the product's page, beyond its value: its picture, its description, or what
+ * goes with it. At most one property of a product type has each role.
  *
  * @api
  */
@@ -15,6 +15,11 @@ enum AttributeRole: string
     case Image = 'image';
 
     case Description = 'description';
+
+    /**
+     * Offered in the cart with the product, such as the filter that goes with the oil.
+     */
+    case GoesWith = 'goes_with';
 
     /**
      * The kinds of property that can carry the role.
@@ -26,6 +31,7 @@ enum AttributeRole: string
         return match ($this) {
             self::Image => ['media'],
             self::Description => ['rich_text', 'long_text'],
+            self::GoesWith => ['product'],
         };
     }
 

@@ -52,6 +52,7 @@ final readonly class FormThemeHooks implements ThemeHooksInterface
         'choice' => 'hive-selection-card',
         'choice_input' => 'hive-selection-input',
         'choice_label' => 'hive-selection-label',
+        'choice_picture' => 'hive-selection-picture',
         'actions' => 'hive-actions',
         'captcha' => 'hive-captcha',
         'actions_start' => 'hive-actions-left',

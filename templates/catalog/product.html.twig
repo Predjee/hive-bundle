@@ -56,8 +56,8 @@
         {% block catalog_product_name %}<h1 class="{{ hive_class('catalog_name') }}">{{ product.name }}</h1>{% endblock %}
         {#- Until a variant is chosen, the number is the model's, not one to order by. -#}
         {% block catalog_product_number %}{% if shown.sku %}<p class="{{ hive_class('catalog_sku') }}">{{ (variant is null and product.shownVariants is not empty ? 'yiggle_hive.catalog.model_number' : 'yiggle_hive.catalog.article_number')|trans({}, 'yiggle_hive') }} {{ shown.sku }}</p>{% endif %}{% endblock %}
-        {#- A product whose variants are not made yet has nothing to order, so it is not sold out either. -#}
-        {% block catalog_product_availability %}{% if shown.listing.showsAvailability and (product.identity.axes is empty or product.shownVariants is not empty) %}
+        {#- A product whose variants are not made yet has nothing to order, so it is not sold out either, and neither is one without a price. -#}
+        {% block catalog_product_availability %}{% if shown.listing.showsAvailability and (hive_product_offer(product, shown) is not empty or not hive_sells_products()) and (product.identity.axes is empty or product.shownVariants is not empty) %}
             {% if shown.available %}
                 <p class="{{ hive_class('catalog_available') }}">{{ 'yiggle_hive.catalog.available'|trans({}, 'yiggle_hive') }}</p>
             {% else %}
@@ -91,4 +91,5 @@
         {% endblock %}
     </div>
     </turbo-frame>
+    {% block linked %}{% for label, products in linked|default({}) %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: label, products: products } only %}{% endfor %}{% endblock %}
 {% endblock %}

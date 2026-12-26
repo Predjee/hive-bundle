@@ -10,6 +10,9 @@ There is no migration in this version. Coming from an earlier one, do the steps 
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there.
 2. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
    - `catalog/product.html.twig`: the block `selling` comes after `choices`.
+   - `catalog/product.html.twig` has a block `linked` after the product: properties of the kind *Linked products* show there as cards, and
+     no longer in `product.details`. An override without that block shows them nowhere, so add it.
+   - `shop/cart.html.twig` has a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.
    - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
    - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
    - `shop/cart.html.twig` leads to all products when it is empty and has a block `back`, and `shop/checkout.html.twig` leads there once it is
@@ -27,8 +30,9 @@ There is no migration in this version. Coming from an earlier one, do the steps 
 3. **Options that moved** in `config/packages/yiggle_hive.yaml`: `shop.currency` is `catalog.currency`, and `spam_protection.max_cart_changes` is
    `shop.max_cart_changes`. Stock fields now show only
    when something sells; set `catalog.count_stock: true` to fill in stock without a shop.
-4. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
-5. **Your own code.**
+4. **Fill the search index again**, so products are found by article number: `bin/console cmsig:seal:reindex --index=hive_catalog --drop`.
+5. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
+6. **Your own code.**
    - The constant `TAG` is gone from every autoconfigured interface. Implementing the interface is enough. Where you wrote or asked for such a tag, such
      as `yiggle_hive.admin.settings_section`, use the name of the interface:
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.

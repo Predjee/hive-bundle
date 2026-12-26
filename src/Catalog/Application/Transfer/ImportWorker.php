@@ -34,6 +34,11 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
 
     public const string PRODUCTS = 'products';
 
+    /**
+     * Every product and variant in the file, for the links between them.
+     */
+    public const string LINKABLE = 'linkable';
+
     public const string CELLS = 'cells';
 
     public const string LABEL = 'label';
@@ -59,7 +64,9 @@ final readonly class ImportWorker implements CatalogJobWorkerInterface
     {
         $cells = array_map(strval(...), \is_array($item->getData()[self::CELLS] ?? null) ? array_filter($item->getData()[self::CELLS], is_scalar(...)) : []);
         $columns = array_map(TransferColumn::fromArray(...), array_filter(\is_array($job->getInput()[self::COLUMNS] ?? null) ? $job->getInput()[self::COLUMNS] : [], is_array(...)));
+        $expected = $job->isTrial() ? array_values(array_filter((array) ($job->getInput()[self::LINKABLE] ?? []), is_string(...))) : [];
         try {
+            $cells = $this->targets->linked($cells, $columns, $expected);
             $parent = $cells[TransferColumn::PARENT] ?? '';
             $parent === '' ? $this->product($job, $cells, $columns) : $this->variant($job, $cells, $columns, $parent);
         } catch (CatalogRuleViolation|InvalidAttributeInput $refused) {

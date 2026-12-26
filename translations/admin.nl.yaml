@@ -560,6 +560,8 @@ yiggle_hive:
         price: Prijs
       choice:
         presentation: Weergave
+        presentation_list: 'In een lijst'
+        presentation_all: 'Alle keuzes in beeld, met hun afbeelding'
         multiple: 'Meerdere keuzes mogelijk'
         options_with_price: 'Opties met prijs'
         option: Optie
@@ -1066,6 +1068,7 @@ yiggle_hive:
         type_differs: 'Het product bestaat al met een ander producttype dan {type}.'
         unknown_type: 'Er is geen producttype {type}.'
         unknown_category: 'Er is geen categorie {category}.'
+        unknown_product: 'Er is geen product {product} om naar te verwijzen.'
         no_parent: 'Er is geen product {parent} voor deze variant.'
     copy:
       button: 'Dupliceren'
@@ -1139,6 +1142,7 @@ yiggle_hive:
     role:
       image: 'Afbeelding'
       description: 'Omschrijving'
+      goes_with: 'Aanbevelen in de winkelwagen'
     filter_display:
       boxes: 'Van en tot'
       slider: 'Schuifbalk'

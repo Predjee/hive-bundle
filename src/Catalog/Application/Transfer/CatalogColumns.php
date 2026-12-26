@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductExtensions;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Stock\StockUse;
+use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
@@ -111,14 +112,12 @@ final readonly class CatalogColumns
      */
     private function propertyColumns(Attribute $attribute, string $userLocale, array $locales): array
     {
-        $type = $this->types->get($attribute->getType());
-        $settings = $attribute->getSettings();
-        $parts = $type->valueProperty($settings)['parts'] ?? null;
+        $parts = $this->types->get($attribute->getType())->valueProperty($attribute->getSettings())['parts'] ?? null;
         $template = new TransferColumn(
             $attribute->getCode()->value,
             $attribute->getLabels()->in($userLocale) ?? $attribute->getLabels()->first(),
             $attribute->getCode()->value,
-            shape: new CellShape(self::choices($attribute), $type->multiple($settings), $type->valueParts($settings)[0]->kind === StorageKind::Boolean),
+            shape: $this->shape($attribute),
         );
         $columns = [];
         foreach ($attribute->isTranslatable() ? $locales : [null] as $locale) {
@@ -128,6 +127,19 @@ final readonly class CatalogColumns
         }
 
         return $columns;
+    }
+
+    private function shape(Attribute $attribute): CellShape
+    {
+        $type = $this->types->get($attribute->getType());
+        $settings = $attribute->getSettings();
+
+        return new CellShape(
+            self::choices($attribute),
+            $type->multiple($settings),
+            $type->valueParts($settings)[0]->kind === StorageKind::Boolean,
+            $attribute->getType() === ProductView::LINKED ? $settings->string('targets', 'products') : null,
+        );
     }
 
     private static function column(TransferColumn $template, ?string $part, ?string $locale): TransferColumn

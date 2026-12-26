@@ -46,6 +46,7 @@ final class OptionSourceRegistryTest extends TestCase
             'soldOut' => false,
             'offered' => true,
             'hint' => null,
+            'image' => null,
             'surcharge' => false,
         ], [
             'type' => 'option',
@@ -59,6 +60,7 @@ final class OptionSourceRegistryTest extends TestCase
             'soldOut' => false,
             'offered' => true,
             'hint' => null,
+            'image' => null,
             'surcharge' => false,
         ]], $field->getConfig()['options']);
         self::assertSame('workshops', $field->getConfig()['optionSource']);

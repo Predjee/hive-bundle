@@ -25,6 +25,8 @@ final class SourceOption
 
     public private(set) bool $isSurcharge = false;
 
+    public private(set) ?string $image = null;
+
     public function __construct(
         public readonly string $value,
         public readonly string $label,
@@ -87,6 +89,18 @@ final class SourceOption
     {
         $option = clone $this;
         $option->hint = $hint;
+
+        return $option;
+    }
+
+    /**
+     * The address of a picture, shown where a field shows all its choices. The label says what it is, so it needs no text of its
+     * own.
+     */
+    public function withImage(?string $url): self
+    {
+        $option = clone $this;
+        $option->image = $url;
 
         return $option;
     }

@@ -560,6 +560,8 @@ yiggle_hive:
         price: Price
       choice:
         presentation: Presentation
+        presentation_list: 'In a list'
+        presentation_all: 'All choices in view, with their pictures'
         multiple: 'Multiple choices possible'
         options_with_price: 'Options with price'
         option: Option
@@ -1066,6 +1068,7 @@ yiggle_hive:
         type_differs: 'The product exists with another product type than {type}.'
         unknown_type: 'There is no product type {type}.'
         unknown_category: 'There is no category {category}.'
+        unknown_product: 'There is no product {product} to link to.'
         no_parent: 'There is no product {parent} for this variant.'
     copy:
       button: 'Duplicate'
@@ -1139,6 +1142,7 @@ yiggle_hive:
     role:
       image: 'Picture'
       description: 'Description'
+      goes_with: 'Offer with it in the cart'
     filter_display:
       boxes: 'From and to'
       slider: 'Slider'

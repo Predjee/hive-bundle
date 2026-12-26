@@ -19,6 +19,7 @@ final readonly class ProductRows
     public function __construct(
         private ProductFormData $data,
         private CategoryRepositoryInterface $categories,
+        private LinkedItemCells $links,
     ) {
     }
 
@@ -92,9 +93,12 @@ final readonly class ProductRows
     {
         $cells = [];
         foreach ($columns as $key => $column) {
-            $cells[] = $column->property === null && $column->field === ''
-                ? ($identity[$key] ?? '')
-                : CellCodec::toCell($column, $form($column->locale ?? $mainLocale)[$column->field] ?? null);
+            $value = $form($column->locale ?? $mainLocale)[$column->field] ?? null;
+            $cells[] = match (true) {
+                $column->property === null && $column->field === '' => $identity[$key] ?? '',
+                $column->shape->links !== null => $this->links->toCell($value),
+                default => CellCodec::toCell($column, $value),
+            };
         }
 
         return $cells;

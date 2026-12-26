@@ -56,7 +56,9 @@ A product type says which properties its products have, such as *T-shirt*.
    property) and which is its **description** (a *Formatted text* or *Long text* property), shown as text above the
    details. A new type starts with the catalogue's own *Description* and *Pictures* in these places; choose your own
    properties instead, or take them out of the type if its products need neither. Neither is listed again among the
-   product's details, and neither are the values a variant is chosen by. Search engine texts are on each product, see
+   product's details, and neither are the values a variant is chosen by. Properties of the kind *Linked products* show
+   below the details, as products with their picture. With the shop on, one of them can be **offered in the cart**, see
+   [Offer what goes with it](../shop.md#offer-what-goes-with-it). Search engine texts are on each product, see
    [Products and variants](products.md#search-engines).
 5. Under **Stock**, **Running low at** puts products and variants of this type with that many units or fewer left under
    *Running low* in the product list. With the shop on, the order that reaches the number also sends a mail to *Email

@@ -87,11 +87,14 @@
 {# Options of an expanded choice: the input sits inside its label (condition_controller hides that label). #}
 {%- block choice_widget_expanded -%}
     {#- Keeps the other attributes, such as the live receipt's data-action that a priced choice carries. -#}
-    {%- set attr = attr|merge({ class: hive_class('choices', attr.class|default('')) }) -%}
+    {%- set pictured = form|filter(child => child.vars.attr['data-hive-image'] is defined) is not empty -%}
+    {%- set attr = attr|merge({ class: hive_class('choices', (attr.class|default('') ~ (pictured ? ' has-pictures'))|trim) }) -%}
     <div {{ block('attributes') }}>
         {%- for child in form -%}
+            {%- set picture = child.vars.attr['data-hive-image']|default(null) -%}
             <label class="{{ hive_class('choice') }}">
-                {{- form_widget(child, { attr: child.vars.attr|merge({ class: hive_class('choice_input', child.vars.attr.class|default('')) }) }) -}}
+                {{- form_widget(child, { attr: child.vars.attr|filter((value, key) => key != 'data-hive-image')|merge({ 'data-hive-image': false, class: hive_class('choice_input', child.vars.attr.class|default('')) }) }) -}}
+                {%- if pictured and child.vars.value != '' -%}<span class="{{ hive_class('choice_picture', picture ? '' : 'is-empty') }}">{%- if picture -%}<img src="{{ picture }}" alt="" width="260" height="260" loading="lazy" decoding="async">{%- endif -%}</span>{%- endif -%}
                 <span class="{{ hive_class('choice_label') }}">
                     {%- set option_label = child.vars.label ?? child.vars.name -%}
                     {{- child.vars.translation_domain is same as(false) ? option_label : option_label|trans(child.vars.label_translation_parameters, child.vars.translation_domain) -}}

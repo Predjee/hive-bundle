@@ -1,0 +1,30 @@
+{#- What goes with the products in the cart. Takes `offers` (CartOffers): one without variants is added at once, another opens
+    its page to choose. The answer redraws the cart. -#}
+{% set cards = hive_product_cards(offers|map(offer => offer.product)) %}
+{% set add = path('hive_shop_cart_add', { _locale: offers|first.product.locale }) %}
+<section class="{{ hive_class('cart_offers') }}">
+    {% block cart_offers_title %}<h2 class="{{ hive_class('cart_offers_title') }}">{{ 'yiggle_hive.shop.offers'|trans({}, 'yiggle_hive') }}</h2>{% endblock %}
+    <ul class="{{ hive_class('cart_offers_list') }}">
+        {% for offer in offers %}
+            {% set product = offer.product %}
+            {% set url = hive_product_url(product.id) %}
+            {% set picture = hive_product_thumbnail(product) %}
+            <li class="{{ hive_class('cart_offer') }}">
+                {% block cart_offer_picture %}<span class="{{ hive_class('cart_picture', hive_class('catalog_card_picture', picture ? '' : 'is-empty')) }}">{% if picture %}<img src="{{ picture }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% endif %}</span>{% endblock %}
+                <div class="{{ hive_class('cart_item') }}">
+                    {% block cart_offer_name %}{% if url %}<a class="{{ hive_class('cart_name') }}" href="{{ url }}" data-turbo-frame="_top">{{ product.name }}</a>{% else %}<span class="{{ hive_class('cart_name') }}">{{ product.name }}</span>{% endif %}{% endblock %}
+                    {% block cart_offer_price %}{{ cards[product.id]|default('') }}{% endblock %}
+                </div>
+                {% block cart_offer_button %}{% if offer.itemId %}
+                    <form method="post" action="{{ add }}">
+                        <input type="hidden" name="product" value="{{ product.id }}">
+                        <input type="hidden" name="item" value="{{ offer.itemId }}">
+                        <button class="{{ hive_class('cart_offer_button') }}" type="submit" aria-label="{{ 'yiggle_hive.shop.offer_add_name'|trans({ '{name}': product.name }, 'yiggle_hive') }}">{{ 'yiggle_hive.shop.offer_add'|trans({}, 'yiggle_hive') }}</button>
+                    </form>
+                {% elseif url %}
+                    <a class="{{ hive_class('cart_offer_button') }}" href="{{ url }}" data-turbo-frame="_top" aria-label="{{ 'yiggle_hive.shop.offer_choose_name'|trans({ '{name}': product.name }, 'yiggle_hive') }}">{{ 'yiggle_hive.shop.offer_choose'|trans({}, 'yiggle_hive') }}</a>
+                {% endif %}{% endblock %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

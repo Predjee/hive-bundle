@@ -53,6 +53,7 @@ final readonly class ProductDocuments
         ];
         $active = array_filter($product->getVariants(), static fn (Variant $variant): bool => $variant->isEnabled());
         foreach ([null, ...$active] as $owner) {
+            array_push($document[CatalogIndexFields::TEXT], ...ArticleNumbers::spellings((string) ($owner ?? $product)->getSku()));
             foreach ($this->values->of($product, $owner, $locale) as $resolved) {
                 $document = $this->add($document, $resolved->attribute, $resolved->value->toParts());
             }
@@ -107,7 +108,7 @@ final readonly class ProductDocuments
     private static function addValue(array $document, Attribute $attribute, FilterKind $filter, StoredValue $value, array $codes): array
     {
         if ($value->kind === StorageKind::String || $value->kind === StorageKind::Text) {
-            $document[CatalogIndexFields::TEXT][] = trim(strip_tags($value->asString()));
+            array_push($document[CatalogIndexFields::TEXT], ...ArticleNumbers::spellings(trim(strip_tags($value->asString()))));
         }
         $slot = $attribute->getFiltering()->searchSlot();
         if ($filter === FilterKind::Range && $slot !== null && $value->kind === StorageKind::Integer) {

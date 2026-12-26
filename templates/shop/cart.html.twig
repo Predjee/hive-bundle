@@ -1,6 +1,6 @@
 {#- The cart. Override it as templates/bundles/YiggleHiveBundle/shop/cart.html.twig, or one of its blocks; read `cart`
     (a CartView), `tax` (`included`, `excluded` or null), `checkout` (whether a checkout is online), `delivery`
-    (whether delivery costs extra), and after a change `result` and the `changed` line. Plain
+    (whether delivery costs extra), `offers` (what goes with it), and after a change `result` and the `changed` line. Plain
     forms, so it works without JavaScript; with it a changed number redraws only the `hive-cart` frame. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
 
@@ -44,6 +44,7 @@
                     {% if checkout and cart.isOrderable %}<button class="{{ hive_class('catalog_button', hive_class('cart_checkout')) }}" type="submit" form="hive-cart-form" name="checkout" value="1" data-turbo-frame="_top">{{ 'yiggle_hive.shop.checkout.go'|trans({}, 'yiggle_hive') }}</button>{% endif %}
                 {% endblock %}
             </div>
+            {% block cart_offers %}{% if offers|default([]) is not empty %}{% include '@YiggleHive/shop/_cart_offers.html.twig' with { offers: offers } only %}{% endif %}{% endblock %}
         {% endif %}
     </turbo-frame>
     {% block withdrawal %}{% set withdrawal %}{{ hive_withdrawal_link() }}{% endset %}{% if withdrawal|trim %}<p>{{ withdrawal }}</p>{% endif %}{% endblock %}

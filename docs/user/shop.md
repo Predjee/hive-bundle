@@ -28,11 +28,33 @@ you type only the new price.
   and does not count in the total. *Continue shopping* leads back to all products.
 - **In your site's header**: a link to the cart with the number of products, once your developer adds
   `{{ hive_cart_link() }}` to the site's template.
+- **Under the cart**: *Goes well with your order*, see below.
 
 A cart reserves nothing: units are set aside when the order is placed. The cart is kept in the visitor's browser with a
 cookie, set when the first product is added, for 30 days after the last change (`shop.cart_days`).
 
 A cart holds at most 50 different products, and 999 units of each.
+
+## Offer what goes with it
+
+Who buys brake discs needs pads too. Say so once per product, and the shop offers them.
+
+1. *Catalogue > Setup > Properties > Add*: a property of the kind *Linked products*, named as visitors should read it, such as *You
+   also need*. Make more when they mean something else, such as *Spare parts* or *Parts that fit*.
+2. Add it to the product type, and choose it under *On the product page > Offer with it in the cart*. Only one property can have that
+   place; the others show on the product page only.
+3. On a product, pick the products that go with it. For many at once, use *Change products* or the
+   [import file](catalog/import-export.md), with article numbers.
+
+The product page shows each of these properties as a row of products with picture and price. The cart shows at most four products
+that go with what is in it. It leaves out what is in the cart already, sold out or not for sale. *Add* puts one in the cart at once;
+a product with variants says *Choose* and opens its page.
+
+It works one way: linking pads to a disc does not link the disc to the pads.
+
+**Parts per car.** Make a product type *Car* without a price, with a property *Parts that fit*. Each car then has a page with every
+part that fits it (at most 12 per property), and visitors find the car by name and a part by its
+[number](catalog/search.md) with the catalogue's search.
 
 ## Let visitors order
 
@@ -170,5 +192,9 @@ A registration can sell a shirt or a lunch without a cart. Add a *Choice with pr
 - *Shop: products of type …* offers every product of a type.
 
 Each product, or each of its variants, is one choice with the price, VAT and stock from the shop, and always up to date.
+
+With *Presentation* on *All choices in view, with their pictures*, each choice shows the product's picture, or that of the variant.
+Switch on *Multiple choices possible* to let somebody pick several.
+
 What is sold out stays visible and cannot be chosen. A choice sells one unit; for more, use the cart. A list holds at most
 200 products, so choose a small category. The form's currency has to be the shop's, else the list is empty.

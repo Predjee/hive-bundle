@@ -102,6 +102,7 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Catalog\Application\Stock\LowStockLevelsInterface` | Read from how many units left an item runs low. |
 | `Catalog\Application\Sync\ProductSyncInterface` | Bring in products from another system and keep them up to date ([Products from another system](extending/products-from-elsewhere.md)). |
 | `Catalog\Application\View\ProductViewProviderInterface` | Read a product or a variant, in one language. |
+| `Catalog\Application\View\LinkedProductsInterface` | The products behind the links of a product (`ProductView::links()`). |
 | `Catalog\Application\View\ProductViewsInterface` | Read many products at once, with their variants. |
 | `Catalog\Application\Product\ProductDirectoryInterface` | Find the product of a variant, the article numbers of items, and which of the products you keep data for are gone for good. |
 | `Catalog\Application\Website\ProductCollectionsInterface` | List categories and product types, and the ids of the products shown in one. |

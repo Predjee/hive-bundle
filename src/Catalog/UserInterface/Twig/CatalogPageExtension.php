@@ -41,7 +41,7 @@ final class CatalogPageExtension extends AbstractExtension
     {
         $id = $product->imageIds()[0] ?? null;
 
-        return $id === null ? null : $this->images->thumbnail($id, $this->locale());
+        return $id === null ? null : $this->images->picture($id, $this->locale());
     }
 
     /**

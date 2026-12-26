@@ -26,6 +26,11 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
 {
     public const string KEY = CoreFieldType::CHOICE_WITH_PRICE;
 
+    /**
+     * How the form theme gets the picture of a choice.
+     */
+    public const string IMAGE = 'data-hive-image';
+
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
@@ -54,8 +59,8 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
     {
         return FieldSetting::list(
             FieldSetting::singleSelect('presentation', 'yiggle_hive.form.field.choice.presentation', [
-                'select' => 'Select',
-                'radio' => 'Radio (expanded)',
+                'select' => 'yiggle_hive.form.field.choice.presentation_list',
+                'radio' => 'yiggle_hive.form.field.choice.presentation_all',
             ])->colspan(4),
             FieldSetting::toggle('multiple', 'yiggle_hive.form.field.choice.multiple')->colspan(4),
             FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
@@ -85,30 +90,42 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
     public function buildSymfonyOptions(array $config): array
     {
         $settings = FieldConfig::of($config);
+        $showsAll = $settings->string('presentation', 'select') === 'radio';
         $choices = [];
-        $soldOut = [];
+        $attributes = [];
         foreach ($settings->options() as $option) {
             if ($option['offered']) {
                 $choices[$this->shownLabel($option)] = $option['value'];
-                $soldOut[$option['value']] = $option['soldOut'];
+                $attributes[$option['value']] = self::attributes($option, $showsAll);
             }
         }
 
         return [
             'required' => $settings->bool('required'),
             'choices' => $choices,
-            'choice_attr' => static fn (string $choice): array => $soldOut[$choice] ?? false ? [
-                'disabled' => 'disabled',
-            ] : [],
+            'choice_attr' => static fn (string $choice): array => $attributes[$choice] ?? [],
             'multiple' => $settings->bool('multiple'),
-            'expanded' => $settings->string('presentation', 'select') === 'radio',
+            'expanded' => $showsAll,
             'placeholder' => $this->translator->trans(
-                'yiggle_hive.form.choice.select_option',
+                $showsAll ? 'yiggle_hive.form.choice.none' : 'yiggle_hive.form.choice.select_option',
                 [],
                 'yiggle_hive'
             ),
             'empty_data' => null,
         ];
+    }
+
+    /**
+     * @param Option $option
+     *
+     * @return array<string, string>
+     */
+    private static function attributes(array $option, bool $showsAll): array
+    {
+        return array_filter([
+            'disabled' => $option['soldOut'] ? 'disabled' : null,
+            self::IMAGE => $showsAll ? $option['image'] : null,
+        ]);
     }
 
     /**

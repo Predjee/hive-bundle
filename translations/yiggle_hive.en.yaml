@@ -101,6 +101,7 @@ yiggle_hive:
         min: 'Minimum must be greater than'
         max: 'Maximum must be less than'
     choice:
+      none: 'None of these'
       select_option: 'Make your choice...'
       sold_out: 'sold out'
     country:
@@ -369,6 +370,7 @@ yiggle_hive:
     range_from: '{label} from'
     range_to: '{label} up to'
     sort: 'Sort by'
+    sort_best: 'Best match'
     sort_name: 'Name'
     sort_low: '{label}, low to high'
     sort_high: '{label}, high to low'
@@ -393,6 +395,11 @@ yiggle_hive:
     cart_empty: 'Your cart is empty.'
     all_products: 'See all products'
     keep_shopping: 'Continue shopping'
+    offers: 'Goes well with your order'
+    offer_add: 'Add'
+    offer_add_name: 'Add {name} to the cart'
+    offer_choose: 'Choose'
+    offer_choose_name: 'Choose a version of {name}'
     each: '{price} each'
     gone: 'This product is no longer available. It is not in the total.'
     sold_out: 'Sold out. It is not in the total.'

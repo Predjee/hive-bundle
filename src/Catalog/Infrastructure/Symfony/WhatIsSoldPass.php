@@ -29,6 +29,10 @@ final readonly class WhatIsSoldPass implements CompilerPassInterface
 
     private const string SHOWN = 'yiggle_hive.catalog.show_stock';
 
+    private const string CART = 'yiggle_hive.catalog.has_cart';
+
+    private const string SOLD = 'yiggle_hive.catalog.is_sold';
+
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
@@ -36,17 +40,25 @@ final readonly class WhatIsSoldPass implements CompilerPassInterface
             return;
         }
         $elsewhere = $container->findTaggedServiceIds(ConnectedShopInterface::class) !== [];
-        if (! $elsewhere && $container->hasDefinition(ConnectedPrice::class)) {
-            $container->removeDefinition(ConnectedPrice::class);
+        if (! $elsewhere) {
+            self::remove($container, ConnectedPrice::class);
         }
 
-        $sold = $elsewhere || (string) $container->getAlias(UnseenSalesInterface::class) !== NothingUnseen::class;
+        $here = (string) $container->getAlias(UnseenSalesInterface::class) !== NothingUnseen::class;
+        $sold = $elsewhere || $here;
+        $container->setParameter(self::CART, $here);
+        $container->setParameter(self::SOLD, $sold);
         $entered = $container->getParameter(self::ENTERED) ?? $sold;
         $container->setParameter(self::ENTERED, $entered);
         $container->setParameter(self::SHOWN, $entered === true || $sold || $this->isCountedElsewhere($container));
         if ($entered !== true) {
-            array_map($container->removeDefinition(...), array_filter([SetStockOperation::class, AddStockOperation::class, TakeStockOperation::class], $container->hasDefinition(...)));
+            self::remove($container, SetStockOperation::class, AddStockOperation::class, TakeStockOperation::class);
         }
+    }
+
+    private static function remove(ContainerBuilder $container, string ...$services): void
+    {
+        array_map($container->removeDefinition(...), array_filter($services, $container->hasDefinition(...)));
     }
 
     private function isCountedElsewhere(ContainerBuilder $container): bool

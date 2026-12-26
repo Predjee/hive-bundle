@@ -26,6 +26,9 @@ A property whose code is already one of the names above is `property.` and its c
 A choice is written as its code, several values as `red | blue`, yes and no as `1` and `0`. A new property in the
 catalogue is a new column; nothing needs to be set up.
 
+Linked products are written as article numbers, `BRAKE-12 | BRAKE-14`; an external ID works too. Products in one file can
+link to each other in any order. A link to a product further down is filled in after all rows, and counts as one more.
+
 ## Import
 
 1. *Products › Import*, choose the CSV file and **Read file**. A file saved by a Dutch spreadsheet with semicolons

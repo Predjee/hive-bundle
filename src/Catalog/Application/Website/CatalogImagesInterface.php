@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Application\Website;
 
 /**
- * @internal
+ * The pictures of products.
+ *
+ * @api
+ *
+ * @use-only
  */
 interface CatalogImagesInterface
 {
@@ -19,7 +23,12 @@ interface CatalogImagesInterface
     public function resolve(array $mediaIds, string $locale): array;
 
     /**
-     * A small square version of the media item for lists, or null when there is none.
+     * A square version of the media item for a card or a choice on the website, or null when there is none.
+     */
+    public function picture(int $mediaId, string $locale): ?string;
+
+    /**
+     * A tiny square version for a row of the admin's lists, or null when there is none.
      */
     public function thumbnail(int $mediaId, string $locale): ?string;
 }

@@ -17,6 +17,9 @@ final readonly class CatalogQuery
 
     public CatalogPaging $paging;
 
+    /**
+     * @param CatalogSort|null $sort null for the best match first, or by name when nothing is searched for
+     */
     public function __construct(
         public string $locale,
         public ?string $text = null,
@@ -26,7 +29,7 @@ final readonly class CatalogQuery
         ?CatalogPaging $paging = null,
     ) {
         $this->filters = $filters ?? new CatalogFilterSelection();
-        $this->sort = $sort ?? new CatalogSort();
+        $this->sort = $sort ?? new CatalogSort($text === null ? CatalogSort::NAME : CatalogSort::BEST_MATCH);
         $this->paging = $paging ?? new CatalogPaging();
     }
 }

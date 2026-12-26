@@ -72,9 +72,10 @@ final class ProductAdminController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $payload = $request->toArray();
+        $form = ProductFormData::input($payload);
         $locale = ContentLocale::of($request);
         $type = \is_string($payload['productType'] ?? null) ? $payload['productType'] : '';
-        $product = $this->commands->write(new CreateProductMessage($type, ProductChange::of(ProductFormData::input($payload), $locale)), Product::class);
+        $product = $this->commands->write(new CreateProductMessage($type, ProductChange::of($form, $locale), $form), Product::class);
 
         return new JsonResponse($this->data->of($product, $locale), Response::HTTP_CREATED);
     }

@@ -56,13 +56,13 @@ changes only come in a major release and are listed in
   ([Templates](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/templates.md)).
 - **Catalogue (optional):** products with properties and variants, categories, import and export, changing many at
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
-  house style, with fast search and filters. Off unless `catalog.enabled` is set, and complete without forms or a shop.
+  house style, with fast search (also on article numbers) and filters, and products that belong together. Off unless `catalog.enabled` is set, and complete without forms or a shop.
 - **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant with the lowest price of the last 30 days beside a reduction, a
   cart, a checkout that is a form you can change, delivery methods per country and pick-up, paying afterwards, orders with
-  a packing slip and tracking link, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
+  a packing slip and tracking link, products that go with what is in the cart, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
   bought, and *was here 3 times before* on every submission. Two contacts of one person are merged, and taken apart again. Organisations are

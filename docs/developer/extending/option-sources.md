@@ -118,6 +118,11 @@ The shop's own source, `shop_products`, works this way ([shop](../../user/shop.m
   the reference (see [Availability and reservations](availability.md)). Without such an availability nothing is held.
   Use your own prefix: references starting with `form:` belong to the bundle.
 
+## Pictures
+
+`->withImage($url)` gives an option a picture, shown when the field has all its choices in view (*Presentation*). A list has no
+room for it. The label has to say what it is: the picture has no text of its own.
+
 ## Rules for your implementation
 
 - Values are stored with every submission and used in conditions: never change the value of an option once

@@ -132,6 +132,7 @@ final class FieldConfigTest extends TestCase
                 'soldOut' => false,
                 'offered' => true,
                 'hint' => null,
+                'image' => null,
                 'surcharge' => false,
             ],
             [
@@ -147,6 +148,7 @@ final class FieldConfigTest extends TestCase
                 'soldOut' => false,
                 'offered' => true,
                 'hint' => null,
+                'image' => null,
                 'surcharge' => false,
             ],
         ], $config->options());

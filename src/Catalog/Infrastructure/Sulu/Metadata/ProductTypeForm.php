@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeMode;
@@ -25,6 +26,8 @@ final readonly class ProductTypeForm implements AdminFormInterface
 
     public function __construct(
         private StockUse $stock = new StockUse(),
+        #[Autowire(param: 'yiggle_hive.catalog.has_cart')]
+        private bool $hasCart = true,
     ) {
     }
 
@@ -53,6 +56,9 @@ final readonly class ProductTypeForm implements AdminFormInterface
             ->help(self::LABEL . 'varies_in_info')->param('max', ProductType::MAX_AXES);
         $page = $form->section('page')->title(self::LABEL . 'page');
         foreach (AttributeRole::cases() as $role) {
+            if ($role === AttributeRole::GoesWith && ! $this->hasCart) {
+                continue;
+            }
             $page->singleSelect($role->field(), $role->labelKey())->colspan(4)->choicesFrom(RoleValuesProvider::serviceId($role));
         }
         if ($this->stock->shown) {

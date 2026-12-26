@@ -40,10 +40,10 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         }
         $search = $this->engine->createSearchBuilder(CatalogIndexFields::INDEX)
             ->addFilter(Condition::equal(CatalogIndexFields::LOCALE, $query->locale))
-            ->addSortBy($this->sortField($query->sort->by), $query->sort->descending ? 'desc' : 'asc')
             ->limit($query->paging->limit)
             ->offset($query->paging->offset);
         $this->filter($search, $query);
+        $this->sort($search, $query);
         if ($query->filters->facets !== []) {
             $search->addFacet(Facet::count(CatalogIndexFields::VALUES));
         }
@@ -60,6 +60,16 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         $types = $result->facets()[CatalogIndexFields::PRODUCT_TYPE]['count'] ?? [];
 
         return new CatalogResult($ids, $result->total(), $this->countsOf($query, $result->facets()), \is_array($types) ? array_map(intval(...), $types) : [], $this->spansOf($query, $result->facets()));
+    }
+
+    /**
+     * Without an order the engine puts the best match first.
+     */
+    private function sort(SearchBuilder $search, CatalogQuery $query): void
+    {
+        if ($query->sort->by !== CatalogSort::BEST_MATCH || trim((string) $query->text) === '') {
+            $search->addSortBy($this->sortField($query->sort->by), $query->sort->descending ? 'desc' : 'asc');
+        }
     }
 
     /**
@@ -179,7 +189,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
      */
     private function sortField(string $by): string
     {
-        return ($by === CatalogSort::NAME ? null : $this->numbers->sortField($by)) ?? CatalogIndexFields::NAME;
+        return (\in_array($by, [CatalogSort::NAME, CatalogSort::BEST_MATCH], true) ? null : $this->numbers->sortField($by)) ?? CatalogIndexFields::NAME;
     }
 
     /**

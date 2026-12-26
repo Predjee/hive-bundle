@@ -4,7 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Yiggle\Hive\Catalog\Application\Website\CatalogImagesInterface;
+use Yiggle\Hive\Catalog\Domain\AttributeType\AttributeValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\StorageKind;
+use Yiggle\Hive\Catalog\Domain\AttributeType\StoredValue;
+use Yiggle\Hive\Catalog\Domain\AttributeType\ValuePart;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
+use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
+use Yiggle\Hive\Catalog\Domain\Model\ValueKey;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
@@ -89,6 +97,30 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
         self::assertCount(0, $this->client->request('GET', '/_hive/form/dollars')->filter('select[name$="[shirt]"]'));
     }
 
+    public function testAllChoicesInViewHaveThePictureOfTheirProduct(): void
+    {
+        $this->form('type-' . $this->shirt->getProductType()->getId(), presentation: 'radio');
+        $shirt = $this->em->find(Product::class, $this->shirt->getId());
+        self::assertNotNull($shirt);
+        $pictures = $shirt->getProductType()->withRole(AttributeRole::Image);
+        self::assertNotNull($pictures);
+        $shirt->setValue(null, $pictures, ValueKey::ALL_LOCALES, AttributeValue::list([StoredValue::reference('media', '7')]), [ValuePart::single(StorageKind::Reference)], static fn (): never => throw new \LogicException('No choice here.'));
+        $this->em->flush();
+        $images = self::createStub(CatalogImagesInterface::class);
+        $images->method('picture')->willReturnCallback(static fn (int $id): string => '/media/' . $id . '.jpg');
+        self::getContainer()->set(CatalogImagesInterface::class, $images);
+
+        $choices = $this->client->request('GET', self::URL)->filter('.has-pictures > label');
+
+        self::assertSame('None of these', trim($choices->eq(0)->text()), 'The question may be left open.');
+        $choices = $choices->slice(1);
+        self::assertCount(2, $choices);
+        self::assertSame('/media/7.jpg', $choices->eq(0)->filter('.hive-selection-picture img')->attr('src'));
+        self::assertSame('', $choices->eq(0)->filter('img')->attr('alt'));
+        self::assertCount(0, $choices->filter('[data-hive-image]'));
+        self::assertStringContainsString('Classic · S – €20.00', $choices->eq(0)->text());
+    }
+
     private function send(string $variant): void
     {
         $form = $this->client->getCrawler()->filter('button[name$="[finish]"]')->form();
@@ -101,7 +133,7 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
         $this->client->request('POST', self::URL, $values);
     }
 
-    private function form(string $list, string $id = 'registration', string $currency = 'EUR'): void
+    private function form(string $list, string $id = 'registration', string $currency = 'EUR', string $presentation = 'select'): void
     {
         $form = new Form($id);
         $form->rename('Registration');
@@ -116,6 +148,7 @@ final class ProductsInFormsFunctionalTest extends ShopFunctionalTestCase
         $field->changeType(CoreFieldType::CHOICE_WITH_PRICE);
         $field->configure([
             'optionSource' => ProductOptions::KEY . ':' . $list,
+            'presentation' => $presentation,
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
