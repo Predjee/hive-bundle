@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+---
+
+## [1.0.0-rc.1] - 2026-12-26
+
+The release candidate of 1.0. What is marked `@api` stays as it is until 2.0. Try it on a copy of your site and tell us what is in the way.
+
 ### Added
 
 - **Installing takes two steps less.** `yiggle:hive:install` also sends the background messages to the queue and adds the admin to your Sulu

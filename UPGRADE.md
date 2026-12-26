@@ -1,5 +1,25 @@
 # Upgrading
 
+## 0.14 to 1.0
+
+There is no migration in this version. Coming from an earlier one, do the steps of every version in between.
+
+### Steps
+
+1. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
+   `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there.
+2. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:
+   - `catalog/product.html.twig`: the block `selling` comes after `choices`.
+   - `catalog/_filters.html.twig`: the filters are in a `<details>` that a wide screen always shows.
+   - `submission/flow/_success.html.twig`: a new block `success_reference`, and the receipt comes before the answers.
+   - `shop/cart.html.twig` leads to all products when it is empty, and `shop/checkout.html.twig` once it is `ordered`.
+3. **Show customers what they ordered.** Turn it on for a checkout you have already: *Settings > After sending*.
+
+### What 1.0 promises
+
+Code that uses types marked `@api`, the configuration, the names of templates and their blocks, `hive_class()` hooks, CSS variables, webhook
+payloads and console commands keeps working until 2.0. Everything marked `@internal` may change in any release.
+
 ## 0.13 to 0.14
 
 ### Steps
