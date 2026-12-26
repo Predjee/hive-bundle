@@ -288,6 +288,7 @@
         "cart_prices_of",
         "empty",
         "cart_lines",
+        "cart_one_short",
         "cart_total",
         "cart_saved",
         "cart_notes",

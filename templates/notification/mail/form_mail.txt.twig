@@ -31,10 +31,10 @@
 {%- set about = hive_mail_parts('reference', 'txt') %}
 {%- if receipt or about is not empty %}{{ 'yiggle_hive.mail.receipt_title'|trans }}
 {% if receipt %}
-{% for line in receipt.ungroupedLines %}{{ line.label }}: {{ line.amountMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}
+{% for line in receipt.ungroupedLines %}{{ line.title }}: {{ line.amountMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}
 {% for group in receipt.groupedLines %}{{ group.title }}
-{% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.label }}: {{ line.amountMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}
+{% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.title }}: {{ line.amountMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}{% endfor %}
 {% endfor %}
 {% if receipt.hasVat and receipt.buyer.business %}{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans}) }}: {{ receipt.subtotalMinor|hive_money(receipt.currency) }}

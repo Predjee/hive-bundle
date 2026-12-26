@@ -137,7 +137,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $money = array_column($this->request('GET', '/admin/api/hive/submissions/paid-new')['sections'], null, 'type')['money'];
 
         self::assertSame('completed', $money['status']);
-        self::assertSame('Ticket', $money['lines'][0]['label']);
+        self::assertSame('2 × Ticket', $money['lines'][0]['label']);
         self::assertSame(2, $money['lines'][0]['quantity']);
         self::assertSame('€6.25', $money['lines'][0]['unitPrice']);
         self::assertSame('€12.50', $money['lines'][0]['amount']);

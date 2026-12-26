@@ -67,7 +67,7 @@
                 {% for line in receipt.ungroupedLines %}
                     <tr>
                         <td style="{{ s.receipt_line }}">
-                            {{ line.label }}
+                            {{ line.title }}
                             {% if line.description %}<br><span style="{{ s.receipt_detail }}">{{ line.description }}</span>{% endif %}
                         </td>
                         <td align="right" style="{{ s.receipt_amount }}">{{ line.amountMinor|hive_money(money) }}</td>
@@ -80,7 +80,7 @@
                             <tr>
                                 <td style="{{ s.receipt_item_line }}">
                                     {% if loop.first %}<span style="{{ s.receipt_detail }}">{{ item.title }}</span><br>{% endif %}
-                                    {{ line.label }}
+                                    {{ line.title }}
                                     {% if line.description %}<span style="{{ s.receipt_detail }}"> – {{ line.description }}</span>{% endif %}
                                 </td>
                                 <td align="right" style="{{ s.receipt_item_amount }}">{{ line.amountMinor|hive_money(money) }}</td>

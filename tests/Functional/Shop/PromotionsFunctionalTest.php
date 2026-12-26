@@ -33,11 +33,13 @@ final class PromotionsFunctionalTest extends ShopFunctionalTestCase
 
         $this->fillCart(2);
         self::assertSelectorNotExists('.hive-cart__gain');
+        self::assertSelectorTextSame('.hive-cart__one-short', 'Add 1 more to get: 3 for 2');
         $this->client->submitForm('Update cart', [
             'units[' . $this->small . ']' => '4',
         ]);
         $this->client->followRedirect();
         self::assertSelectorTextContains('.hive-cart__gain', '3 for 2: 1 × free');
+        self::assertSelectorNotExists('.hive-cart__one-short');
         self::assertSelectorTextContains('.hive-cart__total', '€60.00');
         self::assertSelectorTextSame('.hive-cart__line-total s', '€80.00');
         self::assertSelectorTextContains('.hive-cart__summary .hive-cart__gain', 'You save €20.00');
@@ -45,6 +47,7 @@ final class PromotionsFunctionalTest extends ShopFunctionalTestCase
         $this->toCheckout();
         self::assertSelectorTextContains('.hive-receipt, .hive-order-summary', '3 for 2');
         self::assertSelectorTextSame('.hive-order-summary s', '€20.00');
+        self::assertSelectorTextContains('.hive-order-summary', '3 × ');
         $this->customer();
         $this->order();
         self::assertResponseRedirects();

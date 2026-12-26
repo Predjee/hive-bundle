@@ -12,9 +12,10 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 ### Added
 
 - **Promotions without a code.** *Sales > Promotions* gives 3 for 2, the second at half price or one free with each one, for everybody or a group, on everything or
-  some products, from when to when. Customers read it beside the price, and the cart works it out. On the order, what is free is a line of its own.
+  some products, from when to when. Customers read it beside the price, and the cart works it out and says so when they are one unit short. On the order, what is free is a line of its own.
 - **The old price, struck through.** Beside every lower price: in lists, on the product, in the cart and in the checkout, for a sale, a price for a group, more
   at once and a promotion. The cart says what somebody saves. An amount to refund says per line what was paid, so a free unit is not refunded by mistake.
+- The summary of the checkout, the mails and the order in the admin say how many units of a product were ordered.
 - **Price agreements.** *Sales > Price agreements* gives a group of customers its own prices, on everything, on categories or on some products, and
   everybody a lower price from a number of units. Customers see *Your price* once they are logged in, while pages stay cached for everybody. Groups from
   another system come in with `BuyerGroupsInterface`. When you enter an order for a customer, you choose above the cart whose prices they pay.

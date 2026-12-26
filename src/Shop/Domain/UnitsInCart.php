@@ -24,4 +24,9 @@ final readonly class UnitsInCart
         public array $collections = [],
     ) {
     }
+
+    public function withOneMore(): self
+    {
+        return new self($this->itemId, $this->productId, $this->units + 1, $this->price, $this->collections);
+    }
 }

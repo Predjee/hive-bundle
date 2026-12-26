@@ -40,6 +40,7 @@
                 {% block cart_lines %}<ul class="{{ hive_class('cart_lines') }}">
                     {% for line in cart.lines %}{% include '@YiggleHive/shop/_cart_line.html.twig' with { line: line, locale: locale, max: constant('Yiggle\\Hive\\Shop\\Domain\\Model\\Cart::MAX_UNITS') } only %}{% endfor %}
                 </ul>{% endblock %}
+                {% block cart_one_short %}{% for promotion in cart.oneShort %}<p class="{{ hive_class('cart_one_short') }}">{{ 'yiggle_hive.shop.one_short'|trans({ '{name}': promotion }, 'yiggle_hive') }}</p>{% endfor %}{% endblock %}
                 <button class="{{ hive_class('cart_update') }}" type="submit" data-{{ controller }}-target="submit">{{ 'yiggle_hive.shop.update'|trans({}, 'yiggle_hive') }}</button>
             </form>
             <div class="{{ hive_class('cart_summary') }}">

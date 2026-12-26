@@ -18,7 +18,7 @@
             <dl class="{{ hive_class('summary_list') }}">
                 {% for line in ungrouped %}
                     <div class="{{ hive_class('summary_row') }}">
-                        <dt>{{ line.label ?? '-' }}</dt>
+                        <dt>{{ line.title ?? line.label ?? '-' }}</dt>
                         <dd>{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }}</dd>
                     </div>
                 {% endfor %}
@@ -35,7 +35,7 @@
                     <div class="{{ hive_class('summary_item_details') }}">
                         {% for line in lines %}
                             <span class="{{ hive_class('summary_badge') }}">
-                                 {{ line.label ?? line.name }}
+                                 {{ line.title ?? line.label ?? line.name }}
                                 {% if line.amountMinor > 0 %}
                                     <span class="{{ hive_class('summary_price') }}">(+{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }})</span>
                                 {% endif %}

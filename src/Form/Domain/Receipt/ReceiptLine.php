@@ -76,6 +76,14 @@ final readonly class ReceiptLine
     }
 
     /**
+     * What it is and how many, as the customer reads it. A field says how many in its description.
+     */
+    public function getTitle(): string
+    {
+        return $this->quantity > 1 && $this->sourceField === null ? $this->quantity . ' × ' . $this->label : $this->label;
+    }
+
+    /**
      * A line without one is a single item at its amount.
      */
     public function unitPriceMinor(): int

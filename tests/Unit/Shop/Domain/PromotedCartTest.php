@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\AgreementScope;
 use Yiggle\Hive\Shop\Domain\Model\Promotion;
+use Yiggle\Hive\Shop\Domain\OneMoreUnit;
 use Yiggle\Hive\Shop\Domain\PromotedCart;
 use Yiggle\Hive\Shop\Domain\PromotedUnits;
 use Yiggle\Hive\Shop\Domain\UnitsInCart;
@@ -53,6 +54,30 @@ final class PromotedCartTest extends TestCase
     public function testWhatIsFreeAlreadyGivesNothing(): void
     {
         self::assertSame([], $this->given([self::promotion('3 for 2', 3, 100)], [self::line('leaflet', 9, 0)]));
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[TestWith([1, []])]
+    #[TestWith([2, ['3 for 2']])]
+    #[TestWith([3, []])]
+    #[TestWith([5, ['3 for 2']])]
+    public function testOneUnitShort(int $units, array $expected): void
+    {
+        $free = [self::promotion('3 for 2', 3, 100)];
+        $names = static fn (array $promotions): array => array_map(static fn (Promotion $promotion): string => $promotion->getNames()->shownIn('en'), $promotions);
+
+        self::assertSame($expected, $names(OneMoreUnit::gives($free, [self::line('shirt', $units, 2000)], ['shirt'])));
+        self::assertSame([], $names(OneMoreUnit::gives($free, [self::line('shirt', $units, 2000)], [])), 'Not when there is no other one.');
+    }
+
+    public function testOneUnitMoreForAnotherPromotionThatSavesMore(): void
+    {
+        $half = self::promotion('Second half price', 2, 50);
+        $free = self::promotion('3 for 2', 3, 100);
+
+        self::assertSame([$free], OneMoreUnit::gives([$half, $free], [self::line('shirt', 2, 2000)], ['shirt']));
     }
 
     public function testItLastsFromItsBeginningToItsEnd(): void

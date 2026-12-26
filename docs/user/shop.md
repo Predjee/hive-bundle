@@ -58,6 +58,7 @@ The *Name* is what customers read beside the price and in the cart, in each lang
 - Different products count together: with 3 for 2 on all socks, three different pairs are two to pay, and the cheapest is free.
 - A unit counts for one promotion. Of two that cover the same products, the one that saves most goes first.
 - It comes on top of a sale or an agreed price. A discount code comes off what is left to pay.
+- Who is one unit short reads so in the cart: *Add 1 more to get: 3 for 2*. It shows only when there is another one in stock and it really saves more.
 - On the order and the invoice, the units for less are a line of their own, so a refund pays back what each unit cost. The packing slip counts them together.
 
 When a customer sends one of three back, *Refund > Part of it* shows what was paid per line, so also which units were free. You choose which amount goes back.

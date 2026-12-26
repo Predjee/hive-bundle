@@ -8,7 +8,9 @@ use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Shop\Application\Cart\ReducedUnits;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Price\Coverage;
+use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\Domain\Model\Promotion;
+use Yiggle\Hive\Shop\Domain\OneMoreUnit;
 use Yiggle\Hive\Shop\Domain\PromotedCart;
 use Yiggle\Hive\Shop\Domain\Repository\PromotionRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\UnitsInCart;
@@ -30,14 +32,12 @@ final readonly class Promotions
     /**
      * @param array<string, SellableItem> $items by item id, at what one costs for the units in the cart
      * @param array<string, int>          $units by item id
-     *
-     * @return array<string, list<ReducedUnits>> by item id
      */
-    public function inCart(array $items, array $units, string $locale): array
+    public function inCart(array $items, array $units, string $locale): PromotionsInCart
     {
         $counting = $this->coverage->forVisitor($this->on());
         if ($counting === [] || $items === []) {
-            return [];
+            return new PromotionsInCart();
         }
         $collections = $this->coverage->collections($counting, array_values(array_unique(array_map(static fn (SellableItem $item): string => $item->product->id(), $items))));
         $lines = array_map(static fn (SellableItem $item): UnitsInCart => new UnitsInCart($item->id, $item->product->id(), $units[$item->id], $item->price, $collections[$item->product->id()] ?? []), array_values($items));
@@ -46,7 +46,10 @@ final readonly class Promotions
             $reduced[$given->itemId][] = new ReducedUnits($given->units, $given->promotion->priceOf($items[$given->itemId]->price), $given->promotion->getNames()->shownIn($locale));
         }
 
-        return $reduced;
+        $available = array_keys(array_filter($items, static fn (SellableItem $item): bool => $units[$item->id] < Cart::MAX_UNITS && $item->atMost($units[$item->id] + 1) > $units[$item->id]));
+        $oneShort = array_map(static fn (Promotion $promotion): string => $promotion->getNames()->shownIn($locale), OneMoreUnit::gives($counting, $lines, array_map(strval(...), $available)));
+
+        return new PromotionsInCart($reduced, $oneShort);
     }
 
     /**

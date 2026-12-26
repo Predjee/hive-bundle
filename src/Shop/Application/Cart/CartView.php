@@ -16,10 +16,12 @@ final readonly class CartView
     /**
      * @param list<CartLineView> $lines
      * @param string             $currency the shop's
+     * @param list<string>       $oneShort promotions that give more for one unit more
      */
     public function __construct(
         public array $lines,
         private string $currency,
+        public array $oneShort = [],
     ) {
     }
 

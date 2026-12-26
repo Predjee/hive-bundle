@@ -18,7 +18,7 @@
 {% macro line(line, currency, locale) %}
     <li class="{{ hive_class('receipt_line') }}">
         <span>
-            {{- line.label -}}
+            {{- line.title -}}
             {%- if line.description %} <small class="{{ hive_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
         </span>
         <span>{% if line.insteadMinor|default(null) %}{% include '@YiggleHive/shared/_instead.html.twig' with { minor: line.insteadMinor, currency: currency, locale: locale } only %} {% endif %}{{ line.amountMinor|hive_money(currency, locale) }}</span>

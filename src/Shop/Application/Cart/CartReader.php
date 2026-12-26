@@ -40,9 +40,9 @@ final readonly class CartReader
         foreach ($items as $id => $item) {
             $items[$id] = $item->inUnits($units[$id]);
         }
-        $reduced = $this->promotions->inCart(array_filter($items, static fn (SellableItem $item): bool => ! $item->isSoldOut()), $units, $locale);
+        $promotions = $this->promotions->inCart(array_filter($items, static fn (SellableItem $item): bool => ! $item->isSoldOut()), $units, $locale);
 
-        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null, $reduced[$line->getItemId()] ?? []), $lines), $this->prices->currency->code);
+        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null, $promotions->reduced[$line->getItemId()] ?? []), $lines), $this->prices->currency->code, $promotions->oneShort);
     }
 
     /**
