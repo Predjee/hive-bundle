@@ -50,7 +50,9 @@ final readonly class DeliveryMethodRow
     {
         return $this->trans($rate->freeFrom === null ? 'row_cost' : 'row_cost_free_from', $locale, [
             '{countries}' => $rate->countries === [] ? $this->trans('row_everywhere', $locale) : implode(', ', array_map(static fn (string $country): string => \Locale::getDisplayRegion('-' . $country, $locale), $rate->countries)),
-            '{price}' => $this->money->format($rate->minor, $currency, $locale),
+            '{price}' => $this->money->format($rate->minor, $currency, $locale) . ($rate->maxGrams === null ? '' : ' ' . $this->trans('row_weight', $locale, [
+                '{weight}' => (string) \NumberFormatter::create($locale, \NumberFormatter::DECIMAL)?->format($rate->maxGrams / 1000),
+            ])),
             '{free}' => $rate->freeFrom === null ? '' : $this->money->format($rate->freeFrom, $currency, $locale),
         ]);
     }

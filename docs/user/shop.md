@@ -217,6 +217,9 @@ in Utrecht*. The checkout asks for one when something in the cart has to be sent
 - **What it costs.** One price per group of countries, with an amount from which it is free. A price without countries is
   for every country without a price of its own. The customer sees only the methods that go to their address. When none
   does, they cannot order goods.
+- **By weight.** Fill in *Up to how many kilos* and add the same countries again for the next weight: € 4,95 up to 2 kg, € 6,95 up to 10 kg. The lightest
+  that fits counts, and a method is not offered for what is too heavy. Choose in *Catalogue > Setup > Product types* which property says what a product weighs; without one its
+  contents count when they are weighed, else nothing.
 - **VAT.** Delivery follows the products, the highest rate among them when they differ. Choose a rate yourself when your
   country has other rules.
 - **Pick up** costs nothing. Goods collected in your shop carry your own VAT, whoever buys them.

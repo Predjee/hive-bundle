@@ -1213,6 +1213,7 @@ yiggle_hive:
       description: 'Description'
       goes_with: 'Offer with it in the cart'
       content: 'Contents, for the price per kilo, litre or metre'
+      weight: 'What it weighs with its packaging, for what sending costs'
     filter_display:
       boxes: 'From and to'
       slider: 'Slider'
@@ -2902,6 +2903,7 @@ yiggle_hive:
       inactive: 'Off'
       row_cost: '{countries} {price}'
       row_cost_free_from: '{countries} {price}, free from {free}'
+      row_weight: 'up to {weight} kg'
       row_everywhere: 'Every other country'
       rates: 'What it costs'
       rates_info: 'One price per group of countries. A country without a price cannot be chosen.'
@@ -2912,6 +2914,8 @@ yiggle_hive:
       price: 'Price'
       free_from: 'Free from'
       free_from_info: 'Leave empty when it is never free.'
+      max_weight: 'Up to how many kilos'
+      max_weight_info: 'Leave empty for any weight. For a price per weight, add the same countries again with another weight; the lightest that fits counts. What products weigh comes from their product type.'
       tax: 'Tax rate'
       tax_info: 'In most countries delivery is taxed like the goods.'
       tax_as_goods: 'The same as the products'
@@ -2921,7 +2925,8 @@ yiggle_hive:
       position_info: 'Low numbers come first.'
       error:
         rate_required: 'Add a price, else nobody can choose this method.'
-        country_twice: '{country} is in two prices.'
+        country_twice: '{country} is in two prices for the same weight.'
+        no_weight: '"{weight}" is no weight in kilos.'
         other_countries_twice: 'Only one price can be for every other country.'
         no_amount: '"{amount}" is no amount.'
     option_list:

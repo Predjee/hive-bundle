@@ -80,28 +80,45 @@ final readonly class DeliveryMethodMapper
         $taken = [];
         foreach ($entered as $rate) {
             $countries = \is_array($rate['countries'] ?? null) ? array_values(array_filter($rate['countries'], \is_string(...))) : [];
-            // The price for every other country is given once too.
-            $named = $countries === [] ? [''] : $countries;
+            $maxGrams = self::grams($rate['maxWeight'] ?? null);
+            // The price for every other country is given once too, per weight.
+            $named = array_map(static fn (string $country): string => $country . ' ' . $maxGrams, $countries === [] ? [''] : $countries);
             self::assertNew($named, $taken);
             $taken = [...$taken, ...$named];
-            $rates[] = new DeliveryRate($countries, $this->amount($rate['price'] ?? null) ?? 0, $this->amount($rate['freeFrom'] ?? null));
+            $rates[] = new DeliveryRate($countries, $this->amount($rate['price'] ?? null) ?? 0, $this->amount($rate['freeFrom'] ?? null), $maxGrams);
         }
 
         return $rates;
     }
 
     /**
-     * @param list<string> $countries
+     * @param list<string> $countries each with the weight it is for
      * @param list<string> $taken
      */
     private static function assertNew(array $countries, array $taken): void
     {
         $twice = array_values(array_intersect($countries, $taken))[0] ?? null;
         if ($twice !== null) {
+            $twice = explode(' ', $twice)[0];
             throw CatalogRuleViolation::at('rates', self::ERROR . ($twice === '' ? 'other_countries_twice' : 'country_twice'), [
                 '{country}' => $twice,
             ]);
         }
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    private static function grams(mixed $kilos): ?int
+    {
+        if (! \is_scalar($kilos) || trim((string) $kilos) === '') {
+            return null;
+        }
+        $number = str_replace(',', '.', trim((string) $kilos));
+
+        return is_numeric($number) && (float) $number > 0 ? (int) round((float) $number * 1000) : throw CatalogRuleViolation::at('rates', self::ERROR . 'no_weight', [
+            '{weight}' => (string) $kilos,
+        ]);
     }
 
     private function amount(mixed $entered): ?int

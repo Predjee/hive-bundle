@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
-use Symfony\Component\DomCrawler\Crawler;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
@@ -164,14 +163,6 @@ final class DeliveryFunctionalTest extends ShopFunctionalTestCase
         $settings = $this->em->getRepository(ShopSettings::class)->findAll()[0];
         $settings->changeTax($settings->tax()->withCustomers(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad));
         $this->em->flush();
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function offered(): array
-    {
-        return array_values($this->client->getCrawler()->filter('input[type="radio"][name$="[delivery]"]')->each(static fn (Crawler $input): string => trim($input->closest('label')?->text() ?? $input->ancestors()->first()->text())));
     }
 
     /**

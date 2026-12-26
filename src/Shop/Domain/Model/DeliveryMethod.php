@@ -154,17 +154,19 @@ final class DeliveryMethod
     }
 
     /**
-     * Null when it does not go to the country. Collecting costs nothing, wherever the customer lives.
+     * Null when it does not go to the country, or not with goods this heavy. Collecting costs nothing, wherever the customer lives.
      */
-    public function costTo(string $country, int $goodsMinor): ?int
+    public function costTo(string $country, int $goodsMinor, int $grams = 0): ?int
     {
         if ($this->way === DeliveryWay::PickUp) {
             return 0;
         }
-        $rates = $this->getRates();
-        $rate = array_find($rates, static fn (DeliveryRate $rate): bool => \in_array($country, $rate->countries, true))
-            ?? array_find($rates, static fn (DeliveryRate $rate): bool => $rate->countries === []);
+        $rates = array_filter($this->getRates(), static fn (DeliveryRate $rate): bool => \in_array($country, $rate->countries, true))
+            ?: array_filter($this->getRates(), static fn (DeliveryRate $rate): bool => $rate->countries === []);
+        $rates = array_filter($rates, static fn (DeliveryRate $rate): bool => $rate->carries($grams));
+        // The lightest parcel the goods fit in.
+        usort($rates, static fn (DeliveryRate $a, DeliveryRate $b): int => ($a->maxGrams ?? \PHP_INT_MAX) <=> ($b->maxGrams ?? \PHP_INT_MAX));
 
-        return $rate?->costFor($goodsMinor);
+        return ($rates[0] ?? null)?->costFor($goodsMinor);
     }
 }

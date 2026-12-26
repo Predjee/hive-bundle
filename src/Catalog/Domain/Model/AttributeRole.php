@@ -27,11 +27,16 @@ enum AttributeRole: string
     case Content = 'content';
 
     /**
+     * What it weighs with its packaging, for what sending costs.
+     */
+    case Weight = 'weight';
+
+    /**
      * Whether only a shop has use for it.
      */
     public function isForSelling(): bool
     {
-        return $this === self::GoesWith || $this === self::Content;
+        return \in_array($this, [self::GoesWith, self::Content, self::Weight], true);
     }
 
     /**
@@ -45,7 +50,7 @@ enum AttributeRole: string
             self::Image => ['media'],
             self::Description => ['rich_text', 'long_text'],
             self::GoesWith => ['product'],
-            self::Content => ['measurement'],
+            self::Content, self::Weight => ['measurement'],
         };
     }
 

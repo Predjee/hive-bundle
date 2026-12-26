@@ -112,6 +112,7 @@ final readonly class DeliveryMethodAdminController
                 'countries' => $rate->countries,
                 'price' => $currency->toDecimal($rate->minor),
                 'freeFrom' => $rate->freeFrom === null ? null : $currency->toDecimal($rate->freeFrom),
+                'maxWeight' => $rate->maxGrams === null ? null : $rate->maxGrams / 1000,
             ], $method->getRates()),
         ];
     }

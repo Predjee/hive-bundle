@@ -63,7 +63,7 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
         $country = $this->countryOf($request);
 
         return array_map(function (DeliveryMethod $method) use ($goods, $country, $request): SourceOption {
-            $cost = $method->costTo($country, $goods['minor'] ?? 0);
+            $cost = $method->costTo($country, $goods['minor'] ?? 0, $goods['grams'] ?? 0);
             $option = $this->option($method, $cost ?? 0, $goods['taxCategory'] ?? TaxCategory::Standard, $request->locale);
 
             return self::isOffered($method, $goods, $cost) ? $option : $option->notOffered();
@@ -71,7 +71,7 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
     }
 
     /**
-     * @param array{exist: bool, minor: int, taxCategory: TaxCategory}|null $goods null without a visitor
+     * @param array{exist: bool, minor: int, grams: int, taxCategory: TaxCategory}|null $goods null without a visitor
      */
     private static function isOffered(DeliveryMethod $method, ?array $goods, ?int $cost): bool
     {

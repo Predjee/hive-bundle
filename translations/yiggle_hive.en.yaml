@@ -488,7 +488,7 @@ yiggle_hive:
       open: 'See my wish list'
       empty: 'Nothing on your wish list yet.'
       remove: 'Remove'
-      look: 'Choose'
+      look: 'View'
     units: 'Quantity'
     units_of: 'Quantity of {name}'
     add: 'Add to cart'

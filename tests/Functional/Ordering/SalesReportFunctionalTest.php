@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Ordering;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Shared\Application\Time\SiteClock;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -91,7 +92,11 @@ final class SalesReportFunctionalTest extends FunctionalTestCase
 
     private static function today(): string
     {
-        return new \DateTimeImmutable('now', new \DateTimeZone('Europe/Amsterdam'))->format('Y-m-d');
+        // The day of the business, whose clock may be another one than that of the server.
+        $clock = self::getContainer()->get(SiteClock::class);
+        self::assertInstanceOf(SiteClock::class, $clock);
+
+        return $clock->today()->format('Y-m-d');
     }
 
     /**

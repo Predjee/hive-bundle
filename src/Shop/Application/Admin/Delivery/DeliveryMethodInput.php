@@ -24,7 +24,7 @@ final class DeliveryMethodInput
     public ?string $taxCategory = null;
 
     /**
-     * @var list<array<string, mixed>>|null each with `countries`, `price` and `freeFrom`
+     * @var list<array<string, mixed>>|null each with `countries`, `price`, `freeFrom` and `maxWeight` in kilos
      */
     public ?array $rates = null;
 }

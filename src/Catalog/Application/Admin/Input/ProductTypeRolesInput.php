@@ -23,6 +23,8 @@ final readonly class ProductTypeRolesInput
         public ?string $goesWithRole = null,
         #[SerializedName('role_content')]
         public ?string $contentRole = null,
+        #[SerializedName('role_weight')]
+        public ?string $weightRole = null,
     ) {
     }
 
@@ -36,6 +38,7 @@ final readonly class ProductTypeRolesInput
             AttributeRole::Description->value => $this->descriptionRole,
             AttributeRole::GoesWith->value => $this->goesWithRole,
             AttributeRole::Content->value => $this->contentRole,
+            AttributeRole::Weight->value => $this->weightRole,
         ], static fn (?string $id): bool => $id !== null && $id !== '');
     }
 }

@@ -25,6 +25,7 @@ final readonly class GoodsToSend
         private CartReader $carts,
         private ItemTerms $terms,
         private DeliveryMethodRepositoryInterface $methods,
+        private ItemWeight $weight,
     ) {
     }
 
@@ -33,7 +34,7 @@ final readonly class GoodsToSend
      *
      * @param string $locale when nothing tells in which language the visitor shops
      *
-     * @return array{exist: bool, minor: int, taxCategory: TaxCategory}|null what the goods cost together, and the first
+     * @return array{exist: bool, minor: int, grams: int, taxCategory: TaxCategory}|null what the goods cost together, and the first
      *                                                                       rate among theirs, highest first
      */
     public function inCart(string $locale): ?array
@@ -49,6 +50,7 @@ final readonly class GoodsToSend
 
         return [
             'exist' => $goods !== [],
+            'grams' => array_sum(array_map(fn (CartLineView $line): int => $line->item === null ? 0 : $line->units * $this->weight->grams($line->item), $goods)),
             'minor' => array_sum(array_map(static fn (CartLineView $line): int => $line->total()->minor ?? 0, $goods)),
             'taxCategory' => array_find(TaxCategory::cases(), static fn (TaxCategory $category): bool => \in_array($category, $categories, true)) ?? TaxCategory::Standard,
         ];

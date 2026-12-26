@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
@@ -181,5 +182,13 @@ trait OrdersThroughTheCheckout
         self::assertInstanceOf(Cart::class, $cart);
 
         return $cart;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function offered(): array
+    {
+        return array_values($this->client->getCrawler()->filter('input[type="radio"][name$="[delivery]"]')->each(static fn (Crawler $input): string => trim($input->closest('label')?->text() ?? $input->ancestors()->first()->text())));
     }
 }

@@ -25,6 +25,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Delivery by weight.** A price for sending can hold up to a number of kilos, per country. A product type says which property is the weight.
 - **Back in stock.** Who finds a product sold out leaves an address and gets one mail when it can be ordered again.
 - **Wish list.** Keep products for later, without an account; with one the list is the same on every device. `hive_wish_list_link()` goes in your site's header.
 - **A signature in a form**, drawn with a finger or mouse or typed as a name, kept as a picture.

@@ -42,6 +42,7 @@ final readonly class DeliveryMethodForm implements AdminFormInterface
                 $rate->select('countries', self::LABEL . 'countries')->colspan(12)->help(self::LABEL . 'countries_info')->choicesFrom(DeliveryCountryValuesProvider::class);
                 $rate->field('price', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'price')->colspan(6)->param('currency_field', 'currency');
                 $rate->field('freeFrom', AdminFieldTypeInterface::MONEY_TYPE, self::LABEL . 'free_from')->colspan(6)->param('currency_field', 'currency')->help(self::LABEL . 'free_from_info');
+                $rate->number('maxWeight', self::LABEL . 'max_weight')->colspan(6)->param('min', 0)->param('step', '0.001')->help(self::LABEL . 'max_weight_info');
             });
         $form->singleSelect('taxCategory', self::LABEL . 'tax')->colspan(6)
             ->visibleIf(\sprintf('way != "%s"', DeliveryWay::PickUp->value))

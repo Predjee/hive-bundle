@@ -488,7 +488,7 @@ yiggle_hive:
       open: 'Bekijk mijn verlanglijst'
       empty: 'Er staat nog niets op je verlanglijst.'
       remove: 'Verwijderen'
-      look: 'Kiezen'
+      look: 'Bekijken'
     units: 'Aantal'
     units_of: 'Aantal van {name}'
     add: 'In winkelwagen'

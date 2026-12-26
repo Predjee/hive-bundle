@@ -1213,6 +1213,7 @@ yiggle_hive:
       description: 'Omschrijving'
       goes_with: 'Aanbevelen in de winkelwagen'
       content: 'Inhoud, voor de prijs per kilo, liter of meter'
+      weight: 'Wat het weegt met verpakking, voor de verzendkosten'
     filter_display:
       boxes: 'Van en tot'
       slider: 'Schuifbalk'
@@ -2902,6 +2903,7 @@ yiggle_hive:
       inactive: 'Uit'
       row_cost: '{countries} {price}'
       row_cost_free_from: '{countries} {price}, gratis vanaf {free}'
+      row_weight: 'tot {weight} kg'
       row_everywhere: 'Elk ander land'
       rates: 'Wat het kost'
       rates_info: 'Eén prijs per groep landen. Een land zonder prijs is niet te kiezen.'
@@ -2912,6 +2914,8 @@ yiggle_hive:
       price: 'Prijs'
       free_from: 'Gratis vanaf'
       free_from_info: 'Laat leeg als het nooit gratis is.'
+      max_weight: 'Tot hoeveel kilo'
+      max_weight_info: 'Laat leeg voor elk gewicht. Voor een prijs per gewicht voeg je dezelfde landen nog eens toe met een ander gewicht; het lichtste dat past telt. Wat producten wegen, komt uit hun producttype.'
       tax: 'Btw-tarief'
       tax_info: 'In de meeste landen volgt bezorging de btw van de producten.'
       tax_as_goods: 'Hetzelfde als de producten'
@@ -2921,7 +2925,8 @@ yiggle_hive:
       position_info: 'Lage nummers komen eerst.'
       error:
         rate_required: 'Voeg een prijs toe, anders kan niemand deze methode kiezen.'
-        country_twice: '{country} staat bij twee prijzen.'
+        country_twice: '{country} staat in twee prijzen voor hetzelfde gewicht.'
+        no_weight: '"{weight}" is geen gewicht in kilo''s.'
         other_countries_twice: 'Maar één prijs kan voor alle andere landen gelden.'
         no_amount: '"{amount}" is geen bedrag.'
     option_list:
