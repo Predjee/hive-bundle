@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Schedule;
 
 /**
- * @internal
+ * @api
  */
 final readonly class ScheduledTask
 {

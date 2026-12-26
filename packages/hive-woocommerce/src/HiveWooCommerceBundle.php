@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\HiveWooCommerce;
+
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\HiveWooCommerce\Feed\WooCommerceTasks;
+use Yiggle\HiveWooCommerce\Order\WooCommerceOrders;
+
+/**
+ * @api registered by the host in config/bundles.php
+ */
+final class HiveWooCommerceBundle extends AbstractBundle
+{
+    protected string $extensionAlias = 'hive_woocommerce';
+
+    #[\Override]
+    public function configure(DefinitionConfigurator $definition): void
+    {
+        $definition->rootNode()
+            ->children()
+            ->scalarNode('url')->info('The address of the WordPress site, with https.')->isRequired()->cannotBeEmpty()->end()
+            ->scalarNode('key')->info('A REST API key with read and write, from WooCommerce > Settings > Advanced > REST API.')->isRequired()->cannotBeEmpty()->end()
+            ->scalarNode('secret')->isRequired()->cannotBeEmpty()->end()
+            ->scalarNode('webhook_secret')->info('The secret of the webhooks for changed orders and products; null when there are none.')->defaultNull()->end()
+            ->booleanNode('orders')->info('Whether WooCommerce gets the orders.')->defaultTrue()->end()
+            ->booleanNode('stock')->info('Whether WooCommerce counts the stock.')->defaultTrue()->end()
+            ->booleanNode('prices')->info('Whether WooCommerce sets the prices.')->defaultFalse()->end()
+            ->end();
+    }
+
+    /**
+     * @param array{url: string, key: string, secret: string, webhook_secret: ?string, orders: bool, stock: bool, prices: bool} $config
+     */
+    #[\Override]
+    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $services = $container->services();
+        $services->defaults()
+            ->autowire()
+            ->autoconfigure()
+            ->bind('string $url', rtrim($config['url'], '/'))
+            ->bind('string $key', $config['key'])
+            ->bind('string $secret', $config['secret'])
+            ->bind('string $webhookSecret', $config['webhook_secret'])
+            ->bind('bool $readsStock', $config['stock'])
+            ->bind('bool $readsPrices', $config['prices']);
+        $services->load('Yiggle\\HiveWooCommerce\\', '../src/')
+            ->exclude(['../src/HiveWooCommerceBundle.php', '../src/Client/WooCommerceRefusal.php', '../src/Feed/ReadWooCommerce.php']);
+        if (! $config['orders']) {
+            $services->remove(WooCommerceOrders::class);
+        }
+        if (! $config['stock'] && ! $config['prices']) {
+            $services->remove(WooCommerceTasks::class);
+        }
+    }
+}

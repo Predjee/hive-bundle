@@ -6,6 +6,9 @@
 Hive handles the sale: cart, checkout, payment, mails and invoice. The other system is told about each order through its API, so
 visitors never leave the site. Use only the parts your system needs ([ADR 065](../../adr/065-hive-sells-the-other-system-is-reached-by-its-api.md)).
 
+WooCommerce is done for you by the package [`yiggle/hive-woocommerce`](../../../packages/hive-woocommerce/README.md). For another system, it is also
+the example to copy: about ten small classes that use everything on this page.
+
 | What | Direction | You |
 |------|-----------|-----|
 | Products | in | Call [`ProductSyncInterface`](products-from-elsewhere.md) |
@@ -96,7 +99,7 @@ enough. Orders from before you connected the system are left out.
 1. **Never make an order twice.** When an answer gets lost, the call comes again without a reference. Store `$order->id()` with the
    order there and look for it first.
 2. **Take the amounts as they are.** VAT, discount and delivery are lines of the order with final amounts. Do not let the other
-   system calculate them again.
+   system calculate them again. When it cannot be stopped, compare its total and throw `OrderRefused` when it differs.
 3. **Lower the stock once.** Many shops lower their stock by the order itself. Bring that stock in with the [feed](#stock) and Hive keeps
    both equal.
 4. **Write reasons for editors.** "Article TS-1 does not exist." helps; "HTTP 422" does not.
@@ -143,6 +146,13 @@ if ($orderId !== null) {
 
 `$this->orders` is an `Ordering\Application\Connection\OrdersElsewhereInterface`. A webhook that comes twice does nothing the second time.
 
+## On the clock and in the check
+
+- Implement `Shared\Application\Schedule\ScheduledTasksInterface` to read stock and prices every few minutes, on the schedule Hive already runs.
+- Implement `Shared\Application\Check\SetupCheckInterface` to say in `yiggle:hive:check` and on the dashboard whether the system answers.
+
+Both are found by themselves.
+
 ## A field of your own
 
 Fields you add with [`ItemFieldsInterface`](property-types.md#fields-on-every-sellable-item) can be kept up to date the same way:
@@ -153,4 +163,4 @@ Call its `guard()` before you store what an editor typed.
 
 `tests/Support/Bridge/OutsideOrders.php` in the bundle is a small back office, and `OrdersElsewhereFunctionalTest` shows what a bridge has to
 stand: no answer, an answer that gets lost, a refusal, an order it has nothing to do with, and a refund.
-`FeedsFunctionalTest` does so for stock, prices and *sent*.
+`FeedsFunctionalTest` does so for stock, prices and *sent*. `WooCommerceFunctionalTest` runs against a real WooCommerce in Docker.

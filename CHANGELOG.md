@@ -7,6 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [Unreleased]
 
+### Added
+
+- **WooCommerce.** The package `yiggle/hive-woocommerce` sends paid orders there and brings stock, prices and *sent* back, with a webhook at once.
+  See its [README](packages/hive-woocommerce/README.md).
+- A bridge can add its own checks and scheduled tasks: `SetupCheckInterface` and `ScheduledTasksInterface` are public API.
+
 ---
 
 ## [0.14.0] - 2026-12-26

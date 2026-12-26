@@ -24,6 +24,7 @@ reopen settled questions without new arguments.
 | [059](059-what-the-shop-owns-beside-the-catalogue.md) | Let the shop own the offer, and open the catalogue where the offer shows | Accepted | `Catalog`, `Submission`, `Form`, `Tax`, `Ordering`, `Shop` |
 | [066](066-the-crm-uses-sulus-contacts.md) | The CRM uses Sulu's contacts | Accepted | `Crm`, `Submission` |
 | [067](067-a-customer-proves-an-address.md) | A customer proves an address, and Sulu shows content by who that is | Accepted | `Account`, `Crm` |
+| [068](068-bridges-live-beside-the-bundle.md) | Bridges live beside the bundle and are released on their own | Accepted | `Ordering`, `Shop`, `Shared` |
 | [065](065-hive-sells-the-other-system-is-reached-by-its-api.md) | Hive sells, the other system is reached by its API | Accepted | `Catalog`, `Ordering`, `Shop` |
 | [064](064-ask-hive-first-then-what-is-connected.md) | Ask Hive first, then whatever is connected | Accepted | `Catalog`, `Shop` |
 | [063](063-a-crm-is-told-and-asked.md) | A CRM is told what people did and asked who they are | Proposed | `Submission`, `Shop`, `Shared` |

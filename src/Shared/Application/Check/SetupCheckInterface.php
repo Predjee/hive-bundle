@@ -7,9 +7,10 @@ namespace Yiggle\Hive\Shared\Application\Check;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Each context contributes its own checks, so a disabled one is not checked.
+ * What `yiggle:hive:check` and the dashboard say about a part or a bridge, so one that is off is not checked. Autoconfigured services are
+ * tagged automatically.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface SetupCheckInterface

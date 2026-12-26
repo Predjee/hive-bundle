@@ -74,6 +74,8 @@ changes only come in a major release and are listed in
   Sell on your own site while WooCommerce, Shopify, an ERP or a till keeps the books: orders go there in the background and are
   tried again when it is down, stock, prices and *sent* come back, and editors see where an order is known
   ([Orders, stock and prices of another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/orders-elsewhere.md)).
+  WooCommerce is ready-made: `composer require yiggle/hive-woocommerce`
+  ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md)).
   Any other shop, ERP or till can be connected with one small class, several at once. Hive always comes first and asks them
   only about what it does not price or count itself; what they answer looks like the rest of your site
   ([Connecting another shop or stock](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/another-shop.md)).

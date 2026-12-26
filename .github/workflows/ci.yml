@@ -188,6 +188,23 @@ jobs:
             if [ "$(echo "$result" | jq -r '.validity')" != "valid" ]; then failed=1; cat "$file"; fi
           done
           exit $failed
+  woocommerce:
+    name: WooCommerce bridge (against a real WooCommerce)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Run the bridge against it
+        run: |
+          eval "$(sh packages/hive-woocommerce/tests/woocommerce.sh)"
+          vendor/bin/phpunit --group woocommerce --fail-on-skipped
   bc-check:
     name: Backward compatibility (@api since the last release)
     runs-on: ubuntu-latest

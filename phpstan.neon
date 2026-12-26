@@ -5,6 +5,7 @@ parameters:
         - config
         - migrations
         - tests
+        - packages
     excludePaths:
         # Maker templates, rendered with variables the maker passes in.
         - config/skeleton

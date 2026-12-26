@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
- * @internal
+ * @api
  */
 final readonly class CheckResult
 {

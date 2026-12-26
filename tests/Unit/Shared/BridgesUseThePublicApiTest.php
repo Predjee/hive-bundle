@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * The example bridges stand for packages outside this repository: what they cannot reach, no bridge can.
+ * The example bridges, and the packages that are released on their own: what they cannot reach, no bridge can.
  */
 final class BridgesUseThePublicApiTest extends TestCase
 {
@@ -16,7 +16,7 @@ final class BridgesUseThePublicApiTest extends TestCase
     {
         $internal = [];
         $files = 0;
-        foreach (new Finder()->files()->in(__DIR__ . '/../../Support/Bridge')->name('*.php') as $file) {
+        foreach (new Finder()->files()->in([__DIR__ . '/../../Support/Bridge', __DIR__ . '/../../../packages'])->name('*.php') as $file) {
             ++$files;
             preg_match_all('/^use (Yiggle\\\\Hive\\\\(?!Tests)[\w\\\\]+)/m', $file->getContents(), $uses);
             foreach ($uses[1] as $class) {
