@@ -13,14 +13,14 @@
     ],
     "account/account.html.twig": [
         "title",
-        "body",
+        "page_content",
         "account_title",
         "account_leave",
         "account_sections"
     ],
     "account/login.html.twig": [
         "title",
-        "body",
+        "page_content",
         "login_title",
         "login_sent",
         "login_intro",
@@ -34,7 +34,7 @@
     ],
     "account/open.html.twig": [
         "title",
-        "body",
+        "page_content",
         "open_button",
         "open_expired"
     ],
@@ -121,7 +121,7 @@
     ],
     "crm/mail_consent.html.twig": [
         "title",
-        "body",
+        "page_content",
         "mail_consent_title",
         "mail_consent_done",
         "mail_consent_ask"
@@ -173,6 +173,11 @@
         "order_summary_reverse_charge",
         "order_summary_total",
         "order_summary_tax_included"
+    ],
+    "shared/pages/_site_page.html.twig": [
+        "robots",
+        "body",
+        "page_content"
     ],
     "shared/pages/_standalone.html.twig": [
         "robots",

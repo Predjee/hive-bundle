@@ -1,4 +1,4 @@
-{#- What somebody ordered. Read `orders`, each with `reference`, `placedAt`, `lines`, `total`, `state`, `payUrl`, `delivery`,
+{#- What somebody ordered. Read `orders`, each with `reference`, `placedAt`, `items`, `total`, `state`, `payUrl`, `delivery`,
     `trackingUrl` and `invoices` (`number` and `url`). -#}
 {% block orders_title %}<h2 class="{{ hive_class('account_section_title') }}">{{ 'yiggle_hive.account.orders.title'|trans({}, 'yiggle_hive') }}</h2>{% endblock %}
 {% if orders is empty %}
@@ -7,7 +7,7 @@
     <ul class="{{ hive_class('account_rows') }}">
         {% for order in orders %}<li class="{{ hive_class('account_row') }}">
             {% block order_row %}<div class="{{ hive_class('account_row_main') }}">
-                <h3 class="{{ hive_class('account_row_title') }}">{{ order.lines|map((line) => line.description)|slice(0, 3)|join(', ') }}{% if order.lines|length > 3 %} …{% endif %}</h3>
+                <h3 class="{{ hive_class('account_row_title') }}">{{ order.items|slice(0, 3)|join(', ') }}{% if order.items|length > 3 %} …{% endif %}</h3>
                 <p class="{{ hive_class('account_row_detail') }}">{{ order.reference }} · <time datetime="{{ order.placedAt|date('c') }}">{{ order.placedAt|format_date('long', locale: app.locale) }}</time></p>
                 <p class="{{ hive_class('account_actions') }}">
                     {% if order.payUrl %}<a class="{{ hive_class('button_primary') }}" href="{{ order.payUrl }}">{{ 'yiggle_hive.account.orders.pay'|trans({}, 'yiggle_hive') }}</a>{% endif %}

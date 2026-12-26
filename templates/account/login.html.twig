@@ -1,10 +1,9 @@
 {#- The page to log in. Read `result`: `sent`, `busy`, `invalid` or empty. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 
 {% block title %}{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}{% endblock %}
 
-{% block body %}
-<main class="{{ hive_class('page') }}">
+{% block page_content %}
     <div class="{{ hive_class('page_card') }}">
         {% block login_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.account.login.title'|trans({}, 'yiggle_hive') }}</h1>{% endblock %}
         {% if result == 'sent' %}
@@ -22,5 +21,4 @@
             </form>{% endblock %}
         {% endif %}
     </div>
-</main>
 {% endblock %}

@@ -1,0 +1,15 @@
+{#- The frame of a page of the bundle that belongs to no form, such as the account: your site's layout or the bundle's own, in the house
+    style. A page extends it and fills `page_content`. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+{% set brand = hive_site_brand() %}
+{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}">
+<main class="{{ hive_class('page') }}">
+    {% block page_content %}{% endblock %}
+</main>
+</div>
+{% endblock %}

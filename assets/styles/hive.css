@@ -2512,6 +2512,14 @@
         font-size: 14px;
     }
 
+    @media (width <= 480px) {
+        .hive-account__row-side {
+            flex-direction: row;
+            gap: 12px;
+            align-items: baseline;
+        }
+    }
+
     .hive-account__actions {
         display: flex;
         flex-wrap: wrap;

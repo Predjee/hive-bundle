@@ -11,7 +11,7 @@
 {% block catalog_live %}false{% endblock %}
 
 {% block body %}
-{% set brand = hive_catalog_brand() %}
+{% set brand = hive_site_brand() %}
 {% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
 <div class="{{ hive_class('shell') }}" data-hive-brand="{{ brand.scope }}">
 {% set live = block('catalog_live') is defined and block('catalog_live')|trim == 'true' %}

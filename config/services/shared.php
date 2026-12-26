@@ -64,6 +64,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire()
         ->autoconfigure();
 
+    $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Website\\', '../../src/Shared/UserInterface/Controller/Website/');
+    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Website/']);
+
     // Compiler passes are instantiated by the bundle class, not the container.
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')
         ->exclude([

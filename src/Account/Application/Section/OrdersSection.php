@@ -11,6 +11,8 @@ use Yiggle\Hive\Invoicing\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 
@@ -80,7 +82,7 @@ final readonly class OrdersSection implements AccountSectionInterface
         return [
             'reference' => $submission->getReference(),
             'placedAt' => $order->getPlacedAt(),
-            'lines' => $order->getLines(),
+            'items' => self::items($order),
             'total' => $order->getTotal(),
             'state' => $order->getState()->value,
             'payUrl' => $this->payLink->of($order),
@@ -91,5 +93,18 @@ final readonly class OrdersSection implements AccountSectionInterface
                 'url' => $this->invoiceLinks?->generate($invoice),
             ], $invoices), static fn (array $invoice): bool => $invoice['url'] !== null)),
         ];
+    }
+
+    /**
+     * What was bought by name, without delivery beside it.
+     *
+     * @return list<string>
+     */
+    private static function items(OrderInterface $order): array
+    {
+        $lines = array_filter($order->getLines(), static fn (OrderLineInterface $line): bool => $line->getKind() === OrderLineKind::Item);
+        $goods = array_filter($lines, static fn (OrderLineInterface $line): bool => $line->getItemReference() !== null);
+
+        return array_values(array_map(static fn (OrderLineInterface $line): string => $line->getItemTitle() ?? $line->getDescription() ?? $line->getLabel(), $goods === [] ? $lines : $goods));
     }
 }

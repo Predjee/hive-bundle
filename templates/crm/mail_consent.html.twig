@@ -1,10 +1,9 @@
-{#- Rendered inside yiggle_hive.theme.page_template (your site layout, with a "body" block) when set. -#}
-{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{#- Where somebody stops mailings. Read `withdrawn`, `words`, `action` and `language`. -#}
+{% extends '@YiggleHive/shared/pages/_site_page.html.twig' %}
 
 {% block title %}{{ 'yiggle_hive.crm.mail_consent.title'|trans({}, 'yiggle_hive', language) }}{% endblock %}
 
-{% block body %}
-<main class="{{ hive_class('page') }}">
+{% block page_content %}
     <div class="{{ hive_class('page_card') }}" lang="{{ language }}">
         {% block mail_consent_title %}<h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.crm.mail_consent.title'|trans({}, 'yiggle_hive', language) }}</h1>{% endblock %}
         {% if withdrawn %}
@@ -16,5 +15,4 @@
             </form>
         {% endif %}
     </div>
-</main>
 {% endblock %}
