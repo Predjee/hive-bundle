@@ -22,6 +22,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add fields to every product and variant, such as a price, with a column in files | [Property types](property-types.md#fields-on-every-sellable-item) | `ItemFieldsInterface` |
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
 | Let visitors say what they have by a licence plate or serial number, or put the finder in a page | [The finder](finder.md) | `FinderLookupInterface`, `hive_finder()` |
+| Recommend products in your own way | [What goes with the order](../../user/shop.md) | `BoughtTogetherInterface` |
 | Let customers pay with money from before, such as points or a balance of your own | [Gift cards](../../user/shop.md#gift-cards) | `PrepaidMeansInterface` |
 | Say yourself what can be ordered when nothing is left | [Selling products](../../user/shop.md#not-today-a-wish-list-and-a-mail-when-it-is-back) | `KeepsSellingInterface` |
 | Add a field to the product feed for Google Shopping and others | [Selling products](../../user/shop.md#google-shopping-and-price-comparison) | `ProductFeedFieldsInterface` |

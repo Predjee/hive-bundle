@@ -19,6 +19,7 @@ You see activity only on forms you may see the submissions of.
 
 On the tab **Activity**, *Write a note* keeps what you want to remember about somebody: what you agreed on the phone, or what they like. Choose a day at *Follow up on* and it
 shows under *Contacts > Follow-up* too, with what is late on top, until you mark it as done.
+With more than one editor you can also choose who comes back to it. *Follow-up* shows what is for you or for anybody first, and what is for a colleague below it.
 
 Everybody who may see contacts reads the notes. The person can ask for them too: they are in *Download everything*, and go when you erase somebody.
 

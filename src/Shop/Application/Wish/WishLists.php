@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Application\Wish;
 use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
+use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
 use Yiggle\Hive\Shop\Domain\Model\Wish;
 use Yiggle\Hive\Shop\Domain\Repository\WishRepositoryInterface;
@@ -22,6 +23,7 @@ final readonly class WishLists implements WishListsInterface
         private WishRepositoryInterface $wishes,
         private ProductViewsInterface $products,
         private SellableItems $items,
+        private ItemTerms $terms,
         private ClockInterface $clock,
     ) {
     }
@@ -43,11 +45,12 @@ final readonly class WishLists implements WishListsInterface
         $products = $this->products->ofProducts(array_values(array_unique(array_map(static fn (Wish $wish): string => $wish->getProductId(), $wishes))), $locale);
         $products = array_filter($products, static fn (ProductView $product): bool => $product->isShown());
         $items = $this->items->all(array_combine(array_map(self::orderedAs(...), $wishes), array_map(static fn (Wish $wish): string => $wish->getProductId(), $wishes)), $locale);
+        $terms = $this->terms->of(array_values($items));
 
-        return array_values(array_filter(array_map(static function (Wish $wish) use ($products, $items): ?WishedProduct {
+        return array_values(array_filter(array_map(static function (Wish $wish) use ($products, $items, $terms): ?WishedProduct {
             $product = $products[$wish->getProductId()] ?? null;
 
-            return $product === null ? null : new WishedProduct($wish->getId(), $product, self::shown($product, $wish->getItemId()), $items[self::orderedAs($wish)] ?? null);
+            return $product === null ? null : new WishedProduct($wish->getId(), $product, self::shown($product, $wish->getItemId()), $items[self::orderedAs($wish)] ?? null, ($terms[self::orderedAs($wish)] ?? null)?->question !== null);
         }, $wishes)));
     }
 

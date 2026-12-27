@@ -24,6 +24,11 @@ interface StockAlertRepositoryInterface
     public function awaited(): array;
 
     /**
+     * @return list<array{itemId: string, productId: string, people: int, since: \DateTimeImmutable}> what most people wait for first
+     */
+    public function wanted(): array;
+
+    /**
      * @return list<StockAlert>
      */
     public function ofItem(string $itemId): array;

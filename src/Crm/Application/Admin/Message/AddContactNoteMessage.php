@@ -13,6 +13,7 @@ final readonly class AddContactNoteMessage
         public string $contactId,
         public string $text,
         public ?\DateTimeImmutable $dueOn,
+        public ?int $assignedTo = null,
     ) {
     }
 }

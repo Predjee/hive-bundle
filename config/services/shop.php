@@ -38,6 +38,7 @@ use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 use Yiggle\Hive\Shop\Application\GiftCard\GiftCardMailerInterface;
 use Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards;
+use Yiggle\Hive\Shop\Application\Order\BoughtTogetherInterface;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
 use Yiggle\Hive\Shop\Application\Order\SoldItemsInterface;
 use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
@@ -74,6 +75,7 @@ use Yiggle\Hive\Shop\Infrastructure\Check\DeliveryMethodsCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\MarketRulesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\PricesCheck;
 use Yiggle\Hive\Shop\Infrastructure\Check\SellingStoppedCheck;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineBoughtTogether;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
@@ -114,7 +116,7 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, gift_card_months: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, gift_card_months: int, bought_together: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
@@ -122,6 +124,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.shop.cart_reminder_hours', $config['shop']['selling'] ? $config['shop']['cart_reminder_hours'] : 0);
     $builder->setParameter('yiggle_hive.shop.product_feed', $config['shop']['selling'] && $config['shop']['product_feed']);
     $builder->setParameter('yiggle_hive.shop.reviews', $config['shop']['reviews']);
+    $builder->setParameter('yiggle_hive.shop.bought_together', $config['shop']['bought_together']);
     $builder->setParameter('yiggle_hive.shop.gift_card_months', $config['shop']['gift_card_months']);
     $builder->setParameter('yiggle_hive.shop.review_request_days', $config['shop']['reviews'] ? $config['shop']['review_request_days'] : 0);
     $builder->setParameter('yiggle_hive.shop.stock_alerts', $config['shop']['selling'] && $config['shop']['stock_alerts']);
@@ -201,6 +204,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CartMailerInterface::class, CartMailer::class);
     $services->alias(SignedPathsInterface::class, SignedPaths::class);
     $services->alias(DownloadFilesInterface::class, NoDownloadFiles::class);
+    $services->alias(BoughtTogetherInterface::class, DoctrineBoughtTogether::class);
     $services->alias(GiftCardMailerInterface::class, GiftCardMailer::class);
     $services->alias(GiftCardRepositoryInterface::class, DoctrineGiftCardRepository::class);
     $services->alias(ReviewMailerInterface::class, ReviewMailer::class);

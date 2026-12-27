@@ -122,7 +122,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 ], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                     $line->label,
                     $amount->grossMinor,
-                    context: new ReceiptLineContext(description: $line->description, articleNumber: $line->articleNumber),
+                    context: new ReceiptLineContext(description: $line->description, articleNumber: $line->articleNumber, customerText: $line->customerText),
                     vatParts: $amount->vatParts,
                     unit: new ReceiptLineUnit(quantity: $line->quantity, minor: $amount->unitMinor ?? $line->unitMinor, includesVat: $amount->includesVat, lineInsteadMinor: $amount->likewise($line->usualMinor === null ? null : $line->quantity * $line->usualMinor)),
                     origin: new ReceiptLineOrigin(sourceKey: self::LINE_SOURCE_PREFIX . $key, itemReference: $line->itemReference),

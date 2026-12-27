@@ -11,6 +11,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
+use Yiggle\Hive\Shop\Application\Cart\WantedItem;
+use Yiggle\Hive\Shop\Domain\OwnTexts;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
@@ -44,7 +46,8 @@ final readonly class AddToCartController
         }
         $token = $this->cookie->token($request) ?? CartCookie::newToken();
         $itemId = $request->request->getString('item');
-        $result = $this->editor->add($token, $request->request->getString('product'), $itemId, (int) $request->request->getString('units', '1'), $locale);
+        $units = (int) $request->request->getString('units', '1');
+        $result = $this->editor->add($token, new WantedItem($request->request->getString('product'), $itemId, $units, OwnTexts::one($request->request->getString('text'), max(1, $units))), $locale);
         $response = $this->back($locale, $result->value, $itemId);
         $this->cookie->keep($request, $response, $token);
 

@@ -2759,6 +2759,42 @@
         font-size: 0.875rem;
     }
 
+    .hive-cart__text {
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+    }
+
+    .hive-shop-order__text {
+        flex-basis: 100%;
+    }
+
+    .hive-shop-order__text small {
+        color: var(--hive-muted);
+        font-weight: 400;
+    }
+
+    .hive-cart__texts {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        grid-area: units;
+    }
+
+    .hive-cart__texts label {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: end;
+        overflow-wrap: anywhere;
+    }
+
+    .hive-cart__texts input {
+        flex: 0 0 88px;
+        width: 88px;
+    }
+
     .hive-cart__units {
         grid-area: units;
         width: 88px;

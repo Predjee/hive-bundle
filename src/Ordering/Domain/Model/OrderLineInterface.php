@@ -38,6 +38,11 @@ interface OrderLineInterface
      */
     public function getArticleNumber(): ?string;
 
+    /**
+     * What the customer wants on it, such as a name to engrave, one text on each line; the description says it too.
+     */
+    public function getCustomerText(): ?string;
+
     public function getQuantity(): int;
 
     /**

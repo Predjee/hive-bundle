@@ -16,12 +16,14 @@ final readonly class WishedProduct
      * @param string            $id    of this line on the list, to remove it with
      * @param ProductView       $shown the variant, or the product when none was chosen
      * @param SellableItem|null $item  what can be ordered at once; null when a variant has to be chosen first or it is not for sale
+     * @param bool              $asksText whether the visitor writes something for it first, on its page
      */
     public function __construct(
         public string $id,
         public ProductView $product,
         public ProductView $shown,
         public ?SellableItem $item,
+        private bool $asksText = false,
     ) {
     }
 
@@ -32,6 +34,6 @@ final readonly class WishedProduct
 
     public function isOrderable(): bool
     {
-        return $this->item !== null && ! $this->item->isSoldOut();
+        return $this->item !== null && ! $this->item->isSoldOut() && ! $this->asksText;
     }
 }

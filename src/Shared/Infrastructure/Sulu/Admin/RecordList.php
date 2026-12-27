@@ -22,10 +22,12 @@ final class RecordList
 
     /**
      * Nothing to add here, and a row opens a record of another list: the one its `opens` names.
+     *
+     * @param list<string> $locales when that record has texts per language
      */
-    public static function opening(ViewBuilderFactoryInterface $views, string $name, string $path, string $resourceKey, RecordListTexts $texts, string $view): ViewBuilderInterface
+    public static function opening(ViewBuilderFactoryInterface $views, string $name, string $path, string $resourceKey, RecordListTexts $texts, string $view, array $locales = []): ViewBuilderInterface
     {
-        return self::of($views, $name, $path, $resourceKey, $texts, false)->setOption('editView', $view);
+        return self::of($views, $name, $path, $resourceKey, $texts, false, $locales)->setOption('editView', $view);
     }
 
     /**

@@ -29,6 +29,11 @@ final readonly class ReceiptLine
 
     public ?string $articleNumber;
 
+    /**
+     * What the customer wants on it, one text on each line; the description says it too.
+     */
+    public ?string $customerText;
+
     public bool $unitIncludesVat;
 
     public ?int $insteadMinor;
@@ -63,6 +68,7 @@ final readonly class ReceiptLine
         $this->groupTitle = $context->groupTitle;
         $this->itemTitle = $context->itemTitle;
         $this->articleNumber = $context->articleNumber;
+        $this->customerText = $context->customerText;
         $this->quantity = $unit->quantity;
         $this->unitMinor = $unit->minor;
         $this->unitIncludesVat = $unit->includesVat;

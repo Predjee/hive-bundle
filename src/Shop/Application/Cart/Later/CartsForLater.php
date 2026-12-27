@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart\Later;
 
 use Yiggle\Hive\Shop\Application\Cart\AddedToCart;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
+use Yiggle\Hive\Shop\Application\Cart\WantedItem;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 
 /**
@@ -52,7 +53,7 @@ final readonly class CartsForLater
         $mine = $this->carts->find($token);
         foreach ($lines as $line) {
             if ($mine?->line($line->getItemId()) === null) {
-                $complete = $this->editor->add($token, $line->getProductId(), $line->getItemId(), $line->getUnits(), $locale) === AddedToCart::Added && $complete;
+                $complete = $this->editor->add($token, new WantedItem($line->getProductId(), $line->getItemId(), $line->getUnits(), $line->getTexts()), $locale) === AddedToCart::Added && $complete;
             }
         }
 

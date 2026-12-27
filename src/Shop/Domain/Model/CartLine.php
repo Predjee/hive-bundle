@@ -8,6 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shop\Domain\OwnTexts;
 
 /**
  * Units of one item in a cart. The name and price are what the visitor saw: the name says what is gone when the
@@ -37,6 +38,14 @@ final class CartLine
 
     #[ORM\Column(name: 'seen_currency', length: 3)]
     private string $seenCurrency = '';
+
+    /**
+     * Each text with its units.
+     *
+     * @var list<array{string, int}>|null
+     */
+    #[ORM\Column(name: 'own_texts', type: Types::JSON, nullable: true)]
+    private ?array $ownTexts = null;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Cart::class, inversedBy: 'lines')]
@@ -91,8 +100,40 @@ final class CartLine
             throw new \InvalidArgumentException(\sprintf('A cart line has 1 to %d units.', Cart::MAX_UNITS));
         }
         $this->units = $units;
+        if ($this->ownTexts !== null) {
+            $this->write($this->getTexts());
+        }
         $this->name = mb_substr($name, 0, self::NAME_LENGTH);
         $this->seenMinor = $seen->minor;
         $this->seenCurrency = $seen->currency;
+    }
+
+    public function getTexts(): OwnTexts
+    {
+        return new OwnTexts(array_column($this->ownTexts ?? [], 1, 0));
+    }
+
+    /**
+     * @param list<int> $numbers of units, one for each text; the line keeps its own number until it is wanted anew
+     */
+    public function count(array $numbers): void
+    {
+        $this->ownTexts = self::pairs($this->getTexts()->counted($numbers));
+    }
+
+    /**
+     * What the customer wants on them, for as many units as there are.
+     */
+    public function write(OwnTexts $texts): void
+    {
+        $this->ownTexts = self::pairs($texts->fittedTo($this->units));
+    }
+
+    /**
+     * @return list<array{string, int}>
+     */
+    private static function pairs(OwnTexts $texts): array
+    {
+        return array_map(static fn (int|string $text, int $units): array => [(string) $text, $units], array_keys($texts->units), array_values($texts->units));
     }
 }

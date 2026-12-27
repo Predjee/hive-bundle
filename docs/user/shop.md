@@ -131,6 +131,10 @@ The product page shows each of these properties as a row of products with pictur
 that go with what is in it (`shop.cart_offers`). It leaves out what is in the cart already, sold out or not for sale. *Add* puts one in the cart at once;
 a product with variants says *Choose* and opens its page.
 
+The shop fills that up by itself with what customers buy together: once two products are together in three paid orders of the last year (`shop.bought_together`), each has
+the other under *Often bought together* on its page, and the cart offers it. What you link yourself always comes first. Your developer can let something else recommend, with
+`BoughtTogetherInterface`.
+
 ### Not today: a wish list, and a mail when it is back
 
 - **Wish list.** Every product has *Keep on my wish list*. The list stays in the browser for 180 days, and belongs to the customer once they log in to the
@@ -171,6 +175,22 @@ The mails about a paid order have a button to the files, and so has the order in
 new one. Without payment there is nothing to download, and after a full refund not any more. A new version of the file is there for who bought it before too.
 
 The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
+
+## Something made for the customer
+
+For a name on a mug or a message on a card, open the product, go to *Price* and fill in *What should the customer write?*, such as *Name to engrave*, in each language of
+your site. Say how long it may be and whether it has to be filled in.
+
+The customer writes it above *Add to cart*. Somebody who orders three mugs with three names has one product in the cart with each name and its number below it. What they
+wrote is on the order, in the mails, on the invoice, on the packing slip and in the export.
+
+- Does it cost extra? Make a variant *With a name* with its own price, and fill in the question on that variant only.
+- What is made for one customer can often not be sent back. Set *Withdrawal* on the product to match the law where you sell.
+
+## What people wait for
+
+*Sales > Waiting for stock* shows how many people asked for a mail when something is back, with the most wanted on top. Open the product and add stock: they get their mail by
+itself.
 
 ## Gift cards
 

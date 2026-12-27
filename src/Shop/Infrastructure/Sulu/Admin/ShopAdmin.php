@@ -45,6 +45,8 @@ final class ShopAdmin extends Admin
 
     private const int POSITION_GIFT_CARDS = 27;
 
+    private const int POSITION_WANTED = 28;
+
     private const int POSITION_CHECKOUT = 30;
 
     private const int POSITION_DELIVERY = 40;
@@ -89,6 +91,7 @@ final class ShopAdmin extends Admin
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_AGREEMENTS, ShopAdminKeys::AGREEMENTS_LIST_VIEW, self::POSITION_AGREEMENTS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_REVIEWS, ShopAdminKeys::REVIEWS_LIST_VIEW, self::POSITION_REVIEWS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_GIFT_CARDS, ShopAdminKeys::GIFT_CARDS_LIST_VIEW, self::POSITION_GIFT_CARDS);
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_WANTED, ShopAdminKeys::WANTED_LIST_VIEW, self::POSITION_WANTED);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_DELIVERY, ShopAdminKeys::DELIVERY_LIST_VIEW, self::POSITION_DELIVERY);
         }
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {

@@ -63,18 +63,19 @@ final readonly class ChangeCartController
     private function next(Request $request, string $token, string $locale): string
     {
         $toCheckout = $request->request->has('checkout');
-        $kept = $this->editor->change($token, self::numbers($request, 'units'), $locale, self::numbers($request, 'seen'), $toCheckout);
+        $posted = $request->request->all()['texts'] ?? [];
+        $perText = array_filter(array_map(static fn (mixed $units): array => array_values(self::numbers($units)), \is_array($posted) ? $posted : []));
+        $kept = $this->editor->change($token, array_map(static fn (array $units): int => array_sum($units), $perText) + self::numbers($request->request->all()['units'] ?? null), $locale, self::numbers($request->request->all()['seen'] ?? null), $toCheckout, $perText);
 
         return $toCheckout && $kept && $this->carts->of($token, $locale)->isReady() ? CheckoutPageController::ROUTE : CartPageController::ROUTE;
     }
 
     /**
-     * @return array<string, int> by item id
+     * @return array<string, int> by what was posted, such as item ids
      */
-    private static function numbers(Request $request, string $name): array
+    private static function numbers(mixed $posted): array
     {
         $units = [];
-        $posted = $request->request->all()[$name] ?? [];
         foreach (\is_array($posted) ? $posted : [] as $itemId => $number) {
             if (\is_string($number) && preg_match('/^\d{1,9}$/D', $number) === 1) {
                 $units[(string) $itemId] = (int) $number;

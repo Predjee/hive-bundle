@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shop\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shop\Domain\TextQuestion;
 use Yiggle\Hive\Shop\Domain\WithdrawalRight;
 
 /**
@@ -38,6 +39,22 @@ final class Terms
         'default' => false,
     ])]
     private bool $giftCard = false;
+
+    /**
+     * What the customer is asked to write, by locale; null when nothing is asked.
+     *
+     * @var array<string, string>|null
+     */
+    #[ORM\Column(name: 'text_labels', type: 'json', nullable: true)]
+    private ?array $textLabels = null;
+
+    #[ORM\Column(name: 'text_length', type: 'smallint', nullable: true)]
+    private ?int $textLength = null;
+
+    #[ORM\Column(name: 'text_required', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $textRequired = false;
 
     public function __construct(
         #[ORM\Id]
@@ -109,5 +126,50 @@ final class Terms
     public function sellAsGiftCard(bool $giftCard): void
     {
         $this->giftCard = $giftCard;
+    }
+
+    /**
+     * Null when the customer writes nothing.
+     */
+    public function getTextQuestion(): ?TextQuestion
+    {
+        return $this->textLabels === null || $this->textLabels === [] ? null : new TextQuestion($this->textLabels, $this->textLength ?? TextQuestion::LENGTH, $this->textRequired);
+    }
+
+    public function askForText(string $locale, string $label): void
+    {
+        $labels = array_filter([
+            ...$this->textLabels ?? [],
+            $locale => $label,
+        ]);
+        $this->textLabels = $labels === [] ? null : $labels;
+    }
+
+    public function getTextLength(): ?int
+    {
+        return $this->textLength;
+    }
+
+    public function limitText(?int $length): void
+    {
+        $this->textLength = $length;
+    }
+
+    public function isTextRequired(): bool
+    {
+        return $this->textRequired;
+    }
+
+    public function requireText(bool $required): void
+    {
+        $this->textRequired = $required;
+    }
+
+    /**
+     * @return array<string, string> by locale
+     */
+    public function getTextLabels(): array
+    {
+        return $this->textLabels ?? [];
     }
 }

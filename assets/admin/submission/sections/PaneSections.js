@@ -64,7 +64,7 @@ function Goods({ section, actions }) {
   return h(Block, { title: t('goods') },
     h('ul', { className: styles.goods },
       ...section.items.map((item, index) =>
-        h('li', { key: index }, h('strong', null, t('goods_quantity', { quantity: item.quantity })), h('span', null, item.label, item.number ? h('small', null, item.number) : null)))),
+        h('li', { key: index }, h('strong', null, t('goods_quantity', { quantity: item.quantity })), h('span', null, item.label, item.number ? h('small', null, item.number) : null, ...(item.text ?? '').split('\n').filter(Boolean).map((text, line) => h('small', { key: line }, h('b', null, text))))))),
     actions,
   );
 }

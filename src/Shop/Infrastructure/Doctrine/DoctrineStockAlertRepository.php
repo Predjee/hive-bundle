@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Shop\Domain\Model\StockAlert;
@@ -63,6 +64,22 @@ final readonly class DoctrineStockAlertRepository implements StockAlertRepositor
         $rows = $this->em->createQuery('SELECT DISTINCT alert.itemId, alert.productId FROM ' . StockAlert::class . ' alert')->getArrayResult();
 
         return array_column($rows, 'productId', 'itemId');
+    }
+
+    #[\Override]
+    public function wanted(): array
+    {
+        /** @var list<array{itemId: string, productId: string, people: int|string, since: string}> $rows */
+        $rows = $this->em->createQuery('SELECT alert.itemId, alert.productId, COUNT(alert.id) AS people, MIN(alert.askedAt) AS since FROM ' . StockAlert::class . ' alert GROUP BY alert.itemId, alert.productId ORDER BY people DESC, since ASC')->getArrayResult();
+
+        $moment = Type::getType(Types::DATETIME_IMMUTABLE);
+        $platform = $this->em->getConnection()->getDatabasePlatform();
+
+        return array_map(static fn (array $row): array => [
+            ...$row,
+            'people' => (int) $row['people'],
+            'since' => $moment->convertToPHPValue($row['since'], $platform),
+        ], $rows);
     }
 
     #[\Override]

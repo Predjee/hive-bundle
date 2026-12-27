@@ -25,6 +25,11 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Often bought together.** Product pages and the cart offer what customers buy in the same order. Replace it with recommendations of your own through
+  `BoughtTogetherInterface`.
+- **The customer's own text.** Ask for a name to engrave or a message for a card at *Add to cart*; it goes along to the order, the mails and the packing slip.
+- **What people wait for.** *Sales > Waiting for stock* shows how many people wait for what is sold out.
+- **Who follows up.** Give a note on a contact to a colleague; *Contacts > Follow-up* shows yours first.
 - **Prices at the question.** A form says what a choice, an extra or a piece costs where somebody picks it, and not only in the overview. It is on for new questions;
   switch on *Show the price* for the ones you have.
 - **Gift cards.** Sell or give them; the code on the cart pays what it can, the rest is paid online. A refund puts money back on the card. Add your own money paid

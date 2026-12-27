@@ -52,6 +52,11 @@ final readonly class CartReader
     {
         $seen = $line->getSeen();
 
-        return new CartLineView($line->getItemId(), $item?->name() ?? $line->getName(), $line->getUnits(), $item, $item === null || $item->price->equals($seen) ? null : $seen, $reduced);
+        return new CartLineView(self::wanted($line), $item?->name() ?? $line->getName(), $item, $item === null || $item->price->equals($seen) ? null : $seen, $reduced);
+    }
+
+    private static function wanted(CartLine $line): WantedItem
+    {
+        return new WantedItem($line->getProductId(), $line->getItemId(), $line->getUnits(), $line->getTexts());
     }
 }

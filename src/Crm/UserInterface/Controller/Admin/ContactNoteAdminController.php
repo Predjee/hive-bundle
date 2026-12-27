@@ -54,6 +54,7 @@ final readonly class ContactNoteAdminController
     {
         return new JsonResponse([
             'notes' => $this->notes->of($id),
+            'editors' => $this->notes->editors(),
         ]);
     }
 
@@ -61,7 +62,7 @@ final readonly class ContactNoteAdminController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function add(string $id, Request $request): JsonResponse
     {
-        $this->commands->send(new AddContactNoteMessage($id, self::text($request), self::dueOn($request)));
+        $this->commands->send(new AddContactNoteMessage($id, self::text($request), self::dueOn($request), $this->assignedTo($request)));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -70,7 +71,7 @@ final readonly class ContactNoteAdminController
     #[RequiresPermission(self::CONTEXT, PermissionTypes::EDIT)]
     public function change(string $id, Request $request): JsonResponse
     {
-        $this->commands->send(new ChangeContactNoteMessage($id, self::text($request), self::dueOn($request), $request->getPayload()->getBoolean('done')));
+        $this->commands->send(new ChangeContactNoteMessage($id, self::text($request), self::dueOn($request), $request->getPayload()->getBoolean('done'), $this->assignedTo($request)));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -82,6 +83,16 @@ final readonly class ContactNoteAdminController
         $this->commands->send(new RemoveContactNoteMessage($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * Somebody who left no longer comes back to it, so it is for anybody again.
+     */
+    private function assignedTo(Request $request): ?int
+    {
+        $id = $request->getPayload()->getInt('assignedTo');
+
+        return \in_array($id, array_column($this->notes->editors(), 'id'), true) ? $id : null;
     }
 
     private static function text(Request $request): string

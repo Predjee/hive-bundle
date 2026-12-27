@@ -283,13 +283,18 @@
         "added_text",
         "added_link"
     ],
+    "shop/_bought_together.html.twig": [
+        "bought_together"
+    ],
     "shop/_cart_line.html.twig": [
         "cart_line_picture",
         "cart_line_name",
         "cart_line_price",
+        "cart_line_text",
         "cart_line_notes",
         "cart_line_promotions",
         "cart_line_fits",
+        "cart_line_texts",
         "cart_line_units",
         "cart_line_total",
         "cart_line_remove"
@@ -306,6 +311,7 @@
         "cart_offer_button"
     ],
     "shop/_order.html.twig": [
+        "order_text",
         "order_units",
         "order_button",
         "order_hint",

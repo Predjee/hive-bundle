@@ -21,4 +21,9 @@ enum AddedToCart: string
     case Unavailable = 'unavailable';
 
     case Full = 'full';
+
+    /**
+     * The text the product asks for is missing or too long.
+     */
+    case NoText = 'no_text';
 }

@@ -507,6 +507,10 @@ final class Version20280501120000 extends AbstractMigration
                     Types::DATE_IMMUTABLE, [
                         'notnull' => false,
                     ]],
+                'assigned_to' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
                 'done_at' => [
                     Types::DATETIME_IMMUTABLE, [
                         'notnull' => false,
@@ -588,6 +592,43 @@ final class Version20280501120000 extends AbstractMigration
                 'review_asked_at' => [
                     Types::DATETIME_IMMUTABLE, [
                         'notnull' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_order_lines')->hasIndex('hive_order_lines_item')) {
+            $to = MigrationSchema::withKeys($to, 'hive_order_lines', [
+                'hive_order_lines_item' => ['item_reference'],
+            ], []);
+        }
+        if (! $schema->getTable('hive_order_lines')->hasColumn('customer_text')) {
+            $to = MigrationSchema::withColumns($to, 'hive_order_lines', [
+                'customer_text' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_cart_lines')->hasColumn('own_texts')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_cart_lines', [
+                'own_texts' => [
+                    Types::JSON, [
+                        'notnull' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_terms')->hasColumn('text_labels')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_terms', [
+                'text_labels' => [
+                    Types::JSON, [
+                        'notnull' => false,
+                    ]],
+                'text_length' => [
+                    Types::SMALLINT, [
+                        'notnull' => false,
+                    ]],
+                'text_required' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
                     ]],
             ]);
         }

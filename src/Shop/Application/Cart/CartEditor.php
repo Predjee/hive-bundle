@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\Domain\Model\CartLine;
+use Yiggle\Hive\Shop\Domain\OwnTexts;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 
 /**
@@ -18,30 +19,26 @@ final readonly class CartEditor
     public function __construct(
         private CartRepositoryInterface $carts,
         private SellableItems $items,
+        private ItemTerms $terms,
     ) {
     }
 
     /**
      * Adds units to those already in the cart.
      */
-    public function add(string $token, string $productId, string $itemId, int $units, string $locale): AddedToCart
+    public function add(string $token, WantedItem $added, string $locale): AddedToCart
     {
-        $item = $this->items->one($productId, $itemId, $locale);
+        $item = $this->items->one($added->productId, $added->itemId, $locale);
         if ($item === null || $item->isSoldOut()) {
             return AddedToCart::Unavailable;
         }
+        $question = $this->terms->of([$item])[$item->id]->question;
+        $written = $question === null ? new OwnTexts() : $added->texts->fittedTo(self::within($added->units));
+        if ($question?->accepts($written) === false) {
+            return AddedToCart::NoText;
+        }
 
-        return $this->carts->change($token, static function (Cart $cart) use ($item, $units): AddedToCart {
-            $line = $cart->line($item->id);
-            if ($line === null && $cart->isFull()) {
-                return AddedToCart::Full;
-            }
-            $wanted = ($line?->getUnits() ?? 0) + self::within($units);
-            $possible = $item->atMost(self::within($wanted));
-            $cart->want($item->product->id(), $item->id, $item->name(), $possible, $item->inUnits($possible)->price);
-
-            return $possible < $wanted ? AddedToCart::Fewer : AddedToCart::Added;
-        });
+        return $this->carts->change($token, static fn (Cart $cart): AddedToCart => self::put($cart, $item, self::within($added->units), $written));
     }
 
     /**
@@ -52,10 +49,11 @@ final readonly class CartEditor
      * @param array<string, int> $seen       the price the page showed, by item id: only a price the visitor saw stops
      *                                       being told as changed
      * @param bool               $toCheckout also leaves out what is not for sale, which the cart already said
+     * @param array<string, list<int>> $perText the units of each text, by item id
      *
      * @return bool whether every number could be kept
      */
-    public function change(string $token, array $units, string $locale, array $seen = [], bool $toCheckout = false): bool
+    public function change(string $token, array $units, string $locale, array $seen = [], bool $toCheckout = false, array $perText = []): bool
     {
         $cart = $this->carts->find($token);
         if ($cart === null) {
@@ -67,8 +65,11 @@ final readonly class CartEditor
             $units = array_map(static fn (): int => 0, array_diff_key(self::itemsOf($cart), $forSale)) + $units;
         }
 
-        return $this->carts->change($token, static function (Cart $cart) use ($units, $items, $seen): bool {
+        return $this->carts->change($token, static function (Cart $cart) use ($units, $items, $seen, $perText): bool {
             $kept = true;
+            foreach (array_intersect_key($perText, self::itemsOf($cart)) as $itemId => $numbers) {
+                $cart->line($itemId)?->count($numbers);
+            }
             foreach (array_intersect_key($units, self::itemsOf($cart)) as $itemId => $wanted) {
                 $kept = self::set($cart, $itemId, $items[$itemId] ?? null, $wanted, $seen[$itemId] ?? null) && $kept;
             }
@@ -95,6 +96,26 @@ final readonly class CartEditor
                 }
             }
         });
+    }
+
+    /**
+     * @param OwnTexts $written for those units; none when the product asks for no text
+     */
+    private static function put(Cart $cart, SellableItem $item, int $units, OwnTexts $written): AddedToCart
+    {
+        $line = $cart->line($item->id);
+        $texts = $line?->getTexts()->and($written) ?? $written;
+        if (($line === null && $cart->isFull()) || $texts->isTooMany()) {
+            return AddedToCart::Full;
+        }
+        $wanted = ($line?->getUnits() ?? 0) + $units;
+        $possible = $item->atMost(self::within($wanted));
+        $cart->want($item->product->id(), $item->id, $item->name(), $possible, $item->inUnits($possible)->price);
+        if ($written->units !== []) {
+            $cart->line($item->id)?->write($texts);
+        }
+
+        return $possible < $wanted ? AddedToCart::Fewer : AddedToCart::Added;
     }
 
     /**

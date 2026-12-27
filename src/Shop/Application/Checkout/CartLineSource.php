@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AnsweredOrderLinesInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourceGoods;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourcePrice;
 use Yiggle\Hive\Ordering\Application\OrderLine\TaxedOrderLinesInterface;
@@ -17,7 +18,6 @@ use Yiggle\Hive\Shop\Application\Cart\CartLineView;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
 use Yiggle\Hive\Shop\Application\Cart\CurrentCartInterface;
 use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
-use Yiggle\Hive\Shop\Application\Cart\ReducedUnits;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 use Yiggle\Hive\Shop\Application\Delivery\ChosenDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
@@ -85,13 +85,20 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
      */
     private static function ordered(CartLineView $line, SellableItem $item, \Closure $priced): array
     {
-        return array_map(static fn (ReducedUnits $piece): SourceLine => new SourceLine(
-            label: $item->label(),
-            quantity: $piece->units,
-            price: $priced($piece->price),
-            itemReference: ShopAvailability::reference($line->itemId)->value,
-            description: implode(' · ', array_filter([$item->shown->sku(), $piece->name])),
-            articleNumber: $item->shown->sku(),
-        ), $line->pieces());
+        $texts = $line->texts->lines();
+        $lines = [];
+        foreach ($line->pieces() as $position => $piece) {
+            $written = $position === 0 ? $texts : [];
+            $lines[] = new SourceLine(
+                label: $item->label(),
+                quantity: $piece->units,
+                price: $priced($piece->price),
+                itemReference: ShopAvailability::reference($line->itemId)->value,
+                description: mb_strcut(implode(' · ', array_filter([$item->shown->sku(), $piece->name, ...$written])), 0, SourceLine::MAX_DESCRIPTION_LENGTH),
+                goods: new SourceGoods($item->shown->sku(), $written === [] ? null : implode("\n", $written)),
+            );
+        }
+
+        return $lines;
     }
 }

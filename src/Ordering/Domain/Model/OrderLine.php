@@ -21,6 +21,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_order_lines')]
+#[ORM\Index(name: 'hive_order_lines_item', columns: ['item_reference'])]
 final class OrderLine implements OrderLineInterface
 {
     #[ORM\Id]
@@ -148,6 +149,12 @@ final class OrderLine implements OrderLineInterface
     public function getArticleNumber(): ?string
     {
         return $this->text->articleNumber;
+    }
+
+    #[\Override]
+    public function getCustomerText(): ?string
+    {
+        return $this->origin->customerText;
     }
 
     public function getQuantity(): int

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inOrder, noteEndpoint, toneOf } from '../../assets/admin/crm/noteState.js';
+import { inOrder, noteEndpoint, toneOf, whoOptions } from '../../assets/admin/crm/noteState.js';
 
 test('what is still to do is on top, the earliest day first', () => {
   const notes = [
@@ -17,4 +17,10 @@ test('only what is to do has an urgency', () => {
   assert.equal(toneOf({ when: 'late' }), 'danger');
   assert.equal(toneOf({ when: null }), null);
   assert.equal(noteEndpoint('a/b'), '/admin/api/hive/contact-notes/a%2Fb');
+});
+
+test('anybody comes first, then who asks, then the others', () => {
+  const editors = [{ id: 8, name: 'Carl', me: false }, { id: 7, name: 'Erin', me: true }];
+
+  assert.deepEqual(whoOptions(editors, 'Anybody', 'me'), [{ value: 0, label: 'Anybody' }, { value: 7, label: 'Erin (me)' }, { value: 8, label: 'Carl' }]);
 });

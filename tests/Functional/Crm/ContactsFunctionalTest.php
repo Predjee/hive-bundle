@@ -11,6 +11,7 @@ use Yiggle\Hive\Crm\Infrastructure\Console\LinkContactsCommand;
 use Yiggle\Hive\Crm\Infrastructure\Sulu\Settings\ContactsSection;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Shared\FixedEditors;
 
 /**
  * Who sent what, from the first order on.
@@ -144,6 +145,19 @@ final class ContactsFunctionalTest extends CrmFunctionalTestCase
         self::assertSame('late', $call['when']);
         $todo = $this->json('/admin/api/hive/contact-follow-ups')['_embedded']['hive_contact_follow_ups'];
         self::assertSame([['Call about the offer', 'Jan Bakker', 'c1']], array_map(static fn (array $row): array => [$row['label'], $row['person'], $row['opens']], $todo));
+
+        self::assertSame([[FixedEditors::COLLEAGUE, false], [FixedEditors::EDITOR, true]], array_map(static fn (array $editor): array => [$editor['id'], $editor['me']], $this->json('/admin/api/hive/contacts/c1/notes')['editors']));
+        foreach ([
+            FixedEditors::COLLEAGUE => 'Carl Colleague',
+            99 => null,
+        ] as $who => $name) {
+            $this->client->jsonRequest('PUT', '/admin/api/hive/contact-notes/' . $call['id'], [
+                'text' => $call['text'],
+                'dueOn' => $call['dueOn'],
+                'assignedTo' => $who,
+            ]);
+            self::assertSame($name, $this->json('/admin/api/hive/contact-follow-ups')['_embedded']['hive_contact_follow_ups'][0]['assignee']);
+        }
 
         $this->client->jsonRequest('PUT', '/admin/api/hive/contact-notes/' . $call['id'], [
             'text' => $call['text'],

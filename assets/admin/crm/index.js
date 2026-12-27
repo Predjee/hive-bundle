@@ -15,6 +15,6 @@ export function registerCrm() {
   viewRegistry.add('yiggle_hive.contact_import', ImportContactsView);
   formToolbarActionRegistry.add('yiggle_hive.download_contact_group', DownloadContactGroupToolbarAction);
   describeRecords('hive_contact_groups', (row) => ({ sub: translate('yiggle_hive.crm.group.people.count', { count: row.people }) }));
-  describeRecords('hive_contact_follow_ups', (row) => ({ sub: row.person, badges: [{ tone: toneOf(row) ?? 'neutral', text: translate(WHEN_TEXTS[row.when], { date: interfaceDate(row.dueOn) }) }] }));
+  describeRecords('hive_contact_follow_ups', (row) => ({ sub: [row.person, row.assignee ? translate('yiggle_hive.crm.note.for', { name: row.assignee }) : null].filter(Boolean).join(' · '), badges: [{ tone: toneOf(row) ?? 'neutral', text: translate(WHEN_TEXTS[row.when], { date: interfaceDate(row.dueOn) }) }] }));
   registerActionDialog('choose_contact', ChooseContactDialog);
 }

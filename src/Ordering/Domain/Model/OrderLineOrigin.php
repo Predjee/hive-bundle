@@ -23,6 +23,8 @@ final readonly class OrderLineOrigin
         public ?string $sourceOption = null,
         #[ORM\Column(name: 'item_reference', type: 'string', length: 255, nullable: true)]
         public ?string $itemReference = null,
+        #[ORM\Column(name: 'customer_text', type: 'text', nullable: true)]
+        public ?string $customerText = null,
     ) {
     }
 }

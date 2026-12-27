@@ -2592,6 +2592,7 @@ yiggle_hive:
       shop_gift_cards: 'Alle cadeaubonnen met wat er nog op staat. Maak er zelf een, of verkoop ze als product: wie er een koopt, krijgt de code per mail zodra hij betaald is.'
       shop_gift_cards_add_details: 'Een nieuwe cadeaubon: wat hij waard is en, als je wilt, wie de code per mail krijgt.'
       shop_gift_cards_edit_details: 'Eén cadeaubon: de code, wat ermee gebeurde en hoe lang hij geldig is. Wat hij waard is, verandert niet meer.'
+      shop_wanted: 'Waar mensen op wachten omdat het uitverkocht is, het meest gevraagde bovenaan. Kies er een om het product te openen en voorraad toe te voegen; iedereen krijgt vanzelf een mail.'
       shop_promotions: 'Zoals 3 halen, 2 betalen: van elk aantal stuks is de goedkoopste gratis of goedkoper. Klanten hebben geen code nodig; de winkelwagen rekent het uit.'
       shop_promotions_add_details: 'Een nieuwe actie. Zeg van hoeveel stuks de goedkoopste minder kost, en voor welke producten dat geldt.'
       shop_promotions_edit_details: 'Eén actie: wat hij geeft, aan wie, waarop en hoe lang. Bestellingen die er al zijn blijven zoals ze waren.'
@@ -2726,6 +2727,10 @@ yiggle_hive:
       label: 'Afzenders als contact bewaren'
       hint: 'Je ziet dan alles wat iemand stuurde en kocht bij elkaar. Zet het uit voor een poll of iets anders dat op zichzelf moet staan.'
     note:
+      who: 'Wie komt erop terug?'
+      anybody: 'Iedereen'
+      me: 'ik'
+      for: 'Voor {name}'
       navigation: 'Opvolgen'
       title: 'Notities'
       add: 'Notitie maken'
@@ -2819,6 +2824,12 @@ yiggle_hive:
       empty: 'Nog niets.'
       empty_next: 'Wat deze persoon met een formulier stuurt of bestelt, komt hier te staan. Hive vindt het via het e-mailadres.'
   shop:
+    wanted:
+      navigation: 'Wacht op voorraad'
+      empty: 'Niemand wacht ergens op'
+      empty_next: 'Is iets uitverkocht, dan kunnen bezoekers hun adres achterlaten voor een mail als het er weer is. Hier zie je waar ze op wachten, het meest gevraagde eerst.'
+      since: 'Sinds {date}'
+      people: '{count} wachtend'
     gift_card:
       navigation: 'Cadeaubonnen'
       empty: 'Nog geen cadeaubonnen'
@@ -3132,6 +3143,12 @@ yiggle_hive:
     terms:
       gift_card: 'Dit is een cadeaubon'
       gift_card_info: 'Wie dit koopt, krijgt een cadeaubon ter waarde van de prijs, met de code per mail zodra er betaald is. Kies de belasting zonder tarief: de belasting komt pas als iemand ermee bestelt.'
+      text: 'Wat moet de klant opschrijven?'
+      text_info: 'Zoals *Naam voor de gravure*. Het veld staat boven *In winkelwagen*, en wat ze schrijven staat bij de bestelling, in de mail en op de pakbon. Laat leeg om niets te vragen. Wat op maat gemaakt is, mag vaak niet terug; geef dat aan bij *Herroeping*.'
+      text_length: 'Hoeveel tekens hooguit'
+      text_length_info: '50 als het leeg is.'
+      text_required: 'Moet ingevuld worden'
+      text_length_invalid: '"{value}" is geen aantal tekens van 1 tot 200.'
       later: 'Doorverkopen als het op is, levering over hoeveel dagen'
       later_info: 'Laat leeg om te stoppen met verkopen als het op is. Met een getal kunnen klanten blijven bestellen, en lezen ze wanneer het komt; bij de bestelling staat hoeveel er nog binnen moeten komen.'
       later_invalid: '"{value}" is geen aantal dagen van 0 tot 730.'

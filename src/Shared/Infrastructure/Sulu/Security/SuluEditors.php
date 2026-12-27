@@ -29,6 +29,23 @@ final readonly class SuluEditors implements EditorsInterface
     }
 
     #[\Override]
+    public function all(): array
+    {
+        $names = [];
+        foreach ($this->users->findBy([
+            'enabled' => true,
+            'locked' => false,
+        ]) as $user) {
+            if ($user instanceof UserInterface) {
+                $names[$user->getId()] = $user->getFullName();
+            }
+        }
+        natcasesort($names);
+
+        return $names;
+    }
+
+    #[\Override]
     public function namesOf(array $userIds): array
     {
         if ($userIds === []) {

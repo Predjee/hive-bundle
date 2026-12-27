@@ -19,6 +19,7 @@ final readonly class SaleTerms
         public TaxCategory $taxCategory = TaxCategory::Standard,
         public SupplyKind $supplyKind = SupplyKind::GoodsSent,
         public WithdrawalRight $withdrawal = WithdrawalRight::Allowed,
+        public ?TextQuestion $question = null,
     ) {
     }
 
@@ -28,6 +29,7 @@ final readonly class SaleTerms
             $item?->getTaxCategory() ?? $product?->getTaxCategory() ?? TaxCategory::Standard,
             $item?->isGiftCard() || $product?->isGiftCard() ? SupplyKind::Digital : $item?->getSupplyKind() ?? $product?->getSupplyKind() ?? SupplyKind::GoodsSent,
             $item?->getWithdrawal() ?? $product?->getWithdrawal() ?? WithdrawalRight::Allowed,
+            $item?->getTextQuestion() ?? $product?->getTextQuestion(),
         );
     }
 

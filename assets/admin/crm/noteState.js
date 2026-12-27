@@ -18,3 +18,10 @@ export function inOrder(notes) {
 
   return [...open, ...notes.filter((note) => !note.when)];
 }
+
+/** Who can come back to a note: anybody first, then the one asking, then the others by name. */
+export function whoOptions(editors, anybody, me) {
+  const mine = editors.filter((editor) => editor.me).map((editor) => ({ value: editor.id, label: `${editor.name} (${me})` }));
+
+  return [{ value: 0, label: anybody }, ...mine, ...editors.filter((editor) => !editor.me).map((editor) => ({ value: editor.id, label: editor.name }))];
+}

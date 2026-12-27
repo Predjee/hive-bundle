@@ -38,6 +38,7 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\PriceAgreementViews;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\PromotionViews;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\ReviewViews;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\ShopAdmin;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Admin\WantedViews;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Admin\HiveScreensAssertions;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -69,7 +70,7 @@ final class HiveScreensTest extends TestCase
             new ProcessingAdmin($factory, $security),
             new BrandAdmin($factory, $security),
             new CatalogAdmin($security, new CatalogSetupViews($factory, $locales), new ProductViews($factory, $locales), new CategoryViews($factory, $locales)),
-            new ShopAdmin($security, [new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), new PromotionViews($factory, $locales), new GiftCardViews($factory), new ReviewViews($factory)], $factory),
+            new ShopAdmin($security, [new DeliveryViews($factory, $locales), new PriceAgreementViews($factory), new PromotionViews($factory, $locales), new GiftCardViews($factory), new WantedViews($factory, $locales), new ReviewViews($factory)], $factory),
             new CrmAdmin($security, $factory, new ContactGroupViews($factory)),
             new HelpAdmin(),
         ];

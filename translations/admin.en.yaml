@@ -2592,6 +2592,7 @@ yiggle_hive:
       shop_gift_cards: 'Every gift card with what is left on it. Make one yourself, or sell them as a product: who buys one gets the code by mail once it is paid.'
       shop_gift_cards_add_details: 'A new gift card: what it is worth and, when you like, who gets the code by mail.'
       shop_gift_cards_edit_details: 'One gift card: its code, what happened with it and how long it is valid. What it is worth does not change any more.'
+      shop_wanted: 'What people wait for because it is sold out, with the most wanted on top. Choose one to open the product and add stock; everybody gets a mail by itself.'
       shop_promotions: 'Such as 3 for 2: of every so many units, the cheapest is free or costs less. Customers need no code; the cart works it out.'
       shop_promotions_add_details: 'A new promotion. Say of how many units the cheapest costs less, and on which products it counts.'
       shop_promotions_edit_details: 'One promotion: what it gives, for whom, on what and how long. Orders placed already keep what they were.'
@@ -2726,6 +2727,10 @@ yiggle_hive:
       label: 'Keep senders as contacts'
       hint: 'You then see everything a person sent and bought together. Switch it off for a poll or anything else that should stand on its own.'
     note:
+      who: 'Who comes back to it?'
+      anybody: 'Anybody'
+      me: 'me'
+      for: 'For {name}'
       navigation: 'Follow-up'
       title: 'Notes'
       add: 'Write a note'
@@ -2819,6 +2824,12 @@ yiggle_hive:
       empty: 'Nothing yet.'
       empty_next: 'What this person sends with a form or orders shows here, found by their email address.'
   shop:
+    wanted:
+      navigation: 'Waiting for stock'
+      empty: 'Nobody waits for anything'
+      empty_next: 'When something is sold out, visitors can leave their address to get a mail when it is back. You see here what they wait for, most wanted first.'
+      since: 'Since {date}'
+      people: '{count} waiting'
     gift_card:
       navigation: 'Gift cards'
       empty: 'No gift cards yet'
@@ -3132,6 +3143,12 @@ yiggle_hive:
     terms:
       gift_card: 'This is a gift card'
       gift_card_info: 'Who buys it gets a gift card worth the price, with the code by mail once it is paid. Choose the tax without a rate: the tax is due when somebody orders with it.'
+      text: 'What should the customer write?'
+      text_info: 'Such as *Name to engrave*. The field shows above *Add to cart*, and what they write stands on the order, in the mail and on the packing slip. Leave empty to ask nothing. What is made to order often cannot be sent back; say so at *Withdrawal*.'
+      text_length: 'At most how many characters'
+      text_length_info: '50 when it is empty.'
+      text_required: 'Must be filled in'
+      text_length_invalid: '"{value}" is no number of characters from 1 to 200.'
       later: 'Sell when sold out, delivered in how many days'
       later_info: 'Leave empty to stop selling when nothing is left. With a number customers can go on ordering, and read when it comes; the order says how many are still to come in.'
       later_invalid: '"{value}" is no number of days from 0 to 730.'

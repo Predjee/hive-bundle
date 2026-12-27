@@ -54,7 +54,7 @@ final class OrderLineFactory
 
         $kind = $line->isDiscount() ? OrderLineKind::Discount : OrderLineKind::Item;
         $text = new OrderLineText($line->label, $line->description, $line->groupKey, $line->groupTitle, $line->itemTitle, $line->articleNumber);
-        $origin = new OrderLineOrigin($line->sourceField, $line->sourceKey, $line->discountCode ?? $line->sourceOption, $line->itemReference);
+        $origin = new OrderLineOrigin($line->sourceField, $line->sourceKey, $line->discountCode ?? $line->sourceOption, $line->itemReference, $line->customerText);
         $single = \count($pieces) === 1;
 
         return array_map(

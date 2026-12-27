@@ -33,6 +33,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                     'detail' => 'hive_shop_promotions_detail',
                 ],
             ],
+            ShopAdminKeys::RESOURCE_KEY_WANTED => [
+                'routes' => [
+                    'list' => 'hive_shop_wanted_items',
+                ],
+            ],
             ShopAdminKeys::RESOURCE_KEY_GIFT_CARDS => [
                 'routes' => [
                     'list' => 'hive_shop_gift_cards_list',

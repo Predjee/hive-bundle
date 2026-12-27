@@ -51,13 +51,16 @@ final readonly class OrderButton implements ProductDisplayInterface
 
         $itemId = $variant?->identity->variantId ?? ($product->identity->axes === [] ? $product->id() : null);
 
+        $terms = $this->termsOf($product, $variant);
+
         return $this->twig->render(self::TEMPLATE, [
             'url' => $url,
             'product' => $product,
             'item' => $itemId,
             'later' => $itemId === null ? null : $this->later($itemId, $product->id()),
             'max' => Cart::MAX_UNITS,
-            'final' => $this->isFinal($product, $variant),
+            'final' => $terms->withdrawal === WithdrawalRight::Excluded,
+            'question' => $terms->question,
         ]);
     }
 
@@ -73,10 +76,10 @@ final readonly class OrderButton implements ProductDisplayInterface
         return $later?->inStock === 0 ? $later->days : null;
     }
 
-    private function isFinal(ProductView $product, ?ProductView $variant): bool
+    private function termsOf(ProductView $product, ?ProductView $variant): SaleTerms
     {
         $terms = $this->terms->ofProduct($product->id());
 
-        return SaleTerms::of($terms[$variant?->identity->variantId ?? ''] ?? null, $terms[$product->id()] ?? null)->withdrawal === WithdrawalRight::Excluded;
+        return SaleTerms::of($terms[$variant?->identity->variantId ?? ''] ?? null, $terms[$product->id()] ?? null);
     }
 }

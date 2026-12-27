@@ -474,6 +474,7 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    bought_together: 'Often bought together'
     gift_card:
       summary: 'Pay with a gift card'
       label: 'Code of your gift card'
@@ -567,6 +568,9 @@ yiggle_hive:
     added_fewer: 'There are no more than {units} of {name} left, so that is what is in your cart.'
     unavailable: 'This product cannot be ordered at the moment.'
     cart_full: 'Your cart is full. Remove something to add another product.'
+    text_optional: '(optional)'
+    text_none: 'Without a text'
+    text_missing: 'Fill in the text for this product first; it may be missing or too long.'
     busy: 'Too many changes in a short time. Try again later.'
     to_cart: 'View cart'
     cart: 'Cart'

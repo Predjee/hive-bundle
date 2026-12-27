@@ -29,7 +29,7 @@ final readonly class ContactNoteHandlers
     public function add(AddContactNoteMessage $message): void
     {
         $note = new ContactNote($message->contactId, $message->text, $this->editors->current(), $this->clock->now());
-        $note->followUp($message->dueOn);
+        $note->followUp($message->dueOn, $message->assignedTo);
         $this->notes->add($note);
     }
 
@@ -41,7 +41,7 @@ final readonly class ContactNoteHandlers
             return;
         }
         $note->write($message->text);
-        $note->followUp($message->dueOn);
+        $note->followUp($message->dueOn, $message->assignedTo);
         $note->finish($message->done ? $this->clock->now() : null);
     }
 

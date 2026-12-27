@@ -17,6 +17,7 @@ final readonly class PackedItem
         public int $quantity,
         public string $label,
         public ?string $articleNumber,
+        public ?string $customerText = null,
     ) {
     }
 
@@ -30,7 +31,7 @@ final readonly class PackedItem
         $packed = [];
         foreach ($lines as $line) {
             $key = $line->getItemReference() . '|' . $line->getLabel();
-            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $line->getQuantity(), $line->getLabel(), $line->getArticleNumber());
+            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $line->getQuantity(), $line->getLabel(), $line->getArticleNumber(), implode("\n", array_filter([$packed[$key]->customerText ?? null, $line->getCustomerText()])) ?: null);
         }
 
         return array_values($packed);

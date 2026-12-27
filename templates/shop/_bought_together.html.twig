@@ -1,0 +1,2 @@
+{#- What customers bought with the product on the page. Takes `products` (ProductViews by id). -#}
+{% block bought_together %}{% include '@YiggleHive/catalog/_linked.html.twig' with { label: 'yiggle_hive.shop.bought_together'|trans({}, 'yiggle_hive'), products: products } only %}{% endblock %}

@@ -28,6 +28,9 @@ final class ContactNote
     #[ORM\Column(name: 'due_on', type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dueOn = null;
 
+    #[ORM\Column(name: 'assigned_to', type: Types::INTEGER, nullable: true)]
+    private ?int $assignedTo = null;
+
     #[ORM\Column(name: 'done_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $doneAt = null;
 
@@ -78,6 +81,14 @@ final class ContactNote
         return $this->dueOn;
     }
 
+    /**
+     * The user who comes back to it; null for whoever does.
+     */
+    public function getAssignedTo(): ?int
+    {
+        return $this->assignedTo;
+    }
+
     public function getDoneAt(): ?\DateTimeImmutable
     {
         return $this->doneAt;
@@ -92,9 +103,10 @@ final class ContactNote
         $this->text = $text;
     }
 
-    public function followUp(?\DateTimeImmutable $on): void
+    public function followUp(?\DateTimeImmutable $on, ?int $by = null): void
     {
         $this->dueOn = $on;
+        $this->assignedTo = $on === null ? null : $by;
     }
 
     /**

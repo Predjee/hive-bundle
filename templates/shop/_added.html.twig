@@ -1,5 +1,5 @@
 {#- What came of a change to the cart, below *Add to cart* and on the cart itself. Takes `result` (`added`, `added_all`, `added_some`, `fewer`,
-    `unavailable`, `full`, `busy`, and for a cart by mail `mailed`, `no_address`, `opened`, `opened_some` or `cart_gone`, and for a gift card `gift_card` or `no_gift_card`), the `line` it is about, if any, and `link`: whether to link to the cart. -#}
+    `unavailable`, `full`, `no_text`, `busy`, and for a cart by mail `mailed`, `no_address`, `opened`, `opened_some` or `cart_gone`, and for a gift card `gift_card` or `no_gift_card`), the `line` it is about, if any, and `link`: whether to link to the cart. -#}
 {% set texts = {
     added: 'yiggle_hive.shop.added',
     fewer: 'yiggle_hive.shop.added_fewer',
@@ -7,6 +7,7 @@
     added_some: 'yiggle_hive.shop.added_some',
     unavailable: 'yiggle_hive.shop.unavailable',
     full: 'yiggle_hive.shop.cart_full',
+    no_text: 'yiggle_hive.shop.text_missing',
     busy: 'yiggle_hive.shop.busy',
     mailed: 'yiggle_hive.shop.cart_mail.mailed',
     no_address: 'yiggle_hive.shop.cart_mail.no_address',

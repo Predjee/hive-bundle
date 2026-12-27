@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\AddedToCart;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
+use Yiggle\Hive\Shop\Application\Cart\WantedItem;
 use Yiggle\Hive\Shop\Application\Customer\WhatToOrderAgain;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
@@ -64,7 +65,7 @@ final readonly class OrderAgainController
     {
         $productId = $this->products->productIdOf($itemId);
 
-        return $productId !== null && $this->editor->add($token, $productId, $itemId, $units, $locale) === AddedToCart::Added;
+        return $productId !== null && $this->editor->add($token, new WantedItem($productId, $itemId, $units), $locale) === AddedToCart::Added;
     }
 
     private function toCart(string $locale, string $result): RedirectResponse

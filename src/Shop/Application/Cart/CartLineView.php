@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shop\Domain\OwnTexts;
 
 /**
  * A line of the cart as the visitor sees it, worked out anew on every view.
@@ -13,20 +14,33 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  */
 final readonly class CartLineView
 {
+    public string $itemId;
+
+    public int $units;
+
     /**
-     * @param string            $name  as it is now, else as it was when it was added
-     * @param SellableItem|null $item  null when it is not for sale any more
-     * @param Money|null        $was   the price the visitor saw earlier, when it is another one now
+     * What the visitor wrote for them.
+     */
+    public OwnTexts $texts;
+
+    /**
+     * @internal the cart makes its lines
+     *
+     * @param string             $name    as it is now, else as it was when it was added
+     * @param SellableItem|null  $item    null when it is not for sale any more
+     * @param Money|null         $was     the price the visitor saw earlier, when it is another one now
      * @param list<ReducedUnits> $reduced units among them that cost less by a promotion
      */
     public function __construct(
-        public string $itemId,
+        WantedItem $wanted,
         public string $name,
-        public int $units,
         public ?SellableItem $item,
         public ?Money $was = null,
         public array $reduced = [],
     ) {
+        $this->itemId = $wanted->itemId;
+        $this->units = $wanted->units;
+        $this->texts = $wanted->texts;
     }
 
     /**

@@ -56,7 +56,7 @@ final class OrderReceipt
         return new ReceiptLine(
             $first->getLabel(),
             array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getGrossMinor(), $lines)),
-            context: new ReceiptLineContext(description: $first->getDescription(), groupKey: $first->getGroupKey(), groupTitle: $first->getGroupTitle(), itemTitle: $first->getItemTitle(), articleNumber: $first->getArticleNumber()),
+            context: new ReceiptLineContext(description: $first->getDescription(), groupKey: $first->getGroupKey(), groupTitle: $first->getGroupTitle(), itemTitle: $first->getItemTitle(), articleNumber: $first->getArticleNumber(), customerText: $first->getCustomerText()),
             vatParts: $vatParts,
             unit: new ReceiptLineUnit(quantity: $discount ? 1 : $first->getQuantity(), minor: $discount ? null : $first->getUnitPriceMinor(), includesVat: $first->isUnitPriceIncludingTax()),
             origin: new ReceiptLineOrigin(sourceField: $first->getSourceField(), sourceKey: $first->getSourceKey(), sourceOption: $discount ? null : $first->getSourceOption(), discountCode: $discount ? $first->getSourceOption() : null, itemReference: $first->getItemReference()),

@@ -256,6 +256,7 @@ before anything is stored.
 | `shop.cart_offers` | `4` | The cart should offer more or fewer products that go with it (up to 12); `0` offers none. |
 | `shop.product_feed` | `true` | `/_hive/<language>/products.xml` should not list what you sell. |
 | `shop.reviews` | `true` | Customers should not review what they bought. |
+| `shop.bought_together` | `3` | *Often bought together* should need more or fewer orders in common over the last year; `0` turns it off. |
 | `shop.gift_card_months` | `0` | Gift cards you sell should end, this many months after they were bought; 0 is never. The law of your country may ask for a minimum. |
 | `shop.review_request_days` | `0` | Customers should be asked for a review by mail, this many days after their order was sent or collected (up to 90). Only who [agreed to mailings](contacts.md) is asked. |
 | `shop.cart_reminder_hours` | `0` | Customers should get one mail about a cart they left, this many hours later (up to 168). Only who is logged in and [agreed to mailings](contacts.md) gets it. |

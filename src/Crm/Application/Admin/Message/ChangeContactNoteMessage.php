@@ -14,6 +14,7 @@ final readonly class ChangeContactNoteMessage
         public string $text,
         public ?\DateTimeImmutable $dueOn,
         public bool $done,
+        public ?int $assignedTo = null,
     ) {
     }
 }

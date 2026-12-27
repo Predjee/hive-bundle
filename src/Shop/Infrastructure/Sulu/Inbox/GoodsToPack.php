@@ -37,6 +37,7 @@ final readonly class GoodsToPack
             'quantity' => $item->quantity,
             'label' => $item->label,
             'number' => $item->articleNumber,
+            'text' => $item->customerText,
         ], PackedItem::of($this->goods->linesOf($order)))), SubmissionDetailSection::documents([[
             'label' => $this->translator->trans('yiggle_hive.shop.orders.packing_slip', [], 'admin', $locale),
             'href' => $this->urls->generate(self::ROUTE, [

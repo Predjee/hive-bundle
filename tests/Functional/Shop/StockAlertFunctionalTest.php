@@ -39,6 +39,21 @@ final class StockAlertFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([], $this->waiting(), 'The address is forgotten with the mail.');
     }
 
+    public function testTheShopSeesWhatPeopleWaitFor(): void
+    {
+        $this->soldOut();
+        $this->ask('ann@example.test');
+        $this->ask('jan@example.test');
+
+        $this->client->request('GET', '/admin/api/hive/shop/wanted-items?locale=en');
+
+        self::assertResponseIsSuccessful();
+        $rows = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR)['_embedded']['hive_shop_wanted'];
+        self::assertCount(1, $rows);
+        self::assertSame([$this->shirt->getId(), '2 waiting'], [$rows[0]['opens'], $rows[0]['badges'][0]['text']]);
+        self::assertStringContainsString('Classic', $rows[0]['label']);
+    }
+
     public function testAWrongAddressAndSomethingInStockAreSaid(): void
     {
         $this->soldOut();
