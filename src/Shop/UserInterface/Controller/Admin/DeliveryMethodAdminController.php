@@ -105,6 +105,7 @@ final readonly class DeliveryMethodAdminController
             'active' => $method->isActive(),
             'position' => $method->getPosition(),
             'taxCategory' => $method->getTaxCategory()->value ?? ShopAdminKeys::DELIVERY_TAX_AS_GOODS,
+            'shipping' => $method->getShipping()?->key() ?? ShopAdminKeys::SHIPPING_BY_HAND,
             'beforePayment' => $method->isBeforePayment(),
             'currency' => $currency->code,
             'rates' => array_map(static fn (DeliveryRate $rate): array => [

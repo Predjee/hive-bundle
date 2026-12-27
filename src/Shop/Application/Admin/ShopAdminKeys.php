@@ -63,6 +63,11 @@ final class ShopAdminKeys
      */
     public const string DELIVERY_TAX_AS_GOODS = 'as_goods';
 
+    /**
+     * No shipping service, so none is stored.
+     */
+    public const string SHIPPING_BY_HAND = 'by_hand';
+
     private function __construct()
     {
     }

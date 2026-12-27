@@ -3,6 +3,7 @@ import { observer } from 'mobx-react';
 import { action, extendObservable } from 'mobx';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
+import laterTab from '../../shared/laterTab';
 import openSignedPage from '../../shared/openSignedPage';
 import { sendForJson } from '../../shared/request';
 import { withHelp } from '../../shared/help';
@@ -12,7 +13,7 @@ import { RowMarks, Workspace, WorkspaceEmpty, WorkspaceList, WorkspacePane, Work
 import { PART } from '../../shared/workspace/rowMarksState';
 import SubmissionDetail from '../../submission/SubmissionDetail';
 import { shortMoment as moment } from '../../shared/moments';
-import { EMPTY_CHIPS, rowBadge, rowSummary } from './orderListState';
+import { EMPTY_CHIPS, labelsUrl, rowBadge, rowSummary } from './orderListState';
 import OrderBatchDialog from './OrderBatchDialog';
 import OrderStore from './OrderStore';
 import ShopStart from './ShopStart';
@@ -32,6 +33,9 @@ function emptyOf(store, onOpen) {
 
   return h(WorkspaceEmpty, { message, action: { label: t('show_all'), onClick: store.showAll } });
 }
+
+// A shipping service takes about a second per label, so a part with labels is a small one.
+const LABELS_PART = 10;
 
 const slipsOf = (ids) => `/admin/api/hive/shop/packing-slips?ids=${ids.slice(0, PART).map(encodeURIComponent).join(',')}`;
 
@@ -73,12 +77,29 @@ class OrdersView extends React.Component {
     this.store.dispose();
   }
 
-  handOver = (tellCustomer) => this.marks.run((ids) => sendForJson('POST', '/admin/api/hive/shop/order-batches/handed-over', { ids, tellCustomer })).then((result) => {
+  handOver = (tellCustomer, labels) => {
+    const orders = this.marks.ids;
+    const tab = labels ? laterTab() : null;
+
+    return this.marks.run((ids) => sendForJson('POST', '/admin/api/hive/shop/order-batches/handed-over', { ids, tellCustomer, labels }), labels ? LABELS_PART : PART).then((result) => {
+      this.handedOver(result);
+      if (result.done > 0) {
+        tab?.go(labelsUrl(orders.slice(0, PART)));
+      } else {
+        tab?.close();
+      }
+    }, (error) => {
+      tab?.close();
+      throw error;
+    });
+  };
+
+  handedOver(result) {
     snackbarStore.add({ type: result.refused > 0 ? 'warning' : 'success', text: result.message }, 8000);
     this.set({ handOverOpen: false });
     this.selection.select(null);
     this.store.load(1);
-  });
+  }
 
   orderForCustomer = () => {
     if (this.store.checkout === null) {
@@ -136,7 +157,7 @@ class OrdersView extends React.Component {
       }, this.renderRows(selection.showsPane(hasRows))),
       pane: h(WorkspacePane, { selection, label: row?.customer ?? t('pane'), hint: t('pick_one'), hasRows },
         id ? h(SubmissionDetail, { key: id, id, name: row?.customer ?? '', editable: this.props.router.route.options.editable === true, deletable: false, onChanged: () => store.load(1) }) : null),
-    }), h(OrderBatchDialog, { open: this.handOverOpen, count: this.marks.ids.length, onConfirm: this.handOver, onCancel: () => this.set({ handOverOpen: false }) }));
+    }), h(OrderBatchDialog, { open: this.handOverOpen, count: this.marks.ids.length, makesLabels: store.makesLabels, onConfirm: this.handOver, onCancel: () => this.set({ handOverOpen: false }) }));
   }
 }
 

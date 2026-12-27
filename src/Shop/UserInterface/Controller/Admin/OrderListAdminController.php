@@ -20,6 +20,7 @@ use Yiggle\Hive\Shop\Application\Admin\Order\OrderListView;
 use Yiggle\Hive\Shop\Application\Admin\Order\ShopStart;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
+use Yiggle\Hive\Shop\Application\Shipping\ShippingServices;
 use Yiggle\Hive\Shop\Domain\Repository\ShopFormsInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
@@ -37,6 +38,7 @@ final readonly class OrderListAdminController
         private ShopStart $start,
         private FormAccessInterface $formAccess,
         private ShopFormsInterface $forms,
+        private ShippingServices $shipping,
         #[Autowire(param: 'yiggle_hive.shop.selling')]
         private bool $selling = true,
     ) {
@@ -53,6 +55,7 @@ final readonly class OrderListAdminController
             'counts' => $result['counts'],
             'start' => $list->search() === null && array_sum(array_column($result['counts'], 'count')) === 0 ? $this->start->steps() : [],
             'productsUrl' => $this->start->productsUrl(),
+            'makesLabels' => $this->shipping->exist(),
             // What an editor orders with for a customer.
             'checkout' => $this->selling ? $this->forms->idFor(CheckoutFormKind::KEY, $request->getLocale()) : null,
         ]);

@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Delivery;
 
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Application\OptionSource\FollowsAnswersInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionListsInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionRequest;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
-use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Application\Cart\ItemTerms;
 use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
@@ -40,8 +37,8 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
         private GoodsToSend $goods,
         private DeliveryCountry $country,
         private ItemTerms $terms,
-        private MoneyFormatter $money,
-        private TranslatorInterface $translator,
+        private DeliveryOptionTexts $texts,
+        private PickupPointChoices $points,
     ) {
     }
 
@@ -49,7 +46,7 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
     public function lists(string $locale): array
     {
         return [
-            self::LIST => $this->translator->trans('yiggle_hive.shop.delivery.option_list', [], 'admin', $locale),
+            self::LIST => $this->texts->list($locale),
         ];
     }
 
@@ -62,12 +59,24 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
         $goods = $request->answers === null ? null : $this->goods->inCart($request->locale);
         $country = $this->countryOf($request);
 
-        return array_map(function (DeliveryMethod $method) use ($goods, $country, $request): SourceOption {
+        $options = [];
+        foreach ($this->methods->all() as $method) {
             $cost = $method->costTo($country, $goods['minor'] ?? 0, $goods['grams'] ?? 0);
-            $option = $this->option($method, $cost ?? 0, $goods['taxCategory'] ?? TaxCategory::Standard, $request->locale);
+            $option = $this->texts->of($method, $cost ?? 0, $goods['taxCategory'] ?? TaxCategory::Standard, $request->locale);
+            array_push($options, ...self::isOffered($method, $goods, $cost) ? $this->offered($method, $option, $request) : [$option->notOffered()]);
+        }
 
-            return self::isOffered($method, $goods, $cost) ? $option : $option->notOffered();
-        }, $this->methods->all());
+        return $options;
+    }
+
+    /**
+     * A method to a pick-up point is a choice per point; by itself it only keeps its name.
+     *
+     * @return non-empty-list<SourceOption>
+     */
+    private function offered(DeliveryMethod $method, SourceOption $option, OptionRequest $request): array
+    {
+        return $method->getShipping()?->toPickupPoint !== true || $request->answers === null ? [$option] : [$option->notOffered(), ...$this->points->near($method, $option, $request)];
     }
 
     /**
@@ -87,14 +96,5 @@ final readonly class DeliveryOptions implements OptionListsInterface, FollowsAns
     public function pricesIncludeTax(): bool
     {
         return $this->terms->pricesIncludeTax();
-    }
-
-    private function option(DeliveryMethod $method, int $cost, TaxCategory $goods, string $locale): SourceOption
-    {
-        $name = mb_strcut($method->getNames()->shownIn($locale), 0, SourceOption::MAX_LENGTH);
-
-        return new SourceOption($method->getId(), $name, $cost, $method->getTaxCategory() ?? $goods, supplyKind: SupplyKind::GoodsSent)
-            ->asSurcharge()
-            ->withHint($cost === 0 ? $this->translator->trans('yiggle_hive.shop.delivery.free', [], 'yiggle_hive', $locale) : $this->money->format($cost, $method->getCurrency(), $locale));
     }
 }

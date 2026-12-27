@@ -45,3 +45,11 @@ export function deliveryRequest(kind, { link, tell, parcel = {} }) {
 
   return { tellCustomer: tell, ...(trackingUrl === '' ? {} : { trackingUrl }), ...(kind === 'sent' ? parcel : {}) };
 }
+
+/** Where *Mark as sent* goes when a shipping service makes the label. */
+export const shipEndpoint = (endpoint) => endpoint.replace(/\/sent$/, '/shipped');
+
+const ORDER = /\/orders\/([^/]+)\//;
+
+/** The labels to print, of orders by their id or by an endpoint of theirs. */
+export const labelsUrl = (orders) => `/admin/api/hive/shop/labels?ids=${orders.map((order) => encodeURIComponent(ORDER.exec(order)?.[1] ?? order)).join(',')}`;

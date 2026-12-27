@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
-use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
  * @internal
@@ -56,11 +54,10 @@ final readonly class OrdersToSend implements OrdersToSendInterface
     private static function goods(GoodsLeft $left): LineToSend
     {
         $line = $left->line;
-        $reference = $line->getItemReference();
 
         return new LineToSend(
             $left->id(),
-            $reference === null ? null : ShopAvailability::itemId(new ItemReference($reference)),
+            $left->itemId(),
             $left->units,
             $line->getLabel(),
             $line->getArticleNumber(),

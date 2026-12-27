@@ -2895,6 +2895,7 @@ yiggle_hive:
       new: 'New order'
       no_checkout: 'Set a checkout online first, under Sales.'
       batch:
+        labels: 'Make labels and print them'
         slips: 'Packing slips'
         action: 'Sent or ready'
         title: 'Finish {count, plural, one {# order} other {# orders}}?'
@@ -2945,6 +2946,7 @@ yiggle_hive:
         ready: 'Ready for pick-up…'
         picked_up: 'Picked up'
       moved:
+        labelled: 'The label is made and the order is sent.'
         part: 'This part is marked as sent. The rest stays to do.'
         open: 'The order is open again.'
         sent: 'The order is marked as sent.'
@@ -2952,10 +2954,15 @@ yiggle_hive:
         picked_up: 'The order is picked up.'
       error:
         empty_parcel: 'Choose at least one product that goes in this parcel.'
+        no_sender: 'Fill in the address of your business first, under Hive settings > Business settings. It goes on the label.'
+        no_address: 'This order has no complete address, so there is no label for it. Send it without.'
+        no_service: 'No shipping service makes labels for this order. Send it without.'
         already_moved: 'This order was changed meanwhile. Load it again.'
         order_ended: 'This order was cancelled or paid back, so nothing has to be sent.'
         no_link: 'Enter the whole link, starting with https://.'
       dialog:
+        label: 'Make the label with {service}'
+        confirm_label: 'Make label and send'
         outcome_part: 'The order stays to do until the rest is sent.'
         goods: 'What goes in this parcel?'
         of: 'of {units}'
@@ -3076,6 +3083,17 @@ yiggle_hive:
         from_twice: 'There are two prices from {from} units.'
         no_value: '"{value}" is no price or percentage. Fill in something like 8,50 or 10%.'
         everybody_from_two: 'A lower price for everybody starts at two units. For one unit, put the product in the sale.'
+    shipping:
+      label: 'Shipping label {number}'
+      labels: 'Shipping labels'
+      state:
+        announced: '{service} made the label on {date}. The carrier does not have the parcel yet.'
+        underway: 'On its way since {date}, says {service}.'
+        at_pickup_point: 'Waiting at the pick-up point since {date}, says {service}.'
+        delivered: 'Delivered on {date}, says {service}.'
+        problem: 'Something is wrong with this parcel since {date}, says {service}. Follow it to read what.'
+      error:
+        refused: '{service} gives no label: {reason}'
     delivery:
       navigation: 'Delivery'
       empty: 'No delivery methods yet'
@@ -3106,6 +3124,10 @@ yiggle_hive:
       max_weight_info: 'Leave empty for any weight. For a price per weight, add the same countries again with another weight; the lightest that fits counts. What products weigh comes from their product type.'
       tax: 'Tax rate'
       tax_info: 'In most countries delivery is taxed like the goods.'
+      shipping: 'Label and tracking'
+      shipping_info: 'A shipping service makes the label when you send an order, and gives the link to follow the parcel. With a pick-up point, customers choose one near their address in the checkout.'
+      shipping_by_hand: 'I make the label myself'
+      shipping_to_point: '{option} (to a pick-up point)'
       tax_as_goods: 'The same as the products'
       before_payment: 'Get it ready before it is paid'
       before_payment_info: 'For orders paid by transfer or in cash, such as paying when it is collected or on account. They are then under To do at once. An order paid online always waits for its payment.'
@@ -3269,6 +3291,8 @@ yiggle_hive:
       outcome: 'The order is finished.'
       outcome_part: 'What is missing stays to do, so the order waits for a next round.'
       confirm_send: 'Send'
+      label: 'Make the label with {service}'
+      confirm_label: 'Make label and send'
       confirm_ready: 'It is ready'
       cancel: 'Cancel'
       failed: 'That did not work. Try again.'

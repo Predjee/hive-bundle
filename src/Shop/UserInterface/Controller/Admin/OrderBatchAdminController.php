@@ -16,6 +16,9 @@ use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
 use Yiggle\Hive\Shared\Domain\Refusal\MissingRecordInterface;
 use Yiggle\Hive\Shared\UserInterface\Admin\AdminCommands;
 use Yiggle\Hive\Shop\Application\Admin\Order\MoveOrderMessage;
+use Yiggle\Hive\Shop\Application\Admin\Order\ShipOrderMessage;
+use Yiggle\Hive\Shop\Application\Shipping\LabelledParcelsInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ShippingFailed;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
@@ -37,6 +40,7 @@ final readonly class OrderBatchAdminController
         private FulfilmentRepositoryInterface $fulfilments,
         private AdminCommands $commands,
         private TranslatorInterface $translator,
+        private LabelledParcelsInterface $labels,
     ) {
     }
 
@@ -44,7 +48,8 @@ final readonly class OrderBatchAdminController
     public function __invoke(#[MapRequestPayload] BatchInput $batch, Request $request): JsonResponse
     {
         $tellCustomer = $request->getPayload()->getBoolean('tellCustomer');
-        $done = \count(array_filter($batch->ids, fn (string $uuid): bool => $this->handOver($uuid, $tellCustomer)));
+        $withLabels = $request->getPayload()->getBoolean('labels');
+        $done = \count(array_filter($batch->ids, fn (string $uuid): bool => $this->handOver($uuid, $tellCustomer, $withLabels)));
         $refused = \count($batch->ids) - $done;
 
         return new JsonResponse([
@@ -57,7 +62,7 @@ final readonly class OrderBatchAdminController
         ]);
     }
 
-    private function handOver(string $uuid, bool $tellCustomer): bool
+    private function handOver(string $uuid, bool $tellCustomer, bool $withLabels): bool
     {
         try {
             $this->submissions->get($uuid, PermissionTypes::EDIT);
@@ -65,10 +70,13 @@ final readonly class OrderBatchAdminController
             if ($fulfilment?->getState() !== FulfilmentState::Open) {
                 return false;
             }
-            $this->commands->send(new MoveOrderMessage($uuid, FulfilmentState::Open->next($fulfilment->getWay())[0], null, $tellCustomer));
+            $orderId = $fulfilment->getOrderId();
+            $this->commands->send($withLabels && $this->labels->services([$orderId]) !== []
+                ? new ShipOrderMessage($orderId, null, true, $tellCustomer)
+                : new MoveOrderMessage($uuid, FulfilmentState::Open->next($fulfilment->getWay())[0], null, $tellCustomer));
 
             return true;
-        } catch (MissingRecordInterface|FulfilmentNotPossible) {
+        } catch (MissingRecordInterface|FulfilmentNotPossible|ShippingFailed) {
             return false;
         }
     }

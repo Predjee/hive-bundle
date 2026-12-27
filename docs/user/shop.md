@@ -309,12 +309,34 @@ in Utrecht*. The checkout asks for one when something in the cart has to be sent
   contents count when they are weighed, else nothing.
 - **VAT.** Delivery follows the products, the highest rate among them when they differ. Choose a rate yourself when your
   country has other rules.
+- **Label and tracking.** With a [shipping service](#labels-and-tracking), choose here which carrier takes it.
 - **Pick up** costs nothing. Goods collected in your shop carry your own VAT, whoever buys them.
 - **Discount codes** lower what is bought. Switch off *No discount on delivery* on a code to lower delivery too.
 - **Turn off** a method you stop with instead of deleting it: earlier orders then keep showing its name.
 
 Without a method, goods are sent for free and nothing is asked. `yiggle:hive:check` says so, and warns when a checkout
 does not ask for delivery.
+
+### Labels and tracking
+
+Connect a shipping service and sending an order makes its label, gives the customer the link to follow the parcel, and tells you when it is delivered.
+
+1. A developer installs one. Sendcloud is ready-made, for PostNL, DHL, DPD, UPS and many more: see
+   [its README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md). For another, see
+   [Shipping services](../developer/extending/shipping-services.md). To look around first, switch on `shop.practice_carrier`: its labels say that they are for practice.
+2. Fill in the address of your business under *Hive settings > Business settings*. It is the sender on the label.
+3. Under *Sales > Delivery*, choose at *Label and tracking* how each method is sent.
+
+*Mark as sent…* now has *Make the label with …*, on by default. The label opens in a new tab to print, one per sheet of 100 by 150 mm. For the parcels of a whole day, **Select** the
+orders and choose *Sent or ready*: the labels open together. Below the order you read where the parcel is, and find the label again.
+
+- When the carrier refuses, for example because a postal code does not exist, you read why, and nothing is sent.
+- *Not sent after all* and *Take back the last parcel* call the label off.
+- Orders that wait already use the service too, as soon as their delivery method has one.
+- Without a label from the service, turn the switch off and paste a link yourself.
+
+**Pick-up points.** Choose a way to send with *(to a pick-up point)*, on a delivery method of its own such as *Collect near you*. The checkout then offers the shops and lockers near the
+customer's address, with how far they are. When the service gives no answer, customers see your other methods.
 
 ## Handle orders
 

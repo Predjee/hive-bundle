@@ -2895,6 +2895,7 @@ yiggle_hive:
       new: 'Nieuwe bestelling'
       no_checkout: 'Zet eerst een bestelpagina online onder Verkoop.'
       batch:
+        labels: 'Maak labels en druk ze af'
         slips: Pakbonnen
         action: 'Verzonden of klaar'
         title: '{count, plural, one {# bestelling} other {# bestellingen}} afronden?'
@@ -2945,6 +2946,7 @@ yiggle_hive:
         ready: 'Klaar om af te halen…'
         picked_up: 'Afgehaald'
       moved:
+        labelled: 'Het label is gemaakt en de bestelling is verstuurd.'
         part: 'Dit deel staat als verstuurd. De rest blijft bij Te doen.'
         open: 'De bestelling staat weer open.'
         sent: 'De bestelling is verstuurd.'
@@ -2952,10 +2954,15 @@ yiggle_hive:
         picked_up: 'De bestelling is afgehaald.'
       error:
         empty_parcel: 'Kies ten minste één product dat in dit pakket gaat.'
+        no_sender: 'Vul eerst het adres van je bedrijf in, bij Hive-instellingen > Bedrijfsgegevens. Het komt op het label.'
+        no_address: 'Deze bestelling heeft geen volledig adres, dus er is geen label voor. Verstuur hem zonder.'
+        no_service: 'Voor deze bestelling maakt geen verzenddienst labels. Verstuur hem zonder.'
         already_moved: 'Deze bestelling is intussen gewijzigd. Laad hem opnieuw.'
         order_ended: 'Deze bestelling is geannuleerd of terugbetaald, dus er hoeft niets verstuurd te worden.'
         no_link: 'Vul de hele link in, te beginnen met https://.'
       dialog:
+        label: 'Maak het label met {service}'
+        confirm_label: 'Label maken en versturen'
         outcome_part: 'De bestelling blijft bij Te doen tot de rest verstuurd is.'
         goods: 'Wat gaat er in dit pakket?'
         of: 'van {units}'
@@ -3076,6 +3083,17 @@ yiggle_hive:
         from_twice: 'Er zijn twee prijzen vanaf {from} stuks.'
         no_value: '"{value}" is geen prijs of percentage. Vul iets in als 8,50 of 10%.'
         everybody_from_two: 'Een lagere prijs voor iedereen begint bij twee stuks. Zet het product voor één stuk in de aanbieding.'
+    shipping:
+      label: 'Verzendlabel {number}'
+      labels: 'Verzendlabels'
+      state:
+        announced: '{service} maakte het label op {date}. De vervoerder heeft het pakket nog niet.'
+        underway: 'Onderweg sinds {date}, zegt {service}.'
+        at_pickup_point: 'Ligt klaar op het afhaalpunt sinds {date}, zegt {service}.'
+        delivered: 'Bezorgd op {date}, zegt {service}.'
+        problem: 'Er is iets mis met dit pakket sinds {date}, zegt {service}. Volg het om te lezen wat.'
+      error:
+        refused: '{service} geeft geen label: {reason}'
     delivery:
       navigation: 'Bezorging'
       empty: 'Nog geen bezorgmethoden'
@@ -3106,6 +3124,10 @@ yiggle_hive:
       max_weight_info: 'Laat leeg voor elk gewicht. Voor een prijs per gewicht voeg je dezelfde landen nog eens toe met een ander gewicht; het lichtste dat past telt. Wat producten wegen, komt uit hun producttype.'
       tax: 'Btw-tarief'
       tax_info: 'In de meeste landen volgt bezorging de btw van de producten.'
+      shipping: 'Label en volgen'
+      shipping_info: 'Een verzenddienst maakt het label als je een bestelling verstuurt, en geeft de link om het pakket te volgen. Gaat het naar een afhaalpunt, dan kiezen klanten er een bij hun adres in de checkout.'
+      shipping_by_hand: 'Ik maak het label zelf'
+      shipping_to_point: '{option} (naar een afhaalpunt)'
       tax_as_goods: 'Hetzelfde als de producten'
       before_payment: 'Al klaarmaken voordat er betaald is'
       before_payment_info: 'Voor bestellingen die per overboeking of contant betaald worden, zoals betalen bij afhalen of op rekening. Ze staan dan meteen onder Te doen. Een bestelling die online betaald wordt, wacht altijd op de betaling.'
@@ -3269,6 +3291,8 @@ yiggle_hive:
       outcome: 'De bestelling is klaar.'
       outcome_part: 'Wat ontbreekt blijft te doen, dus de bestelling wacht op een volgende ronde.'
       confirm_send: 'Versturen'
+      label: 'Maak het label met {service}'
+      confirm_label: 'Label maken en versturen'
       confirm_ready: 'Staat klaar'
       cancel: 'Annuleren'
       failed: 'Dat lukte niet. Probeer het opnieuw.'

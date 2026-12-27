@@ -33,6 +33,21 @@ final class FulfilmentNotPossible extends \DomainException implements RefusedCha
         return new self(self::REASON . 'no_link');
     }
 
+    public static function noSender(): self
+    {
+        return new self(self::REASON . 'no_sender');
+    }
+
+    public static function noAddress(): self
+    {
+        return new self(self::REASON . 'no_address');
+    }
+
+    public static function noService(): self
+    {
+        return new self(self::REASON . 'no_service');
+    }
+
     public static function emptyParcel(): self
     {
         return new self(self::REASON . 'empty_parcel');

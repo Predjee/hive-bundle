@@ -26,6 +26,8 @@ interface BusinessProfileInterface
      */
     public function country(): string;
 
+    public function address(): BusinessAddress;
+
     public function chargesTax(): bool;
 
     public function buyers(): Buyers;

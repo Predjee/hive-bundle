@@ -23,6 +23,8 @@ final class Fulfilment
 {
     public const int MAX_LINK_LENGTH = 2000;
 
+    public const int MAX_POINT_LENGTH = 60;
+
     #[ORM\Column(name: 'state', length: 20, enumType: FulfilmentState::class)]
     private FulfilmentState $state = FulfilmentState::Open;
 
@@ -34,6 +36,15 @@ final class Fulfilment
 
     #[ORM\Column(name: 'review_asked_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $reviewAskedAt = null;
+
+    /**
+     * The delivery method, for its label. It can be gone.
+     */
+    #[ORM\Column(name: 'method_id', length: 36, nullable: true)]
+    private ?string $methodId = null;
+
+    #[ORM\Column(name: 'pickup_point', length: self::MAX_POINT_LENGTH, nullable: true)]
+    private ?string $pickupPoint = null;
 
     public function __construct(
         #[ORM\Id]
@@ -77,6 +88,25 @@ final class Fulfilment
     public function getMethod(): ?string
     {
         return $this->method;
+    }
+
+    /**
+     * @param string|null $pickupPoint the id of where the customer collects it
+     */
+    public function goBy(?string $methodId, ?string $pickupPoint): void
+    {
+        $this->methodId = $methodId;
+        $this->pickupPoint = $pickupPoint;
+    }
+
+    public function getMethodId(): ?string
+    {
+        return $this->methodId;
+    }
+
+    public function getPickupPoint(): ?string
+    {
+        return $this->pickupPoint;
     }
 
     /**

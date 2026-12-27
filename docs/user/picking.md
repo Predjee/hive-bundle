@@ -40,7 +40,8 @@ What the customer wants [on the product](shop.md#something-made-for-the-customer
 Once everything of an order is in its box, it says *Can go*:
 
 - *Packing slip* prints what goes in, with the address.
-- *Send* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. An order to collect gets *Ready for the
+- *Send* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. With a
+  [shipping service](shop.md#labels-and-tracking), it makes the label and opens it to print. An order to collect gets *Ready for the
   customer* instead.
 - *Incomplete*: send what is there, and the rest waits for a next round. The customer reads what is still to come. Or *Put back* and send everything later; the
   order then says *Something was missing* when you choose the next round.

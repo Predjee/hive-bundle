@@ -51,6 +51,11 @@ use Yiggle\Hive\Shop\Application\Price\PriceFeed;
 use Yiggle\Hive\Shop\Application\Price\PriceFeedInterface;
 use Yiggle\Hive\Shop\Application\Price\SoldHere;
 use Yiggle\Hive\Shop\Application\Review\ReviewMailerInterface;
+use Yiggle\Hive\Shop\Application\Shipping\LabelledParcels;
+use Yiggle\Hive\Shop\Application\Shipping\LabelledParcelsInterface;
+use Yiggle\Hive\Shop\Application\Shipping\LabelPrinterInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ParcelNews;
+use Yiggle\Hive\Shop\Application\Shipping\ParcelNewsInterface;
 use Yiggle\Hive\Shop\Application\Stock\LowStockMailerInterface;
 use Yiggle\Hive\Shop\Application\Stock\Message\TellBackInStock;
 use Yiggle\Hive\Shop\Application\Stock\SoldButNotKnown;
@@ -63,6 +68,7 @@ use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\GiftCardRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\ParcelLabelRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
@@ -86,6 +92,7 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineGiftCardRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineParcelLabelRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineParcelRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceAgreementRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceRepository;
@@ -97,11 +104,13 @@ use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineStockAlertRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineTermsRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWishRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineWithdrawalRepository;
+use Yiggle\Hive\Shop\Infrastructure\Practice\PracticeCarrier;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Media\SuluDownloadFiles;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\BuyerGroupValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryCountryValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ProductCollectionValuesProvider;
+use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ShippingOptionValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\CartMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\GiftCardMailer;
@@ -109,6 +118,7 @@ use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\ReviewMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\SignedPaths;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\StockAlertMailer;
+use Yiggle\Hive\Shop\Infrastructure\Twig\LabelPrinter;
 use Yiggle\Hive\Shop\Infrastructure\Twig\PackingSlips;
 use Yiggle\Hive\Shop\UserInterface\Website\AskedMailGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\AssistedBuyer;
@@ -122,12 +132,13 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, gift_card_months: int, bought_together: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, practice_carrier: bool, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, gift_card_months: int, bought_together: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
     $builder->setParameter('yiggle_hive.shop.cart_offers', $config['shop']['cart_offers']);
     $builder->setParameter('yiggle_hive.shop.cart_reminder_hours', $config['shop']['selling'] ? $config['shop']['cart_reminder_hours'] : 0);
+    $builder->setParameter('yiggle_hive.shop.practice_carrier', $config['shop']['practice_carrier']);
     $builder->setParameter('yiggle_hive.shop.product_feed', $config['shop']['selling'] && $config['shop']['product_feed']);
     $builder->setParameter('yiggle_hive.shop.reviews', $config['shop']['reviews']);
     $builder->setParameter('yiggle_hive.shop.bought_together', $config['shop']['bought_together']);
@@ -156,7 +167,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Website/{Offer,UnitPrice}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Delivery/{DeliveryMethodInput,CreateDeliveryMethodMessage,ModifyDeliveryMethodMessage,RemoveDeliveryMethodMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Agreement/{CoveringInput,PriceAgreementInput,CreatePriceAgreementMessage,ModifyPriceAgreementMessage,RemovePriceAgreementMessage}.php',
-            __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage}.php',
+            __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrderMessage,SettleWithdrawalMessage,ShipOrderMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Application/Stock/Message/',
             __DIR__ . '/../../src/Shop/Application/Wish/WishedProduct.php',
@@ -165,6 +176,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Sale/{PlannedSale,TurnSales}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Promotion/{PromotionInput,CreatePromotionMessage,ModifyPromotionMessage,RemovePromotionMessage}.php',
             __DIR__ . '/../../src/Shop/UserInterface/Website/{PriceLook,PriceQuestion}.php',
+            __DIR__ . '/../../src/Shop/Application/Shipping/{ParcelContents,PickupPoint,PickupPointSearch,PrintedLabels,Shipment,ShippedGoods,ShippingAddress,ShippingContact,ShippingFailed,ShippingOption}.php',
+            __DIR__ . '/../../src/Shop/Application/Delivery/DeliveryChoice.php',
             __DIR__ . '/../../src/Shop/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shop/Infrastructure/Sulu/',
             // Written through Sulu's bus.
@@ -174,7 +187,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Shop/Application/Admin/Promotion/PromotionHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Review/ReviewHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/GiftCard/GiftCardHandlers.php',
-                __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal}MessageHandler.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal,ShipOrder}MessageHandler.php',
                 __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
             ]),
         ]);
@@ -187,6 +200,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // The shop's own price filter takes the prices of connected shops in.
         $services->remove(ConnectedPrice::class);
     }
+    if (! $config['shop']['practice_carrier']) {
+        $services->remove(PracticeCarrier::class);
+    }
     $services->alias(SoldItemsInterface::class, SoldItems::class);
     $services->alias(CartRepositoryInterface::class, DoctrineCartRepository::class);
     $services->alias(ShopFormsInterface::class, DoctrineShopForms::class);
@@ -198,6 +214,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OrdersToSendInterface::class, OrdersToSend::class);
     $services->alias(PackingSlipsInterface::class, PackingSlips::class);
     $services->alias(ParcelRepositoryInterface::class, DoctrineParcelRepository::class);
+    $services->alias(ParcelLabelRepositoryInterface::class, DoctrineParcelLabelRepository::class);
+    $services->alias(LabelledParcelsInterface::class, LabelledParcels::class);
+    $services->alias(ParcelNewsInterface::class, ParcelNews::class);
+    $services->alias(LabelPrinterInterface::class, LabelPrinter::class);
     $services->alias(FulfilmentRepositoryInterface::class, DoctrineFulfilmentRepository::class);
     $services->alias(OrderListQueryInterface::class, DoctrineOrderListQuery::class);
     $services->alias(LowStockMailerInterface::class, LowStockMailer::class);
@@ -256,6 +276,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(TermsFields::TAX_CHOICES, TaxChoicesProvider::class)->public();
     $services->set(DeliveryCountryValuesProvider::class)->public();
     $services->set(DeliveryTaxValuesProvider::class)->public();
+    $services->set(ShippingOptionValuesProvider::class)->public();
     $services->set(BuyerGroupValuesProvider::class)->public();
     $services->set(ProductCollectionValuesProvider::class)->public();
 };

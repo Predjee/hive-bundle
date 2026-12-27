@@ -1,0 +1,18 @@
+{#- Shipping labels to print, one per sheet. Read `labels`, each with `reference` (the order), `submission` and `picture`, a data address
+    or null for a label that is a file of its own. -#}
+<!DOCTYPE html>
+<html lang="{{ app.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'yiggle_hive.shop.shipping.labels'|trans({}, 'admin') }} {{ labels|map(label => label.reference)|join(', ') }}</title>
+    {% block hive_label_styles %}
+        <style>{{ include('@YiggleHive/shop/labels.css.twig') }}</style>
+    {% endblock %}
+</head>
+<body>
+    {% for label in labels %}
+        <section>{% block hive_label %}{% if label.picture %}<img src="{{ label.picture }}" alt="{{ 'yiggle_hive.shop.shipping.label'|trans({'{number}': label.reference}, 'admin') }}">{% else %}<a href="?ids={{ label.submission }}">{{ 'yiggle_hive.shop.shipping.label'|trans({'{number}': label.reference}, 'admin') }}</a>{% endif %}{% endblock %}</section>
+    {% endfor %}
+</body>
+</html>

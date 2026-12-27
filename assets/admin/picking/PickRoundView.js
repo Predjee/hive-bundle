@@ -4,6 +4,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { withHelp } from '../shared/help';
+import laterTab from '../shared/laterTab';
 import { getJson, sendForJson } from '../shared/request';
 import { Button, Card, EmptyState, Note, Page, SectionHeader } from '../shared/ui';
 import PackDialog from './PackDialog';
@@ -84,10 +85,22 @@ class PickRoundView extends React.Component {
     return this.state.round.orders.length > 1 || this.state.round.orders[0]?.box > 1;
   }
 
-  pack = (order, { link, tell }) => sendForJson('POST', `${this.url}/orders/${order.id}/packed`, { trackingUrl: link, tellCustomer: tell }).then((round) => {
+  pack = (order, { link, tell, label }) => {
+    const tab = label ? laterTab() : null;
+
+    return sendForJson('POST', `${this.url}/orders/${order.id}/packed`, { trackingUrl: link, tellCustomer: tell, label }).then((round) => {
+      tab?.go(`${this.url}/labels/${order.id}`);
+      this.packed(order, round);
+    }, (error) => {
+      tab?.close();
+      throw error;
+    });
+  };
+
+  packed(order, round) {
     this.show(round);
     snackbarStore.add({ type: 'success', text: order.pickedUp ? t('pack.ready', { order: order.reference }) : t('pack.sent', { order: order.reference }) }, 6000);
-  });
+  }
 
   leave = (order) => this.change('DELETE', `/orders/${order.id}`);
 

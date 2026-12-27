@@ -39,6 +39,10 @@ yiggle_hive:
       pay: 'Nu betalen'
       track: 'Pakket volgen'
       parcels: 'Wat er verstuurd is'
+      parcel:
+        delivered: 'Bezorgd'
+        at_pickup_point: 'Op het afhaalpunt'
+        underway: 'Onderweg'
       rest_follows: 'De rest volgt later.'
       invoice: 'Factuur %number%'
       state:
@@ -639,6 +643,8 @@ yiggle_hive:
       number: 'Aantal'
       product: 'Product'
     delivery:
+      meters: '%count% m'
+      kilometers: '%count% km'
       follow: 'Volg je pakket'
       in_parcel: 'In dit pakket'
       to_come: 'Komt nog'

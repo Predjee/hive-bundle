@@ -8,6 +8,7 @@ use Yiggle\Hive\Catalog\Domain\Model\CatalogRuleViolation;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Application\Price\Prices;
+use Yiggle\Hive\Shop\Application\Shipping\ShippingServices;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
@@ -21,6 +22,7 @@ final readonly class DeliveryMethodMapper
 
     public function __construct(
         private Prices $prices,
+        private ShippingServices $shipping,
     ) {
     }
 
@@ -48,6 +50,10 @@ final readonly class DeliveryMethodMapper
         $method->moveTo($input->position ?? $method->getPosition());
         if ($input->taxCategory !== null) {
             $method->tax(TaxCategory::tryFrom($input->taxCategory));
+        }
+        // A service that gives no answer now is no reason to forget what was chosen.
+        if ($input->shipping !== null && $input->shipping !== $method->getShipping()?->key()) {
+            $method->shipWith($this->shipping->chosen($input->shipping));
         }
         if ($input->rates !== null) {
             $method->charge($this->rates($input->rates), $this->prices->currency->code);

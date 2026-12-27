@@ -43,7 +43,8 @@ final readonly class DeliveryCheck implements SubmittedDataProcessorInterface
             return $submittedData;
         }
         $method = $this->chosen->in($form, $submittedData);
-        if ($method === null || ! $method->isActive() || $method->costTo($this->country->of($form, $submittedData), $goods['minor'], $goods['grams']) === null) {
+        $goesNowhere = $method?->getShipping()?->toPickupPoint === true && ChosenDelivery::choiceIn($form, $submittedData)?->pickupPoint === null;
+        if ($method === null || $goesNowhere || ! $method->isActive() || $method->costTo($this->country->of($form, $submittedData), $goods['minor'], $goods['grams']) === null) {
             throw new SubmittedDataRejected(self::NOT_THERE);
         }
 

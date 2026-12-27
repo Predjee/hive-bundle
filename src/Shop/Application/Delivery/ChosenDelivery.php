@@ -27,11 +27,21 @@ final readonly class ChosenDelivery
      */
     public function in(FormInterface $form, array $answers): ?DeliveryMethod
     {
+        $choice = self::choiceIn($form, $answers);
+
+        return $choice === null ? null : $this->methods->get($choice->methodId);
+    }
+
+    /**
+     * @param array<string, mixed> $answers per step uuid
+     */
+    public static function choiceIn(FormInterface $form, array $answers): ?DeliveryChoice
+    {
         foreach ($form->getSteps() as $step) {
             $stepAnswers = $answers[$step->getUuid()] ?? null;
             $chosen = \is_array($stepAnswers) ? self::inStep($step, $stepAnswers) : null;
             if ($chosen !== null) {
-                return $this->methods->get($chosen);
+                return DeliveryChoice::of($chosen);
             }
         }
 

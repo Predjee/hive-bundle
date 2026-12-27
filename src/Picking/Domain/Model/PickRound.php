@@ -87,6 +87,14 @@ final class PickRound
     }
 
     /**
+     * Also once its box is packed.
+     */
+    public function had(string $orderId): bool
+    {
+        return $this->orders->exists(static fn (int $position, PickOrder $order): bool => $order->getOrderId() === $orderId);
+    }
+
+    /**
      * @throws PickingRefused
      */
     public function order(string $orderId): PickOrder

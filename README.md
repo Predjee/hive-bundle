@@ -73,7 +73,7 @@ changes only come in a major release and are listed in
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant, prices for a group of customers and for who orders more at once, promotions such as 3 for 2 without a code, the old price struck through beside every lower one, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
   cart, a checkout that is a form you can change and that asks only what the cart needs, delivery methods per country and weight, pick-up, paying afterwards, orders with
-  a packing slip and tracking link, products that go with what is in the cart, files to download after paying, gift cards, often bought together, engraving and other texts of the customer, product sets, orders sent in parts, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, selling on when it is out with the delivery time beside it, a wish list, *mail me when it is back*, a cart by mail for another device, reviews of customers who bought it, a feed for Google Shopping, and withdrawal by the customer.
+  a packing slip and tracking link, shipping labels, *delivered* and pick-up points through a shipping service, products that go with what is in the cart, files to download after paying, gift cards, often bought together, engraving and other texts of the customer, product sets, orders sent in parts, products with pictures in any form, a day's parcels finished at once, stock held while someone pays, a mail when it runs low, selling on when it is out with the delivery time beside it, a wish list, *mail me when it is back*, a cart by mail for another device, reviews of customers who bought it, a feed for Google Shopping, and withdrawal by the customer.
   Off unless `shop.enabled` is set. See [Selling products](https://github.com/Predjee/hive-bundle/blob/main/docs/user/shop.md).
 - **Order picking (optional):** the goods of several orders in one round, in the order of your shelves and with a numbered box per order, on a phone, with a barcode
   scanner or on paper. What is missing waits for the next round by itself. Off unless `picking.enabled` is set. See
@@ -97,6 +97,9 @@ changes only come in a major release and are listed in
   ([Orders, stock and prices of another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/orders-elsewhere.md)).
   WooCommerce is ready-made: `composer require yiggle/hive-woocommerce`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md)).
+  Sendcloud makes the shipping labels of PostNL, DHL, DPD, UPS and more: `composer require yiggle/hive-sendcloud`
+  ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md)), and
+  [another carrier](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/shipping-services.md) is one class.
   Any other shop, ERP or till can be connected with one small class, several at once. Hive always comes first and asks them
   only about what it does not price or count itself; what they answer looks like the rest of your site
   ([Connecting another shop or stock](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/another-shop.md)).

@@ -7,8 +7,9 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.shop.orders.batch.${key}`, parameters);
 
 /** The parcels of today in one go, with the mail to each customer on unless the editor turns it off. */
-export default function OrderBatchDialog({ open, count, onConfirm, onCancel }) {
+export default function OrderBatchDialog({ open, count, makesLabels, onConfirm, onCancel }) {
   const [tell, setTell] = useState(true);
+  const [labels, setLabels] = useState(true);
 
   return h(ConsequenceDialog, {
     open,
@@ -17,7 +18,9 @@ export default function OrderBatchDialog({ open, count, onConfirm, onCancel }) {
     action: t('confirm'),
     cancelText: translate('sulu_admin.cancel'),
     errorText: translate('yiggle_hive.admin.request_failed'),
-    onConfirm: () => onConfirm(tell),
+    onConfirm: () => onConfirm(tell, makesLabels && labels),
     onCancel,
-  }, h(SwitchRow, { id: 'hive-orders-tell', label: t('tell'), checked: tell, onChange: setTell }));
+  }, h(React.Fragment, null,
+    makesLabels ? h(SwitchRow, { id: 'hive-orders-labels', label: t('labels'), checked: labels, onChange: setLabels }) : null,
+    h(SwitchRow, { id: 'hive-orders-tell', label: t('tell'), checked: tell, onChange: setTell })));
 }

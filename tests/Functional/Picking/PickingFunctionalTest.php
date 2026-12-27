@@ -5,16 +5,24 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Picking;
 
 use Symfony\Component\Mime\Email;
+use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Picking\Application\Cleanup\CleanUpPicking;
 use Yiggle\Hive\Picking\Domain\Model\PickRound;
 use Yiggle\Hive\Picking\Domain\Model\ShelfPlace;
 use Yiggle\Hive\Picking\Infrastructure\Scheduler\CleanUpPickingHandler;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ShippingCheck;
+use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
+use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
 use Yiggle\Hive\Shop\Domain\Model\Fulfilment;
+use Yiggle\Hive\Shop\Domain\ShippingChoice;
+use Yiggle\Hive\Shop\Infrastructure\Practice\PracticeCarrier;
 use Yiggle\Hive\Tests\Functional\Shop\OrdersThroughTheCheckout;
 use Yiggle\Hive\Tests\Functional\Shop\ShopFunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\PickingTestKernel;
@@ -123,6 +131,48 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         self::assertSame(FulfilmentState::Ready, $this->state($order));
     }
 
+    public function testABoxGetsItsLabelFromTheShippingService(): void
+    {
+        $settings = $this->em->getRepository(ShopSettings::class)->findOneBy([]);
+        self::assertInstanceOf(ShopSettings::class, $settings);
+        $method = new DeliveryMethod(Labels::of([
+            'en' => 'Post',
+        ]), DeliveryWay::Send, 'EUR');
+        $method->charge([new DeliveryRate([], 500)], 'EUR');
+        $method->shipWith(new ShippingChoice(PracticeCarrier::NAME, PracticeCarrier::HOME));
+        $this->em->persist($method);
+        $this->em->flush();
+        self::assertSame(['practice carrier is on', 'address of your business'], array_map(static fn (CheckResult $result): string => str_contains($result->message, 'practice carrier is on') ? 'practice carrier is on' : 'address of your business', $this->shippingCheck()));
+
+        $this->checkout();
+        $order = $this->paidOrder(2, $method->getId());
+        $id = $this->start([$order]);
+        $round = $this->get('/' . $id);
+        self::assertSame(PracticeCarrier::NAME, $round['orders'][0]['service']);
+        $this->pick($id, $round['products'][0]['key'], 1, true);
+        $this->pack($id, $order, [
+            'label' => true,
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Fill in the address of your business first', (string) $this->client->getResponse()->getContent());
+
+        $settings = $this->em->getRepository(ShopSettings::class)->findOneBy([]);
+        self::assertInstanceOf(ShopSettings::class, $settings);
+        $settings->changeBusiness($settings->business()->withAddress('Shirts', 'Kade 5', '3011 AA', 'Rotterdam'));
+        $this->em->flush();
+        self::assertCount(1, $this->shippingCheck());
+        $round = $this->pack($id, $order, [
+            'label' => true,
+        ]);
+        self::assertTrue($round['finished']);
+        self::assertSame(FulfilmentState::Open, $this->state($order));
+        $this->client->request('GET', self::URL . '/' . $id . '/labels/' . $order->getId());
+        self::assertSelectorExists('img[src^="data:image/svg+xml"]');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
+        $this->client->request('GET', self::URL . '/' . $id . '/labels/other');
+        self::assertResponseStatusCodeSame(404);
+    }
+
     public function testAnOrderThatWasSentElsewhereIsNotNeededAnyMore(): void
     {
         $this->checkout();
@@ -173,13 +223,24 @@ final class PickingFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([$this->small], array_map(static fn (ShelfPlace $place): string => $place->getItemId(), $this->em->getRepository(ShelfPlace::class)->findAll()));
     }
 
-    private function paidOrder(int $units): Order
+    /**
+     * @return list<CheckResult>
+     */
+    private function shippingCheck(): array
+    {
+        $check = self::getContainer()->get('test.shipping_check');
+        self::assertInstanceOf(ShippingCheck::class, $check);
+
+        return $check->check();
+    }
+
+    private function paidOrder(int $units, ?string $delivery = null): Order
     {
         $known = array_map(static fn (Order $order): string => $order->getId(), $this->em->getRepository(Order::class)->findAll());
         $this->fillCart($units);
         $this->toCheckout();
         $this->customer();
-        $this->order();
+        $this->order($delivery);
         $this->pay('Paid');
         $this->em->clear();
         $order = array_find($this->em->getRepository(Order::class)->findAll(), static fn (Order $order): bool => ! \in_array($order->getId(), $known, true));

@@ -29,6 +29,7 @@ final readonly class FulfilmentNotice
         private SiteClock $clock,
         private ParcelRepositoryInterface $parcels,
         private ParcelNotices $parcelNotices,
+        private LabelNotice $label,
     ) {
     }
 
@@ -68,7 +69,7 @@ final readonly class FulfilmentNotice
     }
 
     /**
-     * What went out in parts, for below the notice; nothing for an order that goes in one parcel.
+     * The label of the last parcel, and what went out in parts, for below the notice.
      *
      * @return list<SubmissionDetailSection>
      */
@@ -76,6 +77,8 @@ final readonly class FulfilmentNotice
     {
         $parcels = $this->parcels->ofSubmission($fulfilment->getSubmissionUuid());
 
-        return \count($parcels) > 1 || $fulfilment->getState() === FulfilmentState::Open ? $this->parcelNotices->of($parcels, $locale) : [];
+        $inParts = \count($parcels) > 1 || $fulfilment->getState() === FulfilmentState::Open;
+
+        return [...$parcels === [] ? [] : $this->label->sections($fulfilment->getOrder(), $locale), ...$inParts ? $this->parcelNotices->of($parcels, $locale) : []];
     }
 }

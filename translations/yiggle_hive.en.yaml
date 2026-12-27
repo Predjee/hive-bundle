@@ -39,6 +39,10 @@ yiggle_hive:
       pay: 'Pay now'
       track: 'Follow the parcel'
       parcels: 'What was sent'
+      parcel:
+        delivered: 'Delivered'
+        at_pickup_point: 'At the pick-up point'
+        underway: 'On its way'
       rest_follows: 'The rest follows later.'
       invoice: 'Invoice %number%'
       state:
@@ -639,6 +643,8 @@ yiggle_hive:
       number: 'Number'
       product: 'Product'
     delivery:
+      meters: '%count% m'
+      kilometers: '%count% km'
       follow: 'Follow your parcel'
       in_parcel: 'In this parcel'
       to_come: 'Still to come'

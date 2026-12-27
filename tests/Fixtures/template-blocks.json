@@ -406,6 +406,10 @@
         "downloads_nothing",
         "downloads_list"
     ],
+    "shop/labels.html.twig": [
+        "hive_label_styles",
+        "hive_label"
+    ],
     "shop/mail/back_in_stock.html.twig": [
         "hive_mail_header",
         "hive_mail_intro",

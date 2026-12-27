@@ -60,6 +60,14 @@ final readonly class OrderHandling implements OrderHandlingInterface
     /**
      * @throws FulfilmentNotPossible
      */
+    public function assertMaySend(string $submissionUuid): void
+    {
+        $this->goodsOf($submissionUuid, FulfilmentState::Sent);
+    }
+
+    /**
+     * @throws FulfilmentNotPossible
+     */
     public function moveSubmission(string $submissionUuid, FulfilmentState $state, ?string $trackingUrl, bool $tellCustomer): void
     {
         [$fulfilment, $order] = $this->goodsOf($submissionUuid, $state);

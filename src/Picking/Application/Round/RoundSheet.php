@@ -10,6 +10,8 @@ use Yiggle\Hive\Picking\Domain\Model\PickRound;
 use Yiggle\Hive\Picking\Domain\Repository\ShelfPlaceRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Admin\Security\EditorsInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrdersToSendInterface;
+use Yiggle\Hive\Shop\Application\Fulfilment\OrderToSend;
+use Yiggle\Hive\Shop\Application\Shipping\LabelledParcelsInterface;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
 
 /**
@@ -24,6 +26,7 @@ final readonly class RoundSheet
         private ShelfPlaceRepositoryInterface $places,
         private OrdersToSendInterface $goods,
         private EditorsInterface $editors,
+        private LabelledParcelsInterface $labels,
     ) {
     }
 
@@ -101,31 +104,41 @@ final readonly class RoundSheet
      */
     private function orders(PickRound $round): array
     {
-        $outgoing = $this->goods->ofOrders(array_map(static fn (PickOrder $order): string => $order->getOrderId(), $round->orders()));
+        $orderIds = array_map(static fn (PickOrder $order): string => $order->getOrderId(), $round->orders());
+        $outgoing = $this->goods->ofOrders($orderIds);
+        $services = $this->labels->services($orderIds);
 
-        return array_map(static function (PickOrder $order) use ($outgoing): array {
-            $goes = $outgoing[$order->getOrderId()] ?? null;
-            $submission = $order->getOrder()->getSubmission();
+        return array_map(static fn (PickOrder $order): array => self::box($order, $outgoing[$order->getOrderId()] ?? null, $services[$order->getOrderId()] ?? null), $round->orders());
+    }
 
-            return [
-                'id' => $order->getOrderId(),
-                'submission' => $submission->getUuid(),
-                'box' => $order->getBox(),
-                'reference' => $submission->getReference(),
-                'customer' => $order->getOrder()->getCustomer()->companyName ?? $order->getOrder()->getBilling()->name,
-                'method' => $goes?->method,
-                'pickedUp' => $goes?->way === DeliveryWay::PickUp,
-                // Cancelled, paid back or sent from another screen: what is in the box goes back on the shelf.
-                'ended' => $goes === null,
-                'picked' => $order->isPicked(),
-                'complete' => $order->isComplete(),
-                'goods' => array_map(static fn (PickGoods $goods): array => [
-                    'label' => $goods->getLabel(),
-                    'units' => $goods->getUnits(),
-                    'picked' => $goods->getPicked(),
-                    'text' => $goods->getCustomerText(),
-                ], $order->goods()),
-            ];
-        }, $round->orders());
+    /**
+     * @param OrderToSend|null $goes null when nothing of it has to go any more
+     *
+     * @return array<string, mixed>
+     */
+    private static function box(PickOrder $order, ?OrderToSend $goes, ?string $service): array
+    {
+        $submission = $order->getOrder()->getSubmission();
+
+        return [
+            'id' => $order->getOrderId(),
+            'submission' => $submission->getUuid(),
+            'box' => $order->getBox(),
+            'reference' => $submission->getReference(),
+            'customer' => $order->getOrder()->getCustomer()->companyName ?? $order->getOrder()->getBilling()->name,
+            'method' => $goes?->method,
+            'service' => $service,
+            'pickedUp' => $goes?->way === DeliveryWay::PickUp,
+            // Cancelled, paid back or sent from another screen: what is in the box goes back on the shelf.
+            'ended' => $goes === null,
+            'picked' => $order->isPicked(),
+            'complete' => $order->isComplete(),
+            'goods' => array_map(static fn (PickGoods $goods): array => [
+                'label' => $goods->getLabel(),
+                'units' => $goods->getUnits(),
+                'picked' => $goods->getPicked(),
+                'text' => $goods->getCustomerText(),
+            ], $order->goods()),
+        ];
     }
 }

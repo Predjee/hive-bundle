@@ -24,6 +24,11 @@ final class DeliveryMethodInput
     public ?string $taxCategory = null;
 
     /**
+     * A shipping service and how it sends, such as `Sendcloud/postnl:standard`; anything else for a label made by hand.
+     */
+    public ?string $shipping = null;
+
+    /**
      * @var list<array<string, mixed>>|null each with `countries`, `price`, `freeFrom` and `maxWeight` in kilos
      */
     public ?array $rates = null;

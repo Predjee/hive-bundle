@@ -35,6 +35,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Count stock in an ERP, till or warehouse | [Connecting another shop or stock](another-shop.md#the-stock) | `ConnectedStockInterface` |
 | Have every order in the back office of a webshop, an ERP or a till too | [Orders, stock and prices of another system](orders-elsewhere.md) | `ConnectedOrdersInterface` |
 | Keep stock, prices or a field of your own equal to another system | [Orders, stock and prices of another system](orders-elsewhere.md#stock) | Call `StockFeedInterface`, `PriceFeedInterface`, `ItemFeedsInterface` |
+| Make labels and offer pick-up points with a carrier | [Shipping services](shipping-services.md) | Implement `ShippingServiceInterface` |
 | Report an order as sent from a warehouse or carrier | [Orders, stock and prices of another system](orders-elsewhere.md#sent) | Call `OrderHandlingInterface` |
 | Check what the law asks in the countries you sell to, or refuse an order | [Rules of a market](market-rules.md) | `MarketRulesInterface`, `SubmittedDataProcessorInterface` |
 | Move a running site to another PIM or shop, or back | [Moving to another PIM or shop](switching.md) | `shop.selling`, `ProductSyncInterface` |

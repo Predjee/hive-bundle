@@ -8,13 +8,14 @@
     {% if downloadsUrl|default(null) %}<a class="{{ hive_class('button_primary') }}" href="{{ downloadsUrl }}" data-turbo="false">{{ 'yiggle_hive.account.orders.downloads'|trans({}, 'yiggle_hive') }}</a>{% endif %}
     {% if again %}<form method="post" action="{{ again.url }}">{% for item, units in again.units %}<input type="hidden" name="units[{{ item }}]" value="{{ units }}">{% endfor %}<button type="submit" class="{{ hive_class('button_secondary') }}">{{ 'yiggle_hive.account.orders.again'|trans({}, 'yiggle_hive') }}</button></form>{% endif %}
     {% if reviewUrl %}<a class="{{ hive_class('button_secondary') }}" href="{{ reviewUrl }}">{{ 'yiggle_hive.account.orders.review'|trans({}, 'yiggle_hive') }}</a>{% endif %}
+    {% if order.parcels|length == 1 %}<span class="{{ hive_class('account_row_detail') }}">{{ _self.state(order.parcels|first)|trim(' ·') }}</span>{% endif %}
     {% if order.trackingUrl and order.parcels|length < 2 %}<a href="{{ order.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.account.orders.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}
     {% for invoice in order.invoices %}<a href="{{ invoice.url }}">{{ 'yiggle_hive.account.orders.invoice'|trans({ '%number%': invoice.number }, 'yiggle_hive') }}</a>{% endfor %}
 </div>{% endblock %}
 {% block order_parcels %}{% if order.parcels|length > 1 or (order.parcels is not empty and order.delivery == 'open') %}<section>
     <h2 class="{{ hive_class('account_row_title') }}">{{ 'yiggle_hive.account.orders.parcels'|trans({}, 'yiggle_hive') }}</h2>
     <ul class="{{ hive_class('account_lines') }}">{% for parcel in order.parcels %}<li class="{{ hive_class('account_line') }}">
-        <span class="{{ hive_class('account_row_main') }}">{{ parcel.contents|join(', ') }}<br><small class="{{ hive_class('account_row_detail') }}"><time datetime="{{ parcel.sentAt|date('c') }}">{{ parcel.sentAt|hive_date(app.locale) }}</time></small></span>
+        <span class="{{ hive_class('account_row_main') }}">{{ parcel.contents|join(', ') }}<br><small class="{{ hive_class('account_row_detail') }}"><time datetime="{{ parcel.sentAt|date('c') }}">{{ parcel.sentAt|hive_date(app.locale) }}</time>{{ _self.state(parcel) }}</small></span>
         {% if parcel.trackingUrl %}<a href="{{ parcel.trackingUrl }}" rel="noopener">{{ 'yiggle_hive.account.orders.track'|trans({}, 'yiggle_hive') }}</a>{% endif %}
     </li>{% endfor %}</ul>
     {% if order.delivery == 'open' %}<p class="{{ hive_class('account_row_detail') }}">{{ 'yiggle_hive.account.orders.rest_follows'|trans({}, 'yiggle_hive') }}</p>{% endif %}
@@ -33,3 +34,4 @@
     </div>{% endif %}{% endfor %}
 </div>{% endblock %}
 {% block order_withdraw %}{% if withdrawalUrl %}<p><a href="{{ withdrawalUrl }}">{{ 'yiggle_hive.account.orders.withdraw'|trans({}, 'yiggle_hive') }}</a></p>{% endif %}{% endblock %}
+{% macro state(parcel) %}{% if parcel.state and parcel.state.value in ['delivered', 'at_pickup_point', 'underway'] %} · {{ ('yiggle_hive.account.orders.parcel.' ~ parcel.state.value)|trans({}, 'yiggle_hive') }}{% endif %}{% endmacro %}

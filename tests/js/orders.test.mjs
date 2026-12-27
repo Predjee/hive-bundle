@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryRequest, dialogKind, parcelRequest, rowBadge, rowSummary } from '../../assets/admin/shop/orders/orderListState.js';
+import { deliveryRequest, dialogKind, parcelRequest, rowBadge, rowSummary, labelsUrl, shipEndpoint } from '../../assets/admin/shop/orders/orderListState.js';
 
 test('an order shows its payment until it is paid, then where the goods are', () => {
   assert.deepEqual(rowBadge({ stateKey: 'paid', fulfilmentKey: 'send_sent', notPassedOn: true }), { kind: 'delivery', status: 'not_passed_on' });
@@ -30,4 +30,10 @@ test('a parcel is only told apart when something stays behind', () => {
   assert.deepEqual(parcelRequest(goods, { 1: '2', 2: '1' }, true), {});
   assert.deepEqual(parcelRequest(goods, { 1: '1', 2: '9' }, false), { units: { 1: 1, 2: 1 }, restFollows: false });
   assert.deepEqual(deliveryRequest('sent', { link: '', tell: true, parcel: parcelRequest(goods, { 2: '' }, true) }), { tellCustomer: true, units: { 1: 2, 2: 0 }, restFollows: true });
+});
+
+test('the label of an order is asked for at its own address', () => {
+  assert.equal(shipEndpoint('/admin/api/hive/shop/orders/u-1/sent'), '/admin/api/hive/shop/orders/u-1/shipped');
+  assert.equal(labelsUrl(['/admin/api/hive/shop/orders/u-1/sent']), '/admin/api/hive/shop/labels?ids=u-1');
+  assert.equal(labelsUrl(['a', 'b']), '/admin/api/hive/shop/labels?ids=a,b');
 });

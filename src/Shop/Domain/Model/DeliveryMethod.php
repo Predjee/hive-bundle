@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shop\Domain\DeliveryRate;
 use Yiggle\Hive\Shop\Domain\DeliveryWay;
+use Yiggle\Hive\Shop\Domain\ShippingChoice;
 
 /**
  * How a customer can get the goods, and what that costs per country.
@@ -50,6 +51,17 @@ final class DeliveryMethod
 
     #[ORM\Column(name: 'before_payment', type: 'boolean')]
     private bool $beforePayment = false;
+
+    #[ORM\Column(name: 'shipping_service', length: ShippingChoice::MAX_SERVICE_LENGTH, nullable: true)]
+    private ?string $shippingService = null;
+
+    #[ORM\Column(name: 'shipping_option', length: ShippingChoice::MAX_OPTION_LENGTH, nullable: true)]
+    private ?string $shippingOption = null;
+
+    #[ORM\Column(name: 'to_pickup_point', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $toPickupPoint = false;
 
     public function __construct(
         Labels $names,
@@ -151,6 +163,21 @@ final class DeliveryMethod
     public function startBeforePayment(bool $before): void
     {
         $this->beforePayment = $before;
+    }
+
+    /**
+     * Null when somebody makes the label by hand, and for what is collected.
+     */
+    public function getShipping(): ?ShippingChoice
+    {
+        return $this->way === DeliveryWay::PickUp || $this->shippingService === null || $this->shippingOption === null ? null : new ShippingChoice($this->shippingService, $this->shippingOption, $this->toPickupPoint);
+    }
+
+    public function shipWith(?ShippingChoice $choice): void
+    {
+        $this->shippingService = $choice?->service;
+        $this->shippingOption = $choice?->option;
+        $this->toPickupPoint = $choice !== null && $choice->toPickupPoint;
     }
 
     /**

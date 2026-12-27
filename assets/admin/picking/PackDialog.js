@@ -10,23 +10,30 @@ const t = (key, parameters) => translate(`yiggle_hive.picking.pack.${key}`, para
 export default function PackDialog({ order, onConfirm, onCancel }) {
   const [link, setLink] = useState('');
   const [tell, setTell] = useState(true);
+  const [withLabel, setWithLabel] = useState(true);
   const [errorText, setErrorText] = useState(t('failed'));
-  const confirm = () => onConfirm({ link: link.trim(), tell }).catch((error) => {
+  const service = order.pickedUp ? null : order.service;
+  const makesLabel = service !== null && withLabel;
+  const confirm = () => onConfirm({ link: makesLabel ? '' : link.trim(), tell, label: makesLabel }).catch((error) => {
     setErrorText(error.message || t('failed'));
     throw error;
   });
+
+  const send = makesLabel ? t('confirm_label') : t('confirm_send');
+  const action = order.pickedUp ? t('confirm_ready') : send;
 
   return h(ConsequenceDialog, {
     open: true,
     title: order.pickedUp ? t('title_ready', { order: order.reference }) : t('title_send', { order: order.reference }),
     consequences: [order.complete ? t('outcome') : t('outcome_part')],
-    action: order.pickedUp ? t('confirm_ready') : t('confirm_send'),
+    action,
     cancelText: t('cancel'),
     errorText,
     onConfirm: confirm,
     onCancel,
   }, h('div', { className: styles.stack },
-    !order.pickedUp && h('div', null,
+    service && h(SwitchRow, { id: 'hive-pack-label', label: t('label', { service }), checked: withLabel, onChange: setWithLabel }),
+    !order.pickedUp && !makesLabel && h('div', null,
       h(FieldLabel, { htmlFor: 'hive-pack-link' }, t('link')),
       h(TextInput, { id: 'hive-pack-link', type: 'url', value: link, placeholder: 'https://', onChange: (event) => setLink(event.target.value) })),
     h(SwitchRow, { id: 'hive-pack-tell', label: t('tell'), checked: tell, onChange: setTell })));

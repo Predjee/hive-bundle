@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Shop\Application\Shipping\ParcelLabels;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
 use Yiggle\Hive\Shop\Domain\Model\Parcel;
 use Yiggle\Hive\Shop\Domain\Repository\ParcelRepositoryInterface;
@@ -19,6 +20,7 @@ final readonly class Parcels
     public function __construct(
         private ParcelRepositoryInterface $parcels,
         private OrderedGoods $goods,
+        private ParcelLabels $labels,
     ) {
     }
 
@@ -88,7 +90,10 @@ final readonly class Parcels
     {
         $parcels = $this->of($order);
         $last = $parcels[array_key_last($parcels) ?? 0] ?? null;
-        $last === null || $this->parcels->remove($last);
+        if ($last !== null) {
+            $this->labels->cancel($last);
+            $this->parcels->remove($last);
+        }
 
         return $last !== null;
     }

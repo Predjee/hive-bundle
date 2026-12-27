@@ -518,6 +518,44 @@ final class Version20280501120000 extends AbstractMigration
                 'fk_9491d4618d9f6d38' => ['order_id', 'hive_orders', 'id', 'CASCADE'],
             ],
         ],
+        'hive_shop_parcel_labels' => [
+            'columns' => [
+                'parcel_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'service' => [
+                    Types::STRING, [
+                        'length' => 50,
+                    ]],
+                'reference' => [
+                    Types::STRING, [
+                        'length' => 100,
+                    ]],
+                'tracking_number' => [
+                    Types::STRING, [
+                        'length' => 100,
+                        'notnull' => false,
+                    ]],
+                'mime_type' => [
+                    Types::STRING, [
+                        'length' => 50,
+                    ]],
+                'content' => [Types::TEXT, []],
+                'state' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'state_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['parcel_id'],
+            'unique' => [
+                'hive_shop_parcel_labels_reference' => ['service', 'reference'],
+            ],
+            'foreignKeys' => [
+                'fk_fdf7c272465e670c' => ['parcel_id', 'hive_shop_parcels', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_catalog_set_parts' => [
             'columns' => [
                 'set_id' => [
@@ -820,6 +858,38 @@ final class Version20280501120000 extends AbstractMigration
                 'gift_card' => [
                     Types::BOOLEAN, [
                         'default' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_delivery_methods')->hasColumn('shipping_service')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_delivery_methods', [
+                'shipping_service' => [
+                    Types::STRING, [
+                        'length' => 50,
+                        'notnull' => false,
+                    ]],
+                'shipping_option' => [
+                    Types::STRING, [
+                        'length' => 150,
+                        'notnull' => false,
+                    ]],
+                'to_pickup_point' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_fulfilments')->hasColumn('method_id')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_fulfilments', [
+                'method_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'pickup_point' => [
+                    Types::STRING, [
+                        'length' => 60,
+                        'notnull' => false,
                     ]],
             ]);
         }

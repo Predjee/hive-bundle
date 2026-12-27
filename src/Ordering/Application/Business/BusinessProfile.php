@@ -32,6 +32,14 @@ final readonly class BusinessProfile implements BusinessProfileInterface
     }
 
     #[\Override]
+    public function address(): BusinessAddress
+    {
+        $business = $this->settings->find()?->business();
+
+        return new BusinessAddress($business?->companyName(), $business?->address(), $business?->postalCode(), $business?->city(), $this->country());
+    }
+
+    #[\Override]
     public function chargesTax(): bool
     {
         return $this->settings->find()?->tax()->chargesTax() ?? true;

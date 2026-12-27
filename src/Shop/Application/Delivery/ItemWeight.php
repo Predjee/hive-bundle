@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Delivery;
 
 use Yiggle\Hive\Catalog\Application\Measurement\MeasurementUnitsInterface;
+use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Shop\Application\Cart\SellableItem;
 
@@ -27,9 +28,14 @@ final readonly class ItemWeight
      */
     public function grams(SellableItem $item): int
     {
+        return $this->gramsOf($item->shown);
+    }
+
+    public function gramsOf(ProductView $shown): int
+    {
         $gram = $this->measurements->unit(self::FAMILY, 'g')->factor ?? 1000;
         foreach ([AttributeRole::Weight, AttributeRole::Content] as $role) {
-            $value = $item->shown->withRole($role);
+            $value = $shown->withRole($role);
             if ($value->family === self::FAMILY && \is_int($value->raw) && $value->raw > 0) {
                 return (int) ceil($value->raw / $gram);
             }

@@ -40,7 +40,7 @@ const ALLOWLIST = {
     ],
     // The preview link is signed by the bundle's own admin API, for its own website route.
     // The address is signed by the bundle's own admin API, for its own website route.
-    'admin/shared/openSignedPage.js': [
+    'admin/shared/laterTab.js': [
         'tab.location.href = url;',
         "window.open(url, '_blank', 'noopener');",
     ],

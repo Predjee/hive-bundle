@@ -23,6 +23,7 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shop\Domain\FulfilmentState;
+use Yiggle\Hive\Shop\Domain\ParcelState;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
@@ -129,6 +130,8 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
             'yiggle_hive.shop.orders.batch.' => ['admin', ['done', 'partly']],
             'yiggle_hive.submission.inbox.batch.done.' => ['admin', ['handled', 'unhandled', 'removed']],
             'yiggle_hive.shop.delivery.way.' => ['admin', ['send', 'pick_up']],
+            'yiggle_hive.shop.shipping.state.' => ['admin', self::values(ParcelState::cases())],
+            'yiggle_hive.account.orders.parcel.' => ['yiggle_hive', ['delivered', 'at_pickup_point', 'underway']],
             'yiggle_hive.shop.checkout.cart.' => ['admin', ['category', 'type']],
             'yiggle_hive.shop.option_list.' => ['admin', ['category', 'type']],
             'yiggle_hive.form.field.type.' => ['admin', array_values(array_filter(array_map(strval(...), array_keys($fieldTypes->all())), static fn (string $key): bool => ! str_starts_with($key, 'acme_')))],

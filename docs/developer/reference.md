@@ -27,6 +27,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Ordering\Domain\Event\OrderPaymentReceivedEvent` | Once per amount an editor records as received for an order paid outside the site, before `OrderPaidEvent` when it pays the order in full; not for a settled difference or money paid back | `order`, `paymentId`, `amount`, `receivedOn` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
 | `Shop\Domain\Event\OrderFulfilmentChangedEvent` | Each time an editor sends the goods of an order, gets them ready, hands them over or puts that back | `order`, `way`, `state`, `changedAt`, `trackingUrl` |
+| `Shop\Domain\Event\OrderParcelSentEvent` | When a part of an order goes out and the rest follows | `order`, `sentAt`, `trackingUrl` |
+| `Shop\Domain\Event\ParcelStateChangedEvent` | When a [shipping service](extending/shipping-services.md) tells that a parcel is under way, at a pick-up point, delivered, or in trouble | `order`, `state`, `changedAt`, `trackingUrl` |
 | `Shop\Domain\Event\OrderWithdrawnEvent` | Once per withdrawal that names an order; it cancels and refunds nothing | `order`, `withdrawal` (the submission of the withdrawal form) |
 | `Shop\Domain\Event\StockRanLowEvent` | When an order takes the last units above a product type's *Running low at*, at most once per order; not for counts changed by hand | `order`, `items` (`itemId`, `name`, `left`) |
 | `Crm\Domain\Event\MailConsentGivenEvent` | When a submission is linked to its contact and says yes to mailings; on the queue | `contactId`, `email`, `words`, `givenAt` |

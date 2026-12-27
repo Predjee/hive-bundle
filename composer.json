@@ -29,6 +29,7 @@
   "autoload-dev": {
     "psr-4": {
       "Yiggle\\Hive\\Tests\\": "tests/",
+      "Yiggle\\HiveSendcloud\\": "packages/hive-sendcloud/src/",
       "Yiggle\\HiveWooCommerce\\": "packages/hive-woocommerce/src/"
     }
   },

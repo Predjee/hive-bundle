@@ -56,7 +56,7 @@ final readonly class PickRoundAdminController
     }
 
     /**
-     * `{trackingUrl, tellCustomer}`, both optional.
+     * `{trackingUrl, tellCustomer, label}`, all optional.
      */
     #[Route(self::PATH . '/orders/{orderId}/packed', name: 'hive_picking_packed', methods: ['POST'])]
     #[RequiresPermission(PickingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)]
@@ -65,7 +65,7 @@ final readonly class PickRoundAdminController
         $data = $request->getPayload();
         $link = trim($data->getString('trackingUrl'));
 
-        return $this->after(new PackOrderMessage($id, $orderId, $link === '' ? null : $link, $data->getBoolean('tellCustomer', true)), $request);
+        return $this->after(new PackOrderMessage($id, $orderId, $link === '' ? null : $link, $data->getBoolean('tellCustomer', true), $data->getBoolean('label')), $request);
     }
 
     #[Route(self::PATH . '/orders/{orderId}', name: 'hive_picking_leave', methods: ['DELETE'])]

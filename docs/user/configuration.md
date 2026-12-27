@@ -255,6 +255,7 @@ before anything is stored.
 | `shop.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
 | `shop.cart_offers` | `4` | The cart should offer more or fewer products that go with it (up to 12); `0` offers none. |
+| `shop.practice_carrier` | `false` | You want to see how labels, tracking links and pick-up points work before you connect a shipping service. **Not while you sell.** |
 | `shop.product_feed` | `true` | `/_hive/<language>/products.xml` should not list what you sell. |
 | `shop.reviews` | `true` | Customers should not review what they bought. |
 | `shop.bought_together` | `3` | *Often bought together* should need more or fewer orders in common over the last year; `0` turns it off. |

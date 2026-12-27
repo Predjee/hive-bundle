@@ -28,10 +28,10 @@ export default class RowMarks {
    * Sends the ticked ids in parts the server takes, one after the other. `send(ids)` answers `{ done, refused, message }`; the message
    * for the whole is the server's own when one part was enough.
    */
-  run(send) {
+  run(send, size = undefined) {
     this.set({ busy: true });
 
-    return inParts(this.ids, send).then(
+    return inParts(this.ids, send, size).then(
       (result) => {
         this.set({ busy: false });
         this.stop();
