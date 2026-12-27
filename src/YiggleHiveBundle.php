@@ -7,10 +7,13 @@ namespace Yiggle\Hive;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Slice\Slice;
 use Yiggle\Hive\Slice\Slices;
 
 /**
@@ -22,6 +25,14 @@ final class YiggleHiveBundle extends AbstractBundle
      * The keys of the slices that are on.
      */
     public const string SLICES = 'yiggle_hive.slices';
+
+    /**
+     * Released migrations keep their namespace, so they match what a site has on record.
+     */
+    private const array MIGRATIONS_BEFORE_1_0 = [
+        'Yiggle\FormWizardBundle\Migrations' => __DIR__ . '/../migrations',
+        'Yiggle\Hive\Migrations' => __DIR__ . '/../migrations',
+    ];
 
     protected string $extensionAlias = 'yiggle_hive';
 
@@ -81,17 +92,28 @@ final class YiggleHiveBundle extends AbstractBundle
     }
 
     /**
-     * For a slice that is off as well: its tables stay, so switching it does not make schema tools drop them.
+     * Only for the slices that are on: a site has the tables, the mapping and the admin of what it uses. The tables of a slice
+     * that is switched off stay, see `TablesOutOfUse`.
      */
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        $directory = \dirname(__DIR__) . '/config/prepend/';
-        $container->import($directory . 'doctrine_migrations.php');
         foreach (Slices::installed() as $slice) {
+            foreach ($slice->fallbacks() as $parameter => $value) {
+                $builder->setParameter($parameter, $value);
+            }
+        }
+        $on = Slices::among($builder->getExtensionConfig($this->extensionAlias), $this->defaults($builder), $builder->getParameterBag());
+        $directory = \dirname(__DIR__) . '/config/prepend/';
+        foreach ($on as $slice) {
             foreach (array_filter($slice->contexts(), static fn (string $context): bool => is_file($directory . $context . '.php')) as $context) {
                 $container->import($directory . $context . '.php');
             }
+        }
+        if ($builder->hasExtension('doctrine_migrations')) {
+            $builder->prependExtensionConfig('doctrine_migrations', [
+                'migrations_paths' => array_merge(self::MIGRATIONS_BEFORE_1_0, ...array_values(array_map(static fn (Slice $slice): array => $slice->migrations(), $on))),
+            ]);
         }
     }
 
@@ -99,6 +121,17 @@ final class YiggleHiveBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function defaults(ContainerBuilder $builder): array
+    {
+        $extension = $this->getContainerExtension();
+        $configuration = $extension instanceof ConfigurationExtensionInterface ? $extension->getConfiguration([], $builder) : null;
+
+        return $configuration === null ? [] : new Processor()->processConfiguration($configuration, []);
     }
 
     /**

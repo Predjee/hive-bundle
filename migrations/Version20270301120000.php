@@ -355,6 +355,11 @@ final class Version20270301120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
+        if (MigrationSchema::startsAtOne($schema, 'fw_forms')) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable(self::FORM_PAYMENT_SETTINGS), self::FORM_PAYMENT_SETTINGS . ' does not exist: earlier migrations have not run.');
         $movesInvoiceModes = $schema->getTable(self::FORM_PAYMENT_SETTINGS)->hasColumn('invoice_mode');
         $dropsReturnUrl = $schema->hasTable(self::SUBMISSION_PAYMENT) && $schema->getTable(self::SUBMISSION_PAYMENT)->hasColumn('return_url');

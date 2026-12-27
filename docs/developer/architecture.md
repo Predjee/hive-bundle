@@ -309,8 +309,9 @@ control per form, through `FormAccessInterface`) and the screens whose security 
 
 ## Data model
 
-The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bundle-owned-migrations.md)). The
-The money tables also exist when commerce is off, so switching it on needs no migration.
+The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bundle-owned-migrations.md)). A site has the
+tables of the slices it uses ([ADR 084](../adr/084-a-site-has-the-tables-it-uses.md)): each slice has its own directory in `migrations/`, and its entities are
+mapped only while it is on.
 
 ```mermaid
 erDiagram

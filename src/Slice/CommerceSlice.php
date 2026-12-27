@@ -27,6 +27,12 @@ final class CommerceSlice extends Slice
     }
 
     #[\Override]
+    public static function place(): int
+    {
+        return 30;
+    }
+
+    #[\Override]
     public function contexts(): array
     {
         return ['pricing', 'discount', 'tax', 'payment', 'ordering', 'invoicing'];

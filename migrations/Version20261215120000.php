@@ -902,6 +902,11 @@ final class Version20261215120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
+        if (MigrationSchema::startsAtOne($schema, 'fw_forms')) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
         if ($schema->hasTable('hive_forms')) {
             $this->skipIf(! $this->dropTablesOfAnEarlierBaseline($schema), 'The database is already on 0.6.');
 

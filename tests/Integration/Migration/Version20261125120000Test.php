@@ -14,7 +14,6 @@ use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
 use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Migrations\Version20270101120000;
@@ -26,10 +25,11 @@ use Yiggle\Hive\Migrations\Version20271201120000;
 use Yiggle\Hive\Migrations\Version20280201120000;
 use Yiggle\Hive\Migrations\Version20280301120000;
 use Yiggle\Hive\Migrations\Version20280501120000;
+use Yiggle\Hive\Slice\Slices;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
-use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Kernel\SliceTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\SchemaOf042;
 
-require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 require_once __DIR__ . '/../../../migrations/Version20270101120000.php';
@@ -55,7 +55,7 @@ final class Version20261125120000Test extends TestCase
             'driver' => 'pdo_sqlite',
             'memory' => true,
         ]);
-        $this->execute(new Version20260401000000($this->connection, new NullLogger()));
+        $this->execute(new SchemaOf042($this->connection, new NullLogger()));
     }
 
     public function testUpMapsEveryOldStatusAndCopiesPaymentAttempts(): void
@@ -325,7 +325,7 @@ final class Version20261125120000Test extends TestCase
      */
     private function mappedColumns(): array
     {
-        return IsolatedKernel::run(new MinimalTestKernel('test', false), static function (KernelInterface $kernel): array {
+        return IsolatedKernel::run(new SliceTestKernel(array_values(array_diff(array_keys(Slices::installed()), ['core']))), static function (KernelInterface $kernel): array {
             $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $tables = [];

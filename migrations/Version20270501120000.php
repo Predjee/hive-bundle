@@ -607,6 +607,11 @@ final class Version20270501120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
+        if (MigrationSchema::startsAtOne($schema, 'fw_forms')) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable(self::FORMS), self::FORMS . ' does not exist: earlier migrations have not run.');
 
         $to = $schema;

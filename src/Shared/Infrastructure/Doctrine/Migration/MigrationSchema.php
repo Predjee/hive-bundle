@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration;
 
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
@@ -32,6 +33,29 @@ use Doctrine\DBAL\Schema\TableEditor;
  */
 final class MigrationSchema
 {
+    /**
+     * Whether a database never had a release from before 1.0: it is new, or `sulu:build` made the tables of 1.0. Each slice
+     * brings its own tables there, and the migrations up to 1.0 have nothing to do.
+     *
+     * @param non-empty-string $formerForms what the table of forms was called before 0.6
+     */
+    public static function startsAtOne(Schema $schema, string $formerForms): bool
+    {
+        return ! $schema->hasTable($formerForms) && (! $schema->hasTable('hive_forms') || $schema->getTable('hive_forms')->hasColumn('changes_waiting'));
+    }
+
+    /**
+     * Doctrine warns about a migration without a statement, and does not record one that skips itself, so it would come back
+     * every time.
+     *
+     * @param \Closure(string): void $addSql
+     */
+    public static function nothingToDo(AbstractPlatform $platform, \Closure $addSql): void
+    {
+        // A select would leave its result open on MySQL.
+        $addSql($platform instanceof AbstractMySQLPlatform ? 'DO 0' : $platform->getDummySelectSQL());
+    }
+
     /**
      * @param array<non-empty-string, TableSpec> $tables
      * @param array<string, mixed>               $options table options such as charset and collation

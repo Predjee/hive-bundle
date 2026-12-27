@@ -7,8 +7,6 @@ use Yiggle\Hive\Invoicing\Application\Admin\InvoicingAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
-    // Mapped even while commerce is off, so switching it does not make schema tools drop the tables that the bundle
-    // migrations create.
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [

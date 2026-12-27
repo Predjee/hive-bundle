@@ -8,7 +8,7 @@ Terms are those of the [glossary](glossary.md). Decisions behind them: [ADR 023]
 
 ## Tables
 
-Every table is `hive_catalog_*`, created by the release's migration whether the Catalog is switched on or not.
+Every table is `hive_catalog_*`, made when the catalogue is switched on.
 Identifiers are UUID v7 strings (`VARCHAR(36)`, like the rest of the bundle), except the value table's own key. `external_id` is a nullable
 `VARCHAR(255)`, unique per table. Labels per locale live in a `*_translations` table per entity, unique on
 (owner, locale), so admin lists sort and search on them in SQL.

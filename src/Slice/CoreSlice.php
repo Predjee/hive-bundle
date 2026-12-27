@@ -25,6 +25,12 @@ final class CoreSlice extends Slice
     }
 
     #[\Override]
+    public static function place(): int
+    {
+        return 10;
+    }
+
+    #[\Override]
     public function contexts(): array
     {
         return ['shared', 'processing'];

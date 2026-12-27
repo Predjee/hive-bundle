@@ -10,8 +10,6 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 
 return static function (ContainerBuilder $builder): void {
-    // Mapped even while commerce is off, so switching it does not make schema tools drop the tables that the bundle
-    // migrations create.
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             // Other parts of the bundle, and yours, relate to the interface.

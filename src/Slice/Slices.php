@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Slice;
 
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+
 /**
  * The slices that are installed, each after what it needs.
  *
@@ -38,6 +40,30 @@ final class Slices
     public static function on(array $config): array
     {
         return array_filter(self::installed(), static fn (Slice $slice): bool => $slice->isOn($config));
+    }
+
+    /**
+     * Before Symfony has read the configuration, so from what was written there.
+     *
+     * @param list<array<string, mixed>> $given    all of `yiggle_hive`, per file, the last one wins
+     * @param array<string, mixed>       $defaults
+     *
+     * @return array<string, Slice> by key
+     */
+    public static function among(array $given, array $defaults, ParameterBagInterface $parameters): array
+    {
+        $config = $defaults;
+        foreach ($given as $file) {
+            foreach (array_keys(self::installed()) as $key) {
+                if (\is_array($file[$key] ?? null) && \array_key_exists('enabled', $file[$key])) {
+                    $config[$key] = [
+                        'enabled' => $parameters->resolveValue($file[$key]['enabled']),
+                    ];
+                }
+            }
+        }
+
+        return self::on($config);
     }
 
     /**

@@ -750,7 +750,13 @@ final class Version20280501120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
-        $this->abortIf(! $schema->hasTable(self::PROPERTIES), self::PROPERTIES . ' does not exist: earlier migrations have not run.');
+        $this->abortIf($schema->hasTable('fw_forms'), 'fw_forms still exists: earlier migrations have not run.');
+        // 0.14 had the tables of every part. Without one of these, the database is not from before 1.0.
+        if (array_any([self::FORMS, self::PROPERTIES, 'hive_order_lines', 'hive_shop_fulfilments'], static fn (string $table): bool => ! $schema->hasTable($table))) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
 
         $to = $schema;
         if (! $schema->getTable(self::PROPERTIES)->hasColumn('shown')) {

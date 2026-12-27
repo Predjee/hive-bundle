@@ -441,6 +441,11 @@ final class Version20261125120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        if (MigrationSchema::startsAtOne($schema, 'fw_forms')) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable(self::FORM), 'fw_forms does not exist: the baseline migration Version20260401000000 has not run.');
 
         $renamed = $schema;

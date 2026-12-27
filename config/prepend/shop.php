@@ -7,8 +7,6 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    // Mapped even while the shop is off, so switching it does not make schema tools drop the tables that the bundle
-    // migrations create.
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [

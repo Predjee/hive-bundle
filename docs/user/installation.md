@@ -119,10 +119,12 @@ itself, so there is no migrations path to configure.
 bin/console doctrine:migrations:migrate
 ```
 
-On a fresh database the baseline migration creates the tables. When Sulu's own `bin/console sulu:build` created
-the schema first, the bundle's migrations find their tables there and skip themselves; that is fine, and
-`yiggle:hive:check` counts them as done. On an existing install it sees `fw_forms`, skips itself,
-and only the missing upgrade migrations run.
+You get the tables of the parts you use: a site with only forms has no tables of a shop. **Switch a part on later, and run the
+same command again**: it makes the tables of that part. `yiggle:hive:check` says so when you forget. Switch a part off, and its
+tables stay with everything in them, also when you run `doctrine:schema:update` or `doctrine:migrations:diff`.
+
+When Sulu's own `bin/console sulu:build` made the tables first, the migrations find them and leave them as they are. On a site
+from before 1.0 they bring the tables you have up to date.
 
 Never generate migrations for the bundle tables in your project. Once the bundle migrations ran,
 `doctrine:migrations:diff` contains no `hive_*` changes; if it does, delete that migration and report it. Why the bundle

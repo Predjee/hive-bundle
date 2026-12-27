@@ -33,8 +33,7 @@ abstract class MySqlConcurrencyTestCase extends KernelTestCase
         $this->em = $em;
         $this->connection = $em->getConnection();
         MigrationDatabase::dropAllTables($this->connection);
-        MigrationDatabase::baseline($this->connection);
-        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::install($this->connection);
     }
 
     #[\Override]

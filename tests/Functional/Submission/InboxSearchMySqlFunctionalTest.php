@@ -55,8 +55,7 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
     {
         $connection = $this->connection();
         MigrationDatabase::dropAllTables($connection);
-        MigrationDatabase::baseline($connection);
-        MigrationDatabase::upgrade($connection);
+        MigrationDatabase::install($connection);
     }
 
     private function connection(): Connection

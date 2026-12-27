@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Check\MailerCheck;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsitePartPass;
 
 /**
@@ -22,6 +23,12 @@ final class FormsSlice extends Slice
     public static function key(): string
     {
         return 'forms';
+    }
+
+    #[\Override]
+    public static function place(): int
+    {
+        return 20;
     }
 
     #[\Override]
@@ -45,6 +52,18 @@ final class FormsSlice extends Slice
             AsFieldType::TAG => 'key',
             AsFormKind::TAG => 'key',
             AsOptionSource::TAG => 'key',
+        ];
+    }
+
+    /**
+     * The sender without YIGGLE_HIVE_DEFAULT_FROM_EMAIL and _NAME; the setup check warns about the address.
+     */
+    #[\Override]
+    public function fallbacks(): array
+    {
+        return [
+            'yiggle_hive.notifiers.email.fallback_from_email' => MailerCheck::PLACEHOLDER_SENDER,
+            'yiggle_hive.notifiers.email.fallback_from_name' => 'Yiggle Hive',
         ];
     }
 }

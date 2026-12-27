@@ -145,6 +145,11 @@ final class Version20270101120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
+        if (MigrationSchema::startsAtOne($schema, 'fw_forms')) {
+            MigrationSchema::nothingToDo($this->platform, $this->addSql(...));
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable('hive_form_payment_settings'), 'hive_form_payment_settings does not exist: earlier migrations have not run.');
         $this->skipIf(! $schema->getTable('hive_form_payment_settings')->hasColumn('supply_kind'), 'The database is already on 0.7.');
 

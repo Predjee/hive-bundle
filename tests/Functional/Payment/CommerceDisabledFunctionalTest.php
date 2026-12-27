@@ -15,9 +15,6 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
-use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
@@ -69,7 +66,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
         self::assertSame(0, $submissions[0]->getTotalAmountMinor());
-        self::assertSame(0, $this->em->getRepository(SubmissionPayment::class)->count());
+        self::assertFalse($this->em->getMetadataFactory()->hasMetadataFor(SubmissionPayment::class), 'A site without commerce has no payments.');
     }
 
     #[\Override]
@@ -83,7 +80,6 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $hiveForm = new Form('priced');
         $hiveForm->rename('Priced');
-        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online)));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withAdminMail($hiveForm->getMailSettings()->adminMail()->withMode(AdminMailMode::None)));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withCustomerMail($hiveForm->getMailSettings()->customerMail()->withDisabled(true)));
         $step = new Step('only');

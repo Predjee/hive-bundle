@@ -18,6 +18,12 @@ final class ShopSlice extends Slice
     }
 
     #[\Override]
+    public static function place(): int
+    {
+        return 50;
+    }
+
+    #[\Override]
     public function contexts(): array
     {
         return ['shop'];

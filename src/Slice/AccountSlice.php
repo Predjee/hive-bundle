@@ -18,6 +18,12 @@ final class AccountSlice extends Slice
     }
 
     #[\Override]
+    public static function place(): int
+    {
+        return 80;
+    }
+
+    #[\Override]
     public function contexts(): array
     {
         return ['account'];

@@ -22,6 +22,24 @@ abstract class Slice
     abstract public static function key(): string;
 
     /**
+     * Higher than that of every slice it needs. Its tables are made in this order, and it never changes: it is in the name of
+     * migrations that ran.
+     */
+    abstract public static function place(): int;
+
+    /**
+     * Its migrations: Doctrine runs them by name, so the place comes first.
+     *
+     * @return array<string, string> directory by namespace
+     */
+    public function migrations(): array
+    {
+        return [
+            \sprintf('Yiggle\Hive\Tables\S%d%s', static::place(), ucfirst(static::key())) => \dirname(__DIR__, 2) . '/migrations/' . static::key(),
+        ];
+    }
+
+    /**
      * Its bounded contexts, in the order their services are loaded: a later one may replace an alias of an earlier one.
      *
      * @return list<string> names of files in `config/services` and `config/prepend`
@@ -51,6 +69,16 @@ abstract class Slice
         $define = require \dirname(__DIR__, 2) . '/config/definition/' . static::key() . '.php';
         \assert($define instanceof \Closure);
         $define($options);
+    }
+
+    /**
+     * Parameters its options fall back to, also while it is off.
+     *
+     * @return array<string, scalar>
+     */
+    public function fallbacks(): array
+    {
+        return [];
     }
 
     /**

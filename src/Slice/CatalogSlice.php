@@ -22,6 +22,12 @@ final class CatalogSlice extends Slice
     }
 
     #[\Override]
+    public static function place(): int
+    {
+        return 40;
+    }
+
+    #[\Override]
     public function contexts(): array
     {
         return ['catalog'];

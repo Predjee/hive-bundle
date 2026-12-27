@@ -12,8 +12,7 @@ use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\Assert;
 use Psr\Log\NullLogger;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
-
-require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
+use Yiggle\Hive\Slice\Slices;
 
 /**
  * Released databases are loaded from a dump and brought up to date by the bundle migrations, as on a host. Only used
@@ -88,7 +87,30 @@ final class MigrationDatabase
      */
     public static function baseline(Connection $connection): bool
     {
-        return self::execute($connection, new Version20260401000000($connection, new NullLogger()));
+        return self::execute($connection, new SchemaOf042($connection, new NullLogger()));
+    }
+
+    /**
+     * As a new site gets it: every migration, of these slices only.
+     *
+     * @param list<string>|null $slices keys, null for all
+     */
+    public static function install(Connection $connection, ?array $slices = null): void
+    {
+        // Doctrine runs each once; those from before 1.0 ran when the site was new.
+        if (self::bundleTables($connection) === []) {
+            self::upgrade($connection);
+        }
+        foreach (Slices::installed() as $key => $slice) {
+            foreach ($slices === null || \in_array($key, $slices, true) ? $slice->migrations() : [] as $namespace => $directory) {
+                foreach (glob($directory . '/Version*.php') ?: [] as $file) {
+                    require_once $file;
+                    $migration = $namespace . '\\' . basename($file, '.php');
+                    \assert(is_subclass_of($migration, AbstractMigration::class));
+                    self::execute($connection, new $migration($connection, new NullLogger()));
+                }
+            }
+        }
     }
 
     /**

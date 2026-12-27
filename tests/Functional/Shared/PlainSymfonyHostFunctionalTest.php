@@ -8,6 +8,7 @@ use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Metadata\AvailableMigration;
 use Doctrine\Migrations\Version\Direction;
 use Doctrine\Migrations\Version\ExecutionResult;
+use Doctrine\Migrations\Version\Version;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -67,9 +68,12 @@ final class PlainSymfonyHostFunctionalTest extends TestCase
             self::assertInstanceOf(DependencyFactory::class, $factory);
             $storage = $factory->getMetadataStorage();
             $storage->ensureInitialized();
-            $newest = $factory->getMigrationRepository()->getMigrations()->getItems();
-            self::assertNotSame([], $newest);
-            $storage->complete(new ExecutionResult($newest[array_key_last($newest)]->getVersion(), Direction::UP, new \DateTimeImmutable()));
+            $versions = array_map(static fn (AvailableMigration $migration): string => (string) $migration->getVersion(), $factory->getMigrationRepository()->getMigrations()->getItems());
+            $before = array_filter($versions, static fn (string $version): bool => ! str_contains($version, '\\Tables\\'));
+            self::assertNotSame([], $before);
+            foreach ([end($before), ...array_diff($versions, $before)] as $version) {
+                $storage->complete(new ExecutionResult(new Version($version), Direction::UP, new \DateTimeImmutable()));
+            }
 
             return new MigrationsCheck($factory)->check();
         });

@@ -6,8 +6,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
-    // Mapped even while commerce is off, so switching it does not make schema tools drop the tables that the bundle
-    // migrations create.
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [

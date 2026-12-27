@@ -18,7 +18,7 @@ final readonly class MigrationsCheck implements SetupCheckInterface
     /**
      * Released migrations keep the namespace of the bundle's former name.
      */
-    private const array NAMESPACES = ['Yiggle\\FormWizardBundle\\Migrations\\', 'Yiggle\\Hive\\Migrations\\'];
+    private const array NAMESPACES = ['Yiggle\\FormWizardBundle\\Migrations\\', 'Yiggle\\Hive\\Migrations\\', 'Yiggle\\Hive\\Tables\\'];
 
     public function __construct(
         private ?DependencyFactory $migrations,
@@ -73,9 +73,9 @@ final readonly class MigrationsCheck implements SetupCheckInterface
     }
 
     /**
-     * A bundle migration older than one that ran was skipped: its schema was there already, as after the baseline on
+     * A migration from before 1.0 that is older than one that ran was skipped: its schema was there already, as after the baseline on
      * an older database or a host's own `doctrine:schema:create`. Doctrine does not record a skipped migration, and
-     * running it again would skip it again, so only the newer ones are still to run.
+     * running it again would skip it again, so only the newer ones are still to run. Those of a slice run whenever it is switched on.
      *
      * @param list<string> $pending
      * @param list<string> $executed
@@ -87,8 +87,18 @@ final readonly class MigrationsCheck implements SetupCheckInterface
         if ($executed === []) {
             return $pending;
         }
-        $latest = max($executed);
+        $ofSlices = array_values(array_filter($pending, self::isOfASlice(...)));
+        $before = array_filter($executed, static fn (string $version): bool => ! self::isOfASlice($version));
+        $latest = $before === [] ? '' : max($before);
 
-        return array_values(array_filter($pending, static fn (string $version): bool => $version > $latest));
+        return [...array_values(array_filter($pending, static fn (string $version): bool => ! self::isOfASlice($version) && $version > $latest)), ...$ofSlices];
+    }
+
+    /**
+     * Such as `S50Shop\Version20280501120000`.
+     */
+    private static function isOfASlice(string $version): bool
+    {
+        return str_contains($version, '\\');
     }
 }

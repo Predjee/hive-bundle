@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Only the tables you use.** A site with forms has no tables of a shop. Switch a part on later and `doctrine:migrations:migrate` makes them; switch it off and they
+  stay, with everything in them.
 - **What our own parts use, you can use.** Commerce, the shop and contacts know forms only through public types: the questions of a form, its receipt, and interfaces
   to check it, show something beside it, or add a chip to its inbox. See *Around a form* in the developer guide.
 - **Promotions without a code.** *Sales > Promotions* gives 3 for 2, the second at half price or one free with each one, for everybody or a group, on everything or

@@ -16,9 +16,10 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Migrations\Version20270101120000;
+use Yiggle\Hive\Slice\Slices;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
-use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Kernel\SliceTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
@@ -54,8 +55,37 @@ final class MySqlMigrationTest extends TestCase
 
     public function testFreshInstallMatchesTheOrmMapping(): void
     {
-        self::assertTrue(MigrationDatabase::baseline($this->connection));
+        MigrationDatabase::install($this->connection);
+
+        self::assertSame([], $this->schemaDiff());
+    }
+
+    public function testASiteWithoutAShopGetsNoTablesOfOne(): void
+    {
+        MigrationDatabase::install($this->connection, ['core', 'catalog']);
+
+        self::assertSame([], array_values(array_filter(MigrationDatabase::bundleTables($this->connection), static fn (string $table): bool => preg_match('/^hive_(catalog_|brand$|mail_volume$)/', $table) !== 1)));
+    }
+
+    /**
+     * As `sulu:build` does before anybody runs the migrations.
+     */
+    public function testTablesMadeFromTheMappingFirstAreLeftAsTheyAre(): void
+    {
+        foreach ($this->mapped(['forms', 'catalog'])->toSql($this->connection->getDatabasePlatform()) as $sql) {
+            $this->connection->executeStatement($sql);
+        }
+        $made = MigrationDatabase::bundleTables($this->connection);
         MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::install($this->connection, ['core', 'forms', 'catalog']);
+
+        self::assertSame($made, MigrationDatabase::bundleTables($this->connection));
+    }
+
+    public function testASliceSwitchedOnLaterBringsItsOwnTables(): void
+    {
+        MigrationDatabase::install($this->connection, ['core', 'forms']);
+        MigrationDatabase::install($this->connection);
 
         self::assertSame([], $this->schemaDiff());
     }
@@ -548,13 +578,11 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Host tables are ignored.
-     *
-     * @return list<string>
+     * @param list<string> $slices
      */
-    private function schemaDiff(): array
+    private function mapped(array $slices): Schema
     {
-        $target = IsolatedKernel::run(new MinimalTestKernel('test', false), function (KernelInterface $kernel): Schema {
+        return IsolatedKernel::run(new SliceTestKernel($slices), function (KernelInterface $kernel): Schema {
             $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $events = $em->getEventManager();
@@ -563,7 +591,16 @@ final class MySqlMigrationTest extends TestCase
 
             return new SchemaTool($mysql)->getSchemaFromMetadata($mysql->getMetadataFactory()->getAllMetadata());
         });
+    }
 
+    /**
+     * Host tables are ignored.
+     *
+     * @return list<string>
+     */
+    private function schemaDiff(): array
+    {
+        $target = $this->mapped(array_values(array_diff(array_keys(Slices::installed()), ['core'])));
         $schemaManager = $this->connection->createSchemaManager();
         $current = $schemaManager->introspectSchema();
         foreach ([$target, $current] as $schema) {
