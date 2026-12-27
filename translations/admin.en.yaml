@@ -1024,6 +1024,10 @@ yiggle_hive:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   catalog:
+    channel:
+      title: 'Where it is shown'
+      shown_on: 'Websites'
+      shown_on_info: 'On the others it cannot be found, opened or ordered. A new website starts with every product.'
     draft:
       save_only: 'Save, not live yet'
       publish: 'Save and publish'

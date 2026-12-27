@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Catalog\Application\Search;
 
 use Yiggle\Hive\Catalog\Application\AttributeType\AttributeTypeRegistry;
 use Yiggle\Hive\Catalog\Application\Category\Placements;
+use Yiggle\Hive\Catalog\Application\Channel\Visibility;
 use Yiggle\Hive\Catalog\Application\Fit\FitProperties;
-use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Stock\Availability;
 use Yiggle\Hive\Catalog\Domain\AttributeType\FilterKind;
@@ -29,7 +29,7 @@ final readonly class ProductDocuments
     public function __construct(
         private ProductValues $values,
         private AttributeTypeRegistry $types,
-        private CompletenessCalculator $completeness,
+        private Visibility $visibility,
         private Placements $placements,
         private Availability $availability,
         private SearchNumbers $numbers,
@@ -51,7 +51,8 @@ final readonly class ProductDocuments
             CatalogIndexFields::TEXT => [],
             CatalogIndexFields::VALUES => [],
             CatalogIndexFields::FITS => [],
-            CatalogIndexFields::SHOWN => $product->isEnabled() && $this->completeness->score($product, null, $locale)->complete,
+            CatalogIndexFields::SHOWN => $this->visibility->isShown($product, $locale),
+            CatalogIndexFields::CHANNELS => $this->visibility->channelsOf($product),
             CatalogIndexFields::AVAILABLE => $this->availability->of($product)['product'],
         ];
         $active = array_filter($product->getVariants(), static fn (Variant $variant): bool => $variant->isEnabled());

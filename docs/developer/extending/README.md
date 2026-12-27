@@ -22,6 +22,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add fields to every product and variant, such as a price, with a column in files | [Property types](property-types.md#fields-on-every-sellable-item) | `ItemFieldsInterface` |
 | Let visitors filter and sort on a number you keep, such as a price | [Property types](property-types.md#a-number-to-filter-and-sort-on) | `CatalogNumberInterface` |
 | Let visitors say what they have by a licence plate or serial number, or put the finder in a page | [The finder](finder.md) | `FinderLookupInterface`, `hive_finder()` |
+| Decide on which websites or other channels a product can be shown, and which one a visitor is on | [Products](../../user/catalog/products.md#more-than-one-website) | `SalesChannelsInterface` |
 | Add a part of your own at the end of a product's page, such as its reviews, and what search engines read of it | [Property types](property-types.md#show-it-on-the-website) | `ProductSectionInterface` |
 | Show something of your own with every product on the website, or tell search engines what it costs | [Property types](property-types.md#show-it-on-the-website) | `ProductDisplayInterface`, `ProductOfferInterface` |
 | Bring in products from a PIM or another system, and keep them up to date | [Products from another system](products-from-elsewhere.md) | Call `ProductSyncInterface` |

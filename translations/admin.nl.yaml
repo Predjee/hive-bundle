@@ -1024,6 +1024,10 @@ yiggle_hive:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   catalog:
+    channel:
+      title: 'Waar het te zien is'
+      shown_on: 'Websites'
+      shown_on_info: 'Op de andere is het niet te vinden, te openen of te bestellen. Een nieuwe website begint met alle producten.'
     draft:
       save_only: 'Opslaan, nog niet live'
       publish: 'Opslaan en publiceren'

@@ -40,6 +40,6 @@ final readonly class BulkOperations
      */
     public function all(): array
     {
-        return $this->operations;
+        return array_filter($this->operations, static fn (BulkOperationInterface $operation): bool => ! $operation instanceof OptionalBulkOperationInterface || $operation->isOffered());
     }
 }

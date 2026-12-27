@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\View;
 
-use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
+use Yiggle\Hive\Catalog\Application\Channel\Visibility;
 use Yiggle\Hive\Catalog\Application\Product\ProductValues;
 use Yiggle\Hive\Catalog\Application\Product\ResolvedValue;
 use Yiggle\Hive\Catalog\Application\Stock\Availability;
@@ -23,7 +23,7 @@ final readonly class ProductViewBuilder
     public function __construct(
         private ProductValues $values,
         private PropertyPresenter $presenter,
-        private CompletenessCalculator $completeness,
+        private Visibility $visibility,
         private LocaleChain $chain,
         private Availability $availability,
         private ProductSeoRepositoryInterface $seo,
@@ -84,9 +84,9 @@ final readonly class ProductViewBuilder
         }
 
         return new ProductView(
-            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $variant?->isEnabled() ?? $product->isEnabled(), array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getCode()->value, $product->getProductType()->getAxes())),
+            new ProductIdentity($product->getId(), $variant?->getId(), $product->getProductType()->getCode()->value, $variant?->getSku() ?? $product->getSku(), $this->visibility->isOnHere($product, $variant), array_map(static fn (ProductTypeAttribute $axis): string => $axis->getAttribute()->getCode()->value, $product->getProductType()->getAxes())),
             $locale,
-            $this->completeness->score($product, $variant, $locale),
+            $this->visibility->score($product, $variant, $locale),
             $presented,
             $variant === null ? array_map(fn (Variant $one): ProductView => $this->view($product, $one, $locale, $available), $product->getVariants()) : [],
             new ProductListing($variant === null ? $available['product'] : ($available['variants'][$variant->getId()] ?? true), $available['search'], $available['slug'], $this->availability->isShown()),

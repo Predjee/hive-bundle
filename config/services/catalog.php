@@ -15,6 +15,7 @@ use Yiggle\Hive\Catalog\Application\Admin\ProductListQueryInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\BulkFields;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
 use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
+use Yiggle\Hive\Catalog\Application\Channel\SalesChannelsInterface;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffers;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedOffersInterface;
 use Yiggle\Hive\Catalog\Application\Connection\NothingSoldHere;
@@ -68,6 +69,7 @@ use Yiggle\Hive\Catalog\Domain\Repository\AttributeRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CatalogJobRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\CompletenessRepositoryInterface;
+use Yiggle\Hive\Catalog\Domain\Repository\HiddenChannelRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ItemFeedRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\PlacementRepositoryInterface;
 use Yiggle\Hive\Catalog\Domain\Repository\ProductDraftRepositoryInterface;
@@ -84,6 +86,7 @@ use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCatalogUsage;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryPreview;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCategoryRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineCompletenessRepository;
+use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineHiddenChannelRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineItemFeedRepository;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrineLowStockLevels;
 use Yiggle\Hive\Catalog\Infrastructure\Doctrine\DoctrinePlacementRepository;
@@ -116,10 +119,12 @@ use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\CatalogSitemapProvider;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluCatalogUrls;
 use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\SuluWebsitePublication;
+use Yiggle\Hive\Catalog\Infrastructure\Sulu\Website\WebspaceChannels;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\KernelContentLocales;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogActivityLog;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogImages;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoCatalogUrls;
+use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoSalesChannels;
 use Yiggle\Hive\Catalog\Infrastructure\Symfony\NoWebsite;
 use Yiggle\Hive\Catalog\Infrastructure\Transfer\LocalImportFiles;
 use Yiggle\Hive\Catalog\UserInterface\Admin\ProductPublishing;
@@ -199,6 +204,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CompletenessRepositoryInterface::class, DoctrineCompletenessRepository::class);
     $services->alias(CategoryRepositoryInterface::class, DoctrineCategoryRepository::class);
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class);
+    $services->alias(HiddenChannelRepositoryInterface::class, DoctrineHiddenChannelRepository::class);
     $services->alias(ProductDraftRepositoryInterface::class, DoctrineProductDraftRepository::class);
     $services->alias(ProductSeoRepositoryInterface::class, DoctrineProductSeoRepository::class);
     $services->alias(StockInterface::class, StockProxy::class);
@@ -235,6 +241,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(MeasurementUnitsInterface::class, MeasurementRegistry::class);
     if (! $config['enable_sulu']) {
         $services->alias(ContentLocalesInterface::class, KernelContentLocales::class);
+        $services->alias(SalesChannelsInterface::class, NoSalesChannels::class);
         $services->alias(WebsitePublicationInterface::class, NoWebsite::class);
         $services->alias(CatalogUrlsInterface::class, NoCatalogUrls::class);
         $services->alias(CatalogImagesInterface::class, NoCatalogImages::class);
@@ -245,6 +252,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $services->alias(ContentLocalesInterface::class, ContentLocales::class);
+    $services->alias(SalesChannelsInterface::class, WebspaceChannels::class);
     $services->alias(WebsitePublicationInterface::class, SuluWebsitePublication::class);
     $services->alias(CatalogUrlsInterface::class, SuluCatalogUrls::class);
     $services->alias(CatalogImagesInterface::class, SuluCatalogImages::class);

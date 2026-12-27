@@ -8,6 +8,7 @@ use CmsIg\Seal\EngineInterface;
 use CmsIg\Seal\Search\Condition\Condition;
 use CmsIg\Seal\Search\Facet\Facet;
 use CmsIg\Seal\Search\SearchBuilder;
+use Yiggle\Hive\Catalog\Application\Channel\ProductChannels;
 use Yiggle\Hive\Catalog\Application\Search\CatalogIndexFields;
 use Yiggle\Hive\Catalog\Application\Search\CatalogQuery;
 use Yiggle\Hive\Catalog\Application\Search\CatalogResult;
@@ -22,6 +23,7 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
 {
     public function __construct(
         private SearchNumbers $numbers,
+        private ProductChannels $channels,
         private ?EngineInterface $engine = null,
     ) {
     }
@@ -164,8 +166,8 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
     private function filter(SearchBuilder $search, CatalogQuery $query, ?string $without = null): void
     {
         $conditions = [
+            ...($query->filters->shownOnly ? $this->shownHere() : []),
             ...($query->text !== null && trim($query->text) !== '' ? [Condition::search(trim($query->text))] : []),
-            ...($query->filters->shownOnly ? [Condition::equal(CatalogIndexFields::SHOWN, true)] : []),
             ...($query->filters->availableOnly ? [Condition::equal(CatalogIndexFields::AVAILABLE, true)] : []),
             ...($query->categoryId !== null ? [Condition::equal(CatalogIndexFields::CATEGORIES, $query->categoryId)] : []),
             ...self::fitting($query),
@@ -183,6 +185,16 @@ final readonly class SealCatalogSearch implements CatalogSearchInterface
         foreach ($conditions as $condition) {
             $search->addFilter($condition);
         }
+    }
+
+    /**
+     * @return list<object>
+     */
+    private function shownHere(): array
+    {
+        $channel = $this->channels->current();
+
+        return [Condition::equal(CatalogIndexFields::SHOWN, true), ...($channel === null ? [] : [Condition::equal(CatalogIndexFields::CHANNELS, $channel)])];
     }
 
     /**

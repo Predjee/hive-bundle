@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Yiggle\Hive\Catalog\Application\Channel\ProductChannels;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\Completeness;
@@ -20,6 +21,7 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ProductChannels $channels,
     ) {
     }
 
@@ -85,6 +87,10 @@ final readonly class DoctrineShownProductsQuery implements ShownProductsQueryInt
             ->where('product.enabled = true')
             ->setParameter('locale', $locale)
             ->setParameter('name', Attribute::NAME);
+        $channel = $this->channels->current();
+        if ($channel !== null) {
+            $query->andWhere('NOT EXISTS (SELECT absent.productId FROM Yiggle\\Hive\\Catalog\\Domain\\Model\\HiddenOnChannel absent WHERE absent.productId = product.id AND absent.channel = :channel)')->setParameter('channel', $channel);
+        }
         if ($productTypeIds !== []) {
             $query->andWhere('product.productType IN (:types)')->setParameter('types', $productTypeIds);
         }

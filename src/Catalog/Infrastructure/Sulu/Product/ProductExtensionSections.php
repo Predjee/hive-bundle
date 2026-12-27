@@ -48,7 +48,7 @@ final readonly class ProductExtensionSections
         $sections = [];
         foreach ($this->extensions as $extension) {
             $form = $this->form($extension::key(), $locale);
-            if ($form === null) {
+            if ($form === null || $form->getItems() === []) {
                 continue;
             }
             $section = new SectionMetadata($extension::key());

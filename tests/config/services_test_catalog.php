@@ -13,6 +13,7 @@ use Yiggle\Hive\Catalog\Application\Activity\CatalogActivityLogInterface;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\Bulk\MessageHandler\StartBulkEditMessageHandler;
 use Yiggle\Hive\Catalog\Application\Category\CategoryPreviewInterface;
+use Yiggle\Hive\Catalog\Application\Channel\SalesChannelsInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductRestore;
 use Yiggle\Hive\Catalog\Application\Product\ProductSnapshots;
 use Yiggle\Hive\Catalog\Application\Product\ProductTitle;
@@ -55,6 +56,7 @@ use Yiggle\Hive\Tests\Support\Catalog\RecordingWebsite;
 use Yiggle\Hive\Tests\Support\Catalog\TestCatalogNumber;
 use Yiggle\Hive\Tests\Support\Catalog\TestItemFields;
 use Yiggle\Hive\Tests\Support\Catalog\TestProductTab;
+use Yiggle\Hive\Tests\Support\Catalog\TestSalesChannels;
 
 /*
  * The catalogue's admin handlers and API, which the bundle only loads in a Sulu host.
@@ -87,6 +89,8 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(CategoryPreviewInterface::class, DoctrineCategoryPreview::class)->public();
     $services->alias(StockRepositoryInterface::class, DoctrineStockRepository::class)->public();
     $services->alias(ContentLocalesInterface::class, KernelContentLocales::class)->public();
+    $services->set(TestSalesChannels::class)->public();
+    $services->alias(SalesChannelsInterface::class, TestSalesChannels::class);
     $services->alias(TranslatorInterface::class, 'translator')->public();
     // Read by the tests before anything in the bundle uses it.
     $services->set(ProductValues::class)->autowire()->public();

@@ -42,6 +42,11 @@ final class CatalogIndexFields
     public const string SHOWN = 'shown';
 
     /**
+     * The channels it is shown on; empty when there is only one.
+     */
+    public const string CHANNELS = 'channels';
+
+    /**
      * Whether it can be ordered: not counted, or something left of the product or one active variant.
      */
     public const string AVAILABLE = 'available';
