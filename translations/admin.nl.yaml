@@ -2297,6 +2297,7 @@ yiggle_hive:
       invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
       invalid_length: 'Kies 9 tot 20 tekens na het begin.'
   validation:
+    does_not_fit: 'Een getal of tekst is hier groter dan bewaard kan worden. Maak het kleiner.'
     moment: 'Vul een datum in die bestaat, zoals 31 december 2026.'
     invalid: "Deze waarde is niet geldig."
     day: "Kies een dag."
