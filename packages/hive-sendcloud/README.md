@@ -3,6 +3,8 @@
 Labels, tracking and pick-up points of PostNL, DHL, DPD, UPS and every other carrier in your [Sendcloud](https://www.sendcloud.com) account, in the shop of
 [Yiggle Hive](https://github.com/Predjee/hive-bundle).
 
+> **This repository is a copy**, made at every change. The code, the documentation, the issues and the pull requests are in [Predjee/hive-bundle](https://github.com/Predjee/hive-bundle).
+
 | | |
 |---|---|
 | Labels | *Mark as sent* makes the label and opens it to print, one order or the parcels of a whole day. |

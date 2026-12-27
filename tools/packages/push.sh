@@ -1,5 +1,6 @@
 #!/bin/sh
-# Copies every package to its own repository: push.sh branch pre-1.0 https://github.com/Predjee
+# Copies every package to its own repository: push.sh branch main https://github.com/Predjee
+# With PACKAGES_KEYS, a directory with a key per repository, it signs in with those.
 set -eu
 
 type=$1
@@ -11,6 +12,9 @@ source=$(git rev-parse --short HEAD)
 for package in packages/*; do
     repository=$(basename "$package")
     clone="$clones/$repository"
+    if [ -n "${PACKAGES_KEYS:-}" ]; then
+        export GIT_SSH_COMMAND="ssh -i $PACKAGES_KEYS/$repository -o IdentitiesOnly=yes"
+    fi
     git clone --quiet "$target/$repository.git" "$clone"
     if [ "$type" = branch ]; then
         git -C "$clone" checkout --quiet "$name" 2>/dev/null || git -C "$clone" checkout --quiet -B "$name"

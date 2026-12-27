@@ -3,6 +3,8 @@
 Sell on your Sulu site with [Yiggle Hive](https://github.com/Predjee/hive-bundle) while WooCommerce keeps the books. Visitors never leave your
 site: cart, checkout, payment, mails and invoice are Hive's.
 
+> **This repository is a copy**, made at every change. The code, the documentation, the issues and the pull requests are in [Predjee/hive-bundle](https://github.com/Predjee/hive-bundle).
+
 | | |
 |---|---|
 | Orders | Go to WooCommerce once they are paid, or placed to be paid later. Cancelled and refunded follow. |

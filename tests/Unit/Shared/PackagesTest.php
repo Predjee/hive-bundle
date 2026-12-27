@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Tests\Support\Packages\PackageManifests;
+use Yiggle\Hive\Tests\Support\Packages\PackageReadme;
 use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
@@ -18,6 +20,28 @@ final class PackagesTest extends TestCase
         $outdated = array_keys(array_filter(PackageManifests::in(Packages::ROOT)->files(), static fn (string $contents, string $file): bool => ! is_file($file) || file_get_contents($file) !== $contents, \ARRAY_FILTER_USE_BOTH));
 
         self::assertSame([], $outdated, 'Run php tools/packages/update.php.');
+    }
+
+    public function testEveryPageOfTheDocumentationIsNamedByOnePackage(): void
+    {
+        $named = array_merge(...array_values(PackageReadme::PAGES));
+        $pages = [];
+        foreach (new Finder()->files()->in([Packages::ROOT . '/docs/user', Packages::ROOT . '/docs/developer/extending'])->name('*.md') as $file) {
+            $pages[] = substr($file->getPathname(), \strlen(Packages::ROOT . '/docs/'), -3);
+        }
+
+        self::assertSame([], array_values(array_diff($pages, $named, ['user/README'])), 'Add it to PackageReadme::PAGES.');
+        self::assertSame($named, array_values(array_unique($named)));
+    }
+
+    public function testEveryRepositoryOfAPackageSaysThatItIsACopy(): void
+    {
+        foreach (Packages::all() as $package) {
+            self::assertStringContainsString(PackageReadme::COPY, (string) file_get_contents($package . '/README.md'), basename($package));
+        }
+        foreach (glob(Packages::ROOT . '/packages/*/README.md') ?: [] as $readme) {
+            self::assertStringContainsString(PackageReadme::COPY, (string) file_get_contents($readme), $readme);
+        }
     }
 
     public function testPickingNeedsNoShop(): void

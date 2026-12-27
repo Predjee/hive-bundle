@@ -3,6 +3,8 @@
 Payments with [Stripe](https://stripe.com) in the forms and the shop of [Yiggle Hive](https://github.com/Predjee/hive-bundle), beside Mollie or instead of it: cards, Apple Pay and Google
 Pay, iDEAL, Bancontact, SEPA direct debit, Klarna and every other method your account has turned on.
 
+> **This repository is a copy**, made at every change. The code, the documentation, the issues and the pull requests are in [Predjee/hive-bundle](https://github.com/Predjee/hive-bundle).
+
 | | |
 |---|---|
 | Paying | On the page of Stripe, in the language of the form. No card number reaches your site. |

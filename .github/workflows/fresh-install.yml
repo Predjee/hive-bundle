@@ -2,6 +2,8 @@ name: Fresh install
 
 # Installs the bundle into a clean Sulu 3 skeleton by following docs/user/installation.md step by step.
 # A step that has to differ from the docs is a docs bug: fix the docs, not this workflow.
+# A push installs it and sends in a form, in a few minutes. The browser and the security scan take twenty more: every night, for a pull request, for a
+# release, and by hand.
 on:
   schedule:
     - cron: '23 2 * * *'
@@ -16,7 +18,8 @@ on:
       - 'composer.json'
       - '.gitattributes'
   push:
-    branches: [pre-1.0]
+    branches: [main]
+    tags: ['v*']
     paths:
       - '.github/workflows/fresh-install.yml'
       - 'tests/FreshInstall/**'
@@ -25,6 +28,10 @@ on:
       - 'docs/user/installation.md'
       - 'composer.json'
       - '.gitattributes'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -173,6 +180,7 @@ jobs:
       # In a real browser: a visitor completes a two-step form inside its Turbo frame on a host page, and an
       # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
       - name: 'Browser: the form, the admin and an order from click to door'
+        if: github.event_name != 'push' || github.ref_type == 'tag'
         working-directory: project
         env:
           HIVE_BROWSER_BASE_URL: http://127.0.0.1:8000
@@ -223,7 +231,7 @@ jobs:
 
       # Passive scan of the routes a visitor reaches, nightly.
       - name: 'Security: OWASP ZAP baseline'
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref_type == 'tag')
         working-directory: project
         run: |
           form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT uuid FROM hive_forms WHERE published = 1 AND trashed_at IS NULL LIMIT 1')

@@ -170,7 +170,8 @@
     "symfony/error-handler": "^7.4.17 || ^8.0",
     "bacon/bacon-qr-code": "^3.1",
     "cmsig/seal-loupe-adapter": "^0.12.20",
-    "psr/event-dispatcher": "^1.0"
+    "psr/event-dispatcher": "^1.0",
+    "brianium/paratest": "^7.31"
   },
   "conflict": {
     "cmsig/seal-loupe-adapter": "<0.12.20",
@@ -193,7 +194,7 @@
       "@test-js"
     ],
     "rector": "vendor/bin/rector process",
-    "test": "vendor/bin/phpunit -c phpunit.xml.dist",
+    "test": "vendor/bin/paratest -c phpunit.xml.dist",
     "test-js": "node --test 'tests/js/*.test.mjs'",
     "deps": "vendor/bin/composer-dependency-analyser",
     "bc-check": "sh tools/bc-check/check.sh",

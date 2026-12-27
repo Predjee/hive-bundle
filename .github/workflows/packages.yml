@@ -3,7 +3,7 @@ name: Packages
 # Copies every package to its own repository, as Composer reads one package per repository, on the same branch and with the tag of a release (docs/adr/087).
 on:
   push:
-    branches: [main, pre-1.0]
+    branches: [main]
     tags: ['v*']
 
 permissions:
@@ -14,7 +14,8 @@ jobs:
     name: Write the packages
     runs-on: ubuntu-latest
     env:
-      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      KEYS: ${{ secrets.PACKAGES_KEYS }}
       NAME: ${{ github.ref_name }}
       TYPE: ${{ github.ref_type }}
       OWNER: ${{ github.repository_owner }}
@@ -23,17 +24,15 @@ jobs:
 
       - name: Push each to its repository
         run: |
-          if [ -z "$PACKAGES_TOKEN" ]; then
-            if [ "$TYPE" = branch ]; then
-              echo "::notice::Without the secret PACKAGES_TOKEN the packages stay as they are, see CONTRIBUTING.md."
-              exit 0
-            fi
-            echo "::error::Set the secret PACKAGES_TOKEN, see CONTRIBUTING.md."
+          if [ -z "$KEYS" ]; then
+            echo "::error::Run tools/packages/keys.sh once, see CONTRIBUTING.md."
             exit 1
           fi
           git config --global user.name 'Yiggle Hive'
           git config --global user.email 'actions@users.noreply.github.com'
-          git config --global credential.helper store
-          printf 'https://x-access-token:%s@github.com\n' "$PACKAGES_TOKEN" > ~/.git-credentials
-          sh tools/packages/push.sh "$TYPE" "$NAME" "https://github.com/$OWNER"
-          rm -f ~/.git-credentials
+          mkdir -m 700 "$RUNNER_TEMP/keys"
+          echo "$KEYS" | base64 -d | tar -xz -C "$RUNNER_TEMP/keys"
+          mkdir -p ~/.ssh
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' >> ~/.ssh/known_hosts
+          PACKAGES_KEYS="$RUNNER_TEMP/keys" sh tools/packages/push.sh "$TYPE" "$NAME" "git@github.com:$OWNER"
+          rm -rf "$RUNNER_TEMP/keys"

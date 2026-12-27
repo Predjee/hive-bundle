@@ -31,11 +31,34 @@ Each is a package of its own, such as `yiggle/hive-shop`, with its own tables: a
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
+> **`main` is 1.0 in development.** For a site that is live today, take the [latest release](https://github.com/Predjee/hive-bundle/releases) and read the documentation of its tag.
+
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
 `@internal` may change in any release
 ([ADR 005](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Breaking
 changes only come in a major release and are listed in
 [UPGRADE](https://github.com/Predjee/hive-bundle/blob/main/UPGRADE.md).
+
+## Packages
+
+This repository has all of Hive. Composer reads one package per repository, so every directory in [`packages`](https://github.com/Predjee/hive-bundle/tree/main/packages) is copied to one of its own at every
+change. Work, issues and documentation are here; the copies are only there to install from.
+
+| Package | What it is | Comes with |
+|---------|------------|------------|
+| [`yiggle/hive-core`](https://github.com/Predjee/hive-core) | House style, admin, queue, checks and the installer | |
+| [`yiggle/hive-forms`](https://github.com/Predjee/hive-forms) | Forms, submissions, mails and webhooks | core |
+| [`yiggle/hive-commerce`](https://github.com/Predjee/hive-commerce) | Payments, VAT, discount codes, invoices and refunds | forms, core |
+| [`yiggle/hive-catalog`](https://github.com/Predjee/hive-catalog) | Products, categories, stock and search | core |
+| [`yiggle/hive-shop`](https://github.com/Predjee/hive-shop) | Prices, cart, checkout, delivery and orders | catalog, commerce, forms, core |
+| [`yiggle/hive-picking`](https://github.com/Predjee/hive-picking) | Order picking | core |
+| [`yiggle/hive-warehouse`](https://github.com/Predjee/hive-warehouse) | What lies on which shelf | catalog, core |
+| [`yiggle/hive-crm`](https://github.com/Predjee/hive-crm) | Contacts | forms, core |
+| [`yiggle/hive-account`](https://github.com/Predjee/hive-account) | An account for customers | crm, forms, core |
+| `yiggle/hive-bundle` | All of the above at once | |
+| [`yiggle/hive-stripe`](https://github.com/Predjee/hive-stripe) | Pay with Stripe | commerce, forms, core |
+| [`yiggle/hive-sendcloud`](https://github.com/Predjee/hive-sendcloud) | Labels and tracking of Sendcloud | shop and what that needs |
+| [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-woocommerce) | Sell or pick for a WooCommerce shop | commerce |
 
 ## Features
 

@@ -216,6 +216,14 @@ methods are still reported. `PublicApiTest` fails when that list and the `@use-o
 
 ## Releasing the packages
 
-A push to `main` or `pre-1.0`, and a tag `v*`, runs `.github/workflows/packages.yml`: it copies every directory in `packages` to its own repository, `Predjee/hive-<slice>`, on the same
-branch or with the same tag (`tools/packages/push.sh`). That needs, once,
-an empty repository per package, a submission of each on Packagist and a secret `PACKAGES_TOKEN` that may write to them. Without the secret a branch is skipped with a notice, and a tag fails.
+A push to `main`, and a tag `v*`, runs `.github/workflows/packages.yml`: it copies every directory in `packages` to its own repository, `Predjee/hive-<slice>`, on the same branch or
+with the same tag (`tools/packages/push.sh`). It signs in with a key per repository, in the secret `PACKAGES_KEYS`.
+
+For a new package: make an empty repository `hive-<name>`, run `sh tools/packages/keys.sh`, and submit the repository on Packagist. The README and `composer.json` of a slice are written
+by `php tools/packages/update.php`.
+
+## How long CI takes
+
+A push gets its answer in a few minutes: the suite runs in several processes at once (`composer test` is ParaTest, each process with files and a database of its own), the quality checks
+beside it, and a newer push stops the run before it. *Fresh install* installs the bundle in a new Sulu site at every push, and walks through it in a browser at night, for a pull request
+and for a release. Start that by hand with `gh workflow run fresh-install.yml`.

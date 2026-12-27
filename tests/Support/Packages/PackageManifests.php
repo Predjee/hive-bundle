@@ -73,7 +73,7 @@ final readonly class PackageManifests
         $files = [];
         foreach (Slices::installed() as $slice) {
             $files[$slice->path() . '/composer.json'] = json_encode($this->composer($slice), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR) . "\n";
-            $files[$slice->path() . '/README.md'] = $this->readme($slice);
+            $files[$slice->path() . '/README.md'] = new PackageReadme()->of($slice, self::DESCRIPTIONS[$slice::key()]);
             $files[$slice->path() . '/LICENSE'] = (string) file_get_contents(Packages::ROOT . '/LICENSE');
         }
 
@@ -116,14 +116,6 @@ final readonly class PackageManifests
                 ...$isCore ? self::CORE_EXTRA : [],
             ],
         ]);
-    }
-
-    private function readme(Slice $slice): string
-    {
-        $key = $slice::key();
-        $install = $key === 'core' ? '' : \sprintf("\n```bash\ncomposer require %s\n```\n\nThen set `yiggle_hive.%s.enabled` to true, or let `bin/console yiggle:hive:install` do both.\n", self::nameOf($key), $key);
-
-        return \sprintf("# %s\n\n%s\n%s\nOne part of [Yiggle Hive](https://github.com/Predjee/hive-bundle), where the documentation, the issues and the pull requests are, and where this package is developed.\n`yiggle/hive-bundle` installs all parts at once.\n", self::nameOf($key), self::DESCRIPTIONS[$key], $install);
     }
 
     /**
