@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
@@ -67,6 +68,23 @@ final class PartsOfAnOrderFunctionalTest extends ShopFunctionalTestCase
         self::assertSame([FulfilmentState::Sent, 1], $this->state($order));
     }
 
+    public function testWhatIsPaidBackIsNotSent(): void
+    {
+        $order = $this->paidOrder(3);
+        $line = [...$order->getLines()][0]->getId();
+        $this->refundOne($order);
+        self::assertSame([[$line, 2]], array_map(static fn (array $goods): array => [$goods['id'], $goods['units']], $this->goods($order)));
+
+        $this->send($order, [
+            'units' => [
+                $line => 1,
+            ],
+        ]);
+        $this->refundOne($order);
+        self::assertSame([], $this->goods($order));
+        self::assertSame([FulfilmentState::Sent, 1], $this->state($order), 'Nothing is left to do.');
+    }
+
     public function testAWarehouseReportsAPartByArticleNumber(): void
     {
         $order = $this->paidOrder(2);
@@ -82,6 +100,15 @@ final class PartsOfAnOrderFunctionalTest extends ShopFunctionalTestCase
             $number => 5,
         ]);
         self::assertSame([FulfilmentState::Sent, 2], $this->state($order));
+    }
+
+    private function refundOne(Order $order): void
+    {
+        $this->client->jsonRequest('POST', '/admin/api/hive/submissions/' . $order->getSubmission()->getUuid() . '/refund', [
+            'quantities' => [1],
+            'idempotencyKey' => Uuid::v7()->toRfc4122(),
+        ]);
+        self::assertResponseIsSuccessful();
     }
 
     private function paidOrder(int $units): Order

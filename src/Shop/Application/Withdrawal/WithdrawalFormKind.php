@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Withdrawal;
 
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\StarterField;
@@ -19,7 +20,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
  * @internal
  */
 #[AsFormKind(self::KEY)]
-final readonly class WithdrawalFormKind implements FormKindDefaultsInterface
+final readonly class WithdrawalFormKind implements FormKindDefaultsInterface, FormKindMailsInterface
 {
     public const string KEY = 'withdrawal';
 
@@ -72,6 +73,30 @@ final readonly class WithdrawalFormKind implements FormKindDefaultsInterface
     public function successText(): string
     {
         return self::WORDS . 'received';
+    }
+
+    #[\Override]
+    public function customerMailSubject(): string
+    {
+        return self::WORDS . 'mail.customer_subject';
+    }
+
+    #[\Override]
+    public function customerMailText(): ?string
+    {
+        return null;
+    }
+
+    #[\Override]
+    public function organisationMailSubject(): string
+    {
+        return self::WORDS . 'mail.organisation_subject';
+    }
+
+    #[\Override]
+    public function mailsFromTheStart(): array
+    {
+        return [];
     }
 
     #[\Override]

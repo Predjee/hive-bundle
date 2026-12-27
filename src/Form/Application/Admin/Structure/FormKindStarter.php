@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Structure;
 
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
@@ -35,6 +36,9 @@ final readonly class FormKindStarter
             $this->fields->place($form, $steps, $kind->starterFields());
             $form->changeSubmissionSettings($form->getSubmissionSettings()->withSummary(true));
             $this->confirm($form, StarterFields::emailOf($kind->starterFields()));
+        }
+        if ($kind instanceof FormKindMailsInterface) {
+            $form->changeMailSettings($form->getMailSettings()->withStatusMailsOn($kind->mailsFromTheStart()));
         }
     }
 

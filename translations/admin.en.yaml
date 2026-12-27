@@ -2460,6 +2460,7 @@ yiggle_hive:
       search_index: 'Update products in the search'
       catalog_job: 'Import, export or bulk change of products'
       contact: 'Link the sender to a contact'
+      mail_later: 'A mail the mail server did not take'
       login_link: 'Mail with a login link'
       gift_cards: 'Make and mail the gift cards of an order'
       back_in_stock: 'Mail that something is back in stock'

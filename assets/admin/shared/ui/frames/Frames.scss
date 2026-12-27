@@ -55,7 +55,7 @@
 /* Dashboard: what needs attention across the top, then cards, each as tall as the tallest in its row. */
 .dashboard {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     gap: $space-l;
     align-items: stretch;
     max-width: 1320px;

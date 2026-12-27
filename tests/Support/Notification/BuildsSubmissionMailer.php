@@ -9,6 +9,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
@@ -20,6 +21,8 @@ use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailContributions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailEnvelopes;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailSender;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailTexts;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailWords;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailAttachmentProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
@@ -68,12 +71,12 @@ trait BuildsSubmissionMailer
             $mailer,
             new SubmissionEmails(new SubmissionMailComposer(
                 $conditions,
-                $variables,
                 new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
                 new MailEnvelopes(new MailSender($defaultFromEmail, $defaultFromName), new MailBrandingResolver(new MailTemplateRegistry(), TestBrands::resolver(), new InMemoryFormBrands()), $locale),
                 new MailAnswers($variables, new FieldTypeRegistry(new ServiceLocator([
                     CoreFieldType::FILE_UPLOAD => static fn (): FileUploadFieldTypeHandler => new FileUploadFieldTypeHandler(),
                 ])), $downloads),
+                new MailTexts($conditions, $variables, new MailWords(new FormKindRegistry(), $translator)),
                 contributions: new MailContributions(array_filter([...$contextProviders], static fn (object $provider): bool => $provider instanceof MailContextProviderInterface), $attachmentProviders, $documents),
             ), $files),
             new CustomerRecipientResolver($conditions),

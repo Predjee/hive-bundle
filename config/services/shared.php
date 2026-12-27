@@ -17,6 +17,7 @@ use Yiggle\Hive\Shared\Application\Brand\ConfiguredBrand;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\File\PublicFilesInterface;
 use Yiggle\Hive\Shared\Application\Mail\MailVolumeInterface;
+use Yiggle\Hive\Shared\Application\Mail\Message\SendMailLater;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Time\ServerTimeZone;
 use Yiggle\Hive\Shared\Application\Time\SiteTimeZoneInterface;
@@ -51,6 +52,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter(ConfiguredBrand::PARAMETER, $config['brand']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
+    SetupCheckParameters::addQueuedMessages($builder, SendMailLater::class);
     $builder->setParameter(HiveMailer::TRANSPORT_PARAMETER, $config['mail']['transport']);
     $builder->setParameter(MailVolumeCheck::DAILY_LIMIT_PARAMETER, $config['mail']['daily_limit']);
 
@@ -76,6 +78,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')
         ->exclude([
             __DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/',
+            __DIR__ . '/../../src/Shared/Application/Mail/Message/',
             __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Shared/Infrastructure/Install/{OwnChoice,InstallPlan}.php',
             __DIR__ . '/../../src/Shared/Application/Admin/Metadata/',

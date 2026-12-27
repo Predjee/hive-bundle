@@ -170,6 +170,17 @@ gives focus back, and pressing Enter twice confirms once. Run it alone with `npx
 adds a rate from a date and removes it again through the confirmation dialog, so it leaves no rate behind. It needs
 Commerce enabled in the project and is skipped when the seller's country has no rates.
 
+`journeys/` goes through Hive the way people use it, and stops at the first page that fails, shows a text without a translation, is wider than the
+screen or has a serious accessibility problem:
+
+- `orders.spec.mjs` orders and pays on a computer in English and on a phone in Dutch, sends with a label, follows the parcel in the account, collects at
+  a pick-up point, picks two orders in one round, sends in parts and refunds the rest.
+- `customers.spec.mjs` waits for a product that is sold out, keeps a wish list and withdraws from a purchase.
+- `screens.spec.mjs` opens every screen of the admin and every page of the website once; a new screen comes along by itself.
+
+They need a webspace in `en` and `nl`, the shop, order picking, contacts and the account switched on, `commerce.payment.fake.enabled`, `shop.practice_carrier`, a queue that is
+consumed and `MAILER_DSN=smtp://127.0.0.1:8025`: the tests are the mail server. A feature is done when its journey is here.
+
 `tests/Browser/zap-baseline.sh <base-url> <form-id> <submission-uuid>` runs an OWASP ZAP baseline (passive) scan
 against the same project, with Docker and jq, and fails on a medium or high alert. The fresh-install job runs it
 nightly after the browser tests; reports land in `zap-report/`.

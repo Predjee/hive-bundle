@@ -616,6 +616,9 @@ yiggle_hive:
       start_over: 'Start again'
       received: 'We have received your withdrawal. You get a confirmation by email, with the date and time.'
       received_at: 'We received this withdrawal on %moment%.'
+      mail:
+        customer_subject: 'We received your withdrawal {{reference}}'
+        organisation_subject: 'Withdrawal {{reference}}'
       excluded: 'You cannot withdraw from buying this product.'
       step:
         purchase: 'Your purchase'
@@ -661,6 +664,10 @@ yiggle_hive:
       empty: 'Your cart is empty.'
       changed: 'Something in your cart changed. Go back to your cart to see what, then order.'
       broken: 'Ordering is not possible at the moment. Please try again later.'
+      mail:
+        customer_subject: 'Your order {{reference}}'
+        customer_text: 'Thank you for your order. Below you see what you ordered. We email you as soon as it is on its way or ready for you.'
+        organisation_subject: 'New order {{reference}} · {{total}}'
       too_large: 'This order is too large to place online. Please contact us.'
       step:
         customer: 'Your details'

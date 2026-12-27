@@ -2460,6 +2460,7 @@ yiggle_hive:
       search_index: 'Producten bijwerken in de zoekfunctie'
       catalog_job: 'Import, export of bulkwijziging van producten'
       contact: 'Afzender aan een contact koppelen'
+      mail_later: 'Een mail die de mailserver niet aannam'
       login_link: 'Mail met inloglink'
       gift_cards: 'De cadeaubonnen van een bestelling maken en mailen'
       back_in_stock: 'Mail dat iets weer op voorraad is'

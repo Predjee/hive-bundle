@@ -214,6 +214,7 @@ framework:
             async: '%env(MESSENGER_TRANSPORT_DSN)%'
             failed: 'doctrine://default?queue_name=failed'
         routing:
+            'Yiggle\Hive\Shared\Application\Mail\Message\SendMailLater': async
             'Yiggle\Hive\Submission\Application\Message\ProcessSubmission': async
             'Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail': async
             'Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest': async

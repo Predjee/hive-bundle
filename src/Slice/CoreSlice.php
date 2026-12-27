@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Slice;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\MailTransportPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\OwnMailerPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 
@@ -42,6 +43,7 @@ final class CoreSlice extends Slice
         yield [new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5];
         yield [new SetupCheckFactsPass()];
         yield [new MailTransportPass()];
+        yield [new OwnMailerPass()];
         yield [new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING];
     }
 }

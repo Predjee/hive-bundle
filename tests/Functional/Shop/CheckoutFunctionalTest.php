@@ -16,10 +16,12 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Model\SubmissionSettings;
+use Yiggle\Hive\Notification\Application\Mail\Composition\MailWords;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
@@ -84,6 +86,28 @@ final class CheckoutFunctionalTest extends ShopFunctionalTestCase
         $this->client->request('GET', '/_hive/en/checkout');
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('a[href^="/_hive/form/"]');
+    }
+
+    public function testTheMailsAreAboutTheOrderWithoutAnybodyWritingThem(): void
+    {
+        $this->client->jsonRequest('POST', '/admin/api/hive/forms?kind=checkout&locale=nl', [
+            'title' => 'Checkout',
+        ]);
+        self::assertResponseIsSuccessful();
+        $form = $this->em->getRepository(Form::class)->findOneBy([
+            'title' => 'Checkout',
+        ]);
+        self::assertInstanceOf(Form::class, $form);
+        $words = self::getContainer()->get(MailWords::class);
+        self::assertInstanceOf(MailWords::class, $words);
+
+        self::assertSame('New order {{reference}} · {{total}}', $words->subject($form, true));
+        self::assertSame('Your order {{reference}}', $words->subject($form, false));
+        self::assertStringContainsString('Thank you for your order.', (string) $words->text($form, false));
+        self::assertTrue($form->getMailSettings()->getStatusMail(StatusMailType::PaymentRefunded)->enabled, 'Whoever gets money back hears about it.');
+
+        $form->changeMailSettings($form->getMailSettings()->withCustomerMail($form->getMailSettings()->customerMail()->withSubject('Hooray')));
+        self::assertSame('Hooray', $words->subject($form, false));
     }
 
     public function testAQuestionIsAskedOnlyForWhatIsInTheCart(): void

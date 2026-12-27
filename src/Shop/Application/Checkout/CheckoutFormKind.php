@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Checkout;
 
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\StarterField;
@@ -23,13 +24,15 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  * @internal
  */
 #[AsFormKind(self::KEY)]
-final readonly class CheckoutFormKind implements FormKindDefaultsInterface
+final readonly class CheckoutFormKind implements FormKindDefaultsInterface, FormKindMailsInterface
 {
     public const string KEY = 'checkout';
 
     private const string CUSTOMER = 'customer';
 
     private const string ORDER = 'order';
+
+    private const string WORDS = 'yiggle_hive.shop.checkout.';
 
     private const string LABELS = 'yiggle_hive.shop.checkout.field.';
 
@@ -83,6 +86,30 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface
     public function successText(): string
     {
         return 'yiggle_hive.shop.checkout.ordered';
+    }
+
+    #[\Override]
+    public function customerMailSubject(): string
+    {
+        return self::WORDS . 'mail.customer_subject';
+    }
+
+    #[\Override]
+    public function customerMailText(): string
+    {
+        return self::WORDS . 'mail.customer_text';
+    }
+
+    #[\Override]
+    public function organisationMailSubject(): string
+    {
+        return self::WORDS . 'mail.organisation_subject';
+    }
+
+    #[\Override]
+    public function mailsFromTheStart(): array
+    {
+        return ['payment_refunded'];
     }
 
     #[\Override]

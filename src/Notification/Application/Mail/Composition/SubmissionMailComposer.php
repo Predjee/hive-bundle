@@ -6,8 +6,6 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Notification\Application\Mail\Template\MailTemplateRenderer;
-use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -16,17 +14,14 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class SubmissionMailComposer
 {
-    private MailTemplateRenderer $templateRenderer;
-
     public function __construct(
         private MailConditions $conditions,
-        private MailVariableBuilder $variables,
         private SubmissionReceipts $receipts,
         private MailEnvelopes $envelopes,
         private MailAnswers $answers,
+        private MailTexts $texts,
         private MailContributions $contributions = new MailContributions(),
     ) {
-        $this->templateRenderer = new MailTemplateRenderer();
     }
 
     /**
@@ -43,17 +38,14 @@ final readonly class SubmissionMailComposer
         }
         $submissionData = $this->conditions->visibleData($form, $submission);
         $receipt = $this->receipts->of($submission, $submissionData);
-        $variables = $this->variables->variables($form, $submission, $submissionData, $receipt);
-        $lists = $this->variables->lists($form, $submissionData);
-        $subject = $this->templateRenderer->render($statusMail['subject'] ?? $this->subjectFor($form, $isAdmin), $variables, false, $lists);
-        $intro = $this->introText($form, $statusMail['text'] ?? self::mainText($form, $isAdmin), $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
+        ['subject' => $subject, 'intro' => $intro] = $this->texts->of($form, $submission, $submissionData, $receipt, $isAdmin, $statusMail);
 
         return new ComposedMail(
             envelope: $envelope,
             subject: $subject,
             context: [
                 ...$this->context($form, $submission, $submissionData, $receipt, $isAdmin, $statusMail !== null),
-                'mailTitle' => $isAdmin ? $form->getTitle() : $subject,
+                'mailTitle' => $subject,
                 'branding' => $envelope->branding,
                 'senderName' => $envelope->fromName,
                 'introText' => $intro,
@@ -87,35 +79,6 @@ final readonly class SubmissionMailComposer
     }
 
     /**
-     * @param array<string, string> $variables
-     * @param array<string, list<array<string, string>>> $lists
-     * @param array<string, array<string, mixed>> $visibleData
-     */
-    private function introText(FormInterface $form, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
-    {
-        $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
-        if (! $mainTextOnly) {
-            foreach ($this->textBlocks($form, $visibleData) as $block) {
-                $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
-            }
-        }
-
-        return implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== ''));
-    }
-
-    /**
-     * The extra texts and files whose condition holds for these answers.
-     *
-     * @param array<string, array<string, mixed>> $visibleData
-     *
-     * @return list<array{text: string, files?: list<int>, conditions?: array<string, mixed>}>
-     */
-    private function textBlocks(FormInterface $form, array $visibleData): array
-    {
-        return array_values(array_filter($form->getMailSettings()->customerMail()->textBlocks(), fn (array $block): bool => $this->conditions->meets($block['conditions'] ?? null, $visibleData)));
-    }
-
-    /**
      * The organisation gets the uploaded files with the submission; the customer gets what other contexts made for it
      * and, with the confirmation, what the editor chose to send along.
      *
@@ -127,21 +90,9 @@ final readonly class SubmissionMailComposer
             return new MailAttachments($statusMail !== null ? [] : $this->answers->attachments($form, $submissionData));
         }
 
-        $chosen = $statusMail === null ? array_merge([], ...array_map(static fn (array $block): array => $block['files'] ?? [], $this->textBlocks($form, $submissionData))) : [];
+        $chosen = $statusMail === null ? array_merge([], ...array_map(static fn (array $block): array => $block['files'] ?? [], $this->texts->blocks($form, $submissionData))) : [];
 
         return new MailAttachments(files: [...$this->contributions->files($form, $submission, $statusMail), ...$this->contributions->documents($chosen, $form)]);
-    }
-
-    private static function mainText(FormInterface $form, bool $isAdmin): ?string
-    {
-        return $isAdmin ? $form->getMailSettings()->adminMail()->text() : $form->getMailSettings()->customerMail()->text();
-    }
-
-    private function subjectFor(FormInterface $form, bool $isAdmin): string
-    {
-        $customerSubject = $isAdmin ? null : $form->getMailSettings()->customerMail()->subject();
-
-        return ($customerSubject ?: $form->getMailSettings()->adminMail()->subject()) ?: $form->getTitle();
     }
 
     private function receiptFor(FormInterface $form, ReceiptInterface $receipt, bool $isAdmin): ?ReceiptInterface

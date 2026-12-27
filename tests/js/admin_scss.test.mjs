@@ -14,3 +14,14 @@ test('stylesheets of the admin have no line comments', () => {
 
   assert.deepEqual(found, []);
 });
+
+// `minmax(280px, 1fr)` keeps its 280 pixels where the column is narrower, so on a phone the cards stick out of the page.
+test('a grid that fits its columns never gets wider than its place', () => {
+  const root = new URL('../../assets/', import.meta.url);
+  const found = readdirSync(fileURLToPath(root), { recursive: true })
+    .map((file) => file.split('\\').join('/'))
+    .filter((file) => /\.s?css$/.test(file) && !file.includes('node_modules/'))
+    .filter((file) => /auto-(?:fit|fill), minmax\(\d+px/.test(readFileSync(new URL(file, root), 'utf8')));
+
+  assert.deepEqual(found, []);
+});

@@ -112,6 +112,22 @@ final class MailSettings
         return $clone;
     }
 
+    /**
+     * @param list<string> $types keys of the mails that go out
+     */
+    public function withStatusMailsOn(array $types): self
+    {
+        $clone = clone $this;
+        foreach ($types as $type) {
+            $clone->statusMails[$type] = [
+                ...StatusMail::fromArray($this->statusMails[$type] ?? [])->toArray(),
+                'enabled' => true,
+            ];
+        }
+
+        return $clone;
+    }
+
     public function withStatusMail(LifecycleMailTypeInterface $type, StatusMail $mail): self
     {
         $clone = clone $this;

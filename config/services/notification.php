@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
@@ -33,7 +32,6 @@ use Yiggle\Hive\Notification\Infrastructure\Scheduler\AdminDigestTasks;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
-use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Later\LaterMailerInterface;
 
@@ -68,11 +66,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services = $container->services();
 
-    // Every mail of the bundle takes its own transport and is counted.
     $services->defaults()
         ->autowire()
-        ->autoconfigure()
-        ->bind(MailerInterface::class, service(HiveMailer::class));
+        ->autoconfigure();
 
     $services->load('Yiggle\\Hive\\Notification\\', '../../src/Notification/')
         ->exclude([

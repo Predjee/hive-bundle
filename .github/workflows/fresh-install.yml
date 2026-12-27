@@ -176,15 +176,27 @@ jobs:
 
       # In a real browser: a visitor completes a two-step form inside its Turbo frame on a host page, and an
       # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
-      - name: 'Browser: Turbo form and admin builder'
+      - name: 'Browser: the form, the admin and an order from click to door'
         working-directory: project
         env:
           HIVE_BROWSER_BASE_URL: http://127.0.0.1:8000
         run: |
           cp -R ../bundle/tests/Browser/host/. .
           # What an editor sets up in the admin and a site that takes payments configures (Docs 8 of the guide).
-          printf 'yiggle_hive:\n    commerce:\n        enabled: true\n' > config/packages/yiggle_hive.yaml
-          mysql -h 127.0.0.1 -uroot -proot su_fresh -e "INSERT INTO se_permissions (context, permissions, idRoles) SELECT contexts.context, 127, se_roles.id FROM se_roles CROSS JOIN (SELECT 'yiggle.hive.forms' AS context UNION ALL SELECT 'yiggle.hive.submissions' UNION ALL SELECT 'yiggle.hive.submissions_export' UNION ALL SELECT 'yiggle.hive.integrations' UNION ALL SELECT 'yiggle.hive.payment' UNION ALL SELECT 'yiggle.hive.shop_settings' UNION ALL SELECT 'yiggle.hive.processing') AS contexts WHERE TRUE ON DUPLICATE KEY UPDATE permissions = 127"
+          cat > config/packages/yiggle_hive.yaml <<'YAML'
+          yiggle_hive:
+              theme: { page_template: base.html.twig }
+              commerce: { enabled: true, payment: { fake: { enabled: true } }, invoices: { enabled: true } }
+              catalog: { enabled: true }
+              shop: { enabled: true, practice_carrier: true }
+              picking: { enabled: true }
+              crm: { enabled: true }
+              account: { enabled: true }
+              spam_protection: { min_seconds: 0, max_completions: 1000 }
+          YAML
+          # The journeys also order in Dutch.
+          sed -i 's|<localization language="en" default="true"/>|&<localization language="nl"/>|' config/webspaces/*.xml
+          printf 'MAILER_DSN=smtp://127.0.0.1:8025\n' >> .env.local
           # The specs set a strict CSP: the debug toolbar's scripts and the skeleton's CSS import would break it.
           sed -i 's/toolbar: true/toolbar: false/' config/packages/web_profiler.yaml
           sed -i "/import '.\/styles\/app.css';/d" assets/app.js
@@ -197,7 +209,10 @@ jobs:
           # Without the bundle in the compiled controller map the form runs without its JavaScript, and the specs
           # below fail far from the cause.
           grep -q 'hive-bundle' public/assets/@symfony/stimulus-bundle/controllers-*.js || { echo '::error::the compiled Stimulus controllers do not include the bundle'; cat assets/controllers.json; exit 1; }
+          bin/adminconsole yiggle:hive:grant-rights
           php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
+          # What the journeys wait for, such as the mail to log in, comes from the queue.
+          bin/console messenger:consume async --sleep=0.3 -q > ../queue.log 2>&1 &
           cd ../bundle/tests/Browser
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
@@ -224,6 +239,7 @@ jobs:
             project/assets/controllers.json
             project/public/assets/@symfony/stimulus-bundle
             php-server.log
+            queue.log
           if-no-files-found: ignore
 
       - name: Notify the maintainer

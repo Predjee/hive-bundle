@@ -93,6 +93,8 @@ export async function withStrictCsp(page) {
     const response = await route.fetch();
     await route.fulfill({
       response,
+      // Sulu's audience targeting, where a site uses it, adds a script of its own without a nonce.
+      body: (await response.text()).replace(/<script>(?:(?!<\/script>)[\s\S])*_sulu_target_group_hit[\s\S]*?<\/script>/, ''),
       headers: { ...response.headers(), 'content-security-policy': STRICT_CSP },
     });
   });

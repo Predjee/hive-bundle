@@ -18,6 +18,7 @@ their own menu item.
 | `Form\Application\Kind\FormKindInterface` | Implement it for your kind. |
 | `Form\Application\Kind\AsFormKind` | Registers the class under a key: `#[AsFormKind('checkout')]`. |
 | `Form\Application\Kind\FormKindDefaultsInterface` | Optional, instead of `FormKindInterface`: the fields a new form starts with and the words on its last button. |
+| `Form\Application\Kind\FormKindMailsInterface` | Optional, next to the others: the subjects and the text of its mails while the editor wrote none. |
 | `Form\Application\Kind\StarterField` | One such field: step, name, type, label, settings. |
 | `Form\Application\Kind\StarterPlacement` | Whether it is required, its width and the checkbox it shows with. |
 | `Form\Application\Kind\RequiredStep` | A step every form of the kind keeps: a stable key, a first title and optionally its translation key. |
@@ -68,6 +69,10 @@ Implement `FormKindDefaultsInterface` and a new form of the kind has its fields 
 language. The first email field among them receives the confirmation, with what was ordered. `submitLabel()` is the last
 button while the editor chose no text; the law asks a shop's button to say that ordering means paying. The shop's checkout
 is such a kind.
+
+Implement `Form\Application\Kind\FormKindMailsInterface` as well and its mails say what they are about while the editor wrote nothing: *Your order
+AB12-CD34* instead of the title of the form. `mailsFromTheStart()` names the later mails a new form sends without anybody switching them on; the
+shop's checkout tells a customer that money came back.
 
 ## What the bundle enforces
 

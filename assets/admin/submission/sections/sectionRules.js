@@ -15,18 +15,22 @@ const validators = {
 
 export const sectionTypes = () => Object.keys(validators);
 
-/** In the server's order, each with a stable key. */
+const rendersWell = (section) => section !== null && typeof section === 'object' && Object.hasOwn(validators, section.type) && validators[section.type](section);
+
+const nameOf = (section) => [section.type, isList(section.actions) ? section.actions[0]?.key : null].filter(Boolean).join('-');
+
+/**
+ * In the server's order. The key names what a section is, not where it stands: a notice that comes in above keeps the dialog of the sections
+ * below open.
+ */
 export function renderableSections(sections) {
-  if (!isList(sections)) {
-    return [];
-  }
+  const seen = {};
 
-  return sections.flatMap((section, index) => {
-    if (section === null || typeof section !== 'object' || !Object.hasOwn(validators, section.type)) {
-      return [];
-    }
+  return (isList(sections) ? sections : []).filter(rendersWell).map((section) => {
+    const name = nameOf(section);
+    seen[name] = (seen[name] ?? -1) + 1;
 
-    return validators[section.type](section) ? [{ key: `${section.type}-${index}`, section }] : [];
+    return { key: `${name}-${seen[name]}`, section };
   });
 }
 

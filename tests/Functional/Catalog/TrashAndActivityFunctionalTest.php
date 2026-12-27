@@ -64,6 +64,22 @@ final class TrashAndActivityFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame([$category], json_decode((string) $this->client->getResponse()->getContent(), true)['categories'] ?? null);
     }
 
+    public function testAProductWithItsOwnSearchEngineTextGoes(): void
+    {
+        $product = $this->shirt();
+        $address = '/admin/api/hive/catalog/products/' . $product->getId() . '?locale=en';
+        $this->client->jsonRequest('PUT', $address, [
+            'seoSlug' => 'classic-shirt',
+        ]);
+        self::assertResponseIsSuccessful();
+
+        $this->client->jsonRequest('DELETE', $address);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        $this->em->clear();
+        self::assertNull($this->em->find(Product::class, $product->getId()));
+    }
+
     public function testEditorsChangesAreRecordedAsActivities(): void
     {
         $product = $this->shirt();

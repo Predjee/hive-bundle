@@ -161,6 +161,15 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- The mails about an order say what they are about, *Your order AB12-CD34* and *New order AB12-CD34 · €32.95*, instead of the name of the checkout form. A new
+  checkout mails a customer when money comes back. Forms of a kind of your own get such words with `FormKindMailsInterface`.
+- What you refund before it is sent goes off the list of what to send, the packing slip and the pick list, and an order with nothing left to send is done.
+- A product, category or anything else with texts of its own for search engines could not be deleted.
+- All mails go through `mail.transport` and are counted, also those of the shop and the account. A mail server that is away for a moment no longer gives an error page:
+  the mail goes out later, through the queue. Run `yiggle:hive:install` again to route its message.
+- A mail from the queue with a link to a product, such as *back in stock*, was never sent on a Sulu website.
+- The setup check names brand colours that are hard to read.
+- On a phone, the parts of an order stay inside the page, and a dialog stays open while the order refreshes.
 - A customer who closed the tab after paying and ordered again saw the thanks for the first order instead of the checkout.
 - An answer of 0 or 1 to a question for a number or text reads as 0 or 1 in the inbox, the mails and the export. It read as *No* or *Yes*.
 - The ring around a field you are in, and a few greys, follow the house style. They kept a green or blue tint.

@@ -112,7 +112,7 @@ final readonly class OrdersOfCustomer
      */
     private static function nameOf(OrderLineInterface $line): string
     {
-        return $line->getSourceField() === null ? $line->getLabel() : $line->getItemTitle() ?? $line->getDescription() ?? $line->getLabel();
+        return $line->getSourceField() === null ? $line->getLabel() : $line->getItemTitle() ?? ($line->getSourceOption() === null ? null : $line->getDescription()) ?? $line->getLabel();
     }
 
     /**

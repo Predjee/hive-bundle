@@ -21,6 +21,7 @@ final class SuluCatalogUrls implements CatalogUrlsInterface, ResetInterface
     public function __construct(
         private readonly CatalogRoutes $routes,
         private readonly RouteGeneratorInterface $generator,
+        private readonly WebspaceOfLink $webspace,
     ) {
     }
 
@@ -30,7 +31,7 @@ final class SuluCatalogUrls implements CatalogUrlsInterface, ResetInterface
         $key = self::key($resourceKey, $id, $locale);
         $address = \array_key_exists($key, $this->prepared) ? $this->prepared[$key] : $this->routes->addressOf($resourceKey, $id, $locale);
 
-        return $address === null ? null : $this->generator->generate($address, $locale);
+        return $address === null ? null : $this->generator->generate($address, $locale, $this->webspace->key($locale));
     }
 
     #[\Override]

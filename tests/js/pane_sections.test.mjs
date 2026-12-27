@@ -38,6 +38,13 @@ test('keys stay stable and unique per position', () => {
   assert.deepEqual(keys, ['notice-0', 'notice-1']);
 });
 
+test('a section keeps its key when a notice comes in above it', () => {
+  const money = { type: 'money', lines: [], total: '€10.00', actions: [{ key: 'refund' }] };
+  const keyOfMoney = (sections) => renderableSections(sections).find(({ section }) => section === money).key;
+
+  assert.equal(keyOfMoney([money]), keyOfMoney([{ type: 'notice', tone: 'info', text: 'Sent.' }, money]));
+});
+
 test('a response without sections renders nothing', () => {
   assert.deepEqual(renderableSections(undefined), []);
 });

@@ -616,6 +616,9 @@ yiggle_hive:
       start_over: 'Opnieuw beginnen'
       received: 'We hebben je herroeping ontvangen. Je krijgt een bevestiging per e-mail, met de datum en tijd.'
       received_at: 'We hebben deze herroeping ontvangen op %moment%.'
+      mail:
+        customer_subject: 'We hebben je herroeping {{reference}} ontvangen'
+        organisation_subject: 'Herroeping {{reference}}'
       excluded: 'Je kunt de aankoop van dit product niet herroepen.'
       step:
         purchase: 'Je aankoop'
@@ -661,6 +664,10 @@ yiggle_hive:
       empty: 'Je winkelwagen is leeg.'
       changed: 'Er is iets in je winkelwagen gewijzigd. Bekijk eerst je winkelwagen en bestel daarna.'
       broken: 'Bestellen is nu niet mogelijk. Probeer het later opnieuw.'
+      mail:
+        customer_subject: 'Je bestelling {{reference}}'
+        customer_text: 'Bedankt voor je bestelling. Hieronder zie je wat je hebt besteld. Je krijgt een e-mail zodra je bestelling onderweg is of klaarstaat.'
+        organisation_subject: 'Nieuwe bestelling {{reference}} · {{total}}'
       too_large: 'Deze bestelling is te groot om online te plaatsen. Neem contact met ons op.'
       step:
         customer: 'Jouw gegevens'

@@ -55,6 +55,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | Message | Transport | Handled |
 |---------|-----------|---------|
 | `Submission\Application\Message\ProcessSubmission` | Async: route to `processing.queue_transport` | Confirmation and notification mails of a completed submission. |
+| `Shared\Application\Mail\Message\SendMailLater` | Async | A mail the mail server did not take during a request, sent again from the queue. |
 | `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
 | `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
 | `Invoicing\Application\Invoice\Message\IssueMissedInvoices` | Async, with invoices | The invoices paid orders missed, once the business details are complete. |

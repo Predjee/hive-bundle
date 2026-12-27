@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Browser smoke tests against a running Sulu project with the bundle installed (CONTRIBUTING.md).
 export default defineConfig({
   testDir: '.',
-  testMatch: '*.spec.mjs',
+  testMatch: '**/*.spec.mjs',
   // Both specs write to the same database.
   workers: 1,
   timeout: 60_000,
@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.HIVE_BROWSER_BASE_URL ?? 'http://127.0.0.1:8000',
     locale: 'en-US',
+    // A colour that is still fading in would fail the contrast check.
+    contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

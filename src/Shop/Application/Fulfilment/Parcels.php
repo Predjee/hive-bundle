@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Fulfilment;
 
+use Yiggle\Hive\Ordering\Application\Refund\RefundedUnitsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Shop\Application\Shipping\ParcelLabels;
 use Yiggle\Hive\Shop\Domain\FulfilmentNotPossible;
@@ -21,6 +22,7 @@ final readonly class Parcels
         private ParcelRepositoryInterface $parcels,
         private OrderedGoods $goods,
         private ParcelLabels $labels,
+        private RefundedUnitsInterface $refunded,
     ) {
     }
 
@@ -33,14 +35,17 @@ final readonly class Parcels
     }
 
     /**
+     * What a customer got the money back for is not sent, starting with what did not go out yet.
+     *
      * @return list<GoodsLeft>
      */
     public function left(OrderInterface $order): array
     {
         $parcels = $this->of($order);
+        $refunded = $this->refunded->of($order);
         $left = [];
         foreach ($this->goods->linesOf($order) as $line) {
-            $units = $line->getQuantity() - array_sum(array_map(static fn (Parcel $parcel): int => $parcel->unitsOf((int) $line->getId()), $parcels));
+            $units = $line->getQuantity() - ($refunded[(int) $line->getId()] ?? 0) - array_sum(array_map(static fn (Parcel $parcel): int => $parcel->unitsOf((int) $line->getId()), $parcels));
             if ($units > 0) {
                 $left[] = new GoodsLeft($line, $units);
             }

@@ -20,7 +20,7 @@ function Table({ caption, head, rows, foot = null }) {
 
   return h('section', null,
     h('h3', { className: styles.heading }, caption),
-    h(Card, { flush: true, className: styles.scroll }, h('table', { className: styles.table, 'aria-label': caption },
+    h(Card, { flush: true, className: styles.scroll, role: 'region', tabIndex: 0, 'aria-label': caption }, h('table', { className: styles.table, 'aria-label': caption },
       h('thead', null, h('tr', null, head.map((label) => h('th', { key: label, scope: 'col' }, label)))),
       h('tbody', null, rows.map(({ key, cells }) => row(cells, key))),
       foot ? h('tfoot', null, row(foot, 'total')) : null)));

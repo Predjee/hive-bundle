@@ -5,13 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Shared\Infrastructure\Mail;
 
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\Envelope as MessageEnvelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
 use Yiggle\Hive\Shared\Application\Mail\MailVolumeInterface;
 use Yiggle\Hive\Shared\Infrastructure\Mail\HiveMailer;
+use Yiggle\Hive\Shared\Infrastructure\Mail\SecondChance;
 
 final class HiveMailerTest extends TestCase
 {
@@ -37,6 +45,28 @@ final class HiveMailerTest extends TestCase
         $this->mailer()->send($this->email(), new Envelope(new Address('from@example.com'), [new Address('x@example.com'), new Address('y@example.com')]));
 
         self::assertSame([2], $this->recorded);
+    }
+
+    public function testAMailServerThatIsAwayDoesNotBreakThePageSomebodyWaitsFor(): void
+    {
+        $queued = [];
+        $requests = new RequestStack();
+        $mailer = $this->mailerWithoutServer($requests, $queued);
+        $requests->push(new Request());
+
+        $mailer->send($this->email());
+
+        self::assertCount(1, $queued);
+        self::assertSame([], $this->recorded, 'It is counted once it is sent.');
+    }
+
+    public function testTheQueueHearsThatAMailWasNotTakenSoItTriesAgain(): void
+    {
+        $queued = [];
+        $mailer = $this->mailerWithoutServer(new RequestStack(), $queued);
+
+        $this->expectException(TransportException::class);
+        $mailer->send($this->email());
     }
 
     public function testAMailTheMailerRefusesIsNotCounted(): void
@@ -72,6 +102,26 @@ final class HiveMailerTest extends TestCase
         $sent = $this->sent[0];
         self::assertInstanceOf(Email::class, $sent);
         self::assertFalse($sent->getHeaders()->has('X-Transport'));
+    }
+
+    /**
+     * @param list<object> $queued
+     */
+    private function mailerWithoutServer(RequestStack $requests, array &$queued): HiveMailer
+    {
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(static function (object $message) use (&$queued): MessageEnvelope {
+            $queued[] = $message;
+
+            return new MessageEnvelope($message);
+        });
+
+        return new HiveMailer(new class() implements MailerInterface {
+            public function send(RawMessage $message, ?Envelope $envelope = null): void
+            {
+                throw new TransportException('Away.');
+            }
+        }, $this->volume(), secondChance: new SecondChance($requests, $this->createStub(BodyRendererInterface::class), $bus, new NullLogger()));
     }
 
     private function mailer(?string $transport = null): HiveMailer

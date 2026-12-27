@@ -23,6 +23,7 @@ final readonly class HostMessenger
      * Those of parts that are off too, so switching one on later needs nothing more.
      */
     public const array MESSAGES = [
+        'Shared\Application\Mail\Message\SendMailLater',
         'Submission\Application\Message\ProcessSubmission',
         'Notification\Application\Mail\Message\SendStatusMail',
         'Notification\Application\Mail\Message\SendAdminDigest',

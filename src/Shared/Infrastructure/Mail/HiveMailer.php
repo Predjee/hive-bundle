@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shared\Infrastructure\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Header\MailboxListHeader;
 use Symfony\Component\Mime\Message;
@@ -29,6 +30,7 @@ final readonly class HiveMailer implements MailerInterface
         private MailVolumeInterface $volume,
         #[Autowire(param: self::TRANSPORT_PARAMETER)]
         private ?string $transport = null,
+        private ?SecondChance $secondChance = null,
     ) {
     }
 
@@ -39,6 +41,18 @@ final readonly class HiveMailer implements MailerInterface
             $message->getHeaders()->addTextHeader(self::TRANSPORT_HEADER, $this->transport);
         }
 
+        try {
+            $this->sendNow($message, $envelope);
+        } catch (TransportExceptionInterface $refused) {
+            $this->secondChance === null ? throw $refused : $this->secondChance->take($message, $envelope, $refused);
+        }
+    }
+
+    /**
+     * @throws TransportExceptionInterface
+     */
+    public function sendNow(RawMessage $message, ?Envelope $envelope): void
+    {
         $this->mailer->send($message, $envelope);
         $this->volume->record($this->recipients($message, $envelope));
     }
