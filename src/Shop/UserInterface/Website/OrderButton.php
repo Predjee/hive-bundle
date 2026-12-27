@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Twig\Environment;
 use Yiggle\Hive\Catalog\Application\View\ProductDisplayInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
+use Yiggle\Hive\Shop\Application\Cart\ItemStock;
 use Yiggle\Hive\Shop\Application\Website\Offers;
 use Yiggle\Hive\Shop\Domain\Model\Cart;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
@@ -30,6 +31,7 @@ final readonly class OrderButton implements ProductDisplayInterface
         private CartUrls $urls,
         private Environment $twig,
         private TermsRepositoryInterface $terms,
+        private ItemStock $stock,
     ) {
     }
 
@@ -47,13 +49,28 @@ final readonly class OrderButton implements ProductDisplayInterface
             return '';
         }
 
+        $itemId = $variant?->identity->variantId ?? ($product->identity->axes === [] ? $product->id() : null);
+
         return $this->twig->render(self::TEMPLATE, [
             'url' => $url,
             'product' => $product,
-            'item' => $variant?->identity->variantId ?? ($product->identity->axes === [] ? $product->id() : null),
+            'item' => $itemId,
+            'later' => $itemId === null ? null : $this->later($itemId, $product->id()),
             'max' => Cart::MAX_UNITS,
             'final' => $this->isFinal($product, $variant),
         ]);
+    }
+
+    /**
+     * In about how many days, once nothing is left.
+     */
+    private function later(string $itemId, string $productId): ?int
+    {
+        $later = $this->stock->of([
+            $itemId => $productId,
+        ], null)['later'][$itemId] ?? null;
+
+        return $later?->inStock === 0 ? $later->days : null;
     }
 
     private function isFinal(ProductView $product, ?ProductView $variant): bool

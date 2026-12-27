@@ -468,6 +468,7 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    later: 'Not in stock: delivered in about one day|Not in stock: delivered in about %count% days'
     mail_why: 'You get this mail because you agreed to mailings.'
     mail_stop: 'Stop these mails'
     review:

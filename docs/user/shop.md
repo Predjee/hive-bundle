@@ -135,6 +135,8 @@ a product with variants says *Choose* and opens its page.
 
 - **Wish list.** Every product has *Keep on my wish list*. The list stays in the browser for 180 days, and belongs to the customer once they log in to the
   [account](account.md), where it has a page of its own. Print `{{ hive_wish_list_link() }}` beside the cart in your site's header.
+- **Order it anyway.** Fill in *Sell when sold out* at a product or variant, for what you make or buy on order. Customers go on ordering and read in about how many
+  days it comes, also in the cart. The order in the inbox says how many are still to come in.
 - **Back in stock.** A product or variant that is sold out asks for an email address instead of an order. As soon as it has stock again, everybody who asked gets one
   mail, and their address is gone. Units of an order that was never paid count too, within the hour.
 

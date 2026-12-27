@@ -7,12 +7,14 @@ namespace Yiggle\Hive\Tests\Unit\Shop\Application;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
+use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductIdentity;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Catalog\Application\Website\OfferChangesInterface;
 use Yiggle\Hive\Catalog\Application\Website\ProductCollectionsInterface;
 use Yiggle\Hive\Catalog\Domain\Model\CompletenessScore;
+use Yiggle\Hive\Shop\Application\Cart\ItemStock;
 use Yiggle\Hive\Shop\Application\Cart\SellableItems;
 use Yiggle\Hive\Shop\Application\Price\Agreements;
 use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
@@ -20,11 +22,13 @@ use Yiggle\Hive\Shop\Application\Price\Coverage;
 use Yiggle\Hive\Shop\Application\Price\NoBuyerGroups;
 use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Price\VisitorGroups;
+use Yiggle\Hive\Shop\Application\Stock\LaterDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 use Yiggle\Hive\Shop\Domain\Model\Price;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Shop\InMemoryStock;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
@@ -67,9 +71,9 @@ final class SellableItemsTest extends TestCase
             $source,
             $current,
             new Agreements(self::createStub(PriceAgreementRepositoryInterface::class), new Coverage(self::createStub(ProductCollectionsInterface::class), new VisitorGroups(new NoBuyerGroups(), self::createStub(AssistedBuyerInterface::class))), $current),
-            new ShopAvailability(new InMemoryStock([
+            new ItemStock(new ShopAvailability(new InMemoryStock([
                 'mug' => 4,
-            ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock),
+            ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock, new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class))), new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class))),
             $clock,
         );
     }

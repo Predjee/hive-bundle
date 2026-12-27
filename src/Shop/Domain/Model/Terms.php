@@ -28,6 +28,12 @@ final class Terms
     #[ORM\Column(name: 'withdrawal', length: 20, nullable: true, enumType: WithdrawalRight::class)]
     private ?WithdrawalRight $withdrawal = null;
 
+    /**
+     * Days until it is delivered when nothing is in stock; null when it is not sold then.
+     */
+    #[ORM\Column(name: 'later_days', type: 'smallint', nullable: true)]
+    private ?int $laterDays = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'item_id', length: 36)]
@@ -75,5 +81,15 @@ final class Terms
     public function withdraw(?WithdrawalRight $right): void
     {
         $this->withdrawal = $right;
+    }
+
+    public function getLaterDays(): ?int
+    {
+        return $this->laterDays;
+    }
+
+    public function deliverLater(?int $days): void
+    {
+        $this->laterDays = $days;
     }
 }

@@ -28,6 +28,10 @@ final readonly class TermsFields implements ItemFieldsInterface
 
     public const string WITHDRAWAL = 'shopWithdrawal';
 
+    public const string LATER = 'shopLaterDays';
+
+    private const int MOST_DAYS = 730;
+
     /**
      * The choices, "Standard rate (21%)", from the seller's own rates; registered in a Sulu host.
      */
@@ -61,13 +65,14 @@ final readonly class TermsFields implements ItemFieldsInterface
             '' => self::LABEL . 'withdrawal_default',
             WithdrawalRight::Allowed->value => self::LABEL . 'withdrawal_allowed',
             WithdrawalRight::Excluded->value => self::LABEL . 'withdrawal_excluded',
-        ])->help(self::LABEL . 'withdrawal_info')->colspan(8);
+        ])->help(self::LABEL . 'withdrawal_info')->colspan(6);
+        $form->number(self::LATER, self::LABEL . 'later')->param('min', 0)->param('max', self::MOST_DAYS)->help(self::LABEL . 'later_info')->colspan(6);
     }
 
     #[\Override]
     public function fields(): array
     {
-        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply'), new ItemField(self::WITHDRAWAL, self::LABEL . 'withdrawal', 'withdrawal')];
+        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply'), new ItemField(self::WITHDRAWAL, self::LABEL . 'withdrawal', 'withdrawal'), new ItemField(self::LATER, self::LABEL . 'later', 'later_days')];
     }
 
     #[\Override]
@@ -77,6 +82,7 @@ final readonly class TermsFields implements ItemFieldsInterface
             self::TAX => $terms->getTaxCategory()?->value,
             self::SUPPLY => $terms->getSupplyKind()?->value,
             self::WITHDRAWAL => $terms->getWithdrawal()?->value,
+            self::LATER => $terms->getLaterDays(),
         ], $this->terms->ofProduct($productId));
     }
 
@@ -85,7 +91,7 @@ final readonly class TermsFields implements ItemFieldsInterface
     {
         $terms = $this->terms->ofProduct($productId)[$itemId] ?? null;
         if ($terms === null) {
-            if (array_filter($data) === []) {
+            if (array_filter($data, static fn (mixed $value): bool => $value !== null && $value !== '') === []) {
                 return;
             }
             $terms = new Terms($itemId, $productId);
@@ -100,6 +106,30 @@ final readonly class TermsFields implements ItemFieldsInterface
         if (\array_key_exists(self::WITHDRAWAL, $data)) {
             $terms->withdraw(self::chosen(self::WITHDRAWAL, $data[self::WITHDRAWAL], WithdrawalRight::cases()));
         }
+        if (\array_key_exists(self::LATER, $data)) {
+            $terms->deliverLater(self::days($data[self::LATER]));
+        }
+    }
+
+    /**
+     * @throws CatalogRuleViolation
+     */
+    private static function days(mixed $value): ?int
+    {
+        $text = \is_scalar($value) ? trim((string) $value) : '';
+        if ($text === '') {
+            return null;
+        }
+        $days = filter_var($text, \FILTER_VALIDATE_INT, [
+            'options' => [
+                'min_range' => 0,
+                'max_range' => self::MOST_DAYS,
+            ],
+        ]);
+
+        return \is_int($days) ? $days : throw CatalogRuleViolation::at(self::LATER, 'yiggle_hive.shop.terms.later_invalid', [
+            '{value}' => $text,
+        ]);
     }
 
     /**

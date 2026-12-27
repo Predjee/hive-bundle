@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Catalog\Application\Stock;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\Variant;
 
@@ -15,9 +16,14 @@ use Yiggle\Hive\Catalog\Domain\Model\Variant;
  */
 final readonly class Availability
 {
+    /**
+     * @param iterable<KeepsSellingInterface> $keepers
+     */
     public function __construct(
         private StockInterface $stock,
         private StockUse $use = new StockUse(),
+        #[AutowireIterator(KeepsSellingInterface::class)]
+        private iterable $keepers = [],
     ) {
     }
 
@@ -47,12 +53,36 @@ final readonly class Availability
     public function ofAll(array $products): array
     {
         $onHand = $this->stock->onHandOf(array_merge(...array_map(static fn (Product $product): array => [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())], $products)));
+        $onHand = $this->withoutKept($onHand, $products);
         $all = [];
         foreach ($products as $product) {
             $all[$product->getId()] = self::from($product, $onHand);
         }
 
         return $all;
+    }
+
+    /**
+     * What can be ordered with nothing left counts as not counted.
+     *
+     * @param array<string, int> $onHand by item id
+     * @param list<Product> $products
+     *
+     * @return array<string, int>
+     */
+    private function withoutKept(array $onHand, array $products): array
+    {
+        $gone = array_filter($onHand, static fn (int $units): bool => $units <= 0);
+        $productOf = [];
+        foreach ($gone === [] ? [] : $products as $product) {
+            $ids = [$product->getId(), ...array_map(static fn (Variant $variant): string => $variant->getId(), $product->getVariants())];
+            $productOf += array_fill_keys(array_keys(array_intersect_key($gone, array_flip($ids))), $product->getId());
+        }
+        foreach ($productOf === [] ? [] : $this->keepers as $keeper) {
+            $onHand = array_diff_key($onHand, array_flip($keeper->among($productOf)));
+        }
+
+        return $onHand;
     }
 
     /**

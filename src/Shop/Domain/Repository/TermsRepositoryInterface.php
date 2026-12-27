@@ -29,5 +29,10 @@ interface TermsRepositoryInterface
      */
     public function taxCategories(): array;
 
+    /**
+     * Whether anything is sold without having it.
+     */
+    public function sellsLater(): bool;
+
     public function add(Terms $terms): void;
 }

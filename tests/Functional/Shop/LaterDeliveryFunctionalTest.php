@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Shop;
+
+use Yiggle\Hive\Shop\Domain\Model\Terms;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
+
+/**
+ * Made on order: nothing on the shelf, still for sale.
+ */
+final class LaterDeliveryFunctionalTest extends ShopFunctionalTestCase
+{
+    use OrdersThroughTheCheckout;
+
+    public function testWhatIsSoldOutCanStillBeOrderedWithItsDeliveryTime(): void
+    {
+        $this->checkout();
+        $this->stock(1);
+        $terms = new Terms($this->shirt->getId(), $this->shirt->getId());
+        $terms->deliverLater(14);
+        $this->em->persist($terms);
+        $this->em->flush();
+
+        $this->open($this->small);
+        self::assertSelectorTextNotContains('.hive-catalog-product__info', 'delivered in about');
+        $this->fillCart(3);
+        self::assertSelectorTextContains('.hive-cart__item', 'delivered in about 14 days');
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Paid');
+
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT on_hand FROM hive_catalog_stock WHERE item_id = ?', [$this->small]));
+        $reservation = $this->em->getRepository(Reservation::class)->findAll()[0];
+        self::assertSame([3, 2], [$reservation->getQuantity(), $reservation->getOverLimit()], 'Two are still to come in.');
+
+        $this->open($this->small);
+        self::assertSelectorTextContains('.hive-catalog-product__info', 'Not in stock: delivered in about 14 days');
+        self::assertSelectorExists('form.hive-shop-order');
+        self::assertSelectorNotExists('.hive-stock-alert');
+    }
+}

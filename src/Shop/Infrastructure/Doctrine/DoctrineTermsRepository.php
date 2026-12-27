@@ -55,6 +55,12 @@ final class DoctrineTermsRepository extends ServiceEntityRepository implements T
     }
 
     #[\Override]
+    public function sellsLater(): bool
+    {
+        return $this->getEntityManager()->createQuery('SELECT terms.itemId FROM ' . Terms::class . ' terms WHERE terms.laterDays IS NOT NULL')->setMaxResults(1)->getScalarResult() !== [];
+    }
+
+    #[\Override]
     public function add(Terms $terms): void
     {
         $this->getEntityManager()->persist($terms);

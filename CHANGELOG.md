@@ -25,6 +25,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Sell what is sold out.** Per product or variant, with in about how many days it is delivered.
 - **A product feed.** Google Shopping, Meta and price comparison sites read what you sell from one address per website and language. A product type names the brand and barcode.
 - **Products per website.** With more than one webspace you choose on which ones a product is shown, one by one or for many at once.
 - **Changes to a product that are not live yet.** Save without publishing, see them in the preview, and publish or throw them away. With `catalog.approval` only who has the

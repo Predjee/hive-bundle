@@ -468,6 +468,7 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    later: 'Niet op voorraad: levering over ongeveer één dag|Niet op voorraad: levering over ongeveer %count% dagen'
     mail_why: 'Je krijgt deze mail omdat je akkoord ging met mailings.'
     mail_stop: 'Stop deze mails'
     review:

@@ -31,6 +31,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         private ReservationRepositoryInterface $reservations,
         private SubmissionRepositoryInterface $submissions,
         private ClockInterface $clock,
+        private LaterDelivery $later,
     ) {
     }
 
@@ -58,7 +59,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     {
         $onHand = $this->stock->onHand(self::ownId($item));
 
-        return $onHand === null ? null : max(0, $onHand - ($this->reservations->waitingByItem($item->value, $this->clock->now())[$item->value] ?? 0));
+        return $onHand === null || $this->later->daysOf(self::ownId($item)) !== null ? null : max(0, $onHand - ($this->reservations->waitingByItem($item->value, $this->clock->now())[$item->value] ?? 0));
     }
 
     /**
@@ -92,7 +93,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
                 return;
             }
             $left = $this->leftFor($item, $submissionUuid, $onHand);
-            if ($left !== null && $left < $quantity) {
+            if ($left !== null && $left < $quantity && $this->later->daysOf(self::ownId($item)) === null) {
                 throw new ItemUnavailable($item, $quantity, $left);
             }
             $reservation?->hold($quantity, $until, $this->clock->now());
@@ -101,7 +102,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     }
 
     /**
-     * A payment that arrives after its hold lapsed takes what others left; the rest is kept as over the limit.
+     * A payment that arrives after its hold lapsed takes what others left; the rest is kept as over the limit, like what is sold without having it.
      */
     #[\Override]
     public function confirm(string $submissionUuid): void
@@ -110,7 +111,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
             if ($reservation->getState() === ReservationState::Confirmed) {
                 return;
             }
-            $available = $reservation->isWaitingAt($this->clock->now()) ? $onHand : $this->leftFor($reservation->getItem(), $submissionUuid, $onHand);
+            $available = $reservation->isWaitingAt($this->clock->now()) && $this->later->daysOf($itemId) === null ? $onHand : $this->leftFor($reservation->getItem(), $submissionUuid, $onHand);
             $reservation->confirm($available);
             $this->stock->take($itemId, $reservation->getQuantity() - $reservation->getOverLimit());
         });

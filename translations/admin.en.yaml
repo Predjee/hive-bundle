@@ -3012,6 +3012,9 @@ yiggle_hive:
       help: 'What one unit costs. Without a price it is shown and cannot be ordered.'
       invalid: '{price} is not a price. Enter an amount such as 12.50.'
     terms:
+      later: 'Sell when sold out, delivered in how many days'
+      later_info: 'Leave empty to stop selling when nothing is left. With a number customers can go on ordering, and read when it comes; the order says how many are still to come in.'
+      later_invalid: '"{value}" is no number of days from 0 to 730.'
       tax: 'VAT rate'
       tax_default: 'Default'
       tax_info: 'What the product says, else the standard rate.'

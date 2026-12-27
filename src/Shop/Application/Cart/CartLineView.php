@@ -88,4 +88,14 @@ final readonly class CartLineView
     {
         return $this->isForSale() && $this->item !== null ? new Money(array_sum(array_map(static fn (ReducedUnits $piece): int => $piece->units * $piece->price->minor, $this->pieces())), $this->item->price->currency) : null;
     }
+
+    /**
+     * In about how many days, when more are ordered than there are; null when all of it can go at once.
+     */
+    public function laterDays(): ?int
+    {
+        $later = $this->item?->context->later;
+
+        return $later !== null && $later->inStock < $this->units ? $later->days : null;
+    }
 }

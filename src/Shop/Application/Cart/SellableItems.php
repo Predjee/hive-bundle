@@ -10,7 +10,6 @@ use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
 use Yiggle\Hive\Shop\Application\Price\Agreements;
 use Yiggle\Hive\Shop\Application\Price\Prices;
-use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
 
 /**
  * What is for sale now, nothing when the shop stopped selling: shown on the website in the language, at the visitor's price. Everything a cart shows or orders is
@@ -24,7 +23,7 @@ final readonly class SellableItems
         private ProductViewsInterface $products,
         private Prices $prices,
         private Agreements $agreements,
-        private ShopAvailability $availability,
+        private ItemStock $stock,
         private ClockInterface $clock,
         #[Autowire(param: 'yiggle_hive.shop.selling')]
         private bool $selling = true,
@@ -80,7 +79,7 @@ final readonly class SellableItems
         $histories = $this->prices->histories($productIds);
         $agreed = $this->agreements->forVisitor($productIds);
         $everybody = $this->agreements->forEverybody($productIds);
-        $left = $this->availability->leftOf(array_map(strval(...), array_keys($items)), $ownOrder);
+        $stock = $this->stock->of($items, $ownOrder);
 
         $sellable = [];
         foreach ($items as $itemId => $productId) {
@@ -88,7 +87,7 @@ final readonly class SellableItems
             $shown = $product === null ? null : self::shown($product, $itemId);
             $price = $agreed->of($histories[$productId], $productId, $itemId, $this->clock->now());
             if ($product !== null && $shown !== null && $price !== null) {
-                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price->one, $left[$itemId] ?? null, new PriceContext($price->steps, $everybody->usual($histories[$productId], $productId, $itemId, $this->clock->now())));
+                $sellable[$itemId] = new SellableItem($itemId, $product, $shown, $price->one, $stock['left'][$itemId] ?? null, new PriceContext($price->steps, $everybody->usual($histories[$productId], $productId, $itemId, $this->clock->now()), $stock['later'][$itemId] ?? null));
             }
         }
 

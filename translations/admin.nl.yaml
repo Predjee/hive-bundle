@@ -3012,6 +3012,9 @@ yiggle_hive:
       help: 'Wat één stuk kost. Zonder prijs staat het product op de site en kan niemand het bestellen.'
       invalid: '{price} is geen prijs. Vul een bedrag in, zoals 12,50.'
     terms:
+      later: 'Doorverkopen als het op is, levering over hoeveel dagen'
+      later_info: 'Laat leeg om te stoppen met verkopen als het op is. Met een getal kunnen klanten blijven bestellen, en lezen ze wanneer het komt; bij de bestelling staat hoeveel er nog binnen moeten komen.'
+      later_invalid: '"{value}" is geen aantal dagen van 0 tot 730.'
       tax: 'Btw-tarief'
       tax_default: 'Standaard'
       tax_info: 'Wat het product zegt, anders het hoge tarief.'

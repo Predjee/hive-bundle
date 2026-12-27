@@ -309,6 +309,7 @@
         "order_units",
         "order_button",
         "order_hint",
+        "order_later",
         "order_note"
     ],
     "shop/_rating.html.twig": [

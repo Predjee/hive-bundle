@@ -496,6 +496,14 @@ final class Version20280501120000 extends AbstractMigration
                     ]],
             ]);
         }
+        if (! $schema->getTable('hive_shop_terms')->hasColumn('later_days')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_terms', [
+                'later_days' => [
+                    Types::SMALLINT, [
+                        'notnull' => false,
+                    ]],
+            ]);
+        }
         if (! $schema->getTable('hive_shop_carts')->hasColumn('buyer_id')) {
             $to = MigrationSchema::withColumns($to, 'hive_shop_carts', self::CART_BUYER);
         }

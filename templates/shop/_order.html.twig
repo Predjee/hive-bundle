@@ -1,5 +1,5 @@
 {#- *Add to cart* on a product's page. Takes the `url` to post to, the `product`, the `item` to order, which is null
-    until the visitor chose a variant, `max`, the most units of one order line, and
+    until the visitor chose a variant, `later`, in about how many days it is delivered when none is left, or null, `max`, the most units of one order line, and
     `final`, whether a consumer cannot withdraw from buying it. A plain form, so it works without
     JavaScript, which then opens the cart; with Turbo the answer fills the frame below the button. -#}
 {% if item %}
@@ -15,4 +15,5 @@
 {% else %}
     {% block order_hint %}<p class="{{ hive_class('catalog_order_hint') }}">{{ 'yiggle_hive.catalog.choose_first'|trans({}, 'yiggle_hive') }}</p>{% endblock %}
 {% endif %}
+{% block order_later %}{% if later|default(null) is not null %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.later'|trans({ '%count%': later }, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
 {% block order_note %}{% if final|default(false) %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.withdrawal.excluded'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
