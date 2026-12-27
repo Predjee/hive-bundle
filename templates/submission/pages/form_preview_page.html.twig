@@ -7,7 +7,9 @@
 {% set view = {} %}
 
 {% block content %}
-<div class="{{ hive_class('page') }}">
+{% set brand = hive_brand(hiveForm) %}
+{% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<div class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
     {% include '@YiggleHive/submission/pages/_preview.html.twig' %}
 </div>
 {% endblock %}

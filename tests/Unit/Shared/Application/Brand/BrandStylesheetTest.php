@@ -36,7 +36,7 @@ final class BrandStylesheetTest extends TestCase
 
         $css = BrandStylesheet::of($brand, 'form-1')['css'] ?? '';
 
-        self::assertStringStartsWith(".hive-shell[data-hive-brand=\"form-1\"] {\n", $css);
+        self::assertStringStartsWith("[data-hive-brand=\"form-1\"][data-hive-brand] {\n", $css);
         self::assertStringContainsString('--hive-primary: #0f766e;', $css);
         self::assertStringContainsString('--hive-primary-dark: #0d6861;', $css);
         self::assertStringContainsString('--hive-primary-soft: rgba(15, 118, 110, 0.12);', $css);

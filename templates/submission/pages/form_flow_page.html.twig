@@ -5,7 +5,9 @@
 {% block title %}{{ hiveForm.title }}{% endblock %}
 
 {% block body %}
-<main class="{{ hive_class('page') }}">
+{% set brand = hive_brand(hiveForm) %}
+{% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<main class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
     {% include '@YiggleHive/submission/flow/_widget.html.twig' %}
 </main>
 {% endblock %}

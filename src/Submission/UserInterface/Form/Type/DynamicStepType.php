@@ -210,7 +210,7 @@ final class DynamicStepType extends AbstractType
     private function orderedStepFields(Step $step): array
     {
         $stepFields = $step->getStepFields();
-        $stepFields = array_filter($stepFields, static fn (StepField $stepField): bool => ! self::offersNothing($stepField));
+        $stepFields = array_filter($stepFields, fn (StepField $stepField): bool => $this->websiteFields->knows($stepField) && ! self::offersNothing($stepField));
         usort($stepFields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $stepFields;

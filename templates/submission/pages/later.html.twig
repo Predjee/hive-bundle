@@ -5,7 +5,8 @@
 
 {% block body %}
 {% set brand = hive_brand(hiveForm) %}
-<main class="{{ hive_class('page') }}">
+{% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<main class="{{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
 <turbo-frame id="hive-frame-{{ formId }}">
     {% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
     <div class="{{ hive_class('shell') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>

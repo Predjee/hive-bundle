@@ -24,6 +24,14 @@ final readonly class WebsiteFieldOptions
     }
 
     /**
+     * Whether the site still has its type. One of a part that was turned off is left out, so the rest of the form keeps working.
+     */
+    public function knows(StepField $stepField): bool
+    {
+        return $this->registry->has($stepField->getField()->getType());
+    }
+
+    /**
      * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}
      */
     public function ofStepField(StepField $stepField): array

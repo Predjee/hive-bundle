@@ -50,7 +50,7 @@ final class FormBrandFunctionalTest extends FunctionalTestCase
         self::assertResponseHeaderSame('Content-Type', 'text/css; charset=UTF-8');
         self::assertStringContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         $css = (string) $this->client->getResponse()->getContent();
-        self::assertStringContainsString('.hive-shell[data-hive-brand="branded"]', $css);
+        self::assertStringContainsString('[data-hive-brand="branded"][data-hive-brand]', $css);
         self::assertStringContainsString('--hive-text: #111111;', $css);
         self::assertStringContainsString('--hive-primary: #0f766e;', $css);
     }

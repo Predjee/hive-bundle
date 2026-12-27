@@ -5,7 +5,9 @@
 {% block title %}{{ hiveForm.title }}{% endblock %}
 
 {% block body %}
-<main class="{{ hive_class('page') }}">
+{% set brand = hive_brand(hiveForm) %}
+{% if brand %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<main class="{{ hive_class('shell') }} {{ hive_class('page') }}"{% if brand %} data-hive-brand="{{ brand.scope }}"{% endif %}>
     <div class="{{ hive_class('page_card') }}">
         {% block payment_retry_title %}<h1 class="{{ hive_class('page_title') }}">{{ hiveForm.title }}</h1>{% endblock %}
 

@@ -20,7 +20,7 @@ use Yiggle\Hive\Shared\Domain\Brand\BrandRadius;
  */
 final class BrandStylesheet
 {
-    private const string SCOPE = '.hive-shell[data-hive-brand="%s"]';
+    private const string SCOPE = '[data-hive-brand="%s"][data-hive-brand]';
 
     private const string SCOPE_ID = '/^[A-Za-z0-9_-]{1,64}$/D';
 

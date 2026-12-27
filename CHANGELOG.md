@@ -146,6 +146,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- The number in the cart link, the page around a form and the page to pay again take the house style. They kept the default colours.
+- A form with a question of a type the site no longer has, such as one with a price after commerce was turned off, shows its other questions instead of an error page.
 - A choice in digits, such as size 38 or 250 g, keeps them in its code and in the article numbers made from it. They were called `property` or `g`.
 - A money field in the admin shows its currency on every screen, also for a new delivery method, and no longer writes the amount over it.
 - What somebody filled in stays when their last step is refused, such as a price that changed meanwhile. Trying again started at an empty first step.

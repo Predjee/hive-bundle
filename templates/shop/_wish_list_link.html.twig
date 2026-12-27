@@ -1,7 +1,9 @@
 {#- The link to the wish list for the site's header, from hive_wish_list_link(). Takes the `url` and the name of the `cookie` with the number of products. The
     page may be cached for every visitor, so the browser fills in the number. -#}
 {% set controller = 'yiggle--hive-bundle--cart-count' %}
-<a class="{{ hive_class('cart_link') }}" href="{{ url }}" data-turbo-frame="_top" data-controller="{{ controller }}" data-{{ controller }}-cookie-value="{{ cookie }}" data-{{ controller }}-label-value="{{ 'yiggle_hive.shop.wishes.link'|trans({}, 'yiggle_hive') }}" data-action="turbo:frame-render@document->{{ controller }}#show turbo:load@document->{{ controller }}#show pageshow@window->{{ controller }}#show">
+{% set brand = hive_site_brand() %}
+{% if brand.url %}<link rel="stylesheet" href="{{ brand.url }}">{% endif %}
+<a class="{{ hive_class('cart_link') }}" data-hive-brand="{{ brand.scope }}" href="{{ url }}" data-turbo-frame="_top" data-controller="{{ controller }}" data-{{ controller }}-cookie-value="{{ cookie }}" data-{{ controller }}-label-value="{{ 'yiggle_hive.shop.wishes.link'|trans({}, 'yiggle_hive') }}" data-action="turbo:frame-render@document->{{ controller }}#show turbo:load@document->{{ controller }}#show pageshow@window->{{ controller }}#show">
     {% block wish_list_link_label %}<span>{{ 'yiggle_hive.shop.wishes.title'|trans({}, 'yiggle_hive') }}</span>{% endblock %}
     {% block wish_list_link_count %}<span class="{{ hive_class('cart_link_count') }}" data-{{ controller }}-target="count" hidden></span>{% endblock %}
 </a>
