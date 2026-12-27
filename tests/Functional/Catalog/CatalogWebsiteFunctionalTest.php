@@ -16,6 +16,7 @@ use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Application\Website\CategoryPages;
 use Yiggle\Hive\Catalog\Application\Website\ShownProductsQueryInterface;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Category;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -85,7 +86,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'attributes' => [[
                 'attribute' => $story->getId(),
             ]],
-        ]), 'en', new ProductTypeRolesInput(descriptionRole: $story->getId())));
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::Description, $story->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $book = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'BK-1',
@@ -116,7 +117,7 @@ final class CatalogWebsiteFunctionalTest extends CatalogFunctionalTestCase
             'attributes' => [[
                 'attribute' => $note->getId(),
             ]],
-        ]), 'en', new ProductTypeRolesInput(descriptionRole: $note->getId())));
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::Description, $note->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $card = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'CA-1',

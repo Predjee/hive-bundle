@@ -52,6 +52,30 @@ final readonly class Offers
     }
 
     /**
+     * Each thing that can be ordered on its own, for a list that names every variant.
+     *
+     * @param list<ProductView> $products
+     *
+     * @return array<string, Offer> by item id
+     */
+    public function ofItems(array $products): array
+    {
+        $productIds = array_map(static fn (ProductView $product): string => $product->id(), $products);
+        $histories = $this->prices->histories($productIds);
+        $agreed = $this->agreements->forEverybody($productIds);
+        $offers = [];
+        foreach ($products as $product) {
+            foreach (self::items($product) as $itemId => $item) {
+                $offers[$itemId] = $this->from($histories[$product->id()], $agreed, $product->id(), [
+                    $itemId => $item,
+                ]);
+            }
+        }
+
+        return array_filter($offers);
+    }
+
+    /**
      * Of the variant the visitor chose, else of the product.
      */
     public function of(ProductView $product, ?ProductView $variant, ?AgreedPrices $agreed = null): ?Offer

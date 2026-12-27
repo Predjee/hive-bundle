@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Labels;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
@@ -75,7 +76,7 @@ final class DeliveryWeightFunctionalTest extends ShopFunctionalTestCase
             'attributes' => [[
                 'attribute' => $weight->getId(),
             ]],
-        ]), 'en', new ProductTypeRolesInput(weightRole: $weight->getId())));
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::Weight, $weight->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $pan = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'PAN',

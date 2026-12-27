@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 
@@ -49,7 +50,7 @@ final class UnitPriceFunctionalTest extends ShopFunctionalTestCase
             'attributes' => [[
                 'attribute' => $weight->getId(),
             ]],
-        ]), 'en', new ProductTypeRolesInput(contentRole: $weight->getId())));
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::Content, $weight->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $coffee = $this->dispatch(new CreateProductMessage($type->getId(), ProductChange::of([
             'sku' => 'COF',

@@ -157,6 +157,16 @@ with `shop.review_request_days`; it goes only to customers who agreed to mailing
 *Sales > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
 from customers, and tells search engines the rating. Show critical reviews too: many countries forbid leaving them out. Switch it all off with `shop.reviews`.
 
+## Google Shopping and price comparison
+
+Give Google Merchant Center, Meta or a comparison site this address, with your own domain and language: `https://example.com/_hive/en/products.xml`. It lists everything that can be
+ordered, each variant on its own, with price, sale price, stock and picture, and is made again every hour. With several websites each has its own, with the
+products it shows.
+
+Those sites find a product best by its brand and barcode. Make a property for each and choose them in the product type, at *Brand* and *Barcode*. A field your site
+needs besides, such as Google's own category, is [one small class](../developer/extending/README.md): `ProductFeedFieldsInterface`. Switch the feed off with
+`shop.product_feed`.
+
 ## Let visitors order
 
 1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,

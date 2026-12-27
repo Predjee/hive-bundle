@@ -254,6 +254,7 @@ before anything is stored.
 | `shop.max_cart_changes` | `600` | Many visitors of the shop share one IP address. |
 | `shop.cart_days` | `30` | Carts should be kept for a shorter or longer time after their last change. |
 | `shop.cart_offers` | `4` | The cart should offer more or fewer products that go with it (up to 12); `0` offers none. |
+| `shop.product_feed` | `true` | `/_hive/<language>/products.xml` should not list what you sell. |
 | `shop.reviews` | `true` | Customers should not review what they bought. |
 | `shop.review_request_days` | `0` | Customers should be asked for a review by mail, this many days after their order was sent or collected (up to 90). Only who [agreed to mailings](contacts.md) is asked. |
 | `shop.cart_reminder_hours` | `0` | Customers should get one mail about a cart they left, this many hours later (up to 168). Only who is logged in and [agreed to mailings](contacts.md) gets it. |

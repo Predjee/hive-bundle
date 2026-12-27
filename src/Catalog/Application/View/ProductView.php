@@ -188,7 +188,7 @@ final readonly class ProductView
      */
     public function details(): array
     {
-        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => $value->isShown && ! $value->isEmpty() && \in_array($value->role, [null, AttributeRole::Content, AttributeRole::Weight], true) && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
+        return array_values(array_filter($this->values, fn (ViewedValue $value): bool => $value->isShown && ! $value->isEmpty() && \in_array($value->role, [null, AttributeRole::Content, AttributeRole::Weight, AttributeRole::Brand, AttributeRole::Barcode], true) && $value->type !== self::LINKED && $value->code !== 'name' && ! \in_array($value->code, $this->identity->axes, true)));
     }
 
     /**

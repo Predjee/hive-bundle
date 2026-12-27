@@ -12,6 +12,7 @@ use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ContentLocalesInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\Website\CatalogUrlsInterface;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\SearchAppearance;
 use Yiggle\Hive\Catalog\Domain\Repository\CategoryRepositoryInterface;
 
@@ -91,6 +92,8 @@ final class CatalogHeadExtension extends AbstractExtension
             'description' => $product->seoDescription(),
             'image' => $image === null ? null : [$this->absolute($image)],
             'url' => $url,
+            'brand' => self::brand($product),
+            'gtin' => $product->withRole(AttributeRole::Barcode)->text,
             'offers' => $offer + [
                 '@type' => 'Offer',
                 'availability' => $product->isAvailable() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
@@ -99,6 +102,19 @@ final class CatalogHeadExtension extends AbstractExtension
         $json = json_encode($data, \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
 
         return new Markup('<script type="application/ld+json">' . $json . '</script>', 'UTF-8');
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    private static function brand(ProductView $product): ?array
+    {
+        $brand = $product->withRole(AttributeRole::Brand)->text;
+
+        return $brand === '' ? null : [
+            '@type' => 'Brand',
+            'name' => $brand,
+        ];
     }
 
     private function absolute(string $path): string

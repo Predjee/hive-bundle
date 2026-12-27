@@ -32,6 +32,16 @@ enum AttributeRole: string
     case Weight = 'weight';
 
     /**
+     * Who makes it, for search engines and price comparison.
+     */
+    case Brand = 'brand';
+
+    /**
+     * The EAN, UPC or ISBN, for search engines and price comparison.
+     */
+    case Barcode = 'barcode';
+
+    /**
      * Whether only a shop has use for it.
      */
     public function isForSelling(): bool
@@ -51,6 +61,8 @@ enum AttributeRole: string
             self::Description => ['rich_text', 'long_text'],
             self::GoesWith => ['product'],
             self::Content, self::Weight => ['measurement'],
+            self::Brand => ['text', 'choice'],
+            self::Barcode => ['text'],
         };
     }
 

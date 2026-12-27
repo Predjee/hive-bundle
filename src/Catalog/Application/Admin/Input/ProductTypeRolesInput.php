@@ -12,20 +12,43 @@ use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
  *
  * @internal
  */
-final readonly class ProductTypeRolesInput
+final class ProductTypeRolesInput
 {
-    public function __construct(
-        #[SerializedName('role_image')]
-        public ?string $imageRole = null,
-        #[SerializedName('role_description')]
-        public ?string $descriptionRole = null,
-        #[SerializedName('role_goes_with')]
-        public ?string $goesWithRole = null,
-        #[SerializedName('role_content')]
-        public ?string $contentRole = null,
-        #[SerializedName('role_weight')]
-        public ?string $weightRole = null,
-    ) {
+    #[SerializedName('role_image')]
+    public ?string $imageRole = null;
+
+    #[SerializedName('role_description')]
+    public ?string $descriptionRole = null;
+
+    #[SerializedName('role_goes_with')]
+    public ?string $goesWithRole = null;
+
+    #[SerializedName('role_content')]
+    public ?string $contentRole = null;
+
+    #[SerializedName('role_weight')]
+    public ?string $weightRole = null;
+
+    #[SerializedName('role_brand')]
+    public ?string $brandRole = null;
+
+    #[SerializedName('role_barcode')]
+    public ?string $barcodeRole = null;
+
+    public static function with(AttributeRole $role, string $propertyId): self
+    {
+        $input = new self();
+        match ($role) {
+            AttributeRole::Image => $input->imageRole = $propertyId,
+            AttributeRole::Description => $input->descriptionRole = $propertyId,
+            AttributeRole::GoesWith => $input->goesWithRole = $propertyId,
+            AttributeRole::Content => $input->contentRole = $propertyId,
+            AttributeRole::Weight => $input->weightRole = $propertyId,
+            AttributeRole::Brand => $input->brandRole = $propertyId,
+            AttributeRole::Barcode => $input->barcodeRole = $propertyId,
+        };
+
+        return $input;
     }
 
     /**
@@ -39,6 +62,8 @@ final readonly class ProductTypeRolesInput
             AttributeRole::GoesWith->value => $this->goesWithRole,
             AttributeRole::Content->value => $this->contentRole,
             AttributeRole::Weight->value => $this->weightRole,
+            AttributeRole::Brand->value => $this->brandRole,
+            AttributeRole::Barcode->value => $this->barcodeRole,
         ], static fn (?string $id): bool => $id !== null && $id !== '');
     }
 }

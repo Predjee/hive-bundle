@@ -1227,6 +1227,8 @@ yiggle_hive:
       goes_with: 'Offer with it in the cart'
       content: 'Contents, for the price per kilo, litre or metre'
       weight: 'What it weighs with its packaging, for what sending costs'
+      brand: 'Brand, for search engines and Google Shopping'
+      barcode: 'Barcode (EAN, UPC or ISBN), for search engines and Google Shopping'
     filter_display:
       boxes: 'From and to'
       slider: 'Slider'

@@ -10,6 +10,7 @@ use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductMessage;
 use Yiggle\Hive\Catalog\Application\Admin\Message\CreateProductTypeMessage;
 use Yiggle\Hive\Catalog\Application\Product\ProductChange;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
+use Yiggle\Hive\Catalog\Domain\Model\AttributeRole;
 use Yiggle\Hive\Catalog\Domain\Model\Product;
 use Yiggle\Hive\Catalog\Domain\Model\ProductType;
 use Yiggle\Hive\Catalog\Domain\Model\Stock;
@@ -36,7 +37,7 @@ final class CrossSellFunctionalTest extends ShopFunctionalTestCase
             'attributes' => [[
                 'attribute' => $goesWith->getId(),
             ]],
-        ]), 'en', new ProductTypeRolesInput(goesWithRole: $goesWith->getId())));
+        ]), 'en', ProductTypeRolesInput::with(AttributeRole::GoesWith, $goesWith->getId())));
         self::assertInstanceOf(ProductType::class, $type);
         $this->pads = $this->part($type, 'Brake pads', []);
         $this->disc = $this->part($type, 'Brake disc', [$this->pads->getId(), $this->shirt->getId()]);
