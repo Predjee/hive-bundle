@@ -66,6 +66,7 @@
         "ext-libxml": "*",
         "symfony/rate-limiter": "^7.4 || ^8.0",
         "symfony/filesystem": "^7.4 || ^8.0",
+        "symfony/finder": "^7.4 || ^8.0",
         "symfony/process": "^7.4 || ^8.0"
     },
     "suggest": {

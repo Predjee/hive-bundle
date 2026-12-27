@@ -10,13 +10,15 @@ use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 
 /**
- * The site's own configuration of the bundle: written when there is none, never changed when there is.
+ * The site's own configuration of the bundle: written when there is none, and never changed once somebody edited it.
  *
  * @internal
  */
 final readonly class HostConfiguration
 {
     public const string FILE = 'config/packages/yiggle_hive.yaml';
+
+    private const string HEADER = "# Added by bin/console yiggle:hive:install.\n";
 
     private const string LABEL = 'Configuration';
 
@@ -67,12 +69,52 @@ final readonly class HostConfiguration
             return CheckResult::ok(self::LABEL, 'Everything you chose is on already.');
         }
         $file = $this->file();
+        if ($file === self::FILE && $this->isAsWritten()) {
+            $written = Yaml::parseFile($this->projectDir . '/' . self::FILE);
+            $this->write(array_replace_recursive(\is_array($written) && \is_array($written['yiggle_hive'] ?? null) ? $written['yiggle_hive'] : [], $missing));
+
+            return CheckResult::ok(self::LABEL, \sprintf('Added to %s.', self::FILE));
+        }
         if ($file !== null) {
             return CheckResult::warning(self::LABEL, \sprintf("%s is yours, so it is not changed. Add to it:\n\n%s", $file, self::yaml($missing)));
         }
-        new Filesystem()->dumpFile($this->projectDir . '/' . self::FILE, "# Added by bin/console yiggle:hive:install.\n" . self::yaml($missing));
+        $this->write($missing);
 
         return CheckResult::ok(self::LABEL, \sprintf('Created %s.', self::FILE));
+    }
+
+    /**
+     * @return list<string> the modules that are on
+     */
+    public function modules(): array
+    {
+        return array_values(array_filter(array_column(Module::cases(), 'value'), fn (string $module): bool => \is_array($this->current[$module] ?? null) && ($this->current[$module]['enabled'] ?? false) === true));
+    }
+
+    public function hasHouseStyle(): bool
+    {
+        $brand = $this->current['brand'] ?? null;
+
+        return \is_array($brand) && ($brand['colors'] ?? []) !== [];
+    }
+
+    /**
+     * Whether nobody changed the file since: no comment or layout of somebody is lost.
+     */
+    private function isAsWritten(): bool
+    {
+        $contents = (string) file_get_contents($this->projectDir . '/' . self::FILE);
+        $parsed = Yaml::parse($contents);
+
+        return \is_array($parsed) && $contents === self::HEADER . Yaml::dump($parsed, 10);
+    }
+
+    /**
+     * @param array<array-key, mixed> $configuration
+     */
+    private function write(array $configuration): void
+    {
+        new Filesystem()->dumpFile($this->projectDir . '/' . self::FILE, self::HEADER . self::yaml($configuration));
     }
 
     /**

@@ -8,7 +8,7 @@ steps: [ADR 062](../../adr/062-move-between-blocks-in-steps.md).
 
 ## Products: from this catalogue to a PIM
 
-1. Give the products the same article numbers in both, or fill in *External ID* with the PIM's key. The
+1. Give the products the same article numbers in both, or give them the PIM's key as `external_id` in an import. The
    [import](../../user/catalog/import-export.md) can do that for many at once.
 2. Build the run of [Products from another system](products-from-elsewhere.md) and try it with a few products. Each is taken
    over: addresses, stock, prices and orders stay, and what the PIM fills in turns read-only.

@@ -12,13 +12,16 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
-use Yiggle\Hive\Shared\Application\Install\InstallBlock;
+use Yiggle\Hive\Shared\Domain\Brand\BrandFont;
+use Yiggle\Hive\Shared\Domain\Brand\InvalidBrand;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
+use Yiggle\Hive\Shared\Infrastructure\Install\HouseStyleAnswers;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
+use Yiggle\Hive\Shared\Infrastructure\Install\Module;
 
 /**
  * @internal
@@ -27,15 +30,15 @@ use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
     name: self::NAME,
     description: 'Choose what the site uses and connect the bundle: routes, controllers, queue and admin.',
     help: <<<'HELP'
-        Asks where you keep products, what you sell them with and whether forms take payments, gets the packages for it and writes it to
+        Shows the modules to tick, gets their packages and writes your choice and house style to
         <info>config/packages/yiggle_hive.yaml</info>. Writes <info>config/routes/yiggle_hive.yaml</info> unless the routes
         are already imported, registers the bundle's Stimulus controllers in <info>assets/controllers.json</info>, sends its background
         messages to the queue in <info>config/packages/yiggle_hive_messenger.yaml</info> and adds its admin to <info>assets/admin</info>.
 
-        Safe to run again: it never overwrites what the host has, and reports what it changed. It asks nothing when the
-        bundle is configured already, or when you answer on the command line:
+        Run it again to add a module. It never overwrites what you changed, and reports what it did. It asks nothing when you
+        answer on the command line; what a module needs comes along:
 
-          <info>php %command.full_name% --pim=own --shop=own --payments</info>
+          <info>php %command.full_name% --modules=shop,account --color=#0f766e</info>
         HELP,
 )]
 final class InstallCommand extends Command
@@ -56,29 +59,25 @@ final class InstallCommand extends Command
     #[\Override]
     protected function configure(): void
     {
-        foreach (InstallBlock::cases() as $block) {
-            $this->addOption($block->value, null, InputOption::VALUE_REQUIRED, $block->question() . ' none, own, or what a bridge adds');
-        }
-        $this->addOption(InstallQuestions::PAYMENTS, null, InputOption::VALUE_NONE, 'Forms take payments');
-        $this->addOption(InstallQuestions::NO_FORMS, null, InputOption::VALUE_NONE, 'The site only shows its catalogue');
+        $this->addOption(InstallQuestions::MODULES, null, InputOption::VALUE_REQUIRED, implode(', ', array_column(Module::cases(), 'value')) . ', or what a bridge adds; a comma between them');
+        $this->addOption(HouseStyleAnswers::COLOR, null, InputOption::VALUE_REQUIRED, 'The main colour of the house style, such as #0f766e');
+        $this->addOption(HouseStyleAnswers::CORNERS, null, InputOption::VALUE_REQUIRED, implode(', ', array_keys(HouseStyleAnswers::CORNER_PIXELS)));
+        $this->addOption(HouseStyleAnswers::FONT, null, InputOption::VALUE_REQUIRED, implode(', ', array_keys(BrandFont::builtIn())) . ', or one in public/fonts');
+        $this->addOption(HouseStyleAnswers::LOGO, null, InputOption::VALUE_REQUIRED, 'A file in public, such as /images/logo.svg');
     }
 
     #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $io->title('Yiggle Hive install');
+        $io->writeln(['', '<fg=gray>YIGGLE HIVE — INSTALLER</>', '<options=bold>Welcome to Yiggle Hive</>', '']);
         try {
-            $plan = $this->questions->fromOptions($input);
-        } catch (\InvalidArgumentException $wrong) {
+            $plan = $this->questions->fromOptions($input) ?? ($input->isInteractive() ? $this->questions->ask($input, $output) : null);
+        } catch (\InvalidArgumentException|\RuntimeException|InvalidBrand $wrong) {
             $io->error($wrong->getMessage());
 
             return Command::INVALID;
         }
-        if ($plan === null && $input->isInteractive() && $this->configuration->file() === null) {
-            $plan = $this->questions->ask($io);
-        }
-
         if ($plan !== null && $plan->missingPackages() !== []) {
             return $this->withNewPackages($plan, $io);
         }

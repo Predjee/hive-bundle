@@ -154,10 +154,10 @@ product of a variant.
 
 ## Offer it in the installer
 
-A bridge you share between sites can be one of the answers of `bin/console yiggle:hive:install`. Implement
-`Shared\Application\Install\InstallChoiceInterface` (`@api`): which question it answers (`InstallBlock::Shop`, or
+A bridge you share between sites can be in the list of `bin/console yiggle:hive:install`. Implement
+`Shared\Application\Install\InstallChoiceInterface` (`@api`): what it takes the place of (`InstallBlock::Shop`, or
 `InstallBlock::Pim` for a PIM), its name, the configuration it needs, such as `catalog.count_stock: false`, and what is left to
-do by hand. The class is found by itself, and `--shop=<key>` chooses it without a question.
+do by hand. The class is found by itself, and `--modules=catalog,<key>` chooses it without a question.
 
 ## Take it over completely
 

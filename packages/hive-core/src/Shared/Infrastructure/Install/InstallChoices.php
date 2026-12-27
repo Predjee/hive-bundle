@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Install;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\Hive\Shared\Application\Install\InstallBlock;
 use Yiggle\Hive\Shared\Application\Install\InstallChoiceInterface;
 
 /**
- * Every answer there is: the bundle's own and those of the bridges the site has installed.
+ * Everything that can be ticked: the bundle's own modules and what the bridges connect that the site has installed.
  *
  * @internal
  */
@@ -25,27 +24,36 @@ final readonly class InstallChoices
     }
 
     /**
-     * @return array<string, InstallChoiceInterface> by key, the bundle's own first
+     * @return array<string, InstallChoiceInterface> by key
      */
-    public function for(InstallBlock $block): array
+    public function bridges(): array
     {
-        $choices = [];
-        foreach ([...OwnChoice::all(), ...$this->bridges] as $choice) {
-            if ($choice->block() === $block) {
-                $choices[$choice->key()] ??= $choice;
-            }
+        $bridges = [];
+        foreach ($this->bridges as $bridge) {
+            $bridges[$bridge->key()] ??= $bridge;
         }
 
-        return $choices;
+        return array_diff_key($bridges, array_column(Module::cases(), 'name', 'value'));
     }
 
     /**
+     * @param list<string> $keys
+     *
      * @throws \InvalidArgumentException naming what can be chosen
      */
-    public function get(InstallBlock $block, string $key): InstallChoiceInterface
+    public function plan(array $keys, HouseStyleAnswers $style = new HouseStyleAnswers()): InstallPlan
     {
-        $choices = $this->for($block);
+        $bridges = $this->bridges();
+        $modules = $chosen = [];
+        foreach ($keys as $key) {
+            $module = Module::tryFrom($key);
+            if ($module !== null) {
+                $modules[] = $module;
+            } else {
+                $chosen[] = $bridges[$key] ?? throw new \InvalidArgumentException(\sprintf('--modules takes %s, not "%s".', implode(', ', [...array_column(Module::cases(), 'value'), ...array_keys($bridges)]), $key));
+            }
+        }
 
-        return $choices[$key] ?? throw new \InvalidArgumentException(\sprintf('--%s takes %s, not "%s".', $block->value, implode(', ', array_keys($choices)), $key));
+        return InstallPlan::of($modules, $chosen, $style);
     }
 }

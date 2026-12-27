@@ -115,7 +115,11 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
     {
         $advanced = new SectionMetadata('advanced');
         $advanced->setLabel($this->trans('advanced', $locale), $locale);
-        $advanced->addItem($this->field('externalId', 'text_line', 'external_id', $locale, 12));
+        // Only another system fills it in, so a site that keeps its own products never sees it.
+        $advanced->setVisibleCondition('!!externalId');
+        $external = $this->field('externalId', 'text_line', 'external_id', $locale, 12);
+        $external->setDisabledCondition('true');
+        $advanced->addItem($external);
 
         return $advanced;
     }

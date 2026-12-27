@@ -61,29 +61,45 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 composer require yiggle/hive-core
 ```
 
-That is what every part stands on. The installer below asks what the site will use and gets the packages for it, such as `yiggle/hive-forms` or
+That is what every part stands on. The installer below lets you tick what the site will use and gets the packages for it, such as `yiggle/hive-forms` or
 `yiggle/hive-shop`. Would you rather have everything at once and switch parts on in the configuration? Then require `yiggle/hive-bundle` instead: it is all of them.
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
-the website routes (`/_hive/…`), the admin routes, the Stimulus controllers, the queue for its background messages and its admin, and asks
-what your site will use:
+the website routes (`/_hive/…`), the admin routes, the Stimulus controllers, the queue for its background messages and its admin, and shows
+what you can install:
 
 ```bash
 bin/console yiggle:hive:install
 ```
 
-| Question | Answers |
-|----------|---------|
-| Where do you keep your products? | Nowhere, in this site ([the catalogue](catalog/setting-up.md)), or in a system a bridge connects |
-| What do you sell them with? | Nothing, the bundle's [shop](shop.md), or another shop a bridge connects |
-| Will the site have forms? | Yes, or no for a site that only shows its catalogue |
-| Do forms take payments? | No, or yes ([payments](payments.md)); a shop always does |
+```
+Which modules would you like to install?
 
-It runs `composer require` for the parts that are not there yet, and the answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
-alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`,
-`--pim=own --no-forms` for a catalogue only, or `--warehouse=picking --no-forms` for only order picking.
-`--pim=own --warehouse=places` adds a [warehouse](warehouse.md) with places.
+ › ● Forms
+   ○ Product catalogue
+   ○ Commerce & payments
+   ○ Webshop
+   ○ Order picking
+   ○ Warehouse management
+   ○ CRM
+   ○ Customer accounts
+```
+
+Move with the arrows, tick with the space bar, go on with enter. What a module needs is ticked with it: a webshop brings the catalogue, payments and forms. A
+[bridge](../developer/extending/switching.md) you installed, such as to another shop, is in the same list.
+
+Then it asks for your **house style**: the main colour, the corners, the logo and the font. It proposes what it finds in your own files: a
+colour such as `--color-primary` in `assets`, a `logo.svg` and fonts such as `inter-regular.woff2` and `inter-bold.woff2` in `public`. The colours
+of text on buttons and of links follow from the main colour, so they can always be read. Editors change all of it later, with a live preview.
+
+It runs `composer require` for the modules that are not there yet, and the answers go to `config/packages/yiggle_hive.yaml`.
+
+**Another module later?** Run it again: what you have stays ticked, and it adds the rest. Once you edited `yiggle_hive.yaml` yourself, it leaves the file
+alone and shows what to add.
+
+In a script, answer on the command line: `bin/console yiggle:hive:install --modules=shop,account --color=#0f766e`. The other options are `--corners`
+(`square`, `soft` or `round`), `--font` and `--logo`. `--modules=catalog` is a site that only shows its products, `--modules=picking` one that only picks orders.
 
 | It writes | Unless |
 |-----------|--------|

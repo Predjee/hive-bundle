@@ -39,6 +39,6 @@ final readonly class CategoryForm implements AdminFormInterface
         $search->textArea('seoDescription', self::SEARCH . 'description')->help(self::SEARCH . 'category_description_info');
         $search->switch('seoNoIndex', self::SEARCH . 'no_index')->colspan(6)->help(self::SEARCH . 'no_index_info');
         $search->switch('seoHideInSitemap', self::SEARCH . 'hide_in_sitemap')->colspan(6)->help(self::SEARCH . 'hide_in_sitemap_info');
-        AdvancedFields::add($form);
+        AdvancedFields::add($form, hasCode: false);
     }
 }

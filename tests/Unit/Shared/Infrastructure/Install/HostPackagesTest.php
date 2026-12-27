@@ -7,10 +7,9 @@ namespace Yiggle\Hive\Tests\Unit\Shared\Infrastructure\Install;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
-use Yiggle\Hive\Shared\Application\Install\InstallBlock;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
+use Yiggle\Hive\Shared\Infrastructure\Install\HouseStyleAnswers;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
-use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
 
 final class HostPackagesTest extends TestCase
 {
@@ -38,12 +37,12 @@ final class HostPackagesTest extends TestCase
         $project = sys_get_temp_dir() . '/hive_bundle/packages_' . bin2hex(random_bytes(4));
         new Filesystem()->dumpFile($project . '/bin/console', '<?php echo implode(" ", array_slice($argv, 1));');
         $said = '';
-        $plan = InstallPlan::of(true, [new InstallChoices()->get(InstallBlock::Pim, 'own'), new InstallChoices()->get(InstallBlock::Warehouse, 'picking')]);
+        $plan = new InstallChoices()->plan(['catalog', 'commerce', 'picking'], new HouseStyleAnswers('#0f766e'));
 
         self::assertTrue(new HostPackages($project)->goOn($plan->answers, static function (string $text) use (&$said): void {
             $said .= $text;
         }));
-        self::assertSame('yiggle:hive:install --payments --pim=own --warehouse=picking', $said);
+        self::assertSame('yiggle:hive:install --modules=forms,catalog,commerce,picking --color=#0f766e', $said);
         self::assertSame([], $plan->missingPackages(), 'The whole bundle has every part.');
         new Filesystem()->remove($project);
     }

@@ -10,6 +10,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Shared\Application\Queue\QueuedMessageInterface;
+use Yiggle\Hive\Shared\Infrastructure\Console\HouseStyleQuestions;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallCommand;
 use Yiggle\Hive\Shared\Infrastructure\Console\InstallQuestions;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
@@ -18,6 +19,7 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
+use Yiggle\Hive\Shared\Infrastructure\Install\SiteLooks;
 use Yiggle\Hive\Tests\Support\Bridge\OutsideShopChoice;
 
 final class InstallCommandTest extends TestCase
@@ -50,41 +52,41 @@ final class InstallCommandTest extends TestCase
         new Filesystem()->remove($this->project);
     }
 
-    public function testTheAnswersBecomeTheConfiguration(): void
+    public function testWhatIsTickedComesWithWhatItNeeds(): void
     {
         $command = $this->command();
-        $command->setInputs(['own', 'own']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
+        $command->setInputs(['4', '', '', '', '']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
         self::assertSame([
-            'commerce' => [
+            'catalog' => [
                 'enabled' => true,
             ],
-            'catalog' => [
+            'commerce' => [
                 'enabled' => true,
             ],
             'shop' => [
                 'enabled' => true,
             ],
-        ], $this->written(), 'A shop takes payments, so that is not asked.');
+        ], $this->written());
         self::assertStringContainsString('hive_cart_link()', $command->getDisplay());
     }
 
     public function testASiteWithFormsOnlyNeedsNoFile(): void
     {
         $command = $this->command();
-        $command->setInputs(['none', 'none', 'no']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
+        $command->setInputs(['', '', '', '', '']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
 
-        self::assertStringNotContainsString('What do you sell them with?', $command->getDisplay());
         self::assertFileDoesNotExist($this->project . '/' . HostConfiguration::FILE);
     }
 
-    public function testAWarehouseForAnotherShopNeedsNothingElse(): void
+    public function testOrderPickingForAnotherShopNeedsNothingElse(): void
     {
         $command = $this->command();
-        $command->setInputs(['none', 'picking', 'no']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
+        self::assertSame(Command::SUCCESS, $command->execute([
+            '--modules' => 'picking',
+        ]));
 
         self::assertSame([
             'forms' => [
@@ -97,55 +99,57 @@ final class InstallCommandTest extends TestCase
         self::assertStringContainsString('yiggle/hive-woocommerce', $command->getDisplay());
     }
 
-    public function testAShopWithAWarehouseTakesPayments(): void
+    public function testTheHouseStyleIsProposedFromTheFilesOfTheSite(): void
     {
-        $command = $this->command();
-        $command->setInputs(['own', 'own', 'picking']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
+        $files = new Filesystem();
+        $files->dumpFile($this->project . '/assets/styles/app.css', ":root { --accent: #ff0000; --color-primary: #07a; }\n");
+        $files->dumpFile($this->project . '/public/fonts/open-sans-regular.woff2', '');
+        $files->dumpFile($this->project . '/public/fonts/open-sans-700.woff2', '');
+        $files->dumpFile($this->project . '/public/images/logo.svg', '<svg/>');
 
-        self::assertSame(['commerce', 'catalog', 'shop', 'picking'], array_keys($this->written()));
+        $command = $this->command();
+        $command->setInputs(['1', '', 'round', '', '']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
+
+        self::assertSame([
+            'brand' => [
+                'colors' => [
+                    'primary' => '#0077aa',
+                ],
+                'fonts' => [
+                    'open-sans' => [
+                        'family' => 'Open Sans',
+                        'regular' => '/fonts/open-sans-regular.woff2',
+                        'bold' => '/fonts/open-sans-700.woff2',
+                    ],
+                ],
+                'typography' => [
+                    'body' => 'open-sans',
+                    'heading' => 'open-sans',
+                ],
+                'radii' => [
+                    'small' => 10,
+                    'medium' => 20,
+                    'large' => 24,
+                ],
+                'logo' => [
+                    'path' => '/images/logo.svg',
+                ],
+            ],
+        ], $this->written());
     }
 
-    public function testAWarehouseWithPlacesNeedsTheCatalogue(): void
+    public function testABridgeIsOneOfTheModules(): void
     {
         $command = $this->command();
-        $command->setInputs(['own', 'none', 'places', 'no']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
-        self::assertSame(['forms', 'catalog', 'picking', 'warehouse'], array_keys($this->written()));
-
-        $command = $this->command();
-        self::assertSame(Command::INVALID, $command->execute([
-            '--warehouse' => 'places',
-        ]));
-        self::assertStringContainsString('--pim', $command->getDisplay());
-    }
-
-    public function testASiteThatOnlyShowsItsCatalogueHasNoForms(): void
-    {
-        $command = $this->command();
-        $command->setInputs(['own', 'none', 'none', 'no']);
-        self::assertSame(Command::SUCCESS, $command->execute([]));
+        $command->execute([
+            '--modules' => 'catalog,outside',
+        ]);
 
         self::assertSame([
             'forms' => [
                 'enabled' => false,
             ],
-            'catalog' => [
-                'enabled' => true,
-            ],
-        ], $this->written());
-        self::assertStringNotContainsString('take payments', $command->getDisplay());
-    }
-
-    public function testABridgeIsOneOfTheAnswers(): void
-    {
-        $command = $this->command();
-        $command->execute([
-            '--pim' => 'own',
-            '--shop' => 'outside',
-        ]);
-
-        self::assertSame([
             'catalog' => [
                 'enabled' => true,
                 'count_stock' => false,
@@ -158,19 +162,22 @@ final class InstallCommandTest extends TestCase
     {
         foreach ([
             [[
-                '--shop' => 'own',
-            ], 'choose where you keep your products'],
+                '--modules' => 'shop,outside',
+            ], 'do the same: choose one'],
             [[
-                '--pim' => 'own',
-                '--shop' => 'own',
-            ], 'add --payments'],
+                '--modules' => 'sylius',
+            ], 'account, outside, not "sylius"'],
             [[
-                '--no-forms' => true,
-                '--crm' => 'own',
-            ], 'leave out --no-forms'],
+                '--modules' => '',
+            ], 'Choose at least one module'],
             [[
-                '--shop' => 'sylius',
-            ], '--shop takes none, own, outside, not "sylius"'],
+                '--modules' => 'forms',
+                '--color' => 'blue',
+            ], 'blue'],
+            [[
+                '--modules' => 'forms',
+                '--logo' => '/logo.svg',
+            ], 'There is no file public/logo.svg'],
         ] as [$options, $message]) {
             $command = $this->command();
             self::assertSame(Command::INVALID, $command->execute($options));
@@ -179,14 +186,36 @@ final class InstallCommandTest extends TestCase
         self::assertDirectoryDoesNotExist($this->project . '/config');
     }
 
-    public function testAFileOfTheSiteStaysAndItIsAskedNothing(): void
+    public function testRunAgainItAddsAModuleAndKeepsTheRest(): void
+    {
+        $this->command()->execute([
+            '--modules' => 'catalog,forms',
+            '--color' => '#0f766e',
+        ]);
+        $command = $this->command([
+            'forms' => [
+                'enabled' => true,
+            ],
+            'catalog' => [
+                'enabled' => true,
+            ],
+            'brand' => [
+                'colors' => [
+                    'primary' => '#0f766e',
+                ],
+            ],
+        ] + self::OFF);
+        $command->setInputs(['7']);
+        self::assertSame(Command::SUCCESS, $command->execute([]), $command->getDisplay());
+
+        self::assertSame(['catalog', 'brand', 'crm'], array_keys($this->written()));
+        self::assertStringNotContainsString('Your house style', $command->getDisplay());
+    }
+
+    public function testAFileSomebodyEditedStays(): void
     {
         $own = "yiggle_hive:\n    catalog:\n        enabled: true\n";
         new Filesystem()->dumpFile($this->project . '/config/packages/hive.yaml', $own);
-
-        $command = $this->command();
-        self::assertSame(Command::SUCCESS, $command->execute([]));
-        self::assertStringNotContainsString('?', $command->getDisplay());
 
         $command = $this->command([
             'catalog' => [
@@ -194,8 +223,7 @@ final class InstallCommandTest extends TestCase
             ],
         ] + self::OFF);
         $command->execute([
-            '--pim' => 'own',
-            '--payments' => true,
+            '--modules' => 'catalog,commerce',
         ]);
         self::assertStringContainsString('config/packages/hive.yaml is yours', $command->getDisplay());
         self::assertStringContainsString("yiggle_hive:\n    commerce:\n        enabled: true\n", $command->getDisplay());
@@ -208,7 +236,7 @@ final class InstallCommandTest extends TestCase
         new Filesystem()->dumpFile($this->project . '/config/reference.php', "<?php\n// 'yiggle_hive'\n");
 
         $this->command()->execute([
-            '--payments' => true,
+            '--modules' => 'commerce',
         ]);
         self::assertSame([
             'commerce' => [
@@ -222,9 +250,13 @@ final class InstallCommandTest extends TestCase
         new Filesystem()->dumpFile($this->project . '/assets/admin/package.json', "{\n    \"dependencies\": {\n        \"react\": \"^17.0.0\"\n    }\n}\n");
         new Filesystem()->dumpFile($this->project . '/assets/admin/app.js', "// Yours\n");
         $files = fn (): array => array_map(fn (string $file): string => (string) file_get_contents($this->project . '/' . $file), [HostMessenger::FILE, HostAdminBuild::PACKAGE_FILE, HostAdminBuild::APP_FILE]);
-        $this->command()->execute([]);
+        $this->command()->execute([], [
+            'interactive' => false,
+        ]);
         [$messenger, $package, $app] = $written = $files();
-        $this->command()->execute([]);
+        $this->command()->execute([], [
+            'interactive' => false,
+        ]);
         self::assertSame($written, $files());
 
         $config = Yaml::parse($messenger)['framework']['messenger'];
@@ -271,13 +303,18 @@ final class InstallCommandTest extends TestCase
      */
     private function command(array $current = self::OFF): CommandTester
     {
-        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostInstaller($this->project), new HostConfiguration($this->project, $current), $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]))));
+        $configuration = new HostConfiguration($this->project, $current);
+
+        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
     }
 
-    private function written(): mixed
+    /**
+     * @return array<string, mixed>
+     */
+    private function written(): array
     {
         $config = Yaml::parseFile($this->project . '/' . HostConfiguration::FILE);
 
-        return \is_array($config) ? $config['yiggle_hive'] : null;
+        return \is_array($config) ? $config['yiggle_hive'] : [];
     }
 }

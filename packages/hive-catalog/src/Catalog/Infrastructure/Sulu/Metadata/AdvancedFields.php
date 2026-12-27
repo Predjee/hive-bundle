@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Catalog\Infrastructure\Sulu\Metadata;
 use Yiggle\Hive\Shared\Application\Admin\Metadata\AdminFormBuilder;
 
 /**
- * The code, shown once it exists and never changed, and the key in another system.
+ * What only a developer looks up: the code, and the key in another system. Neither is typed here, so an editor sees them only
+ * when there is something to see.
  *
  * @internal
  */
@@ -19,10 +20,12 @@ final class AdvancedFields
     {
     }
 
-    public static function add(AdminFormBuilder $form): void
+    public static function add(AdminFormBuilder $form, bool $hasCode = true): void
     {
-        $section = $form->section('advanced')->title(self::LABEL . 'advanced');
-        $section->text('code', self::LABEL . 'code')->readOnly()->colspan(6)->visibleIf('id != null')->help(self::LABEL . 'code_info');
-        $section->text('externalId', self::LABEL . 'external_id')->colspan(6)->help(self::LABEL . 'external_id_info');
+        $section = $form->section('advanced')->title(self::LABEL . 'advanced')->visibleIf($hasCode ? '!!code || !!externalId' : '!!externalId');
+        if ($hasCode) {
+            $section->text('code', self::LABEL . 'code')->readOnly()->colspan(6)->visibleIf('!!code')->help(self::LABEL . 'code_info');
+        }
+        $section->text('externalId', self::LABEL . 'external_id')->readOnly()->colspan(6)->visibleIf('!!externalId')->help(self::LABEL . 'external_id_info');
     }
 }

@@ -11,6 +11,9 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
+  colour, logo and fonts it finds in your site. Run it again to add a module.
+- **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.
 - **Each package brings its own texts**, as it does its code, tables and templates. Keys are the same, so your own translations keep working.
 - **An order goes out once.** Two editors, a double click or a picker beside the order screen can no longer make two parcels, two labels and two mails of one order. Two pickers
   cannot pack one box, and a round ends when the last box is closed, whoever closes it.

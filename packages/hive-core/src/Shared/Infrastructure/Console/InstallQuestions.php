@@ -5,26 +5,29 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Console;
 
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Yiggle\Hive\Shared\Application\Install\InstallBlock;
 use Yiggle\Hive\Shared\Application\Install\InstallChoiceInterface;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
+use Yiggle\Hive\Shared\Infrastructure\Install\HouseStyleAnswers;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
-use Yiggle\Hive\Shared\Infrastructure\Install\OwnChoice;
+use Yiggle\Hive\Shared\Infrastructure\Install\Module;
 
 /**
- * What the site uses, from the command's options or asked one by one.
+ * What the site uses and how it looks, from the command's options or asked.
  *
  * @internal
  */
 final readonly class InstallQuestions
 {
-    public const string PAYMENTS = 'payments';
-
-    public const string NO_FORMS = 'no-forms';
+    public const string MODULES = 'modules';
 
     public function __construct(
         private InstallChoices $choices,
+        private HouseStyleQuestions $style,
+        private HostConfiguration $configuration,
+        private TickList $list = new TickList(),
     ) {
     }
 
@@ -33,52 +36,27 @@ final readonly class InstallQuestions
      */
     public function fromOptions(InputInterface $input): ?InstallPlan
     {
-        $given = array_filter(InstallBlock::cases(), static fn (InstallBlock $block): bool => \is_string($input->getOption($block->value)));
-        $withoutForms = $input->getOption(self::NO_FORMS) === true;
-        if ($given === [] && ! $withoutForms && $input->getOption(self::PAYMENTS) !== true) {
-            return null;
-        }
-        $choices = array_map(fn (InstallBlock $block): InstallChoiceInterface => $this->choices->get($block, self::text($input, $block)), array_values($given));
+        $modules = $input->getOption(self::MODULES);
 
-        return InstallPlan::of($input->getOption(self::PAYMENTS) === true, $choices, ! $withoutForms);
-    }
-
-    public function ask(SymfonyStyle $io): InstallPlan
-    {
-        $io->section('What will this site use?');
-        $io->text('Each part can be switched on or off later too.');
-        $chosen = [$this->choose($io, InstallBlock::Pim)];
-        if ($chosen[0]->key() !== OwnChoice::NONE) {
-            $chosen[] = $this->choose($io, InstallBlock::Shop);
-        }
-        $ownShop = isset(end($chosen)->configuration()['shop']);
-        $chosen[] = $this->choose($io, InstallBlock::Warehouse, isset($chosen[0]->configuration()['catalog']) ? [] : [OwnChoice::PLACES]);
-        $hasMore = array_any($chosen, static fn (InstallChoiceInterface $choice): bool => $choice->key() !== OwnChoice::NONE);
-        if ($hasMore && ! $ownShop && ! $io->confirm('Will the site have forms, such as a contact form?')) {
-            return InstallPlan::of(false, $chosen, false);
-        }
-        $payments = $ownShop || $io->confirm('Do forms take payments, such as for a course or a ticket?', false);
-
-        $chosen[] = $this->choose($io, InstallBlock::Crm);
-
-        return InstallPlan::of($payments, $chosen);
+        return \is_string($modules) ? $this->choices->plan(array_values(array_filter(array_map(trim(...), explode(',', $modules)), static fn (string $key): bool => $key !== '')), $this->style->fromOptions($input)) : null;
     }
 
     /**
-     * @param list<string> $without answers that do not go with an earlier one
+     * What the site has already stays ticked, so running it again adds modules.
+     *
+     * @throws \InvalidArgumentException
      */
-    private function choose(SymfonyStyle $io, InstallBlock $block, array $without = []): InstallChoiceInterface
+    public function ask(InputInterface $input, OutputInterface $output): InstallPlan
     {
-        $labels = array_map(static fn (InstallChoiceInterface $choice): string => $choice->label(), array_diff_key($this->choices->for($block), array_flip($without)));
-        $key = $io->choice($block->question(), $labels, OwnChoice::NONE);
+        $io = new SymfonyStyle($input, $output);
+        $bridges = $this->choices->bridges();
+        $isNew = $this->configuration->file() === null;
+        $has = $isNew ? [] : $this->configuration->modules();
+        $labels = array_combine(array_column(Module::cases(), 'value'), array_map(static fn (Module $module): string => $module->label(), Module::cases()));
+        $needs = array_combine(array_keys($labels), array_map(static fn (Module $module): array => array_column($module->needs(), 'value'), Module::cases()));
+        $keys = $this->list->ask('Which modules would you like to install?', new Ticks([...$labels, ...array_map(static fn (InstallChoiceInterface $bridge): string => $bridge->label(), $bridges)], $needs, $isNew ? [Module::Forms->value] : $has, $has), $input, $output);
+        $output->writeln(['', '<fg=green>Composer gets what they need.</>']);
 
-        return $this->choices->get($block, \is_string($key) ? $key : OwnChoice::NONE);
-    }
-
-    private static function text(InputInterface $input, InstallBlock $block): string
-    {
-        $value = $input->getOption($block->value);
-
-        return \is_string($value) ? $value : '';
+        return $this->choices->plan($keys, $this->configuration->hasHouseStyle() ? new HouseStyleAnswers() : $this->style->ask($io));
     }
 }

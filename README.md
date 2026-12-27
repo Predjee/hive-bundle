@@ -167,8 +167,9 @@ explains why.
    bin/console yiggle:hive:install
    ```
 
-   It asks what your site will use, writes the configuration, and adds the routes, the Stimulus controllers, the queue for
-   background messages and the admin. In a script: `yiggle:hive:install --pim=own --shop=own --crm=account --payments`.
+   Tick the modules you want, choose your house style, and it gets the packages, writes the configuration, and adds the routes, the Stimulus
+   controllers, the queue for background messages and the admin. Run it again to add a module. In a script:
+   `yiggle:hive:install --modules=shop,account --color=#0f766e`.
 
 2. Create the tables:
 

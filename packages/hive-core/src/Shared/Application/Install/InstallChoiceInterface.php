@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Application\Install;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * One answer to a question of `yiggle:hive:install`, such as another PIM or shop your bridge connects. Autoconfigured
+ * One line in the list of `yiggle:hive:install`, such as another PIM or shop your bridge connects. Autoconfigured
  * services are tagged.
  *
  * @api
@@ -18,12 +18,12 @@ interface InstallChoiceInterface
     public function block(): InstallBlock;
 
     /**
-     * What is typed after the option, such as `akeneo` in `--pim=akeneo`.
+     * What is typed in a script, such as `akeneo` in `--modules=akeneo,shop`.
      */
     public function key(): string;
 
     /**
-     * What the question offers, in English like the bundle's other commands.
+     * What the list says, in English like the bundle's other commands.
      */
     public function label(): string;
 

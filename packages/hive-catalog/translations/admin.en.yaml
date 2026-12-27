@@ -321,7 +321,7 @@ yiggle_hive:
       code: 'Code'
       code_info: 'Fixed once saved; imports and templates use it.'
       external_id: 'External ID'
-      external_id_info: 'The key of this item in another system, for a later import.'
+      external_id_info: 'The key of this item in the system it comes from. That system fills it in.'
       filterable: 'Visitors can filter on it'
       filterable_info: 'Shown as a filter on the website and in the product list. For linked products visitors choose what they have, such as their car, and see what fits.'
       shown: 'Visitors see it'
