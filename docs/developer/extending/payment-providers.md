@@ -1,6 +1,7 @@
 # Payment providers
 
-> **Who is this for:** developers connecting a payment service provider other than Mollie.
+> **Who is this for:** developers connecting a payment service provider other than Mollie, which is built in, and Stripe, which is
+> [a package](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md).
 > **What you will know:** how to write and register a provider, which URLs it must use, and what the bundle guarantees around it.
 
 Payment providers exist only when Commerce is enabled (`commerce.enabled: true`). Editors pick an enabled provider
@@ -12,6 +13,8 @@ per form on the payment tab.
 | `Payment\Application\PaymentProviderInterface` | The contract: start an attempt, fetch its status. |
 | `Payment\Domain\Model\SubmissionPaymentInterface` | The attempt: amount, currency, submission, provider reference. |
 | `Payment\Domain\Model\PaymentStatus` | The status you map the provider's status to. |
+| `Payment\Application\PaymentNewsInterface` | Tell that a payment changed, from a webhook of your own. |
+| `Payment\Application\PaymentDescription` | What the customer reads at the provider: the form and the reference. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Signs the URL the visitor returns to. |
 
 ## 1. Generate the provider
@@ -117,6 +120,8 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
   id as `id` in the form body, the query or a JSON body. The bundle never trusts the request: it calls
   `fetchPayment()` and applies the result: a refund made in your dashboard is recorded, with a credit note when
   the form sends invoices.
+  A provider whose call looks different gets a route of your own under `/_hive/`: check its signature, find the
+  transaction id and pass it to `PaymentNewsInterface::about()`, which does the same. The Stripe package is an example.
 - **Return.** Send the visitor back to the signed URL from `buildSignedFinalUrl()`. The return page also calls
   `fetchPayment()`; URL parameters never mark a payment paid.
 

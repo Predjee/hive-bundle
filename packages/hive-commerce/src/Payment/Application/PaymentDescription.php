@@ -8,7 +8,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * @internal
+ * What the customer reads at the provider and on a bank statement.
+ *
+ * @api
  */
 final readonly class PaymentDescription
 {

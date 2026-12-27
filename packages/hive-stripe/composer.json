@@ -1,0 +1,29 @@
+{
+    "name": "yiggle/hive-stripe",
+    "type": "symfony-bundle",
+    "description": "Pay with Stripe in the forms and the shop of Yiggle Hive: cards, wallets, iDEAL, Bancontact, SEPA and what else your account has.",
+    "license": "MIT",
+    "keywords": [
+        "sulu",
+        "stripe",
+        "payments",
+        "yiggle-hive"
+    ],
+    "autoload": {
+        "psr-4": {
+            "Yiggle\\HiveStripe\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "psr/clock": "^1.0",
+        "symfony/cache-contracts": "^3.5",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-client-contracts": "^3.5",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "yiggle/hive-commerce": "^1.0@RC"
+    }
+}

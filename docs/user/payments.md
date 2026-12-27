@@ -37,7 +37,7 @@ a provider is added later; forms saved before 0.7 keep *themselves* until you ch
 *Customers* is marked *Needs attention* while the form lacks the VAT number or country field your answers need.
 
 - **Payment:** the fixed amount on top of the question prices (leave it empty when only the questions have a price),
-  *How do visitors pay?*, and with online payment *Pay through* (Mollie, or *Test payment* in debug mode). Below it
+  *How do visitors pay?*, and with online payment *Pay through* (Mollie, [Stripe](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md), or *Test payment* in debug mode). Below it
   the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.

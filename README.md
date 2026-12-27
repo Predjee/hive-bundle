@@ -18,7 +18,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | Block | Switch on with | Gives you |
 |-------|----------------|-----------|
 | **Forms** | always on | Multi-step forms, submissions, mails, webhooks |
-| **Money** | `commerce.enabled` | Prices, Mollie or payment afterwards, VAT, discount codes, invoices, refunds |
+| **Money** | `commerce.enabled` | Prices, Mollie, Stripe or payment afterwards, VAT, discount codes, invoices, refunds |
 | **Catalogue** | `catalog.enabled` | Products with variants, categories, stock, search and filters |
 | **Shop** | `shop.enabled`, with the two above | Prices per product, a cart, a checkout, delivery, orders and withdrawals |
 | **Order picking** | `picking.enabled` | Rounds past the shelves for several orders at once, of this shop or another |
@@ -72,7 +72,7 @@ changes only come in a major release and are listed in
   once, stock, a live preview while editing, search engine texts, and product, category and search pages in your
   house style, with fast search (also on article numbers) and filters, products that belong
   together, and *what fits my car, printer or machine*. See the [examples](https://github.com/Predjee/hive-bundle/blob/main/docs/user/catalog/examples.md). Off unless `catalog.enabled` is set, and complete without forms or a shop.
-- **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, revenue and VAT per period, country and rate, Mollie built in, retry and
+- **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, revenue and VAT per period, country and rate, Mollie built in and Stripe as a package, retry and
   reminder mails, all under one *Sales* menu, with the business settings and the invoice layout under *Hive settings*. Off unless
   `commerce.enabled` is set.
 - **Shop (optional):** a price per product and variant, prices for a group of customers and for who orders more at once, promotions such as 3 for 2 without a code, the old price struck through beside every lower one, sales that begin and end by themselves with the lowest price of the last 30 days beside them, a
@@ -105,6 +105,8 @@ changes only come in a major release and are listed in
   ([Orders, stock and prices of another system](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/orders-elsewhere.md)).
   WooCommerce is ready-made: `composer require yiggle/hive-woocommerce`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md)).
+  Payments through Stripe instead of Mollie: `composer require yiggle/hive-stripe`
+  ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md)).
   Sendcloud makes the shipping labels of PostNL, DHL, DPD, UPS and more: `composer require yiggle/hive-sendcloud`
   ([README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md)), and
   [another carrier](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/extending/shipping-services.md) is one class.

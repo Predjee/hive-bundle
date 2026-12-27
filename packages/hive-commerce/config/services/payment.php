@@ -18,9 +18,11 @@ use Yiggle\Hive\Payment\Application\PayAgainInterface;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Application\PaymentInitiator;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Application\PaymentNewsInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
+use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
@@ -97,6 +99,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->set(PaymentProviderRegistry::class)->public();
 
+    $services->alias(PaymentNewsInterface::class, PaymentStatusProcessor::class);
     $services->alias(PayAgainInterface::class, PayAgain::class);
     $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
     $services->alias(FormPaymentProfileInterface::class, FormPaymentProfile::class);

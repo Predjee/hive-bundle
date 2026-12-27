@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Pay with Stripe**, beside Mollie or instead of it: `composer require yiggle/hive-stripe`. Cards, wallets, iDEAL, Bancontact, SEPA and what else your account has, with
+  refunds from the order, chargebacks and *try again* for who goes back. A provider whose webhook looks different can now say so with `PaymentNewsInterface`.
 - **Only the packages you use.** Every part is a composer package of its own: `yiggle/hive-core` with `-forms`, `-commerce`, `-catalog`, `-shop`, `-picking`, `-warehouse`, `-crm` or
   `-account`. `yiggle:hive:install` asks what the site will do and gets them. `yiggle/hive-bundle` is still all of them at once.
 - **Only the tables you use.** A site with forms has no tables of a shop. Switch a part on later and `doctrine:migrations:migrate` makes them; switch it off and they

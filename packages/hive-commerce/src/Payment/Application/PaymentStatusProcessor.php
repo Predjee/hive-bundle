@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  *
  * @internal
  */
-final readonly class PaymentStatusProcessor
+final readonly class PaymentStatusProcessor implements PaymentNewsInterface
 {
     public function __construct(
         private SubmissionRepositoryInterface $submissions,
@@ -26,6 +26,12 @@ final readonly class PaymentStatusProcessor
         private OrderPayments $orders,
         private ClockInterface $clock = new NativeClock(),
     ) {
+    }
+
+    #[\Override]
+    public function about(string $provider, string $transactionId): void
+    {
+        $this->processByTransactionId($provider, $transactionId);
     }
 
     /**

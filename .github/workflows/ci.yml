@@ -209,6 +209,25 @@ jobs:
         run: |
           eval "$(sh packages/hive-woocommerce/tests/woocommerce.sh)"
           vendor/bin/phpunit --group woocommerce --fail-on-skipped
+
+  stripe:
+    name: Stripe bridge (against stripe-mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Run the bridge against it
+        run: |
+          docker run -d -p 12111:12111 stripe/stripe-mock
+          curl -s --retry 10 --retry-delay 1 --retry-all-errors http://localhost:12111 >/dev/null
+          HIVE_TEST_STRIPE_URL=http://localhost:12111 vendor/bin/phpunit --group stripe --fail-on-skipped
   bc-check:
     name: Backward compatibility (@api since the last release)
     runs-on: ubuntu-latest
