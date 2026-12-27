@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addStep, canRemoveStep, load, moveStep, removeStep, save, selectedStep, selectStep, stepDeleteImpact, updateStep,
-} from '../../assets/admin/form/builder/builderState.js';
-import { uuidV7 } from '../../assets/admin/form/builder/uuid.js';
+} from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
+import { uuidV7 } from '../../packages/hive-core/assets/admin/form/builder/uuid.js';
 import { roundTripFixtures } from './support/roundTrip.mjs';
 
 const rule = (step, name) => ({ field: { step, name }, operator: 'is_filled', value: null });

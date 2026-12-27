@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { updateField } from '../../assets/admin/form/builder/builderFields.js';
-import { load, save, selectField, selectStep } from '../../assets/admin/form/builder/builderState.js';
+import { updateField } from '../../packages/hive-core/assets/admin/form/builder/builderFields.js';
+import { load, save, selectField, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
 import { assertRoundTrip, roundTripFixtures } from './support/roundTrip.mjs';
 
 test('the builder returns every form unchanged on load → save', () => {

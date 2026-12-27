@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { badgeOf, statusKinds, UNKNOWN_LABEL } from '../../assets/admin/shared/ui/statusBadges.js';
+import { badgeOf, statusKinds, UNKNOWN_LABEL } from '../../packages/hive-core/assets/admin/shared/ui/statusBadges.js';
 
 const TONES = ['neutral', 'warning', 'success', 'danger'];
 
@@ -9,7 +9,7 @@ const TONES = ['neutral', 'warning', 'success', 'danger'];
 function keysOf(file) {
   const keys = new Set();
   const path = [];
-  for (const line of readFileSync(new URL(`../../translations/${file}`, import.meta.url), 'utf8').split('\n')) {
+  for (const line of readFileSync(new URL(`../../packages/hive-core/translations/${file}`, import.meta.url), 'utf8').split('\n')) {
     const match = /^( *)([\w-]+):(.*)$/.exec(line);
     if (!match) {
       continue;

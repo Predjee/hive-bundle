@@ -15,7 +15,7 @@ final class BrandTokensTest extends TestCase
 {
     public function testEveryColourIsAPropertyOfTheFormStylesheetWithTheDefaultValue(): void
     {
-        $css = (string) file_get_contents(__DIR__ . '/../../../../../assets/styles/hive.css');
+        $css = (string) file_get_contents(__DIR__ . '/../../../../../packages/hive-core/assets/styles/hive.css');
 
         foreach (BrandColorRole::cases() as $role) {
             self::assertMatchesRegularExpression(

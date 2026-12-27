@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
 use Rector\Renaming\ValueObject\RenameProperty;
+use Symfony\Component\Finder\Finder;
 
 /*
  * Renames the class and property names from before Yiggle Hive in a host, once, when upgrading to 0.6: add this set to the host's
@@ -60,15 +61,9 @@ return static function (RectorConfig $rectorConfig): void {
         'Yiggle\\FormWizardBundle\\Submission\\Domain\\Model\\WizardSubmission' => 'Yiggle\\Hive\\Submission\\Domain\\Model\\Submission',
     ];
 
-    $src = \dirname(__DIR__) . '/src';
     $renames = [];
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS));
-    foreach ($files as $file) {
-        if (! $file instanceof SplFileInfo || $file->getExtension() !== 'php' || ! ctype_upper($file->getFilename()[0])) {
-            continue;
-        }
-
-        $path = str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), \strlen($src) + 1));
+    foreach (Finder::create()->files()->in(glob(\dirname(__DIR__) . '/packages/*/src') ?: [])->name('/^[A-Z].*\.php$/') as $file) {
+        $path = str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
         $renames[$oldPrefix . $path] = $newPrefix . $path;
     }
 

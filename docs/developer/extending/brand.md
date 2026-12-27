@@ -13,7 +13,7 @@
 One brand styles the form, its mails and its invoices. Each source lays its values over the ones before it, a later
 one winning:
 
-1. The bundle's defaults, the values of `assets/styles/hive.css`.
+1. The bundle's defaults, the values of `packages/hive-core/assets/styles/hive.css`.
 2. `yiggle_hive.brand` in the configuration (see [Configuration](../../user/configuration.md#house-style)).
 3. The providers, from the lowest tag priority to the highest.
 4. The *House style* screen, where an editor changes what they may (permission `yiggle.hive.brand`).

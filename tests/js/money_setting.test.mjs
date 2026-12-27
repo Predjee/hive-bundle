@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { currencyPath, moneyFormat, storedAmount } from '../../assets/admin/form/builder/moneyFormat.js';
+import { currencyPath, moneyFormat, storedAmount } from '../../packages/hive-core/assets/admin/form/builder/moneyFormat.js';
 
 
 test('a settings screen takes the currency from the field it names and the locale of the admin', () => {

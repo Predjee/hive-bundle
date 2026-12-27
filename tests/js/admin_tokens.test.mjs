@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { avatarColors, color, textOn } from '../../assets/admin/shared/ui/tokens.js';
+import { avatarColors, color, textOn } from '../../packages/hive-core/assets/admin/shared/ui/tokens.js';
 
 const AA = 4.5;
 
@@ -43,7 +43,7 @@ test('pairs name existing colours', () => {
 
 // The styles read tokens.scss; tokens.js keeps the colours an SVG fill and the contrast check need.
 test('the SCSS colours are the colours of tokens.js', () => {
-    const scss = Object.fromEntries([...readFileSync(new URL('../../assets/admin/shared/ui/tokens.scss', import.meta.url), 'utf8')
+    const scss = Object.fromEntries([...readFileSync(new URL('../../packages/hive-core/assets/admin/shared/ui/tokens.scss', import.meta.url), 'utf8')
         .matchAll(/^\$([\w-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value.trim()]));
     const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
     const expected = {

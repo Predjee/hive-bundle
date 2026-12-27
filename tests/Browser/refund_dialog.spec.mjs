@@ -7,7 +7,7 @@ import { adminModule, expectAccessible } from './support.mjs';
 // UI kit straight from assets/, Sulu's translate as a shim and the refund endpoints answered by the test. No Sulu
 // project needed, so it runs wherever Playwright runs.
 const ORIGIN = 'http://hive-fixture.test';
-const ADMIN = new URL('../../assets/admin/', import.meta.url);
+const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
 const ENDPOINT = '/admin/api/hive/submissions/sub-1/refund';
 const require = createRequire(import.meta.url);
 

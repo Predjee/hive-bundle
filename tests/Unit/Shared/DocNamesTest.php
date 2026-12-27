@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * CHANGELOG and UPGRADE.md are left out: they name what a release removed.
@@ -120,12 +122,8 @@ final class DocNamesTest extends TestCase
         }
 
         $byShort = [];
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::ROOT . '/src'));
-        foreach ($iterator as $file) {
-            if (! $file instanceof \SplFileInfo || $file->getExtension() !== 'php') {
-                continue;
-            }
-            $relative = substr($file->getPathname(), \strlen(self::ROOT . '/src/'), -4);
+        foreach (new Finder()->files()->in(Packages::in('src'))->name('*.php') as $file) {
+            $relative = substr($file->getRelativePathname(), 0, -4);
             $byShort[$file->getBasename('.php')][] = self::NAMESPACE . str_replace('/', '\\', $relative);
         }
 

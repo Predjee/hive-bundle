@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addedColumns, addedValueOf, axisText, countsStock, isSourced, stockOf, variantName, withChange } from '../../assets/admin/catalog/variants/variantTableModel.js';
+import { addedColumns, addedValueOf, axisText, countsStock, isSourced, stockOf, variantName, withChange } from '../../packages/hive-core/assets/admin/catalog/variants/variantTableModel.js';
 
 const form = {
   value_colour: { options: { values: { value: [{ name: 'r', title: 'Red' }, { name: 'b', title: 'Blue' }] } } },

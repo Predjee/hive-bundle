@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import {
   addBlock, canRemove, changeSetting, isChanged, layoutViolations, missingRequiredBlocks,
   moveBlock, moveWithinZone, paletteBlocks, placementViolation, previewChoices, removeBlock, textIn, violationsByPath, withText,
-} from '../../assets/admin/invoicing/layout/invoiceLayoutState.js';
+} from '../../packages/hive-core/assets/admin/invoicing/layout/invoiceLayoutState.js';
 
 const catalog = {
   blocks: [

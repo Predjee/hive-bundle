@@ -46,7 +46,7 @@ final class HostInstallerTest extends TestCase
         self::assertSame([
             'enabled' => true,
             'fetch' => 'lazy',
-        ], $this->controllersJson()['controllers']['@yiggle/hive-bundle']['condition']);
+        ], $this->controllersJson()['controllers']['@yiggle/hive-core']['condition']);
         self::assertStringContainsString('"entrypoints": []', $controllers);
 
         self::assertStringStartsWith('Imported in', $installer->routes(install: true)->message);
@@ -88,8 +88,8 @@ final class HostInstallerTest extends TestCase
         self::assertSame([
             'enabled' => false,
             'fetch' => 'lazy',
-        ], $controllers['@yiggle/hive-bundle']['captcha']);
-        self::assertArrayHasKey('condition', $controllers['@yiggle/hive-bundle']);
+        ], $controllers['@yiggle/hive-core']['captcha']);
+        self::assertArrayHasKey('condition', $controllers['@yiggle/hive-core']);
         self::assertArrayHasKey('@symfony/ux-turbo', $controllers);
     }
 
@@ -106,7 +106,7 @@ final class HostInstallerTest extends TestCase
     {
         $core = $this->project . '/core';
         new Filesystem()->dumpFile($core . '/composer.json', '{"name": "yiggle/hive-core"}');
-        new Filesystem()->dumpFile($core . '/assets/package.json', (string) file_get_contents(__DIR__ . '/../../../../../assets/package.json'));
+        new Filesystem()->dumpFile($core . '/assets/package.json', (string) file_get_contents(__DIR__ . '/../../../../../packages/hive-core/assets/package.json'));
         new Filesystem()->dumpFile($this->project . '/' . HostInstaller::CONTROLLERS_FILE, '{"controllers": {"@yiggle/hive-bundle": {"captcha": {"enabled": false, "fetch": "lazy"}}}}');
         new Filesystem()->dumpFile($this->project . '/' . HostAdminBuild::PACKAGE_FILE, '{"dependencies": {"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"}}');
         new Filesystem()->dumpFile($this->project . '/' . HostAdminBuild::APP_FILE, "import '@yiggle/hive-bundle';\n");

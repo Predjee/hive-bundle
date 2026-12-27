@@ -160,7 +160,7 @@ The installer added the bundle's admin code as a package of the Sulu admin build
 // assets/admin/package.json
 {
     "dependencies": {
-        "@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"
+        "@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-core/assets/admin/"
     }
 }
 ```
@@ -197,7 +197,7 @@ them to `assets/controllers.json`, keeping any setting you changed; the result l
 ```json
 {
     "controllers": {
-        "@yiggle/hive-bundle": {
+        "@yiggle/hive-core": {
             "condition": { "enabled": true, "fetch": "lazy" },
             "field-validation": { "enabled": true, "fetch": "lazy" },
             "frame-exit": { "enabled": true, "fetch": "lazy" },

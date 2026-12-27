@@ -1,6 +1,6 @@
 name: Packages
 
-# Writes every part of the bundle to its own repository, with the tag of the release (docs/adr/087).
+# Copies every package to its own repository, as Composer reads one package per repository, with the tag of the release (docs/adr/087).
 on:
   push:
     tags: ['v*']
@@ -19,19 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          coverage: none
-          tools: composer:v2
-
-      - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
-
-      - name: Write them
-        run: php tools/packages/build.php "$RUNNER_TEMP/packages"
-
       - name: Push each to its repository
         run: |
           if [ -z "$PACKAGES_TOKEN" ]; then
@@ -42,7 +29,7 @@ jobs:
           git config --global user.email 'actions@users.noreply.github.com'
           git config --global credential.helper store
           printf 'https://x-access-token:%s@github.com\n' "$PACKAGES_TOKEN" > ~/.git-credentials
-          for package in "$RUNNER_TEMP"/packages/*; do
+          for package in packages/*; do
             name=$(basename "$package")
             clone="$RUNNER_TEMP/clones/$name"
             git clone --quiet "https://github.com/$OWNER/$name.git" "$clone"

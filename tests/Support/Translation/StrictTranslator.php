@@ -47,7 +47,7 @@ final class StrictTranslator implements TranslatorInterface, TranslatorBagInterf
         $translator->addLoader('yaml', new YamlFileLoader());
         foreach (self::DOMAINS as $domain) {
             foreach (self::LOCALES as $translationLocale) {
-                $translator->addResource('yaml', \dirname(__DIR__, 3) . '/translations/' . $domain . '.' . $translationLocale . '.yaml', $translationLocale, $domain);
+                $translator->addResource('yaml', \dirname(__DIR__, 3) . '/packages/hive-core/translations/' . $domain . '.' . $translationLocale . '.yaml', $translationLocale, $domain);
             }
         }
 

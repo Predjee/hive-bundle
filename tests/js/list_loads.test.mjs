@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadFailure, watchLoad, watchingStrategy } from '../../assets/admin/shared/listLoads.js';
+import { loadFailure, watchLoad, watchingStrategy } from '../../packages/hive-core/assets/admin/shared/listLoads.js';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 

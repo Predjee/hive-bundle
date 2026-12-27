@@ -8,7 +8,7 @@ import {
   privacySummary,
   registeringNotes,
   retentionMonths,
-} from '../../assets/admin/form/settings/formSettingsExtensions.js';
+} from '../../packages/hive-core/assets/admin/form/settings/formSettingsExtensions.js';
 
 // The parameters mirror FormAfterSendingSection, FormPrivacySection and FormAdvancedSection::summary().
 

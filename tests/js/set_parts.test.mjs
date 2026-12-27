@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { partsOf, textOf, withPart, withUnits } from '../../assets/admin/catalog/fields/setPartsText.js';
+import { partsOf, textOf, withPart, withUnits } from '../../packages/hive-core/assets/admin/catalog/fields/setPartsText.js';
 
 test('a line without a number is one of it', () => {
   assert.deepEqual(partsOf('2 x MUG-1\n\nTEA; 3× X-1'), [{ units: 2, sku: 'MUG-1' }, { units: 1, sku: 'TEA' }, { units: 3, sku: 'X-1' }]);

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * A comment never sends the reader to a decision record or a ticket; tickets are local-only, so no tracked file names
@@ -20,7 +21,7 @@ final class CommentReferencesTest extends TestCase
 
     private const string TICKET = '/\b(?:YH|FW)-\d{3,4}[a-z]?\b|docs\/tickets/';
 
-    private const array CODE = ['src', 'assets', 'config', 'templates', 'tests', 'migrations'];
+    private const array CODE = ['src', 'assets', 'config', 'templates', 'migrations'];
 
     /**
      * Released migrations are never edited, so their comments stay as shipped.
@@ -32,7 +33,7 @@ final class CommentReferencesTest extends TestCase
     public function testNoCommentPointsToADecisionRecordOrTicket(): void
     {
         $found = [];
-        $finder = new Finder()->files()->in(array_map(static fn (string $dir): string => self::ROOT . '/' . $dir, self::CODE))
+        $finder = new Finder()->files()->in([self::ROOT . '/tests', ...Packages::in(...self::CODE)])
             ->name(['*.php', '*.js', '*.mjs', '*.css', '*.twig'])
             ->exclude(['node_modules', 'Fixtures/Migration'])
             ->notPath('Unit/Shared/CommentReferencesTest.php');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canNeverMatch, earlierSources, locate, operatorName, optionsOf, ruleIssue } from '../../assets/admin/form/conditionSources.js';
+import { canNeverMatch, earlierSources, locate, operatorName, optionsOf, ruleIssue } from '../../packages/hive-core/assets/admin/form/conditionSources.js';
 
 const steps = [
   { id: 'one', title: 'Contact', fields: [{ name: 'kind', label: 'Kind of request', type: 'choice_with_price', options: [{ label: 'Quote', value: 'quote' }] }, { name: 'email', label: 'Email', type: 'email' }] },

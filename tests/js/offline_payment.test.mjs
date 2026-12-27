@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dateOfDay, isoDay, isReceivableDay } from '../../assets/admin/ordering/offlinePayment/receivedDay.js';
+import { dateOfDay, isoDay, isReceivableDay } from '../../packages/hive-core/assets/admin/ordering/offlinePayment/receivedDay.js';
 
 test('a day reads and writes in the editor\'s own calendar', () => {
   assert.equal(isoDay(new Date(2026, 0, 5, 23, 30)), '2026-01-05');

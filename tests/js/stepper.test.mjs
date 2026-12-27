@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { laterStepVisibility } from '../../assets/controllers/submission/stepper.js';
+import { laterStepVisibility } from '../../packages/hive-core/assets/controllers/submission/stepper.js';
 
 const rule = (step, name, operator, value) => ({ field: { step, name }, operator, ...(value === undefined ? {} : { value }) });
 const step = (uuid, rules, external = {}) => ({ uuid, conditions: { match: 'all', rules, external } });

@@ -1,0 +1,35 @@
+{
+    "name": "yiggle/hive-warehouse",
+    "type": "library",
+    "description": "A warehouse for Sulu 3: what lies on which shelf, what came in, moved and went out.",
+    "license": "MIT",
+    "homepage": "https://github.com/Predjee/hive-bundle",
+    "support": {
+        "issues": "https://github.com/Predjee/hive-bundle/issues",
+        "source": "https://github.com/Predjee/hive-bundle",
+        "docs": "https://github.com/Predjee/hive-bundle/blob/main/docs/README.md"
+    },
+    "autoload": {
+        "psr-4": {
+            "Yiggle\\Hive\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "doctrine/dbal": "^4.5",
+        "doctrine/orm": "^3.4",
+        "sulu/sulu": "^3.0",
+        "psr/clock": "^1.0",
+        "twig/twig": "^3.12",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/messenger": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/uid": "^7.4 || ^8.0",
+        "yiggle/hive-core": "self.version",
+        "yiggle/hive-catalog": "self.version"
+    }
+}

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { minorUnits } from '../../assets/admin/shared/ui/money.js';
+import { minorUnits } from '../../packages/hive-core/assets/admin/shared/ui/money.js';
 import {
   amountLimit, confirmation, DIFFERENCE, entryMode, entryRequest, PAY_BACK, paysInFull, RECEIVE,
-} from '../../assets/admin/ordering/offlinePayment/paymentEntry.js';
+} from '../../packages/hive-core/assets/admin/ordering/offlinePayment/paymentEntry.js';
 
 const open = (amount, actions = {}) => ({ open: amount, actions: { settleDifference: false, payBack: false, ...actions } });
 

@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Slice\Slice;
 use Yiggle\Hive\Slice\Slices;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * A slice can become a package of its own: what it uses is in itself, in what it needs, or asked for only when it is there.
@@ -78,7 +79,7 @@ final class SlicesTest extends TestCase
                 $owner[$context] = $key;
             }
         }
-        self::assertSame([], array_diff(array_map(lcfirst(...), self::directories('/src')), array_keys($owner), ['slice']), 'A context belongs to no slice.');
+        self::assertSame([], array_diff(array_map(lcfirst(...), self::directories('src')), array_keys($owner), ['slice']), 'A context belongs to no slice.');
 
         $wrong = [];
         foreach (self::sources() as $file => $text) {
@@ -157,8 +158,8 @@ final class SlicesTest extends TestCase
      */
     private static function sources(): iterable
     {
-        foreach (Finder::create()->files()->in([self::ROOT . '/src', self::ROOT . '/templates', self::ROOT . '/assets/admin', self::ROOT . '/config/services', self::ROOT . '/config/prepend'])->name(['*.php', '*.twig', '*.js']) as $file) {
-            yield str_replace(realpath(self::ROOT) . '/', '', (string) $file->getRealPath()) => $file->getContents();
+        foreach (Finder::create()->files()->in(Packages::in('src', 'templates', 'assets/admin', 'config/services', 'config/prepend'))->name(['*.php', '*.twig', '*.js']) as $file) {
+            yield Packages::relative((string) $file->getRealPath()) => $file->getContents();
         }
     }
 
@@ -172,6 +173,6 @@ final class SlicesTest extends TestCase
      */
     private static function directories(string $path): array
     {
-        return array_values(array_map(static fn (\SplFileInfo $directory): string => $directory->getFilename(), iterator_to_array(Finder::create()->directories()->depth(0)->in(self::ROOT . $path), false)));
+        return array_values(array_map(static fn (\SplFileInfo $directory): string => $directory->getFilename(), iterator_to_array(Finder::create()->directories()->depth(0)->in(Packages::in($path)), false)));
     }
 }

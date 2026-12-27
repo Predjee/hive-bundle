@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting from the contracts
@@ -18,7 +19,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
  */
 final class SkeletonTemplateTest extends TestCase
 {
-    private const string SKELETON = __DIR__ . '/../../../../../config/skeleton/';
+    private const string SKELETON = 'config/skeleton/';
 
     private const string NAMESPACE = 'Yiggle\\Hive\\Tests\\Generated';
 
@@ -114,7 +115,7 @@ final class SkeletonTemplateTest extends TestCase
         (static function (string $__template, array $__variables): void {
             extract($__variables);
             require $__template;
-        })(self::SKELETON . $template, $variables);
+        })(Packages::path(self::SKELETON . $template), $variables);
 
         return (string) ob_get_clean();
     }

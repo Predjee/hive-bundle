@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
     buttonClasses, classNames, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex, viewMenuLabel,
-} from '../../assets/admin/shared/ui/components.js';
-import { ICONS } from '../../assets/admin/shared/ui/icons.js';
-import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared/ui/selectOptions.js';
+} from '../../packages/hive-core/assets/admin/shared/ui/components.js';
+import { ICONS } from '../../packages/hive-core/assets/admin/shared/ui/icons.js';
+import { keyOfValue, selectEntries, valueOfKey } from '../../packages/hive-core/assets/admin/shared/ui/selectOptions.js';
 
 test('a button is a secondary pill unless told otherwise', () => {
     assert.deepEqual(buttonClasses(), ['button', 'secondary']);
@@ -103,7 +103,7 @@ test('the view menu button names the active view with its count', () => {
 });
 
 test('a creatable choice offers what matches, then a new one when no option has that name', async () => {
-    const { chosenOf, itemsFor, labelOf, withChosen, withoutChosen } = await import('../../assets/admin/shared/ui/creatableChoiceState.js');
+    const { chosenOf, itemsFor, labelOf, withChosen, withoutChosen } = await import('../../packages/hive-core/assets/admin/shared/ui/creatableChoiceState.js');
     const options = [{ value: 'r', label: 'Red' }, { value: 'b', label: 'Blue' }, { value: 'rb', label: 'Red brown' }];
 
     assert.deepEqual(itemsFor(options, [], 'red', true).map((item) => item.option?.value ?? `new:${item.text}`), ['r', 'rb']);

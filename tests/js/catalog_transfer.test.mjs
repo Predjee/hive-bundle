@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { columnChoices, exportUrl, mappedCount, remap } from '../../assets/admin/catalog/transfer/transferModel.js';
+import { columnChoices, exportUrl, mappedCount, remap } from '../../packages/hive-core/assets/admin/catalog/transfer/transferModel.js';
 
 test('a file column can be left out or fill one catalogue column', () => {
   assert.deepEqual(columnChoices([{ key: 'sku', label: 'Article number' }], 'Leave out'), [

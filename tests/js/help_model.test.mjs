@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { factsOf, helpUrl, helpViewOf, introOf, outlineOf, topicsOf } from '../../assets/admin/shared/help/helpModel.js';
+import { factsOf, helpUrl, helpViewOf, introOf, outlineOf, topicsOf } from '../../packages/hive-core/assets/admin/shared/help/helpModel.js';
 
 test('the help of a screen is asked with the id it was opened for', () => {
   assert.equal(helpUrl('yiggle_hive.form_edit.details', { id: 'a b' }), '/admin/api/hive/help/yiggle_hive.form_edit.details?id=a%20b');

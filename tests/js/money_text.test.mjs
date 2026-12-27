@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   amountText, currencyAffix, decimalString, formatDecimalMoney, formatMoney, parseAmount,
-} from '../../assets/admin/shared/ui/money.js';
+} from '../../packages/hive-core/assets/admin/shared/ui/money.js';
 
 // Intl separates the symbol with a no-break space; compare on plain spaces.
 const plain = (value) => value?.replace(/[  ]/g, ' ');

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // Sulu ships mobx-react 5: observer() turns a function component into a class and calls it as render, where hooks
 // throw "Invalid hook call". A component with hooks is rendered by a hook-free observer shell instead.
-const ADMIN = new URL('../../assets/admin/', import.meta.url);
+const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
 const HOOK = /\buse(?:State|Effect|LayoutEffect|Ref|Callback|Memo|Reducer|Context)\s*\(/;
 
 const hookComponents = (source) => {

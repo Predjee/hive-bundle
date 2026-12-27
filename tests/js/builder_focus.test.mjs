@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { focusId, focusMarked, itemKey, moveButtonAfter, positionAfterDelete } from '../../assets/admin/form/builder/builderFocus.js';
+import { focusId, focusMarked, itemKey, moveButtonAfter, positionAfterDelete } from '../../packages/hive-core/assets/admin/form/builder/builderFocus.js';
 
 test('the key of an item is its uuid, or its position without one', () => {
   assert.equal(itemKey({ id: 'step-a' }, 3), 'step-a');

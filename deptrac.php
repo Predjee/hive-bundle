@@ -196,7 +196,7 @@ return static function (DeptracConfig $config): void {
     $contextLayers = array_merge(...array_map(array_values(...), array_values($layers)));
     $rulesets[] = Ruleset::forLayer($bundle)->accesses(...[...$contextLayers, $euVat, $euVatInfrastructure, ...$vendorLayers]);
 
-    $config->paths('./src');
+    $config->paths(...array_map(static fn (string $slice): string => './packages/hive-' . $slice . '/src', ['core', 'forms', 'commerce', 'catalog', 'shop', 'picking', 'warehouse', 'crm', 'account']));
     // DeptracRulesTest adds classes that break the rules, to prove they are caught.
     if (getenv('HIVE_DEPTRAC_FIXTURES') === '1') {
         $config->paths('./tests/Fixtures/Deptrac');

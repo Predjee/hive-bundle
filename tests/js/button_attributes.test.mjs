@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buttonAttributes } from '../../assets/admin/shared/ui/buttonAttributes.js';
+import { buttonAttributes } from '../../packages/hive-core/assets/admin/shared/ui/buttonAttributes.js';
 
 const element = () => {
   const attributes = new Map();

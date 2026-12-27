@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readJson, RequestError } from '../../assets/admin/shared/request.js';
+import { readJson, RequestError } from '../../packages/hive-core/assets/admin/shared/request.js';
 
 const answer = (status, body) => new Response(body === undefined ? 'not json' : JSON.stringify(body), { status });
 

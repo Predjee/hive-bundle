@@ -45,7 +45,7 @@ final class PlainSymfonyHostFunctionalTest extends TestCase
     {
         $directories = $this->migrationDirectories(new PlainSymfonyTestKernel());
 
-        self::assertSame(realpath(\dirname(__DIR__, 3) . '/migrations'), realpath($directories[self::MIGRATIONS_NAMESPACE]));
+        self::assertSame(realpath(\dirname(__DIR__, 3) . '/packages/hive-core/migrations'), realpath($directories[self::MIGRATIONS_NAMESPACE]));
     }
 
     public function testAHostMappingForTheNamespaceWins(): void

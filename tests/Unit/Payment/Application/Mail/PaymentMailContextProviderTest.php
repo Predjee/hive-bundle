@@ -33,7 +33,7 @@ final class PaymentMailContextProviderTest extends TestCase
 
         $translator = new Translator('nl');
         $translator->addLoader('yaml', new YamlFileLoader());
-        $translator->addResource('yaml', \dirname(__DIR__, 5) . '/translations/yiggle_hive.nl.yaml', 'nl', 'yiggle_hive');
+        $translator->addResource('yaml', \dirname(__DIR__, 5) . '/packages/hive-core/translations/yiggle_hive.nl.yaml', 'nl', 'yiggle_hive');
         $provider = new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), PaymentProfiles::charges($settings), $translator);
 
         self::assertSame([

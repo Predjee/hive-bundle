@@ -1,0 +1,86 @@
+{
+    "name": "yiggle/hive-core",
+    "type": "symfony-bundle",
+    "description": "What every part of Yiggle Hive for Sulu 3 stands on: the house style, the admin, the queue, checks and the installer.",
+    "license": "MIT",
+    "homepage": "https://github.com/Predjee/hive-bundle",
+    "support": {
+        "issues": "https://github.com/Predjee/hive-bundle/issues",
+        "source": "https://github.com/Predjee/hive-bundle",
+        "docs": "https://github.com/Predjee/hive-bundle/blob/main/docs/README.md"
+    },
+    "autoload": {
+        "psr-4": {
+            "Yiggle\\Hive\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "doctrine/dbal": "^4.5",
+        "doctrine/doctrine-bundle": "^2.19 || ^3.0",
+        "doctrine/orm": "^3.4",
+        "phpdocumentor/type-resolver": "^1.7 || ^2.0",
+        "phpstan/phpdoc-parser": "^2.3",
+        "sulu/messenger": "^0.2 || ^1.0",
+        "sulu/sulu": "^3.0",
+        "symfony/mailer": "^7.4 || ^8.0",
+        "symfony/mime": "^7.4 || ^8.0",
+        "symfony/security-csrf": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "symfony/translation": "^7.4 || ^8.0",
+        "symfony/validator": "^7.4 || ^8.0",
+        "symfony/stimulus-bundle": "^2.32 || ^3.0",
+        "symfony/intl": "^7.4 || ^8.0",
+        "twig/intl-extra": "^3.0",
+        "league/flysystem-local": "^3.0",
+        "symfony/clock": "^7.4 || ^8.0",
+        "symfony/lock": "^7.4 || ^8.0",
+        "ext-ctype": "*",
+        "ext-filter": "*",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-xmlwriter": "*",
+        "doctrine/migrations": "^3.8",
+        "doctrine/persistence": "^3.4 || ^4.0",
+        "psr/cache": "^2.0 || ^3.0",
+        "psr/clock": "^1.0",
+        "psr/container": "^2.0",
+        "psr/log": "^3.0",
+        "twig/twig": "^3.12",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/expression-language": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/messenger": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/security-core": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.4 || ^8.0",
+        "symfony/cache-contracts": "^3.5",
+        "symfony/translation-contracts": "^3.5",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "symfony/rate-limiter": "^7.4 || ^8.0",
+        "symfony/filesystem": "^7.4 || ^8.0",
+        "symfony/process": "^7.4 || ^8.0"
+    },
+    "suggest": {
+        "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",
+        "ext-zip": "Optional: required for the XLSX submission export (CSV works without it).",
+        "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads."
+    },
+    "conflict": {
+        "dragonmantank/cron-expression": "<3.1"
+    },
+    "extra": {
+        "symfony": {
+            "bundle-class": "Yiggle\\Hive\\YiggleHiveBundle"
+        },
+        "sulu": {
+            "js-path": "assets/admin/index.js"
+        }
+    }
+}

@@ -9,9 +9,9 @@ import { ROOT, adminFiles } from './support/translateCalls.mjs';
 // Lists changed in place (splice, push) need deep observation; none of them reaches a component that checks
 // Array.isArray.
 const CHANGED_IN_PLACE = new Set([
-  'assets/admin/shared/settings/SaveFeedback.js: errors',
-  'assets/admin/shared/settings/SaveFeedback.js: finished',
-  'assets/admin/shared/settings/SettingsDocument.js: saved',
+  'packages/hive-core/assets/admin/shared/settings/SaveFeedback.js: errors',
+  'packages/hive-core/assets/admin/shared/settings/SaveFeedback.js: finished',
+  'packages/hive-core/assets/admin/shared/settings/SettingsDocument.js: saved',
 ]);
 
 test('state that starts as an array or object is observed by reference', () => {

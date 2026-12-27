@@ -12,7 +12,7 @@ import {
   withWhen,
   withinQuestions,
   withoutToken,
-} from '../../assets/admin/submission/inbox/inboxFilterState.js';
+} from '../../packages/hive-core/assets/admin/submission/inbox/inboxFilterState.js';
 
 const QUESTIONS = [
   { key: 'step::ticket', label: 'Ticket', options: [{ value: 'adult', label: 'Adult' }, { value: 'child', label: 'Child' }] },

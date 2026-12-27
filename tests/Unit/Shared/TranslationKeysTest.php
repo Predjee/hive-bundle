@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 final class TranslationKeysTest extends TestCase
 {
@@ -79,7 +80,7 @@ final class TranslationKeysTest extends TestCase
     public function testAdminTextsHoldNoMarkdown(): void
     {
         foreach (['en', 'nl'] as $locale) {
-            preg_match_all('/^.*\*\p{L}[^*]*\*.*$/mu', (string) file_get_contents(\dirname(__DIR__, 3) . '/translations/admin.' . $locale . '.yaml'), $found);
+            preg_match_all('/^.*\*\p{L}[^*]*\*.*$/mu', (string) file_get_contents(\dirname(__DIR__, 3) . '/packages/hive-core/translations/admin.' . $locale . '.yaml'), $found);
             self::assertSame([], $found[0], 'Write a name between quotes.');
         }
     }
@@ -98,7 +99,7 @@ final class TranslationKeysTest extends TestCase
     public function testWebsiteTextsCountWithoutIcu(): void
     {
         foreach (['en', 'nl'] as $locale) {
-            self::assertStringNotContainsString(', plural,', (string) file_get_contents(self::ROOT . '/translations/yiggle_hive.' . $locale . '.yaml'), 'The website reads "one|many" with %count%; only the admin reads ICU.');
+            self::assertStringNotContainsString(', plural,', (string) file_get_contents(self::ROOT . '/packages/hive-core/translations/yiggle_hive.' . $locale . '.yaml'), 'The website reads "one|many" with %count%; only the admin reads ICU.');
         }
     }
 
@@ -135,7 +136,7 @@ final class TranslationKeysTest extends TestCase
         $missing = array_values(array_filter($labels, static fn (string $key): bool => ! \array_key_exists($key, self::keys('admin', 'en')) || ! \array_key_exists($key, self::keys('admin', 'nl'))));
         sort($missing);
 
-        self::assertSame([], $missing, 'Add the admin label to translations/admin.en.yaml and admin.nl.yaml.');
+        self::assertSame([], $missing, 'Add the admin label to packages/hive-core/translations/admin.en.yaml and admin.nl.yaml.');
     }
 
     /**
@@ -175,7 +176,7 @@ final class TranslationKeysTest extends TestCase
      */
     private static function adminFiles(): iterable
     {
-        $finder = new Finder()->files()->in(self::ROOT . '/src')->name('*.php')->path(['/Sulu\/Admin/', '/Sulu\/Metadata/', '/Application\/Admin/', '/Bulk\/Operation/']);
+        $finder = new Finder()->files()->in(Packages::in('src'))->name('*.php')->path(['/Sulu\/Admin/', '/Sulu\/Metadata/', '/Application\/Admin/', '/Bulk\/Operation/']);
         foreach ($finder as $file) {
             yield $file->getContents();
         }
@@ -205,7 +206,7 @@ final class TranslationKeysTest extends TestCase
      */
     private static function keys(string $domain, string $locale): array
     {
-        $translations = Yaml::parseFile(self::ROOT . '/translations/' . $domain . '.' . $locale . '.yaml');
+        $translations = Yaml::parseFile(Packages::path('translations/' . $domain . '.' . $locale . '.yaml'));
         self::assertIsArray($translations);
 
         return self::flatten($translations);
@@ -234,7 +235,7 @@ final class TranslationKeysTest extends TestCase
     private static function code(): string
     {
         if (self::$code === null) {
-            $finder = new Finder()->files()->in(array_map(static fn (string $dir): string => self::ROOT . '/' . $dir, self::CODE))
+            $finder = new Finder()->files()->in(Packages::in(...self::CODE))
                 ->name(['*.php', '*.js', '*.twig', '*.xml', '*.yaml'])
                 ->exclude('node_modules');
             $code = '';

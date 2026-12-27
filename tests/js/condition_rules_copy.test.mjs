@@ -8,7 +8,7 @@ const withoutCopyNotice = (source) => source.replace(/^(\/\/ Copy of[^\n]*\n\/\/
 
 test('admin copy of condition_rules.js matches the Stimulus original', () => {
   assert.equal(
-    withoutCopyNotice(read('../../assets/admin/shared/condition_rules.js')),
-    read('../../assets/controllers/submission/condition_rules.js'),
+    withoutCopyNotice(read('../../packages/hive-core/assets/admin/shared/condition_rules.js')),
+    read('../../packages/hive-core/assets/controllers/submission/condition_rules.js'),
   );
 });

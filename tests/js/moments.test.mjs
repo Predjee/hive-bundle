@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dateText, dateTimeText, momentOf } from '../../assets/admin/shared/moments.js';
+import { dateText, dateTimeText, momentOf } from '../../packages/hive-core/assets/admin/shared/moments.js';
 
 test('a moment reads in the language of the admin, not in that of the browser', () => {
   assert.equal(dateText('2026-01-02', 'nl'), '2 jan 2026');

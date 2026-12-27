@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Boots a project with only the slices named in argv[1], a comma between them, and none of the others' code, and has Symfony
  * check its services and the templates in the directories named in argv[2]. With `off` as argv[3] the others are installed and
- * switched off. With a directory as argv[4] the code comes from the packages there. Prints the slices that are on, as JSON.
+ * switched off. Prints the slices that are on, as JSON.
  */
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -13,6 +13,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Filesystem;
 use Yiggle\Hive\Tests\Kernel\SliceTestKernel;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Tests\Support\Slice\OnlyInstalled;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
@@ -35,12 +36,7 @@ $absent = [];
 foreach ($off === [] ? $others : [] as $slice => $contexts) {
     array_push($absent, 'Yiggle\\Hive\\Slice\\' . ucfirst($slice) . 'Slice', ...array_map(static fn (string $context): string => 'Yiggle\\Hive\\' . $context . '\\', $contexts));
 }
-$packages = $argv[4] ?? null;
-if ($packages === null) {
-    OnlyInstalled::without($absent);
-} else {
-    OnlyInstalled::in(array_map(static fn (string $slice): string => $packages . '/hive-' . $slice, ['core', ...$slices]));
-}
+OnlyInstalled::without($absent);
 
 try {
     $kernel = new SliceTestKernel($slices, $off);
@@ -50,9 +46,7 @@ try {
     $console = new Application($kernel);
     $console->setAutoExit(false);
     $console->setCatchExceptions(false);
-    $templates = $packages === null
-        ? array_map(static fn (string $directory): string => dirname(__DIR__, 3) . '/templates/' . $directory, array_filter(explode(',', $argv[2] ?? '')))
-        : array_values(array_filter(array_map(static fn (string $slice): string => $packages . '/hive-' . $slice . '/templates', ['core', ...$slices]), is_dir(...)));
+    $templates = array_map(static fn (string $directory): string => Packages::path('templates/' . $directory), array_filter(explode(',', $argv[2] ?? '')));
     foreach ([
         'doctrine:schema:create' => [],
         'lint:container' => [],

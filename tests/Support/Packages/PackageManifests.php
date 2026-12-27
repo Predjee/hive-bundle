@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Packages;
 
+use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Slice\Slice;
+use Yiggle\Hive\Slice\Slices;
 
 /**
  * The composer.json of a package: it requires what its code uses, in the version the whole bundle does.
@@ -21,6 +23,15 @@ final readonly class PackageManifests
         'warehouse' => 'A warehouse for Sulu 3: what lies on which shelf, what came in, moved and went out.',
         'crm' => 'Who sent and bought what, on the contacts of Sulu, with groups, notes and consent for mailings.',
         'account' => 'An account for the customers of a Sulu 3 site: their orders, what they sent and their details.',
+    ];
+
+    private const array CORE_EXTRA = [
+        'symfony' => [
+            'bundle-class' => 'Yiggle\Hive\YiggleHiveBundle',
+        ],
+        'sulu' => [
+            'js-path' => 'assets/admin/index.js',
+        ],
     ];
 
     /**
@@ -47,21 +58,37 @@ final readonly class PackageManifests
         return new self(self::read($directory . '/composer.json'), $namespaces);
     }
 
-    public static function nameOf(string $slice): string
+    private static function nameOf(string $slice): string
     {
         return 'yiggle/hive-' . $slice;
     }
 
     /**
-     * @param list<string> $sources its PHP files, relative to the root
+     * What each file of the packages should hold.
      *
+     * @return array<string, string> contents by path
+     */
+    public function files(): array
+    {
+        $files = [];
+        foreach (Slices::installed() as $slice) {
+            $files[$slice->path() . '/composer.json'] = json_encode($this->composer($slice), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR) . "\n";
+            $files[$slice->path() . '/README.md'] = $this->readme($slice);
+            $files[$slice->path() . '/LICENSE'] = (string) file_get_contents(Packages::ROOT . '/LICENSE');
+        }
+
+        return $files;
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    public function composer(Slice $slice, array $sources): array
+    private function composer(Slice $slice): array
     {
         $key = $slice::key();
+        $sources = self::phpFiles($slice->path());
         $isCore = $key === 'core';
-        $versions = self::strings($this->root['require'] ?? []);
+        $versions = array_filter(self::strings($this->root['require'] ?? []), static fn (string $package): bool => ! str_starts_with($package, 'yiggle/'), \ARRAY_FILTER_USE_KEY);
         $used = $this->usedIn($sources);
         $own = $isCore ? [] : array_map(self::nameOf(...), ['core', ...$slice->needs()]);
         $require = array_filter($versions, fn (string $package): bool => $package === 'php' || \in_array($package, $used, true) || ($isCore && ! $this->isUsedByCode($package)), \ARRAY_FILTER_USE_KEY);
@@ -82,16 +109,16 @@ final readonly class PackageManifests
             'require' => [...$require, ...array_fill_keys($own, 'self.version')],
             'suggest' => $suggest,
             'conflict' => $isCore ? $this->root['conflict'] ?? null : null,
-            'extra' => $isCore ? $this->root['extra'] ?? null : null,
+            'extra' => $isCore ? self::CORE_EXTRA : null,
         ]);
     }
 
-    public function readme(Slice $slice): string
+    private function readme(Slice $slice): string
     {
         $key = $slice::key();
         $install = $key === 'core' ? '' : \sprintf("\n```bash\ncomposer require %s\n```\n\nThen set `yiggle_hive.%s.enabled` to true, or let `bin/console yiggle:hive:install` do both.\n", self::nameOf($key), $key);
 
-        return \sprintf("# %s\n\n%s\n%s\nOne part of [Yiggle Hive](https://github.com/Predjee/hive-bundle), which has the documentation, the issues and the pull requests. This repository is written from it\nat every release; `yiggle/hive-bundle` is all parts at once.\n", self::nameOf($key), self::DESCRIPTIONS[$key], $install);
+        return \sprintf("# %s\n\n%s\n%s\nOne part of [Yiggle Hive](https://github.com/Predjee/hive-bundle), where the documentation, the issues and the pull requests are, and where this package is developed.\n`yiggle/hive-bundle` installs all parts at once.\n", self::nameOf($key), self::DESCRIPTIONS[$key], $install);
     }
 
     /**
@@ -103,7 +130,7 @@ final readonly class PackageManifests
     {
         $used = [];
         foreach ($sources as $file) {
-            preg_match_all('/(?:^use (?:function )?|(?<![\w\\\\])\\\\)([A-Z]\w*(?:\\\\\w+)+)/m', (string) file_get_contents(\dirname(__DIR__, 3) . '/' . $file), $names);
+            preg_match_all('/(?:^use (?:function )?|(?<![\w\\\\])\\\\)([A-Z]\w*(?:\\\\\w+)+)/m', (string) file_get_contents($file), $names);
             foreach (array_unique($names[1]) as $name) {
                 $used[$this->packageOf($name) ?? ''] = true;
             }
@@ -133,7 +160,7 @@ final readonly class PackageManifests
     private function isUsedByCode(string $package): bool
     {
         static $used = null;
-        $used ??= $this->usedIn(array_map(static fn (string $file): string => substr($file, \strlen(\dirname(__DIR__, 3)) + 1), self::phpFiles(\dirname(__DIR__, 3) . '/src')));
+        $used ??= $this->usedIn(self::phpFiles(...Packages::in('src')));
 
         return \in_array($package, $used, true);
     }
@@ -141,16 +168,9 @@ final readonly class PackageManifests
     /**
      * @return list<string>
      */
-    private static function phpFiles(string $directory): array
+    private static function phpFiles(string ...$directories): array
     {
-        $files = [];
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file instanceof \SplFileInfo && $file->getExtension() === 'php') {
-                $files[] = $file->getPathname();
-            }
-        }
-
-        return $files;
+        return array_values(array_map(static fn (\SplFileInfo $file): string => $file->getPathname(), iterator_to_array(Finder::create()->files()->in($directories)->name('*.php')->sortByName(), false)));
     }
 
     /**

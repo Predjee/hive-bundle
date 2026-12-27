@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Tests\Support\CodeSize\PhpCodeSize;
 use Yiggle\Hive\Tests\Support\CodeSize\PhpCodeSizeLimits;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 final class CodeSizeTest extends TestCase
 {
@@ -15,7 +16,7 @@ final class CodeSizeTest extends TestCase
     {
         self::assertSame(
             [],
-            PhpCodeSizeLimits::offendersIn(\dirname(__DIR__, 3) . '/src'),
+            PhpCodeSizeLimits::offendersIn(Packages::in('src')),
             \sprintf(
                 'A class is over a limit (class %d lines, method %d, constructor %d parameters): split it by responsibility.',
                 PhpCodeSizeLimits::CLASS_LINES,

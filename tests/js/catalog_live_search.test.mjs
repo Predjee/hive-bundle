@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { controlFor, focusKeyOf, timingOf } from '../../assets/controllers/catalog/live_search.js';
+import { controlFor, focusKeyOf, timingOf } from '../../packages/hive-core/assets/controllers/catalog/live_search.js';
 
 const control = (type, name, value = '') => ({ type, name, value, tagName: 'INPUT' });
 

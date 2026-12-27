@@ -10,7 +10,7 @@ const BUDGETS = {
   form: { folders: ['submission', 'pricing'], bytes: 15 * 1024 },
   catalogue: { folders: ['catalog', 'shop'], bytes: 8 * 1024 },
 };
-const ASSETS = new URL('../../assets/', import.meta.url);
+const ASSETS = new URL('../../packages/hive-core/assets/', import.meta.url);
 const CONTROLLERS = new URL('controllers/', ASSETS);
 
 const modules = (directory) =>

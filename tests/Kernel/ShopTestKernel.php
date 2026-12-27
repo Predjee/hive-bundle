@@ -44,8 +44,8 @@ class ShopTestKernel extends CatalogSearchTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Website/', 'attribute');
-        $routes->import(\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Admin/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-shop/src/Shop/UserInterface/Controller/Website/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-shop/src/Shop/UserInterface/Controller/Admin/', 'attribute');
     }
 
     #[\Override]

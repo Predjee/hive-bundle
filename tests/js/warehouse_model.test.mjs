@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bodyOf, differenceOf, factsOf, startOf, unitsFrom, withPage } from '../../assets/admin/warehouse/warehouseModel.js';
+import { bodyOf, differenceOf, factsOf, startOf, unitsFrom, withPage } from '../../packages/hive-core/assets/admin/warehouse/warehouseModel.js';
 
 const mug = { item: 'm', label: 'Mug', places: [{ id: '1', code: 'A1-14', units: 6 }], onShelves: 6, forSale: 9, toSend: 1, withoutPlace: 4 };
 

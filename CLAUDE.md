@@ -84,7 +84,7 @@ Judge a change by whether it moves the code towards the target architecture of A
 - Use what Sulu and Symfony already offer before writing it: Sulu list builders, form metadata, `ResourceRoute`s,
   `sulu_message_bus`, activities, trash, references, security contexts; Symfony Form, Validator, Messenger,
   Scheduler, Clock, Serializer, Translation.
-- **Admin JavaScript builds on `assets/admin/shared/ui`** (ADR 040): Yiggle Hive screens use their own tokens and
+- **Admin JavaScript builds on `packages/hive-core/assets/admin/shared/ui`** (ADR 040): Yiggle Hive screens use their own tokens and
   components, in the Yiggle Hive brand. A `sulu-admin-bundle` component (see https://jsdocs.sulu.io/3.x/) is used
   where it brings behaviour: the text editor, media and page selection, `DatePicker`, `Dialog`, `Loader`. It is
   wrapped by a Hive component, never restyled inside. Sulu's chrome (navigation, toolbar, Sulu-rendered lists and

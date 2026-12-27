@@ -113,7 +113,7 @@ return static function (ContainerConfigurator $container): void {
     foreach (['Discount', 'Tax', 'Ordering', 'Invoicing'] as $context) {
         $services->load(
             'Yiggle\\Hive\\' . $context . '\\Application\\Admin\\MessageHandler\\',
-            '../../src/' . $context . '/Application/Admin/MessageHandler/'
+            '../../packages/hive-commerce/src/' . $context . '/Application/Admin/MessageHandler/'
         );
     }
 
@@ -133,7 +133,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(DiscountCodeSeriesAdminController::class)
         ->tag('controller.service_arguments');
-    $services->load('Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/')
+    $services->load('Yiggle\\Hive\\Ordering\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/packages/hive-commerce/src/Ordering/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
         ->tag('controller.service_arguments');

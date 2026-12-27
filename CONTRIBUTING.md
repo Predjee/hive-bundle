@@ -216,5 +216,5 @@ methods are still reported. `PublicApiTest` fails when that list and the `@use-o
 
 ## Releasing the packages
 
-A tag `v*` runs `.github/workflows/packages.yml`: it writes every package with `php tools/packages/build.php` and pushes it with the same tag to its own repository, `Predjee/hive-<slice>`. That needs, once,
+A tag `v*` runs `.github/workflows/packages.yml`: it pushes every directory in `packages` with the same tag to its own repository, `Predjee/hive-<slice>`. That needs, once,
 an empty repository per package, a submission of each on Packagist and a secret `PACKAGES_TOKEN` that may write to them. Without the secret the job says so and stops.

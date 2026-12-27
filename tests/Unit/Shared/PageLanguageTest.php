@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * An address of the bundle without a language in its path answers in the site's default language, also when a page in
@@ -60,7 +61,7 @@ final class PageLanguageTest extends TestCase
      */
     private function sources(): iterable
     {
-        foreach (new Finder()->files()->in(\dirname(__DIR__, 3) . '/src')->name('*.php') as $file) {
+        foreach (new Finder()->files()->in(Packages::in('src'))->name('*.php') as $file) {
             yield $file->getRelativePathname() => $file->getContents();
         }
     }

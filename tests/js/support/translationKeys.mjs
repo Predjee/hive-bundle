@@ -7,7 +7,7 @@ const KEY_LINE = /^( *)('(?:[^']|'')*'|"[^"]*"|[^\s'"#][^:]*?):(?:\s+(.*))?$/;
 export const LOCALES = ['en', 'nl'];
 
 export function translationKeys(domain, locale) {
-  const url = new URL(`../../../translations/${domain}.${locale}.yaml`, import.meta.url);
+  const url = new URL(`../../../packages/hive-core/translations/${domain}.${locale}.yaml`, import.meta.url);
   const keys = new Set();
   const path = [];
   let openQuote = null;
@@ -51,7 +51,7 @@ function closesQuote(text, quote) {
  * Key => message, for messages on one line; enough to read their placeholders.
  */
 export function translationMessages(domain, locale) {
-  const url = new URL(`../../../translations/${domain}.${locale}.yaml`, import.meta.url);
+  const url = new URL(`../../../packages/hive-core/translations/${domain}.${locale}.yaml`, import.meta.url);
   const messages = {};
   const path = [];
   for (const line of readFileSync(url, 'utf8').split('\n')) {

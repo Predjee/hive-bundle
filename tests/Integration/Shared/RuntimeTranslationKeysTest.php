@@ -28,6 +28,7 @@ use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 /**
@@ -41,14 +42,14 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
      * file => [method, prefix, domain].
      */
     private const array HELPERS = [
-        'src/Payment/Infrastructure/Sulu/PaymentSubmissionDetailContributor.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
-        'src/Payment/Infrastructure/Sulu/MoneySectionActions.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
-        'src/Payment/Infrastructure/Sulu/PaymentMoneySection.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
-        'src/Invoicing/Application/Invoice/InvoiceDocument.php' => ['trans', 'yiggle_hive.commerce.invoice.', 'yiggle_hive'],
-        'src/Ordering/Infrastructure/Sulu/Inbox/ExtraPaymentDetailContributor.php' => ['trans', 'yiggle_hive.commerce.extra_payment.', 'admin'],
-        'src/Ordering/Infrastructure/Sulu/Inbox/HandoverDetailContributor.php' => ['trans', 'yiggle_hive.commerce.handover.', 'admin'],
-        'src/Submission/UserInterface/Form/Type/UploadReceiver.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
-        'src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php' => ['trans', 'yiggle_hive.submission.inbox.cancel.', 'admin'],
+        'packages/hive-commerce/src/Payment/Infrastructure/Sulu/PaymentSubmissionDetailContributor.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
+        'packages/hive-commerce/src/Payment/Infrastructure/Sulu/MoneySectionActions.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
+        'packages/hive-commerce/src/Payment/Infrastructure/Sulu/PaymentMoneySection.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],
+        'packages/hive-commerce/src/Invoicing/Application/Invoice/InvoiceDocument.php' => ['trans', 'yiggle_hive.commerce.invoice.', 'yiggle_hive'],
+        'packages/hive-commerce/src/Ordering/Infrastructure/Sulu/Inbox/ExtraPaymentDetailContributor.php' => ['trans', 'yiggle_hive.commerce.extra_payment.', 'admin'],
+        'packages/hive-commerce/src/Ordering/Infrastructure/Sulu/Inbox/HandoverDetailContributor.php' => ['trans', 'yiggle_hive.commerce.handover.', 'admin'],
+        'packages/hive-forms/src/Submission/UserInterface/Form/Type/UploadReceiver.php' => ['message', 'yiggle_hive.upload.validation.', 'yiggle_hive'],
+        'packages/hive-forms/src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php' => ['trans', 'yiggle_hive.submission.inbox.cancel.', 'admin'],
     ];
 
     public function testEveryPlaceThatBuildsAKeyIsCovered(): void
@@ -176,7 +177,7 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
     private static function builtPrefixes(): array
     {
         $prefixes = [];
-        $finder = new Finder()->files()->in([self::ROOT . '/src', self::ROOT . '/templates'])->name(['*.php', '*.twig']);
+        $finder = new Finder()->files()->in(Packages::in('src', 'templates'))->name(['*.php', '*.twig']);
         foreach ($finder as $file) {
             preg_match_all('/trans\(\s*\'(yiggle_hive\.[a-z0-9_.]+\.)\'\s*\.|\(\'(yiggle_hive\.[a-z0-9_.]+\.)\'\s*~/', $file->getContents(), $matches);
             foreach (array_filter([...$matches[1], ...$matches[2]]) as $prefix) {

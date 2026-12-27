@@ -62,7 +62,7 @@ final class HelpFactsTest extends TestCase
             'nl' => [],
         ];
         foreach (['en', 'nl'] as $locale) {
-            $help = self::flatten(Yaml::parseFile(\dirname(__DIR__, 6) . "/translations/admin.{$locale}.yaml"));
+            $help = self::flatten(Yaml::parseFile(\dirname(__DIR__, 6) . "/packages/hive-core/translations/admin.{$locale}.yaml"));
             foreach ($keys as $key) {
                 self::assertArrayHasKey($key, $help, $locale);
             }

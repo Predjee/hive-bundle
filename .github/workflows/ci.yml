@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+env:
+  # The bundle and its packages have one version, which git cannot tell on a detached checkout.
+  COMPOSER_ROOT_VERSION: 1.0.x-dev
+
 jobs:
   php:
     name: ${{ matrix.name }}

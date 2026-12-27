@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * People and the server rarely share a time zone. A date that passes `SiteClock` is right for both; these are the ways
@@ -13,30 +14,28 @@ use Symfony\Component\Finder\Finder;
  */
 final class SiteTimeTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../../';
-
     /**
      * What it is => [pattern, files that may, as they handle calendar days or machines instead of people].
      */
     private const array WAYS_AROUND = [
         'reads a date without a time zone' => ['/new \\\\DateTimeImmutable\(\$(?!day->format)/', [
-            'src/Invoicing/Domain/Model/InvoicePaymentTerms.php',
-            'src/Notification/Infrastructure/Mail/Doctrine/DoctrineAdminDigestLog.php',
-            'src/Tax/Application/TaxRates.php',
+            'packages/hive-commerce/src/Invoicing/Domain/Model/InvoicePaymentTerms.php',
+            'packages/hive-forms/src/Notification/Infrastructure/Mail/Doctrine/DoctrineAdminDigestLog.php',
+            'packages/hive-commerce/src/Tax/Application/TaxRates.php',
         ]],
         'fills a date and time field' => ['/Y-m-d\\\\TH:i/', []],
         'takes the day of the server for today' => ['/now\(\)->setTime\(0, 0\)|[\'"](?:today|tomorrow|yesterday)[\'"]\)|now\(\)->format\((?!\\\\DATE_ATOM|self::DATE_FORMAT)/', []],
         'takes the day of the server for the day of a moment' => ['/At\(\)\??->format\((?!\\\\DATE_ATOM)/', [
-            'src/Submission/Infrastructure/Console/PersonalDataCommand.php',
+            'packages/hive-forms/src/Submission/Infrastructure/Console/PersonalDataCommand.php',
         ]],
         'writes a date out for people' => ['/IntlDateFormatter::formatObject|new \\\\IntlDateFormatter/', [
-            'src/Catalog/Infrastructure/AttributeType/DateType.php',
+            'packages/hive-catalog/src/Catalog/Infrastructure/AttributeType/DateType.php',
         ]],
         'writes a date as one country does' => ['/format\(\'d[-\/.]m[-\/.]Y/', [
-            'src/Submission/Application/Search/AnswerSearchText.php',
+            'packages/hive-forms/src/Submission/Application/Search/AnswerSearchText.php',
         ]],
         'asks for the time zone of the server' => ['/date_default_timezone_get/', [
-            'src/Ordering/Domain/Model/ShopSettings.php',
+            'packages/hive-commerce/src/Ordering/Domain/Model/ShopSettings.php',
         ]],
     ];
 
@@ -45,7 +44,7 @@ final class SiteTimeTest extends TestCase
         $found = [];
         $unused = [];
         foreach (self::WAYS_AROUND as $what => [$pattern, $allowed]) {
-            $files = self::matching(new Finder()->files()->in(self::ROOT . 'src')->name('*.php')->notPath('Shared/Application/Time'), $pattern);
+            $files = self::matching(new Finder()->files()->in(Packages::in('src'))->name('*.php')->notPath('Shared/Application/Time'), $pattern);
             foreach (array_diff($files, $allowed) as $file) {
                 $found[] = $file . ' ' . $what;
             }
@@ -59,8 +58,8 @@ final class SiteTimeTest extends TestCase
     public function testDaysAreWrittenOutByTheClockOfTheSite(): void
     {
         $elsewhere = [];
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(\dirname(__DIR__, 3) . '/src', \FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file instanceof \SplFileInfo && $file->getFilename() !== 'SiteClock.php' && str_contains((string) file_get_contents($file->getPathname()), 'IntlDateFormatter::create(')) {
+        foreach (new Finder()->files()->in(Packages::in('src'))->name('*.php') as $file) {
+            if ($file->getFilename() !== 'SiteClock.php' && str_contains((string) file_get_contents($file->getPathname()), 'IntlDateFormatter::create(')) {
                 $elsewhere[] = $file->getFilename();
             }
         }
@@ -71,7 +70,7 @@ final class SiteTimeTest extends TestCase
     public function testTemplatesShowMomentsWithTheHiveFilters(): void
     {
         $found = self::matching(
-            new Finder()->files()->in(self::ROOT . 'templates')->name('*.twig'),
+            new Finder()->files()->in(Packages::in('templates'))->name('*.twig'),
             '/(?<!"now"|\'now\')\|date\((?!\'c\'\))|\|format_(?:date|datetime|time)\b/',
         );
 
@@ -86,7 +85,7 @@ final class SiteTimeTest extends TestCase
         $found = [];
         foreach ($files as $file) {
             if (preg_match($pattern, $file->getContents()) === 1) {
-                $found[] = substr($file->getPathname(), \strlen(self::ROOT));
+                $found[] = 'packages/' . substr((string) strstr($file->getPathname(), '/packages/'), 10);
             }
         }
         sort($found);

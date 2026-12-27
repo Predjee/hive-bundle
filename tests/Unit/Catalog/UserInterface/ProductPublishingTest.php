@@ -30,7 +30,7 @@ final class ProductPublishingTest extends TestCase
     {
         $decided = ['ProductAdminController::create', 'ProductAdminController::update', 'ProductAdminController::dropDraft', 'ProductAdminController::delete', 'BulkEditAdminController::count', 'BulkEditAdminController::detail', 'UploadCatalogImportAdminController::__invoke'];
         $undecided = [];
-        $root = \dirname(__DIR__, 4) . '/src/Catalog/UserInterface/Controller/Admin';
+        $root = \dirname(__DIR__, 4) . '/packages/hive-catalog/src/Catalog/UserInterface/Controller/Admin';
         foreach ([...glob($root . '/*.php') ?: [], ...glob($root . '/Transfer/*.php') ?: []] as $file) {
             preg_match_all('/((?:    #\[[^\n]*\n)+)    public function (\w+)\(/', (string) file_get_contents($file), $actions, \PREG_SET_ORDER);
             foreach ($actions as [, $attributes, $action]) {

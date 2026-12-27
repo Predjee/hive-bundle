@@ -133,12 +133,19 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
 }
 
 /**
+ * @param list<string> $directories
+ *
  * @return list<class-string>
  */
-function bundleClassesMentioning(string $srcDir, string $needle): array
+function bundleClassesMentioning(array $directories, string $needle): array
 {
     $classes = [];
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($srcDir, FilesystemIterator::SKIP_DOTS));
+    $files = new AppendIterator();
+    foreach ($directories as $directory) {
+        if (str_starts_with(basename(dirname($directory, 2)), 'hive-') && is_dir(dirname($directory) . '/Slice')) {
+            $files->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)));
+        }
+    }
 
     /** @var SplFileInfo $file */
     foreach ($files as $file) {
@@ -146,7 +153,7 @@ function bundleClassesMentioning(string $srcDir, string $needle): array
             continue;
         }
 
-        $relative = substr($file->getPathname(), strlen($srcDir) + 1, -4);
+        $relative = substr((string) strstr($file->getPathname(), '/src/'), 5, -4);
         /** @var class-string $class */
         $class = BUNDLE_NAMESPACE . str_replace('/', '\\', $relative);
         $classes[] = $class;
@@ -283,7 +290,7 @@ foreach ([false, true] as $catalog) {
     $kernel->boot();
 }
 
-$srcDir = $root . '/src';
+$srcDir = glob($root . '/packages/*/src/[A-Z]*', GLOB_ONLYDIR) ?: [];
 $roots = [];
 foreach (bundleClassesMentioning($srcDir, 'MapRequestPayload') as $controller) {
     array_push($roots, ...payloadClasses($controller));

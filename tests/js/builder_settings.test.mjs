@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { updateField } from '../../assets/admin/form/builder/builderFields.js';
-import { load, selectField, selectStep } from '../../assets/admin/form/builder/builderState.js';
-import { fieldTypeSchema, settingsGroups } from '../../assets/admin/form/builder/settingsGroups.js';
+import { updateField } from '../../packages/hive-core/assets/admin/form/builder/builderFields.js';
+import { load, selectField, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
+import { fieldTypeSchema, settingsGroups } from '../../packages/hive-core/assets/admin/form/builder/settingsGroups.js';
 
 const entry = (type, colSpan = 6) => ({ type, colSpan });
 

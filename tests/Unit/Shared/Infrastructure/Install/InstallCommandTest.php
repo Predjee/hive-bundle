@@ -235,7 +235,7 @@ final class InstallCommandTest extends TestCase
 
     public function testEveryMessageThatMustNotRunInTheRequestIsInstalled(): void
     {
-        $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../config/services/*.php') ?: []), __DIR__ . '/../../../../../src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
+        $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../packages/*/config/services/*.php') ?: []), __DIR__ . '/../../../../../packages/hive-commerce/src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
         preg_match_all('/addQueuedMessages\(\$\w+, ([^)]+)\)/', $sources, $calls);
         preg_match_all('/(\w+)::class/', implode(' ', $calls[1]), $queued);
         $installed = array_map(static fn (string $message): string => substr($message, (int) strrpos($message, '\\') + 1), HostMessenger::messages());

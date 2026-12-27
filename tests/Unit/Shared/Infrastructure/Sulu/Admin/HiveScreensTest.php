@@ -100,7 +100,7 @@ final class HiveScreensTest extends TestCase
         $translator = new Translator('en');
         $translator->addLoader('yaml', new YamlFileLoader());
         foreach (['en', 'nl'] as $locale) {
-            $translator->addResource('yaml', __DIR__ . '/../../../../../../translations/admin.' . $locale . '.yaml', $locale, 'admin');
+            $translator->addResource('yaml', __DIR__ . '/../../../../../../packages/hive-core/translations/admin.' . $locale . '.yaml', $locale, 'admin');
         }
 
         return $translator;

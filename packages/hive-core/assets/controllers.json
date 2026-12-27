@@ -1,0 +1,31 @@
+{
+  "controllers": {
+    "@yiggle/hive-core": {
+      "condition": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "field-validation": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "receipt-trigger": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "repeatable": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "step-focus": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "captcha": {
+        "enabled": true,
+        "fetch": "lazy"
+      }
+    }
+  },
+  "entrypoints": []
+}

@@ -30,7 +30,7 @@ final class SummarySentences
             self::$translator = new Translator('en');
             self::$translator->addLoader('yaml', new YamlFileLoader());
             foreach (['en', 'nl'] as $locale) {
-                self::$translator->addResource('yaml', \dirname(__DIR__, 3) . '/translations/admin.' . $locale . '.yaml', $locale, 'admin+intl-icu');
+                self::$translator->addResource('yaml', \dirname(__DIR__, 3) . '/packages/hive-core/translations/admin.' . $locale . '.yaml', $locale, 'admin+intl-icu');
             }
         }
 

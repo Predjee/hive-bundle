@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formSaveState } from '../../assets/admin/form/formSaveState.js';
+import { formSaveState } from '../../packages/hive-core/assets/admin/form/formSaveState.js';
 
 test('a form that is not online has one way to save', () => {
   assert.deepEqual(formSaveState({ status: 'draft', changesWaiting: false }, true), { publishes: false, label: null, waiting: false });

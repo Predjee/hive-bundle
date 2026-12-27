@@ -239,7 +239,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Shared\\Application\\Admin\\MessageHandler\\',
-        '../../src/Shared/Application/Admin/MessageHandler/'
+        '../../packages/hive-core/src/Shared/Application/Admin/MessageHandler/'
     )->autowire()->autoconfigure();
     $services->set(HouseStyleForm::class)
         ->autowire()
@@ -309,7 +309,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(TrashItemRepositoryInterface::class), service(DomainEventCollectorInterface::class), $handlers, $handlers, $handlers]);
     $services->alias(TrashManagerInterface::class, TrashManager::class);
 
-    // The admin ports on the same Sulu services as in a host (config/services/form.php).
+    // The admin ports on the same Sulu services as in a host (packages/hive-forms/config/services/form.php).
     $services->set(SuluFormActivityLog::class);
     $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
     $services->set(RecordingCacheManager::class)->public();
@@ -324,7 +324,7 @@ return static function (ContainerConfigurator $container): void {
 
     $services->load(
         'Yiggle\\Hive\\Form\\Application\\Admin\\MessageHandler\\',
-        '../../src/Form/Application/Admin/MessageHandler/'
+        '../../packages/hive-forms/src/Form/Application/Admin/MessageHandler/'
     );
 
     $services->set(FormList::class)
@@ -366,7 +366,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProcessingSnapshots::class);
     $services->set(SuluProcessingActivityLog::class);
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
-    $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/')
+    $services->load('Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\', dirname(__DIR__, 2) . '/packages/hive-core/src/Processing/UserInterface/Controller/Admin/')
         ->tag('controller.service_arguments');
     foreach ([ListSubmissionsAdminController::class, SubmissionDetailAdminController::class, UpdateSubmissionAdminController::class, RemoveSubmissionAdminController::class, SubmissionBatchAdminController::class] as $controller) {
         $services->set($controller)
@@ -381,7 +381,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',
-        '../../src/Submission/Application/Admin/MessageHandler/'
+        '../../packages/hive-forms/src/Submission/Application/Admin/MessageHandler/'
     );
     $services->set(SuluSubmissionActivityLog::class);
     $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
@@ -401,7 +401,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Notification\\Application\\Webhook\\Admin\\MessageHandler\\',
-        '../../src/Notification/Application/Webhook/Admin/MessageHandler/'
+        '../../packages/hive-forms/src/Notification/Application/Webhook/Admin/MessageHandler/'
     );
 
     // Webhook posts never leave the test process; tests queue the receiver's answers on this client.

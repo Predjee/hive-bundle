@@ -1,7 +1,7 @@
 {
   "name": "yiggle/hive-bundle",
-  "type": "symfony-bundle",
-  "description": "Forms, payments, a product catalogue and a shop for Sulu 3: visual form builder, Mollie, invoices, search, cart and checkout.",
+  "type": "metapackage",
+  "description": "Forms, payments, a product catalogue, a shop, order picking and a warehouse for Sulu 3: every package of Yiggle Hive at once.",
   "license": "MIT",
   "keywords": [
     "symfony-ux",
@@ -23,7 +23,17 @@
   },
   "autoload": {
     "psr-4": {
-      "Yiggle\\Hive\\": "src/"
+      "Yiggle\\Hive\\": [
+        "packages/hive-core/src/",
+        "packages/hive-forms/src/",
+        "packages/hive-commerce/src/",
+        "packages/hive-catalog/src/",
+        "packages/hive-shop/src/",
+        "packages/hive-picking/src/",
+        "packages/hive-warehouse/src/",
+        "packages/hive-crm/src/",
+        "packages/hive-account/src/"
+      ]
     }
   },
   "autoload-dev": {
@@ -34,16 +44,7 @@
     }
   },
   "replace": {
-    "yiggle/form-wizard-bundle": "self.version",
-    "yiggle/hive-core": "self.version",
-    "yiggle/hive-forms": "self.version",
-    "yiggle/hive-commerce": "self.version",
-    "yiggle/hive-catalog": "self.version",
-    "yiggle/hive-shop": "self.version",
-    "yiggle/hive-picking": "self.version",
-    "yiggle/hive-warehouse": "self.version",
-    "yiggle/hive-crm": "self.version",
-    "yiggle/hive-account": "self.version"
+    "yiggle/form-wizard-bundle": "self.version"
   },
   "require": {
     "php": "^8.4",
@@ -112,7 +113,16 @@
     "ext-libxml": "*",
     "symfony/rate-limiter": "^7.4 || ^8.0",
     "symfony/filesystem": "^7.4 || ^8.0",
-    "symfony/process": "^7.4 || ^8.0"
+    "symfony/process": "^7.4 || ^8.0",
+    "yiggle/hive-core": "self.version",
+    "yiggle/hive-forms": "self.version",
+    "yiggle/hive-commerce": "self.version",
+    "yiggle/hive-catalog": "self.version",
+    "yiggle/hive-shop": "self.version",
+    "yiggle/hive-picking": "self.version",
+    "yiggle/hive-warehouse": "self.version",
+    "yiggle/hive-crm": "self.version",
+    "yiggle/hive-account": "self.version"
   },
   "suggest": {
     "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",
@@ -163,14 +173,6 @@
   "conflict": {
     "dragonmantank/cron-expression": "<3.1"
   },
-  "extra": {
-    "symfony": {
-      "bundle-class": "Yiggle\\Hive\\YiggleHiveBundle"
-    },
-    "sulu": {
-      "js-path": "assets/admin/index.js"
-    }
-  },
   "scripts": {
     "analyse": "vendor/bin/phpstan analyse -c phpstan.neon --no-progress --memory-limit 512M",
     "cs": "vendor/bin/ecs check",
@@ -202,5 +204,45 @@
       "php-http/discovery": true,
       "phpstan/extension-installer": true
     }
-  }
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "packages/hive-core"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-forms"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-commerce"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-catalog"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-shop"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-picking"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-warehouse"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-crm"
+    },
+    {
+      "type": "path",
+      "url": "packages/hive-account"
+    }
+  ],
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { relativeTime, rowBadge, rowSummary, rowTitle } from '../../assets/admin/submission/inbox/inboxState.js';
+import { relativeTime, rowBadge, rowSummary, rowTitle } from '../../packages/hive-core/assets/admin/submission/inbox/inboxState.js';
 
 test('times read relative to now', () => {
   const now = Date.parse('2026-12-04T12:00:00Z');

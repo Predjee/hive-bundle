@@ -26,7 +26,7 @@ final class MigrationDatabase
 
     public const string V050 = __DIR__ . '/../../Fixtures/Migration/v0.5.0-mysql.sql';
 
-    private const string MIGRATIONS = __DIR__ . '/../../../migrations';
+    private const string MIGRATIONS = __DIR__ . '/../../../packages/hive-core/migrations';
 
     public static function url(): ?string
     {

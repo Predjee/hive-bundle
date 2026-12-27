@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generationCount, inAxisOrder, newCombinations } from '../../assets/admin/catalog/variants/variantsModel.js';
+import { generationCount, inAxisOrder, newCombinations } from '../../packages/hive-core/assets/admin/catalog/variants/variantsModel.js';
 
 const axes = [
   { code: 'colour', values: [{ id: 'r', code: 'red', label: 'Red' }, { id: 'b', code: 'blue', label: 'Blue' }] },

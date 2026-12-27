@@ -64,9 +64,9 @@ The rounding is the same for every decision: per line, half up to whole minor un
 
 ## Where the rates come from
 
-- **Bundled rates** in `config/tax/rates.php`: every EU member state, each category with the date it applies from, kept
+- **Bundled rates** in `packages/hive-commerce/config/tax/rates.php`: every EU member state, each category with the date it applies from, kept
   current by bundle releases. `reduced` is a country's higher reduced rate, `reduced_2` its lower one.
-  `config/tax/rates-outside-eu.php` holds the United Kingdom, Norway and Switzerland in the same shape.
+  `packages/hive-commerce/config/tax/rates-outside-eu.php` holds the United Kingdom, Norway and Switzerland in the same shape.
 - **Administrator rates** in `hive_tax_rates`, in parts per million (`rate_ppm`), for the seller's country anywhere:
   a rate with a start date from today on, added in the business settings. They
   are never changed, and once in force never deleted; a correction is a new entry. An entry that has not started yet

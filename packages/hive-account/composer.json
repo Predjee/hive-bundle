@@ -1,0 +1,43 @@
+{
+    "name": "yiggle/hive-account",
+    "type": "library",
+    "description": "An account for the customers of a Sulu 3 site: their orders, what they sent and their details.",
+    "license": "MIT",
+    "homepage": "https://github.com/Predjee/hive-bundle",
+    "support": {
+        "issues": "https://github.com/Predjee/hive-bundle/issues",
+        "source": "https://github.com/Predjee/hive-bundle",
+        "docs": "https://github.com/Predjee/hive-bundle/blob/main/docs/README.md"
+    },
+    "autoload": {
+        "psr-4": {
+            "Yiggle\\Hive\\": "src/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "doctrine/dbal": "^4.5",
+        "doctrine/orm": "^3.4",
+        "sulu/sulu": "^3.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/mailer": "^7.4 || ^8.0",
+        "symfony/mime": "^7.4 || ^8.0",
+        "symfony/intl": "^7.4 || ^8.0",
+        "psr/clock": "^1.0",
+        "twig/twig": "^3.12",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/messenger": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/twig-bridge": "^7.4 || ^8.0",
+        "symfony/translation-contracts": "^3.5",
+        "symfony/rate-limiter": "^7.4 || ^8.0",
+        "yiggle/hive-core": "self.version",
+        "yiggle/hive-crm": "self.version"
+    },
+    "suggest": {
+        "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads."
+    }
+}

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryNote, documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, submissionTarget } from '../../assets/admin/invoicing/invoices/invoiceRequests.js';
+import { deliveryNote, documentUrl, downloadUrl, eInvoiceGaps, eInvoiceUrl, hasEInvoice, submissionTarget } from '../../packages/hive-core/assets/admin/invoicing/invoices/invoiceRequests.js';
 import {
   NO_FILTERS, filterParameters, filterTokens, isFiltering, rowBadge, rowSummary, toggleForm, withPeriod, withinForms, withoutToken,
-} from '../../assets/admin/invoicing/invoices/invoiceListState.js';
+} from '../../packages/hive-core/assets/admin/invoicing/invoices/invoiceListState.js';
 
 test('the submission opens in the form\'s inbox, or not at all without one', () => {
   assert.deepEqual(submissionTarget({ formId: 'f1', submissionId: 's1' }), { id: 'f1', submission: 's1' });

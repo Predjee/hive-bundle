@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-const ADMIN = new URL('../../assets/admin/', import.meta.url).pathname;
+const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url).pathname;
 const files = (extension) => fs.readdirSync(ADMIN, { recursive: true }).filter((file) => file.endsWith(extension));
 const read = (file) => fs.readFileSync(path.join(ADMIN, file), 'utf8');
 

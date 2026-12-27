@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isPeriod, mayMissOrders, periodOf, PERIODS, reportQuery } from '../../assets/admin/ordering/report/salesPeriods.js';
+import { isPeriod, mayMissOrders, periodOf, PERIODS, reportQuery } from '../../packages/hive-core/assets/admin/ordering/report/salesPeriods.js';
 
 test('a period runs from its first to its last day, also over the turn of a year', () => {
   const january = new Date(2027, 0, 15);

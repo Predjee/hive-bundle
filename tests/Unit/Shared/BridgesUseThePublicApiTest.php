@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * The example bridges, and the packages that are released on their own: what they cannot reach, no bridge can.
@@ -16,7 +17,7 @@ final class BridgesUseThePublicApiTest extends TestCase
     {
         $internal = [];
         $files = 0;
-        foreach (new Finder()->files()->in([__DIR__ . '/../../Support/Bridge', __DIR__ . '/../../../packages'])->name('*.php') as $file) {
+        foreach (new Finder()->files()->in([__DIR__ . '/../../Support/Bridge', ...array_diff(glob(Packages::ROOT . '/packages/*') ?: [], Packages::all())])->name('*.php') as $file) {
             ++$files;
             preg_match_all('/^use (Yiggle\\\\Hive\\\\(?!Tests)[\w\\\\]+)/m', $file->getContents(), $uses);
             foreach ($uses[1] as $class) {

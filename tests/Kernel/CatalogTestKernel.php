@@ -54,11 +54,11 @@ class CatalogTestKernel extends MinimalTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Admin/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-catalog/src/Catalog/UserInterface/Controller/Admin/', 'attribute');
         // As Sulu's routes send them: the pages of a product and of a category.
         $routes->add('test_catalog_product', '/test-catalog/products/{productId}')->controller(ProductPageController::class);
         $routes->add('test_catalog_category', '/test-catalog/categories/{categoryId}')->controller(CategoryPageController::class);
-        $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/SearchPageController.php', 'attribute');
-        $routes->import(\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/FinderController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-catalog/src/Catalog/UserInterface/Controller/Website/SearchPageController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-catalog/src/Catalog/UserInterface/Controller/Website/FinderController.php', 'attribute');
     }
 }

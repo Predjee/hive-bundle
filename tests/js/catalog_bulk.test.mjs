@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countQuery, decodeScope, encodeScope } from '../../assets/admin/catalog/bulk/bulkScope.js';
-import { isFinished, progressOf } from '../../assets/admin/catalog/jobs/jobState.js';
+import { countQuery, decodeScope, encodeScope } from '../../packages/hive-core/assets/admin/catalog/bulk/bulkScope.js';
+import { isFinished, progressOf } from '../../packages/hive-core/assets/admin/catalog/jobs/jobState.js';
 
 test('a scope survives the router and a broken one is empty', () => {
   const scope = { ids: [], filter: { enabled: ['no'] }, search: 'mug' };

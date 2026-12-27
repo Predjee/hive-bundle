@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fieldBadges } from '../../assets/admin/form/builder/fieldBadges.js';
+import { fieldBadges } from '../../packages/hive-core/assets/admin/form/builder/fieldBadges.js';
 
 test('a plain optional field has no badges', () => {
   assert.deepEqual(fieldBadges({ type: 'text', label: 'Name' }), []);

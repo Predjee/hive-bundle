@@ -8,14 +8,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\Application\Admin\Security\RequiresPermission;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * Every admin action declares the permission it needs, so a new route cannot be left open by forgetting a check.
  */
 final class AdminRoutePermissionTest extends TestCase
 {
-    private const string SRC = __DIR__ . '/../../../src';
-
     /**
      * Routes whose security context follows from what they are asked for; their controller checks it.
      */
@@ -52,7 +51,7 @@ final class AdminRoutePermissionTest extends TestCase
     private function adminRoutes(): array
     {
         $routes = [];
-        foreach (new Finder()->files()->name('*.php')->in(self::SRC) as $file) {
+        foreach (new Finder()->files()->name('*.php')->in(Packages::in('src')) as $file) {
             $class = 'Yiggle\\Hive\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
             if (! class_exists($class)) {
                 continue;

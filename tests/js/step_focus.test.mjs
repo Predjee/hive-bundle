@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stepAnnouncement, stepFocusTarget } from '../../assets/controllers/submission/step_focus.js';
+import { stepAnnouncement, stepFocusTarget } from '../../packages/hive-core/assets/controllers/submission/step_focus.js';
 
 const element = (attributes = {}, shown = true) => ({
   getAttribute: (name) => attributes[name] ?? null,

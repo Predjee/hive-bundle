@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 use Yiggle\Hive\Tests\Support\PHPStan\Slices;
 
 /**
@@ -13,8 +14,6 @@ use Yiggle\Hive\Tests\Support\PHPStan\Slices;
  */
 final class BlockBoundariesTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../../..';
-
     /**
      * What a method or a constructor of another slice may do, PHPStan checks with `SliceBoundary`.
      */
@@ -31,7 +30,7 @@ final class BlockBoundariesTest extends TestCase
     private static function internalsUsedBy(array $contexts): array
     {
         $internals = [];
-        foreach (new Finder()->files()->in(array_map(static fn (string $context): string => self::ROOT . '/src/' . $context, $contexts))->name('*.php') as $file) {
+        foreach (new Finder()->files()->in(array_map(static fn (string $context): string => Packages::path('src/' . $context), $contexts))->name('*.php') as $file) {
             preg_match_all('/^use (Yiggle\\\\Hive\\\\(\w+)\\\\[\w\\\\]+)/m', $file->getContents(), $uses, \PREG_SET_ORDER);
             foreach ($uses as [, $class, $other]) {
                 if (! \in_array($other, [...$contexts, 'Shared', 'Slice'], true) && self::isInternal($class)) {

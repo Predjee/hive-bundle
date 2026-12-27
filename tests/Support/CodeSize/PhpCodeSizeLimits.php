@@ -20,9 +20,11 @@ final readonly class PhpCodeSizeLimits
     public const int CONSTRUCTOR_PARAMETERS = 6;
 
     /**
+     * @param list<string>|string $directory
+     *
      * @return array<string, Offence> keyed by `path/File.php::ClassName`, sorted
      */
-    public static function offendersIn(string $directory): array
+    public static function offendersIn(array|string $directory): array
     {
         $offenders = [];
         foreach (new Finder()->files()->in($directory)->name('*.php')->sortByName() as $file) {

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
+use Yiggle\Hive\Tests\Support\Packages\Packages;
 
 /**
  * What a developer or administrator can use has to be findable in the guides.
@@ -39,7 +40,7 @@ final class DocCoverageTest extends TestCase
         $guides = implode("\n", array_map(self::text(...), $places));
         $found = [];
         $missing = [];
-        foreach (Finder::create()->files()->in(self::ROOT . '/src')->name('*.php') as $file) {
+        foreach (Finder::create()->files()->in(Packages::in('src'))->name('*.php') as $file) {
             preg_match_all($pattern, $file->getContents(), $matches);
             foreach ($matches[1] as $name) {
                 $found[] = $name;

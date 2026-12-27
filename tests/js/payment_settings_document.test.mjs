@@ -12,7 +12,7 @@ import {
   paymentMailsSummary,
   paymentTextsSummary,
   invoiceRemindersSummary,
-} from '../../assets/admin/payment/paymentSettingsExtensions.js';
+} from '../../packages/hive-core/assets/admin/payment/paymentSettingsExtensions.js';
 
 const payment = { key: 'commerce.payment', fields: [{ name: 'paymentProvider', options: { values: [{ name: 'mollie', title: 'Mollie' }] } }] };
 

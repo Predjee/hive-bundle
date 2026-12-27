@@ -7,6 +7,10 @@ on:
     - cron: '0 4 * * 1'
   workflow_dispatch:
 
+env:
+  # The bundle and its packages have one version, which git cannot tell on a detached checkout.
+  COMPOSER_ROOT_VERSION: 1.0.x-dev
+
 jobs:
   php:
     name: PHP 8.4 · Symfony 7.4 · Sulu 3.x-dev

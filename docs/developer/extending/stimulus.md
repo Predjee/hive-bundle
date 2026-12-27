@@ -3,7 +3,7 @@
 > **Who is this for:** developers who add browser behaviour to the form or replace one of the bundle's controllers.
 > **What you will know:** which controllers the bundle ships, how to add your own to the form, and how to switch one off or replace it.
 
-The bundle ships its controllers as a Symfony UX package (`@yiggle/hive-bundle`) for AssetMapper, with no
+The bundle ships its controllers as a Symfony UX package (`@yiggle/hive-core`) for AssetMapper, with no
 build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/console yiggle:hive:install` adds them to your
 `assets/controllers.json`.
 
@@ -64,7 +64,7 @@ Set `enabled` to `false` in your `assets/controllers.json`:
 ```json
 {
     "controllers": {
-        "@yiggle/hive-bundle": {
+        "@yiggle/hive-core": {
             "field-validation": {
                 "enabled": false,
                 "fetch": "eager"

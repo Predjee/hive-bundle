@@ -11,7 +11,7 @@ import {
   nextAfterRemoval,
   selectionFromAttribute,
   viewsOf,
-} from '../../assets/admin/shared/workspace/workspaceState.js';
+} from '../../packages/hive-core/assets/admin/shared/workspace/workspaceState.js';
 
 const ids = ['a', 'b', 'c'];
 
@@ -125,7 +125,7 @@ test('the counts become view chips', () => {
 });
 
 test('an ended login is told apart from any other failure', async () => {
-  const { ListRequestError, failureOf, listJson } = await import('../../assets/admin/shared/workspace/listResponse.js');
+  const { ListRequestError, failureOf, listJson } = await import('../../packages/hive-core/assets/admin/shared/workspace/listResponse.js');
   const answer = (status, body) => ({ ok: status < 400, status, json: () => Promise.resolve(body) });
 
   assert.equal(failureOf(new ListRequestError(401)), 'session');

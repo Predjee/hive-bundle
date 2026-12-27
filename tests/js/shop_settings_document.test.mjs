@@ -8,7 +8,7 @@ import {
   missingDetails,
   taxSummary,
   peppolNote,
-} from '../../assets/admin/ordering/shopSettingsExtensions.js';
+} from '../../packages/hive-core/assets/admin/ordering/shopSettingsExtensions.js';
 
 const complete = {
   companyName: 'Yiggle', address: 'Damrak 1', postalCode: '1012 LG', city: 'Amsterdam',
