@@ -29,5 +29,11 @@
     "suggest": {
         "yiggle/hive-shop": "Sell from the catalogue of this site while WooCommerce keeps the orders.",
         "yiggle/hive-picking": "Pick the orders of WooCommerce here."
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }

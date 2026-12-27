@@ -245,5 +245,11 @@
     }
   ],
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "extra": {
+    "branch-alias": {
+      "dev-pre-1.0": "1.0.x-dev",
+      "dev-main": "1.0.x-dev"
+    }
+  }
 }

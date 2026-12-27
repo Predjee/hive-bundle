@@ -60,5 +60,11 @@
         "dompdf/dompdf": "Optional: renders invoices and credit notes as PDF (without it they are HTML pages).",
         "bacon/bacon-qr-code": "Optional: prints an EPC QR code on invoices that ask for euro to a SEPA account.",
         "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads."
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }

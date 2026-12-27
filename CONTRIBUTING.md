@@ -216,5 +216,6 @@ methods are still reported. `PublicApiTest` fails when that list and the `@use-o
 
 ## Releasing the packages
 
-A tag `v*` runs `.github/workflows/packages.yml`: it pushes every directory in `packages` with the same tag to its own repository, `Predjee/hive-<slice>`. That needs, once,
-an empty repository per package, a submission of each on Packagist and a secret `PACKAGES_TOKEN` that may write to them. Without the secret the job says so and stops.
+A push to `main` or `pre-1.0`, and a tag `v*`, runs `.github/workflows/packages.yml`: it copies every directory in `packages` to its own repository, `Predjee/hive-<slice>`, on the same
+branch or with the same tag (`tools/packages/push.sh`). That needs, once,
+an empty repository per package, a submission of each on Packagist and a secret `PACKAGES_TOKEN` that may write to them. Without the secret a branch is skipped with a notice, and a tag fails.

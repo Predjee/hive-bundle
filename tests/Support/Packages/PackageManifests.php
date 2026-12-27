@@ -109,7 +109,12 @@ final readonly class PackageManifests
             'require' => [...$require, ...array_fill_keys($own, 'self.version')],
             'suggest' => $suggest,
             'conflict' => $isCore ? $this->root['conflict'] ?? null : null,
-            'extra' => $isCore ? self::CORE_EXTRA : null,
+            'extra' => [
+                ...array_intersect_key(\is_array($this->root['extra'] ?? null) ? $this->root['extra'] : [], [
+                    'branch-alias' => true,
+                ]),
+                ...$isCore ? self::CORE_EXTRA : [],
+            ],
         ]);
     }
 

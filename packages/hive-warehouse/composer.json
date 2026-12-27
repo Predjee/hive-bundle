@@ -31,5 +31,11 @@
         "symfony/uid": "^7.4 || ^8.0",
         "yiggle/hive-core": "self.version",
         "yiggle/hive-catalog": "self.version"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }

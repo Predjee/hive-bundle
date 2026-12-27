@@ -38,5 +38,11 @@
         "symfony/translation-contracts": "^3.5",
         "yiggle/hive-core": "self.version",
         "yiggle/hive-forms": "self.version"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }

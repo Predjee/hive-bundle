@@ -63,5 +63,11 @@
         "symfony/maker-bundle": "Optional: enables make:hive-field-type and make:hive-payment-provider.",
         "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads.",
         "symfony/ux-twig-component": "Optional: enables the HiveForm Twig component."
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }

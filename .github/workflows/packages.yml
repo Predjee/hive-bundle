@@ -1,8 +1,9 @@
 name: Packages
 
-# Copies every package to its own repository, as Composer reads one package per repository, with the tag of the release (docs/adr/087).
+# Copies every package to its own repository, as Composer reads one package per repository, on the same branch and with the tag of a release (docs/adr/087).
 on:
   push:
+    branches: [main, pre-1.0]
     tags: ['v*']
 
 permissions:
@@ -14,7 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
-      TAG: ${{ github.ref_name }}
+      NAME: ${{ github.ref_name }}
+      TYPE: ${{ github.ref_type }}
       OWNER: ${{ github.repository_owner }}
     steps:
       - uses: actions/checkout@v7
@@ -22,6 +24,10 @@ jobs:
       - name: Push each to its repository
         run: |
           if [ -z "$PACKAGES_TOKEN" ]; then
+            if [ "$TYPE" = branch ]; then
+              echo "::notice::Without the secret PACKAGES_TOKEN the packages stay as they are, see CONTRIBUTING.md."
+              exit 0
+            fi
             echo "::error::Set the secret PACKAGES_TOKEN, see CONTRIBUTING.md."
             exit 1
           fi
@@ -29,14 +35,5 @@ jobs:
           git config --global user.email 'actions@users.noreply.github.com'
           git config --global credential.helper store
           printf 'https://x-access-token:%s@github.com\n' "$PACKAGES_TOKEN" > ~/.git-credentials
-          for package in packages/*; do
-            name=$(basename "$package")
-            clone="$RUNNER_TEMP/clones/$name"
-            git clone --quiet "https://github.com/$OWNER/$name.git" "$clone"
-            rsync -a --delete --exclude .git "$package/" "$clone/"
-            git -C "$clone" add -A
-            git -C "$clone" commit --quiet --allow-empty -m "$TAG"
-            git -C "$clone" tag "$TAG"
-            git -C "$clone" push --quiet --atomic origin HEAD "$TAG"
-          done
+          sh tools/packages/push.sh "$TYPE" "$NAME" "https://github.com/$OWNER"
           rm -f ~/.git-credentials

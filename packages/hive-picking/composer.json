@@ -36,5 +36,11 @@
     },
     "suggest": {
         "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads."
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-pre-1.0": "1.0.x-dev",
+            "dev-main": "1.0.x-dev"
+        }
     }
 }
