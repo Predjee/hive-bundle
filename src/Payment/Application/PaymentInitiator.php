@@ -46,9 +46,10 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
 
         $payment = null;
         try {
-            $provider = $this->providers->get($alias);
+            // An unknown one is refused before anything is held.
+            $this->providers->get($alias);
             $payment = $this->hold->take($form, $submission, $alias);
-            $checkout = $provider->startPayment($payment) ?? throw new \RuntimeException(sprintf('Payment provider "%s" did not start the payment.', $alias));
+            $checkout = $this->providers->get($payment->getProvider())->startPayment($payment) ?? throw new \RuntimeException(sprintf('Payment provider "%s" did not start the payment.', $alias));
             $payment->recordCheckout($checkout->reference);
         } catch (\Throwable $exception) {
             $this->hold->release($submission, $payment, $exception);

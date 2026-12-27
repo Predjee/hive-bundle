@@ -359,7 +359,9 @@
         "cart_total",
         "cart_saved",
         "cart_notes",
+        "cart_gift_card",
         "checkout",
+        "cart_gift_card_form",
         "cart_later",
         "cart_offers",
         "withdrawal"
@@ -389,6 +391,12 @@
         "hive_mail_footer"
     ],
     "shop/mail/cart.html.twig": [
+        "hive_mail_header",
+        "hive_mail_intro",
+        "hive_mail_actions",
+        "hive_mail_footer"
+    ],
+    "shop/mail/gift_card.html.twig": [
         "hive_mail_header",
         "hive_mail_intro",
         "hive_mail_actions",

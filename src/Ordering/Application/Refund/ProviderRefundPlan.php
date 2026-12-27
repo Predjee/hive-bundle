@@ -48,13 +48,12 @@ final class ProviderRefundPlan
      * What a provider refunded that no refund of the bundle covers yet.
      *
      * @param list<RefundInterface> $earlier
-     * @param int|null              $refundedAtProviderMinor the provider's running total for the payment; null for all of it
+     * @param int                   $refundedAtProviderMinor the provider's running total for the payment
+     * @param int                   $paidMinor               what was paid with that payment; an order can be paid in part with a gift card
      */
-    public static function unreportedMinor(OrderInterface $order, array $earlier, ?int $refundedAtProviderMinor): int
+    public static function unreportedMinor(OrderInterface $order, array $earlier, int $refundedAtProviderMinor, int $paidMinor): int
     {
-        $left = RefundCalculator::leftMinor($order, $earlier);
-
-        return $refundedAtProviderMinor === null ? $left : $refundedAtProviderMinor - ($order->getTotal()->minor - $left);
+        return $refundedAtProviderMinor - min($order->getTotal()->minor - RefundCalculator::leftMinor($order, $earlier), $paidMinor);
     }
 
     /**

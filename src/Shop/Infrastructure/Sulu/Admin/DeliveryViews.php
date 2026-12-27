@@ -18,7 +18,7 @@ use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
  *
  * @internal
  */
-final readonly class DeliveryViews
+final readonly class DeliveryViews implements SettingsViewsInterface
 {
     public const string ADD = ShopAdminKeys::DELIVERY_LIST_VIEW . '.add';
 
@@ -32,6 +32,7 @@ final readonly class DeliveryViews
     ) {
     }
 
+    #[\Override]
     public function add(ViewCollection $views, bool $canEdit): void
     {
         $texts = new RecordListTexts(ShopAdminKeys::NAVIGATION_DELIVERY, 'yiggle_hive.shop.delivery.empty', 'yiggle_hive.shop.delivery.empty_next');

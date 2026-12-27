@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Payment\Application;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\Hive\Discount\Application\DiscountCodeHolds;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Payment\Application\Prepaid\HeldMoney;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
@@ -27,13 +27,14 @@ final readonly class PaymentOutcomes
         private EventDispatcherInterface $events,
         private MessageBusInterface $bus,
         private PaymentMailTypes $mailTypes,
-        private ?DiscountCodeHolds $discountHolds = null,
+        private HeldMoney $money = new HeldMoney(),
         private ?SubmissionReservations $reservations = null,
     ) {
     }
 
     public function paid(SubmissionInterface $submission): void
     {
+        $this->money->settle($submission);
         $this->reservations?->confirm($submission);
         $this->events->dispatch(new SubmissionCompletedEvent($submission->getForm(), $submission));
         $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
@@ -44,7 +45,7 @@ final readonly class PaymentOutcomes
      */
     public function unpaid(SubmissionInterface $submission, PaymentStatus $oldStatus): void
     {
-        $this->discountHolds?->release($submission->getData());
+        $this->money->release($submission);
         $this->reservations?->release($submission);
 
         $failed = StatusMailType::PaymentFailed;

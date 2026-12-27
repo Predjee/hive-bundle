@@ -17,7 +17,7 @@ use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
  *
  * @internal
  */
-final readonly class ReviewViews
+final readonly class ReviewViews implements SettingsViewsInterface
 {
     public const string EDIT = ShopAdminKeys::REVIEWS_LIST_VIEW . '.edit';
 
@@ -26,6 +26,7 @@ final readonly class ReviewViews
     ) {
     }
 
+    #[\Override]
     public function add(ViewCollection $views, bool $canEdit): void
     {
         $texts = new RecordListTexts(ShopAdminKeys::NAVIGATION_REVIEWS, 'yiggle_hive.shop.review.empty', 'yiggle_hive.shop.review.empty_next', 'yiggle_hive.shop.review.search');

@@ -38,7 +38,7 @@ final readonly class PaymentMethodProcessor implements SubmittedDataProcessorInt
     #[\Override]
     public function process(FormInterface $form, array $submittedData): array
     {
-        $answer = PaymentMethodChoice::answer($submittedData);
+        $answer = PaymentMethodAnswer::in($submittedData);
         foreach ($submittedData as $stepUuid => $stepData) {
             unset($submittedData[$stepUuid][PaymentMethodChoice::FIELD]);
         }

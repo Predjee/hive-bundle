@@ -18,7 +18,7 @@ use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
  *
  * @internal
  */
-final readonly class PromotionViews
+final readonly class PromotionViews implements SettingsViewsInterface
 {
     public const string ADD = ShopAdminKeys::PROMOTIONS_LIST_VIEW . '.add';
 
@@ -32,6 +32,7 @@ final readonly class PromotionViews
     ) {
     }
 
+    #[\Override]
     public function add(ViewCollection $views, bool $canEdit): void
     {
         $texts = new RecordListTexts(ShopAdminKeys::NAVIGATION_PROMOTIONS, 'yiggle_hive.shop.promotion.empty', 'yiggle_hive.shop.promotion.empty_next');

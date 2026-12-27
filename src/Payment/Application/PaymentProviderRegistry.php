@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Application;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
+use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
 
 /**
  * @internal Payment providers by alias, instantiated on first use.
@@ -50,7 +51,8 @@ final readonly class PaymentProviderRegistry implements PaymentProviderRegistryI
     public function all(): array
     {
         $providers = [];
-        foreach (array_keys($this->providers->getProvidedServices()) as $alias) {
+        // What pays an order that is paid beforehand is no choice of a form.
+        foreach (array_diff(array_keys($this->providers->getProvidedServices()), [PrepaidProvider::ALIAS]) as $alias) {
             $providers[$alias] = $this->providers->get($alias);
         }
 

@@ -17,6 +17,7 @@ use Yiggle\Hive\Payment\Application\PaymentOutcomes;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusChange;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
+use Yiggle\Hive\Payment\Application\Prepaid\HeldMoney;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -40,7 +41,7 @@ final class PaymentStatusProcessors
         ?SubmissionReservations $reservations = null,
     ): PaymentStatusProcessor {
         $orderPayments = new OrderPayments($events, $orders, $refunds, $clock);
-        $outcomes = new PaymentOutcomes($events, $bus, $mailTypes, $discountHolds, $reservations);
+        $outcomes = new PaymentOutcomes($events, $bus, $mailTypes, new HeldMoney(discounts: $discountHolds), $reservations);
 
         return new PaymentStatusProcessor(
             $submissions,

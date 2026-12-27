@@ -472,6 +472,23 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    gift_card:
+      summary: 'Pay with a gift card'
+      label: 'Code of your gift card'
+      button: 'Use it'
+      added: 'Your gift card is on your cart.'
+      unknown: 'This is no gift card, or there is nothing left on it. Check the code.'
+      on_cart: 'Your gift card ending in %ending% pays %paid%.'
+      remove: 'Take it away'
+      pays_part: 'Your gift card pays %paid%. You pay %left% now.'
+      pays_all: 'Your gift card pays all of it: %paid%. You pay nothing now.'
+      gone: 'There is nothing left on your gift card any more. We took it off your cart: look at the total and send your order again.'
+      online_only: 'With a gift card you pay the rest online. Choose to pay now, or take the gift card off your cart.'
+      mail:
+        subject: 'Your gift card'
+        text: 'Order with it by filling in the code on the cart. What is left stays on the card for a next time.'
+        until: 'Valid until %date%'
+        button: 'To the shop'
     download:
       title: 'Your downloads'
       open: 'Download your files'

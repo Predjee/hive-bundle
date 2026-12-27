@@ -21,6 +21,7 @@ use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
+use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
@@ -118,6 +119,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $providers = $container->services();
+    $providers
+        ->set(PrepaidProvider::class)
+        ->autowire()
+        ->tag(AsPaymentProvider::TAG, [
+            'alias' => PrepaidProvider::ALIAS,
+        ]);
 
     if ($fakeEnabled) {
         $providers

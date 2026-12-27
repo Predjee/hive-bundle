@@ -36,6 +36,8 @@ use Yiggle\Hive\Shop\Application\Fulfilment\Deliveries;
 use Yiggle\Hive\Shop\Application\Fulfilment\DeliveriesInterface;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandling;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
+use Yiggle\Hive\Shop\Application\GiftCard\GiftCardMailerInterface;
+use Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards;
 use Yiggle\Hive\Shop\Application\Order\SoldItems;
 use Yiggle\Hive\Shop\Application\Order\SoldItemsInterface;
 use Yiggle\Hive\Shop\Application\Price\AssistedBuyerInterface;
@@ -55,6 +57,7 @@ use Yiggle\Hive\Shop\Application\Wish\WishListsInterface;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\FulfilmentRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\Repository\GiftCardRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\OfferRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\PriceRepositoryInterface;
@@ -74,6 +77,7 @@ use Yiggle\Hive\Shop\Infrastructure\Check\SellingStoppedCheck;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineCartRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineDeliveryMethodRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineFulfilmentRepository;
+use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineGiftCardRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrineOrderListQuery;
 use Yiggle\Hive\Shop\Infrastructure\Doctrine\DoctrinePriceAgreementRepository;
@@ -93,6 +97,7 @@ use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\DeliveryTaxValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\ProductCollectionValuesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Sulu\Metadata\TaxChoicesProvider;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\CartMailer;
+use Yiggle\Hive\Shop\Infrastructure\Symfony\GiftCardMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\LowStockMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\ReviewMailer;
 use Yiggle\Hive\Shop\Infrastructure\Symfony\SignedPaths;
@@ -109,7 +114,7 @@ use Yiggle\Hive\Shop\UserInterface\Website\RequestCart;
  * Shop context: selling catalogue items.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
+    /** @var array{enable_sulu: bool, shop: array{enabled: bool, selling: bool, max_cart_changes: int, cart_days: int, cart_offers: int, lowest_price_days: int, product_feed: bool, reviews: bool, review_request_days: int, gift_card_months: int, cart_reminder_hours: int, stock_alerts: bool, wish_list: bool, withdrawal_countries: list<string>, price_units: array<string, string>}, spam_protection: array{interval: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.shop.selling', $config['shop']['selling']);
     $builder->setParameter('yiggle_hive.shop.cart_days', $config['shop']['cart_days']);
@@ -117,6 +122,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.shop.cart_reminder_hours', $config['shop']['selling'] ? $config['shop']['cart_reminder_hours'] : 0);
     $builder->setParameter('yiggle_hive.shop.product_feed', $config['shop']['selling'] && $config['shop']['product_feed']);
     $builder->setParameter('yiggle_hive.shop.reviews', $config['shop']['reviews']);
+    $builder->setParameter('yiggle_hive.shop.gift_card_months', $config['shop']['gift_card_months']);
     $builder->setParameter('yiggle_hive.shop.review_request_days', $config['shop']['reviews'] ? $config['shop']['review_request_days'] : 0);
     $builder->setParameter('yiggle_hive.shop.stock_alerts', $config['shop']['selling'] && $config['shop']['stock_alerts']);
     $builder->setParameter('yiggle_hive.shop.wish_list', $config['shop']['selling'] && $config['shop']['wish_list']);
@@ -145,6 +151,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shop/Application/Cleanup/CleanUpShop.php',
             __DIR__ . '/../../src/Shop/Application/Stock/Message/',
             __DIR__ . '/../../src/Shop/Application/Wish/WishedProduct.php',
+            __DIR__ . '/../../src/Shop/Application/GiftCard/Message/',
+            __DIR__ . '/../../src/Shop/Application/Admin/GiftCard/{GiftCardInput,CreateGiftCardMessage,ModifyGiftCardMessage}.php',
             __DIR__ . '/../../src/Shop/Application/Sale/{PlannedSale,TurnSales}.php',
             __DIR__ . '/../../src/Shop/Application/Admin/Promotion/{PromotionInput,CreatePromotionMessage,ModifyPromotionMessage,RemovePromotionMessage}.php',
             __DIR__ . '/../../src/Shop/UserInterface/Website/{PriceLook,PriceQuestion}.php',
@@ -156,6 +164,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Shop/Application/Admin/Agreement/PriceAgreementHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Promotion/PromotionHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Review/ReviewHandlers.php',
+                __DIR__ . '/../../src/Shop/Application/Admin/GiftCard/GiftCardHandlers.php',
                 __DIR__ . '/../../src/Shop/Application/Admin/Order/{MoveOrder,SettleWithdrawal}MessageHandler.php',
                 __DIR__ . '/../../src/Shop/UserInterface/Controller/Admin/',
             ]),
@@ -192,6 +201,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CartMailerInterface::class, CartMailer::class);
     $services->alias(SignedPathsInterface::class, SignedPaths::class);
     $services->alias(DownloadFilesInterface::class, NoDownloadFiles::class);
+    $services->alias(GiftCardMailerInterface::class, GiftCardMailer::class);
+    $services->alias(GiftCardRepositoryInterface::class, DoctrineGiftCardRepository::class);
     $services->alias(ReviewMailerInterface::class, ReviewMailer::class);
     $services->alias(ReviewRepositoryInterface::class, DoctrineReviewRepository::class);
     $services->alias(KeptForBuyerInterface::class, KeptForBuyer::class);
@@ -199,7 +210,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(WishRepositoryInterface::class, DoctrineWishRepository::class);
     $services->alias(StockAlertRepositoryInterface::class, DoctrineStockAlertRepository::class);
     $services->alias(StockAlertMailerInterface::class, StockAlertMailer::class);
-    SetupCheckParameters::addQueuedMessages($builder, TellBackInStock::class);
+    SetupCheckParameters::addQueuedMessages($builder, TellBackInStock::class, IssueGiftCards::class);
     foreach ([
         AskedMailGuard::PER_VISITOR => 20,
         AskedMailGuard::PER_ADDRESS => 10,

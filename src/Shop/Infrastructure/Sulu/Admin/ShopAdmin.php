@@ -12,6 +12,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -24,7 +25,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 /**
  * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
  * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
- * customer, *Sales > Promotions*, *Sales > Price agreements* and *Sales > Reviews*, with the rights of the shop settings.
+ * customer, *Sales > Promotions*, *Sales > Price agreements*, *Sales > Reviews* and *Sales > Gift cards*, with the rights of the shop settings.
  *
  * @internal
  */
@@ -42,6 +43,8 @@ final class ShopAdmin extends Admin
 
     private const int POSITION_REVIEWS = 26;
 
+    private const int POSITION_GIFT_CARDS = 27;
+
     private const int POSITION_CHECKOUT = 30;
 
     private const int POSITION_DELIVERY = 40;
@@ -52,12 +55,13 @@ final class ShopAdmin extends Admin
 
     public const string NAVIGATION_WITHDRAWAL = 'yiggle_hive.shop.withdrawal.navigation';
 
+    /**
+     * @param iterable<SettingsViewsInterface> $settings
+     */
     public function __construct(
         private readonly SecurityCheckerInterface $securityChecker,
-        private readonly DeliveryViews $delivery,
-        private readonly PriceAgreementViews $agreements,
-        private readonly PromotionViews $promotions,
-        private readonly ReviewViews $reviews,
+        #[AutowireIterator(SettingsViewsInterface::class)]
+        private readonly iterable $settings,
         private readonly ViewBuilderFactoryInterface $views,
     ) {
     }
@@ -84,6 +88,7 @@ final class ShopAdmin extends Admin
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_PROMOTIONS, ShopAdminKeys::PROMOTIONS_LIST_VIEW, self::POSITION_PROMOTIONS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_AGREEMENTS, ShopAdminKeys::AGREEMENTS_LIST_VIEW, self::POSITION_AGREEMENTS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_REVIEWS, ShopAdminKeys::REVIEWS_LIST_VIEW, self::POSITION_REVIEWS);
+            self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_GIFT_CARDS, ShopAdminKeys::GIFT_CARDS_LIST_VIEW, self::POSITION_GIFT_CARDS);
             self::addList($navigationItemCollection, ShopAdminKeys::NAVIGATION_DELIVERY, ShopAdminKeys::DELIVERY_LIST_VIEW, self::POSITION_DELIVERY);
         }
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
@@ -119,10 +124,9 @@ final class ShopAdmin extends Admin
         }
         if ($this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             $canEdit = $this->can(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT);
-            $this->delivery->add($viewCollection, $canEdit);
-            $this->agreements->add($viewCollection, $canEdit);
-            $this->promotions->add($viewCollection, $canEdit);
-            $this->reviews->add($viewCollection, $canEdit);
+            foreach ($this->settings as $screens) {
+                $screens->add($viewCollection, $canEdit);
+            }
         }
     }
 

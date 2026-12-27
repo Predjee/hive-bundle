@@ -30,6 +30,8 @@ final readonly class TermsFields implements ItemFieldsInterface
 
     public const string LATER = 'shopLaterDays';
 
+    public const string GIFT_CARD = 'shopGiftCard';
+
     private const int MOST_DAYS = 730;
 
     /**
@@ -67,12 +69,13 @@ final readonly class TermsFields implements ItemFieldsInterface
             WithdrawalRight::Excluded->value => self::LABEL . 'withdrawal_excluded',
         ])->help(self::LABEL . 'withdrawal_info')->colspan(6);
         $form->number(self::LATER, self::LABEL . 'later')->param('min', 0)->param('max', self::MOST_DAYS)->help(self::LABEL . 'later_info')->colspan(6);
+        $form->switch(self::GIFT_CARD, self::LABEL . 'gift_card')->help(self::LABEL . 'gift_card_info')->colspan(12);
     }
 
     #[\Override]
     public function fields(): array
     {
-        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply'), new ItemField(self::WITHDRAWAL, self::LABEL . 'withdrawal', 'withdrawal'), new ItemField(self::LATER, self::LABEL . 'later', 'later_days')];
+        return [new ItemField(self::TAX, self::LABEL . 'tax', 'tax_category'), new ItemField(self::SUPPLY, self::LABEL . 'supply', 'supply'), new ItemField(self::WITHDRAWAL, self::LABEL . 'withdrawal', 'withdrawal'), new ItemField(self::LATER, self::LABEL . 'later', 'later_days'), new ItemField(self::GIFT_CARD, self::LABEL . 'gift_card', 'gift_card')];
     }
 
     #[\Override]
@@ -83,6 +86,7 @@ final readonly class TermsFields implements ItemFieldsInterface
             self::SUPPLY => $terms->getSupplyKind()?->value,
             self::WITHDRAWAL => $terms->getWithdrawal()?->value,
             self::LATER => $terms->getLaterDays(),
+            self::GIFT_CARD => $terms->isGiftCard(),
         ], $this->terms->ofProduct($productId));
     }
 
@@ -91,23 +95,22 @@ final readonly class TermsFields implements ItemFieldsInterface
     {
         $terms = $this->terms->ofProduct($productId)[$itemId] ?? null;
         if ($terms === null) {
-            if (array_filter($data, static fn (mixed $value): bool => $value !== null && $value !== '') === []) {
+            if (array_filter($data, static fn (mixed $value): bool => ! \in_array($value, [null, '', false], true)) === []) {
                 return;
             }
             $terms = new Terms($itemId, $productId);
             $this->terms->add($terms);
         }
-        if (\array_key_exists(self::TAX, $data)) {
-            $terms->tax(self::chosen(self::TAX, $data[self::TAX], TaxCategory::cases()));
-        }
-        if (\array_key_exists(self::SUPPLY, $data)) {
-            $terms->supply(self::chosen(self::SUPPLY, $data[self::SUPPLY], SaleTerms::kinds()));
-        }
-        if (\array_key_exists(self::WITHDRAWAL, $data)) {
-            $terms->withdraw(self::chosen(self::WITHDRAWAL, $data[self::WITHDRAWAL], WithdrawalRight::cases()));
-        }
-        if (\array_key_exists(self::LATER, $data)) {
-            $terms->deliverLater(self::days($data[self::LATER]));
+        foreach ([
+            self::TAX => static fn (mixed $value) => $terms->tax(self::chosen(self::TAX, $value, TaxCategory::cases())),
+            self::SUPPLY => static fn (mixed $value) => $terms->supply(self::chosen(self::SUPPLY, $value, SaleTerms::kinds())),
+            self::WITHDRAWAL => static fn (mixed $value) => $terms->withdraw(self::chosen(self::WITHDRAWAL, $value, WithdrawalRight::cases())),
+            self::LATER => static fn (mixed $value) => $terms->deliverLater(self::days($value)),
+            self::GIFT_CARD => static fn (mixed $value) => $terms->sellAsGiftCard(filter_var($value, \FILTER_VALIDATE_BOOL)),
+        ] as $field => $write) {
+            if (\array_key_exists($field, $data)) {
+                $write($data[$field]);
+            }
         }
     }
 

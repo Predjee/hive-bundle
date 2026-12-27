@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Gift cards.** Sell or give them; the code on the cart pays what it can, the rest is paid online. A refund puts money back on the card. Add your own money paid
+  beforehand with `PrepaidMeansInterface`.
 - **Contacts from a list.** *Contacts > Import* adds people from a CSV file, with tags and their consent. Nobody is added twice, and who is known keeps what is there.
 - **Something to download.** Sell files, such as an e-book: who paid gets them in the mail and in the account, nobody else can open them.
 - **Results**, a tab on every form that adds up what everybody answered, per question and period.
@@ -144,6 +146,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Fixed
 
+- What somebody filled in stays when their last step is refused, such as a price that changed meanwhile. Trying again started at an empty first step.
 - A choice question without a single price no longer makes a form look like it costs something: no total of 0, no way of paying to choose and no price columns in the export.
 - A new code series starts with the usual code length filled in; number fields in the admin ignored the value they should start with.
 - **A page keeps its language while somebody fills it in.** On a site with more languages the receipt, the messages and the next step of a form fell back to

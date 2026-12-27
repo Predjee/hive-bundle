@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shop\Application\Customer;
 
 use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Shop\Domain\GiftCardCode;
+use Yiggle\Hive\Shop\Domain\Model\GiftCard;
 use Yiggle\Hive\Shop\Domain\Model\Review;
 use Yiggle\Hive\Shop\Domain\Model\StockAlert;
 use Yiggle\Hive\Shop\Domain\Model\Wish;
+use Yiggle\Hive\Shop\Domain\Repository\GiftCardRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\ReviewRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\StockAlertRepositoryInterface;
 use Yiggle\Hive\Shop\Domain\Repository\WishRepositoryInterface;
@@ -26,6 +29,7 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
         private WishRepositoryInterface $wishes,
         private StockAlertRepositoryInterface $alerts,
         private ReviewRepositoryInterface $reviews,
+        private GiftCardRepositoryInterface $giftCards,
         private ClockInterface $clock,
     ) {
     }
@@ -50,6 +54,11 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
                 'text' => (string) $review->getText(),
                 'writtenAt' => $review->getWrittenAt()->format(\DATE_ATOM),
             ], $this->reviews->ofAddresses(array_map(mb_strtolower(...), $emails))),
+            'giftCards' => array_map(static fn (GiftCard $card): array => [
+                'endingIn' => GiftCardCode::ending($card->getCode()),
+                'email' => (string) $card->getEmail(),
+                'madeAt' => $card->getMadeAt()->format(\DATE_ATOM),
+            ], $this->giftCards->ofEmails($emails)),
         ];
     }
 
@@ -62,6 +71,9 @@ final readonly class KeptForBuyer implements KeptForBuyerInterface
         }
         foreach ($this->reviews->ofAddresses(array_map(mb_strtolower(...), $emails)) as $review) {
             $review->forgetWho();
+        }
+        foreach ($this->giftCards->ofEmails($emails) as $card) {
+            $card->forgetWho();
         }
         $this->reviews->flush();
     }

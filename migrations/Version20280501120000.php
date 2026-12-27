@@ -321,6 +321,93 @@ final class Version20280501120000 extends AbstractMigration
             ],
             'primary' => ['product_id', 'locale'],
         ],
+        'hive_shop_gift_cards' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'code' => [
+                    Types::STRING, [
+                        'length' => 24,
+                    ]],
+                'amount_cents' => [Types::INTEGER, []],
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+                'valid_until' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'blocked' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
+                    ]],
+                'note' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'mailed_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'made_at' => [Types::DATETIME_IMMUTABLE, []],
+                'email' => [
+                    Types::STRING, [
+                        'length' => 190,
+                        'notnull' => false,
+                    ]],
+                'sold_with' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_shop_gift_cards_order' => ['sold_with'],
+            ],
+            'unique' => [
+                'hive_shop_gift_cards_code' => ['code'],
+            ],
+        ],
+        'hive_shop_gift_card_uses' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'card_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'move' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'amount_cents' => [Types::INTEGER, []],
+                'moved_at' => [Types::DATETIME_IMMUTABLE, []],
+                'refund_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'hive_shop_gift_card_uses_order' => ['submission_uuid'],
+                'idx_211efaae4acc9a20' => ['card_id'],
+            ],
+            'foreignKeys' => [
+                'fk_211efaae4acc9a20' => ['card_id', 'hive_shop_gift_cards', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_shop_reviews' => [
             'columns' => [
                 'id' => [
@@ -500,6 +587,23 @@ final class Version20280501120000 extends AbstractMigration
             $to = MigrationSchema::withColumns($to, 'hive_shop_fulfilments', [
                 'review_asked_at' => [
                     Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_terms')->hasColumn('gift_card')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_terms', [
+                'gift_card' => [
+                    Types::BOOLEAN, [
+                        'default' => false,
+                    ]],
+            ]);
+        }
+        if (! $schema->getTable('hive_shop_carts')->hasColumn('gift_card_id')) {
+            $to = MigrationSchema::withColumns($to, 'hive_shop_carts', [
+                'gift_card_id' => [
+                    Types::STRING, [
+                        'length' => 36,
                         'notnull' => false,
                     ]],
             ]);

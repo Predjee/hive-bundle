@@ -66,6 +66,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Crm\Application\Linking\Message\LinkContact` | Async, with contacts | Finds or makes the contact of one submission. |
 | `Account\Application\Login\Message\SendLoginLink` | Async, with the account | The mail with a link to log in. |
 | `Shop\Application\Stock\Message\TellBackInStock` | Async, with the shop | Mails who waits for an item that has stock again. |
+| `Shop\Application\GiftCard\Message\IssueGiftCards` | Async, with the shop | Makes and mails the gift cards of a paid order. |
 | `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml

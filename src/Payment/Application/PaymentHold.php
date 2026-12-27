@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Payment\Application;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\Hive\Discount\Application\DiscountCodeHolds;
-use Yiggle\Hive\Discount\Application\DiscountCodeTaken;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Payment\Application\Prepaid\HeldMoney;
+use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
@@ -19,7 +19,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * What a submission holds while its payment is open: its place, its discount code and the items it reserves.
+ * What a submission holds while its payment is open: its place, its discount code, what was paid before and the items it reserves.
  *
  * @internal
  */
@@ -29,7 +29,7 @@ final readonly class PaymentHold
         private SubmissionRepositoryInterface $submissions,
         private SubmissionPaymentStoreInterface $payments,
         private ?CapacityService $capacity = null,
-        private ?DiscountCodeHolds $discountHolds = null,
+        private HeldMoney $money = new HeldMoney(),
         private ?SubmissionReservations $reservations = null,
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -54,9 +54,7 @@ final readonly class PaymentHold
             $payment->transitionTo(PaymentStatus::Failed);
             $this->submissions->save($submission);
         }
-        if (! $reason instanceof DiscountCodeTaken) {
-            $this->discountHolds?->release($submission->getData());
-        }
+        $this->money->release($submission, $reason);
         // A refusal under the capacity lock rolled back and held nothing new.
         if (! $reason instanceof CapacityExceeded) {
             $this->reservations?->release($submission);
@@ -65,8 +63,8 @@ final readonly class PaymentHold
 
     private function reserve(FormInterface $form, SubmissionInterface $submission, string $alias): SubmissionPayment
     {
-        $this->discountHolds?->renew($submission->getData());
-        $payment = new SubmissionPayment($submission, $submission->getTotalAmountMinor() ?? 0, $submission->getCurrency(), $alias);
+        $due = $this->money->hold($submission);
+        $payment = new SubmissionPayment($submission, $due, $submission->getCurrency(), $due > 0 ? $alias : PrepaidProvider::ALIAS);
         $now = $this->clock->now();
         $payment->markStarted($now);
         $this->payments->add($payment);

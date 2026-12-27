@@ -17,7 +17,7 @@ use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
  *
  * @internal
  */
-final readonly class PriceAgreementViews
+final readonly class PriceAgreementViews implements SettingsViewsInterface
 {
     public const string ADD = ShopAdminKeys::AGREEMENTS_LIST_VIEW . '.add';
 
@@ -30,6 +30,7 @@ final readonly class PriceAgreementViews
     ) {
     }
 
+    #[\Override]
     public function add(ViewCollection $views, bool $canEdit): void
     {
         $texts = new RecordListTexts(ShopAdminKeys::NAVIGATION_AGREEMENTS, 'yiggle_hive.shop.agreement.empty', 'yiggle_hive.shop.agreement.empty_next');

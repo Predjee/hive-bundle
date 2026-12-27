@@ -70,20 +70,6 @@ final readonly class PaymentMethodChoice
             return OrderPaymentMethod::Offline;
         }
 
-        return self::answer($data) === OrderPaymentMethod::Offline ? OrderPaymentMethod::Offline : OrderPaymentMethod::Online;
-    }
-
-    /**
-     * @param array<string, mixed> $data
-     */
-    public static function answer(array $data): ?OrderPaymentMethod
-    {
-        foreach ($data as $stepData) {
-            if (\is_array($stepData) && \is_string($stepData[self::FIELD] ?? null)) {
-                return OrderPaymentMethod::tryFrom($stepData[self::FIELD]);
-            }
-        }
-
-        return null;
+        return PaymentMethodAnswer::in($data) === OrderPaymentMethod::Offline ? OrderPaymentMethod::Offline : OrderPaymentMethod::Online;
     }
 }

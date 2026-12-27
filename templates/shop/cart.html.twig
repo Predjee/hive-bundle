@@ -1,6 +1,6 @@
 {#- The cart. Override it as templates/bundles/YiggleHiveBundle/shop/cart.html.twig, or one of its blocks; read `cart`
     (a CartView), `tax` (`included`, `excluded` or null), `checkout` (whether a checkout is online), `delivery`
-    (whether delivery costs extra), `offers` (what goes with it), for an editor who orders for a customer `groups` (whose prices they can
+    (whether delivery costs extra), `offers` (what goes with it), `giftCards` (whether they can pay with one) and the chosen `giftCard`, for an editor who orders for a customer `groups` (whose prices they can
     choose, name by id) and the chosen `group`, and after a change `result` and the `changed` line. Plain
     forms, so it works without JavaScript; with it a changed number redraws only the `hive-cart` frame. -#}
 {% extends '@YiggleHive/catalog/_page.html.twig' %}
@@ -51,10 +51,25 @@
                 {% block cart_saved %}{% if cart.saved %}<p class="{{ hive_class('cart_gain') }}">{{ 'yiggle_hive.shop.saved'|trans({ '{amount}': cart.saved.minor|hive_money(cart.saved.currency, locale) }, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
                 {% block cart_notes %}{% if tax %}<p class="{{ hive_class('catalog_price_note') }}">{{ (tax == 'included' ? 'yiggle_hive.catalog.tax_included' : 'yiggle_hive.catalog.tax_excluded')|trans({}, 'yiggle_hive') }}</p>{% endif %}
                 {% if delivery|default(false) %}<p class="{{ hive_class('catalog_price_note') }}">{{ 'yiggle_hive.shop.delivery.later'|trans({}, 'yiggle_hive') }}</p>{% endif %}{% endblock %}
+                {% block cart_gift_card %}{% if giftCard|default(null) %}{% set pays = min(giftCard.balance.minor, cart.total.minor) %}
+                    <p class="{{ hive_class('cart_gain') }}">{{ 'yiggle_hive.shop.gift_card.on_cart'|trans({ '%ending%': giftCard.code|slice(-4), '%paid%': pays|hive_money(cart.total.currency, locale) }, 'yiggle_hive') }}
+                        <button class="{{ hive_class('cart_link_button') }}" type="submit" form="hive-cart-gift-card">{{ 'yiggle_hive.shop.gift_card.remove'|trans({}, 'yiggle_hive') }}</button></p>
+                {% endif %}{% endblock %}
                 {% block checkout %}
                     {% if checkout and cart.isOrderable %}<button class="{{ hive_class('catalog_button', hive_class('cart_checkout')) }}" type="submit" form="hive-cart-form" name="checkout" value="1" data-turbo-frame="_top">{{ 'yiggle_hive.shop.checkout.go'|trans({}, 'yiggle_hive') }}</button>{% endif %}
                 {% endblock %}
             </div>
+            {% if giftCard|default(null) %}<form id="hive-cart-gift-card" method="post" action="{{ path('hive_shop_cart_gift_card', { _locale: locale }) }}"></form>
+            {% elseif giftCards|default(false) %}{% block cart_gift_card_form %}<details class="{{ hive_class('cart_later') }}"{{ result == 'no_gift_card' ? ' open' }}>
+                <summary>{{ 'yiggle_hive.shop.gift_card.summary'|trans({}, 'yiggle_hive') }}</summary>
+                <form method="post" action="{{ path('hive_shop_cart_gift_card', { _locale: locale }) }}">
+                    <label class="{{ hive_class('label') }}" for="hive-gift-card">{{ 'yiggle_hive.shop.gift_card.label'|trans({}, 'yiggle_hive') }}</label>
+                    <div class="{{ hive_class('stock_alert_row') }}">
+                        <input class="{{ hive_class('catalog_input') }}" id="hive-gift-card" name="gift_card" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+                        <button class="{{ hive_class('catalog_button') }}" type="submit">{{ 'yiggle_hive.shop.gift_card.button'|trans({}, 'yiggle_hive') }}</button>
+                    </div>
+                </form>
+            </details>{% endblock %}{% endif %}
             {% block cart_later %}<details class="{{ hive_class('cart_later') }}">
                 <summary>{{ 'yiggle_hive.shop.cart_mail.summary'|trans({}, 'yiggle_hive') }}</summary>
                 <form method="post" action="{{ path('hive_shop_cart_mail', { _locale: locale }) }}">

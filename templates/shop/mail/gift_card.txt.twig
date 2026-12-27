@@ -1,0 +1,9 @@
+{{ 'yiggle_hive.shop.gift_card.mail.subject'|trans({}, 'yiggle_hive', language) }}
+
+{{ 'yiggle_hive.shop.gift_card.mail.text'|trans({}, 'yiggle_hive', language) }}
+
+{% for card in cards %}{{ card.amount.minor|hive_money(card.amount.currency, language) }}: {{ card.code }}
+{% if card.validUntil %}{{ 'yiggle_hive.shop.gift_card.mail.until'|trans({ '%date%': card.validUntil|hive_date(language) }, 'yiggle_hive', language) }}
+{% endif %}{% endfor %}
+
+{{ url }}

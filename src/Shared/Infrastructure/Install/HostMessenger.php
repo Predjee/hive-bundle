@@ -37,6 +37,7 @@ final readonly class HostMessenger
         'Crm\Application\Linking\Message\LinkContact',
         'Account\Application\Login\Message\SendLoginLink',
         'Shop\Application\Stock\Message\TellBackInStock',
+        'Shop\Application\GiftCard\Message\IssueGiftCards',
     ];
 
     public const string BUNDLE = 'Yiggle\Hive\\';

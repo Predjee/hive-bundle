@@ -61,7 +61,7 @@ final class CartPageController extends AbstractController
         $cart = $this->carts->of($token, $request->getLocale());
         $response = $this->render(self::TEMPLATE, [
             'cart' => $cart,
-            ...$this->around->of($cart, $request->getLocale()),
+            ...$this->around->of($cart, $request->getLocale(), $token),
             'checkout' => $this->checkouts->idFor(CheckoutFormKind::KEY, $request->getLocale()) !== null,
             'delivery' => $this->goods->costExtra($request->getLocale()),
             'result' => $request->query->getString(self::RESULT),

@@ -21,6 +21,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
  * The amount always comes from the order lines. A refund is reserved under the order lock before the provider is
@@ -177,7 +178,7 @@ final readonly class OrderRefunds
         }
         $this->sync($order);
         $known = $this->refunds->forOrder($order);
-        if (! $order->getState()->hasRefundableMoney() || RefundCalculator::leftMinor($order, $known) <= 0 || ProviderRefundPlan::unreportedMinor($order, $known, $refundedAtProviderMinor) <= 0) {
+        if (! $order->getState()->hasRefundableMoney() || RefundCalculator::leftMinor($order, $known) <= 0 || ProviderRefundPlan::unreportedMinor($order, $known, $refundedAtProviderMinor ?? $payment->getAmountMinor(), $payment->getAmountMinor()) <= 0) {
             return null;
         }
 
@@ -185,7 +186,7 @@ final readonly class OrderRefunds
         $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId() . ($refundedAtProviderMinor === null ? '' : ':' . $refundedAtProviderMinor);
         try {
             $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
-                $plan = ProviderRefundPlan::of($order, $earlier, ProviderRefundPlan::unreportedMinor($order, $earlier, $refundedAtProviderMinor));
+                $plan = ProviderRefundPlan::of($order, $earlier, ProviderRefundPlan::unreportedMinor($order, $earlier, $refundedAtProviderMinor ?? $payment->getAmountMinor(), $payment->getAmountMinor()));
 
                 return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, new RefundRequest($key, $this->clock->now()), $plan->amount->minor, $plan->lines);
             });
@@ -217,8 +218,15 @@ final readonly class OrderRefunds
      */
     private function send(RefundInterface $refund, RefundingPaymentProviderInterface $provider): void
     {
+        $order = $refund->getOrder();
+        $share = RefundShare::ofPayment($refund, $this->refunds->forOrder($order));
+        if ($share === 0) {
+            $this->settlement->settle($refund, RefundStatus::Refunded, null);
+
+            return;
+        }
         try {
-            $answer = $provider->refund($refund->getPayment(), $refund->getAmount(), $refund->getIdempotencyKey());
+            $answer = $provider->refund($refund->getPayment(), new Money($share, $order->getCurrency()), $refund->getIdempotencyKey());
         } catch (\Throwable $exception) {
             $this->logger->error('Yiggle Hive: refund {refund} could not be sent to the payment provider.', [
                 'refund' => $refund->getId(),

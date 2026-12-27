@@ -34,6 +34,11 @@ final class Terms
     #[ORM\Column(name: 'later_days', type: 'smallint', nullable: true)]
     private ?int $laterDays = null;
 
+    #[ORM\Column(name: 'gift_card', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $giftCard = false;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'item_id', length: 36)]
@@ -91,5 +96,18 @@ final class Terms
     public function deliverLater(?int $days): void
     {
         $this->laterDays = $days;
+    }
+
+    /**
+     * Whether who buys it gets a gift card worth its price.
+     */
+    public function isGiftCard(): bool
+    {
+        return $this->giftCard;
+    }
+
+    public function sellAsGiftCard(bool $giftCard): void
+    {
+        $this->giftCard = $giftCard;
     }
 }

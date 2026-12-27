@@ -26,7 +26,7 @@ final readonly class SaleTerms
     {
         return new self(
             $item?->getTaxCategory() ?? $product?->getTaxCategory() ?? TaxCategory::Standard,
-            $item?->getSupplyKind() ?? $product?->getSupplyKind() ?? SupplyKind::GoodsSent,
+            $item?->isGiftCard() || $product?->isGiftCard() ? SupplyKind::Digital : $item?->getSupplyKind() ?? $product?->getSupplyKind() ?? SupplyKind::GoodsSent,
             $item?->getWithdrawal() ?? $product?->getWithdrawal() ?? WithdrawalRight::Allowed,
         );
     }

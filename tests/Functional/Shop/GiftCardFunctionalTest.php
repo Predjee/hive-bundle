@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Shop;
+
+use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shop\Application\GiftCard\Message\IssueGiftCards;
+use Yiggle\Hive\Shop\Application\GiftCard\MessageHandler\IssueGiftCardsHandler;
+use Yiggle\Hive\Shop\Domain\Model\GiftCard;
+use Yiggle\Hive\Shop\Domain\Model\Terms;
+
+/**
+ * A shirt costs 20 euro.
+ */
+final class GiftCardFunctionalTest extends ShopFunctionalTestCase
+{
+    use OrdersThroughTheCheckout;
+
+    public function testItPaysAPartAndARefundComesBackOnIt(): void
+    {
+        $id = $this->card(1500);
+        $this->checkout();
+        $this->fillCart(1);
+        $this->useCard($id);
+        self::assertSelectorTextContains('.hive-cart__summary, .hive-shop-cart', 'pays €15.00');
+        $this->toCheckout();
+        $this->customer();
+        self::assertStringContainsString('Your gift card pays €15.00. You pay €5.00 now.', $this->client->getCrawler()->text());
+        $this->order();
+        self::assertSame(0, $this->balance($id), 'Kept for the order while it is being paid.');
+        self::assertSame(500, $this->payment()->getAmountMinor());
+        $this->pay('Paid');
+
+        $order = $this->onlyOrder();
+        self::assertSame([OrderState::Paid, 2000], [$order->getState(), $order->getTotal()->minor]);
+
+        $refunds = self::getContainer()->get('test.order_refunds');
+        self::assertInstanceOf(OrderRefunds::class, $refunds);
+        self::assertSame(0, $this->balance($id));
+        $refunds->refund($this->onlyOrder(), null, 'all of it');
+        self::assertSame(OrderState::Refunded, $this->onlyOrder()->getState());
+        self::assertSame('€15.00', (new MoneyFormatter())->format($this->balance($id), 'EUR', 'en'));
+    }
+
+    public function testItPaysAllOfItWithoutAPaymentAndKeepsTheRest(): void
+    {
+        $id = $this->card(5000);
+        $this->checkout();
+        $this->fillCart(1);
+        $this->useCard($id);
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+
+        self::assertStringNotContainsString('/_hive/fake-payment', $this->payUrl);
+        $this->client->request('GET', $this->payUrl);
+        self::assertSame(OrderState::Paid, $this->onlyOrder()->getState());
+        self::assertSame(3000, $this->balance($id));
+    }
+
+    public function testAPaymentThatFailsGivesTheCardItsMoneyBack(): void
+    {
+        $id = $this->card(1500);
+        $this->checkout();
+        $this->fillCart(1);
+        $this->useCard($id);
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Cancelled');
+
+        self::assertSame(1500, $this->balance($id));
+    }
+
+    public function testACardThatCannotPayAnyMoreLeavesTheCartAndSaysSo(): void
+    {
+        $id = $this->card(1500);
+        $this->checkout();
+        $this->fillCart(1);
+        $this->useCard($id);
+        $this->toCheckout();
+        $this->customer();
+        $this->find($id)->block(true);
+        $this->em->flush();
+        $this->order();
+        self::assertStringContainsString('We took it off your cart', $this->client->getCrawler()->text());
+        self::assertCount(0, $this->em->getRepository(SubmissionPayment::class)->findAll());
+
+        $this->order();
+        self::assertSame(2000, $this->payment()->getAmountMinor());
+    }
+
+    public function testAWrongCodeSaysSo(): void
+    {
+        $this->card(1500);
+        $this->checkout();
+        $this->fillCart(1);
+        $this->client->submitForm('Use it', [
+            'gift_card' => 'AAAA-BBBB-CCCC-DDDD',
+        ]);
+        $this->client->followRedirect();
+
+        self::assertStringContainsString('This is no gift card', $this->client->getCrawler()->text());
+    }
+
+    public function testWhoBuysOneGetsItsCodeOnce(): void
+    {
+        $terms = new Terms($this->shirt->getId(), $this->shirt->getId());
+        $terms->sellAsGiftCard(true);
+        $this->em->persist($terms);
+        $this->em->flush();
+        $this->checkout();
+        $this->fillCart(2);
+        $this->toCheckout();
+        $this->customer();
+        $this->order();
+        $this->pay('Paid');
+        $issue = self::getContainer()->get('test.issue_gift_cards');
+        self::assertInstanceOf(IssueGiftCardsHandler::class, $issue);
+        $message = new IssueGiftCards($this->onlyOrder()->getSubmission()->getUuid());
+        $issue($message);
+        $issue($message);
+
+        $cards = $this->em->getRepository(GiftCard::class)->findAll();
+        self::assertCount(2, $cards);
+        self::assertSame([2000, 'jan@example.test', true], [$cards[0]->getBalance()->minor, $cards[0]->getEmail(), $cards[0]->isMailed()]);
+        self::assertMatchesRegularExpression('/^([2-9A-HJ-NP-Z]{4}-){3}[2-9A-HJ-NP-Z]{4}$/', $cards[0]->getCode());
+    }
+
+    public function testAnEditorMakesOneAndSeesWhatIsLeft(): void
+    {
+        $this->client->jsonRequest('POST', '/admin/api/hive/shop/gift-cards', [
+            'amount' => '25.00',
+            'note' => 'For the raffle',
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $made = (array) json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame(['25.00', 'For the raffle', false], [$made['amount'], $made['note'], $made['blocked']]);
+
+        $this->client->jsonRequest('PUT', '/admin/api/hive/shop/gift-cards/' . $made['id'], [
+            'note' => 'Lost',
+            'blocked' => true,
+        ]);
+        self::assertResponseIsSuccessful();
+        $this->client->jsonRequest('GET', '/admin/api/hive/shop/gift-cards');
+        self::assertStringContainsString('Blocked', (string) $this->client->getResponse()->getContent());
+    }
+
+    private function card(int $minor): string
+    {
+        $card = new GiftCard(new Money($minor, 'EUR'), new \DateTimeImmutable());
+        $this->em->persist($card);
+        $this->em->flush();
+
+        return $card->getId();
+    }
+
+    private function useCard(string $id): void
+    {
+        $this->client->submitForm('Use it', [
+            'gift_card' => mb_strtolower(str_replace('-', ' ', $this->find($id)->getCode())),
+        ]);
+        $this->client->followRedirect();
+    }
+
+    private function balance(string $id): int
+    {
+        return $this->find($id)->getBalance()->minor;
+    }
+
+    private function find(string $id): GiftCard
+    {
+        $this->em->clear();
+        $card = $this->em->find(GiftCard::class, $id);
+        self::assertInstanceOf(GiftCard::class, $card);
+
+        return $card;
+    }
+
+    private function payment(): SubmissionPayment
+    {
+        return $this->em->getRepository(SubmissionPayment::class)->findAll()[0];
+    }
+}

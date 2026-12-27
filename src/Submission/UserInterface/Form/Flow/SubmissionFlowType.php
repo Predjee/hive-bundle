@@ -58,6 +58,8 @@ final class SubmissionFlowType extends AbstractFlowType
         $resolver->setDefaults([
             'data_class' => null,
             'step_property_path' => '[currentStep]',
+            // What was filled in stays when finishing is refused, so somebody can change it and send it again.
+            'auto_reset' => false,
             'data_storage' => fn (Options $options): MergingSessionDataStorage => new MergingSessionDataStorage(
                 SubmissionFlowSession::answersKey($options['hive_form']->getUuid()),
                 $this->requestStack,

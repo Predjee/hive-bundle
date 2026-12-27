@@ -61,6 +61,7 @@ final readonly class ShopThemeHooks implements ThemeHooksInterface
         'cart_total' => 'hive-cart__total',
         'cart_checkout' => 'hive-cart__checkout',
         'cart_later' => 'hive-cart__later',
+        'cart_link_button' => 'hive-cart__link-button',
         'cart_offers' => 'hive-cart__offers',
         'cart_offers_title' => 'hive-cart__offers-title',
         'cart_offers_list' => 'hive-cart__offers-list',

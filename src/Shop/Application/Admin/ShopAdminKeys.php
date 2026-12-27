@@ -22,6 +22,12 @@ final class ShopAdminKeys
      */
     public const string AGREEMENT_WITH_EVERYBODY = 'everybody';
 
+    public const string RESOURCE_KEY_GIFT_CARDS = 'hive_shop_gift_cards';
+
+    public const string GIFT_CARDS_LIST_VIEW = 'yiggle_hive.shop.gift_cards';
+
+    public const string NAVIGATION_GIFT_CARDS = 'yiggle_hive.shop.gift_card.navigation';
+
     public const string RESOURCE_KEY_PROMOTIONS = 'hive_shop_promotions';
 
     public const string PROMOTIONS_LIST_VIEW = 'yiggle_hive.shop.promotions';

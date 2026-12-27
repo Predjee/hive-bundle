@@ -172,6 +172,24 @@ new one. Without payment there is nothing to download, and after a full refund n
 
 The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
 
+## Gift cards
+
+Money for later: somebody buys a card, or you give one, and the code pays an order on the cart.
+
+**Sell them.** Make a product, such as *Gift card*, with a variant for every amount. Switch on *This is a gift card* and choose the tax without a rate, as the tax is due when
+somebody orders with it. Who buys one gets the code by mail as soon as it is paid,
+worth its price before a discount. Refund the whole order and the card stops.
+
+**Give one.** *Sales > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to.
+
+**Pay with one.** As soon as there is a gift card, the cart has *Pay with a gift card*. The card pays what it can and the rest is paid online; what is left on the card stays for
+a next time. A card covers all of it? Then nothing is asked. The checkout has to take payments online, and a customer who pays afterwards by transfer cannot use a card with it.
+
+**Refund.** What was paid online goes back first, the rest goes back on the card by itself. The order says how much a card paid.
+
+A card is a way of paying and no discount: the order, its tax and its invoice stay the same. In the sales report, selling a card counts as a sale without tax, and
+ordering with it as a sale of what was ordered. With `shop.gift_card_months` the cards you sell end after a while; the law of your country may ask for a minimum.
+
 ## Google Shopping and price comparison
 
 Give Google Merchant Center, Meta or a comparison site this address, with your own domain and language: `https://example.com/_hive/en/products.xml`. It lists everything that can be

@@ -55,6 +55,9 @@ final class Cart
     #[ORM\Column(name: 'reminded_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $remindedAt = null;
 
+    #[ORM\Column(name: 'gift_card_id', length: 36, nullable: true)]
+    private ?string $giftCardId = null;
+
     /**
      * @var Collection<int, CartLine>
      */
@@ -105,6 +108,16 @@ final class Cart
         $this->site = $site;
 
         return ! $known;
+    }
+
+    public function payWith(?string $giftCardId): void
+    {
+        $this->giftCardId = $giftCardId;
+    }
+
+    public function getGiftCardId(): ?string
+    {
+        return $this->giftCardId;
     }
 
     public function getBuyerId(): ?string
@@ -192,6 +205,7 @@ final class Cart
         if ($this->orderedAt?->getTimestamp() === $this->usedAt->getTimestamp()) {
             $this->lines->clear();
         }
+        $this->giftCardId = null;
         $this->orderedWith = null;
         $this->orderedAt = null;
     }
