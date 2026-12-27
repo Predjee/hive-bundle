@@ -11,9 +11,19 @@ use Yiggle\Hive\Shared\Domain\Refusal\RefusedChangeInterface;
  */
 final class ValueDoesNotFit extends \DomainException implements RefusedChangeInterface
 {
-    public function __construct(\Throwable $previous)
+    private function __construct(string $message, \Throwable $previous)
     {
-        parent::__construct('yiggle_hive.validation.does_not_fit', previous: $previous);
+        parent::__construct($message, previous: $previous);
+    }
+
+    public static function tooLarge(\Throwable $previous): self
+    {
+        return new self('yiggle_hive.validation.does_not_fit', $previous);
+    }
+
+    public static function inUse(\Throwable $previous): self
+    {
+        return new self('yiggle_hive.validation.in_use', $previous);
     }
 
     #[\Override]

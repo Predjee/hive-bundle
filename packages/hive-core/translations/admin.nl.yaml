@@ -92,6 +92,7 @@ yiggle_hive:
       sales: Verkoop
   validation:
     does_not_fit: 'Een getal of tekst is hier groter dan bewaard kan worden. Maak het kleiner.'
+    in_use: 'Een code, nummer of extern ID hier is al van iets anders. Kies een ander.'
     moment: 'Vul een datum in die bestaat, zoals 31 december 2026.'
     invalid: "Deze waarde is niet geldig."
     day: "Kies een dag."

@@ -142,6 +142,21 @@ final class CategoriesFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame([$id], $this->send('GET', '/' . $shirts['id'])['products']);
     }
 
+    public function testAnExternalIdOfAnotherCategoryIsRefused(): void
+    {
+        $this->post([
+            'name' => 'Clothing',
+            'externalId' => 'erp-1',
+        ]);
+
+        $this->client->jsonRequest('POST', '/admin/api/hive/catalog/categories?locale=en', [
+            'name' => 'Shoes',
+            'externalId' => 'erp-1',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('belongs to something else already', (string) $this->client->getResponse()->getContent());
+    }
+
     private function product(string $sku): string
     {
         $type = $this->em->getRepository(ProductType::class)->findOneBy([

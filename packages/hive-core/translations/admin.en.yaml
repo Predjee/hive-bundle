@@ -92,6 +92,7 @@ yiggle_hive:
       sales: Sales
   validation:
     does_not_fit: 'A number or text here is larger than can be kept. Make it smaller.'
+    in_use: 'A code, number or external ID here belongs to something else already. Choose another one.'
     moment: 'Fill in a date that exists, such as 31 December 2026.'
     invalid: "This value is not valid."
     day: "Choose a day."

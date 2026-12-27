@@ -14,6 +14,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **Each package brings its own texts**, as it does its code, tables and templates. Keys are the same, so your own translations keep working.
 - **An order goes out once.** Two editors, a double click or a picker beside the order screen can no longer make two parcels, two labels and two mails of one order. Two pickers
   cannot pack one box, and a round ends when the last box is closed, whoever closes it.
+- **A code that is taken says so**, in every field of the admin, such as an external ID of a tab or category. It was an error page.
 - **A size "0" is a size.** A variant, address or label no longer loses a part that is just the number 0.
 - **WooCommerce:** prices in a currency without cents, such as yen, come in as they are; a product that is gone there no longer makes WooCommerce switch its webhook off; and
   when a part of Hive is missing, the message says which package to get.
