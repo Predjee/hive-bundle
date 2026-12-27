@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inOrder, noteEndpoint, toneOf, whoOptions } from '../../packages/hive-core/assets/admin/crm/noteState.js';
+import { inOrder, noteEndpoint, toneOf, whoOptions } from '../../assets/admin/crm/noteState.js';
 
 test('what is still to do is on top, the earliest day first', () => {
   const notes = [

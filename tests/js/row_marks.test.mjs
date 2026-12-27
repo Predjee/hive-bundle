@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PART, inParts, toggled } from '../../packages/hive-core/assets/admin/shared/workspace/rowMarksState.js';
+import { PART, inParts, toggled } from '../../assets/admin/shared/workspace/rowMarksState.js';
 
 test('a tick adds a row, a second one takes it away', () => {
   assert.deepEqual(toggled(['a'], 'b'), ['a', 'b']);

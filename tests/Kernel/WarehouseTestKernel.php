@@ -25,7 +25,7 @@ final class WarehouseTestKernel extends PickingTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-warehouse/src/Warehouse/UserInterface/Controller/Admin/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/warehouse/src/Warehouse/UserInterface/Controller/Admin/', 'attribute');
     }
 
     #[\Override]

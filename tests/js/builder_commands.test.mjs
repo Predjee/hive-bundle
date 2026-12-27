@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fieldDragProps, isFieldDropTarget, stepDragProps, stepDropKind } from '../../packages/hive-core/assets/admin/form/builder/builderDrag.js';
-import { load, save, selectField, selectRow, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
-import FieldCommands from '../../packages/hive-core/assets/admin/form/builder/fieldCommands.js';
-import RowCommands from '../../packages/hive-core/assets/admin/form/builder/rowCommands.js';
-import StepCommands from '../../packages/hive-core/assets/admin/form/builder/stepCommands.js';
+import { fieldDragProps, isFieldDropTarget, stepDragProps, stepDropKind } from '../../assets/admin/form/builder/builderDrag.js';
+import { load, save, selectField, selectRow, selectStep } from '../../assets/admin/form/builder/builderState.js';
+import FieldCommands from '../../assets/admin/form/builder/fieldCommands.js';
+import RowCommands from '../../assets/admin/form/builder/rowCommands.js';
+import StepCommands from '../../assets/admin/form/builder/stepCommands.js';
 
 const LISTS = { 'shop_cart:products': [], 'customer:groups': [] };
 const types = {

@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Shared\Infrastructure\Install;
+
+/**
+ * A part of Hive somebody can tick. The value is its option under `yiggle_hive`.
+ *
+ * @internal
+ */
+enum Module: string
+{
+    case Forms = 'forms';
+
+    case Catalog = 'catalog';
+
+    case Commerce = 'commerce';
+
+    case Shop = 'shop';
+
+    case Picking = 'picking';
+
+    case Warehouse = 'warehouse';
+
+    case Crm = 'crm';
+
+    case Account = 'account';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Forms => 'Forms',
+            self::Catalog => 'Product catalogue',
+            self::Commerce => 'Commerce & payments',
+            self::Shop => 'Webshop',
+            self::Picking => 'Order picking',
+            self::Warehouse => 'Warehouse management',
+            self::Crm => 'CRM',
+            self::Account => 'Customer accounts',
+        };
+    }
+
+    /**
+     * @return list<self>
+     */
+    public function needs(): array
+    {
+        return match ($this) {
+            self::Forms, self::Catalog, self::Picking => [],
+            self::Commerce, self::Crm => [self::Forms],
+            self::Shop => [self::Catalog, self::Commerce],
+            self::Warehouse => [self::Catalog],
+            self::Account => [self::Crm],
+        };
+    }
+
+    /**
+     * @param list<self> $modules
+     *
+     * @return list<self> with everything they need, in the order of the list
+     */
+    public static function withNeeds(array $modules): array
+    {
+        $all = $modules;
+        foreach ($modules as $module) {
+            array_push($all, ...self::withNeeds($module->needs()));
+        }
+
+        return array_values(array_filter(self::cases(), static fn (self $module): bool => \in_array($module, $all, true)));
+    }
+
+    /**
+     * @return list<string> what is left to do by hand
+     */
+    public function nextSteps(): array
+    {
+        return match ($this) {
+            self::Forms => [],
+            self::Catalog => [
+                'For search and filters: composer require cmsig/seal-loupe-adapter',
+                'Set up product types and properties under Catalogue > Setup',
+            ],
+            self::Commerce => ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, or composer require yiggle/hive-stripe; then fill in Hive settings > Business settings'],
+            self::Shop => [
+                'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
+                'Add a checkout under Shop > Checkout and a delivery method under Shop > Delivery',
+            ],
+            self::Picking => ['Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface'],
+            self::Warehouse => ['Add your places under Catalogue > Warehouse, a whole row at once, and print the stickers'],
+            self::Crm => ['Say in your privacy statement that you keep who sent what, then bin/console yiggle:hive:link-contacts for what was sent before'],
+            self::Account => ['Put {{ hive_account_link() }} in the header of your site; with more than one domain, set framework.trusted_hosts'],
+        };
+    }
+}

@@ -12,7 +12,7 @@ return static function (ContainerConfigurator $container): void {
     $services->defaults()
         ->autowire()
         ->autoconfigure();
-    $services->load('Yiggle\\Hive\\Picking\\Application\\Admin\\MessageHandler\\', '../../packages/hive-picking/src/Picking/Application/Admin/MessageHandler/');
-    $services->load('Yiggle\\Hive\\Picking\\Application\\Round\\', '../../packages/hive-picking/src/Picking/Application/Round/{RoundSheet,WaitingOrders}.php');
-    $services->load('Yiggle\\Hive\\Picking\\UserInterface\\Controller\\Admin\\', '../../packages/hive-picking/src/Picking/UserInterface/Controller/Admin/');
+    $services->load('Yiggle\\Hive\\Picking\\Application\\Admin\\MessageHandler\\', '../../modules/picking/src/Picking/Application/Admin/MessageHandler/');
+    $services->load('Yiggle\\Hive\\Picking\\Application\\Round\\', '../../modules/picking/src/Picking/Application/Round/{RoundSheet,WaitingOrders}.php');
+    $services->load('Yiggle\\Hive\\Picking\\UserInterface\\Controller\\Admin\\', '../../modules/picking/src/Picking/UserInterface/Controller/Admin/');
 };

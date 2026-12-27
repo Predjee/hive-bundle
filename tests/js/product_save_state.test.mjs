@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { productSaveState } from '../../packages/hive-core/assets/admin/catalog/product/productSaveState.js';
+import { productSaveState } from '../../assets/admin/catalog/product/productSaveState.js';
 
 const P = 'yiggle_hive.catalog.draft.';
 

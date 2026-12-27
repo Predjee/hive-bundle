@@ -18,7 +18,7 @@ use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider
 use Yiggle\Hive\Tests\Support\Shared\FlushDispatchingDomainEventCollector;
 
 /*
- * The search wiring a Sulu host gets from packages/hive-forms/config/services/form.php and commerce.php; the test kernel runs without enable_sulu.
+ * The search wiring a Sulu host gets from modules/forms/config/services/form.php and commerce.php; the test kernel runs without enable_sulu.
  */
 return static function (ContainerConfigurator $container): void {
     $services = $container->services()

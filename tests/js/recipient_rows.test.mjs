@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nameOf, newRecipient, receiverTypeOf, rowsOf } from '../../packages/hive-core/assets/admin/notification/mail/recipientRows.js';
+import { nameOf, newRecipient, receiverTypeOf, rowsOf } from '../../assets/admin/notification/mail/recipientRows.js';
 
 test('a new recipient has the stored shape and receives the mail directly, always', () => {
   assert.deepEqual(newRecipient(), { type: 'receiver', email: '', name: null, receiverType: 'to', conditions: null });

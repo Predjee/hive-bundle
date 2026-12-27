@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * Unescaped output is an XSS sink: rich text goes through `sanitize_html`, and every `|raw` needs a reviewed entry
@@ -30,7 +30,7 @@ final class TwigRawOutputTest extends TestCase
     public function testEveryUnescapedOutputIsAllowlisted(): void
     {
         $found = [];
-        foreach (new Finder()->files()->in(Packages::in('templates'))->name('*.twig') as $template) {
+        foreach (new Finder()->files()->in(Modules::in('templates'))->name('*.twig') as $template) {
             foreach (self::unescapedLines($template->getContents()) as $line) {
                 $found[$template->getRelativePathname()][] = $line;
             }

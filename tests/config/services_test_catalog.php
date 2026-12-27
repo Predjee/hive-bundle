@@ -65,7 +65,7 @@ return static function (ContainerConfigurator $container): void {
     $services = $container->services();
     $services->load(
         'Yiggle\\Hive\\Catalog\\Application\\Admin\\MessageHandler\\',
-        '../../packages/hive-catalog/src/Catalog/Application/Admin/MessageHandler/'
+        '../../modules/catalog/src/Catalog/Application/Admin/MessageHandler/'
     )->autowire()->autoconfigure();
     $services->set(StartBulkEditMessageHandler::class)->autowire()->autoconfigure();
     $services->set(StartImportMessageHandler::class)->autowire()->autoconfigure();
@@ -101,7 +101,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PlateLookup::class)->autowire()->autoconfigure();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Website\\',
-        '../../packages/hive-catalog/src/Catalog/UserInterface/Controller/Website/'
+        '../../modules/catalog/src/Catalog/UserInterface/Controller/Website/'
     )->autowire()->autoconfigure();
     $services->remove(\Yiggle\Hive\Catalog\UserInterface\Controller\Website\CatalogPreviewDefaults::class);
     $services->alias(ShownProductsQueryInterface::class, DoctrineShownProductsQuery::class)->public();
@@ -119,6 +119,6 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProductPublishing::class)->autowire()->autoconfigure();
     $services->load(
         'Yiggle\\Hive\\Catalog\\UserInterface\\Controller\\Admin\\',
-        '../../packages/hive-catalog/src/Catalog/UserInterface/Controller/Admin/'
+        '../../modules/catalog/src/Catalog/UserInterface/Controller/Admin/'
     )->autowire()->autoconfigure();
 };

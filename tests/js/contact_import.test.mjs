@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { choose, doneRows, hasEmail, together } from '../../packages/hive-core/assets/admin/crm/import/importModel.js';
+import { choose, doneRows, hasEmail, together } from '../../assets/admin/crm/import/importModel.js';
 
 test('a column means one thing', () => {
   assert.deepEqual(choose(['email', '', 'city'], 1, 'email'), ['', 'email', 'city']);

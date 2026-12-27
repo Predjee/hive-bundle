@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load, save, selectField, selectRow, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
-import { addField, updateField } from '../../packages/hive-core/assets/admin/form/builder/builderFields.js';
-import { addRowField, updateRowField } from '../../packages/hive-core/assets/admin/form/builder/builderRows.js';
-import { isNameLocked, isSaved, nameFromLabel, savedNames, submissionsOf } from '../../packages/hive-core/assets/admin/form/builder/fieldNames.js';
+import { load, save, selectField, selectRow, selectStep } from '../../assets/admin/form/builder/builderState.js';
+import { addField, updateField } from '../../assets/admin/form/builder/builderFields.js';
+import { addRowField, updateRowField } from '../../assets/admin/form/builder/builderRows.js';
+import { isNameLocked, isSaved, nameFromLabel, savedNames, submissionsOf } from '../../assets/admin/form/builder/fieldNames.js';
 import { assertRoundTrip } from './support/roundTrip.mjs';
 
 const steps = () => [

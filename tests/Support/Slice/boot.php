@@ -13,7 +13,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Filesystem\Filesystem;
 use Yiggle\Hive\Tests\Kernel\SliceTestKernel;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 use Yiggle\Hive\Tests\Support\Slice\OnlyInstalled;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
@@ -46,7 +46,7 @@ try {
     $console = new Application($kernel);
     $console->setAutoExit(false);
     $console->setCatchExceptions(false);
-    $templates = array_map(static fn (string $directory): string => Packages::path('templates/' . $directory), array_filter(explode(',', $argv[2] ?? '')));
+    $templates = array_map(static fn (string $directory): string => Modules::path('templates/' . $directory), array_filter(explode(',', $argv[2] ?? '')));
     foreach ([
         'doctrine:schema:create' => [],
         'lint:container' => [],

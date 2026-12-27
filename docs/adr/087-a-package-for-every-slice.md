@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-27). Builds on [ADR 071](071-slices-that-can-be-packages.md), [ADR 075](075-slices-know-each-other-by-interface.md) and
+Superseded by [ADR 090](090-one-package-with-modules.md) (2026-12-27). Built on [ADR 071](071-slices-that-can-be-packages.md), [ADR 075](075-slices-know-each-other-by-interface.md) and
 [ADR 084](084-a-site-has-the-tables-it-uses.md).
 
 ## Context

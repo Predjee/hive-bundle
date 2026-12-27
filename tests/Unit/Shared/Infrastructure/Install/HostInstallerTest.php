@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Shared\Infrastructure\Install;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
 use Yiggle\Hive\Shared\Application\Check\CheckStatus;
-use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
-use Yiggle\Hive\Shared\Infrastructure\Install\InstalledPackage;
 
 final class HostInstallerTest extends TestCase
 {
@@ -46,7 +43,7 @@ final class HostInstallerTest extends TestCase
         self::assertSame([
             'enabled' => true,
             'fetch' => 'lazy',
-        ], $this->controllersJson()['controllers']['@yiggle/hive-core']['condition']);
+        ], $this->controllersJson()['controllers']['@yiggle/hive-bundle']['condition']);
         self::assertStringContainsString('"entrypoints": []', $controllers);
 
         self::assertStringStartsWith('Imported in', $installer->routes(install: true)->message);
@@ -88,8 +85,8 @@ final class HostInstallerTest extends TestCase
         self::assertSame([
             'enabled' => false,
             'fetch' => 'lazy',
-        ], $controllers['@yiggle/hive-core']['captcha']);
-        self::assertArrayHasKey('condition', $controllers['@yiggle/hive-core']);
+        ], $controllers['@yiggle/hive-bundle']['captcha']);
+        self::assertArrayHasKey('condition', $controllers['@yiggle/hive-bundle']);
         self::assertArrayHasKey('@symfony/ux-turbo', $controllers);
     }
 
@@ -100,29 +97,5 @@ final class HostInstallerTest extends TestCase
     {
         /** @var array{controllers: array<string, array<string, array<string, mixed>>>} */
         return json_decode((string) file_get_contents($this->project . '/assets/controllers.json'), true, flags: \JSON_THROW_ON_ERROR);
-    }
-
-    public function testGoingFromTheWholeBundleToItsPartsKeepsWhatWasChosen(): void
-    {
-        $core = $this->project . '/core';
-        new Filesystem()->dumpFile($core . '/composer.json', '{"name": "yiggle/hive-core"}');
-        new Filesystem()->dumpFile($core . '/assets/package.json', (string) file_get_contents(__DIR__ . '/../../../../../packages/hive-core/assets/package.json'));
-        new Filesystem()->dumpFile($this->project . '/' . HostInstaller::CONTROLLERS_FILE, '{"controllers": {"@yiggle/hive-bundle": {"captcha": {"enabled": false, "fetch": "lazy"}}}}');
-        new Filesystem()->dumpFile($this->project . '/' . HostAdminBuild::PACKAGE_FILE, '{"dependencies": {"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"}}');
-        new Filesystem()->dumpFile($this->project . '/' . HostAdminBuild::APP_FILE, "import '@yiggle/hive-bundle';\n");
-        $lock = $this->project . '/assets/admin/package-lock.json';
-        new Filesystem()->dumpFile($lock, '{"packages": {"node_modules/@yiggle/hive-bundle": {"resolved": "file:../../vendor/yiggle/hive-bundle/assets/admin"}}}');
-
-        $package = new InstalledPackage($core);
-        new HostInstaller($this->project, $package)->controllers(install: true);
-        new HostAdminBuild($this->project, $package)->install();
-
-        $controllers = json_decode((string) file_get_contents($this->project . '/' . HostInstaller::CONTROLLERS_FILE), true)['controllers'];
-        self::assertSame(['@yiggle/hive-core'], array_keys($controllers));
-        self::assertStringContainsString('"file:../../vendor/yiggle/hive-core/assets/admin"', (string) file_get_contents($lock));
-        self::assertFalse($controllers['@yiggle/hive-core']['captcha']['enabled']);
-        self::assertSame([
-            '@yiggle/hive-bundle' => 'file:../../vendor/yiggle/hive-core/assets/admin/',
-        ], json_decode((string) file_get_contents($this->project . '/' . HostAdminBuild::PACKAGE_FILE), true)['dependencies']);
     }
 }

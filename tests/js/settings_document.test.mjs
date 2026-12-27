@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   attentionSections, currentSection, emptySections, errorSections, fieldNotes, indexEntries, isReadOnly, isVisible, liveSummaries, requestedSectionId, saveState, sectionId, serverErrorTarget, shownErrors, valueNames,
-} from '../../packages/hive-core/assets/admin/shared/settings/documentModel.js';
-import { changedSections } from '../../packages/hive-core/assets/admin/shared/settings/documentChanges.js';
-import { choicesOf, isSwitch, missingDefaults, suluEntryOf, switchValue, toSchemaOptions } from '../../packages/hive-core/assets/admin/shared/settings/fieldModel.js';
+} from '../../assets/admin/shared/settings/documentModel.js';
+import { changedSections } from '../../assets/admin/shared/settings/documentChanges.js';
+import { choicesOf, isSwitch, missingDefaults, suluEntryOf, switchValue, toSchemaOptions } from '../../assets/admin/shared/settings/fieldModel.js';
 
 const sections = [
   {

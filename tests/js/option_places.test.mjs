@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { optionPaths, placesOf } from '../../packages/hive-core/assets/admin/form/builder/optionPlaces.js';
+import { optionPaths, placesOf } from '../../assets/admin/form/builder/optionPlaces.js';
 
 test('the capacity setting of an option points to its field and option', () => {
   assert.deepEqual(optionPaths('/steps/0/fields/2/options/1/capacity'), { field: '/steps/0/fields/2', rowField: null, option: '/steps/0/fields/2/options/1' });

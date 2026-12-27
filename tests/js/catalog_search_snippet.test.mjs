@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slugOf, snippetOf } from '../../packages/hive-core/assets/admin/catalog/search/searchSnippet.js';
+import { slugOf, snippetOf } from '../../assets/admin/catalog/search/searchSnippet.js';
 
 const fields = { titleField: 'value_name', descriptionField: 'value_description' };
 

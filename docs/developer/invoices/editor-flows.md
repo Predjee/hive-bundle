@@ -24,7 +24,7 @@ menu as **Invoice layout** (*Factuuropmaak*) and needs the business settings per
 ```
 
 The page shows the zones with their blocks, drawn from a sample invoice so the editor sees real-looking content. It is
-built from the shared admin components (`packages/hive-core/assets/admin/shared/ui`) in the Yiggle Hive look, like the form builder.
+built from the shared admin components (`assets/admin/shared/ui`) in the Yiggle Hive look, like the form builder.
 
 ## Tasks
 

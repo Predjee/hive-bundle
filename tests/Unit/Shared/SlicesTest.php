@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Slice\Slice;
 use Yiggle\Hive\Slice\Slices;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * A slice can become a package of its own: what it uses is in itself, in what it needs, or asked for only when it is there.
@@ -158,8 +158,8 @@ final class SlicesTest extends TestCase
      */
     private static function sources(): iterable
     {
-        foreach (Finder::create()->files()->in(Packages::in('src', 'templates', 'assets/admin', 'config/services', 'config/prepend'))->name(['*.php', '*.twig', '*.js']) as $file) {
-            yield Packages::relative((string) $file->getRealPath()) => $file->getContents();
+        foreach (Finder::create()->files()->in(Modules::in('src', 'templates', 'assets/admin', 'config/services', 'config/prepend'))->name(['*.php', '*.twig', '*.js']) as $file) {
+            yield Modules::relative((string) $file->getRealPath()) => $file->getContents();
         }
     }
 
@@ -173,6 +173,6 @@ final class SlicesTest extends TestCase
      */
     private static function directories(string $path): array
     {
-        return array_values(array_map(static fn (\SplFileInfo $directory): string => $directory->getFilename(), iterator_to_array(Finder::create()->directories()->depth(0)->in(Packages::in($path)), false)));
+        return array_values(array_map(static fn (\SplFileInfo $directory): string => $directory->getFilename(), iterator_to_array(Finder::create()->directories()->depth(0)->in(Modules::in($path)), false)));
     }
 }

@@ -6,7 +6,7 @@ import { functionSizes, moduleLines } from '../Support/jsSource.mjs';
 
 const MODULE_LINES = 250;
 const FUNCTION_LINES = 60;
-const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
+const ADMIN = new URL('../../assets/admin/', import.meta.url);
 
 export function offence(source) {
   const lines = moduleLines(source);

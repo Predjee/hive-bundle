@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const CSS = readFileSync(new URL('../../packages/hive-core/assets/styles/hive.css', import.meta.url), 'utf8');
+const CSS = readFileSync(new URL('../../assets/styles/hive.css', import.meta.url), 'utf8');
 
 // A colour written in a rule stays as it is when a site sets its own. Black for a shadow is fine; the banner of a preview is for editors.
 test('every colour of the website comes from the house style', () => {

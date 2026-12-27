@@ -20,7 +20,7 @@ final class AdminOnlyTestKernel extends MinimalTestKernel
     #[\Override]
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormAdminController.php', 'attribute');
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormListAdminController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/forms/src/Form/UserInterface/Controller/Admin/FormAdminController.php', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/forms/src/Form/UserInterface/Controller/Admin/FormListAdminController.php', 'attribute');
     }
 }

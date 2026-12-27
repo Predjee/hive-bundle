@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deliveryRequest, dialogKind, parcelRequest, rowBadge, rowSummary, labelsUrl, shipEndpoint } from '../../packages/hive-core/assets/admin/shop/orders/orderListState.js';
+import { deliveryRequest, dialogKind, parcelRequest, rowBadge, rowSummary, labelsUrl, shipEndpoint } from '../../assets/admin/shop/orders/orderListState.js';
 
 test('an order shows its payment until it is paid, then where the goods are', () => {
   assert.deepEqual(rowBadge({ stateKey: 'paid', fulfilmentKey: 'send_sent', notPassedOn: true }), { kind: 'delivery', status: 'not_passed_on' });

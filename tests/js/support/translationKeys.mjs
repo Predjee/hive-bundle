@@ -6,12 +6,12 @@ const KEY_LINE = /^( *)('(?:[^']|'')*'|"[^"]*"|[^\s'"#][^:]*?):(?:\s+(.*))?$/;
 
 export const LOCALES = ['en', 'nl'];
 
-// Every package brings its own texts, each file starts again at the first level.
+// Every module brings its own texts, each file starts again at the first level.
 function lines(domain, locale) {
-  const packages = new URL('../../../packages/', import.meta.url);
+  const modules = new URL('../../../modules/', import.meta.url);
 
-  return readdirSync(packages)
-    .map((name) => new URL(`${name}/translations/${domain}.${locale}.yaml`, packages))
+  return readdirSync(modules)
+    .map((name) => new URL(`${name}/translations/${domain}.${locale}.yaml`, modules))
     .filter((url) => existsSync(url))
     .flatMap((url) => readFileSync(url, 'utf8').split('\n'));
 }

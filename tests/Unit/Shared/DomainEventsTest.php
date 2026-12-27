@@ -7,14 +7,14 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 final class DomainEventsTest extends TestCase
 {
     public function testNoEventDirectoryOutsideTheDomainLayer(): void
     {
         $misplaced = [];
-        foreach (new Finder()->directories()->in(Packages::in('src'))->name('Event') as $directory) {
+        foreach (new Finder()->directories()->in(Modules::in('src'))->name('Event') as $directory) {
             if (! preg_match('#^[A-Za-z]+/Domain/Event$#', $directory->getRelativePathname())) {
                 $misplaced[] = $directory->getRelativePathname();
             }
@@ -43,7 +43,7 @@ final class DomainEventsTest extends TestCase
      */
     public static function events(): iterable
     {
-        $files = new Finder()->files()->in(Packages::in('src'))->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
+        $files = new Finder()->files()->in(Modules::in('src'))->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
         foreach ($files as $file) {
             /** @var class-string $class */
             $class = 'Yiggle\\Hive\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());

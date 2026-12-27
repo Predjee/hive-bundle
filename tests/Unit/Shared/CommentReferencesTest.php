@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * A comment never sends the reader to a decision record or a ticket; tickets are local-only, so no tracked file names
@@ -33,7 +33,7 @@ final class CommentReferencesTest extends TestCase
     public function testNoCommentPointsToADecisionRecordOrTicket(): void
     {
         $found = [];
-        $finder = new Finder()->files()->in([self::ROOT . '/tests', ...Packages::in(...self::CODE)])
+        $finder = new Finder()->files()->in([self::ROOT . '/tests', ...Modules::in(...self::CODE)])
             ->name(['*.php', '*.js', '*.mjs', '*.css', '*.twig'])
             ->exclude(['node_modules', 'Fixtures/Migration'])
             ->notPath('Unit/Shared/CommentReferencesTest.php');

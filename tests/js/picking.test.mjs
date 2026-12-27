@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { counted, currentOf, done, firstRound, nextBox, percentOf, productOf, scanned, stateOf, toDo, unitsOf } from '../../packages/hive-core/assets/admin/picking/pickingModel.js';
+import { counted, currentOf, done, firstRound, nextBox, percentOf, productOf, scanned, stateOf, toDo, unitsOf } from '../../assets/admin/picking/pickingModel.js';
 
 const mug = { key: 'm', number: 'MUG-1', barcode: '0712345678904', units: 3, picked: 2, settled: false, label: 'Mug', boxes: [{ box: 1, units: 2, picked: 2 }, { box: 2, units: 1, picked: 0 }] };
 const cap = { key: 'c', number: null, barcode: null, units: 1, picked: 1, settled: true, label: 'Cap', boxes: [{ box: 2, units: 1, picked: 1 }] };

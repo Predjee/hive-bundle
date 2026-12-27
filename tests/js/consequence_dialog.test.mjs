@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { confirmLabel, createConfirmation, nextFocusIndex, Phase } from '../../packages/hive-core/assets/admin/shared/ui/consequenceDialogState.js';
+import { confirmLabel, createConfirmation, nextFocusIndex, Phase } from '../../assets/admin/shared/ui/consequenceDialogState.js';
 
 const deferred = () => {
   let resolve;

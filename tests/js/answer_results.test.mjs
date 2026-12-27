@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { percent, resultsUrl, stepsOf } from '../../packages/hive-core/assets/admin/submission/results/resultsModel.js';
+import { percent, resultsUrl, stepsOf } from '../../assets/admin/submission/results/resultsModel.js';
 
 test('shares are whole percents of who answered', () => {
   assert.equal(percent(1, 3), 33);

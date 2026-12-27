@@ -35,7 +35,7 @@ class CrmTestKernel extends ShopTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-crm/src/Crm/UserInterface/Controller/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/crm/src/Crm/UserInterface/Controller/', 'attribute');
     }
 
     #[\Override]

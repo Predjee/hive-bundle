@@ -91,12 +91,11 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 
-Every slice is a composer package in `packages/hive-<slice>`, with its own `src`, `config`, `migrations`, `translations` and `templates`
-([ADR 087](../adr/087-a-package-for-every-slice.md)). They share the namespace `Yiggle\Hive` and this repository; `yiggle/hive-bundle`, the `composer.json` in the root, has no code and
-requires them all. What a package requires follows from its code: run `php tools/packages/update.php` after you use something new. In a file, load what lies beside it with a path from the
-file itself, never from the root.
+Every slice is a module in `modules/<slice>`, with its own `src`, `config`, `migrations`, `translations` and `templates`; together they are the one composer package
+`yiggle/hive-bundle` ([ADR 090](../adr/090-one-package-with-modules.md)). They share the namespace `Yiggle\Hive`. The scripts and styles of all of them are in `assets`. In a file, load what lies
+beside it with a path from the file itself, never from the root. What connects another system, such as Stripe, is a package of its own in `packages`.
 
-`YiggleHiveBundle` and the classes in `packages/hive-core/src/Slice` are the only composition root. A slice names its contexts, its options in
+`YiggleHiveBundle` and the classes in `modules/core/src/Slice` are the only composition root. A slice names its contexts, its options in
 `config/definition/<slice>.php`, its compiler passes and the slices it needs; the bundle loads `config/services/<context>.php` of every slice
 that is on, each after what it needs, so it can replace an alias. A slice that is off is not loaded, so no other code asks whether it is on.
 To add something to another slice, look for the interface it offers: fields of a product, a section beside a submission, a part of a mail,
@@ -353,7 +352,7 @@ erDiagram
 | `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Payment and Discount: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
-screens are task-based tabs on Sulu form metadata and share the UI parts in `packages/hive-core/assets/admin/shared/ui/` with the builder
+screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
 ([ADR 015](../adr/015-settings-screens-for-editors.md)). Their look follows the Yiggle Hive brand
 ([ADR 040](../adr/040-own-admin-look.md)): colours, spacing, radii, shadows, motion and the focus ring come from
 `tokens.scss`, whose colours `tokens.js` repeats for runtime use and for `textOn`, the only text and background pairs a

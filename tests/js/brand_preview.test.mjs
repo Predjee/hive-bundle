@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { previewValues } from '../../packages/hive-core/assets/admin/shared/brand/brandPreview.js';
+import { previewValues } from '../../assets/admin/shared/brand/brandPreview.js';
 
 const preview = {
   beneath: {

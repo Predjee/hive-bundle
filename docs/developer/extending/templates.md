@@ -19,8 +19,8 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
            page_template: 'base.html.twig'   # the pages of the bundle render in its block "content" or "body"
    ```
 
-   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
-2. **Bundle stylesheet.** `packages/hive-core/assets/styles/hive.css` styles the hook classes with CSS custom properties (`--hive-primary`, `--hive-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
+   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/modules/*/templates";`.
+2. **Bundle stylesheet.** `assets/styles/hive.css` styles the hook classes with CSS custom properties (`--hive-primary`, `--hive-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
 3. **Override one block.** Nearly every template is cut into blocks. Let the bundle start the override, so your site
    holds only what you change and the rest keeps following updates:
 

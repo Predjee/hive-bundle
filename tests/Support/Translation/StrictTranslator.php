@@ -10,7 +10,7 @@ use Symfony\Component\Translation\Translator;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * Records every bundle key the requested locale does not define itself, so a key shown to a user or a fallback to
@@ -48,7 +48,7 @@ final class StrictTranslator implements TranslatorInterface, TranslatorBagInterf
         $translator->addLoader('yaml', new YamlFileLoader());
         foreach (self::DOMAINS as $domain) {
             foreach (self::LOCALES as $translationLocale) {
-                foreach (Packages::translations($domain, $translationLocale) as $file) {
+                foreach (Modules::translations($domain, $translationLocale) as $file) {
                     $translator->addResource('yaml', $file, $translationLocale, $domain);
                 }
             }

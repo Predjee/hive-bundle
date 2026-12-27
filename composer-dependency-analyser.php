@@ -9,8 +9,8 @@ $config = new Configuration();
 
 return $config
     // Service and prepend config wire production classes (flysystem adapter, html sanitizer, ...), and migrations run in the host.
-    ->addPathsToScan([...glob(__DIR__ . '/packages/*/config') ?: [], ...glob(__DIR__ . '/packages/*/migrations') ?: []], isDev: false)
-    ->addPathsToExclude(glob(__DIR__ . '/packages/*/config/skeleton') ?: [])
+    ->addPathsToScan([...glob(__DIR__ . '/modules/*/config') ?: [], ...glob(__DIR__ . '/modules/*/migrations') ?: []], isDev: false)
+    ->addPathsToExclude(glob(__DIR__ . '/modules/*/config/skeleton') ?: [])
 
     // Optional integrations: guarded by class_exists()/interface_exists() and listed under "suggest".
     ->ignoreErrorsOnPackages([
@@ -38,8 +38,6 @@ return $config
 
     // Used at runtime without a PHP symbol reference in the bundle.
     ->ignoreErrorsOnPackages([
-        // Its own packages, scanned where they are developed.
-        ...array_map(static fn (string $slices): string => 'yiggle/' . basename(dirname($slices, 2)), glob(__DIR__ . '/packages/*/src/Slice') ?: []),
         // Only PHP 8.4 takes array_first() and array_last() from it.
         ...\PHP_VERSION_ID >= 80500 ? ['symfony/polyfill-php85'] : [],
         // Registers the bundle's Stimulus controllers (data-controller in templates).

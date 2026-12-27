@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Slice\Slices;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 final class TranslationKeysTest extends TestCase
 {
@@ -131,7 +131,7 @@ final class TranslationKeysTest extends TestCase
             foreach (['admin', 'yiggle_hive'] as $domain) {
                 $file = $slice->path() . '/translations/' . $domain . '.en.yaml';
                 foreach (is_file($file) ? array_keys(self::keysIn($file)) : [] as $name) {
-                    self::assertArrayNotHasKey($domain . ':' . $name, $of, 'In two packages: ' . $name);
+                    self::assertArrayNotHasKey($domain . ':' . $name, $of, 'In two modules: ' . $name);
                     $of[$domain . ':' . $name] = $key;
                 }
             }
@@ -227,7 +227,7 @@ final class TranslationKeysTest extends TestCase
      */
     private static function adminFiles(): iterable
     {
-        $finder = new Finder()->files()->in(Packages::in('src'))->name('*.php')->path(['/Sulu\/Admin/', '/Sulu\/Metadata/', '/Application\/Admin/', '/Bulk\/Operation/']);
+        $finder = new Finder()->files()->in(Modules::in('src'))->name('*.php')->path(['/Sulu\/Admin/', '/Sulu\/Metadata/', '/Application\/Admin/', '/Bulk\/Operation/']);
         foreach ($finder as $file) {
             yield $file->getContents();
         }
@@ -258,7 +258,7 @@ final class TranslationKeysTest extends TestCase
     private static function keys(string $domain, string $locale): array
     {
         $keys = [];
-        foreach (Packages::translations($domain, $locale) as $file) {
+        foreach (Modules::translations($domain, $locale) as $file) {
             $keys += self::keysIn($file);
         }
 
@@ -278,7 +278,7 @@ final class TranslationKeysTest extends TestCase
 
     private static function texts(string $domain, string $locale): string
     {
-        return implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), Packages::translations($domain, $locale)));
+        return implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), Modules::translations($domain, $locale)));
     }
 
     /**
@@ -304,7 +304,7 @@ final class TranslationKeysTest extends TestCase
     private static function code(): string
     {
         if (self::$code === null) {
-            $finder = new Finder()->files()->in(Packages::in(...self::CODE))
+            $finder = new Finder()->files()->in(Modules::in(...self::CODE))
                 ->name(['*.php', '*.js', '*.twig', '*.xml', '*.yaml'])
                 ->exclude('node_modules');
             $code = '';

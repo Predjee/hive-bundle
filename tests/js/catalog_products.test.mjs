@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   NO_FILTERS, filterParameters, filterTokens, isFiltering, rowBadges, rowSummary, scopeOf, toggleOption, withinGroups, withoutToken,
-} from '../../packages/hive-core/assets/admin/catalog/products/productListState.js';
+} from '../../assets/admin/catalog/products/productListState.js';
 
 const GROUPS = [
   { key: 'productType', label: 'Product type', options: [{ value: 't1', label: 'Poster' }, { value: 't2', label: 'Mug' }] },

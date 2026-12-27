@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowedActions, createActionRunner, isAllowedEndpoint } from '../../packages/hive-core/assets/admin/submission/sections/sectionActions.js';
-import { replaceRow } from '../../packages/hive-core/assets/admin/shared/workspace/workspaceState.js';
+import { allowedActions, createActionRunner, isAllowedEndpoint } from '../../assets/admin/submission/sections/sectionActions.js';
+import { replaceRow } from '../../assets/admin/shared/workspace/workspaceState.js';
 
 test('only endpoints of the Form Wizard admin API are allowed', () => {
   assert.equal(isAllowedEndpoint('/admin/api/hive/submissions/abc/resend-confirmation'), true);

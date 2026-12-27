@@ -290,7 +290,7 @@ foreach ([false, true] as $catalog) {
     $kernel->boot();
 }
 
-$srcDir = glob($root . '/packages/*/src/[A-Z]*', GLOB_ONLYDIR) ?: [];
+$srcDir = glob($root . '/modules/*/src/[A-Z]*', GLOB_ONLYDIR) ?: [];
 $roots = [];
 foreach (bundleClassesMentioning($srcDir, 'MapRequestPayload') as $controller) {
     array_push($roots, ...payloadClasses($controller));

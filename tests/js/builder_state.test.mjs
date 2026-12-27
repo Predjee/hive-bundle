@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fieldRows, fieldTypeCatalog, isPricedType, load, paletteGroups, save, selectedStep, selectStep, stepTitle } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
+import { fieldRows, fieldTypeCatalog, isPricedType, load, paletteGroups, save, selectedStep, selectStep, stepTitle } from '../../assets/admin/form/builder/builderState.js';
 
 const steps = [
   { id: 'step-1', title: ' Your details ', fields: [

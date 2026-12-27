@@ -26,8 +26,7 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
-Each is a package of its own, such as `yiggle/hive-shop`, with its own tables: a site that only picks orders has no code of a shop. The installer asks what you use and gets the right ones;
-`yiggle/hive-bundle` is everything at once.
+They are one package, `yiggle/hive-bundle`. A part that is off has no tables, no menu and no services: a site that only picks orders shows nothing of a shop.
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
@@ -41,24 +40,16 @@ changes only come in a major release and are listed in
 
 ## Packages
 
-This repository has all of Hive. Composer reads one package per repository, so every directory in [`packages`](https://github.com/Predjee/hive-bundle/tree/main/packages) is copied to one of its own at every
-change. Work, issues and documentation are here; the copies are only there to install from.
+`yiggle/hive-bundle` is all of Hive. What connects another system is a package of its own, so you only install the ones you use:
 
-| Package | What it is | Comes with |
-|---------|------------|------------|
-| [`yiggle/hive-core`](https://github.com/Predjee/hive-core) | House style, admin, queue, checks and the installer | |
-| [`yiggle/hive-forms`](https://github.com/Predjee/hive-forms) | Forms, submissions, mails and webhooks | core |
-| [`yiggle/hive-commerce`](https://github.com/Predjee/hive-commerce) | Payments, VAT, discount codes, invoices and refunds | forms, core |
-| [`yiggle/hive-catalog`](https://github.com/Predjee/hive-catalog) | Products, categories, stock and search | core |
-| [`yiggle/hive-shop`](https://github.com/Predjee/hive-shop) | Prices, cart, checkout, delivery and orders | catalog, commerce, forms, core |
-| [`yiggle/hive-picking`](https://github.com/Predjee/hive-picking) | Order picking | core |
-| [`yiggle/hive-warehouse`](https://github.com/Predjee/hive-warehouse) | What lies on which shelf | catalog, core |
-| [`yiggle/hive-crm`](https://github.com/Predjee/hive-crm) | Contacts | forms, core |
-| [`yiggle/hive-account`](https://github.com/Predjee/hive-account) | An account for customers | crm, forms, core |
-| `yiggle/hive-bundle` | All of the above at once | |
-| [`yiggle/hive-stripe`](https://github.com/Predjee/hive-stripe) | Pay with Stripe | commerce, forms, core |
-| [`yiggle/hive-sendcloud`](https://github.com/Predjee/hive-sendcloud) | Labels and tracking of Sendcloud | shop and what that needs |
-| [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-woocommerce) | Sell or pick for a WooCommerce shop | commerce |
+| Package | What it is | Needs |
+|---------|------------|-------|
+| [`yiggle/hive-stripe`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-stripe/README.md) | Pay with Stripe | payments |
+| [`yiggle/hive-sendcloud`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md) | Labels and tracking of Sendcloud | the shop |
+| [`yiggle/hive-woocommerce`](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-woocommerce/README.md) | Sell or pick for a WooCommerce shop | the shop, or order picking |
+
+All code, issues and documentation are in this repository, the bundle in [`modules`](https://github.com/Predjee/hive-bundle/tree/main/modules) and these three in
+[`packages`](https://github.com/Predjee/hive-bundle/tree/main/packages).
 
 ## Features
 
@@ -163,11 +154,11 @@ explains why.
    set the sender (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`) and the address of your site (`DEFAULT_URI`), which links in mails start with:
 
    ```bash
-   composer require yiggle/hive-core
+   composer require yiggle/hive-bundle
    bin/console yiggle:hive:install
    ```
 
-   Tick the modules you want, choose your house style, and it gets the packages, writes the configuration, and adds the routes, the Stimulus
+   Tick the modules you want, choose your house style, and it writes the configuration, and adds the routes, the Stimulus
    controllers, the queue for background messages and the admin. Run it again to add a module. In a script:
    `yiggle:hive:install --modules=shop,account --color=#0f766e`.
 

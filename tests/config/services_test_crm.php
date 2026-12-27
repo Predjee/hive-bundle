@@ -12,6 +12,6 @@ return static function (ContainerConfigurator $container): void {
     $services->defaults()
         ->autowire()
         ->autoconfigure();
-    $services->load('Yiggle\\Hive\\Crm\\Application\\Admin\\MessageHandler\\', '../../packages/hive-crm/src/Crm/Application/Admin/MessageHandler/');
-    $services->load('Yiggle\\Hive\\Crm\\UserInterface\\Controller\\Admin\\', '../../packages/hive-crm/src/Crm/UserInterface/Controller/Admin/');
+    $services->load('Yiggle\\Hive\\Crm\\Application\\Admin\\MessageHandler\\', '../../modules/crm/src/Crm/Application/Admin/MessageHandler/');
+    $services->load('Yiggle\\Hive\\Crm\\UserInterface\\Controller\\Admin\\', '../../modules/crm/src/Crm/UserInterface/Controller/Admin/');
 };

@@ -1,6 +1,7 @@
 name: Packages
 
-# Copies every package to its own repository, as Composer reads one package per repository, on the same branch and with the tag of a release (docs/adr/087).
+# Copies what connects another system to a repository of its own, as Composer reads one package per repository, on the same branch and with the tag
+# of a release (docs/adr/090).
 on:
   push:
     branches: [main]

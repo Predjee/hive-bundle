@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { narrowed, remember, remembered } from '../../packages/hive-core/assets/controllers/catalog/fit_memory.js';
+import { narrowed, remember, remembered } from '../../assets/controllers/catalog/fit_memory.js';
 
 function storage(content = {}) {
   const kept = { ...content };

@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\HiveWooCommerce;
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\Hive\Picking\Application\Orders\OrdersToPickInterface;
-use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 
 /**
  * @api registered by the host in config/bundles.php
@@ -18,6 +15,13 @@ use Yiggle\Hive\Shop\Application\Fulfilment\OrderHandlingInterface;
 final class HiveWooCommerceBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'hive_woocommerce';
+
+    #[\Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        $container->addCompilerPass(new RequiredPartsPass());
+    }
 
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -41,7 +45,10 @@ final class HiveWooCommerceBundle extends AbstractBundle
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        self::requireParts($config['orders'] || $config['stock'] || $config['prices'], $config['picking']);
+        $builder->setParameter(RequiredPartsPass::NEEDS, array_keys(array_filter([
+            'shop' => $config['orders'] || $config['stock'] || $config['prices'],
+            'picking' => $config['picking'],
+        ])));
         $services = $container->services();
         $services->defaults()
             ->autowire()
@@ -56,6 +63,7 @@ final class HiveWooCommerceBundle extends AbstractBundle
             // Each needs the part of Hive it works with, and a site need not have all of them.
             ->exclude(array_keys(array_filter([
                 '../src/HiveWooCommerceBundle.php' => true,
+                '../src/RequiredPartsPass.php' => true,
                 '../src/Client/WooCommerceRefusal.php' => true,
                 '../src/Feed/ReadWooCommerce.php' => true,
                 '../src/Order/' => ! $config['orders'],
@@ -64,18 +72,5 @@ final class HiveWooCommerceBundle extends AbstractBundle
                 '../src/Webhook/' => ! $config['orders'] && ! $config['stock'] && ! $config['prices'],
                 '../src/Picking/' => ! $config['picking'],
             ])));
-    }
-
-    /**
-     * Composer cannot say it: what is needed follows from the options.
-     */
-    private static function requireParts(bool $sells, bool $picks): void
-    {
-        if ($sells && ! interface_exists(OrderHandlingInterface::class)) {
-            throw new InvalidConfigurationException('"hive_woocommerce.orders", "stock" and "prices" need a shop on this site. Run "composer require yiggle/hive-shop", or set all three to false to only pick the orders of WooCommerce.');
-        }
-        if ($picks && ! interface_exists(OrdersToPickInterface::class)) {
-            throw new InvalidConfigurationException('"hive_woocommerce.picking" is true, but order picking is not installed. Run "composer require yiggle/hive-picking".');
-        }
     }
 }

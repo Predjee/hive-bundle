@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { activityBadge } from '../../packages/hive-core/assets/admin/crm/activityState.js';
-import { canSearch, choicesOf, peopleEndpoint } from '../../packages/hive-core/assets/admin/crm/people.js';
+import { activityBadge } from '../../assets/admin/crm/activityState.js';
+import { canSearch, choicesOf, peopleEndpoint } from '../../assets/admin/crm/people.js';
 
 test('a search starts at two letters', () => {
   assert.equal(canSearch(' j '), false);

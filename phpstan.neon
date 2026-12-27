@@ -2,11 +2,12 @@ parameters:
     level: 8
     paths:
         - tests
+        - modules
         - packages
     excludePaths:
         # Maker templates, rendered with variables the maker passes in.
-        - packages/hive-forms/config/skeleton
-        - packages/hive-commerce/config/skeleton
+        - modules/forms/config/skeleton
+        - modules/commerce/config/skeleton
         # Deliberately unsafe code the guardrail rules must catch.
         - tests/Fixtures/PHPStan
     tmpDir: var/phpstan
@@ -30,8 +31,9 @@ parameters:
                 - complexity.functionLike
                 - complexity.classLike
             paths:
+                - modules/*/config/*
                 - packages/*/config/*
-                - packages/*/migrations/*
+                - modules/*/migrations/*
                 - tests/*
             reportUnmatched: false
         # Migration tests replay generated migration SQL and database dumps; no visitor input reaches them.

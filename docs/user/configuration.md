@@ -145,7 +145,7 @@ yiggle_hive:
 
 To change one part of every mail, see [Mails](../developer/extending/mails.md#one-part-of-a-mail). To replace the
 default template for the whole site, override it the standard Symfony way: copy
-`packages/hive-forms/templates/notification/mail/form_mail.html.twig` (and `form_mail.txt.twig`) from the bundle to
+`modules/forms/templates/notification/mail/form_mail.html.twig` (and `form_mail.txt.twig`) from the bundle to
 `templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `hiveForm`, `branding` (`theme`,
 `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and
 `reference`; with payments also `paymentStatus` and `paymentUrl` (use `|default(null)`, they are absent otherwise).

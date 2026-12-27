@@ -12,7 +12,7 @@ const BUDGETS = {
   catalogue: { uses: (file) => ['catalog', 'shop'].includes(folderOf(file)) && !CART_ONLY.includes(file), bytes: 8 * 1024 },
   cart: { uses: (file) => [...CART_ONLY, 'shop/cart_count_controller.js', 'shop/cart_units.js', 'catalog/live_search.js', 'catalog/fit_memory.js'].includes(file), bytes: 4 * 1024 },
 };
-const ASSETS = new URL('../../packages/hive-core/assets/', import.meta.url);
+const ASSETS = new URL('../../assets/', import.meta.url);
 const CONTROLLERS = new URL('controllers/', ASSETS);
 
 const modules = (directory) =>

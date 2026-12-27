@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load, rowFieldRows, save, selectField, selectRow, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
+import { load, rowFieldRows, save, selectField, selectRow, selectStep } from '../../assets/admin/form/builder/builderState.js';
 import {
   addRowField, duplicateRowField, moveRowField, removeRowField, rowFieldDeleteImpact, rowFieldTypeSchema, rowTypeCatalog,
   uniqueRowFieldName, updateRowField,
-} from '../../packages/hive-core/assets/admin/form/builder/builderRows.js';
-import { conditionStatuses } from '../../packages/hive-core/assets/admin/form/builder/conditionStatus.js';
-import { settingsGroups } from '../../packages/hive-core/assets/admin/form/builder/settingsGroups.js';
+} from '../../assets/admin/form/builder/builderRows.js';
+import { conditionStatuses } from '../../assets/admin/form/builder/conditionStatus.js';
+import { settingsGroups } from '../../assets/admin/form/builder/settingsGroups.js';
 import { assertRoundTrip, roundTripFixtures } from './support/roundTrip.mjs';
 
 const rowRule = (name) => ({ field: { step: '@row', name }, operator: 'is_filled', value: null });

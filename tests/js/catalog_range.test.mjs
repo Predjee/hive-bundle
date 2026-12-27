@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { boxesOf, handlesOf, percentOf } from '../../packages/hive-core/assets/controllers/catalog/range_slider.js';
+import { boxesOf, handlesOf, percentOf } from '../../assets/controllers/catalog/range_slider.js';
 
 test('the handles start at the ends, follow the boxes and stay within the values found', () => {
   assert.deepEqual(handlesOf('', '', 96, 320), [96, 320]);

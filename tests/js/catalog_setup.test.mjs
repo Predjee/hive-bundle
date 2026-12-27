@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TOP, destinationsOf, subtreeOf } from '../../packages/hive-core/assets/admin/catalog/categories/categoryOutline.js';
-import { flagsOf, setupDescribers, summaryOf } from '../../packages/hive-core/assets/admin/catalog/setup/setupKinds.js';
-import { describe, describeRecords } from '../../packages/hive-core/assets/admin/shared/records/recordRows.js';
+import { TOP, destinationsOf, subtreeOf } from '../../assets/admin/catalog/categories/categoryOutline.js';
+import { flagsOf, setupDescribers, summaryOf } from '../../assets/admin/catalog/setup/setupKinds.js';
+import { describe, describeRecords } from '../../assets/admin/shared/records/recordRows.js';
 
 const ROWS = [
   { id: 'clothing', path: 'Clothing', depth: 0, parentId: null },

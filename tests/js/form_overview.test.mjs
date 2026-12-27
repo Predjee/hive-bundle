@@ -9,8 +9,8 @@ import {
   summaryGroups,
   viewOf,
   warningsOf,
-} from '../../packages/hive-core/assets/admin/form/overview/overviewModel.js';
-import { requestOpen, takeOpenRequestAmong } from '../../packages/hive-core/assets/admin/shared/sectionRequest.js';
+} from '../../assets/admin/form/overview/overviewModel.js';
+import { requestOpen, takeOpenRequestAmong } from '../../assets/admin/shared/sectionRequest.js';
 
 const summary = (key) => ({ key, parameters: {} });
 

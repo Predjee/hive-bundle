@@ -6,7 +6,7 @@ import { blank } from '../Support/jsSource.mjs';
 
 // Admin styles live in SCSS modules. A style object may only pass values known at runtime, as CSS custom properties.
 // The allowlist counts what was there when the rule became hard; a count only goes down.
-const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
+const ADMIN = new URL('../../assets/admin/', import.meta.url);
 const ALLOWLIST = new URL('../Fixtures/admin-inline-styles-allowlist.json', import.meta.url);
 const CSS_RULE = /(?:^|[\s};])[.#@:*\[a-z][^{};]*\{[^{}]*?[a-z-]+\s*:[^{}]*\}/i;
 const REACT = "import React from 'react';\n";

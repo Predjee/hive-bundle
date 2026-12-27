@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * CHANGELOG and UPGRADE.md are left out: they name what a release removed.
@@ -122,7 +122,7 @@ final class DocNamesTest extends TestCase
         }
 
         $byShort = [];
-        foreach (new Finder()->files()->in(Packages::in('src'))->name('*.php') as $file) {
+        foreach (new Finder()->files()->in(Modules::in('src'))->name('*.php') as $file) {
             $relative = substr($file->getRelativePathname(), 0, -4);
             $byShort[$file->getBasename('.php')][] = self::NAMESPACE . str_replace('/', '\\', $relative);
         }

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * Sulu gives no BC promise for its @internal types, so every class that uses one is listed here and under "Sulu
@@ -21,12 +21,12 @@ final class SuluInternalsTest extends TestCase
      */
     private const array EXPECTED = [
         \Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider::class => [
-            'packages/hive-catalog/src/Catalog/Infrastructure/Sulu/Product/ProductFormMetadataLoader.php',
-            'packages/hive-core/src/Shared/Infrastructure/Sulu/Metadata/FormSchema.php',
+            'modules/catalog/src/Catalog/Infrastructure/Sulu/Product/ProductFormMetadataLoader.php',
+            'modules/core/src/Shared/Infrastructure/Sulu/Metadata/FormSchema.php',
         ],
         \Sulu\Content\Application\ContentResolver\Value\ContentView::class => [
-            'packages/hive-catalog/src/Catalog/Infrastructure/Sulu/Content/ProductSelectionPropertyResolver.php',
-            'packages/hive-forms/src/Form/Infrastructure/Sulu/Content/FormSelectionPropertyResolver.php',
+            'modules/catalog/src/Catalog/Infrastructure/Sulu/Content/ProductSelectionPropertyResolver.php',
+            'modules/forms/src/Form/Infrastructure/Sulu/Content/FormSelectionPropertyResolver.php',
         ],
     ];
 
@@ -55,11 +55,11 @@ final class SuluInternalsTest extends TestCase
     private static function internalSuluTypesInUse(): array
     {
         $users = [];
-        foreach (new Finder()->files()->in(Packages::in('src'))->name('*.php')->sortByName() as $file) {
+        foreach (new Finder()->files()->in(Modules::in('src'))->name('*.php')->sortByName() as $file) {
             preg_match_all('/^use (Sulu\\\\[\w\\\\]+);$/m', $file->getContents(), $matches);
             foreach ($matches[1] as $type) {
                 if (self::isInternal($type)) {
-                    $users[$type][] = 'packages/' . basename(\dirname($file->getPath(), substr_count($file->getRelativePathname(), '/') + 1)) . '/src/' . $file->getRelativePathname();
+                    $users[$type][] = 'modules/' . basename(\dirname($file->getPath(), substr_count($file->getRelativePathname(), '/') + 1)) . '/src/' . $file->getRelativePathname();
                 }
             }
         }

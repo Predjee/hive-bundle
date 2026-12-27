@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fieldsFor } from '../../packages/hive-core/assets/controllers/shop/own_texts.js';
+import { fieldsFor } from '../../assets/controllers/shop/own_texts.js';
 
 test('each unit has a field, and many units share one', () => {
   assert.equal(fieldsFor('3', 20), 3);

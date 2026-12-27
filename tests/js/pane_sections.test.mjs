@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answerRows, renderableSections, sectionTypes } from '../../packages/hive-core/assets/admin/submission/sections/sectionRules.js';
+import { answerRows, renderableSections, sectionTypes } from '../../assets/admin/submission/sections/sectionRules.js';
 
 test('the pane knows the section types of the detail response', () => {
   assert.deepEqual(sectionTypes().sort(), ['answers', 'documents', 'goods', 'history', 'money', 'notice']);

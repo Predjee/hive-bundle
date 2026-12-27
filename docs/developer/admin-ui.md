@@ -18,12 +18,12 @@ behind the screen ([ADR 055](../adr/055-four-screen-types-one-action-model.md),
 | arranges parts on a canvas | Builder | `BuilderFrame` | steps and fields, invoice layout |
 | checks what needs attention | Dashboard | `DashboardFrame` | form overview, processing |
 
-The frames are in `packages/hive-core/assets/admin/shared/ui/frames/Frames.js`. A screen draws inside its frame; nothing else sets page
+The frames are in `assets/admin/shared/ui/frames/Frames.js`. A screen draws inside its frame; nothing else sets page
 margins, widths or where the save bar goes.
 
 ## Workspaces and lists
 
-Both are built from `packages/hive-core/assets/admin/shared/workspace`:
+Both are built from `assets/admin/shared/workspace`:
 
 - `WorkspaceListStore`: the loaded pages, the view, the search and the filters of one list. Subclass it with
   `fetchPage(query)` and `rowsOf(data)`; add `filterParameters()` and `receive(data)` when the list has filters or more
@@ -47,7 +47,7 @@ search and the filters, with the label in the admin's language. The view arrives
 ## The endpoints
 
 Every admin controller works the same way ([ADR 070](../adr/070-one-way-for-every-admin-controller.md)), with the parts in
-`packages/hive-core/src/Shared/UserInterface/Admin`:
+`modules/core/src/Shared/UserInterface/Admin`:
 
 - `ListQuery` maps the query of a list (`page`, `limit`, `search`, `chip`, `filter`, `ids`) with `#[MapQueryString]`, and
   `ListAnswer` writes the answer.
@@ -68,7 +68,7 @@ preview; its resource key needs a preview provider tagged `sulu_preview.object_p
 
 ## Choice fields create what is missing
 
-A field over records the editor may add offers *New …* through `CreatableChoice` (`packages/hive-core/assets/admin/shared/ui`). It takes
+A field over records the editor may add offers *New …* through `CreatableChoice` (`assets/admin/shared/ui`). It takes
 the options, the value, and an `onCreate(text)` that resolves to the new `{value, label}`. Create through the same
 message as the record's own screen, check the right to create it on the server, and only offer *New …* to an editor who
 has that right.
@@ -81,7 +81,7 @@ has that right.
   the screen relates to others with a `HelpFactsProviderInterface`.
 - A field with money, tax, privacy or legal consequences says why in its help line.
 - Styles live in an SCSS module next to the component; a value known only at runtime passes as one CSS custom property.
-- Dates and times go through `interfaceDate()` and `interfaceDateTime()` (`packages/hive-core/assets/admin/shared/interfaceLocale.js`), so they
+- Dates and times go through `interfaceDate()` and `interfaceDateTime()` (`assets/admin/shared/interfaceLocale.js`), so they
   read in the language of the admin and not in that of the browser.
 - What a visitor sent is a *submission* on every screen, *inzending* in Dutch.
 - Something made to print shows in a `PaperFrame`, which makes the page smaller until its width fits.

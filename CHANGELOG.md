@@ -23,20 +23,20 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.
 - **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.
-- **Each package brings its own texts**, as it does its code, tables and templates. Keys are the same, so your own translations keep working.
+- **Each module brings its own texts**, as it does its code, tables and templates. Keys are the same, so your own translations keep working.
 - **An order goes out once.** Two editors, a double click or a picker beside the order screen can no longer make two parcels, two labels and two mails of one order. Two pickers
   cannot pack one box, and a round ends when the last box is closed, whoever closes it.
 - **A code that is taken says so**, in every field of the admin, such as an external ID of a tab or category. It was an error page.
 - **A size "0" is a size.** A variant, address or label no longer loses a part that is just the number 0.
 - **WooCommerce:** prices in a currency without cents, such as yen, come in as they are; a product that is gone there no longer makes WooCommerce switch its webhook off; and
-  when a part of Hive is missing, the message says which package to get.
+  when a part of Hive is off, the message says which one to switch on.
 - **Pay with Stripe**, beside Mollie or instead of it: `composer require yiggle/hive-stripe`. Cards, wallets, iDEAL, Bancontact, SEPA and what else your account has, with
   refunds from the order, chargebacks and *try again* for who goes back. A provider whose webhook looks different can now say so with `PaymentNewsInterface`.
 - **Your layout, whichever block it has.** `theme.page_template` works with the layout of a new Sulu site too, which has a block `content` and no `body`; the pages of the bundle
   were empty in it.
 - **Links in mails that work.** The setup check warns while `DEFAULT_URI` is still `http://localhost`, where the link to log in would go.
-- **Only the packages you use.** Every part is a composer package of its own: `yiggle/hive-core` with `-forms`, `-commerce`, `-catalog`, `-shop`, `-picking`, `-warehouse`, `-crm` or
-  `-account`. `yiggle:hive:install` asks what the site will do and gets them. `yiggle/hive-bundle` is still all of them at once.
+- **One package, and only the parts you switch on.** `composer require yiggle/hive-bundle` is everything; `yiggle:hive:install` asks what the site will do. What connects another system, such as
+  `yiggle/hive-stripe`, is a package beside it.
 - **Only the tables you use.** A site with forms has no tables of a shop. Switch a part on later and `doctrine:migrations:migrate` makes them; switch it off and they
   stay, with everything in them.
 - **What our own parts use, you can use.** Commerce, the shop and contacts know forms only through public types: the questions of a form, its receipt, and interfaces

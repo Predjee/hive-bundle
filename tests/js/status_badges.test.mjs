@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { badgeOf, statusKinds, UNKNOWN_LABEL } from '../../packages/hive-core/assets/admin/shared/ui/statusBadges.js';
+import { badgeOf, statusKinds, UNKNOWN_LABEL } from '../../assets/admin/shared/ui/statusBadges.js';
 import { translationKeys } from './support/translationKeys.mjs';
 
 const TONES = ['neutral', 'warning', 'success', 'danger'];

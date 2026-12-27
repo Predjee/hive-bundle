@@ -216,11 +216,11 @@ methods are still reported. `PublicApiTest` fails when that list and the `@use-o
 
 ## Releasing the packages
 
-A push to `main`, and a tag `v*`, runs `.github/workflows/packages.yml`: it copies every directory in `packages` to its own repository, `Predjee/hive-<slice>`, on the same branch or
-with the same tag (`tools/packages/push.sh`). It signs in with a key per repository, in the secret `PACKAGES_KEYS`.
+Packagist reads `yiggle/hive-bundle` from this repository. What connects another system has a repository of its own: a push to `main`, and a tag `v*`, runs
+`.github/workflows/packages.yml`, which copies every directory in `packages` to `Predjee/hive-<name>`, on the same branch or with the same tag (`tools/packages/push.sh`). It signs in with
+a key per repository, in the secret `PACKAGES_KEYS`.
 
-For a new package: make an empty repository `hive-<name>`, run `sh tools/packages/keys.sh`, and submit the repository on Packagist. The README and `composer.json` of a slice are written
-by `php tools/packages/update.php`.
+For a new package: make an empty repository `hive-<name>`, run `sh tools/packages/keys.sh`, and submit the repository on Packagist.
 
 ## How long CI takes
 

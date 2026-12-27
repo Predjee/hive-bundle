@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * What a host or a contributor reads keeps one product name.
@@ -28,7 +28,7 @@ final class OldNamesTest extends TestCase
 
     public function testNoShippedFileUsesANameFromBeforeYiggleHive(): void
     {
-        $finder = new Finder()->files()->in(Packages::in(...self::SHIPPED))
+        $finder = new Finder()->files()->in(Modules::in(...self::SHIPPED))
             ->exclude('node_modules');
 
         $found = [];

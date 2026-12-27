@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\WholeNumber;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * What people enter goes through one place, so nonsense never becomes an error page.
@@ -48,7 +48,7 @@ final class EnteredValuesTest extends TestCase
     public function testNobodyCastsWhatWasEnteredByHand(): void
     {
         $found = [];
-        foreach (Finder::create()->files()->in(Packages::in('src'))->name('*.php')->notName([...self::FROM_THE_DATABASE, 'WholeNumber.php']) as $file) {
+        foreach (Finder::create()->files()->in(Modules::in('src'))->name('*.php')->notName([...self::FROM_THE_DATABASE, 'WholeNumber.php']) as $file) {
             foreach (explode("\n", $file->getContents()) as $number => $line) {
                 if (preg_match('/is_numeric\(.*\(int\) (?:round\()?\(?(?:float\) )?\$/', $line) === 1) {
                     $found[] = $file->getRelativePathname() . ':' . ($number + 1);
@@ -62,7 +62,7 @@ final class EnteredValuesTest extends TestCase
     public function testAmountsFitInEveryCurrency(): void
     {
         $found = [];
-        foreach (Finder::create()->files()->in(Packages::in('src', 'migrations/commerce', 'migrations/shop'))->name('*.php') as $file) {
+        foreach (Finder::create()->files()->in(Modules::in('src', 'migrations/commerce', 'migrations/shop'))->name('*.php') as $file) {
             if (preg_match('/_(?:cents|minor)\'(?:, type: | => \[\s*)(?:Types::INTEGER|\'integer\')/', $file->getContents()) === 1) {
                 $found[] = $file->getRelativePathname();
             }
@@ -77,7 +77,7 @@ final class EnteredValuesTest extends TestCase
     public function testSpacesAreNoAnswer(): void
     {
         $found = [];
-        foreach (Finder::create()->files()->in(Packages::in('src'))->name('*Input.php') as $file) {
+        foreach (Finder::create()->files()->in(Modules::in('src'))->name('*Input.php') as $file) {
             if (preg_match('/Assert\\\\NotBlank(?!\([^\n]*normalizer: \'trim\')/', $file->getContents()) === 1) {
                 $found[] = $file->getRelativePathname();
             }

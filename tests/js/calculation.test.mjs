@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { numberFrom, pathOf, resultOf, rounded } from '../../packages/hive-core/assets/controllers/submission/calculation.js';
-import { calculationsWith, earlierNames, formulaProblem, positionOf, renameInFormulas } from '../../packages/hive-core/assets/admin/form/builder/formulas.js';
+import { numberFrom, pathOf, resultOf, rounded } from '../../assets/controllers/submission/calculation.js';
+import { calculationsWith, earlierNames, formulaProblem, positionOf, renameInFormulas } from '../../assets/admin/form/builder/formulas.js';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../Fixtures/Calculation/${name}.json`, import.meta.url), 'utf8'));
 const { answers, examples, unreadable } = fixture('examples');

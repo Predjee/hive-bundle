@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * Styles live in a stylesheet. A document that must be one file, as the invoice for dompdf, embeds its stylesheet from
@@ -25,7 +25,7 @@ final class TwigInlineStyleTest extends TestCase
     public function testNoTemplateWritesCssBeyondTheAllowlist(): void
     {
         $found = [];
-        foreach (new Finder()->files()->in(Packages::in('templates'))->name('*.twig')->sortByName() as $template) {
+        foreach (new Finder()->files()->in(Modules::in('templates'))->name('*.twig')->sortByName() as $template) {
             $styles = self::inlineStyles($template->getContents());
             if ($styles !== []) {
                 $found[str_replace('\\', '/', $template->getRelativePathname())] = $styles;

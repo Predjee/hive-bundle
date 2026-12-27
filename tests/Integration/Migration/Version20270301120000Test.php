@@ -20,7 +20,7 @@ use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceZone;
 use Yiggle\Hive\Migrations\Version20270301120000;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
-require_once __DIR__ . '/../../../packages/hive-core/migrations/Version20270301120000.php';
+require_once __DIR__ . '/../../../modules/core/migrations/Version20270301120000.php';
 
 /**
  * On a filled SQLite 0.7 database.

@@ -11,7 +11,7 @@ import {
   refundableLines,
   selectedQuantities,
   withQuantity,
-} from '../../packages/hive-core/assets/admin/ordering/refund/refundSelection.js';
+} from '../../assets/admin/ordering/refund/refundSelection.js';
 
 const options = {
   lines: [

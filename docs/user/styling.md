@@ -4,7 +4,7 @@
 > **What you will know:** which colours and sizes you can change, how your CSS wins over the bundle's, and what stays
 > stable when you upgrade.
 
-The bundle's stylesheet `packages/hive-core/assets/styles/hive.css` is optional. Load it for the default look, then change that look
+The bundle's stylesheet `assets/styles/hive.css` is optional. Load it for the default look, then change that look
 with a few CSS custom properties (tokens). If you use a CSS framework instead, leave the stylesheet out and add your
 framework's classes per element with `theme.classes` (see [Configuration](configuration.md)).
 

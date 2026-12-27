@@ -58,11 +58,10 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 ## 1. Install the bundle
 
 ```bash
-composer require yiggle/hive-core
+composer require yiggle/hive-bundle
 ```
 
-That is what every part stands on. The installer below lets you tick what the site will use and gets the packages for it, such as `yiggle/hive-forms` or
-`yiggle/hive-shop`. Would you rather have everything at once and switch parts on in the configuration? Then require `yiggle/hive-bundle` instead: it is all of them.
+That is every part of Hive. You switch on what the site will use; the rest has no tables, no menu and no services.
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
@@ -93,7 +92,7 @@ Then it asks for your **house style**: the main colour, the corners, the logo an
 colour such as `--color-primary` in `assets`, a `logo.svg` and fonts such as `inter-regular.woff2` and `inter-bold.woff2` in `public`. The colours
 of text on buttons and of links follow from the main colour, so they can always be read. Editors change all of it later, with a live preview.
 
-It runs `composer require` for the modules that are not there yet, and the answers go to `config/packages/yiggle_hive.yaml`.
+The answers go to `config/packages/yiggle_hive.yaml`.
 
 Last, it offers to **set everything up**: clear the caches, run the database migrations, make the queue, give editors their rights and build the admin. Say yes on a new
 site and steps 2 and 3 below are done. Say no when you do these in your own deployment; it then lists them. When one fails, it stops and says what to run.
@@ -113,23 +112,20 @@ In a script, answer on the command line: `bin/console yiggle:hive:install --modu
 
 It never overwrites what is there, so running it again is safe. Do so after an update, or after you add a part: it may have new messages.
 
-### The packages
+### What needs what
 
-| Package | Part | Comes with |
-|---------|------|------------|
-| `yiggle/hive-core` | What all of them need | |
-| `yiggle/hive-forms` | Forms, submissions and mails | |
-| `yiggle/hive-commerce` | Payments, VAT, discount codes, orders and invoices | forms |
-| `yiggle/hive-catalog` | Products | |
-| `yiggle/hive-shop` | Selling them | catalogue, commerce, forms |
-| `yiggle/hive-picking` | [Order picking](picking.md) | |
-| `yiggle/hive-warehouse` | [Places in a warehouse](warehouse.md) | catalogue |
-| `yiggle/hive-crm` | [Contacts](contacts.md) | forms |
-| `yiggle/hive-account` | [Customer account](account.md) | contacts, forms |
-| `yiggle/hive-bundle` | All of them in one | |
+| Module | Part | Comes with |
+|--------|------|------------|
+| `forms` | Forms, submissions and mails | |
+| `commerce` | Payments, VAT, discount codes, orders and invoices | forms |
+| `catalog` | Products | |
+| `shop` | Selling them | catalogue, commerce, forms |
+| `picking` | [Order picking](picking.md) | |
+| `warehouse` | [Places in a warehouse](warehouse.md) | catalogue |
+| `crm` | [Contacts](contacts.md) | forms |
+| `account` | [Customer account](account.md) | contacts, forms |
 
-They always have the same version. To go from the whole bundle to parts, run `composer remove yiggle/hive-bundle --no-update`, require the ones you use, and run the installer again: it
-moves what you set for the controllers and the admin build. Leave options of parts you no longer have out of `config/packages/yiggle_hive.yaml`.
+What connects another system is a package beside it: `composer require yiggle/hive-stripe`, `yiggle/hive-sendcloud` or `yiggle/hive-woocommerce`.
 
 A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 
@@ -181,7 +177,7 @@ The installer added the bundle's admin code as a package of the Sulu admin build
 // assets/admin/package.json
 {
     "dependencies": {
-        "@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-core/assets/admin/"
+        "@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"
     }
 }
 ```
@@ -218,7 +214,7 @@ them to `assets/controllers.json`, keeping any setting you changed; the result l
 ```json
 {
     "controllers": {
-        "@yiggle/hive-core": {
+        "@yiggle/hive-bundle": {
             "condition": { "enabled": true, "fetch": "lazy" },
             "field-validation": { "enabled": true, "fetch": "lazy" },
             "frame-exit": { "enabled": true, "fetch": "lazy" },

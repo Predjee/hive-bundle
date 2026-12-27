@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { inheritedValue } from '../../packages/hive-core/assets/admin/shared/brand/inheritedValue.js';
+import { inheritedValue } from '../../assets/admin/shared/brand/inheritedValue.js';
 
 const data = {
   primaryColor: '',

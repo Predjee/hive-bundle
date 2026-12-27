@@ -62,7 +62,7 @@ return static function (RectorConfig $rectorConfig): void {
     ];
 
     $renames = [];
-    foreach (Finder::create()->files()->in(glob(\dirname(__DIR__) . '/packages/*/src') ?: [])->name('/^[A-Z].*\.php$/') as $file) {
+    foreach (Finder::create()->files()->in(glob(\dirname(__DIR__) . '/modules/*/src') ?: [])->name('/^[A-Z].*\.php$/') as $file) {
         $path = str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
         $renames[$oldPrefix . $path] = $newPrefix . $path;
     }

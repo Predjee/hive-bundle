@@ -18,7 +18,6 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostFiles;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
-use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostSetup;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Shared\Infrastructure\Install\SiteLooks;
@@ -297,7 +296,7 @@ final class InstallCommandTest extends TestCase
 
     public function testEveryMessageThatMustNotRunInTheRequestIsInstalled(): void
     {
-        $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../packages/*/config/services/*.php') ?: []), __DIR__ . '/../../../../../packages/hive-commerce/src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
+        $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../modules/*/config/services/*.php') ?: []), __DIR__ . '/../../../../../modules/commerce/src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
         preg_match_all('/addQueuedMessages\(\$\w+, ([^)]+)\)/', $sources, $calls);
         preg_match_all('/(\w+)::class/', implode(' ', $calls[1]), $queued);
         $installed = array_map(static fn (string $message): string => substr($message, (int) strrpos($message, '\\') + 1), HostMessenger::messages());
@@ -335,7 +334,7 @@ final class InstallCommandTest extends TestCase
     {
         $configuration = new HostConfiguration($this->project, $current);
 
-        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project)), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
+        return new CommandTester(new InstallCommand(new HostFiles(new HostInstaller($this->project), $configuration, $this->messenger(), new HostAdminBuild($this->project)), new HostSetup($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]), new HouseStyleQuestions(new SiteLooks($this->project)), $configuration)));
     }
 
     /**

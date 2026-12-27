@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 // Webpack only warns about a missing export, so a wrong Sulu import builds and then crashes the screen at render time.
-const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
+const ADMIN = new URL('../../assets/admin/', import.meta.url);
 const SULU = new URL('../../vendor/sulu/sulu/src/Sulu/Bundle/AdminBundle/Resources/js/', import.meta.url);
 const PACKAGE = 'sulu-admin-bundle';
 const IMPORT = /^import\s+(?!type\b)([\w$\s{},]+?)\s+from\s+'sulu-admin-bundle(?:\/([\w/]+))?'/gm;

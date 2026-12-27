@@ -27,7 +27,7 @@ final class AccountTestKernel extends CrmTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-account/src/Account/UserInterface/Controller/Website/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/account/src/Account/UserInterface/Controller/Website/', 'attribute');
     }
 
     #[\Override]

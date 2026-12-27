@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { earlierSources, ruleIssue, sourceKey } from '../../packages/hive-core/assets/admin/form/conditionSources.js';
-import { moveField } from '../../packages/hive-core/assets/admin/form/builder/builderFields.js';
-import { load, moveStep, save, selectField, selectStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
-import { conditionStatuses } from '../../packages/hive-core/assets/admin/form/builder/conditionStatus.js';
-import { definitionProblems } from '../../packages/hive-core/assets/admin/form/builder/definitionProblems.js';
-import { memoizeLast } from '../../packages/hive-core/assets/admin/form/builder/memoizeLast.js';
+import { earlierSources, ruleIssue, sourceKey } from '../../assets/admin/form/conditionSources.js';
+import { moveField } from '../../assets/admin/form/builder/builderFields.js';
+import { load, moveStep, save, selectField, selectStep } from '../../assets/admin/form/builder/builderState.js';
+import { conditionStatuses } from '../../assets/admin/form/builder/conditionStatus.js';
+import { definitionProblems } from '../../assets/admin/form/builder/definitionProblems.js';
+import { memoizeLast } from '../../assets/admin/form/builder/memoizeLast.js';
 import { roundTripFixtures } from './support/roundTrip.mjs';
 
 const fieldTypes = {

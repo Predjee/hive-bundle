@@ -148,19 +148,19 @@ class MinimalTestKernel extends Kernel
                     'YiggleHiveBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/packages/hive-forms/src/Form/Domain/Model',
+                        'dir' => dirname(__DIR__, 2) . '/modules/forms/src/Form/Domain/Model',
                         'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                     ],
                     'YiggleHiveBundleSubmission' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/packages/hive-forms/src/Submission/Domain/Model',
+                        'dir' => dirname(__DIR__, 2) . '/modules/forms/src/Submission/Domain/Model',
                         'prefix' => 'Yiggle\Hive\Submission\Domain\Model',
                     ],
                     'YiggleHiveBundleNotification' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/packages/hive-forms/src/Notification/Domain/Model',
+                        'dir' => dirname(__DIR__, 2) . '/modules/forms/src/Notification/Domain/Model',
                         'prefix' => 'Yiggle\Hive\Notification\Domain\Model',
                     ],
                 ],
@@ -177,15 +177,15 @@ class MinimalTestKernel extends Kernel
     {
         $routes->import(dirname(__DIR__) . '/config/routes.yaml');
         if ($this->commerceEnabled()) {
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Discount/UserInterface/Controller/Admin/DiscountAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesDownloadController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Ordering/UserInterface/Controller/Admin/', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceListAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/packages/hive-commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutVersionsAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Discount/UserInterface/Controller/Admin/DiscountAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesDownloadController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Ordering/UserInterface/Controller/Admin/', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceListAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/modules/commerce/src/Invoicing/UserInterface/Controller/Admin/InvoiceLayoutVersionsAdminController.php', 'attribute');
         }
     }
 }

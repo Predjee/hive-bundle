@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formListQuery } from '../../packages/hive-core/assets/admin/form/list/formListRequests.js';
+import { formListQuery } from '../../assets/admin/form/list/formListRequests.js';
 
 test('the forms list asks the columns it shows, by title, and searches titles only when searching', () => {
   const all = new URLSearchParams(formListQuery('page=1&limit=30', null));

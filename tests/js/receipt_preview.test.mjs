@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changedSinceRender } from '../../packages/hive-core/assets/controllers/pricing/receipt_preview.js';
+import { changedSinceRender } from '../../assets/controllers/pricing/receipt_preview.js';
 
 const radio = (checked, defaultChecked) => ({ tagName: 'INPUT', type: 'radio', checked, defaultChecked });
 const text = (value, defaultValue) => ({ tagName: 'INPUT', type: 'text', value, defaultValue });

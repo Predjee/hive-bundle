@@ -6,7 +6,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const ADMIN = join(ROOT, 'packages/hive-core/assets/admin');
+const ADMIN = join(ROOT, 'assets/admin');
 const HELPER = /(?:export\s+)?const\s+(\w+)\s*=\s*\((\w+)[^)]*\)\s*=>\s*translate\(`([\w.]*)\$\{\2\}`/g;
 const IMPORT = /import\s*\{([^}]*)\}\s*from\s*'(\.[^']+)'/g;
 

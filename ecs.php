@@ -14,6 +14,7 @@ use Symplify\EasyCodingStandard\ValueObject\Set\SetList;
 return ECSConfig::configure()
     ->withPaths([
         __DIR__ . '/tests',
+        __DIR__ . '/modules',
         __DIR__ . '/packages',
     ])
     ->withSets([
@@ -35,7 +36,7 @@ return ECSConfig::configure()
         __DIR__ . '/var',
         __DIR__ . '/vendor',
         MethodChainingIndentationFixer::class => [
-            __DIR__ . '/packages/hive-core/src/YiggleHiveBundle.php',
+            __DIR__ . '/modules/core/src/YiggleHiveBundle.php',
         ],
         // Moves the comma after a heredoc argument of an attribute onto a line of its own.
         SpaceAfterCommaHereNowDocFixer::class,

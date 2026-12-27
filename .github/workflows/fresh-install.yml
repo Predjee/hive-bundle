@@ -13,6 +13,8 @@ on:
       - '.github/workflows/fresh-install.yml'
       - 'tests/FreshInstall/**'
       - 'tests/Browser/**'
+      - 'modules/**'
+      - 'assets/**'
       - 'packages/**'
       - 'docs/user/installation.md'
       - 'composer.json'
@@ -24,6 +26,8 @@ on:
       - '.github/workflows/fresh-install.yml'
       - 'tests/FreshInstall/**'
       - 'tests/Browser/**'
+      - 'modules/**'
+      - 'assets/**'
       - 'packages/**'
       - 'docs/user/installation.md'
       - 'composer.json'
@@ -81,12 +85,11 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Lay out the packages as Packagist ships them
-        # Only what is committed, each package on its own, and the metapackage without the code around it.
+      - name: Lay out the bundle as Packagist ships it
+        # Only what is committed and not left out by .gitattributes.
         run: |
           mkdir -p dist/hive-bundle
-          git -C bundle -c core.attributesFile=/dev/null archive --format=tar HEAD:packages | tar -x -C dist
-          cp bundle/composer.json dist/hive-bundle/
+          git -C bundle archive --format=tar HEAD | tar -x -C dist/hive-bundle
 
       - name: Create the Sulu skeleton
         run: |
@@ -114,8 +117,7 @@ jobs:
         # The bundle has no Flex recipe: contrib recipes stay off, so the old form-wizard recipe cannot
         # interfere, and yiggle:hive:install does what a recipe would. Running it twice must change nothing.
         run: |
-          versions=$(ls ../dist | sed 's|.*|"yiggle/&": "1.0.0"|' | paste -sd, -)
-          composer config repositories.hive "{\"type\": \"path\", \"url\": \"../dist/*\", \"options\": {\"symlink\": false, \"versions\": {$versions}}}"
+          composer config repositories.hive "{\"type\": \"path\", \"url\": \"../dist/hive-bundle\", \"options\": {\"symlink\": false, \"versions\": {\"yiggle/hive-bundle\": \"1.0.0\"}}}"
           composer config extra.symfony.allow-contrib false
           composer require yiggle/hive-bundle --no-progress
           grep -q 'YiggleHiveBundle' config/bundles.php || { echo '::error::the bundle is not registered in config/bundles.php'; exit 1; }
@@ -127,7 +129,7 @@ jobs:
           printf 'YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.test\n' >> .env.local
           bin/console cache:clear
           grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
-          grep -q '@yiggle/hive-core' assets/controllers.json || { echo '::error::the Stimulus controllers are not registered'; exit 1; }
+          grep -q '@yiggle/hive-bundle' assets/controllers.json || { echo '::error::the Stimulus controllers are not registered'; exit 1; }
 
       - name: 'Docs 2: create the tables'
         working-directory: project

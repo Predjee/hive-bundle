@@ -6,11 +6,11 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 use Yiggle\Hive\Tests\Support\PHPStan\Slices;
 
 /**
- * Slices are to be packages of their own, and those know only the `@api` types of the others.
+ * Slices could be packages of their own one day, so they know only the `@api` types of the others.
  */
 final class BlockBoundariesTest extends TestCase
 {
@@ -30,7 +30,7 @@ final class BlockBoundariesTest extends TestCase
     private static function internalsUsedBy(array $contexts): array
     {
         $internals = [];
-        foreach (new Finder()->files()->in(array_map(static fn (string $context): string => Packages::path('src/' . $context), $contexts))->name('*.php') as $file) {
+        foreach (new Finder()->files()->in(array_map(static fn (string $context): string => Modules::path('src/' . $context), $contexts))->name('*.php') as $file) {
             preg_match_all('/^use (Yiggle\\\\Hive\\\\(\w+)\\\\[\w\\\\]+)/m', $file->getContents(), $uses, \PREG_SET_ORDER);
             foreach ($uses as [, $class, $other]) {
                 if (! \in_array($other, [...$contexts, 'Shared', 'Slice'], true) && self::isInternal($class)) {

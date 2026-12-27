@@ -6,31 +6,31 @@ test_wizard_controller_cached_page:
     type: attribute
 
 admin_form_list_controller:
-    resource: ../../packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormListAdminController.php
+    resource: ../../modules/forms/src/Form/UserInterface/Controller/Admin/FormListAdminController.php
     type: attribute
 
 admin_form_controller:
-    resource: ../../packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormAdminController.php
+    resource: ../../modules/forms/src/Form/UserInterface/Controller/Admin/FormAdminController.php
     type: attribute
 
 admin_settings_schema_controller:
-    resource: ../../packages/hive-core/src/Shared/UserInterface/Controller/Admin/SettingsSchemaAdminController.php
+    resource: ../../modules/core/src/Shared/UserInterface/Controller/Admin/SettingsSchemaAdminController.php
     type: attribute
 
 admin_house_style_controller:
-    resource: ../../packages/hive-core/src/Shared/UserInterface/Controller/Admin/HouseStyleAdminController.php
+    resource: ../../modules/core/src/Shared/UserInterface/Controller/Admin/HouseStyleAdminController.php
     type: attribute
 
 admin_help_controller:
-    resource: ../../packages/hive-core/src/Shared/UserInterface/Controller/Admin/HelpAdminController.php
+    resource: ../../modules/core/src/Shared/UserInterface/Controller/Admin/HelpAdminController.php
     type: attribute
 
 admin_submission_export_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute
 
 admin_submission_export_controller_options:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/SubmissionExportOptionsController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/SubmissionExportOptionsController.php
     type: attribute
 
 form_wizard_website:
@@ -38,85 +38,85 @@ form_wizard_website:
     type: yiggle_hive
 
 admin_test_mail_controller:
-    resource: ../../packages/hive-forms/src/Notification/UserInterface/Mail/Controller/Admin/TestMailController.php
+    resource: ../../modules/forms/src/Notification/UserInterface/Mail/Controller/Admin/TestMailController.php
     type: attribute
 
 admin_submission_file_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
     type: attribute
 
 admin_processing_controller:
-    resource: ../../packages/hive-core/src/Processing/UserInterface/Controller/Admin/
+    resource: ../../modules/core/src/Processing/UserInterface/Controller/Admin/
     type: attribute
 
 admin_submission_list_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/ListSubmissionsAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/ListSubmissionsAdminController.php
     type: attribute
 
 admin_submission_detail_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/SubmissionDetailAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/SubmissionDetailAdminController.php
     type: attribute
 
 admin_submission_update_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/UpdateSubmissionAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/UpdateSubmissionAdminController.php
     type: attribute
 
 admin_submission_remove_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/RemoveSubmissionAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/RemoveSubmissionAdminController.php
     type: attribute
 
 admin_answer_results_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/AnswerResultsController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/AnswerResultsController.php
     type: attribute
 
 admin_inbox_filter_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/InboxFilterController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/InboxFilterController.php
     type: attribute
 
 admin_cancel_submission_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
     type: attribute
 
 admin_confirmation_resend_controller:
-    resource: ../../packages/hive-forms/src/Notification/UserInterface/Mail/Controller/Admin/ConfirmationResendAdminController.php
+    resource: ../../modules/forms/src/Notification/UserInterface/Mail/Controller/Admin/ConfirmationResendAdminController.php
     type: attribute
 
 admin_unconfirmed_submissions_controller:
-    resource: ../../packages/hive-forms/src/Notification/UserInterface/Mail/Controller/Admin/UnconfirmedSubmissionsAdminController.php
+    resource: ../../modules/forms/src/Notification/UserInterface/Mail/Controller/Admin/UnconfirmedSubmissionsAdminController.php
     type: attribute
 
 admin_field_usage_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
     type: attribute
 
 admin_option_places_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/OptionPlacesAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/OptionPlacesAdminController.php
     type: attribute
 
 admin_form_preview_link_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
     type: attribute
 
 admin_webhook_integrations_controller:
-    resource: ../../packages/hive-forms/src/Notification/UserInterface/Webhook/Controller/Admin/WebhookIntegrationsAdminController.php
+    resource: ../../modules/forms/src/Notification/UserInterface/Webhook/Controller/Admin/WebhookIntegrationsAdminController.php
     type: attribute
 
 admin_form_overview_controller:
-    resource: ../../packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormOverviewAdminController.php
+    resource: ../../modules/forms/src/Form/UserInterface/Controller/Admin/FormOverviewAdminController.php
     type: attribute
 
 copy_form_admin_controller:
-    resource: ../../packages/hive-forms/src/Form/UserInterface/Controller/Admin/CopyFormAdminController.php
+    resource: ../../modules/forms/src/Form/UserInterface/Controller/Admin/CopyFormAdminController.php
     type: attribute
 
 submission_batch_admin_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/SubmissionBatchAdminController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/SubmissionBatchAdminController.php
     type: attribute
 
 form_versions_admin_controller:
-    resource: ../../packages/hive-forms/src/Form/UserInterface/Controller/Admin/FormVersionsAdminController.php
+    resource: ../../modules/forms/src/Form/UserInterface/Controller/Admin/FormVersionsAdminController.php
     type: attribute
 
 assisted_entry_link_controller:
-    resource: ../../packages/hive-forms/src/Submission/UserInterface/Controller/Admin/AssistedEntryLinkController.php
+    resource: ../../modules/forms/src/Submission/UserInterface/Controller/Admin/AssistedEntryLinkController.php
     type: attribute

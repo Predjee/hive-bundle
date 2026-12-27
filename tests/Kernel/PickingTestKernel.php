@@ -24,7 +24,7 @@ class PickingTestKernel extends ShopTestKernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         parent::configureRoutes($routes);
-        $routes->import(\dirname(__DIR__, 2) . '/packages/hive-picking/src/Picking/UserInterface/Controller/Admin/', 'attribute');
+        $routes->import(\dirname(__DIR__, 2) . '/modules/picking/src/Picking/UserInterface/Controller/Admin/', 'attribute');
     }
 
     #[\Override]

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 // HTML from strings, code from strings and navigation to a URL from a value (javascript: runs) are XSS sinks.
-const ASSETS = new URL('../../packages/hive-core/assets/', import.meta.url);
+const ASSETS = new URL('../../assets/', import.meta.url);
 const SOURCE = /\.(?:m?js|jsx|ts|tsx)$/;
 const SINKS = /\.(?:innerHTML|outerHTML)\b|\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(|\blocation\.(?:assign|replace)\s*\(|(?<!(?:const|let|var)\s+)\blocation(?:\.href)?\s*=(?!=)|\bwindow\.open\s*\(\s*[^'\s)]/;
 const REACT_SINK = /\bdangerouslySetInnerHTML\b/;

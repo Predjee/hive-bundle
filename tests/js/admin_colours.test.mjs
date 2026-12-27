@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 // The admin's colours come from one palette, so a screen cannot drift from the others or below WCAG contrast.
-const ADMIN = new URL('../../packages/hive-core/assets/admin/', import.meta.url);
+const ADMIN = new URL('../../assets/admin/', import.meta.url);
 const TOKENS = 'shared/ui/tokens.js';
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 

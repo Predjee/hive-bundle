@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { labelOf } from '../../packages/hive-core/assets/admin/shared/help/screenTitle.js';
+import { labelOf } from '../../assets/admin/shared/help/screenTitle.js';
 
 const menu = [{ label: 'Forms', view: 'forms' }, { label: 'Shop', items: [{ label: 'Delivery', view: 'delivery' }] }];
 

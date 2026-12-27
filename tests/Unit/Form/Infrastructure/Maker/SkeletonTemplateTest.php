@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
-use Yiggle\Hive\Tests\Support\Packages\Packages;
+use Yiggle\Hive\Tests\Support\Modules\Modules;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting from the contracts
@@ -115,7 +115,7 @@ final class SkeletonTemplateTest extends TestCase
         (static function (string $__template, array $__variables): void {
             extract($__variables);
             require $__template;
-        })(Packages::path(self::SKELETON . $template), $variables);
+        })(Modules::path(self::SKELETON . $template), $variables);
 
         return (string) ob_get_clean();
     }

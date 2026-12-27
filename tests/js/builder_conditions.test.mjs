@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { conditionFieldTypes, conditionPhrase, conditionStatuses } from '../../packages/hive-core/assets/admin/form/builder/conditionStatus.js';
-import { moveField } from '../../packages/hive-core/assets/admin/form/builder/builderFields.js';
-import { load, updateStep } from '../../packages/hive-core/assets/admin/form/builder/builderState.js';
+import { conditionFieldTypes, conditionPhrase, conditionStatuses } from '../../assets/admin/form/builder/conditionStatus.js';
+import { moveField } from '../../assets/admin/form/builder/builderFields.js';
+import { load, updateStep } from '../../assets/admin/form/builder/builderState.js';
 
 const fieldTypes = {
   text: { operators: ['is', 'is_filled'], values: 'text' },

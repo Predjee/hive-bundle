@@ -6,7 +6,7 @@ import { adminModule, expectAccessible } from './support.mjs';
 // The base components of the admin on a fixture page: React from its UMD build, the UI kit straight from
 // assets/, and Sulu's translate replaced by a stand-in, so no Sulu project is needed.
 const ORIGIN = 'http://hive-fixture.test';
-const UI = new URL('../../packages/hive-core/assets/admin/shared/ui/', import.meta.url);
+const UI = new URL('../../assets/admin/shared/ui/', import.meta.url);
 const require = createRequire(import.meta.url);
 
 const PAGE = `<!doctype html>

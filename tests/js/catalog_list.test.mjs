@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseScore, scoreTone } from '../../packages/hive-core/assets/admin/catalog/list/completeness.js';
+import { parseScore, scoreTone } from '../../assets/admin/catalog/list/completeness.js';
 
 test('a score reads as filled and required', () => {
   assert.deepEqual(parseScore('8/10'), { filled: 8, required: 10 });

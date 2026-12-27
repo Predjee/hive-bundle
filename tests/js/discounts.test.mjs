@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { factsOf, rowSummary, standingOf, usesLine } from '../../packages/hive-core/assets/admin/discount/codes/discountListState.js';
+import { factsOf, rowSummary, standingOf, usesLine } from '../../assets/admin/discount/codes/discountListState.js';
 
 test('a row stands where the server says, and an unknown standing shows no badge', () => {
   assert.equal(standingOf({ standing: 'ended' }), 'ended');
