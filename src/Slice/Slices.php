@@ -33,6 +33,14 @@ final class Slices
     }
 
     /**
+     * @return list<string> the root of every package there is, the core first
+     */
+    public static function paths(): array
+    {
+        return array_values(array_unique(array_map(static fn (Slice $slice): string => $slice->path(), array_values(self::installed()))));
+    }
+
+    /**
      * @param array<string, mixed> $config all of `yiggle_hive`
      *
      * @return array<string, Slice> by key

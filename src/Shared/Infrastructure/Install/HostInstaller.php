@@ -22,8 +22,6 @@ final readonly class HostInstaller
 
     private const string CONTROLLERS_LABEL = 'Stimulus controllers';
 
-    private const string PACKAGE = '@yiggle/hive-bundle';
-
     private const string ROUTES = <<<'YAML'
         # Added by bin/console yiggle:hive:install.
         yiggle_hive_admin:
@@ -34,12 +32,16 @@ final readonly class HostInstaller
 
         YAML;
 
+    private const string WHOLE = '@yiggle/hive-bundle';
+
+    private const string CORE = '@yiggle/hive-core';
+
     private const string INSTALL_HINT = 'run bin/console yiggle:hive:install';
 
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
-        private string $packageFile = __DIR__ . '/../../../../assets/package.json',
+        private InstalledPackage $package = new InstalledPackage(),
     ) {
     }
 
@@ -93,18 +95,22 @@ final readonly class HostInstaller
         if (\is_string($json)) {
             return CheckResult::error(self::CONTROLLERS_LABEL, $json);
         }
-        $registered = $json->controllers->{self::PACKAGE} ?? new \stdClass();
+        $package = '@' . $this->package->name();
+        $moved = $install && self::moveTo($package, $json->controllers);
+        $registered = $json->controllers->{$package} ?? new \stdClass();
         if (! $registered instanceof \stdClass) {
-            return CheckResult::error(self::CONTROLLERS_LABEL, \sprintf('"%s" in %s is not an object.', self::PACKAGE, self::CONTROLLERS_FILE));
+            return CheckResult::error(self::CONTROLLERS_LABEL, \sprintf('"%s" in %s is not an object.', $package, self::CONTROLLERS_FILE));
         }
         $missing = array_values(array_filter(array_keys($available), static fn (string $name): bool => ! isset($registered->{$name})));
 
         if (! $install) {
             return self::registration(\count($available), $missing);
         }
-        if ($missing === [] && is_file($path)) {
+        if ($missing === [] && ! $moved && is_file($path)) {
             return CheckResult::ok(self::CONTROLLERS_LABEL, \sprintf('All %d controllers were already registered in %s.', \count($available), self::CONTROLLERS_FILE));
         }
+
+        $json->controllers->{$package} = $registered;
 
         return self::register($path, $json, $registered, array_intersect_key($available, array_flip($missing)));
     }
@@ -117,9 +123,23 @@ final readonly class HostInstaller
         foreach ($missing as $name => $controller) {
             $registered->{$name} = $controller;
         }
-        $json->controllers->{self::PACKAGE} = $registered;
 
         return self::write($path, $json, array_map(strval(...), array_keys($missing)));
+    }
+
+    /**
+     * A site that went from the whole bundle to some of its packages, or back, has them under the other name.
+     */
+    private static function moveTo(string $package, \stdClass $controllers): bool
+    {
+        $other = $package === self::WHOLE ? self::CORE : self::WHOLE;
+        if (! isset($controllers->{$other})) {
+            return false;
+        }
+        $controllers->{$package} ??= $controllers->{$other};
+        unset($controllers->{$other});
+
+        return true;
     }
 
     /**
@@ -142,7 +162,7 @@ final readonly class HostInstaller
      */
     private function bundleControllers(): array
     {
-        $package = json_decode((string) file_get_contents($this->packageFile), true, flags: \JSON_THROW_ON_ERROR);
+        $package = json_decode((string) file_get_contents($this->package->path('assets/package.json')), true, flags: \JSON_THROW_ON_ERROR);
         $controllers = \is_array($package) && \is_array($package['symfony']['controllers'] ?? null) ? $package['symfony']['controllers'] : [];
 
         $options = [];

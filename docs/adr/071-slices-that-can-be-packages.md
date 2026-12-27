@@ -52,7 +52,8 @@ first migration of its own tables, and a module of its own.
 
 ## Alternatives considered
 
-- **Split into packages now.** Rejected: seven packages before 1.0 make every change seven releases, for a boundary a test can guard.
+- **Split into packages now.** Rejected then: seven packages before 1.0 make every change seven releases. Since
+  [ADR 087](087-a-package-for-every-slice.md) they are written from this one repository, which has one release.
 - **Move prices and receipts out of forms.** Rejected: a form asks what it costs through a port with an answer without payments
   ([ADR 033](033-money-questions-through-a-port-and-contributors.md)), and every kind of form uses it.
 - **Forms as part of the core.** Rejected: that is what held the catalogue back.

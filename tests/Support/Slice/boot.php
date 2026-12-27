@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * Boots a project with only the slices named in argv[1], a comma between them, and none of the others' code, and has Symfony
  * check its services and the templates in the directories named in argv[2]. With `off` as argv[3] the others are installed and
- * switched off. Prints the slices that are on, as JSON.
+ * switched off. With a directory as argv[4] the code comes from the packages there. Prints the slices that are on, as JSON.
  */
 
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -35,7 +35,12 @@ $absent = [];
 foreach ($off === [] ? $others : [] as $slice => $contexts) {
     array_push($absent, 'Yiggle\\Hive\\Slice\\' . ucfirst($slice) . 'Slice', ...array_map(static fn (string $context): string => 'Yiggle\\Hive\\' . $context . '\\', $contexts));
 }
-OnlyInstalled::without($absent);
+$packages = $argv[4] ?? null;
+if ($packages === null) {
+    OnlyInstalled::without($absent);
+} else {
+    OnlyInstalled::in(array_map(static fn (string $slice): string => $packages . '/hive-' . $slice, ['core', ...$slices]));
+}
 
 try {
     $kernel = new SliceTestKernel($slices, $off);
@@ -45,7 +50,9 @@ try {
     $console = new Application($kernel);
     $console->setAutoExit(false);
     $console->setCatchExceptions(false);
-    $templates = array_map(static fn (string $directory): string => dirname(__DIR__, 3) . '/templates/' . $directory, array_filter(explode(',', $argv[2] ?? '')));
+    $templates = $packages === null
+        ? array_map(static fn (string $directory): string => dirname(__DIR__, 3) . '/templates/' . $directory, array_filter(explode(',', $argv[2] ?? '')))
+        : array_values(array_filter(array_map(static fn (string $slice): string => $packages . '/hive-' . $slice . '/templates', ['core', ...$slices]), is_dir(...)));
     foreach ([
         'doctrine:schema:create' => [],
         'lint:container' => [],

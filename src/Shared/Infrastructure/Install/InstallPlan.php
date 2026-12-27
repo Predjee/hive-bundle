@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Install;
 
 use Yiggle\Hive\Shared\Application\Install\InstallChoiceInterface;
+use Yiggle\Hive\Shared\Infrastructure\Console\InstallQuestions;
 
 /**
  * What the answers come down to together: the configuration, and what is left to do.
@@ -16,11 +17,25 @@ final readonly class InstallPlan
     /**
      * @param array<string, mixed> $configuration under `yiggle_hive`
      * @param list<string>         $nextSteps
+     * @param list<string>         $also          slices that are on without an option
+     * @param list<string>         $answers       as options of the command
      */
     private function __construct(
         public array $configuration,
         public array $nextSteps,
+        private array $also,
+        public array $answers,
     ) {
+    }
+
+    /**
+     * @return list<string> the composer packages it needs that are not there
+     */
+    public function missingPackages(): array
+    {
+        $on = array_filter(array_keys($this->configuration), fn (string $slice): bool => self::isOn($this->configuration, $slice));
+
+        return Packages::missing(array_values(array_unique([...$this->also, ...$on])));
     }
 
     /**
@@ -31,7 +46,8 @@ final readonly class InstallPlan
     public static function of(bool $payments, array $choices, bool $forms = true): self
     {
         $configuration = [
-            ...($forms ? [] : [
+            // A site without the package has no such option.
+            ...($forms || ! Packages::has('forms') ? [] : [
                 'forms' => [
                     'enabled' => false,
                 ],
@@ -49,7 +65,11 @@ final readonly class InstallPlan
         }
         self::check($configuration, $forms);
 
-        return new self($configuration, $steps);
+        return new self($configuration, $steps, $forms ? ['forms'] : [], [
+            ...($payments ? ['--' . InstallQuestions::PAYMENTS] : []),
+            ...($forms ? [] : ['--' . InstallQuestions::NO_FORMS]),
+            ...array_map(static fn (InstallChoiceInterface $choice): string => '--' . $choice->block()->value . '=' . $choice->key(), $choices),
+        ]);
     }
 
     /**

@@ -28,6 +28,14 @@ abstract class Slice
     abstract public static function place(): int;
 
     /**
+     * The directory with its `config`, `migrations` and `templates`: that of its own package, or of the whole bundle.
+     */
+    public function path(): string
+    {
+        return \dirname((string) new \ReflectionClass($this)->getFileName(), 3);
+    }
+
+    /**
      * Its migrations: Doctrine runs them by name, so the place comes first.
      *
      * @return array<string, string> directory by namespace
@@ -35,7 +43,7 @@ abstract class Slice
     public function migrations(): array
     {
         return [
-            \sprintf('Yiggle\Hive\Tables\S%d%s', static::place(), ucfirst(static::key())) => \dirname(__DIR__, 2) . '/migrations/' . static::key(),
+            \sprintf('Yiggle\Hive\Tables\S%d%s', static::place(), ucfirst(static::key())) => $this->path() . '/migrations/' . static::key(),
         ];
     }
 
@@ -66,7 +74,7 @@ abstract class Slice
 
     public function options(NodeBuilder $options): void
     {
-        $define = require \dirname(__DIR__, 2) . '/config/definition/' . static::key() . '.php';
+        $define = require $this->path() . '/config/definition/' . static::key() . '.php';
         \assert($define instanceof \Closure);
         $define($options);
     }

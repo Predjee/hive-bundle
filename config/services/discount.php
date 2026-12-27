@@ -34,7 +34,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.commerce.discount_codes.max_codes_per_run', $config['commerce']['discount_codes']['max_codes_per_run']);
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Discount/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

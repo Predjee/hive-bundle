@@ -28,4 +28,21 @@ final class OnlyInstalled
             });
         }
     }
+
+    /**
+     * The bundle's classes come from these packages only, as composer would find them.
+     *
+     * @param list<string> $directories
+     */
+    public static function in(array $directories): void
+    {
+        self::without(['Yiggle\\Hive\\Slice\\', 'Yiggle\\Hive\\YiggleHiveBundle', ...array_map(static fn (string $context): string => 'Yiggle\\Hive\\' . basename($context) . '\\', glob(__DIR__ . '/../../../src/*', \GLOB_ONLYDIR) ?: [])]);
+        spl_autoload_register(static function (string $class) use ($directories): void {
+            $file = str_starts_with($class, 'Yiggle\\Hive\\') ? '/src/' . str_replace('\\', '/', substr($class, 12)) . '.php' : '';
+            $directory = $file === '' ? null : array_find($directories, static fn (string $directory): bool => is_file($directory . $file));
+            if ($directory !== null) {
+                require $directory . $file;
+            }
+        });
+    }
 }

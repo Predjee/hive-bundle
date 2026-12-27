@@ -26,6 +26,9 @@ webhooks are handled in the background, so the bundle runs on shared hosting.
 | **Contacts** | `crm.enabled` | Who sent and bought what, on Sulu's own contacts |
 | **Account** | `account.enabled`, with contacts | Customers log in with a link, see their orders, and get content by what they bought |
 
+Each is a package of its own, such as `yiggle/hive-shop`, with its own tables: a site that only picks orders has no code of a shop. The installer asks what you use and gets the right ones;
+`yiggle/hive-bundle` is everything at once.
+
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
@@ -135,7 +138,7 @@ explains why.
    (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`; without Flex, register `Yiggle\Hive\YiggleHiveBundle` in `config/bundles.php`):
 
    ```bash
-   composer require yiggle/hive-bundle
+   composer require yiggle/hive-core
    bin/console yiggle:hive:install
    ```
 

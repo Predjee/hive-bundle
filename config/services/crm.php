@@ -85,7 +85,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ContactNoteRepositoryInterface::class, DoctrineContactNoteRepository::class);
     $services->alias(OrganisationsInterface::class, NoOrganisations::class);
     SetupCheckParameters::addQueuedMessages($builder, LinkContact::class);
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Crm/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Crm/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Crm/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.

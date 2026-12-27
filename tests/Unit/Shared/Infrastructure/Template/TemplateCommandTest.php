@@ -30,7 +30,7 @@ final class TemplateCommandTest extends TestCase
         $this->root = sys_get_temp_dir() . '/hive-templates-' . bin2hex(random_bytes(4));
         $this->original('catalog/_card.html.twig', self::CARD);
         $this->original('plain.html.twig', '<p>plain</p>');
-        $originals = new BundleTemplates($this->root . '/bundle');
+        $originals = new BundleTemplates([$this->root . '/bundle']);
         $site = new SiteTemplates($this->root . '/site/templates', $this->root . '/site');
         $this->command = new CommandTester(new TemplateCommand($originals, $site));
         $this->check = new TemplateOverridesCheck($originals, $site);

@@ -31,7 +31,7 @@ export default function PickStop({ product, hasBoxes, editable, busy, onPick }) 
 
   return h('li', { className: classNames(styles.stop, product.settled && styles.settled) },
     h('div', { className: styles.stopHead },
-      product.picture ? h('img', { className: styles.picture, src: product.picture, alt: '', loading: 'lazy' }) : h('span', { className: styles.picture, 'aria-hidden': 'true' }),
+      product.picture && h('img', { className: styles.picture, src: product.picture, alt: '', loading: 'lazy' }),
       h('div', { className: styles.what },
         h('span', { className: styles.place }, product.place ?? t('no_place')),
         h('strong', null, product.label),

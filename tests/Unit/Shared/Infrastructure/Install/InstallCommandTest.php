@@ -16,6 +16,7 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallChoices;
 use Yiggle\Hive\Tests\Support\Bridge\OutsideShopChoice;
 
@@ -227,7 +228,7 @@ final class InstallCommandTest extends TestCase
         self::assertSame($written, $files());
 
         $config = Yaml::parse($messenger)['framework']['messenger'];
-        self::assertSame(['failed', ['async', 'failed'], \count(HostMessenger::MESSAGES)], [$config['failure_transport'], array_keys($config['transports']), \count($config['routing'])]);
+        self::assertSame(['failed', ['async', 'failed'], \count(HostMessenger::messages())], [$config['failure_transport'], array_keys($config['transports']), \count($config['routing'])]);
         self::assertStringContainsString("    \"dependencies\": {\n        \"react\": \"^17.0.0\",\n        \"@yiggle/hive-bundle\": \"file:", $package);
         self::assertSame("// Yours\nimport '@yiggle/hive-bundle';\n", $app);
     }
@@ -237,17 +238,17 @@ final class InstallCommandTest extends TestCase
         $sources = implode("\n", array_map(static fn (string $file): string => (string) file_get_contents($file), [...(glob(__DIR__ . '/../../../../../config/services/*.php') ?: []), __DIR__ . '/../../../../../src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php']));
         preg_match_all('/addQueuedMessages\(\$\w+, ([^)]+)\)/', $sources, $calls);
         preg_match_all('/(\w+)::class/', implode(' ', $calls[1]), $queued);
-        $installed = array_map(static fn (string $message): string => substr($message, (int) strrpos($message, '\\') + 1), HostMessenger::MESSAGES);
+        $installed = array_map(static fn (string $message): string => substr($message, (int) strrpos($message, '\\') + 1), HostMessenger::messages());
 
         self::assertEqualsCanonicalizing($queued[1], $installed);
-        foreach (HostMessenger::MESSAGES as $message) {
-            self::assertContains(QueuedMessageInterface::class, class_implements(HostMessenger::BUNDLE . $message) ?: [], $message . ' has to say what it does.');
+        foreach (HostMessenger::messages() as $message) {
+            self::assertContains(QueuedMessageInterface::class, class_implements($message) ?: [], $message . ' has to say what it does.');
         }
     }
 
     public function testWhatTheSiteRoutesItselfStays(): void
     {
-        $own = HostMessenger::BUNDLE . HostMessenger::MESSAGES[0];
+        $own = HostMessenger::messages()[0];
         $this->messenger([
             $own => ['async'],
         ], ['async', 'failed'])->install();
@@ -270,7 +271,7 @@ final class InstallCommandTest extends TestCase
      */
     private function command(array $current = self::OFF): CommandTester
     {
-        return new CommandTester(new InstallCommand(new HostInstaller($this->project), new HostConfiguration($this->project, $current), $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]))));
+        return new CommandTester(new InstallCommand(new HostPackages($this->project), new HostInstaller($this->project), new HostConfiguration($this->project, $current), $this->messenger(), new HostAdminBuild($this->project), new InstallQuestions(new InstallChoices([new OutsideShopChoice()]))));
     }
 
     private function written(): mixed

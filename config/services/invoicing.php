@@ -98,8 +98,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     );
     ModuleRoutes::add(
         $builder,
-        website: ['@YiggleHiveBundle/src/Invoicing/UserInterface/Controller/Website/'],
-        admin: ['@YiggleHiveBundle/src/Invoicing/UserInterface/Controller/Admin/'],
+        website: [\dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Website/'],
+        admin: [\dirname(__DIR__, 2) . '/src/Invoicing/UserInterface/Controller/Admin/'],
     );
 
     $services = $container->services();

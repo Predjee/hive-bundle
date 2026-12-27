@@ -58,8 +58,11 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 ## 1. Install the bundle
 
 ```bash
-composer require yiggle/hive-bundle
+composer require yiggle/hive-core
 ```
+
+That is what every part stands on. The installer below asks what the site will use and gets the packages for it, such as `yiggle/hive-forms` or
+`yiggle/hive-shop`. Would you rather have everything at once and switch parts on in the configuration? Then require `yiggle/hive-bundle` instead: it is all of them.
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
@@ -77,7 +80,7 @@ bin/console yiggle:hive:install
 | Will the site have forms? | Yes, or no for a site that only shows its catalogue |
 | Do forms take payments? | No, or yes ([payments](payments.md)); a shop always does |
 
-The answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
+It runs `composer require` for the parts that are not there yet, and the answers go to `config/packages/yiggle_hive.yaml`. When you have such a file already, it asks nothing and leaves the file
 alone. In a script, answer on the command line: `bin/console yiggle:hive:install --pim=own --shop=own --payments`,
 `--pim=own --no-forms` for a catalogue only, or `--warehouse=picking --no-forms` for only order picking.
 `--pim=own --warehouse=places` adds a [warehouse](warehouse.md) with places.
@@ -89,7 +92,25 @@ alone. In a script, answer on the command line: `bin/console yiggle:hive:install
 | `config/packages/yiggle_hive_messenger.yaml` | you route the message or define the transport yourself ([step 5](#5-route-the-background-messages)) |
 | `assets/admin/package.json` and `app.js` | the bundle is in them ([step 3](#3-add-the-admin-to-the-sulu-build)) |
 
-It never overwrites what is there, so running it again is safe. Do so after an update: a new version may have new messages.
+It never overwrites what is there, so running it again is safe. Do so after an update, or after you add a part: it may have new messages.
+
+### The packages
+
+| Package | Part | Comes with |
+|---------|------|------------|
+| `yiggle/hive-core` | What all of them need | |
+| `yiggle/hive-forms` | Forms, submissions and mails | |
+| `yiggle/hive-commerce` | Payments, VAT, discount codes, orders and invoices | forms |
+| `yiggle/hive-catalog` | Products | |
+| `yiggle/hive-shop` | Selling them | catalogue, commerce, forms |
+| `yiggle/hive-picking` | [Order picking](picking.md) | |
+| `yiggle/hive-warehouse` | [Places in a warehouse](warehouse.md) | catalogue |
+| `yiggle/hive-crm` | [Contacts](contacts.md) | forms |
+| `yiggle/hive-account` | [Customer account](account.md) | contacts, forms |
+| `yiggle/hive-bundle` | All of them in one | |
+
+They always have the same version. To go from the whole bundle to parts, run `composer remove yiggle/hive-bundle --no-update`, require the ones you use, and run the installer again: it
+moves what you set for the controllers and the admin build. Leave options of parts you no longer have out of `config/packages/yiggle_hive.yaml`.
 
 A site with forms only needs no configuration file. Set the sender, and the Mollie key when you take payments, in `.env.local`:
 

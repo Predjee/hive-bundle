@@ -1,0 +1,55 @@
+name: Packages
+
+# Writes every part of the bundle to its own repository, with the tag of the release (docs/adr/087).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Write the packages
+    runs-on: ubuntu-latest
+    env:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      TAG: ${{ github.ref_name }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Write them
+        run: php tools/packages/build.php "$RUNNER_TEMP/packages"
+
+      - name: Push each to its repository
+        run: |
+          if [ -z "$PACKAGES_TOKEN" ]; then
+            echo "::error::Set the secret PACKAGES_TOKEN, see CONTRIBUTING.md."
+            exit 1
+          fi
+          git config --global user.name 'Yiggle Hive'
+          git config --global user.email 'actions@users.noreply.github.com'
+          git config --global credential.helper store
+          printf 'https://x-access-token:%s@github.com\n' "$PACKAGES_TOKEN" > ~/.git-credentials
+          for package in "$RUNNER_TEMP"/packages/*; do
+            name=$(basename "$package")
+            clone="$RUNNER_TEMP/clones/$name"
+            git clone --quiet "https://github.com/$OWNER/$name.git" "$clone"
+            rsync -a --delete --exclude .git "$package/" "$clone/"
+            git -C "$clone" add -A
+            git -C "$clone" commit --quiet --allow-empty -m "$TAG"
+            git -C "$clone" tag "$TAG"
+            git -C "$clone" push --quiet --atomic origin HEAD "$TAG"
+          done
+          rm -f ~/.git-credentials

@@ -17,16 +17,17 @@ use Yiggle\Hive\Shared\Infrastructure\Install\HostAdminBuild;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostConfiguration;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostInstaller;
 use Yiggle\Hive\Shared\Infrastructure\Install\HostMessenger;
+use Yiggle\Hive\Shared\Infrastructure\Install\HostPackages;
 use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
 
 /**
  * @internal
  */
 #[AsCommand(
-    name: 'yiggle:hive:install',
+    name: self::NAME,
     description: 'Choose what the site uses and connect the bundle: routes, controllers, queue and admin.',
     help: <<<'HELP'
-        Asks where you keep products, what you sell them with and whether forms take payments, and writes that to
+        Asks where you keep products, what you sell them with and whether forms take payments, gets the packages for it and writes it to
         <info>config/packages/yiggle_hive.yaml</info>. Writes <info>config/routes/yiggle_hive.yaml</info> unless the routes
         are already imported, registers the bundle's Stimulus controllers in <info>assets/controllers.json</info>, sends its background
         messages to the queue in <info>config/packages/yiggle_hive_messenger.yaml</info> and adds its admin to <info>assets/admin</info>.
@@ -39,7 +40,10 @@ use Yiggle\Hive\Shared\Infrastructure\Install\InstallPlan;
 )]
 final class InstallCommand extends Command
 {
+    public const string NAME = 'yiggle:hive:install';
+
     public function __construct(
+        private readonly HostPackages $packages,
         private readonly HostInstaller $installer,
         private readonly HostConfiguration $configuration,
         private readonly HostMessenger $messenger,
@@ -75,16 +79,41 @@ final class InstallCommand extends Command
             $plan = $this->questions->ask($io);
         }
 
-        $results = [$this->installer->routes(install: true), $this->installer->controllers(install: true), $this->messenger->install(), $this->adminBuild->install()];
-        if ($plan !== null) {
-            $results[] = $this->configuration->apply($plan->configuration);
+        if ($plan !== null && $plan->missingPackages() !== []) {
+            return $this->withNewPackages($plan, $io);
         }
-        $this->installer->refresh();
+        $results = $this->connect($plan);
         array_walk($results, static fn (CheckResult $result) => $io->writeln(self::line($result)));
         $io->section('Next steps');
         $io->listing(self::nextSteps($plan));
 
         return array_any($results, static fn (CheckResult $result): bool => $result->status === CheckStatus::Error) ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    private function withNewPackages(InstallPlan $plan, SymfonyStyle $io): int
+    {
+        $packages = $this->packages->require($plan->missingPackages(), $io->write(...));
+        if ($packages->status === CheckStatus::Error) {
+            $io->error($packages->message);
+
+            return Command::FAILURE;
+        }
+
+        return $this->packages->goOn($plan->answers, $io->write(...)) ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * @return list<CheckResult>
+     */
+    private function connect(?InstallPlan $plan): array
+    {
+        $results = [$this->installer->routes(install: true), $this->installer->controllers(install: true), $this->messenger->install(), $this->adminBuild->install()];
+        if ($plan !== null) {
+            $results[] = $this->configuration->apply($plan->configuration);
+        }
+        $this->installer->refresh();
+
+        return $results;
     }
 
     private static function line(CheckResult $result): string

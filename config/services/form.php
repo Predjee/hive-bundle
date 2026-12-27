@@ -147,7 +147,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->registerForAutoconfiguration(FormListColumnInterface::class)
         ->addTag(FormListColumnInterface::class);
 
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Form/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

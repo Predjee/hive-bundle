@@ -56,7 +56,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($builder->has(OrdersToSendInterface::class)) {
         $services->load('Yiggle\\Hive\\Picking\\Infrastructure\\Shop\\', '../../src/Picking/Infrastructure/Shop/');
     }
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Picking/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Picking/UserInterface/Controller/Admin/']);
     if (interface_exists(ScheduleProviderInterface::class)) {
         $services->load('Yiggle\\Hive\\Picking\\Infrastructure\\Scheduler\\', '../../src/Picking/Infrastructure/Scheduler/');
     }

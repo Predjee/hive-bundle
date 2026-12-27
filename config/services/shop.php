@@ -261,7 +261,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             service(RateLimitPolicy::STORAGE),
             service('lock.factory'),
         ]);
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Shop/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Shop/UserInterface/Controller/Admin/']);
     if (interface_exists(ScheduleProviderInterface::class)) {
         $services->load('Yiggle\\Hive\\Shop\\Infrastructure\\Scheduler\\', '../../src/Shop/Infrastructure/Scheduler/');
     }

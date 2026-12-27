@@ -22,11 +22,12 @@ final readonly class HostAdminBuild
 
     private const string PACKAGE = '@yiggle/hive-bundle';
 
-    private const string SOURCE = 'file:../../vendor/yiggle/hive-bundle/assets/admin/';
+    private const string OURS = '~^file:\.\./\.\./vendor/yiggle/hive-(bundle|core)/assets/admin/?$~';
 
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
+        private InstalledPackage $package = new InstalledPackage(),
     ) {
     }
 
@@ -42,10 +43,11 @@ final readonly class HostAdminBuild
         }
         $dependencies = ($package->dependencies ?? null) instanceof \stdClass ? $package->dependencies : new \stdClass();
         $app = (string) file_get_contents($appFile);
-        $isKnown = isset($dependencies->{self::PACKAGE});
+        $source = \sprintf('file:../../vendor/%s/assets/admin/', $this->package->name());
+        $isKnown = self::isRight($dependencies->{self::PACKAGE} ?? null, $source);
         $isImported = str_contains($app, self::PACKAGE);
         if (! $isKnown) {
-            $dependencies->{self::PACKAGE} = self::SOURCE;
+            $dependencies->{self::PACKAGE} = $source;
             $package->dependencies = $dependencies;
             file_put_contents($packageFile, json_encode($package, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
         }
@@ -54,5 +56,13 @@ final readonly class HostAdminBuild
         }
 
         return CheckResult::ok(self::LABEL, $isKnown && $isImported ? 'The bundle was already in the build.' : \sprintf('Added to %s and %s.', self::PACKAGE_FILE, self::APP_FILE));
+    }
+
+    /**
+     * Another way to it is the site's own; the other package of ours is gone.
+     */
+    private static function isRight(mixed $current, string $source): bool
+    {
+        return \is_string($current) && ($current === $source || preg_match(self::OURS, $current) !== 1);
     }
 }

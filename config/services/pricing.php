@@ -16,7 +16,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{commerce: array{enabled: bool}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Pricing/UserInterface/Controller/Website/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Pricing/UserInterface/Controller/Website/']);
 
     $services = $container->services();
 

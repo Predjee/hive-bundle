@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shared\Infrastructure\Template;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+
 /**
  * The templates the bundle ships, by the name after `@YiggleHive/`.
  *
@@ -11,8 +13,14 @@ namespace Yiggle\Hive\Shared\Infrastructure\Template;
  */
 final readonly class BundleTemplates
 {
+    public const string DIRECTORIES = 'yiggle_hive.template_directories';
+
+    /**
+     * @param list<string> $directories one for each package of the bundle
+     */
     public function __construct(
-        private string $directory = __DIR__ . '/../../../../templates',
+        #[Autowire(param: self::DIRECTORIES)]
+        private array $directories,
     ) {
     }
 
@@ -21,12 +29,12 @@ final readonly class BundleTemplates
      */
     public function names(): array
     {
-        return array_keys(TwigFiles::in($this->directory));
+        return array_keys($this->files());
     }
 
     public function find(string $name): ?TemplateSource
     {
-        $path = TwigFiles::in($this->directory)[$name] ?? null;
+        $path = $this->files()[$name] ?? null;
 
         return $path === null ? null : TemplateSource::of((string) file_get_contents($path));
     }
@@ -39,5 +47,16 @@ final readonly class BundleTemplates
         $typed = ltrim((string) preg_replace('~^@!?YiggleHive/~', '', trim($typed)), '/');
 
         return array_find([$typed, $typed . '.html.twig', $typed . '.twig'], fn (string $name): bool => \in_array($name, $this->names(), true));
+    }
+
+    /**
+     * @return array<string, string> path by name
+     */
+    private function files(): array
+    {
+        $files = array_merge(...array_map(TwigFiles::in(...), $this->directories));
+        ksort($files);
+
+        return $files;
     }
 }

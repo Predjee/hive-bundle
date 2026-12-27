@@ -22,7 +22,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.processing.queue_transport', $config['processing']['queue_transport']);
     $builder->setParameter('yiggle_hive.processing.failure_transport', $config['processing']['failure_transport']);
 
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Processing/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Processing/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

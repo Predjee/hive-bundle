@@ -270,7 +270,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CatalogImagesInterface::class, SuluCatalogImages::class);
     $services->alias(CatalogActivityLogInterface::class, SuluCatalogActivityLog::class);
     $services->alias(CatalogTrashInterface::class, SuluCatalogTrash::class);
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Catalog/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Catalog/UserInterface/Controller/Admin/']);
     $services->load('Yiggle\\Hive\\Catalog\\Infrastructure\\Sulu\\', '../../src/Catalog/Infrastructure/Sulu/')
         ->exclude([__DIR__ . '/../../src/Catalog/Infrastructure/Sulu/Metadata/RoleValuesProvider.php']);
     foreach (AttributeRole::cases() as $role) {

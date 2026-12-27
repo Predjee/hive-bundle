@@ -23,6 +23,6 @@
         "symfony/http-foundation": "^7.4 || ^8.0",
         "symfony/http-kernel": "^7.4 || ^8.0",
         "symfony/routing": "^7.4 || ^8.0",
-        "yiggle/hive-bundle": "^1.0@RC"
+        "yiggle/hive-shop": "^1.0@RC"
     }
 }

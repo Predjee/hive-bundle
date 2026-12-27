@@ -45,7 +45,7 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
     public function testNoBlockDisappears(): void
     {
         $blocks = [];
-        foreach (new BundleTemplates()->names() as $name) {
+        foreach (new BundleTemplates([__DIR__ . '/../../../templates'])->names() as $name) {
             $names = array_keys(self::original($name)->blocks);
             if ($names !== []) {
                 $blocks[$name] = $names;
@@ -61,7 +61,7 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
     public function testEveryTemplateOfTheWebsiteHasBlocks(): void
     {
         $without = array_values(array_filter(
-            new BundleTemplates()->names(),
+            new BundleTemplates([__DIR__ . '/../../../templates'])->names(),
             static fn (string $name): bool => str_ends_with($name, '.html.twig') && preg_match('~^(catalog|payment|pricing|shop|submission/flow)/(?!mail/)~', $name) === 1 && self::original($name)->blocks === [],
         ));
 
@@ -73,7 +73,7 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
      */
     public static function overridable(): iterable
     {
-        foreach (new BundleTemplates()->names() as $name) {
+        foreach (new BundleTemplates([__DIR__ . '/../../../templates'])->names() as $name) {
             if (self::original($name)->blocks !== []) {
                 yield $name => [$name];
             }
@@ -99,6 +99,6 @@ final class TemplateBlocksFunctionalTest extends KernelTestCase
 
     private static function original(string $name): TemplateSource
     {
-        return new BundleTemplates()->find($name) ?? throw new \LogicException($name);
+        return new BundleTemplates([__DIR__ . '/../../../templates'])->find($name) ?? throw new \LogicException($name);
     }
 }

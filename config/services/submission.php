@@ -86,7 +86,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $builder->setParameter('yiggle_hive.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
 
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Submission/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Submission/UserInterface/Controller/Admin/']);
 
     $services = $container->services();
 

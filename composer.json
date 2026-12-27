@@ -34,7 +34,16 @@
     }
   },
   "replace": {
-    "yiggle/form-wizard-bundle": "self.version"
+    "yiggle/form-wizard-bundle": "self.version",
+    "yiggle/hive-core": "self.version",
+    "yiggle/hive-forms": "self.version",
+    "yiggle/hive-commerce": "self.version",
+    "yiggle/hive-catalog": "self.version",
+    "yiggle/hive-shop": "self.version",
+    "yiggle/hive-picking": "self.version",
+    "yiggle/hive-warehouse": "self.version",
+    "yiggle/hive-crm": "self.version",
+    "yiggle/hive-account": "self.version"
   },
   "require": {
     "php": "^8.4",
@@ -102,7 +111,8 @@
     "ext-dom": "*",
     "ext-libxml": "*",
     "symfony/rate-limiter": "^7.4 || ^8.0",
-    "symfony/filesystem": "^7.4 || ^8.0"
+    "symfony/filesystem": "^7.4 || ^8.0",
+    "symfony/process": "^7.4 || ^8.0"
   },
   "suggest": {
     "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",

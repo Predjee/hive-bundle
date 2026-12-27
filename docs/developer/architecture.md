@@ -91,6 +91,10 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Crm` | Who sent and bought what, on Sulu's contacts, with groups and mail consent. |
 | `Account` | What customers see of what is theirs. |
 
+Every slice is also published as a composer package, written from this repository by `php tools/packages/build.php`
+([ADR 087](../adr/087-a-package-for-every-slice.md)). In a new file, load what lies beside it with a path from the file itself, never from the root of the bundle: the slice may be in a
+package of its own.
+
 `YiggleHiveBundle` and the classes in `src/Slice` are the only composition root. A slice names its contexts, its options in
 `config/definition/<slice>.php`, its compiler passes and the slices it needs; the bundle loads `config/services/<context>.php` of every slice
 that is on, each after what it needs, so it can replace an alias. A slice that is off is not loaded, so no other code asks whether it is on.

@@ -12,7 +12,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\TemplatesOfPackagesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Shared\Infrastructure\Template\BundleTemplates;
 use Yiggle\Hive\Slice\Slice;
 use Yiggle\Hive\Slice\Slices;
 
@@ -49,6 +51,7 @@ final class YiggleHiveBundle extends AbstractBundle
             $uniqueKeys += $slice->uniqueKeys();
         }
         $container->addCompilerPass(new UniqueTaggedKeysPass($uniqueKeys));
+        $container->addCompilerPass(new TemplatesOfPackagesPass(Slices::paths()));
     }
 
     /**
@@ -81,12 +84,13 @@ final class YiggleHiveBundle extends AbstractBundle
 
         $builder->setParameter('yiggle_hive.config', $config);
         $builder->setParameter(self::SLICES, array_keys($on));
+        $builder->setParameter(BundleTemplates::DIRECTORIES, array_map(static fn (string $path): string => $path . '/templates', Slices::paths()));
         foreach (array_keys(Slices::installed()) as $key) {
             $builder->setParameter('yiggle_hive.' . $key . '.enabled', isset($on[$key]));
         }
         foreach ($on as $slice) {
             foreach ($slice->contexts() as $context) {
-                $container->import('../config/services/' . $context . '.php');
+                $container->import($slice->path() . '/config/services/' . $context . '.php');
             }
         }
     }
@@ -104,8 +108,8 @@ final class YiggleHiveBundle extends AbstractBundle
             }
         }
         $on = Slices::among($builder->getExtensionConfig($this->extensionAlias), $this->defaults($builder), $builder->getParameterBag());
-        $directory = \dirname(__DIR__) . '/config/prepend/';
         foreach ($on as $slice) {
+            $directory = $slice->path() . '/config/prepend/';
             foreach (array_filter($slice->contexts(), static fn (string $context): bool => is_file($directory . $context . '.php')) as $context) {
                 $container->import($directory . $context . '.php');
             }

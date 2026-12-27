@@ -73,7 +73,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ]);
     }
     SetupCheckParameters::addQueuedMessages($builder, SendLoginLink::class);
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Account/UserInterface/Controller/Website/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Account/UserInterface/Controller/Website/']);
     if (interface_exists(ScheduleProviderInterface::class)) {
         $services->load('Yiggle\\Hive\\Account\\Infrastructure\\Scheduler\\', '../../src/Account/Infrastructure/Scheduler/');
     }

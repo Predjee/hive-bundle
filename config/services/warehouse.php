@@ -52,7 +52,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load('Yiggle\\Hive\\Warehouse\\Infrastructure\\Shop\\', '../../src/Warehouse/Infrastructure/Shop/');
         $services->alias(WaitingUnitsInterface::class, SoldInTheShop::class);
     }
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Warehouse/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Warehouse/UserInterface/Controller/Admin/']);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Warehouse\\Application\\Admin\\MessageHandler\\', '../../src/Warehouse/Application/Admin/MessageHandler/');

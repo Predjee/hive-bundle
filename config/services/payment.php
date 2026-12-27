@@ -61,8 +61,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $fakeEnabled = $payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug');
 
     ModuleRoutes::add($builder, website: [
-        '@YiggleHiveBundle/src/Payment/UserInterface/Controller/Website/',
-        ...($fakeEnabled ? ['@YiggleHiveBundle/src/Payment/Infrastructure/Fake/'] : []),
+        \dirname(__DIR__, 2) . '/src/Payment/UserInterface/Controller/Website/',
+        ...($fakeEnabled ? [\dirname(__DIR__, 2) . '/src/Payment/Infrastructure/Fake/'] : []),
     ]);
 
     // Null decides at runtime: the API key is usually an env placeholder, which is never empty at compile time.

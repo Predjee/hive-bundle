@@ -72,7 +72,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     $services->load('Yiggle\\Hive\\Shared\\UserInterface\\Controller\\Website\\', '../../src/Shared/UserInterface/Controller/Website/');
-    ModuleRoutes::add($builder, website: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Website/'], admin: ['@YiggleHiveBundle/src/Shared/UserInterface/Controller/Admin/']);
+    ModuleRoutes::add($builder, website: [\dirname(__DIR__, 2) . '/src/Shared/UserInterface/Controller/Website/'], admin: [\dirname(__DIR__, 2) . '/src/Shared/UserInterface/Controller/Admin/']);
 
     // Compiler passes are instantiated by the bundle class, not the container.
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')

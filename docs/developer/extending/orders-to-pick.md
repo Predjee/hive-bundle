@@ -64,7 +64,7 @@ final readonly class ErpOrders implements OrdersToPickInterface
             $order->number,
             $order->date,
             array_map(static fn (ErpLine $line): GoodsToPick => new GoodsToPick($line->id, $line->text, $line->open, new Clues(articleNumber: $line->sku, place: $line->bin)), $order->lines),
-            new Destination($order->name, $order->address, $order->carrier),
+            new Destination($order->name, $order->addressLines, $order->carrier),
         );
     }
 }

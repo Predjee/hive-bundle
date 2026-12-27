@@ -62,7 +62,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
     $builder->setParameter('yiggle_hive.mail.templates', $templates);
 
-    ModuleRoutes::add($builder, admin: ['@YiggleHiveBundle/src/Notification/UserInterface/Mail/Controller/Admin/', '@YiggleHiveBundle/src/Notification/UserInterface/Webhook/Controller/Admin/']);
+    ModuleRoutes::add($builder, admin: [\dirname(__DIR__, 2) . '/src/Notification/UserInterface/Mail/Controller/Admin/', \dirname(__DIR__, 2) . '/src/Notification/UserInterface/Webhook/Controller/Admin/']);
 
     $services = $container->services();
 

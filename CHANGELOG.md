@@ -11,6 +11,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Only the packages you use.** Every part is a composer package of its own: `yiggle/hive-core` with `-forms`, `-commerce`, `-catalog`, `-shop`, `-picking`, `-warehouse`, `-crm` or
+  `-account`. `yiggle:hive:install` asks what the site will do and gets them. `yiggle/hive-bundle` is still all of them at once.
 - **Only the tables you use.** A site with forms has no tables of a shop. Switch a part on later and `doctrine:migrations:migrate` makes them; switch it off and they
   stay, with everything in them.
 - **What our own parts use, you can use.** Commerce, the shop and contacts know forms only through public types: the questions of a form, its receipt, and interfaces

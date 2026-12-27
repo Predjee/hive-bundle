@@ -59,7 +59,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.commerce.invoices.enabled', $config['commerce']['invoices']['enabled']);
     ModuleRoutes::add(
         $builder,
-        admin: ['@YiggleHiveBundle/src/Ordering/UserInterface/Controller/Admin/'],
+        admin: [\dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/'],
     );
 
     $builder->registerAttributeForAutoconfiguration(

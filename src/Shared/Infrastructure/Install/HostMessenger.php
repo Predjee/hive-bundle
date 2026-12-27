@@ -20,9 +20,9 @@ final readonly class HostMessenger
     public const string FILE = 'config/packages/yiggle_hive_messenger.yaml';
 
     /**
-     * Those of parts that are off too, so switching one on later needs nothing more.
+     * Of every part there can be.
      */
-    public const array MESSAGES = [
+    private const array MESSAGES = [
         'Shared\Application\Mail\Message\SendMailLater',
         'Submission\Application\Message\ProcessSubmission',
         'Notification\Application\Mail\Message\SendStatusMail',
@@ -64,6 +64,17 @@ final readonly class HostMessenger
     }
 
     /**
+     * Those of parts that are installed and off too, so switching one on later needs nothing more. Symfony refuses a message
+     * that does not exist.
+     *
+     * @return list<string>
+     */
+    public static function messages(): array
+    {
+        return array_values(array_filter(array_map(static fn (string $message): string => self::BUNDLE . $message, self::MESSAGES), class_exists(...)));
+    }
+
+    /**
      * @phpstan-impure writes the host's files
      */
     public function install(): CheckResult
@@ -89,7 +100,7 @@ final readonly class HostMessenger
      */
     private function missing(): array
     {
-        $routes = array_filter(array_map(static fn (string $message): string => self::BUNDLE . $message, self::MESSAGES), fn (string $message): bool => ! \array_key_exists($message, $this->routing));
+        $routes = array_filter(self::messages(), fn (string $message): bool => ! \array_key_exists($message, $this->routing));
         $transports = array_diff_key([
             $this->queue => '%env(MESSENGER_TRANSPORT_DSN)%',
             $this->failed => 'doctrine://default?queue_name=failed',
