@@ -29,7 +29,7 @@ use Yiggle\Hive\Shop\Domain\Model\Promotion;
 use Yiggle\Hive\Shop\Domain\Repository\PromotionRepositoryInterface;
 
 /**
- * *Sales > Promotions*: part of setting up the shop, so it needs the permission of the shop settings.
+ * *Shop > Promotions*: part of setting up the shop, so it needs the permission of the shop settings.
  *
  * @internal
  */

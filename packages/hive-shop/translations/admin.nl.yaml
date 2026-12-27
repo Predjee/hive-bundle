@@ -11,8 +11,10 @@ yiggle_hive:
   help:
     views:
       forms_list_kind_checkout: 'De formulieren waarmee klanten bestellen. Eén per taal; de winkelwagen leidt naar het formulier dat online staat in de taal van de bezoeker.'
+      forms_list_kind_checkout_all: 'Alle checkouts: één per taal. Voeg er een toe voor een andere taal, of open er een om hem te wijzigen.'
       form_add_kind_checkout_details: 'Een nieuwe checkout. Geef hem een naam: de vragen die een bestelling nodig heeft staan er al in. Hij blijft een concept tot je hem online zet.'
       forms_list_kind_withdrawal: 'De formulieren waarmee klanten een aankoop herroepen, zonder reden te geven. Zet een link ernaartoe in de voettekst van je site.'
+      forms_list_kind_withdrawal_all: 'Alle herroepingsformulieren: één per taal. Voeg er een toe voor een andere taal, of open er een om het te wijzigen.'
       form_add_kind_withdrawal_details: 'Een nieuw herroepingsformulier. Geef het een naam: het vraagt wat nodig is en niet meer. Het blijft een concept tot je het online zet.'
       shop_orders: 'Wat klanten bestelden, te beginnen met wat je nog moet versturen of klaarzetten. Kies een bestelling om hem te bekijken, de pakbon te printen of hem af te ronden; selecteer er meer om dat in één keer te doen.'
       shop_gift_cards: 'Alle cadeaubonnen met wat er nog op staat. Maak er zelf een, of verkoop ze als product: wie er een koopt, krijgt de code per mail zodra hij betaald is.'

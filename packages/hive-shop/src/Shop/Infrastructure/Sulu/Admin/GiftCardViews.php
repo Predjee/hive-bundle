@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Gift cards*: the list and the form to make or look at one.
+ * *Shop > Gift cards*: the list and the form to make or look at one.
  *
  * @internal
  */

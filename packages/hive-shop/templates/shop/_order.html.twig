@@ -1,17 +1,20 @@
 {#- *Add to cart* on a product's page. Takes the `url` to post to, the `product`, the `item` to order, which is null
     until the visitor chose a variant, `later`, in about how many days it is delivered when none is left, or null, `max`, the most units of one order line, the `question` for the visitor's
-    own text (a TextQuestion or null), and `final`, whether a consumer cannot withdraw from buying it. A plain form, so it works without
+    own text (a TextQuestion or null), which every unit gets a field for once there is JavaScript, and `final`, whether a consumer cannot withdraw from buying it. A plain form, so it works without
     JavaScript, which then opens the cart; with Turbo the answer fills the frame below the button. -#}
 {% if item %}
-    <form class="{{ hive_class('shop_order') }}" method="post" action="{{ url }}" data-turbo-frame="hive-cart-added">
+    <form class="{{ hive_class('shop_order') }}" method="post" action="{{ url }}" data-turbo-frame="hive-cart-added"{% if question|default(null) %} data-controller="yiggle--hive-bundle--own-texts" data-yiggle--hive-bundle--own-texts-most-value="{{ constant('Yiggle\\Hive\\Shop\\Domain\\OwnTexts::MOST') }}"{% endif %}>
         <input type="hidden" name="product" value="{{ product.id }}">
         <input type="hidden" name="item" value="{{ item }}">
-        {% block order_text %}{% if question|default(null) %}<label class="{{ hive_class('shop_order_text') }}"><span class="{{ hive_class('label') }}">{{ question.label(product.locale) }}{% if not question.required %} <small>{{ 'yiggle_hive.shop.text_optional'|trans({}, 'yiggle_hive') }}</small>{% endif %}</span>
-            <input class="{{ hive_class('catalog_input') }}" name="text" maxlength="{{ question.maxLength }}"{{ question.required ? ' required' }} autocomplete="off" data-focus-key="text">
-        </label>{% endif %}{% endblock %}
         {% block order_units %}<label class="{{ hive_class('shop_order_units') }}"><span class="hive-sr-only">{{ 'yiggle_hive.shop.units'|trans({}, 'yiggle_hive') }}</span>
-            <input class="{{ hive_class('catalog_input') }}" type="number" name="units" value="1" min="1" max="{{ max }}" required inputmode="numeric" data-focus-key="units">
+            <input class="{{ hive_class('catalog_input') }}" type="number" name="units" value="1" min="1" max="{{ max }}" required{% if question|default(null) %} data-yiggle--hive-bundle--own-texts-target="units" data-action="input->yiggle--hive-bundle--own-texts#show"{% endif %} inputmode="numeric" data-focus-key="units">
         </label>{% endblock %}
+        {% block order_text %}{% if question|default(null) %}<div class="{{ hive_class('shop_order_texts') }}">
+            <label class="{{ hive_class('shop_order_text') }}" data-yiggle--hive-bundle--own-texts-target="field"><span class="{{ hive_class('label') }}">{{ question.label(product.locale) }} <span data-yiggle--hive-bundle--own-texts-target="number"></span>{% if not question.required %} <small>{{ 'yiggle_hive.shop.text_optional'|trans({}, 'yiggle_hive') }}</small>{% endif %}</span>
+                <input class="{{ hive_class('catalog_input') }}" name="text[]" maxlength="{{ question.maxLength }}"{{ question.required ? ' required' }} autocomplete="off" data-focus-key="text">
+            </label>
+            <span class="{{ hive_class('catalog_price_note') }}" data-yiggle--hive-bundle--own-texts-target="same">{{ 'yiggle_hive.shop.text_same'|trans({}, 'yiggle_hive') }}</span>
+        </div>{% endif %}{% endblock %}
         {% block order_button %}<button class="{{ hive_class('catalog_button', hive_class('catalog_order_button')) }}" type="submit">{{ 'yiggle_hive.shop.add'|trans({}, 'yiggle_hive') }}</button>{% endblock %}
     </form>
     <turbo-frame id="hive-cart-added" class="{{ hive_class('shop_added') }}" role="status"></turbo-frame>

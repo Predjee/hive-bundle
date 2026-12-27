@@ -16,7 +16,7 @@ use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Stock\WantedItems;
 
 /**
- * *Sales > Waiting for stock*: how many people wait for what is sold out.
+ * *Shop > Waiting for stock*: how many people wait for what is sold out.
  *
  * @internal
  */

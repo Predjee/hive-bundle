@@ -19,18 +19,19 @@ final class OwnTextFunctionalTest extends ShopFunctionalTestCase
         $this->client->request('GET', '/test-catalog/products/' . $this->shirt->getId() . '?variant=' . $this->small);
         self::assertSelectorTextContains('.hive-shop-order__text', 'Name to engrave');
         $this->client->submitForm('Add to cart', [
-            'text' => " Emma \n",
+            'text' => [" Emma \n"],
         ]);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.hive-cart__text', 'Emma');
+        self::assertSame(['Emma'], $this->texts());
 
         $this->write('2024', 2);
-        self::assertSame(['Emma', '2024'], $this->client->getCrawler()->filter('.hive-cart__texts li span')->extract(['_text']));
+        self::assertSame(['Emma', '2024', '2024'], $this->texts());
         self::assertSelectorTextContains('.hive-cart__total', '€60.00');
-        $this->client->submitForm('Update', [
-            'texts[' . $this->small . '][1]' => '3',
-        ]);
-        $this->client->followRedirect();
+        $this->update(4, ['Emma', '2024', '2024']);
+        self::assertSame(['Emma', '2024', '2024', ''], $this->texts());
+        self::assertSelectorTextContains('.hive-cart__note', 'Fill in a text for each one');
+        $this->update(4, ['Emma', '2024', '2024', '2024']);
+        self::assertSelectorNotExists('.hive-cart__note');
         self::assertSelectorTextContains('.hive-cart__total', '€80.00');
 
         $this->toCheckout();
@@ -57,16 +58,63 @@ final class OwnTextFunctionalTest extends ShopFunctionalTestCase
     {
         $this->ask(false);
         $this->write('', 2);
-        self::assertSelectorNotExists('.hive-cart__texts');
+        self::assertSame(['', ''], $this->texts());
+        self::assertSelectorNotExists('.hive-cart__note');
         $this->write('Emma', 1);
-        self::assertSame(['Without a text', 'Emma'], $this->client->getCrawler()->filter('.hive-cart__texts li span')->extract(['_text']));
+        self::assertSame(['Emma', '', ''], $this->texts());
 
+        // Who wants fewer keeps what they wrote.
+        $this->update(1, ['Emma', '', '']);
+        self::assertSame(['Emma'], $this->texts());
+        self::assertSelectorTextContains('.hive-cart__total', '€20.00');
+    }
+
+    public function testEachUnitHasATextOfItsOwn(): void
+    {
+        $this->ask(true);
+        $this->write(['Emma', 'Noah', 'A name that is far too long'], 3);
+        self::assertSelectorTextContains('.hive-shop-notice', 'Fill in the text');
+
+        $this->write(['Emma', 'Noah', 'Emma'], 3);
+        self::assertSame(['Emma', 'Emma', 'Noah'], $this->texts());
+    }
+
+    public function testManyUnitsAreCountedPerText(): void
+    {
+        $this->ask(true);
+        $this->write('Emma', 21);
+        self::assertSame([], $this->texts());
+        self::assertSelectorTextContains('.hive-cart__text', 'Emma');
+        $this->write('Noah', 1);
         $this->client->submitForm('Update', [
-            'texts[' . $this->small . '][0]' => '0',
+            'texts[' . $this->small . '][0]' => '2',
         ]);
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.hive-cart__text', 'Emma');
-        self::assertSelectorTextContains('.hive-cart__total', '€20.00');
+        self::assertSame(['Emma', 'Emma', 'Noah'], $this->texts());
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function texts(): array
+    {
+        return array_values($this->client->getCrawler()->filter('.hive-cart__own-texts input')->extract(['value']));
+    }
+
+    /**
+     * @param list<string> $texts
+     */
+    private function update(int $units, array $texts): void
+    {
+        $this->client->request('POST', '/_hive/en/cart', [
+            'units' => [
+                $this->small => (string) $units,
+            ],
+            'own_texts' => [
+                $this->small => $texts,
+            ],
+        ]);
+        $this->client->followRedirect();
     }
 
     private function ask(bool $isRequired): void
@@ -81,7 +129,10 @@ final class OwnTextFunctionalTest extends ShopFunctionalTestCase
         $this->em->flush();
     }
 
-    private function write(string $text, int $units): void
+    /**
+     * @param string|list<string> $text
+     */
+    private function write(string|array $text, int $units): void
     {
         $this->client->request('POST', '/_hive/en/cart/add', [
             'product' => $this->shirt->getId(),

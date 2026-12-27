@@ -8,6 +8,7 @@ use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Promotion\Promotions;
 use Yiggle\Hive\Shop\Domain\Model\CartLine;
 use Yiggle\Hive\Shop\Domain\Repository\CartRepositoryInterface;
+use Yiggle\Hive\Shop\Domain\TextQuestion;
 
 /**
  * A cart with today's names, prices and stock.
@@ -21,6 +22,7 @@ final readonly class CartReader
         private SellableItems $items,
         private Prices $prices,
         private Promotions $promotions,
+        private ItemTerms $terms,
     ) {
     }
 
@@ -42,17 +44,19 @@ final readonly class CartReader
         }
         $promotions = $this->promotions->inCart(array_filter($items, static fn (SellableItem $item): bool => ! $item->isSoldOut()), $units, $locale);
 
-        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null, $promotions->reduced[$line->getItemId()] ?? []), $lines), $this->prices->currency->code, $promotions->oneShort);
+        $terms = $this->terms->of(array_values($items));
+
+        return new CartView(array_map(static fn (CartLine $line): CartLineView => self::view($line, $items[$line->getItemId()] ?? null, $promotions->reduced[$line->getItemId()] ?? [], ($terms[$line->getItemId()] ?? null)?->question), $lines), $this->prices->currency->code, $promotions->oneShort);
     }
 
     /**
      * @param list<ReducedUnits> $reduced
      */
-    private static function view(CartLine $line, ?SellableItem $item, array $reduced): CartLineView
+    private static function view(CartLine $line, ?SellableItem $item, array $reduced, ?TextQuestion $question): CartLineView
     {
         $seen = $line->getSeen();
 
-        return new CartLineView(self::wanted($line), $item?->name() ?? $line->getName(), $item, $item === null || $item->price->equals($seen) ? null : $seen, $reduced);
+        return new CartLineView(self::wanted($line), $item?->name() ?? $line->getName(), $item, $item === null || $item->price->equals($seen) ? null : $seen, $reduced, $question);
     }
 
     private static function wanted(CartLine $line): WantedItem

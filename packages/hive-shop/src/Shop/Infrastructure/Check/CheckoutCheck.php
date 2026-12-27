@@ -39,7 +39,7 @@ final readonly class CheckoutCheck implements SetupCheckInterface
     {
         $forms = $this->forms->online(CheckoutFormKind::KEY);
         if ($forms === []) {
-            return [CheckResult::warning(self::LABEL, 'No checkout is online, so nobody can order: add one under Sales > Checkout and set its status to Online.')];
+            return [CheckResult::warning(self::LABEL, 'No checkout is online, so nobody can order: add one under Shop > Checkout and set its status to Online.')];
         }
         $results = [];
         $perLocale = [];

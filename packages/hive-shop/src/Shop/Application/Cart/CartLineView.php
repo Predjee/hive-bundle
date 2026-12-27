@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Cart;
 
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shop\Domain\OwnTexts;
+use Yiggle\Hive\Shop\Domain\TextQuestion;
 
 /**
  * A line of the cart as the visitor sees it, worked out anew on every view.
@@ -30,6 +31,7 @@ final readonly class CartLineView
      * @param SellableItem|null  $item    null when it is not for sale any more
      * @param Money|null         $was     the price the visitor saw earlier, when it is another one now
      * @param list<ReducedUnits> $reduced units among them that cost less by a promotion
+     * @param TextQuestion|null  $question what to write for each unit
      */
     public function __construct(
         WantedItem $wanted,
@@ -37,6 +39,7 @@ final readonly class CartLineView
         public ?SellableItem $item,
         public ?Money $was = null,
         public array $reduced = [],
+        public ?TextQuestion $question = null,
     ) {
         $this->itemId = $wanted->itemId;
         $this->units = $wanted->units;
@@ -48,7 +51,25 @@ final readonly class CartLineView
      */
     public function isOrderable(): bool
     {
-        return $this->isForSale() && ! $this->isTooMany();
+        return $this->isForSale() && ! $this->isTooMany() && ! $this->lacksText();
+    }
+
+    /**
+     * The text of each unit, to fill in one by one; none when nothing is asked or there are too many units for that.
+     *
+     * @return list<string>
+     */
+    public function textPerUnit(): array
+    {
+        return $this->question !== null && $this->isForSale() && $this->units <= OwnTexts::MOST ? $this->texts->fittedTo($this->units)->perUnit() : [];
+    }
+
+    /**
+     * Whether a unit still misses a text it has to have.
+     */
+    public function lacksText(): bool
+    {
+        return $this->question?->required === true && \in_array('', $this->textPerUnit(), true);
     }
 
     /**

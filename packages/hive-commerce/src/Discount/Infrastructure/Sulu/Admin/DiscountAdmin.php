@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\ShopNavigation;
 
 /**
  * Only registered with commerce enabled.
@@ -67,7 +67,8 @@ final class DiscountAdmin extends Admin
         $codes->setPosition(self::POSITION);
         $codes->setView(DiscountAdminKeys::DISCOUNT_LIST_VIEW);
         $codes->setChildViews(self::DISCOUNT_DETAIL_VIEWS);
-        SalesNavigation::in($navigationItemCollection)->addChild($codes);
+        // Beside the promotions when there is a shop.
+        ShopNavigation::orSales($navigationItemCollection)->addChild($codes);
     }
 
     #[\Override]

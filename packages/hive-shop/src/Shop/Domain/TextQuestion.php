@@ -40,4 +40,14 @@ final readonly class TextQuestion
     {
         return array_all(array_map(strval(...), array_keys($texts->units)), fn (string $text): bool => mb_strlen($text) <= $this->maxLength && ($text !== '' || ! $this->required));
     }
+
+    /**
+     * @internal
+     *
+     * @param list<string> $texts one for each unit
+     */
+    public function written(array $texts): OwnTexts
+    {
+        return OwnTexts::each(array_map(fn (string $text): string => mb_substr(trim($text), 0, $this->maxLength), $texts));
+    }
 }

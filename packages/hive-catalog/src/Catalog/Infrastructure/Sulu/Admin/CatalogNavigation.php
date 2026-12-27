@@ -18,7 +18,7 @@ final class CatalogNavigation
     /**
      * After what is sold with it, before Sulu's contacts (40).
      */
-    private const int POSITION = 37;
+    private const int POSITION = 38;
 
     private function __construct()
     {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Card, FieldLabel, FilePicker, Hint, Note, SectionHeader, Select, SwitchRow, TextArea, TextInput } from '../../shared/ui';
+import { Button, Card, FieldLabel, FilePicker, Hint, Note, Page, SectionHeader, Select, SwitchRow, TextArea, TextInput } from '../../shared/ui';
 import { withHelp } from '../../shared/help';
 import { interfaceNumber } from '../../shared/interfaceLocale';
 import { sendForJson } from '../../shared/request';
@@ -126,7 +126,7 @@ class ImportContactsView extends React.Component {
   render() {
     const { preview, busy, error } = this.state;
 
-    return h('div', { className: styles.view },
+    return h(Page, { className: styles.view },
       error && h(Note, { tone: 'attention' }, error),
       h(Card, null,
         h(SectionHeader, { title: t('title'), help: t('help') }),

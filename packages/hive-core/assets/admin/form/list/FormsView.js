@@ -1,4 +1,5 @@
 import React from 'react';
+import { when } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { withHelp } from '../../shared/help';
@@ -36,9 +37,14 @@ class FormsView extends React.Component {
 
   componentDidMount() {
     this.store.load(1);
+    // A checkout is no list of forms: the only one opens at once.
+    if (this.options.opensOnly) {
+      this.stopWaiting = when(() => this.store.rows.length > 0, () => this.store.rows.length === 1 && this.props.router.redirect(this.options.editView, { id: this.store.rows[0].id }));
+    }
   }
 
   componentWillUnmount() {
+    this.stopWaiting?.();
     this.store.dispose();
   }
 

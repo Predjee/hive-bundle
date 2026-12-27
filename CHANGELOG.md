@@ -11,6 +11,14 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
 
 ### Added
 
+- **Order picking you need no manual for.** One product at a time: where to go, a picture, how many to take and which box they go in. Then a second step to pack and send. What
+  comes next and what is done stands below, and an order leaves the round with a button that says so.
+- **A text for each one.** Who orders three mugs writes three names, on the product and again in the cart. The shop asks for a missing one before the checkout.
+- **Sales and Shop are two menus.** *Sales* is what was sold: orders, picking, invoices and revenue. *Shop* is how you sell: checkout, delivery, promotions, discount codes, price
+  agreements, gift cards, reviews, waiting for stock and withdrawal.
+- **Every screen says what it is**: its name in the menu stands above it.
+- **The checkout opens at once**, as a screen of its own under *Shop* with its questions, payment, mails and settings, instead of a list of forms. A form kind of yours can do the
+  same with `FormKindWithScreenInterface`.
 - **An installer to tick.** `yiggle:hive:install` shows every module: tick what you want, and what it needs comes along. It asks for your house style too, and proposes the
   colour, logo and fonts it finds in your site. Run it again to add a module.
 - **No field you have no use for.** *External ID* shows only on what really comes from another system, and is not typed by hand any more.
@@ -32,7 +40,7 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   stay, with everything in them.
 - **What our own parts use, you can use.** Commerce, the shop and contacts know forms only through public types: the questions of a form, its receipt, and interfaces
   to check it, show something beside it, or add a chip to its inbox. See *Around a form* in the developer guide.
-- **Promotions without a code.** *Sales > Promotions* gives 3 for 2, the second at half price or one free with each one, for everybody or a group, on everything or
+- **Promotions without a code.** *Shop > Promotions* gives 3 for 2, the second at half price or one free with each one, for everybody or a group, on everything or
   some products, from when to when. Customers read it beside the price, and the cart works it out and says so when they are one unit short. On the order, what is free is a line of its own.
 - **The old price, struck through.** Beside every lower price: in lists, on the product, in the cart and in the checkout, for a sale, a price for a group, more
   at once and a promotion. The cart says what somebody saves. An amount to refund says per line what was paid, so a free unit is not refunded by mistake.

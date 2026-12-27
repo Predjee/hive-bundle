@@ -84,7 +84,7 @@ enum Module: string
             self::Commerce => ['Set YIGGLE_HIVE_MOLLIE_API_KEY in .env.local to take payments through Mollie, or composer require yiggle/hive-stripe; then fill in Hive settings > Business settings'],
             self::Shop => [
                 'Put {{ hive_cart_link() }} in the header of your site and {{ hive_withdrawal_link() }} in its footer',
-                'Add a checkout under Sales > Checkout and a delivery method under Sales > Delivery',
+                'Add a checkout under Shop > Checkout and a delivery method under Shop > Delivery',
             ],
             self::Picking => ['Orders come from the shop of this site, or from another one: connect it with yiggle/hive-woocommerce, or your own OrdersToPickInterface'],
             self::Warehouse => ['Add your places under Catalogue > Warehouse, a whole row at once, and print the stickers'],

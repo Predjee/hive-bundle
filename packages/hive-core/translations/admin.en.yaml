@@ -4,6 +4,7 @@ yiggle_hive:
     empty_search: 'Nothing matches “{search}”.'
     show_all: 'Show all'
   navigation:
+    shop: 'Shop'
     settings: 'Hive settings'
   brand:
     navigation:

@@ -44,7 +44,7 @@ a sale within five minutes after it begins or ends, and the cart and the checkou
 
 ## 3 for 2, and the second at half price
 
-Under *Sales > Promotions*, *Add* one. Customers need no code; the cart works it out.
+Under *Shop > Promotions*, *Add* one. Customers need no code; the cart works it out.
 
 | Promotion | *Of how many units* | *Percentage off the cheapest* |
 |-----------|---------------------|-------------------------------|
@@ -67,7 +67,7 @@ It counts in the cart. Products somebody chooses in a form that is no checkout c
 
 ## Prices for a group, or for more at once
 
-Under *Sales > Price agreements*, *Add* one:
+Under *Shop > Price agreements*, *Add* one:
 
 1. *For whom*: everybody, or a group from *Contacts > Groups*, such as wholesale customers. Groups need the
    [contacts and the customer account](account.md) to be switched on.
@@ -160,7 +160,7 @@ car](catalog/examples.md#parts-that-fit-a-car).
 Only customers who bought a product write about it: from *Write a review* at an order in their account, once it is sent or collected, or from a mail. Switch that mail on
 with `shop.review_request_days`; it goes only to customers who agreed to mailings.
 
-*Sales > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
+*Shop > Reviews* shows new ones first. Open one to show it with the product or not, and to answer it. The product's page then shows its stars, the reviews and that they come
 from customers, and tells search engines the rating. Show critical reviews too: many countries forbid leaving them out. Switch it all off with `shop.reviews`.
 
 ## Sell something to download
@@ -193,7 +193,8 @@ In a file, the column `set_parts` holds the parts as `2 x MUG-BLUE; 1 x TEA-GREE
 For a name on a mug or a message on a card, open the product, go to *Price* and fill in *What should the customer write?*, such as *Name to engrave*, in each language of
 your site. Say how long it may be and whether it has to be filled in.
 
-The customer writes it above *Add to cart*. Somebody who orders three mugs with three names has one product in the cart with each name and its number below it. What they
+The customer writes it above *Add to cart*: who orders three mugs gets three fields, and can still change each one in the cart. When it has to be filled in, the cart asks for
+what is missing before the checkout. For more than twenty at once there is one field for all of them. What they
 wrote is on the order, in the mails, on the invoice, on the packing slip and in the export.
 
 - Does it cost extra? Make a variant *With a name* with its own price, and fill in the question on that variant only.
@@ -201,7 +202,7 @@ wrote is on the order, in the mails, on the invoice, on the packing slip and in 
 
 ## What people wait for
 
-*Sales > Waiting for stock* shows how many people asked for a mail when something is back, with the most wanted on top. Open the product and add stock: they get their mail by
+*Shop > Waiting for stock* shows how many people asked for a mail when something is back, with the most wanted on top. Open the product and add stock: they get their mail by
 itself.
 
 ## Gift cards
@@ -212,7 +213,7 @@ Money for later: somebody buys a card, or you give one, and the code pays an ord
 somebody orders with it. Who buys one gets the code by mail as soon as it is paid,
 worth its price before a discount. Refund the whole order and the card stops.
 
-**Give one.** *Sales > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to.
+**Give one.** *Shop > Gift cards > Add*, with what it is worth and, when you like, an email address the code goes to.
 
 **Pay with one.** As soon as there is a gift card, the cart has *Pay with a gift card*. The card pays what it can and the rest is paid online; what is left on the card stays for
 a next time. A card covers all of it? Then nothing is asked. The checkout has to take payments online, and a customer who pays afterwards by transfer cannot use a card with it.
@@ -234,15 +235,15 @@ needs besides, such as Google's own category, is [one small class](../developer/
 
 ## Let visitors order
 
-1. *Sales > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
+1. *Shop > Checkout > Add*, give it a name and a language, and save. The questions a shop needs are already there: name,
    address, *Deliver to another address*, delivery, remarks and the terms. Who you sell to, in the
    [business settings](shop-settings.md#tax), decides whether it asks a company name, a VAT number and a country.
-2. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
+2. The menu opens it at once from now on. On *Steps and fields*, open *I agree to the terms and conditions* and fill in the link to your terms. Change, add or
    remove questions like on any form.
 3. On *Payment*, choose how visitors pay. The currency is the one of the [site](configuration.md); leave it.
 4. Set the status to *Online*. The cart now has a *Checkout* button.
 
-Make one checkout per language; a visitor gets the one in their language, else another that is online, with the products in their own
+The arrow at the top left shows all of them, with *Add*. Make one checkout per language; a visitor gets the one in their language, else another that is online, with the products in their own
 language. `yiggle:hive:check` says when none is online, when a language has none, when two share one and when the currency differs.
 
 ### Ask only what this order needs
@@ -298,7 +299,7 @@ order by transfer or in cash is also under *To do* at once. An order paid online
 
 ## Choose how goods are delivered
 
-Under *Sales > Delivery*, add a method for each choice a customer has, such as *Home delivery, 1 to 2 days* and *Pick up
+Under *Shop > Delivery*, add a method for each choice a customer has, such as *Home delivery, 1 to 2 days* and *Pick up
 in Utrecht*. The checkout asks for one when something in the cart has to be sent.
 
 - **What it costs.** One price per group of countries, with an amount from which it is free. A price without countries is
@@ -325,7 +326,7 @@ Connect a shipping service and sending an order makes its label, gives the custo
    [its README](https://github.com/Predjee/hive-bundle/blob/main/packages/hive-sendcloud/README.md). For another, see
    [Shipping services](../developer/extending/shipping-services.md). To look around first, switch on `shop.practice_carrier`: its labels say that they are for practice.
 2. Fill in the address of your business under *Hive settings > Business settings*. It is the sender on the label.
-3. Under *Sales > Delivery*, choose at *Label and tracking* how each method is sent.
+3. Under *Shop > Delivery*, choose at *Label and tracking* how each method is sent.
 
 *Mark as sent…* now has *Make the label with …*, on by default. The label opens in a new tab to print, one per sheet of 100 by 150 mm. For the parcels of a whole day, **Select** the
 orders and choose *Sent or ready*: the labels open together. Below the order you read where the parcel is, and find the label again.
@@ -415,7 +416,7 @@ in the EU has 14 days for most online purchases, and a shop has to offer withdra
 terms, or in a *Text / image* on the checkout with a rule on the country. Do you not need it where you sell? Then add no withdrawal form,
 and no link shows anywhere.
 
-1. *Sales > Withdrawal > Add*, give it a name and a language, and save. It asks a name, the order number, the email
+1. *Shop > Withdrawal > Add*, give it a name and a language, and save. It asks a name, the order number, the email
    address and which products, and has a second step to confirm. A reason may not be required.
 2. Set the status to *Online*, once per language of your checkouts.
 3. Ask your developer to put `{{ hive_withdrawal_link() }}` in the footer of the site. The link is on the cart and in the

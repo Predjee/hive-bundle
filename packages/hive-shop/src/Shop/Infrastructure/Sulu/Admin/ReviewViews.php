@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Reviews*: what customers wrote, and one of them to show, hide or answer.
+ * *Shop > Reviews*: what customers wrote, and one of them to show, hide or answer.
  *
  * @internal
  */

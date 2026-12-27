@@ -315,6 +315,7 @@
         "cart_line_name",
         "cart_line_price",
         "cart_line_text",
+        "cart_line_own_texts",
         "cart_line_texts",
         "cart_line_notes",
         "cart_line_promotions",
@@ -335,8 +336,8 @@
         "cart_offer_button"
     ],
     "shop/_order.html.twig": [
-        "order_text",
         "order_units",
+        "order_text",
         "order_button",
         "order_hint",
         "order_later",

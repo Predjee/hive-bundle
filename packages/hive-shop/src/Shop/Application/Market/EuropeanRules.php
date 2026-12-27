@@ -49,6 +49,6 @@ final readonly class EuropeanRules implements MarketRulesInterface
      */
     private static function withdrawal(array $missing): ?CheckResult
     {
-        return $missing === [] ? null : CheckResult::warning(self::LABEL, \sprintf('Consumers must be able to withdraw online, and cannot from %s: put a form online under Sales > Withdrawal and {{ hive_withdrawal_link() }} in the footer of the site, and name the country in shop.withdrawal_countries if you use it.', implode(', ', $missing)));
+        return $missing === [] ? null : CheckResult::warning(self::LABEL, \sprintf('Consumers must be able to withdraw online, and cannot from %s: put a form online under Shop > Withdrawal and {{ hive_withdrawal_link() }} in the footer of the site, and name the country in shop.withdrawal_countries if you use it.', implode(', ', $missing)));
     }
 }

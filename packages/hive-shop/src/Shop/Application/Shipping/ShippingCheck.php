@@ -36,7 +36,7 @@ final readonly class ShippingCheck implements SetupCheckInterface
 
         return [
             ...$this->practises ? [CheckResult::warning(self::SUBJECT, 'The practice carrier is on: its labels are no labels. Turn shop.practice_carrier off before you sell.')] : [],
-            ...array_map(static fn (DeliveryMethod $method): CheckResult => CheckResult::error(self::SUBJECT, \sprintf('"%s" gets its labels from %s, which is not installed. Choose another under Sales > Delivery.', $method->getNames()->shownIn('en'), $method->getShipping()->service ?? '')), $this->withoutService($used)),
+            ...array_map(static fn (DeliveryMethod $method): CheckResult => CheckResult::error(self::SUBJECT, \sprintf('"%s" gets its labels from %s, which is not installed. Choose another under Shop > Delivery.', $method->getNames()->shownIn('en'), $method->getShipping()->service ?? '')), $this->withoutService($used)),
             ...$used !== [] && ! $this->knowsTheSender() ? [CheckResult::error(self::SUBJECT, 'The address of your business is not complete, so no label can be made. Fill it in under Hive settings > Business settings.')] : [],
         ];
     }

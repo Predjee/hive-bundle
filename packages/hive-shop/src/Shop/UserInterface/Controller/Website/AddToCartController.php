@@ -47,11 +47,21 @@ final readonly class AddToCartController
         $token = $this->cookie->token($request) ?? CartCookie::newToken();
         $itemId = $request->request->getString('item');
         $units = (int) $request->request->getString('units', '1');
-        $result = $this->editor->add($token, new WantedItem($request->request->getString('product'), $itemId, $units, OwnTexts::one($request->request->getString('text'), max(1, $units))), $locale);
+        $result = $this->editor->add($token, new WantedItem($request->request->getString('product'), $itemId, $units, self::texts($request->request->all()['text'] ?? '', max(1, $units))), $locale);
         $response = $this->back($locale, $result->value, $itemId);
         $this->cookie->keep($request, $response, $token);
 
         return $response;
+    }
+
+    /**
+     * One text is for all of them, as from a page without JavaScript.
+     */
+    private static function texts(mixed $posted, int $units): OwnTexts
+    {
+        $texts = array_values(array_filter(\is_array($posted) ? $posted : [$posted], is_string(...)));
+
+        return \count($texts) > 1 ? OwnTexts::each(\array_slice($texts, 0, OwnTexts::MOST)) : OwnTexts::one($texts[0] ?? '', $units);
     }
 
     private function back(string $locale, string $result, string $itemId = ''): RedirectResponse

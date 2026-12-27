@@ -34,6 +34,8 @@ Coming from an earlier version, do the steps of every version in between.
      of `catalog/_price.html.twig`, in `cart_line_total` of `shop/_cart_line.html.twig` and in the lines of `pricing/order_summary/_order_summary.html.twig`.
      `shop/cart.html.twig` says in `cart_saved` what it saves, and in `cart_one_short` which promotion is one unit away. Receipts write `line.title`, which is
      `line.label` with how many. Your own order lines pass `usualMinor` in `SourcePrice`.
+   - `shop/_order.html.twig` posts `text[]` instead of `text`, one for each unit, with the controller `own-texts` on the form; `shop/_cart_line.html.twig` has a block
+     `cart_line_own_texts` with a field for each. An override that still posts one `text` keeps working: all units get it.
    - `shop/_cart_line.html.twig` has a block `cart_line_promotions` that says which units are free or cost less. Add it to an override that writes the
      whole line, or the total looks wrong to customers.
    - `shop/cart.html.twig` has a block `cart_prices_of` for editors who enter an order, a block `cart_offers`, and the choices of a field in `form_theme.html.twig` can have a picture.

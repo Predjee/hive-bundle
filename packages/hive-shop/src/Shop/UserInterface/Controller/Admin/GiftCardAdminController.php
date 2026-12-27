@@ -28,7 +28,7 @@ use Yiggle\Hive\Shop\Domain\Model\GiftCard;
 use Yiggle\Hive\Shop\Domain\Repository\GiftCardRepositoryInterface;
 
 /**
- * *Sales > Gift cards*. A code is money, so it needs the permission of the shop settings.
+ * *Shop > Gift cards*. A code is money, so it needs the permission of the shop settings.
  *
  * @internal
  */

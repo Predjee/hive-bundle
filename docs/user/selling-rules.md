@@ -9,7 +9,7 @@ Whoever runs the shop writes the terms and the notices; Hive ships none, as they
 to the right customers, and say what is missing.
 
 Hive does not tie your shop to the law of one country. It knows where you sell, from *Who you sell to* in the
-[business settings](shop-settings.md) and the countries under *Sales > Delivery*. `bin/adminconsole yiggle:hive:check` compares the shop with the
+[business settings](shop-settings.md) and the countries under *Shop > Delivery*. `bin/adminconsole yiggle:hive:check` compares the shop with the
 rules it knows for those countries, and says for which it knows none. The rules of the EU, Iceland, Liechtenstein and Norway are built in, also
 for a shop outside it that delivers there. A developer adds those of [another country](../developer/extending/market-rules.md).
 

@@ -4,6 +4,7 @@ yiggle_hive:
     empty_search: 'Niets past bij “{search}”.'
     show_all: 'Alles tonen'
   navigation:
+    shop: 'Winkel'
     settings: 'Hive-instellingen'
   brand:
     navigation:

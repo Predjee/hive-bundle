@@ -27,10 +27,13 @@ there yet, it keeps using the place you filled in here.
 
 1. *Sales > Order picking* shows the orders that may go out, the oldest first. The first ten are chosen; choose others when you like.
 2. *Start picking*. Each order gets a box with a number, and nobody else can start on it any more.
-3. Walk past the shelves. Every product is on the list once, with how many you need and in which boxes they go. *Picked all* ticks it off.
+3. The screen shows one product at a time: where to go, what it looks like, how many to take and how many of them go in which box. *I have all 3* brings the next one.
 4. With a scanner, scan each product: the screen says in which box it goes and counts along. It reads the barcode, from the property your product type uses
    as *Barcode*, and the article number. Something that does not belong in the round says so.
-5. *Not enough*? Say how many you found. The first boxes are filled first, so as few orders as possible have to wait.
+5. *There are fewer*? Say how many you found. The first boxes are filled first, so as few orders as possible have to wait.
+
+What comes after it stands below; *Do this first* when you pass something else on your way. *Pick again* brings back what is done. Under *The orders in this round* you
+see what each customer ordered, and *Take out of this round* lets an order wait again with the others.
 
 It works on a phone or tablet, and more people can pick at the same time, each in a round of their own. You can stop halfway: the round waits under *Being picked
 now*. *Print the list* puts it on paper.
@@ -41,14 +44,14 @@ What the customer wants [on the product](shop.md#something-made-for-the-customer
 
 ## Pack and send
 
-Once everything of an order is in its box, it says *Can go*:
+Once everything is picked, the second step shows each box with what is in it:
 
-- *Packing slip* prints what goes in, with the address.
-- *Send* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. With a
+- *Print packing slip* prints what goes in, with the address.
+- *Send this box* finishes the order, with the link to follow the parcel and the mail to the customer, the same as in *Sales > Orders*. With a
   [shipping service](shop.md#labels-and-tracking), it makes the label and opens it to print. An order to collect gets *Ready for the
   customer* instead.
-- *Incomplete*: send what is there, and the rest waits for a next round. The customer reads what is still to come. Or *Put back* and send everything later; the
-  order then says *Something was missing* when you choose the next round.
+- *Incomplete*: send what is there, and the rest waits for a next round. The customer reads what is still to come. Or *Take out of this round* and send everything
+  later; the order then says *Something was missing* when you choose the next round.
 - *Not needed any more*: the order was cancelled, paid back or sent from another screen in the meantime. Put the goods back on the shelf.
 
 A number that is wrong on the shelf is also wrong in the catalogue: correct the stock on the product, or count its place in the

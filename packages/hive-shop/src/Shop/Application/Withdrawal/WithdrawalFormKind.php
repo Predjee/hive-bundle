@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\FormKindWithScreenInterface;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\StarterField;
 use Yiggle\Hive\Form\Application\Kind\StarterPlacement;
@@ -20,8 +21,13 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
  * @internal
  */
 #[AsFormKind(self::KEY)]
-final readonly class WithdrawalFormKind implements FormKindDefaultsInterface, FormKindMailsInterface
+final readonly class WithdrawalFormKind implements FormKindDefaultsInterface, FormKindMailsInterface, FormKindWithScreenInterface
 {
+    /**
+     * What an editor sets here; what came in is under *Orders*.
+     */
+    public const array TABS = ['steps', 'email', 'details'];
+
     public const string KEY = 'withdrawal';
 
     private const string PURCHASE = 'purchase';
@@ -111,5 +117,11 @@ final readonly class WithdrawalFormKind implements FormKindDefaultsInterface, Fo
                 'showLabel' => true,
             ]),
         ];
+    }
+
+    #[\Override]
+    public function screenTabs(): array
+    {
+        return self::TABS;
     }
 }

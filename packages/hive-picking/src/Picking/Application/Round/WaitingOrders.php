@@ -59,7 +59,7 @@ final readonly class WaitingOrders
                 'placedAt' => $order->placedAt->format(\DATE_ATOM),
                 'method' => $order->to->method,
                 'units' => $order->units(),
-                'goods' => array_map(static fn (GoodsToPick $goods): string => $goods->units > 1 ? $goods->units . ' × ' . $goods->label : $goods->label, $order->goods),
+                'goods' => array_map(static fn (GoodsToPick $goods): string => $goods->units . ' × ' . $goods->label, $order->goods),
                 'short' => isset($short[$order->id]),
             ], $waiting),
         ];

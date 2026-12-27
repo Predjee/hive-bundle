@@ -4,7 +4,7 @@ import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { Form, memoryFormStoreFactory } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Card, Note, SectionHeader } from '../../shared/ui';
+import { Card, Note, Page, SectionHeader } from '../../shared/ui';
 import JobProgress from '../jobs/JobProgress';
 import { isFinished } from '../jobs/jobState';
 import { decodeScope } from './bulkScope';
@@ -67,7 +67,7 @@ class BulkEditView extends React.Component {
       return this.error ? h(Note, { tone: 'attention' }, this.error) : h(Loader);
     }
 
-    return h('div', { className: styles.view },
+    return h(Page, { className: styles.view },
       h(Card, null,
         h(SectionHeader, {
           title: t('title'),

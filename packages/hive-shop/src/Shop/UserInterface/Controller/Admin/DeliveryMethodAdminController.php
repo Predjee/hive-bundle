@@ -29,7 +29,7 @@ use Yiggle\Hive\Shop\Domain\Model\DeliveryMethod;
 use Yiggle\Hive\Shop\Domain\Repository\DeliveryMethodRepositoryInterface;
 
 /**
- * *Sales > Delivery*: part of setting up the shop, so it needs the permission of the shop settings.
+ * *Shop > Delivery*: part of setting up the shop, so it needs the permission of the shop settings.
  *
  * @internal
  */

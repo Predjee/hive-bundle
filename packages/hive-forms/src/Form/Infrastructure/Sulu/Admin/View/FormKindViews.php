@@ -6,12 +6,14 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin\View;
 
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Kind\FormKindWithScreenInterface;
 
 /**
  * A list and an add view per form kind with a navigation item of its own; editing uses the form's own views.
@@ -40,16 +42,28 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
     {
         foreach (array_intersect_key($this->kinds->all(), $this->navigations()) as $key => $kind) {
             $this->addList($views, $key, $kind);
-            $this->addAdd($views, $key);
+            $this->addAdd($views, $key, $kind instanceof FormKindWithScreenInterface ? FormKindScreens::editView($key) : FormAdminKeys::EDIT_VIEW);
         }
     }
 
     private function addList(ViewCollection $views, string $key, FormKindInterface $kind): void
     {
-        $views->add($this->workspace->view(FormKindScreens::listView($key), '/form-kinds/' . $key, $kind->label(), FormKindScreens::addView($key), $key, $kind->navigation()));
+        if (! $kind instanceof FormKindWithScreenInterface) {
+            $views->add($this->list($key, $kind, FormKindScreens::listView($key), '/form-kinds/' . $key));
+
+            return;
+        }
+        $edit = FormKindScreens::editView($key);
+        $views->add($this->list($key, $kind, FormKindScreens::allView($key), '/form-kinds/' . $key . '/all')->setOption('editView', $edit));
+        $views->add($this->list($key, $kind, FormKindScreens::listView($key), '/form-kinds/' . $key)->setOption('editView', $edit)->setOption('opensOnly', true));
     }
 
-    private function addAdd(ViewCollection $views, string $key): void
+    private function list(string $key, FormKindInterface $kind, string $view, string $path): ViewBuilderInterface
+    {
+        return $this->workspace->view($view, $path, $kind->label(), FormKindScreens::addView($key), $key, $kind->navigation());
+    }
+
+    private function addAdd(ViewCollection $views, string $key, string $editView): void
     {
         $views->add(
             $this->viewBuilderFactory
@@ -67,7 +81,7 @@ final readonly class FormKindViews implements FormViewConfiguratorInterface
                     'kind' => $key,
                 ])
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
-                ->setEditView(FormAdminKeys::EDIT_VIEW)
+                ->setEditView($editView)
                 ->setParent(FormKindScreens::addView($key))
         );
     }

@@ -14,7 +14,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Delivery*: the list of methods and their add and edit form, per language.
+ * *Shop > Delivery*: the list of methods and their add and edit form, per language.
  *
  * @internal
  */

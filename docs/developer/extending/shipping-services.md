@@ -62,7 +62,7 @@ final readonly class BikeCouriers implements ShippingServiceInterface
 }
 ```
 
-The class is found by itself, and its options show under *Sales > Delivery*. Several services can be there at once.
+The class is found by itself, and its options show under *Shop > Delivery*. Several services can be there at once.
 
 - **`options()`** is kept for an hour. When it throws, what was chosen before stays.
 - **`label()`** is called while an editor waits. When Hive cannot finish afterwards, it calls `cancel()`.

@@ -14,7 +14,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Promotions*: the list and the form to add or change one, per language.
+ * *Shop > Promotions*: the list and the form to add or change one, per language.
  *
  * @internal
  */

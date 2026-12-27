@@ -26,6 +26,8 @@ export default class extends Controller {
     if (active === null || active === document.body) return
 
     this.focusKey = this.element.contains(active) ? focusKeyOf(active) : null
+    // What the visitor is typing when the answer to the field before comes in.
+    this.typed = this.focusKey !== null && active.value !== active.defaultValue ? active.value : undefined
   }
 
   // Back to the control the visitor was on; to the cart itself when that line is gone.
@@ -34,5 +36,7 @@ export default class extends Controller {
 
     const control = controlFor(this.element, this.focusKey) ?? this.element
     control.focus()
+    if (this.typed !== undefined && "value" in control) control.value = this.typed
+    this.typed = undefined
   }
 }

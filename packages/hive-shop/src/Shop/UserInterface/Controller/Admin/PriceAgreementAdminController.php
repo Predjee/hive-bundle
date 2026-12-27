@@ -29,7 +29,7 @@ use Yiggle\Hive\Shop\Domain\Model\PriceAgreement;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
 
 /**
- * *Sales > Price agreements*: part of setting up the shop, so it needs the permission of the shop settings.
+ * *Shop > Price agreements*: part of setting up the shop, so it needs the permission of the shop settings.
  *
  * @internal
  */

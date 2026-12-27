@@ -49,11 +49,10 @@ final readonly class CartEditor
      * @param array<string, int> $seen       the price the page showed, by item id: only a price the visitor saw stops
      *                                       being told as changed
      * @param bool               $toCheckout also leaves out what is not for sale, which the cart already said
-     * @param array<string, list<int>> $perText the units of each text, by item id
      *
      * @return bool whether every number could be kept
      */
-    public function change(string $token, array $units, string $locale, array $seen = [], bool $toCheckout = false, array $perText = []): bool
+    public function change(string $token, array $units, string $locale, array $seen = [], bool $toCheckout = false, ChangedTexts $texts = new ChangedTexts()): bool
     {
         $cart = $this->carts->find($token);
         if ($cart === null) {
@@ -65,10 +64,12 @@ final readonly class CartEditor
             $units = array_map(static fn (): int => 0, array_diff_key(self::itemsOf($cart), $forSale)) + $units;
         }
 
-        return $this->carts->change($token, static function (Cart $cart) use ($units, $items, $seen, $perText): bool {
+        $terms = $this->terms->of(array_values($items));
+
+        return $this->carts->change($token, static function (Cart $cart) use ($units, $items, $seen, $texts, $terms): bool {
             $kept = true;
-            foreach (array_intersect_key($perText, self::itemsOf($cart)) as $itemId => $numbers) {
-                $cart->line($itemId)?->count($numbers);
+            foreach ($cart->getLines() as $line) {
+                $texts->writeOn($line, ($terms[$line->getItemId()] ?? null)?->question);
             }
             foreach (array_intersect_key($units, self::itemsOf($cart)) as $itemId => $wanted) {
                 $kept = self::set($cart, $itemId, $items[$itemId] ?? null, $wanted, $seen[$itemId] ?? null) && $kept;

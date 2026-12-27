@@ -17,15 +17,16 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormKindScreens;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\SalesNavigation;
+use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\ShopNavigation;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 use Yiggle\Hive\Shop\Application\Checkout\CheckoutFormKind;
 use Yiggle\Hive\Shop\Application\Withdrawal\WithdrawalFormKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Sales > Checkout* and
- * *Sales > Withdrawal*: forms, with the rights and screens of every form. *Sales > Delivery*: how goods get to the
- * customer, *Sales > Promotions*, *Sales > Price agreements*, *Sales > Reviews* and *Sales > Gift cards*, with the rights of the shop settings.
+ * *Sales > Orders*: every order of the shop, with the rights of the submissions it consists of. *Shop > Checkout* and
+ * *Shop > Withdrawal*: forms, with the rights and screens of every form. *Shop > Delivery*: how goods get to the
+ * customer, *Shop > Promotions*, *Shop > Price agreements*, *Shop > Reviews* and *Shop > Gift cards*, with the rights of the shop settings.
  *
  * @internal
  */
@@ -37,19 +38,19 @@ final class ShopAdmin extends Admin
      */
     private const int POSITION_ORDERS = 5;
 
-    private const int POSITION_PROMOTIONS = 24;
+    private const int POSITION_PROMOTIONS = 18;
 
-    private const int POSITION_AGREEMENTS = 25;
+    private const int POSITION_AGREEMENTS = 24;
 
-    private const int POSITION_REVIEWS = 26;
+    private const int POSITION_REVIEWS = 28;
 
-    private const int POSITION_GIFT_CARDS = 27;
+    private const int POSITION_GIFT_CARDS = 26;
 
-    private const int POSITION_WANTED = 28;
+    private const int POSITION_WANTED = 30;
 
-    private const int POSITION_CHECKOUT = 30;
+    private const int POSITION_CHECKOUT = 10;
 
-    private const int POSITION_DELIVERY = 40;
+    private const int POSITION_DELIVERY = 12;
 
     private const int POSITION_WITHDRAWAL = 50;
 
@@ -69,12 +70,12 @@ final class ShopAdmin extends Admin
     }
 
     /**
-     * After the money admins, which order the permissions in the role editor.
+     * Before the money admins, so the discount codes find the Shop menu.
      */
     #[\Override]
     public static function getPriority(): int
     {
-        return 4;
+        return 15;
     }
 
     #[\Override]
@@ -97,8 +98,8 @@ final class ShopAdmin extends Admin
         if (! $this->can(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
-        self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, self::POSITION_CHECKOUT);
-        self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, self::POSITION_WITHDRAWAL);
+        self::addForms($navigationItemCollection, CheckoutFormKind::KEY, self::NAVIGATION_CHECKOUT, self::POSITION_CHECKOUT, CheckoutFormKind::TABS);
+        self::addForms($navigationItemCollection, WithdrawalFormKind::KEY, self::NAVIGATION_WITHDRAWAL, self::POSITION_WITHDRAWAL, WithdrawalFormKind::TABS);
     }
 
     private static function addList(NavigationItemCollection $navigation, string $label, string $view, int $position): void
@@ -106,16 +107,19 @@ final class ShopAdmin extends Admin
         $item = new NavigationItem($label);
         $item->setPosition($position);
         $item->setView($view);
-        SalesNavigation::in($navigation)->addChild($item);
+        ShopNavigation::in($navigation)->addChild($item);
     }
 
-    private static function addForms(NavigationItemCollection $navigation, string $kind, string $label, int $position): void
+    /**
+     * @param list<string> $tabs
+     */
+    private static function addForms(NavigationItemCollection $navigation, string $kind, string $label, int $position, array $tabs): void
     {
         $item = new NavigationItem($label);
         $item->setPosition($position);
         $item->setView(FormKindScreens::listView($kind));
-        $item->setChildViews([FormKindScreens::addView($kind), FormKindScreens::addView($kind) . '.details']);
-        SalesNavigation::in($navigation)->addChild($item);
+        $item->setChildViews(FormKindScreens::childViews($kind, $tabs));
+        ShopNavigation::in($navigation)->addChild($item);
     }
 
     #[\Override]

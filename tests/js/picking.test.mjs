@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { counted, done, firstRound, nextBox, percentOf, productOf, scanned, stateOf, toDo, unitsOf } from '../../packages/hive-core/assets/admin/picking/pickingModel.js';
+import { counted, currentOf, done, firstRound, nextBox, percentOf, productOf, scanned, stateOf, toDo, unitsOf } from '../../packages/hive-core/assets/admin/picking/pickingModel.js';
 
 const mug = { key: 'm', number: 'MUG-1', barcode: '0712345678904', units: 3, picked: 2, settled: false, label: 'Mug', boxes: [{ box: 1, units: 2, picked: 2 }, { box: 2, units: 1, picked: 0 }] };
 const cap = { key: 'c', number: null, barcode: null, units: 1, picked: 1, settled: true, label: 'Cap', boxes: [{ box: 2, units: 1, picked: 1 }] };
@@ -22,6 +22,12 @@ test('a scan adds one unit to the first box that lacks it', () => {
   assert.equal(nextBox(cap), null);
   assert.equal(scanned([{ ...mug, picked: 3, boxes: [{ box: 1, units: 3, picked: 3 }] }], 'mug-1').refusal, 'enough');
   assert.equal(scanned([mug], 'other').refusal, 'unknown');
+});
+
+test('what somebody chose comes first, else the next one past the shelves', () => {
+  assert.equal(currentOf([mug, cap], 'c'), cap);
+  assert.equal(currentOf([mug, cap], 'gone'), mug);
+  assert.equal(currentOf([], null), null);
 });
 
 test('what is done stands apart from what is to do', () => {

@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Waiting for stock*; a row opens the product.
+ * *Shop > Waiting for stock*; a row opens the product.
  *
  * @internal
  */

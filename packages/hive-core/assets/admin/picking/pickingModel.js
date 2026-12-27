@@ -25,6 +25,9 @@ export const toDo = (products) => products.filter((product) => !product.settled)
 
 export const done = (products) => products.filter((product) => product.settled);
 
+/** What to get now: what somebody chose or scanned last, else the next one past the shelves. */
+export const currentOf = (waiting, chosen) => waiting.find((product) => product.key === chosen) ?? waiting[0] ?? null;
+
 /** A number somebody typed, never more than there should be. */
 export const counted = (value, most) => Math.max(0, Math.min(most, Math.round(Number(value)) || 0));
 

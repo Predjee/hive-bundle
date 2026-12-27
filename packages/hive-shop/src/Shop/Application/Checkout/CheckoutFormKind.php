@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindDefaultsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindMailsInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\FormKindWithScreenInterface;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\StarterField;
 use Yiggle\Hive\Form\Application\Kind\StarterPlacement;
@@ -24,8 +25,13 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  * @internal
  */
 #[AsFormKind(self::KEY)]
-final readonly class CheckoutFormKind implements FormKindDefaultsInterface, FormKindMailsInterface
+final readonly class CheckoutFormKind implements FormKindDefaultsInterface, FormKindMailsInterface, FormKindWithScreenInterface
 {
+    /**
+     * What an editor sets here; what came in is under *Orders*.
+     */
+    public const array TABS = ['steps', 'payment', 'email', 'details'];
+
     public const string KEY = 'checkout';
 
     private const string CUSTOMER = 'customer';
@@ -170,5 +176,11 @@ final readonly class CheckoutFormKind implements FormKindDefaultsInterface, Form
         return new StarterField(self::CUSTOMER, $role->value, $type, self::LABELS . $role->value, new StarterPlacement($required, $width, $elsewhere ? self::DELIVER_ELSEWHERE : null), [
             'role' => $role->value,
         ]);
+    }
+
+    #[\Override]
+    public function screenTabs(): array
+    {
+        return self::TABS;
     }
 }

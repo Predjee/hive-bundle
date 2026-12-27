@@ -11,8 +11,10 @@ yiggle_hive:
   help:
     views:
       forms_list_kind_checkout: 'The forms customers order with. One per language; the cart leads to the one that is online in the visitor''s language.'
+      forms_list_kind_checkout_all: 'Every checkout: one per language. Add one for another language, or open one to change it.'
       form_add_kind_checkout_details: 'A new checkout. Give it a name: the questions an order needs are in it already. It stays a draft until you put it online.'
       forms_list_kind_withdrawal: 'The forms customers cancel a purchase with, without giving a reason. Put a link to it in the footer of your site.'
+      forms_list_kind_withdrawal_all: 'Every withdrawal form: one per language. Add one for another language, or open one to change it.'
       form_add_kind_withdrawal_details: 'A new withdrawal form. Give it a name: it asks what is needed and nothing more. It stays a draft until you put it online.'
       shop_orders: 'What customers ordered, starting with what you still have to send or get ready. Choose an order to see it, print its packing slip or finish it; select several to do that at once.'
       shop_gift_cards: 'Every gift card with what is left on it. Make one yourself, or sell them as a product: who buys one gets the code by mail once it is paid.'

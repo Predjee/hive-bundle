@@ -49,7 +49,7 @@ Connect its stock too, and give it the last counts first: export the products wi
 
 ## Shop: from another to the bundle's
 
-Import prices and stock with the products' file, set up *Sales > Checkout* and *Sales > Delivery*, and switch `selling` on when
+Import prices and stock with the products' file, set up *Shop > Checkout* and *Shop > Delivery*, and switch `selling` on when
 `yiggle:hive:check` is content. Let the other shop finish its own orders.
 
 ## CRM

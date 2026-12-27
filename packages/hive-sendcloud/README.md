@@ -42,7 +42,7 @@ hive_sendcloud:
 ```
 
 3. Check it with `bin/console yiggle:hive:check`.
-4. Under *Sales > Delivery*, choose at *Label and tracking* how each delivery method is sent. For pick-up points, add a method of its own and choose one that
+4. Under *Shop > Delivery*, choose at *Label and tracking* how each delivery method is sent. For pick-up points, add a method of its own and choose one that
    says *(to a pick-up point)*.
 
 ## Good to know

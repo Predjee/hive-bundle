@@ -143,7 +143,7 @@ country and what is sold allows one. To also check it in the EU VAT register, tu
 
 ## Discount codes
 
-Manage codes under *Sales > Discount codes*. The list holds single codes and series of codes together,
+Manage codes under *Shop > Discount codes*, or *Sales > Discount codes* without the shop. The list holds single codes and series of codes together,
 newest first; searching for a code also finds the series it belongs to. Choose one to see beside the list what it
 gives, from and until when, how often it was used, which forms it is for and whether it can be used now, with
 **Edit** to change it and **Delete**. **Show** chooses *All*, *Can be used*, *Not started yet*, *Expired or used

@@ -96,6 +96,8 @@ yiggle_hive:
     unavailable: 'Dit product is nu niet te bestellen.'
     cart_full: 'Je winkelwagen is vol. Verwijder iets om een ander product toe te voegen.'
     text_optional: '(niet verplicht)'
+    text_same: 'Bestel je er meer, dan krijgen ze allemaal deze tekst. In de winkelwagen verander je hem per stuk.'
+    text_each: 'Vul voor elk stuk een tekst in om verder te gaan.'
     text_none: 'Zonder tekst'
     text_missing: 'Vul eerst de tekst voor dit product in; hij ontbreekt of is te lang.'
     busy: 'Te veel wijzigingen in korte tijd. Probeer het later opnieuw.'

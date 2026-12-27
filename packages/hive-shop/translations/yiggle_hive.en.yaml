@@ -96,6 +96,8 @@ yiggle_hive:
     unavailable: 'This product cannot be ordered at the moment.'
     cart_full: 'Your cart is full. Remove something to add another product.'
     text_optional: '(optional)'
+    text_same: 'If you order more than one, they all get this text. You can change it for each one in the cart.'
+    text_each: 'Fill in a text for each one to go on.'
     text_none: 'Without a text'
     text_missing: 'Fill in the text for this product first; it may be missing or too long.'
     busy: 'Too many changes in a short time. Try again later.'

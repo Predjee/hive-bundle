@@ -27,7 +27,7 @@ use Yiggle\Hive\Shop\Domain\Model\Review;
 use Yiggle\Hive\Shop\Domain\Repository\ReviewRepositoryInterface;
 
 /**
- * *Sales > Reviews*, with the rights of the shop settings. Nobody adds one here: a review comes from a customer.
+ * *Shop > Reviews*, with the rights of the shop settings. Nobody adds one here: a review comes from a customer.
  *
  * @internal
  */

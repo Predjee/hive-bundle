@@ -33,7 +33,7 @@ final readonly class DeliveryMethodsCheck implements SetupCheckInterface
     public function check(): array
     {
         if (! array_any($this->methods->all(), static fn (DeliveryMethod $method): bool => $method->isActive())) {
-            return [CheckResult::warning(self::LABEL, 'No delivery method is on, so goods are sent for free: add one under Sales > Delivery.')];
+            return [CheckResult::warning(self::LABEL, 'No delivery method is on, so goods are sent for free: add one under Shop > Delivery.')];
         }
         $results = [];
         foreach ($this->checkouts->online(CheckoutFormKind::KEY) as $id => $checkout) {

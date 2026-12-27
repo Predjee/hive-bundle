@@ -12,6 +12,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Shared\UserInterface\Http\PageRoute;
 use Yiggle\Hive\Shop\Application\Cart\CartEditor;
 use Yiggle\Hive\Shop\Application\Cart\CartReader;
+use Yiggle\Hive\Shop\Application\Cart\ChangedTexts;
+use Yiggle\Hive\Shop\Domain\OwnTexts;
 use Yiggle\Hive\Shop\UserInterface\Website\CartCookie;
 use Yiggle\Hive\Shop\UserInterface\Website\CartGuard;
 use Yiggle\Hive\Shop\UserInterface\Website\CartUrls;
@@ -65,9 +67,22 @@ final readonly class ChangeCartController
         $toCheckout = $request->request->has('checkout');
         $posted = $request->request->all()['texts'] ?? [];
         $perText = array_filter(array_map(static fn (mixed $units): array => array_values(self::numbers($units)), \is_array($posted) ? $posted : []));
-        $kept = $this->editor->change($token, array_map(static fn (array $units): int => array_sum($units), $perText) + self::numbers($request->request->all()['units'] ?? null), $locale, self::numbers($request->request->all()['seen'] ?? null), $toCheckout, $perText);
+        $kept = $this->editor->change($token, array_map(static fn (array $units): int => array_sum($units), $perText) + self::numbers($request->request->all()['units'] ?? null), $locale, self::numbers($request->request->all()['seen'] ?? null), $toCheckout, new ChangedTexts(self::texts($request->request->all()['own_texts'] ?? null), $perText));
 
         return $toCheckout && $kept && $this->carts->of($token, $locale)->isReady() ? CheckoutPageController::ROUTE : CartPageController::ROUTE;
+    }
+
+    /**
+     * @return array<string, list<string>> one for each unit, by item id
+     */
+    private static function texts(mixed $posted): array
+    {
+        $texts = [];
+        foreach (array_filter(\is_array($posted) ? $posted : [], is_array(...)) as $itemId => $written) {
+            $texts[(string) $itemId] = \array_slice(array_values(array_filter($written, is_string(...))), 0, OwnTexts::MOST);
+        }
+
+        return $texts;
     }
 
     /**

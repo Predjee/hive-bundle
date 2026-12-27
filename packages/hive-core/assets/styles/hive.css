@@ -2827,8 +2827,21 @@
         overflow-wrap: anywhere;
     }
 
-    .hive-shop-order__text {
+    .hive-shop-order__texts {
+        display: grid;
         flex: 1 0 100%;
+        gap: 12px;
+    }
+
+    .hive-cart__own-texts {
+        display: grid;
+        gap: 8px;
+        max-width: 320px;
+        margin-block: 8px;
+    }
+
+    .hive-cart__own-texts label > span {
+        font-size: 0.875rem;
     }
 
     .hive-shop-order__text small {

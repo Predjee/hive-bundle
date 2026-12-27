@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\Infrastructure\Sulu\Admin\RecordListTexts;
 use Yiggle\Hive\Shop\Application\Admin\ShopAdminKeys;
 
 /**
- * *Sales > Price agreements*: the list and the form to add or change one.
+ * *Shop > Price agreements*: the list and the form to add or change one.
  *
  * @internal
  */

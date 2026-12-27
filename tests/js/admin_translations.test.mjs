@@ -48,6 +48,7 @@ const BUILT = {
   'packages/hive-core/assets/admin/warehouse/ProductCard.js|`moves.${move.kind}`': each(enumValues('packages/hive-warehouse/src/Warehouse/Domain/MoveKind.php'), (kind) => `yiggle_hive.warehouse.moves.${kind}`),
   'packages/hive-core/assets/admin/warehouse/ProductCard.js|key': each(matches('packages/hive-core/assets/admin/warehouse/warehouseModel.js', /\['(on_shelves|for_sale|to_send)'/g), (key) => `yiggle_hive.warehouse.${key}`),
   'packages/hive-core/assets/admin/warehouse/ProductCard.js|difference[0]': each(matches('packages/hive-core/assets/admin/warehouse/warehouseModel.js', /\['(without_place|too_many)'/g), (key) => `yiggle_hive.warehouse.${key}`),
+  'packages/hive-core/assets/admin/picking/Steps.js|`yiggle_hive.picking.step.${step}`': ['yiggle_hive.picking.step.get', 'yiggle_hive.picking.step.pack'],
   'packages/hive-core/assets/admin/picking/PickBox.js|`state.${state}`': each(matches('packages/hive-core/assets/admin/picking/pickingModel.js', /'(picking|ready|short|empty|ended)'/g), (state) => `yiggle_hive.picking.box.state.${state}`),
   'packages/hive-core/assets/admin/discount/DiscountKindView.js|`kind_${kind}`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}`),
   'packages/hive-core/assets/admin/discount/DiscountKindView.js|`kind_${kind}_info`': each(DISCOUNT_KINDS, (kind) => `yiggle_hive.commerce.discount_codes.kind_${kind}_info`),

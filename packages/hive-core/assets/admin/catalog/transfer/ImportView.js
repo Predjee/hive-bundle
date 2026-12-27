@@ -2,7 +2,7 @@ import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Button, Card, FieldLabel, FilePicker, Hint, Note, SectionHeader, SwitchRow } from '../../shared/ui';
+import { Button, Card, FieldLabel, FilePicker, Hint, Note, Page, SectionHeader, SwitchRow } from '../../shared/ui';
 import { createRights } from '../fields/createRequests';
 import { loadJob } from '../bulk/bulkRequests';
 import JobProgress from '../jobs/JobProgress';
@@ -67,7 +67,7 @@ class ImportView extends React.Component {
   });
 
   render() {
-    return h('div', { className: styles.view },
+    return h(Page, { className: styles.view },
       this.error && h(Note, { tone: 'attention' }, this.error),
       this.renderFile(),
       this.preview && this.renderMapping());
