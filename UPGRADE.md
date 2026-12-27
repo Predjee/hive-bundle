@@ -70,6 +70,7 @@ Coming from an earlier version, do the steps of every version in between.
      `#[AutowireIterator(FormSettingsSectionInterface::class)]`. Attributes such as `#[AsFieldType]` keep their tags.
    - `ProductDisplayInterface` has no `offer()` any more. Move it to `ProductOfferInterface`, which the same class can implement; drop it when it
      returned nothing.
+   - The cart makes its own lines: the constructor of `CartLineView` is internal and takes a `WantedItem`. Reading a line, as a template does, stays the same.
 
 ### What 1.0 promises
 
