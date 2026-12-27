@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Shared;
 
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * So a test asserts what was logged, not how a logger prints it. Static because the test client boots a new kernel, and
@@ -26,6 +27,11 @@ final class RecordingLogger extends AbstractLogger
     public function log(mixed $level, string|\Stringable $message, array $context = []): void
     {
         if (! \in_array($level, self::ERROR_LEVELS, true)) {
+            return;
+        }
+
+        // Symfony 7.4 logs a refusal as an error, 8 does not.
+        if (($context['exception'] ?? null) instanceof AccessDeniedHttpException) {
             return;
         }
 

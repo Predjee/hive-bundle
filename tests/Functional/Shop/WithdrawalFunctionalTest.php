@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Symfony\Component\Mailer\Event\SentMessageEvent;
 use Yiggle\Hive\Form\Application\Admin\Structure\FormKindStarter;
 use Yiggle\Hive\Form\Domain\Mail\AdminMailMode;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -34,11 +35,12 @@ final class WithdrawalFunctionalTest extends ShopFunctionalTestCase
         $this->em->flush();
 
         $told = $this->eventsOf(OrderWithdrawnEvent::class);
+        $mails = $this->eventsOf(SentMessageEvent::class);
 
         // In another case and without the dash, as people type it.
         $this->withdraw(strtolower(str_replace('-', '', $order->getSubmission()->getReference())), 'Jan@example.test', 'Only the shirt');
-        self::assertEmailCount(1);
-        $mail = self::getMailerMessage();
+        self::assertCount(1, $mails);
+        $mail = $mails[0]?->getMessage()->getOriginalMessage();
         self::assertNotNull($mail);
         self::assertEmailAddressContains($mail, 'To', 'Jan@example.test');
         self::assertEmailHtmlBodyContains($mail, 'We received this withdrawal on ' . new \DateTimeImmutable()->format('F j, Y'));

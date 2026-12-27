@@ -127,6 +127,21 @@ final class CatalogSearchFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(CheckStatus::Skipped, new CatalogIndexCheck($products)->check()[0]->status);
     }
 
+    public function testTheIndexIsMadeWithTheFirstProduct(): void
+    {
+        $engine = self::getContainer()->get(EngineInterface::class);
+        self::assertInstanceOf(EngineInterface::class, $engine);
+        $engine->dropIndex(CatalogIndexFields::INDEX);
+        self::assertSame([], $this->search(new CatalogQuery('en', 'rose'))->productIds);
+        $none = $this->createStub(ProductRepositoryInterface::class);
+        self::assertSame(CheckStatus::Ok, new CatalogIndexCheck($none, $engine)->check()[0]->status);
+
+        $this->dispatch(new ModifyProductMessage($this->products['Rose'], ProductChange::of([
+            'sku' => 'R1',
+        ], 'en')));
+        self::assertSame([$this->products['Rose']], $this->search(new CatalogQuery('en', 'rose'))->productIds);
+    }
+
     public function testAProductIsFoundByItsNumberWithoutTheSpacesInIt(): void
     {
         $this->dispatch(new ModifyProductMessage($this->products['Rose'], ProductChange::of([

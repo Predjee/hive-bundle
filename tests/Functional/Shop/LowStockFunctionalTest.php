@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shop;
 
+use Symfony\Component\Mailer\Event\SentMessageEvent;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Catalog\Application\Stock\LowStockLevelsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
@@ -24,6 +25,7 @@ final class LowStockFunctionalTest extends ShopFunctionalTestCase
         $this->stock(3);
         $this->checkout();
         $told = $this->eventsOf(StockRanLowEvent::class);
+        $mails = $this->eventsOf(SentMessageEvent::class);
 
         $this->place();
         self::assertCount(0, $told, 'Units that are only held are still there.');
@@ -31,7 +33,7 @@ final class LowStockFunctionalTest extends ShopFunctionalTestCase
 
         self::assertCount(1, $told);
         self::assertSame([$this->small, 2], [$told[0]?->items[0]->itemId, $told[0]?->items[0]->left]);
-        $mail = self::getMailerMessage();
+        $mail = $mails[0]?->getMessage()->getOriginalMessage();
         self::assertInstanceOf(Email::class, $mail);
         self::assertEmailAddressContains($mail, 'To', 'stock@example.test');
         self::assertStringStartsWith('Running low: Classic', (string) $mail->getSubject());

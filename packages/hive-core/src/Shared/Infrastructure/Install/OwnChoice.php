@@ -51,7 +51,7 @@ final readonly class OwnChoice implements InstallChoiceInterface
             new self(InstallBlock::Pim, self::OWN, 'In this site, with the bundle\'s catalogue', [
                 'catalog' => $on,
             ], [
-                'For search and filters: composer require cmsig/seal-loupe-adapter, then bin/console cmsig:seal:reindex --index=hive_catalog --drop',
+                'For search and filters: composer require cmsig/seal-loupe-adapter',
                 'Set up product types and properties under Catalogue > Setup',
             ]),
             ...self::selling($on),

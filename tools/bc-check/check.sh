@@ -24,4 +24,12 @@ else
     set -- --format=console
 fi
 
+# Before 1.0 everything may still change: then it only shows what UPGRADE.md has to tell.
+case "$from" in
+    v0.*)
+        "$tool_dir/vendor/bin/roave-backward-compatibility-check" --from="$from" --format=console || echo "Breaks since $from, see UPGRADE.md."
+        exit 0
+        ;;
+esac
+
 exec "$tool_dir/vendor/bin/roave-backward-compatibility-check" --from="$from" "$@"

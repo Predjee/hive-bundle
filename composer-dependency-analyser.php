@@ -40,6 +40,8 @@ return $config
     ->ignoreErrorsOnPackages([
         // Its own packages, scanned where they are developed.
         ...array_map(static fn (string $slices): string => 'yiggle/' . basename(dirname($slices, 2)), glob(__DIR__ . '/packages/*/src/Slice') ?: []),
+        // array_first() and array_last() on PHP 8.4.
+        'symfony/polyfill-php85',
         // Registers the bundle's Stimulus controllers (data-controller in templates).
         'symfony/stimulus-bundle',
         // CSRF protection of the wizard forms.

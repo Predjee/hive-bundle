@@ -34,6 +34,7 @@
         "twig/intl-extra": "^3.0",
         "league/flysystem-local": "^3.0",
         "symfony/clock": "^7.4 || ^8.0",
+        "symfony/polyfill-php85": "^1.33",
         "symfony/lock": "^7.4 || ^8.0",
         "ext-ctype": "*",
         "ext-filter": "*",
@@ -73,6 +74,8 @@
         "symfony/scheduler": "Optional: schedules the submission retention purge and the purge of unfinished uploads."
     },
     "conflict": {
+        "cmsig/seal-loupe-adapter": "<0.12.20",
+        "loupe/loupe": "<1.1.9",
         "dragonmantank/cron-expression": "<3.1"
     },
     "extra": {

@@ -214,13 +214,14 @@ final readonly class HostInstaller
      */
     private static function write(string $path, \stdClass $json, array $added): CheckResult
     {
+        $isNew = ! is_file($path);
         if (! is_dir(\dirname($path))) {
             mkdir(\dirname($path), 0o777, true);
         }
         file_put_contents($path, json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
 
         return CheckResult::ok(self::CONTROLLERS_LABEL, $added === []
-            ? \sprintf('Created %s.', self::CONTROLLERS_FILE)
+            ? \sprintf('%s %s.', $isNew ? 'Created' : 'Updated', self::CONTROLLERS_FILE)
             : \sprintf('Registered %s in %s.', implode(', ', $added), self::CONTROLLERS_FILE));
     }
 

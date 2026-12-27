@@ -78,7 +78,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
             $answers = $fixture['answers'][0];
             $id = $this->formIdByTitle($fixture['form']['title']);
 
-            self::assertStringEndsWith('/_hive/form/' . $id, $walker->complete($id, $answers), basename($file));
+            self::assertSame('/_hive/form/' . $id, parse_url($walker->complete($id, $answers), \PHP_URL_PATH), basename($file));
         }
 
         $checkout = $walker->complete($this->formIdByTitle('Paid event'), [

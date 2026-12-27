@@ -34,10 +34,14 @@ final readonly class CatalogIndexCheck implements SetupCheckInterface
         if ($this->engine === null) {
             return [CheckResult::skipped(self::LABEL, 'No search engine is configured; category pages list products without filters and the product search finds nothing.')];
         }
+        $products = \count($this->products->ids());
         if (! $this->engine->existIndex(CatalogIndexFields::INDEX)) {
+            if ($products === 0) {
+                return [CheckResult::ok(self::LABEL, 'It is made with the first product.')];
+            }
+
             return [CheckResult::error(self::LABEL, 'The index does not exist; run ' . self::REINDEX . '.')];
         }
-        $products = \count($this->products->ids());
         $documents = $this->engine->createSearchBuilder(CatalogIndexFields::INDEX)->limit(1)->getResult()->total();
         if ($products > 0 && $documents === 0) {
             return [CheckResult::warning(self::LABEL, \sprintf('The index is empty while there are %d products; run %s.', $products, self::REINDEX))];

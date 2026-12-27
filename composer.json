@@ -74,6 +74,7 @@
     "symfony/http-client": "^7.4 || ^8.0",
     "symfony/clock": "^7.4 || ^8.0",
     "symfony/string": "^7.4 || ^8.0",
+    "symfony/polyfill-php85": "^1.33",
     "symfony/lock": "^7.4 || ^8.0",
     "ext-ctype": "*",
     "ext-filter": "*",
@@ -153,7 +154,7 @@
     "symfony/maker-bundle": "^1.60",
     "symfony/scheduler": "^7.4 || ^8.0",
     "symfony/ux-twig-component": "^2.32 || ^3.0",
-    "deptrac/deptrac": "^4.7",
+    "deptrac/deptrac": "^4.7.3",
     "shipmonk/composer-dependency-analyser": "^1.8",
     "ext-tokenizer": "*",
     "symfony/cache": "^7.4 || ^8.0",
@@ -168,10 +169,12 @@
     "dragonmantank/cron-expression": "^3.1",
     "symfony/error-handler": "^7.4.17 || ^8.0",
     "bacon/bacon-qr-code": "^3.1",
-    "cmsig/seal-loupe-adapter": "^0.12",
+    "cmsig/seal-loupe-adapter": "^0.12.20",
     "psr/event-dispatcher": "^1.0"
   },
   "conflict": {
+    "cmsig/seal-loupe-adapter": "<0.12.20",
+    "loupe/loupe": "<1.1.9",
     "dragonmantank/cron-expression": "<3.1"
   },
   "scripts": {
