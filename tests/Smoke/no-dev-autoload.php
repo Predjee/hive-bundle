@@ -142,9 +142,7 @@ function bundleClassesMentioning(array $directories, string $needle): array
     $classes = [];
     $files = new AppendIterator();
     foreach ($directories as $directory) {
-        if (str_starts_with(basename(dirname($directory, 2)), 'hive-') && is_dir(dirname($directory) . '/Slice')) {
-            $files->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)));
-        }
+        $files->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)));
     }
 
     /** @var SplFileInfo $file */

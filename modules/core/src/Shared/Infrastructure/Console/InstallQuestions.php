@@ -55,7 +55,6 @@ final readonly class InstallQuestions
         $labels = array_combine(array_column(Module::cases(), 'value'), array_map(static fn (Module $module): string => $module->label(), Module::cases()));
         $needs = array_combine(array_keys($labels), array_map(static fn (Module $module): array => array_column($module->needs(), 'value'), Module::cases()));
         $keys = $this->list->ask('Which modules would you like to install?', new Ticks([...$labels, ...array_map(static fn (InstallChoiceInterface $bridge): string => $bridge->label(), $bridges)], $needs, $isNew ? [Module::Forms->value] : $has, $has), $input, $output);
-        $output->writeln(['', '<fg=green>Composer gets what they need.</>']);
 
         return $this->choices->plan($keys, $this->configuration->hasHouseStyle() ? new HouseStyleAnswers() : $this->style->ask($io));
     }
