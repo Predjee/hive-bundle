@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Picking\Application\Round;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Picking\Application\Orders\AllOrders;
-use Yiggle\Hive\Picking\Application\Orders\GoodsToPick;
 use Yiggle\Hive\Picking\Application\Orders\OrderToPick;
 use Yiggle\Hive\Picking\Domain\Model\PickGoods;
 use Yiggle\Hive\Picking\Domain\Model\PickOrder;
@@ -59,10 +58,23 @@ final readonly class WaitingOrders
                 'placedAt' => $order->placedAt->format(\DATE_ATOM),
                 'method' => $order->to->method,
                 'units' => $order->units(),
-                'goods' => array_map(static fn (GoodsToPick $goods): string => $goods->units . ' × ' . $goods->label, $order->goods),
+                'goods' => self::goods($order),
                 'short' => isset($short[$order->id]),
             ], $waiting),
         ];
+    }
+
+    /**
+     * @return list<string> each product once, also when a promotion has it on two lines
+     */
+    private static function goods(OrderToPick $order): array
+    {
+        $units = [];
+        foreach ($order->goods as $goods) {
+            $units[$goods->label] = ($units[$goods->label] ?? 0) + $goods->units;
+        }
+
+        return array_map(static fn (int|string $label, int $count): string => $count . ' × ' . $label, array_keys($units), array_values($units));
     }
 
     /**

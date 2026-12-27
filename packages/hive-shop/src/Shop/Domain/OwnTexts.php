@@ -101,6 +101,14 @@ final readonly class OwnTexts
         return array_merge(...array_map(static fn (int|string $text, int $units): array => array_fill(0, $units, (string) $text), array_keys($this->units), array_values($this->units)));
     }
 
+    /**
+     * Of some of the units only, as when a promotion splits them over two lines of the order.
+     */
+    public function part(int $from, int $units): self
+    {
+        return self::each(\array_slice($this->perUnit(), $from, $units));
+    }
+
     private static function clean(string $text): string
     {
         return trim((string) preg_replace('/[\s\x00-\x1F\x7F]+/u', ' ', $text));

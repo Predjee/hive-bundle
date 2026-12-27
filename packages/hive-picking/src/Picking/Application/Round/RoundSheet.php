@@ -90,12 +90,12 @@ final readonly class RoundSheet
             'units' => array_sum(array_map(static fn (PickGoods $one): int => $one->getUnits(), $goods)),
             'picked' => array_sum(array_map(static fn (PickGoods $one): int => $one->getPicked(), $goods)),
             'settled' => array_all($goods, static fn (PickGoods $one): bool => $one->isSettled()),
-            'boxes' => array_map(static fn (PickGoods $one): array => [
-                'box' => $one->getOrder()->getBox(),
-                'units' => $one->getUnits(),
-                'picked' => $one->getPicked(),
-                'text' => $one->getCustomerText(),
-            ], $goods),
+            'boxes' => array_map(static fn (BoxedProduct $one): array => [
+                'box' => $one->box,
+                'units' => $one->units,
+                'picked' => $one->picked,
+                'text' => $one->text,
+            ], BoxedProduct::of($goods)),
         ];
     }
 
@@ -133,12 +133,12 @@ final readonly class RoundSheet
             'ended' => $isSure && $goes === null,
             'picked' => $order->isPicked(),
             'complete' => $order->isComplete(),
-            'goods' => array_map(static fn (PickGoods $goods): array => [
-                'label' => $goods->getLabel(),
-                'units' => $goods->getUnits(),
-                'picked' => $goods->getPicked(),
-                'text' => $goods->getCustomerText(),
-            ], $order->goods()),
+            'goods' => array_map(static fn (BoxedProduct $goods): array => [
+                'label' => $goods->label,
+                'units' => $goods->units,
+                'picked' => $goods->picked,
+                'text' => $goods->text,
+            ], BoxedProduct::of($order->goods())),
         ];
     }
 }

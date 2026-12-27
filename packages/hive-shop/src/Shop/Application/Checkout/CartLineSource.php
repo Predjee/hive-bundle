@@ -92,10 +92,11 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
      */
     private static function ordered(CartLineView $line, SellableItem $item, array $contents, \Closure $priced): array
     {
-        $texts = $line->texts->lines();
         $lines = [];
-        foreach ($line->pieces() as $position => $piece) {
-            $written = $position === 0 ? $texts : [];
+        $before = 0;
+        foreach ($line->pieces() as $piece) {
+            $written = $line->texts->part($before, $piece->units)->lines();
+            $before += $piece->units;
             $lines[] = new SourceLine(
                 label: $item->label(),
                 quantity: $piece->units,

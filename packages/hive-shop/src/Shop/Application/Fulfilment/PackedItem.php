@@ -44,7 +44,8 @@ final readonly class PackedItem
         foreach ($goods as $left) {
             $line = $left->line;
             $key = $line->getItemReference() . '|' . $line->getLabel();
-            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $left->units, $line->getLabel(), $line->getArticleNumber(), Joined::with("\n", [$packed[$key]->customerText ?? null, $line->getCustomerText()]) ?: null, $line->getContents());
+            $text = Joined::with("\n", [$packed[$key]->customerText ?? null, $line->getCustomerText()]);
+            $packed[$key] = new self(($packed[$key]->quantity ?? 0) + $left->units, $line->getLabel(), $line->getArticleNumber(), $text === '' ? null : $text, $line->getContents());
         }
 
         return array_values($packed);
