@@ -46,12 +46,11 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
         $order = $this->sentOrder(3);
         $reference = $order->getSubmission()->getReference();
         $changes = $this->eventsOf(ReturnChangedEvent::class);
-        $this->announce($order, 1, 'too_small', 'It pinches.');
+        $mails = $this->announce($order, 1, 'too_small', 'It pinches.');
 
         self::assertSelectorTextContains('.hive-return', $reference . '-R1');
         self::assertSelectorTextContains('.hive-return__address', 'Kade 1');
         self::assertSelectorTextContains('.hive-return-form', '2 back');
-        $mails = $this->mails();
         self::assertCount(2, $mails);
         self::assertStringContainsString('Kade 1', $mails[0]);
         self::assertStringContainsString('It pinches.', $mails[1]);
@@ -287,7 +286,10 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
         $this->checkout();
     }
 
-    private function announce(Order $order, int $units, string $reason = '', string $note = ''): void
+    /**
+     * @return list<string> the mails about it; the page after it is another request, which has its own
+     */
+    private function announce(Order $order, int $units, string $reason = '', string $note = ''): array
     {
         $this->page($order);
         $this->client->submitForm('Announce this return', [
@@ -295,9 +297,12 @@ final class ReturnFunctionalTest extends ShopFunctionalTestCase
             'reason' => $reason,
             'note' => $note,
         ]);
+        $mails = $this->mails();
         if ($this->client->getResponse()->isRedirection()) {
             $this->client->followRedirect();
         }
+
+        return $mails;
     }
 
     private function page(Order $order): void
