@@ -53,7 +53,7 @@ final class Slices
     /**
      * Before Symfony has read the configuration, so from what was written there.
      *
-     * @param list<array<string, mixed>> $given    all of `yiggle_hive`, per file, the last one wins
+     * @param array<array<string, mixed>> $given   all of `yiggle_hive`, per file, the last one wins
      * @param array<string, mixed>       $defaults
      *
      * @return array<string, Slice> by key

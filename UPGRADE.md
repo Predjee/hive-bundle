@@ -9,7 +9,10 @@ Coming from an earlier version, do the steps of every version in between.
 1. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. It adds twenty-six columns and twenty-two tables, makes the columns with amounts wider,
    and moves the forms a discount code counts in from a list in a column to a table. A code whose forms were all deleted keeps counting nowhere.
    You keep the tables of parts you do not use. They are no longer mapped, so your own code cannot query the entities of a part that is off.
-2. **Run `bin/console yiggle:hive:install` again.** It keeps what you have. It routes messages you did not route yet in
+2. **Run `bin/console yiggle:hive:install` again.** `yiggle/hive-bundle` is now a set of packages, and everything the browser gets is in
+   `yiggle/hive-core`: the installer renames the controllers in `assets/controllers.json` and moves the admin in `assets/admin/package.json` along; run
+   `npm install` there and build the admin again. A path to `vendor/yiggle/hive-bundle/…` in your own files becomes `vendor/yiggle/hive-core/…`, or the
+   package the file belongs to. It keeps what you have. It also routes messages you did not route yet in
    `config/packages/yiggle_hive_messenger.yaml`, and adds the admin to your Sulu build when it is not in there. Then run
    `bin/adminconsole yiggle:hive:grant-rights` for the roles that may see *Revenue and VAT*, which has a permission of its own.
 3. **Your own templates.** `bin/console yiggle:hive:check` names the ones whose original changed:

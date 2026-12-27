@@ -202,12 +202,17 @@ jobs:
           # The compiled controller map is cached against the mtime of controllers.json; written in the same second
           # as an earlier compile, the stale map counts as fresh. A cold cache compiles it from the file as it is.
           bin/console cache:clear
+          # Order picking and the warehouse are switched on later here, as a site can, and get their tables now.
+          bin/console doctrine:migrations:migrate --no-interaction
           bin/console asset-map:compile
           # Without the bundle in the compiled controller map the form runs without its JavaScript, and the specs
           # below fail far from the cause.
           grep -q 'hive-bundle' public/assets/@symfony/stimulus-bundle/controllers-*.js || { echo '::error::the compiled Stimulus controllers do not include the bundle'; cat assets/controllers.json; exit 1; }
           bin/adminconsole yiggle:hive:grant-rights
-          php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
+          # The first request builds the containers, which takes longer than a browser waits for a page.
+          curl -s -o /dev/null --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/en
+          curl -s -o /dev/null http://127.0.0.1:8000/admin/
           # What the journeys wait for, such as the mail to log in, comes from the queue.
           bin/console messenger:consume async --sleep=0.3 -q > ../queue.log 2>&1 &
           cd ../bundle/tests/Browser
@@ -223,6 +228,11 @@ jobs:
           form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT uuid FROM hive_forms WHERE published = 1 AND trashed_at IS NULL LIMIT 1')
           submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM hive_submission WHERE form_uuid = '$form' LIMIT 1")
           ../bundle/tests/Browser/zap-baseline.sh http://127.0.0.1:8000 "$form" "${submission:-00000000-0000-0000-0000-000000000000}"
+
+      - name: What the site logged
+        if: failure()
+        working-directory: project
+        run: grep -rhE '(CRITICAL|ERROR)' var/log var/*/log 2>/dev/null | cut -c1-400 | sort | uniq -c | sort -rn | head -40 || true
 
       - name: Keep the browser report
         if: failure()
