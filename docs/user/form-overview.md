@@ -9,7 +9,7 @@ submissions need `VIEW` on `yiggle.hive.submissions`.
 
 ## What it shows
 
-- **Status:** *Online* or *Draft*, and until when the form is open ("Never closes" without a closing date).
+- **Status:** *Online* or *Draft*, and from and until when the form is open ("Never closes" without a closing date).
 - **Submissions:** how many were completed, against the maximum when there is one. Unfinished payments do not count, so
   *All submissions* can be more.
 - **Latest submissions:** the five newest, with date and status, and a link to all of them. Answers are never shown
@@ -29,6 +29,7 @@ needs attention, the overview says so with a check mark.
 | Things in the steps and fields need a look | The steps contain problems, such as an empty step, a field without a label or a rule pointing to a deleted field. The problems bar on *Steps & fields* lists them. | *Steps & fields* |
 | Nobody receives the mail for your organisation | The mail to your organisation is on, but has no receivers, so nobody hears about new submissions. | *Emails* → *Mail to your organisation*: add a receiver or switch the mail off. |
 | The confirmation goes nowhere | The confirmation to visitors is on, but no question is chosen for their email address. | *Emails* → *Confirmation to visitors*: choose the question, or switch the confirmation off. |
+| The form opens later | Visitors read from when they can fill it in. | *Settings* → *Registering*: change or remove the opening date. |
 | The closing date has passed | Nobody can register any more. | *Settings* → *Registering*: move or remove the closing date. |
 | All places are taken | The maximum number of submissions is reached. | *Settings* → *Registering*: raise or remove the maximum. |
 | Payment is on, but no way of paying is ready | Visitors would be asked to pay without a payment provider to pay with. Only shown to roles that may see the payment settings. | *Payment*: choose an enabled payment provider. |

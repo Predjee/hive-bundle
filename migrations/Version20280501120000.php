@@ -488,6 +488,14 @@ final class Version20280501120000 extends AbstractMigration
                     ]],
             ]);
         }
+        if (! $schema->getTable(self::FORMS)->hasColumn('open_from')) {
+            $to = MigrationSchema::withColumns($to, self::FORMS, [
+                'open_from' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ]);
+        }
         if (! $schema->getTable('hive_shop_fulfilments')->hasColumn('review_asked_at')) {
             $to = MigrationSchema::withColumns($to, 'hive_shop_fulfilments', [
                 'review_asked_at' => [

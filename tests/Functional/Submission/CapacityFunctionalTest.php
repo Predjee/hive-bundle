@@ -31,6 +31,21 @@ final class CapacityFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('You can no longer register for this.', $crawler->filter('[role="status"]')->text());
     }
 
+    public function testAFormThatOpensLaterSaysWhen(): void
+    {
+        $form = new Form('wizard-opens-later');
+        $form->rename('Registration');
+        $form->changeAvailability($form->getAvailabilitySettings()->withOpenFrom(new \DateTimeImmutable('2090-03-01 09:00'))->withClosedMessage('<p>See you next year!</p>'));
+        $this->em->persist($form);
+        $this->em->flush();
+
+        $status = $this->client->request('GET', '/test-wizard/wizard-opens-later')->filter('[role="status"]')->text();
+
+        self::assertStringContainsString('Not open yet', $status);
+        self::assertStringContainsString('2090', $status);
+        self::assertStringNotContainsString('See you next year', $status);
+    }
+
     private function persistForm(string $uuid, ?string $message): void
     {
         $form = new Form($uuid);

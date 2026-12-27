@@ -25,6 +25,8 @@ final class AvailabilitySettings
         private ?string $closedMessage = null,
         #[ORM\Column(name: 'place_per_row_of', type: 'string', length: 255, nullable: true)]
         private ?string $placePerRowOf = null,
+        #[ORM\Column(name: 'open_from', type: 'datetime_immutable', nullable: true)]
+        private ?\DateTimeImmutable $openFrom = null,
     ) {
         $this->maxRegistrations = self::capacity($maxRegistrations);
         $this->placePerRowOf = self::group($placePerRowOf);
@@ -33,6 +35,11 @@ final class AvailabilitySettings
     public function getMaxRegistrations(): ?int
     {
         return $this->maxRegistrations;
+    }
+
+    public function getOpenFrom(): ?\DateTimeImmutable
+    {
+        return $this->openFrom;
     }
 
     public function getOpenUntil(): ?\DateTimeImmutable
@@ -57,6 +64,14 @@ final class AvailabilitySettings
     {
         $clone = clone $this;
         $clone->maxRegistrations = self::capacity($maxRegistrations);
+
+        return $clone;
+    }
+
+    public function withOpenFrom(?\DateTimeImmutable $openFrom): self
+    {
+        $clone = clone $this;
+        $clone->openFrom = $openFrom;
 
         return $clone;
     }

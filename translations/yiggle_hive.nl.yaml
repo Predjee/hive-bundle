@@ -222,6 +222,8 @@ yiggle_hive:
         reference: 'Je bestelnummer:'
         details_title: Details
     capacity:
+      not_open_title: 'Nog niet open'
+      not_open_text: 'Je kunt dit invullen vanaf %date%.'
       closed_title: 'De inschrijving is gesloten'
       closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
       full_title: Volgeboekt

@@ -41,10 +41,12 @@ final readonly class FormPageCacheLifetime
     {
         $lifetime = null;
 
-        $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
-        $secondsLeft = $openUntil !== null ? $openUntil->getTimestamp() - $this->clock->now()->getTimestamp() : 0;
-        if ($secondsLeft > 0) {
-            $lifetime = $secondsLeft;
+        $now = $this->clock->now()->getTimestamp();
+        foreach ([$form->getAvailabilitySettings()->getOpenFrom(), $form->getAvailabilitySettings()->getOpenUntil()] as $moment) {
+            $secondsLeft = $moment === null ? 0 : $moment->getTimestamp() - $now;
+            if ($secondsLeft > 0) {
+                $lifetime = min($lifetime ?? PHP_INT_MAX, $secondsLeft);
+            }
         }
 
         // Places free up when a reservation expires and fill up with every submission; no event marks either.

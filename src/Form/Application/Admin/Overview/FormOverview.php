@@ -30,7 +30,7 @@ final readonly class FormOverview
     }
 
     /**
-     * @return array{status: string, openUntil: string|null, hasSteps: bool, blocks: object, warnings: list<array<string, mixed>>, summaries: object}
+     * @return array{status: string, openFrom: string|null, openUntil: string|null, hasSteps: bool, blocks: object, warnings: list<array<string, mixed>>, summaries: object}
      */
     public function of(FormInterface $form): array
     {
@@ -38,6 +38,7 @@ final readonly class FormOverview
 
         return [
             'status' => $form->isPublished() ? 'online' : 'draft',
+            'openFrom' => $form->getAvailabilitySettings()->getOpenFrom()?->format(\DATE_ATOM),
             'openUntil' => $form->getAvailabilitySettings()->getOpenUntil()?->format(\DATE_ATOM),
             'hasSteps' => $form->formSteps()->ordered() !== [],
             'blocks' => (object) $this->blocks($form),

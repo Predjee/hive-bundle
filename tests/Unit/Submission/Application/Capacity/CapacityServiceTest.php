@@ -47,6 +47,18 @@ final class CapacityServiceTest extends TestCase
         self::assertNull($service->unavailability($this->form));
     }
 
+    public function testAFormOpensByItself(): void
+    {
+        $service = $this->service(new InMemoryCapacityCounter());
+
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenFrom(new \DateTimeImmutable('2026-06-01 12:00:01')));
+        self::assertTrue($service->hasLimits($this->form));
+        self::assertSame(CapacityService::NOT_OPEN, $service->unavailability($this->form));
+
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenFrom(new \DateTimeImmutable('2026-06-01 12:00:00')));
+        self::assertNull($service->unavailability($this->form));
+    }
+
     public function testFormIsFullOnceTheMaximumIsTaken(): void
     {
         $service = $this->service(new InMemoryCapacityCounter([[], []]));

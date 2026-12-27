@@ -170,6 +170,41 @@
                 "types": []
             },
             {
+                "name": "openOnDate",
+                "kind": "field",
+                "label": "yiggle_hive.form.switches.open_on_date",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "openFrom",
+                "kind": "field",
+                "label": "yiggle_hive.form.open_from",
+                "description": "yiggle_hive.form.open_from_info",
+                "colspan": 6,
+                "visibleCondition": "openOnDate == true",
+                "disabledCondition": null,
+                "type": "datetime",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
                 "name": "closeOnDate",
                 "kind": "field",
                 "label": "yiggle_hive.form.switches.close_on_date",

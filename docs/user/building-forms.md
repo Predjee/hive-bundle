@@ -41,7 +41,7 @@ as keeping answers forever or a closing date that has passed. Without edit permi
   online once it has a question. A draft form shows nothing on the website and accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
-- **Registering:** *Limit the number of submissions* and *Close the form on a date*, each a switch that shows its
+- **Registering:** *Limit the number of submissions*, *Open the form on a date* and *Close the form on a date*, each a switch that shows its
   value when you turn it on (the maximum says how many places are taken), and the *Message when full or closed*
   once either is on, see
   [Places and closing date](#places-and-closing-date).
@@ -320,7 +320,8 @@ saved settings.
 
 ## Places and closing date
 
-The closing date and time are those of the [time zone](shop-settings.md#business-details) in the business settings.
+With *Open the form on a date* you put a form online before people can fill it in: until then they read from when they can, and it opens by itself.
+The dates and times are those of the [time zone](shop-settings.md#business-details) in the business settings.
 
 With *Limit the number of submissions* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
 full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"

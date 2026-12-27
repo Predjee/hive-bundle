@@ -20,6 +20,8 @@ use Yiggle\Hive\Submission\Domain\Model\SourcedOptionItems;
  */
 final readonly class CapacityService
 {
+    public const string NOT_OPEN = 'not_open';
+
     public const string CLOSED = 'closed';
 
     public const string FULL = 'full';
@@ -36,7 +38,9 @@ final readonly class CapacityService
 
     public function hasLimits(FormInterface $form): bool
     {
-        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $this->limitsPlaces($form);
+        $availability = $form->getAvailabilitySettings();
+
+        return $availability->getOpenFrom() !== null || $availability->getOpenUntil() !== null || $this->limitsPlaces($form);
     }
 
     public function limitsPlaces(FormInterface $form): bool
@@ -51,11 +55,7 @@ final readonly class CapacityService
      */
     public function unavailability(FormInterface $form, ?string $excludeSubmission = null): ?string
     {
-        if ($this->isClosed($form)) {
-            return self::CLOSED;
-        }
-
-        return $this->formPlacesLeft($form, FormCapacities::of($form), $excludeSubmission) === 0 ? self::FULL : null;
+        return $this->closedNow($form) ?? ($this->formPlacesLeft($form, FormCapacities::of($form), $excludeSubmission) === 0 ? self::FULL : null);
     }
 
     /**
@@ -100,8 +100,9 @@ final readonly class CapacityService
      */
     public function assertAvailable(FormInterface $form, array $answers, ?string $excludeSubmission = null): void
     {
-        if ($this->isClosed($form)) {
-            throw new CapacityExceeded(self::CLOSED);
+        $closed = $this->closedNow($form);
+        if ($closed !== null) {
+            throw new CapacityExceeded($closed);
         }
         $capacities = FormCapacities::of($form);
         $left = $this->formPlacesLeft($form, $capacities, $excludeSubmission);
@@ -227,11 +228,15 @@ final readonly class CapacityService
         return $capacities->count($this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
     }
 
-    private function isClosed(FormInterface $form): bool
+    private function closedNow(FormInterface $form): ?string
     {
-        $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
+        $availability = $form->getAvailabilitySettings();
+        $now = $this->clock->now();
+        if ($availability->getOpenUntil() !== null && $availability->getOpenUntil() < $now) {
+            return self::CLOSED;
+        }
 
-        return $openUntil !== null && $openUntil < $this->clock->now();
+        return $availability->getOpenFrom() !== null && $availability->getOpenFrom() > $now ? self::NOT_OPEN : null;
     }
 
     /**

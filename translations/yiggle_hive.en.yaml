@@ -222,6 +222,8 @@ yiggle_hive:
         reference: 'Your order number:'
         details_title: Details
     capacity:
+      not_open_title: 'Not open yet'
+      not_open_text: 'You can fill this in from %date%.'
       closed_title: 'Registration is closed'
       closed_text: 'You can no longer register for this.'
       full_title: 'Fully booked'

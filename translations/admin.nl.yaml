@@ -69,11 +69,13 @@ yiggle_hive:
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
     switches:
       limit_registrations: 'Het aantal inzendingen beperken'
+      open_on_date: 'Het formulier op een datum openen'
       close_on_date: 'Het formulier op een datum sluiten'
       redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
       send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
     switch_errors:
       maxRegistrations: 'Vul het maximale aantal inzendingen in, of zet "Het aantal inzendingen beperken" uit.'
+      openFrom: 'Kies de datum waarop het formulier opengaat, vóór de datum waarop het sluit, of zet "Het formulier op een datum openen" uit.'
       openUntil: 'Kies de datum waarop het formulier sluit, of zet "Het formulier op een datum sluiten" uit.'
       successLink: 'Kies de pagina waar mensen naartoe gaan, of zet "Mensen na het versturen naar een andere pagina sturen" uit.'
     preview:
@@ -104,6 +106,7 @@ yiggle_hive:
       email: E-mails
     overview:
       status_title: 'Status'
+      opens_on: 'Gaat open op {date}'
       closes_on: 'Open tot {date}'
       never_closes: 'Sluit nooit'
       warnings_title: 'Vraagt je aandacht'
@@ -133,6 +136,7 @@ yiggle_hive:
         step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'
         no_receivers: 'Niemand ontvangt de mail voor je organisatie.'
         no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
+        not_open: 'Het formulier gaat later open: tot die tijd kan niemand het invullen.'
         closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
         over_limit: '{over, plural, one {Er is één plaats te veel bezet} other {Er zijn # plaatsen te veel bezet}}: er zijn er {max}, maar een betaling kwam binnen nadat ze allemaal bezet waren. Zie de inzendingen met Boven het maximum.'
@@ -662,6 +666,8 @@ yiggle_hive:
     place_unit_info: 'Tel iedere persoon in een groep zoals deelnemers, zodat een gezin dat vier wandelaars inschrijft vier plaatsen neemt.'
     place_unit_registration: 'Eén inzending'
     place_unit_row: 'Iedere regel in "%group%"'
+    open_from: 'Open vanaf'
+    open_from_info: 'Tot die tijd lezen bezoekers wanneer ze het kunnen invullen.'
     open_until: 'Open tot'
     closed_message: 'Melding bij vol of gesloten'
     closed_message_info: 'Leeg laten voor de standaardtekst.'

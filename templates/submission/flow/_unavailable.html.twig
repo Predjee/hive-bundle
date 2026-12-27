@@ -2,10 +2,10 @@
 <div class="{{ hive_class('status') }}" role="status">
     <div class="{{ hive_class('status_card') }}">
         {% block unavailable_title %}<{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_title')|trans }}</{{ hive_heading() }}>{% endblock %}
-        {% block unavailable_text %}{% if reason != 'sold_out' and hiveForm.availabilitySettings.closedMessage %}
+        {% block unavailable_text %}{% if reason not in ['sold_out', 'not_open'] and hiveForm.availabilitySettings.closedMessage %}
             <div class="{{ hive_class('status_text') }}">{{ hiveForm.availabilitySettings.closedMessage|sanitize_html('yiggle_hive.admin_html') }}</div>
         {% else %}
-            <p class="{{ hive_class('status_text') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_text')|trans }}</p>
+            <p class="{{ hive_class('status_text') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_text')|trans({ '%date%': reason == 'not_open' ? hiveForm.availabilitySettings.openFrom|hive_datetime(app.locale) : '' }) }}</p>
         {% endif %}{% endblock %}
     </div>
 </div>

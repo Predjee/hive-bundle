@@ -97,11 +97,13 @@ class FormOverview extends React.Component {
 
   renderStatus(data) {
     const online = data.status === 'online';
+    const opensLater = data.openFrom && new Date(data.openFrom) > new Date();
 
     return h(Card, null,
       h(SectionHeader, { title: t('status_title') }),
       h('div', { className: classes.status },
         h(Badge, { tone: online ? 'success' : 'warning' }, translate(online ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft')),
+        opensLater ? h('span', { className: classes.muted }, t('opens_on', { date: interfaceDate(data.openFrom) })) : null,
         h('span', { className: classes.muted }, data.openUntil ? t('closes_on', { date: interfaceDate(data.openUntil) }) : t('never_closes'))));
   }
 

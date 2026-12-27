@@ -15,7 +15,7 @@ use Yiggle\Hive\Shared\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Shared\Application\Time\SiteClock;
 
 /**
- * A maximum, what one place is, a closing date, and the message shown then.
+ * A maximum, what one place is, an opening and a closing date, and the message shown then.
  *
  * @internal
  */
@@ -37,7 +37,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['limitRegistrations', 'maxRegistrations', self::PLACE_UNIT, 'closeOnDate', 'openUntil', 'closedMessage'];
+        return ['limitRegistrations', 'maxRegistrations', self::PLACE_UNIT, 'openOnDate', 'openFrom', 'closeOnDate', 'openUntil', 'closedMessage'];
     }
 
     #[\Override]
@@ -73,6 +73,10 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
             ->help('yiggle_hive.form.place_unit_info')
             ->defaultValue(PlaceUnitValuesProvider::REGISTRATION)
             ->choicesFrom(PlaceUnitValuesProvider::class);
+        $section->switch('openOnDate', 'yiggle_hive.form.switches.open_on_date')->colspan(6);
+        $section->dateTime('openFrom', 'yiggle_hive.form.open_from')->colspan(6)
+            ->visibleWhen('openOnDate')
+            ->help('yiggle_hive.form.open_from_info');
         $section->switch('closeOnDate', 'yiggle_hive.form.switches.close_on_date')->colspan(6);
         $section->dateTime('openUntil', 'yiggle_hive.form.open_until')->colspan(6)
             ->visibleWhen('closeOnDate');
@@ -93,6 +97,8 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
             'limitRegistrations' => $availability->getMaxRegistrations() !== null,
             'maxRegistrations' => $availability->getMaxRegistrations(),
             self::PLACE_UNIT => $availability->getPlacePerRowOf() ?? PlaceUnitValuesProvider::REGISTRATION,
+            'openOnDate' => $availability->getOpenFrom() !== null,
+            'openFrom' => $this->clock->write($availability->getOpenFrom()),
             'closeOnDate' => $availability->getOpenUntil() !== null,
             'openUntil' => $this->clock->write($availability->getOpenUntil()),
             'closedMessage' => $availability->getClosedMessage(),
@@ -105,15 +111,20 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
         $values = new SettingsPayload($payload);
         $current = $form->getAvailabilitySettings();
         $max = $values->has('maxRegistrations') ? $values->int('maxRegistrations') : $current->getMaxRegistrations();
-        $openUntil = $values->has('openUntil') ? $this->dateTime($values->string('openUntil')) : $current->getOpenUntil();
+        $openUntil = $this->moment($values, 'closeOnDate', 'openUntil', $current->getOpenUntil());
+        $openFrom = $this->moment($values, 'openOnDate', 'openFrom', $current->getOpenFrom());
+        if ($openFrom !== null && $openUntil !== null && $openFrom >= $openUntil) {
+            throw new InvalidFormDefinition('The form opens before it closes.', property: 'openFrom');
+        }
 
         $placePerRowOf = $values->has(self::PLACE_UNIT) ? $this->placePerRowOf($form, $values->string(self::PLACE_UNIT)) : $current->getPlacePerRowOf();
 
         $form->changeAvailability(new AvailabilitySettings(
             $values->switched('limitRegistrations', $max !== null && $max > 0 ? $max : null, 'maxRegistrations'),
-            $values->switched('closeOnDate', $openUntil, 'openUntil'),
+            $openUntil,
             $this->closedMessage($values, $current->getClosedMessage()),
             $values->bool('limitRegistrations') === false ? null : $placePerRowOf,
+            $openFrom,
         ));
     }
 
@@ -145,12 +156,17 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
         return trim(strip_tags((string) $message)) === '' ? null : $message;
     }
 
-    private function dateTime(?string $value): ?\DateTimeImmutable
+    private function moment(SettingsPayload $values, string $switch, string $property, ?\DateTimeImmutable $current): ?\DateTimeImmutable
+    {
+        return $values->switched($switch, $values->has($property) ? $this->dateTime($values->string($property), $property) : $current, $property);
+    }
+
+    private function dateTime(?string $value, string $property): ?\DateTimeImmutable
     {
         try {
             return $this->clock->read($value);
         } catch (\InvalidArgumentException) {
-            throw new InvalidFormDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: 'openUntil');
+            throw new InvalidFormDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: $property);
         }
     }
 }

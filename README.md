@@ -48,7 +48,7 @@ changes only come in a major release and are listed in
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **By phone or on paper:** fill in a form or place an order for somebody, and mail them a link to pay.
 - **Submissions:** an inbox with search, filters and history, several handled at once, CSV/Excel export, retention per form and personal data requests.
-- **Places and closing dates:** a maximum number of places and a date after which the form closes.
+- **Places and dates:** a maximum number of places, and dates on which the form opens and closes by itself.
 - **On your clock, in your currency:** every date you enter or read follows the time zone of the business, whatever the server runs in. One setting says
   what you sell in, and amounts and dates read as in the language of the reader.
 - **Webhooks:** signed deliveries with retries and a log per attempt.

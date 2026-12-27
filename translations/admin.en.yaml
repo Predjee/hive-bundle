@@ -69,11 +69,13 @@ yiggle_hive:
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
     switches:
       limit_registrations: 'Limit the number of submissions'
+      open_on_date: 'Open the form on a date'
       close_on_date: 'Close the form on a date'
       redirect_after_sending: 'Send people to another page after sending'
       send_customer_mails: 'Send a confirmation to the person who filled in the form'
     switch_errors:
       maxRegistrations: 'Enter the maximum number of submissions, or turn off "Limit the number of submissions".'
+      openFrom: 'Choose the date the form opens, before the date it closes, or turn off "Open the form on a date".'
       openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
       successLink: 'Choose the page people go to, or turn off "Send people to another page after sending".'
     preview:
@@ -104,6 +106,7 @@ yiggle_hive:
       email: Emails
     overview:
       status_title: 'Status'
+      opens_on: 'Opens on {date}'
       closes_on: 'Open until {date}'
       never_closes: 'Never closes'
       warnings_title: 'Needs your attention'
@@ -133,6 +136,7 @@ yiggle_hive:
         step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
         no_receivers: 'Nobody receives the mail for your organisation.'
         no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
+        not_open: 'The form opens later: until then nobody can fill it in.'
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
         over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the submissions marked Over the limit.'
@@ -168,7 +172,7 @@ yiggle_hive:
         info: 'The name, language and whether visitors can see the form.'
       registering:
         title: 'Registering'
-        info: 'Limit how many people can register and until when.'
+        info: 'Limit how many people can register, and from and until when.'
         closing_passed: 'This date has passed: nobody can register any more.'
       after_sending:
         title: 'After sending'
@@ -662,6 +666,8 @@ yiggle_hive:
     place_unit_info: 'Count every person in a group such as participants, so a family that registers four walkers takes four places.'
     place_unit_registration: 'One submission'
     place_unit_row: 'Every entry in "%group%"'
+    open_from: 'Open from'
+    open_from_info: 'Until then visitors read when they can fill it in.'
     open_until: 'Open until'
     closed_message: 'Message when full or closed'
     closed_message_info: 'Leave empty for the standard text.'
