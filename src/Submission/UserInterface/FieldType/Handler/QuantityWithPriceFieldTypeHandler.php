@@ -60,6 +60,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
 
         return FieldSetting::list(
             FieldSetting::money('price', 'yiggle_hive.form.field.quantity_with_price.price')->colspan(4),
+            FieldSetting::shownPrice(),
             FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(8),
             $quantity('minQuantity', 'min', '0'),
             $quantity('maxQuantity', 'max', '1'),

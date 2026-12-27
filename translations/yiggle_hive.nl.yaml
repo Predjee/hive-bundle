@@ -94,6 +94,8 @@ yiggle_hive:
       vat: btw
       tax: belasting
   form:
+    price_at: '%label% – %price%'
+    price_each: '%label% – %price% per stuk'
     template:
       step:
         contact: 'Je bericht'

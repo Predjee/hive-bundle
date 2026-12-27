@@ -46,7 +46,7 @@ final class FieldMetadataFactoryTest extends TestCase
         $priced = $this->items($handler, withPricePart: true, key: CoreFieldType::CHECKBOX_WITH_PRICE);
         $unpriced = $this->items($handler, withPricePart: false, key: CoreFieldType::CHECKBOX_WITH_PRICE);
 
-        self::assertSame(['price', 'receiptLabel'], array_values(array_diff($priced, $unpriced)));
+        self::assertSame(['price', 'showPrice', 'receiptLabel'], array_values(array_diff($priced, $unpriced)));
     }
 
     /**

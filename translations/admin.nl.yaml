@@ -478,6 +478,7 @@ yiggle_hive:
         cc: CC
         bcc: BCC
     field:
+      show_price: 'Toon de prijs'
       width: Breedte
       name: 'Naam (key)'
       label: Label

@@ -48,6 +48,14 @@ final readonly class FieldSetting
     }
 
     /**
+     * Whether visitors see the price at the question, on for a new one. Named `showPrice`.
+     */
+    public static function shownPrice(): self
+    {
+        return self::toggle('showPrice', 'yiggle_hive.form.field.show_price')->partOf(CoreFieldType::PRICE_PART)->param('default_value', true)->colspan(4);
+    }
+
+    /**
      * A decimal amount shown with the form's currency, never below zero.
      */
     public static function money(string $name, string $title): self
@@ -160,7 +168,7 @@ final readonly class FieldSetting
         return $this->param('step', $value);
     }
 
-    public function param(string $name, string $value): self
+    public function param(string $name, string|bool $value): self
     {
         $params = \is_array($this->config['params'] ?? null) ? $this->config['params'] : [];
         $params[] = [

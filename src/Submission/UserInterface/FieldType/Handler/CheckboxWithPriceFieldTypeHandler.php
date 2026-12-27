@@ -40,6 +40,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     {
         return FieldSetting::list(
             FieldSetting::money('price', 'yiggle_hive.form.field.checkbox_with_price.price')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
+            FieldSetting::shownPrice(),
             FieldSetting::toggle('defaultChecked', 'yiggle_hive.form.field.checkbox_with_price.default_checked')->colspan(4),
             FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
         );

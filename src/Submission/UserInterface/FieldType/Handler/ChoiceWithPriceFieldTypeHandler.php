@@ -63,6 +63,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
                 'radio' => 'yiggle_hive.form.field.choice.presentation_all',
             ])->colspan(4),
             FieldSetting::toggle('multiple', 'yiggle_hive.form.field.choice.multiple')->colspan(4),
+            FieldSetting::shownPrice(),
             FieldSetting::textLine('receiptLabel', 'yiggle_hive.form.field.receipt.label')->partOf(CoreFieldType::PRICE_PART)->colspan(4),
             FieldSetting::block('options', 'yiggle_hive.form.field.choice.options_with_price', [
                 'option' => [

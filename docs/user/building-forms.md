@@ -130,6 +130,9 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 | Hidden value | A value from the page link, or a fixed value, stored without being shown. |
 | What we already know | What the site knows by itself, such as [what is in the cart](shop.md#ask-only-what-this-order-needs) or the group of a customer, for the rules of other questions. Visitors do not see it. Shown when there is something to know. |
 
+A question with a price shows it behind the question or behind each choice. Switch *Show the price* off when your own text already says it; the overview keeps
+showing what somebody chose.
+
 Every field has a label, an optional help text, *Required* and a width. **Prefill via link** gives the field a name for
 the page link: with name `package`, the link `/order?package=gold` fills the field in. Choice fields only accept their
 own option values, numbers must lie within their bounds, and invalid values are ignored. Tick **Visitor may not change a

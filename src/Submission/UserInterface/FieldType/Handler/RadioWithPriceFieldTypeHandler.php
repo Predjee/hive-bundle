@@ -56,6 +56,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler impl
             FieldSetting::textLine('receiptLabelYes', 'yiggle_hive.form.field.receipt.radio.yes_label')->colspan(6),
             FieldSetting::textLine('receiptLabelNo', 'yiggle_hive.form.field.receipt.radio.no_label')->colspan(6),
             FieldSetting::money('price', 'yiggle_hive.form.field.radio_with_price.price_cents')->partOf(CoreFieldType::PRICE_PART)->colspan(6),
+            FieldSetting::shownPrice(),
         );
     }
 

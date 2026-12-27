@@ -94,6 +94,8 @@ yiggle_hive:
       vat: VAT
       tax: tax
   form:
+    price_at: '%label% – %price%'
+    price_each: '%label% – %price% each'
     template:
       step:
         contact: 'Your message'

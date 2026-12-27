@@ -25,6 +25,8 @@ What will be 1.0. What is marked `@api` stays as it is until 2.0.
   later. A group can hold everybody with a tag. Notes are part of what somebody downloads or has erased.
 - **Stop halfway and go on later.** A long form can offer visitors a link by mail to what they filled in so far, for 30 days and on any device. It is sealed with the
   key in that link, so nobody else reads it, editors included.
+- **Prices at the question.** A form says what a choice, an extra or a piece costs where somebody picks it, and not only in the overview. It is on for new questions;
+  switch on *Show the price* for the ones you have.
 - **Gift cards.** Sell or give them; the code on the cart pays what it can, the rest is paid online. A refund puts money back on the card. Add your own money paid
   beforehand with `PrepaidMeansInterface`.
 - **Contacts from a list.** *Contacts > Import* adds people from a CSV file, with tags and their consent. Nobody is added twice, and who is known keeps what is there.

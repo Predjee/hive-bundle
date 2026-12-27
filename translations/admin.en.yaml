@@ -478,6 +478,7 @@ yiggle_hive:
         cc: CC
         bcc: BCC
     field:
+      show_price: 'Show the price'
       width: Width
       name: 'Name (key)'
       label: Label
