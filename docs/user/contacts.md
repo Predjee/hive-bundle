@@ -34,6 +34,18 @@ and on what a form asks.
 - With the first and last name from the form. A contact that exists keeps its name, so a correction of yours stays.
 - Without an email address nobody is linked, as a name does not tell who somebody is.
 
+## Add people from a list
+
+*Contacts > Import* takes a CSV file, such as an export of your mailing tool or a list from Excel.
+
+1. Choose the file. Hive guesses what each column is; correct it, or leave a column out.
+2. Give everybody a tag when you like, such as *Newsletter 2026*, to make a [group](#groups) of them.
+3. Did they agree to mailings? Switch it on and write what they agreed to and where. That is kept as your proof with each of them.
+4. *Add*. Afterwards you read how many were added, how many were known and which lines have no valid email address.
+
+Somebody is known by their email address. A contact that exists keeps its name, address and phone number; only what is empty is filled in. Who withdrew from mailings here
+stays withdrawn, whatever the list says. The file itself is not kept on the site.
+
 ## What customers change themselves
 
 With the [customer account](account.md) on, customers change their own name, main address and main phone number. You see it on the contact, and in Sulu's activity log.

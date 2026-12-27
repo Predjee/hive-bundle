@@ -33,6 +33,8 @@ final class CrmAdminKeys
 
     public const string FOLLOW_UPS_VIEW = 'yiggle_hive.contact_follow_ups';
 
+    public const string IMPORT_VIEW = 'yiggle_hive.contact_import';
+
     public const string GROUPS_VIEW = 'yiggle_hive.contact_groups';
 
     private function __construct()

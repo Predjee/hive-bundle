@@ -7,10 +7,12 @@ import { registerActionDialog } from '../submission/sections/actionDialogs';
 import ChooseContactDialog from './ChooseContactDialog';
 import ContactActivityView from './ContactActivityView';
 import DownloadContactGroupToolbarAction from './DownloadContactGroupToolbarAction';
+import ImportContactsView from './import/ImportContactsView';
 import { toneOf, WHEN_TEXTS } from './noteState';
 
 export function registerCrm() {
   viewRegistry.add('yiggle_hive.contact_activity', ContactActivityView);
+  viewRegistry.add('yiggle_hive.contact_import', ImportContactsView);
   formToolbarActionRegistry.add('yiggle_hive.download_contact_group', DownloadContactGroupToolbarAction);
   describeRecords('hive_contact_groups', (row) => ({ sub: translate('yiggle_hive.crm.group.people.count', { count: row.people }) }));
   describeRecords('hive_contact_follow_ups', (row) => ({ sub: row.person, badges: [{ tone: toneOf(row) ?? 'neutral', text: translate(WHEN_TEXTS[row.when], { date: interfaceDate(row.dueOn) }) }] }));

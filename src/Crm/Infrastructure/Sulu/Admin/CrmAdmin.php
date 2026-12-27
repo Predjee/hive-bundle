@@ -33,6 +33,8 @@ final class CrmAdmin extends Admin
 
     private const int POSITION_FOLLOW_UP = 40;
 
+    private const int POSITION_IMPORT = 50;
+
     /**
      * Between Sulu's *Details* (1024) and *Documents* (2048).
      */
@@ -70,6 +72,12 @@ final class CrmAdmin extends Admin
         $followUp->setPosition(self::POSITION_FOLLOW_UP);
         $followUp->setView(CrmAdminKeys::FOLLOW_UPS_VIEW);
         $navigationItemCollection->get(self::NAVIGATION_CONTACTS)->addChild($followUp);
+        if ($this->canAddPeople()) {
+            $import = new NavigationItem('yiggle_hive.crm.import.navigation');
+            $import->setPosition(self::POSITION_IMPORT);
+            $import->setView(CrmAdminKeys::IMPORT_VIEW);
+            $navigationItemCollection->get(self::NAVIGATION_CONTACTS)->addChild($import);
+        }
     }
 
     #[\Override]
@@ -78,6 +86,9 @@ final class CrmAdmin extends Admin
         if ($this->canSeePeople()) {
             $this->groups->add($viewCollection, $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::EDIT));
             $viewCollection->add(RecordList::opening($this->views, CrmAdminKeys::FOLLOW_UPS_VIEW, '/contact-follow-ups', CrmAdminKeys::RESOURCE_KEY_FOLLOW_UPS, new RecordListTexts('yiggle_hive.crm.note.navigation', 'yiggle_hive.crm.note.nothing_to_do', 'yiggle_hive.crm.note.nothing_to_do_next'), $this->can(PermissionTypes::VIEW) ? CrmAdminKeys::ACTIVITY_VIEW : ContactAdmin::CONTACT_EDIT_FORM_VIEW));
+        }
+        if ($this->canAddPeople()) {
+            $viewCollection->add($this->views->createViewBuilder(CrmAdminKeys::IMPORT_VIEW, '/contact-import', CrmAdminKeys::IMPORT_VIEW));
         }
         if (! $viewCollection->has(ContactAdmin::CONTACT_EDIT_FORM_VIEW) || ! $this->can(PermissionTypes::VIEW)) {
             return;
@@ -95,6 +106,11 @@ final class CrmAdmin extends Admin
     private function canSeePeople(): bool
     {
         return $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+
+    private function canAddPeople(): bool
+    {
+        return $this->securityChecker->hasPermission(ContactAdmin::CONTACT_SECURITY_CONTEXT, PermissionTypes::ADD);
     }
 
     private function can(string $permission): bool

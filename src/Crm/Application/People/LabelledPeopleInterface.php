@@ -18,4 +18,11 @@ interface LabelledPeopleInterface
      * @return list<string> ids of contacts with one of them
      */
     public function withLabel(array $labels): array;
+
+    /**
+     * Beside the labels a contact has. Does nothing for one that is gone.
+     *
+     * @param non-empty-list<string> $labels
+     */
+    public function label(string $contactId, array $labels): void;
 }

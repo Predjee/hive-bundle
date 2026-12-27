@@ -78,7 +78,7 @@ changes only come in a major release and are listed in
   files per country and language, prices per kilo or litre and withdrawing online. No legal advice. See
   [Selling by the rules](https://github.com/Predjee/hive-bundle/blob/main/docs/user/selling-rules.md).
 - **Contacts (optional):** everybody who completes a form is a contact in Sulu, with a tab that shows everything they sent and
-  bought, and *was here 3 times before* on every submission. Colleagues leave notes with a day to follow up, and labels group people. Two contacts of one person are merged, and taken apart again. Organisations are
+  bought, and *was here 3 times before* on every submission. Colleagues leave notes with a day to follow up, and labels group people. A list from elsewhere is imported in a minute. Two contacts of one person are merged, and taken apart again. Organisations are
   filled by their number, and a consent field keeps who may get mailings. *Groups* hold
   who bought a product or has been away for months, always up to date. One button shows or erases everything about
   somebody. Off unless `crm.enabled` is set. See
