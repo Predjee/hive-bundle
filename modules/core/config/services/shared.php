@@ -80,7 +80,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/',
             __DIR__ . '/../../src/Shared/Application/Mail/Message/',
             __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
-            __DIR__ . '/../../src/Shared/Infrastructure/Install/{OwnChoice,InstallPlan}.php',
+            __DIR__ . '/../../src/Shared/Infrastructure/Install/OwnChoice.php',
             __DIR__ . '/../../src/Shared/Application/Admin/Metadata/',
             __DIR__ . '/../../src/Shared/Application/Admin/Settings/',
             __DIR__ . '/../../src/Shared/Application/Admin/MessageHandler/',

@@ -21,12 +21,12 @@ final class HiveSendcloudBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-            ->scalarNode('key')->info('The public key of a Sendcloud API integration, from Settings > Integrations.')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('secret')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('webhook_key')->info('The Webhook Signature Key of the integration; null when it has none, then Sendcloud signs with the secret.')->defaultNull()->end()
-            ->integerNode('sender_address')->info('The id of a sender address in Sendcloud. Null puts the address of the business settings on the label.')->defaultNull()->end()
-            ->integerNode('default_weight')->info('Grams, for a parcel with goods of which the catalogue does not know the weight.')->defaultValue(1000)->min(1)->end()
-            ->arrayNode('carriers')->info('Offer only these on a delivery method, such as [postnl, dhl]; empty for every carrier of your account.')->scalarPrototype()->end()->end()
+                ->scalarNode('key')->info('The public key of a Sendcloud API integration, from Settings > Integrations.')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('secret')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('webhook_key')->info('The Webhook Signature Key of the integration; null when it has none, then Sendcloud signs with the secret.')->defaultNull()->end()
+                ->integerNode('sender_address')->info('The id of a sender address in Sendcloud. Null puts the address of the business settings on the label.')->defaultNull()->end()
+                ->integerNode('default_weight')->info('Grams, for a parcel with goods of which the catalogue does not know the weight.')->defaultValue(1000)->min(1)->end()
+                ->arrayNode('carriers')->info('Offer only these on a delivery method, such as [postnl, dhl]; empty for every carrier of your account.')->scalarPrototype()->end()->end()
             ->end();
     }
 

@@ -5,12 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
-use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\Hive\Processing\Infrastructure\Messenger\WorkerHeartbeat;
-use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
@@ -36,15 +30,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Processing/UserInterface/Controller/Admin/',
         ]);
 
-    $services->alias(MessageQueueInterface::class, MessageQueueInspector::class);
-    $services->alias(WorkerHeartbeatInterface::class, WorkerHeartbeat::class);
-
     if ($config['enable_sulu']) {
         $services->load(
             'Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\',
             '../../src/Processing/UserInterface/Controller/Admin/'
         );
         $services->load('Yiggle\\Hive\\Processing\\Infrastructure\\Sulu\\', '../../src/Processing/Infrastructure/Sulu/');
-        $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     }
 };

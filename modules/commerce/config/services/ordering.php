@@ -7,39 +7,14 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Mail\OrganisationMailboxInterface;
-use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\Business\BusinessMailbox;
-use Yiggle\Hive\Ordering\Application\Business\BusinessProfile;
-use Yiggle\Hive\Ordering\Application\Business\BusinessProfileInterface;
 use Yiggle\Hive\Ordering\Application\Business\BusinessTimeZone;
-use Yiggle\Hive\Ordering\Application\Connection\OrdersElsewhereInterface;
-use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
-use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
-use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
-use Yiggle\Hive\Ordering\Application\OrderLine\OrderLinesInterface;
-use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\PaymentReference\AsPaymentReferenceScheme;
-use Yiggle\Hive\Ordering\Application\Report\SalesFiguresInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderHandoverRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ExtraPaymentQuery;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderHandoverRepository;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrdersElsewhereQuery;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\SalesFiguresQuery;
-use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeOrderLineSource;
-use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\PaymentReferenceSchemeValuesProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\TimeZoneValuesProvider;
-use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
 use Yiggle\Hive\Shared\Application\Time\SiteTimeZoneInterface;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -93,31 +68,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ordering/Application/Admin/Message/',
             __DIR__ . '/../../src/Ordering/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Ordering/Application/Handover/Message/',
-            __DIR__ . '/../../src/Ordering/Application/Report/{CurrencySales,RateTotals,RefundedRates,SalesBasis,SalesPeriod,SalesQuestion}.php',
             __DIR__ . '/../../src/Ordering/Domain/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Maker/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/',
-            __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/ConnectedOrdersPass.php',
-            __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/OrderLineSourceKindsPass.php',
             __DIR__ . '/../../src/Ordering/UserInterface/Controller/Admin/',
         ]);
+    $services->load('Yiggle\\Hive\\Ordering\\Domain\\Repository\\', '../../src/Ordering/Domain/Repository/');
 
-    $services->alias(OrderLinesInterface::class, OrderLineSourceRegistry::class);
-    $services->alias(BusinessProfileInterface::class, BusinessProfile::class);
     $services->alias(OrganisationMailboxInterface::class, BusinessMailbox::class);
-    $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
-    $services->alias(OrderStoreInterface::class, OrderRepository::class);
-    $services->alias(SalesFiguresInterface::class, SalesFiguresQuery::class);
-    $services->alias(OrdersElsewhereInterface::class, OrdersElsewhereQuery::class);
-    $services->alias(OrderHandoverRepositoryInterface::class, OrderHandoverRepository::class);
-    $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
-    $services->alias(ExtraPaymentsInterface::class, ExtraPaymentQuery::class);
-    $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
-    $services->alias(UnpaidOfflineOrdersInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
-    $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
     $services->alias(SiteTimeZoneInterface::class, BusinessTimeZone::class);
-    $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);
 
     if ($config['enable_sulu']) {
         $services->load(
@@ -134,7 +94,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Ordering/Application/Admin/MessageHandler/'
         );
 
-        $services->alias(OrderingActivityLogInterface::class, SuluOrderingActivityLog::class);
         $services->get(PaymentReferenceSchemeValuesProvider::class)->public();
         $services->get(TimeZoneValuesProvider::class)->public();
     }

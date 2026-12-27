@@ -28,14 +28,14 @@ final class HiveWooCommerceBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-            ->scalarNode('url')->info('The address of the WordPress site, with https.')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('key')->info('A REST API key with read and write, from WooCommerce > Settings > Advanced > REST API.')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('secret')->isRequired()->cannotBeEmpty()->end()
-            ->scalarNode('webhook_secret')->info('The secret of the webhooks for changed orders and products; null when there are none.')->defaultNull()->end()
-            ->booleanNode('orders')->info('Whether WooCommerce gets the orders.')->defaultTrue()->end()
-            ->booleanNode('stock')->info('Whether WooCommerce counts the stock.')->defaultTrue()->end()
-            ->booleanNode('prices')->info('Whether WooCommerce sets the prices.')->defaultFalse()->end()
-            ->booleanNode('picking')->info('Whether orders customers place in WooCommerce are picked in Hive.')->defaultFalse()->end()
+                ->scalarNode('url')->info('The address of the WordPress site, with https.')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('key')->info('A REST API key with read and write, from WooCommerce > Settings > Advanced > REST API.')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('secret')->isRequired()->cannotBeEmpty()->end()
+                ->scalarNode('webhook_secret')->info('The secret of the webhooks for changed orders and products; null when there are none.')->defaultNull()->end()
+                ->booleanNode('orders')->info('Whether WooCommerce gets the orders.')->defaultTrue()->end()
+                ->booleanNode('stock')->info('Whether WooCommerce counts the stock.')->defaultTrue()->end()
+                ->booleanNode('prices')->info('Whether WooCommerce sets the prices.')->defaultFalse()->end()
+                ->booleanNode('picking')->info('Whether orders customers place in WooCommerce are picked in Hive.')->defaultFalse()->end()
             ->end();
     }
 

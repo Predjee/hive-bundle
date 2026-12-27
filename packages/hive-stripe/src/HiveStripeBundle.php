@@ -21,8 +21,8 @@ final class HiveStripeBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-            ->scalarNode('key')->info('The secret key of your Stripe account, or a restricted one that may write Checkout Sessions and Refunds and read Charges, Disputes and PaymentIntents. sk_test_ locally, sk_live_ in production.')->isRequired()->end()
-            ->scalarNode('webhook_secret')->info('The signing secret (whsec_…) of the webhook endpoint. Without it a call is taken as a hint only, as the status is always asked at Stripe.')->defaultNull()->end()
+                ->scalarNode('key')->info('The secret key of your Stripe account, or a restricted one that may write Checkout Sessions and Refunds and read Charges, Disputes and PaymentIntents. sk_test_ locally, sk_live_ in production.')->isRequired()->end()
+                ->scalarNode('webhook_secret')->info('The signing secret (whsec_…) of the webhook endpoint. Without it a call is taken as a hint only, as the status is always asked at Stripe.')->defaultNull()->end()
             ->end();
     }
 

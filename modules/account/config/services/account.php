@@ -8,20 +8,12 @@ use Sulu\Bundle\AudienceTargetingBundle\SuluAudienceTargetingBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
-use Yiggle\Hive\Account\Application\Customer\CurrentCustomerInterface;
 use Yiggle\Hive\Account\Application\Customer\CustomerAsBuyer;
 use Yiggle\Hive\Account\Application\Customer\CustomerBuyerGroups;
 use Yiggle\Hive\Account\Application\Customer\MailableCustomers;
-use Yiggle\Hive\Account\Application\Login\LoginMailerInterface;
 use Yiggle\Hive\Account\Application\Login\Message\SendLoginLink;
-use Yiggle\Hive\Account\Domain\Repository\AccountKeyRepositoryInterface;
-use Yiggle\Hive\Account\Domain\Repository\ShownFormsInterface;
-use Yiggle\Hive\Account\Infrastructure\Doctrine\DoctrineAccountKeyRepository;
-use Yiggle\Hive\Account\Infrastructure\Doctrine\DoctrineShownForms;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\ContactGroupRule;
 use Yiggle\Hive\Account\Infrastructure\Sulu\Audience\LoggedInRule;
-use Yiggle\Hive\Account\Infrastructure\Symfony\LoginMailer;
-use Yiggle\Hive\Account\UserInterface\Website\CustomerByCookie;
 use Yiggle\Hive\Account\UserInterface\Website\LoginGuard;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
@@ -44,17 +36,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Account\\', '../../src/Account/')
         ->exclude([
             __DIR__ . '/../../src/Account/Domain/',
-            __DIR__ . '/../../src/Account/Application/Customer/Customer.php',
             __DIR__ . '/../../src/Account/Application/Login/{CleanUpKeys.php,Message,ReturnPath.php}',
-            __DIR__ . '/../../src/Account/Application/Section/AccountPage.php',
             __DIR__ . '/../../src/Account/Infrastructure/{Scheduler,Sulu}/',
             // Interfaces of the shop, which may not be installed.
             __DIR__ . '/../../src/Account/Application/Customer/{CustomerAsBuyer,CustomerBuyerGroups,MailableCustomers}.php',
         ]);
-    $services->alias(AccountKeyRepositoryInterface::class, DoctrineAccountKeyRepository::class);
-    $services->alias(ShownFormsInterface::class, DoctrineShownForms::class);
-    $services->alias(LoginMailerInterface::class, LoginMailer::class);
-    $services->alias(CurrentCustomerInterface::class, CustomerByCookie::class);
+    $services->load('Yiggle\\Hive\\Account\\Domain\\Repository\\', '../../src/Account/Domain/Repository/');
     if (interface_exists(BuyerGroupsInterface::class)) {
         $services->set(BuyerGroupsInterface::class, CustomerBuyerGroups::class);
         $services->set(KnownBuyerInterface::class, CustomerAsBuyer::class);

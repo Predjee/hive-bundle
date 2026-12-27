@@ -10,10 +10,6 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrdersToSendInterface;
 use Yiggle\Hive\Warehouse\Application\Goods\NobodySells;
 use Yiggle\Hive\Warehouse\Application\Goods\WaitingUnitsInterface;
-use Yiggle\Hive\Warehouse\Domain\Repository\GoodsRepositoryInterface;
-use Yiggle\Hive\Warehouse\Domain\Repository\PlaceRepositoryInterface;
-use Yiggle\Hive\Warehouse\Infrastructure\Doctrine\DoctrineGoodsRepository;
-use Yiggle\Hive\Warehouse\Infrastructure\Doctrine\DoctrinePlaceRepository;
 use Yiggle\Hive\Warehouse\Infrastructure\Picking\WarehousePlaces;
 use Yiggle\Hive\Warehouse\Infrastructure\Shop\SoldInTheShop;
 
@@ -40,8 +36,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Warehouse/UserInterface/',
             ]),
         ]);
-    $services->alias(PlaceRepositoryInterface::class, DoctrinePlaceRepository::class);
-    $services->alias(GoodsRepositoryInterface::class, DoctrineGoodsRepository::class);
+    $services->load('Yiggle\\Hive\\Warehouse\\Domain\\Repository\\', '../../src/Warehouse/Domain/Repository/');
     $services->alias(WaitingUnitsInterface::class, NobodySells::class);
     if ($builder->has(ShelfPlacesInterface::class)) {
         $services->load('Yiggle\\Hive\\Warehouse\\Infrastructure\\Picking\\', '../../src/Warehouse/Infrastructure/Picking/');

@@ -7,29 +7,14 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
-use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
-use Yiggle\Hive\Notification\Application\Mail\Branding\SiteBrandingInterface;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendAdminDigest;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
-use Yiggle\Hive\Notification\Application\Mail\Port\MailDocumentsInterface;
-use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
-use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionAdminLinkInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
-use Yiggle\Hive\Notification\Application\Monitoring\DeliveryQueryInterface;
-use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
-use Yiggle\Hive\Notification\Application\Webhook\Port\WebhooksInterface;
-use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
-use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
-use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailDocuments;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
-use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluSubmissionAdminLink;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\LaterMailer;
-use Yiggle\Hive\Notification\Infrastructure\Monitoring\DoctrineDeliveryQuery;
 use Yiggle\Hive\Notification\Infrastructure\Scheduler\AdminDigestTasks;
-use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
@@ -81,12 +66,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Notification/Infrastructure/Webhook/Sulu/',
             __DIR__ . '/../../src/Notification/UserInterface/',
         ]);
+    $services->load('Yiggle\\Hive\\Notification\\Domain\\Repository\\', '../../src/Notification/Domain/Repository/');
 
-    $services->alias(SiteBrandingInterface::class, MailBrandingResolver::class);
     $services->alias(LaterMailerInterface::class, LaterMailer::class);
-    $services->alias(WebhooksInterface::class, WebhookTrigger::class);
-    $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
-    $services->alias(DeliveryQueryInterface::class, DoctrineDeliveryQuery::class);
 
     $services->set(CustomerRecipientResolver::LIMITER, RateLimiterFactory::class)
         ->args([
@@ -114,11 +96,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     );
 
     // Interfaces live in the context service sets, so they are not aliased automatically.
-    $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
-    $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
-    $services->alias(MailDocumentsInterface::class, SuluMailDocuments::class);
     $services->alias(MediaUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
-    $services->alias(SubmissionAdminLinkInterface::class, SuluSubmissionAdminLink::class);
 
     // Sulu reads the choices through an expression in the emails tab metadata, so the service is public.
     $services->get(EmailFieldProvider::class)->public();

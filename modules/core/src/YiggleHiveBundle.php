@@ -63,7 +63,7 @@ final class YiggleHiveBundle extends AbstractBundle
     {
         $options = $definition->rootNode()
             ->validate()
-            ->always(Slices::checked(...))
+                ->always(Slices::checked(...))
             ->end()
             ->info('Yiggle Hive: forms, payments, a catalogue, a shop and contacts, each switched on apart.')
             ->addDefaultsIfNotSet()

@@ -12,38 +12,19 @@ use Yiggle\Hive\Form\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
-use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Application\Privacy\PersonalDataInterface;
 use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
-use Yiggle\Hive\Submission\Domain\Repository\FormDefinitionRecordsInterface;
-use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SavedAnswersRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineSavedAnswersRepository;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\FormDefinitionRecords;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\StoredPersonalData;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionAdminListQuery;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionExportQuery;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
-use Yiggle\Hive\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
 use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
-use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentController;
 use Yiggle\Hive\Submission\UserInterface\Form\SessionAnswers;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
@@ -109,25 +90,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
+    $services->load('Yiggle\\Hive\\Submission\\Domain\\Repository\\', '../../src/Submission/Domain/Repository/');
 
     $services->set('yiggle_hive.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);
 
-    $services->alias(PersonalDataInterface::class, StoredPersonalData::class);
     $services->alias(VisitorAnswersInterface::class, SessionAnswers::class);
     $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
-    $services->alias(SubmissionRepositoryInterface::class, SubmissionRepository::class);
-    $services->alias(FormDefinitionRecordsInterface::class, FormDefinitionRecords::class);
-    $services->alias(SubmissionAdminQueryInterface::class, SubmissionAdminListQuery::class);
-    $services->alias(SubmissionExportSourceInterface::class, SubmissionExportQuery::class);
-    $services->alias(SubmissionAnswerSourceInterface::class, SubmissionRepository::class);
-    $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
-    $services->alias(ReservationRepositoryInterface::class, ReservationRepository::class);
 
     $services->get(ReturnUrlService::class)
         ->arg('$uriSigner', service('yiggle_hive.uri_signer'));
 
-    $services->alias(SavedAnswersRepositoryInterface::class, DoctrineSavedAnswersRepository::class);
     foreach ([
         LaterGuard::PER_VISITOR => 10,
         LaterGuard::PER_ADDRESS => 4,
@@ -152,7 +125,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',
             '../../src/Submission/Application/Admin/MessageHandler/'
         );
-        $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
 
         $services->set(FormPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())

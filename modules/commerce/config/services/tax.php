@@ -9,21 +9,14 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
-use Yiggle\Hive\Tax\Application\Official\OfficialTaxRateSourceInterface;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
-use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxRatePercentages;
 use Yiggle\Hive\Tax\Application\StoredSellerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
-use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
-use Yiggle\Hive\Tax\Infrastructure\Doctrine\TaxRateEntryRepository;
-use Yiggle\Hive\Tax\Infrastructure\Doctrine\TaxRateFindingRepository;
 use Yiggle\Hive\Tax\Infrastructure\EuVat\Vies\ViesVatNumberRegistry;
 use Yiggle\Hive\Tax\Infrastructure\Scheduler\TaxRateCheckTasks;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
-use Yiggle\Hive\Tax\Infrastructure\Tedb\TedbTaxRateSource;
 
 /*
  * Tax context: tax rates, the official rate check, VAT numbers and the tax regimes around the neutral core in
@@ -64,13 +57,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Tax/Infrastructure/Scheduler/TaxRateCheckTasks.php',
             __DIR__ . '/../../src/Tax/Infrastructure/Sulu/',
         ]);
+    $services->load('Yiggle\\Hive\\Tax\\Domain\\Repository\\', '../../src/Tax/Domain/Repository/');
 
-    $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
-    $services->alias(TaxRateFindingRepositoryInterface::class, TaxRateFindingRepository::class);
-    $services->alias(OfficialTaxRateSourceInterface::class, TedbTaxRateSource::class);
     $services->alias(SellerTaxProfileInterface::class, StoredSellerTaxProfile::class);
     $services->alias(TaxRatePercentagesInterface::class, SellerTaxRatePercentages::class);
-    $services->alias(VatNumberRegistryInterface::class, ViesVatNumberRegistry::class);
 
     if ($commerce['tax_rate_check']['enabled'] && interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
         $services->set(TaxRateCheckTasks::class);

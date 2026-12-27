@@ -7,10 +7,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Infrastructure\Scheduler\PurgeUnfinishedUploadsHandler;
 use Yiggle\Hive\Upload\Infrastructure\Scheduler\UnfinishedUploadTasks;
-use Yiggle\Hive\Upload\Infrastructure\Sulu\SuluFileDownloadUrlGenerator;
 
 /*
  * Upload context: storing and serving uploaded files.
@@ -48,6 +46,5 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Upload\\Infrastructure\\Sulu\\', '../../src/Upload/Infrastructure/Sulu/');
-        $services->alias(FileDownloadUrlGeneratorInterface::class, SuluFileDownloadUrlGenerator::class);
     }
 };

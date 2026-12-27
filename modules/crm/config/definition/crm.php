@@ -12,10 +12,10 @@ return static function (NodeBuilder $options): void {
         ->info('Contacts: who sent which submissions and orders, on Sulu\'s own contacts.')
         ->addDefaultsIfNotSet()
         ->children()
-        ->booleanNode('enabled')
-        ->info('True finds or makes a contact for everybody who completes a form with an email address.')
-        ->defaultFalse()
+            ->booleanNode('enabled')
+                ->info('True finds or makes a contact for everybody who completes a form with an email address.')
+                ->defaultFalse()
+            ->end()
         ->end()
-        ->end()
-        ->end();
+    ->end();
 };

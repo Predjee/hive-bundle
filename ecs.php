@@ -36,7 +36,11 @@ return ECSConfig::configure()
         __DIR__ . '/var',
         __DIR__ . '/vendor',
         MethodChainingIndentationFixer::class => [
+            // Configuration trees are laid out by ConfigTreeStyleTest, so their indentation shows what is in what.
+            __DIR__ . '/modules/*/config/definition/*',
+            __DIR__ . '/modules/core/src/Shared/Infrastructure/Symfony/DependencyInjection/Configuration/*',
             __DIR__ . '/modules/core/src/YiggleHiveBundle.php',
+            __DIR__ . '/packages/*/src/*Bundle.php',
         ],
         // Moves the comma after a heredoc argument of an attribute onto a line of its own.
         SpaceAfterCommaHereNowDocFixer::class,

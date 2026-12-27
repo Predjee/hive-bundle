@@ -9,26 +9,11 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
-use Yiggle\Hive\Payment\Application\Admin\Inbox\ChargedBackSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
-use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
-use Yiggle\Hive\Payment\Application\PayAgain;
-use Yiggle\Hive\Payment\Application\PayAgainInterface;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
-use Yiggle\Hive\Payment\Application\PaymentInitiator;
-use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
-use Yiggle\Hive\Payment\Application\PaymentNewsInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
-use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
-use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\Application\Prepaid\PrepaidProvider;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
-use Yiggle\Hive\Payment\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\Hive\Payment\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentController;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
@@ -41,7 +26,6 @@ use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\FixedAmountTaxValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\CurrencyValuesProvider;
-use Yiggle\Hive\Payment\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 
@@ -96,22 +80,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Payment/Infrastructure/Mollie/',
             __DIR__ . '/../../src/Payment/Infrastructure/Sulu/',
         ]);
+    $services->load('Yiggle\\Hive\\Payment\\Domain\\Repository\\', '../../src/Payment/Domain/Repository/');
 
     $services->set(PaymentProviderRegistry::class)->public();
 
-    $services->alias(PaymentNewsInterface::class, PaymentStatusProcessor::class);
-    $services->alias(PayAgainInterface::class, PayAgain::class);
-    $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
     $services->alias(FormPaymentProfileInterface::class, FormPaymentProfile::class);
-    $services->alias(PaymentInitiatorInterface::class, PaymentInitiator::class);
-    $services->alias(PaymentRetryUrlGeneratorInterface::class, PaymentRetryUrlGenerator::class);
-    $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
-    $services->alias(FormPaymentSettingsStoreInterface::class, FormPaymentSettingsRepository::class);
-    $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
-    $services->alias(SubmissionPaymentStoreInterface::class, SubmissionPaymentRepository::class);
-    $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
     $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
-    $services->alias(ChargedBackSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
 
     if ($config['enable_sulu']) {

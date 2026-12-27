@@ -7,20 +7,11 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Dompdf\Dompdf;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\Hive\Invoicing\Application\Admin\InvoiceList\InvoiceListQueryInterface;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceLogoSourceInterface;
-use Yiggle\Hive\Invoicing\Application\Admin\Layout\InvoiceTextLocalesInterface;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Channel\AsEInvoiceChannel;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\ReconcileEInvoiceDeliveries;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Delivery\Message\SendEInvoice;
 use Yiggle\Hive\Invoicing\Application\EInvoice\Peppol\AsPeppolAccessPoint;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinks;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceLinksInterface;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRenderer;
-use Yiggle\Hive\Invoicing\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Invoicing\Application\Invoice\Message\IssueMissedInvoices;
-use Yiggle\Hive\Invoicing\Application\Invoice\OrdersOwedAnInvoiceInterface;
 use Yiggle\Hive\Invoicing\Application\Layout\AsInvoiceBlock;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceBlockRegistry;
 use Yiggle\Hive\Invoicing\Application\Layout\InvoiceLayoutRendererInterface;
@@ -28,21 +19,8 @@ use Yiggle\Hive\Invoicing\Application\Order\InvoiceOrderDocuments;
 use Yiggle\Hive\Invoicing\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Invoicing\Domain\Model\Layout\InvoiceBlockCatalogInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\EInvoiceDeliveryRepositoryInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\FormInvoiceSettingsRepositoryInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceLayoutRepositoryInterface;
-use Yiggle\Hive\Invoicing\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\EInvoiceDeliveryRepository;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\FormInvoiceSettingsRepository;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceLayoutRepository;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceListQuery;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\InvoiceRepository;
-use Yiggle\Hive\Invoicing\Infrastructure\Doctrine\OrdersOwedAnInvoiceQuery;
-use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceLogoSource;
-use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Layout\SuluInvoiceTextLocales;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
 use Yiggle\Hive\Invoicing\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
-use Yiggle\Hive\Invoicing\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\Hive\Invoicing\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Ordering\Application\Order\OrderDocumentsInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
@@ -132,18 +110,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Invoicing/Infrastructure/Scheduler/EInvoiceDeliveryTasks.php',
             ]),
         ]);
+    $services->load('Yiggle\\Hive\\Invoicing\\Domain\\Repository\\', '../../src/Invoicing/Domain/Repository/');
 
-    $services->alias(InvoiceLinksInterface::class, InvoiceLinks::class);
-    $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
-    $services->alias(EInvoiceDeliveryRepositoryInterface::class, EInvoiceDeliveryRepository::class);
-    $services->alias(InvoiceListQueryInterface::class, InvoiceListQuery::class);
-    $services->alias(InvoiceLayoutRepositoryInterface::class, InvoiceLayoutRepository::class);
     $services->alias(InvoiceBlockCatalogInterface::class, InvoiceBlockRegistry::class);
-    $services->alias(FormInvoiceSettingsRepositoryInterface::class, FormInvoiceSettingsRepository::class);
-    $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
-    $services->alias(InvoiceRendererInterface::class, InvoiceRenderer::class);
     $services->alias(InvoiceLayoutRendererInterface::class, HtmlInvoiceRenderer::class);
-    $services->alias(OrdersOwedAnInvoiceInterface::class, OrdersOwedAnInvoiceQuery::class);
     $services->alias(OrderDocumentsInterface::class, InvoiceOrderDocuments::class);
 
     if (! $config['enable_sulu']) {
@@ -182,8 +152,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 'event' => 'postFlush',
             ]);
     }
-    $services->alias(InvoiceLogoSourceInterface::class, SuluInvoiceLogoSource::class);
-    $services->alias(InvoiceTextLocalesInterface::class, SuluInvoiceTextLocales::class);
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
     $services->load(
         'Yiggle\\Hive\\Invoicing\\Application\\Admin\\MessageHandler\\',

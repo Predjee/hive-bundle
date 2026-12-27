@@ -98,6 +98,8 @@ beside it with a path from the file itself, never from the root. What connects a
 `YiggleHiveBundle` and the classes in `modules/core/src/Slice` are the only composition root. A slice names its contexts, its options in
 `config/definition/<slice>.php`, its compiler passes and the slices it needs; the bundle loads `config/services/<context>.php` of every slice
 that is on, each after what it needs, so it can replace an alias. A slice that is off is not loaded, so no other code asks whether it is on.
+An interface with one implementation in its own context is wired by Symfony itself, so `config/services` names only what is a
+choice: an implementation that depends on the configuration, or one for an interface of another context.
 To add something to another slice, look for the interface it offers: fields of a product, a section beside a submission, a part of a mail,
 a figure on *Processing*.
 

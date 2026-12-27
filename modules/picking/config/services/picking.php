@@ -9,12 +9,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Picking\Application\Items\ItemsInterface;
 use Yiggle\Hive\Picking\Application\Items\NoItems;
-use Yiggle\Hive\Picking\Application\Shelf\ShelfPlacesInterface;
-use Yiggle\Hive\Picking\Domain\Repository\PickRoundRepositoryInterface;
-use Yiggle\Hive\Picking\Domain\Repository\ShelfPlaceRepositoryInterface;
 use Yiggle\Hive\Picking\Infrastructure\Catalog\CatalogItems;
-use Yiggle\Hive\Picking\Infrastructure\Doctrine\DoctrinePickRoundRepository;
-use Yiggle\Hive\Picking\Infrastructure\Doctrine\DoctrineShelfPlaceRepository;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Shop\Application\Fulfilment\OrdersToSendInterface;
 
@@ -35,7 +30,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Picking/Domain/',
             __DIR__ . '/../../src/Picking/Application/Admin/',
             __DIR__ . '/../../src/Picking/Application/Cleanup/',
-            __DIR__ . '/../../src/Picking/Application/{Items/Item,Orders/BoxLabel,Orders/Clues,Orders/Destination,Orders/GoodsToPick,Orders/OrderToPick,Orders/OrdersOutOfReach,Orders/PackedBox}.php',
             __DIR__ . '/../../src/Picking/Infrastructure/{Catalog,Shop}/',
             __DIR__ . '/../../src/Picking/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Picking/Infrastructure/Sulu/',
@@ -45,9 +39,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 __DIR__ . '/../../src/Picking/UserInterface/',
             ]),
         ]);
-    $services->alias(PickRoundRepositoryInterface::class, DoctrinePickRoundRepository::class);
-    $services->alias(ShelfPlaceRepositoryInterface::class, DoctrineShelfPlaceRepository::class);
-    $services->alias(ShelfPlacesInterface::class, DoctrineShelfPlaceRepository::class);
+    $services->load('Yiggle\\Hive\\Picking\\Domain\\Repository\\', '../../src/Picking/Domain/Repository/');
     $services->alias(ItemsInterface::class, NoItems::class);
     if ($builder->has(ProductDirectoryInterface::class)) {
         $services->load('Yiggle\\Hive\\Picking\\Infrastructure\\Catalog\\', '../../src/Picking/Infrastructure/Catalog/');

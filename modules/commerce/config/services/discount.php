@@ -6,18 +6,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Yiggle\Hive\Discount\Application\Admin\DiscountActivityLogInterface;
-use Yiggle\Hive\Discount\Application\Admin\DiscountListQueryInterface;
-use Yiggle\Hive\Discount\Application\DiscountHolderInterface;
-use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
-use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountCodeRepository;
-use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
-use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountListQuery;
-use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\SuluDiscountActivityLog;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
-use Yiggle\Hive\Discount\UserInterface\SessionDiscountHolder;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
@@ -50,11 +40,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Discount/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Discount/UserInterface/Controller/Admin/',
         ]);
-
-    $services->alias(DiscountCodeRepositoryInterface::class, DiscountCodeRepository::class);
-    $services->alias(DiscountCodeSeriesRepositoryInterface::class, DiscountCodeSeriesRepository::class);
-    $services->alias(DiscountListQueryInterface::class, DiscountListQuery::class);
-    $services->alias(DiscountHolderInterface::class, SessionDiscountHolder::class);
+    $services->load('Yiggle\\Hive\\Discount\\Domain\\Repository\\', '../../src/Discount/Domain/Repository/');
 
     $services->set(DiscountCodeCheck::LIMITER, RateLimiterFactory::class)
         ->args([
@@ -75,6 +61,5 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         '../../src/Discount/Application/Admin/MessageHandler/'
     );
 
-    $services->alias(DiscountActivityLogInterface::class, SuluDiscountActivityLog::class);
     $services->set(DiscountFormAccess::class);
 };
