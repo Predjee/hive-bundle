@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineGoods;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
@@ -56,7 +57,7 @@ final class OrderReceipt
         return new ReceiptLine(
             $first->getLabel(),
             array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getGrossMinor(), $lines)),
-            context: new ReceiptLineContext(description: $first->getDescription(), groupKey: $first->getGroupKey(), groupTitle: $first->getGroupTitle(), itemTitle: $first->getItemTitle(), articleNumber: $first->getArticleNumber(), customerText: $first->getCustomerText()),
+            context: new ReceiptLineContext(description: $first->getDescription(), groupKey: $first->getGroupKey(), groupTitle: $first->getGroupTitle(), itemTitle: $first->getItemTitle(), goods: new ReceiptLineGoods($first->getArticleNumber(), $first->getCustomerText(), $first->getContents())),
             vatParts: $vatParts,
             unit: new ReceiptLineUnit(quantity: $discount ? 1 : $first->getQuantity(), minor: $discount ? null : $first->getUnitPriceMinor(), includesVat: $first->isUnitPriceIncludingTax()),
             origin: new ReceiptLineOrigin(sourceField: $first->getSourceField(), sourceKey: $first->getSourceKey(), sourceOption: $discount ? null : $first->getSourceOption(), discountCode: $discount ? $first->getSourceOption() : null, itemReference: $first->getItemReference()),

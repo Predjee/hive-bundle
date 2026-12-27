@@ -43,6 +43,11 @@ interface OrderLineInterface
      */
     public function getCustomerText(): ?string;
 
+    /**
+     * What is in it when it is a set, one part on each line; the description says it too.
+     */
+    public function getContents(): ?string;
+
     public function getQuantity(): int;
 
     /**

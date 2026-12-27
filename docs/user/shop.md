@@ -176,6 +176,18 @@ new one. Without payment there is nothing to download, and after a full refund n
 
 The file never shows on the website, and its address in the media library stops working for visitors. Do not use the same file as a free download somewhere else.
 
+## Sell products as a set
+
+A gift box, or a kit with everything for a job, is a product with a price of its own. At *In this set* you add what is in it: search by name or article number and say how
+many. For a small and a large box, make two variants, each with its own contents.
+
+- There are as many sets as the parts are enough for, so you count only the parts. Selling a set takes its parts from the stock, and a refund puts them back.
+- The page of the set shows what is in it, and what that costs separately when it is more.
+- The order, the mails and the packing slip say what is in it, as it was when the order was placed.
+- Something you sell only in sets stays in the catalogue without a price of its own.
+
+In a file, the column `set_parts` holds the parts as `2 x MUG-BLUE; 1 x TEA-GREEN`.
+
 ## Something made for the customer
 
 For a name on a mug or a message on a card, open the product, go to *Price* and fill in *What should the customer write?*, such as *Name to engrave*, in each language of

@@ -408,6 +408,8 @@ yiggle_hive:
     total: Totaal
     reference: Referentie
   catalog:
+    set:
+      title: 'In deze set'
     order: 'Bestellen'
     filter: 'Filteren'
     filter_and_sort: 'Filteren en sorteren'
@@ -474,6 +476,7 @@ yiggle_hive:
     tax_excluded: 'excl. btw'
     choose_first: 'Kies hierboven een uitvoering om te bestellen.'
   shop:
+    bought_separately: 'Los gekocht {price}. Je bespaart {saved}.'
     bought_together: 'Vaak samen gekocht'
     gift_card:
       summary: 'Betaal met een cadeaubon'

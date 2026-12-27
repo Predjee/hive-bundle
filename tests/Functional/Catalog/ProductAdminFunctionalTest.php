@@ -221,7 +221,7 @@ final class ProductAdminFunctionalTest extends CatalogFunctionalTestCase
         self::assertSame(['variantMaker', 'variants'], array_keys($variants->getItems()));
         $block = $variants->getItems()['variants'];
         self::assertInstanceOf(FieldMetadata::class, $block);
-        self::assertSame(['sku', 'stock', 'enabled', 'testShelf', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
+        self::assertSame(['sku', 'stock', 'enabled', 'testShelf', 'setParts', 'value_size', 'value_age__from', 'value_age__to'], array_keys($block->getTypes()['variant']->getItems()));
         $columns = $block->getOptions()['columns']->getValue();
         self::assertIsArray($columns);
         self::assertSame(['testShelf'], array_map(static fn (OptionMetadata $column): string => (string) $column->getName(), $columns), 'The table has a column for it.');

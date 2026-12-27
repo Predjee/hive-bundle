@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Catalog\Infrastructure\Check;
 
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedStockInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
-use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 use Yiggle\Hive\Catalog\Application\Stock\StockUse;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
@@ -29,10 +29,10 @@ final readonly class StockElsewhereCheck implements SetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        if (! $this->use->shown || ($this->stock instanceof StockProxy && $this->stock->hasConnections())) {
+        if (! $this->use->shown || ($this->stock instanceof SetStock && $this->stock->hasConnections())) {
             return [];
         }
-        $own = $this->stock instanceof StockProxy;
+        $own = $this->stock instanceof SetStock;
 
         return match (true) {
             $own === $this->use->entered => [],

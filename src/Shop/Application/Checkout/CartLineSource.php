@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Shop\Application\Checkout;
 
+use Yiggle\Hive\Catalog\Application\Set\SetContent;
+use Yiggle\Hive\Catalog\Application\Set\SetContentsInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocaleInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AnsweredOrderLinesInterface;
@@ -41,6 +43,7 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
         private ItemTerms $terms,
         private FormLocaleInterface $locale,
         private ChosenDelivery $delivery,
+        private SetContentsInterface $sets,
     ) {
     }
 
@@ -63,15 +66,17 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
     public function linesWith(FormInterface $form, array $answers): array
     {
         $isCollected = $this->delivery->in($form, $answers)?->getWay() === DeliveryWay::PickUp;
-        $cart = $this->carts->of($this->current->token(), $this->current->locale() ?? $this->locale->of($form));
+        $locale = $this->current->locale() ?? $this->locale->of($form);
+        $cart = $this->carts->of($this->current->token(), $locale);
         $terms = $this->terms->of(array_values(array_filter(array_map(static fn (CartLineView $line): ?SellableItem => $line->item, $cart->lines))));
         $includesTax = $this->terms->pricesIncludeTax();
+        $contents = $this->sets->contents(array_map(static fn (CartLineView $line): string => $line->itemId, $cart->lines), $locale);
         $lines = [];
         foreach ($cart->lines as $line) {
             if ($line->item !== null && $line->isForSale()) {
                 $sold = $terms[$line->itemId];
                 $supply = $isCollected && $sold->needsShipping() ? SupplyKind::GoodsCollected : $sold->supplyKind;
-                array_push($lines, ...self::ordered($line, $line->item, static fn (Money $price): SourcePrice => new SourcePrice($price->minor, $sold->taxCategory, $price->currency, $supply, $includesTax, $line->item->usual()->minor)));
+                array_push($lines, ...self::ordered($line, $line->item, array_map(static fn (SetContent $part): string => $part->text(), $contents[$line->itemId] ?? []), static fn (Money $price): SourcePrice => new SourcePrice($price->minor, $sold->taxCategory, $price->currency, $supply, $includesTax, $line->item->usual()->minor)));
             }
         }
 
@@ -79,11 +84,12 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
     }
 
     /**
+     * @param list<string>                 $contents of a set
      * @param \Closure(Money): SourcePrice $priced
      *
      * @return list<SourceLine>
      */
-    private static function ordered(CartLineView $line, SellableItem $item, \Closure $priced): array
+    private static function ordered(CartLineView $line, SellableItem $item, array $contents, \Closure $priced): array
     {
         $texts = $line->texts->lines();
         $lines = [];
@@ -94,8 +100,8 @@ final readonly class CartLineSource implements AnsweredOrderLinesInterface, Taxe
                 quantity: $piece->units,
                 price: $priced($piece->price),
                 itemReference: ShopAvailability::reference($line->itemId)->value,
-                description: mb_strcut(implode(' · ', array_filter([$item->shown->sku(), $piece->name, ...$written])), 0, SourceLine::MAX_DESCRIPTION_LENGTH),
-                goods: new SourceGoods($item->shown->sku(), $written === [] ? null : implode("\n", $written)),
+                description: mb_strcut(implode(' · ', array_filter([$item->shown->sku(), $piece->name, ...$written, implode(', ', $contents)])), 0, SourceLine::MAX_DESCRIPTION_LENGTH),
+                goods: new SourceGoods($item->shown->sku(), $written === [] ? null : implode("\n", $written), $contents === [] ? null : implode("\n", $contents)),
             );
         }
 

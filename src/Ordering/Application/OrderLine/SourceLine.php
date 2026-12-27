@@ -39,6 +39,8 @@ final readonly class SourceLine
 
     public ?string $customerText;
 
+    public ?string $contents;
+
     public function __construct(
         public string $label,
         public int $quantity = 1,
@@ -51,11 +53,8 @@ final readonly class SourceLine
         if ($itemReference !== null) {
             self::assertText($itemReference, 'item reference');
         }
-        if ($goods->articleNumber !== null) {
-            self::assertText($goods->articleNumber, 'article number');
-        }
         self::assertLines($description, 'description', self::MAX_DESCRIPTION_LENGTH);
-        self::assertLines($goods->customerText, 'customer text', self::MAX_CUSTOMER_TEXT_LENGTH);
+        self::assertGoods($goods);
         if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
             throw new \InvalidArgumentException(\sprintf('A line\'s quantity is 1 to %d.', self::MAX_QUANTITY));
         }
@@ -66,12 +65,22 @@ final readonly class SourceLine
         $this->includesTax = $price->includesTax;
         $this->articleNumber = $goods->articleNumber;
         $this->customerText = $goods->customerText;
+        $this->contents = $goods->contents;
         $this->usualMinor = $price->usualMinor;
     }
 
     public function totalMinor(): int
     {
         return $this->quantity * $this->unitMinor;
+    }
+
+    private static function assertGoods(SourceGoods $goods): void
+    {
+        if ($goods->articleNumber !== null) {
+            self::assertText($goods->articleNumber, 'article number');
+        }
+        self::assertLines($goods->customerText, 'customer text', self::MAX_CUSTOMER_TEXT_LENGTH);
+        self::assertLines($goods->contents, 'contents', self::MAX_CUSTOMER_TEXT_LENGTH);
     }
 
     private static function assertLines(?string $text, string $name, int $length): void

@@ -22,6 +22,7 @@
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptInterface",
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptLine",
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptLineContext",
+        "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptLineGoods",
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptLineOrigin",
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\ReceiptLineUnit",
         "Yiggle\\Hive\\Form\\Domain\\Receipt\\UnmetDiscountMinimum",

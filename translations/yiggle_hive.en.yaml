@@ -408,6 +408,8 @@ yiggle_hive:
     total: Total
     reference: Reference
   catalog:
+    set:
+      title: 'In this set'
     order: 'Order'
     filter: 'Filter'
     filter_and_sort: 'Filter and sort'
@@ -474,6 +476,7 @@ yiggle_hive:
     tax_excluded: 'excl. VAT'
     choose_first: 'Choose an option above to order.'
   shop:
+    bought_separately: 'Bought separately {price}. You save {saved}.'
     bought_together: 'Often bought together'
     gift_card:
       summary: 'Pay with a gift card'

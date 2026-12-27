@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineContext;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineGoods;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineOrigin;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLineUnit;
 use Yiggle\Hive\Payment\Domain\Model\FixedAmount;
@@ -122,7 +123,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 ], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                     $line->label,
                     $amount->grossMinor,
-                    context: new ReceiptLineContext(description: $line->description, articleNumber: $line->articleNumber, customerText: $line->customerText),
+                    context: new ReceiptLineContext(description: $line->description, goods: new ReceiptLineGoods($line->articleNumber, $line->customerText, $line->contents)),
                     vatParts: $amount->vatParts,
                     unit: new ReceiptLineUnit(quantity: $line->quantity, minor: $amount->unitMinor ?? $line->unitMinor, includesVat: $amount->includesVat, lineInsteadMinor: $amount->likewise($line->usualMinor === null ? null : $line->quantity * $line->usualMinor)),
                     origin: new ReceiptLineOrigin(sourceKey: self::LINE_SOURCE_PREFIX . $key, itemReference: $line->itemReference),

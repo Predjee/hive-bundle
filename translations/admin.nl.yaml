@@ -1059,6 +1059,16 @@ yiggle_hive:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   catalog:
+    set:
+      parts: 'In deze set'
+      parts_info: 'Is dit een cadeaupakket, of een pakket met alles voor een klus? Voeg de producten toe die erin zitten, met hoeveel. De set heeft een eigen prijs, en de voorraad volgt uit de onderdelen. Laat leeg bij elk ander product.'
+      search: 'Zoek een product om erin te doen'
+      found: 'Gevonden'
+      none: 'Niets gevonden'
+      units_of: 'Hoeveel van {name}'
+      remove: '{name} eruit halen'
+      unknown: 'Er is geen product met artikelnummer "{sku}".'
+      nested: '{sku} is een set, of zit in een set. In een set zitten producten, geen andere sets.'
     channel:
       title: 'Waar het te zien is'
       shown_on: 'Websites'

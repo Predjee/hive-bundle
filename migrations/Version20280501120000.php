@@ -487,6 +487,32 @@ final class Version20280501120000 extends AbstractMigration
                 'hive_shop_wishes_once' => ['owner', 'product_id', 'item_id'],
             ],
         ],
+        'hive_catalog_set_parts' => [
+            'columns' => [
+                'set_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'part_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'product_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'units' => [Types::INTEGER, []],
+                'position' => [Types::INTEGER, []],
+            ],
+            'primary' => ['set_id', 'part_id'],
+            'indexes' => [
+                'hive_catalog_set_parts_part' => ['part_id'],
+                'idx_386fddc64584665a' => ['product_id'],
+            ],
+            'foreignKeys' => [
+                'fk_386fddc64584665a' => ['product_id', 'hive_catalog_products', 'id', 'CASCADE'],
+            ],
+        ],
         'hive_crm_contact_notes' => [
             'columns' => [
                 'id' => [
@@ -603,6 +629,10 @@ final class Version20280501120000 extends AbstractMigration
         if (! $schema->getTable('hive_order_lines')->hasColumn('customer_text')) {
             $to = MigrationSchema::withColumns($to, 'hive_order_lines', [
                 'customer_text' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+                'contents' => [
                     Types::TEXT, [
                         'notnull' => false,
                     ]],

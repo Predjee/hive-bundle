@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetStock;
 use Yiggle\Hive\Catalog\Application\Stock\CatalogStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
 use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
@@ -19,7 +21,7 @@ final class StockElsewhereCheckTest extends TestCase
 {
     public function testTheStockThatIsFilledInIsTheOneThatIsRead(): void
     {
-        $own = new StockProxy(new \ReflectionClass(CatalogStock::class)->newLazyGhost(static fn (): null => null), self::createStub(ProductDirectoryInterface::class), new LockFactory(new InMemoryStore()));
+        $own = new SetStock(new StockProxy(new \ReflectionClass(CatalogStock::class)->newLazyGhost(static fn (): null => null), self::createStub(ProductDirectoryInterface::class), new LockFactory(new InMemoryStore())), self::createStub(SetPartsInterface::class));
         $elsewhere = new InMemoryStock([]);
 
         self::assertSame([], $this->messages($own, true));

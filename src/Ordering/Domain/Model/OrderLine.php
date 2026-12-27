@@ -157,6 +157,12 @@ final class OrderLine implements OrderLineInterface
         return $this->origin->customerText;
     }
 
+    #[\Override]
+    public function getContents(): ?string
+    {
+        return $this->origin->contents;
+    }
+
     public function getQuantity(): int
     {
         return $this->amounts->quantity;

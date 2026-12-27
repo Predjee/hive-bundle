@@ -1059,6 +1059,16 @@ yiggle_hive:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   catalog:
+    set:
+      parts: 'In this set'
+      parts_info: 'Is this a gift box, or a kit with everything for a job? Add the products that are in it, with how many. The set has its own price, and its stock follows from its parts. Leave empty for any other product.'
+      search: 'Find a product to put in'
+      found: 'Found'
+      none: 'Nothing found'
+      units_of: 'How many of {name}'
+      remove: 'Take {name} out'
+      unknown: 'There is no product with the article number "{sku}".'
+      nested: '{sku} is a set, or is in one. A set holds products, not other sets.'
     channel:
       title: 'Where it is shown'
       shown_on: 'Websites'

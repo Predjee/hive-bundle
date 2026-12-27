@@ -16,6 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Catalog\Application\Admin\CatalogAdminKeys;
 use Yiggle\Hive\Catalog\Application\Admin\ProductFormData;
 use Yiggle\Hive\Catalog\Application\Product\CompletenessCalculator;
+use Yiggle\Hive\Catalog\Application\Set\SetFields;
 use Yiggle\Hive\Catalog\Domain\Model\Attribute;
 use Yiggle\Hive\Catalog\Domain\Model\AttributeGroup;
 use Yiggle\Hive\Catalog\Domain\Model\ProductLevel;
@@ -132,9 +133,21 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
             $this->field('sku', 'text_line', $variants ? 'model_number' : 'sku', $locale, 6),
             ...($variants ? [] : [$this->stock($locale)]),
             $this->field('enabled', 'checkbox', 'enabled', $locale, $variants ? 6 : 3),
-            ...$this->extensions->itemFields($locale),
+            ...($variants ? self::withoutSets($this->extensions->itemFields($locale)) : $this->extensions->itemFields($locale)),
             $this->field('categories', CatalogAdminKeys::CATEGORY_PICKER, 'categories', $locale, 12),
         ];
+    }
+
+    /**
+     * What is in a set belongs to what is sold, so to the variants, and takes more room than a cell of their table.
+     *
+     * @param list<FieldMetadata> $fields
+     *
+     * @return list<FieldMetadata>
+     */
+    private static function withoutSets(array $fields): array
+    {
+        return array_values(array_filter($fields, static fn (FieldMetadata $field): bool => $field->getName() !== SetFields::PARTS));
     }
 
     /**
@@ -159,7 +172,7 @@ final readonly class ProductFormMetadataLoader implements FormMetadataLoaderInte
         $variants->setDefaultType(CatalogAdminKeys::VARIANT_BLOCK);
         $variants->addType($this->variantBlock($type, $added, $locale));
         $variants->addOption(self::fieldNames('axes', array_map(static fn (ProductTypeAttribute $axis): string => ProductFormData::field($axis->getAttribute()->getCode()->value), $type->getAxes())));
-        $variants->addOption(self::fieldNames('columns', array_map(static fn (FieldMetadata $field): string => $field->getName(), $added)));
+        $variants->addOption(self::fieldNames('columns', array_map(static fn (FieldMetadata $field): string => $field->getName(), self::withoutSets($added))));
         $addButton = new OptionMetadata();
         $addButton->setName('add_button_text');
         $addButton->setTitle($this->trans('add_variant', $locale), $locale);

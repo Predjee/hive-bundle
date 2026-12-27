@@ -1,0 +1,47 @@
+@import '../../shared/ui/tokens.scss';
+
+.set {
+    display: grid;
+    gap: $space-s;
+}
+
+.parts,
+.found {
+    display: grid;
+    gap: $space-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.parts li {
+    display: flex;
+    gap: $space-s;
+    align-items: center;
+}
+
+.units {
+    flex: 0 0 80px;
+    width: 80px;
+}
+
+.name {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.set small {
+    display: block;
+    color: $color-muted;
+}
+
+.found button {
+    width: 100%;
+    padding: $space-xs $space-s;
+    border: 0;
+    border-radius: $radius-card;
+    background: $color-canvas;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}

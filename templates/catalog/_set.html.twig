@@ -1,0 +1,17 @@
+{#- What is in a set, on its page. Takes `sets`, each with its `name` (of the variant, else empty) and its `contents` (SetContents). -#}
+<section class="{{ hive_class('catalog_set') }}">
+    {% block set_title %}<h2 class="{{ hive_class('catalog_linked_title') }}">{{ 'yiggle_hive.catalog.set.title'|trans({}, 'yiggle_hive') }}</h2>{% endblock %}
+    {% for set in sets %}
+        {% block set_name %}{% if set.name %}<h3 class="{{ hive_class('catalog_set_name') }}">{{ set.name }}</h3>{% endif %}{% endblock %}
+        <ul class="{{ hive_class('catalog_set_parts') }}">
+            {% for part in set.contents %}
+                {% set url = part.product.isShown ? hive_product_url(part.product.id) : null %}
+                {% set picture = hive_product_thumbnail(part.shown) ?? hive_product_thumbnail(part.product) %}
+                {% block set_part %}<li>
+                    <span class="{{ hive_class('catalog_set_picture', hive_class('catalog_card_picture', picture ? '' : 'is-empty')) }}">{% if picture %}<img src="{{ picture }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% endif %}</span>
+                    <span>{% if part.units > 1 %}{{ part.units }} × {% endif %}{% if url %}<a href="{{ url }}{{ part.shown.isVariant ? '?variant=' ~ part.shown.itemId|url_encode : '' }}">{{ part.name }}</a>{% else %}{{ part.name }}{% endif %}</span>
+                </li>{% endblock %}
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</section>

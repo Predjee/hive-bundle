@@ -14,8 +14,8 @@ use Yiggle\Hive\Catalog\Application\Connection\ConnectedShopInterface;
 use Yiggle\Hive\Catalog\Application\Connection\ConnectedStockInterface;
 use Yiggle\Hive\Catalog\Application\Feed\NothingUnseen;
 use Yiggle\Hive\Catalog\Application\Feed\UnseenSalesInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetStock;
 use Yiggle\Hive\Catalog\Application\Stock\StockInterface;
-use Yiggle\Hive\Catalog\Application\Stock\StockProxy;
 
 /**
  * A catalogue that only shows products has no prices and no stock. Both come with whatever sells: the bundle's own shop, seen
@@ -64,6 +64,6 @@ final readonly class WhatIsSoldPass implements CompilerPassInterface
     private function isCountedElsewhere(ContainerBuilder $container): bool
     {
         return $container->findTaggedServiceIds(ConnectedStockInterface::class) !== []
-            || (string) $container->getAlias(StockInterface::class) !== StockProxy::class;
+            || (string) $container->getAlias(StockInterface::class) !== SetStock::class;
     }
 }

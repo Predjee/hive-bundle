@@ -7,9 +7,11 @@ namespace Yiggle\Hive\Tests\Unit\Shop\Application;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shop\Application\Stock\LaterDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
+use Yiggle\Hive\Shop\Application\Stock\UnitsLeft;
 use Yiggle\Hive\Shop\Domain\Repository\TermsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\ItemUnavailable;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
@@ -38,7 +40,7 @@ final class ShopAvailabilityTest extends TestCase
         $form = new Form('checkout');
         $submissions = self::createStub(SubmissionRepositoryInterface::class);
         $submissions->method('findByUuid')->willReturnCallback(static fn (string $uuid): Submission => new Submission($form, $uuid));
-        $this->availability = new ShopAvailability($this->stock, $this->reservations, $submissions, $this->clock, new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class)));
+        $this->availability = new ShopAvailability($this->stock, $this->reservations, $submissions, $this->clock, new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class)), new UnitsLeft($this->stock, $this->reservations, self::noSets(), $this->clock));
     }
 
     public function testAHoldLeavesTheStockAndCountsForOthersUntilItLapses(): void
@@ -118,5 +120,13 @@ final class ShopAvailabilityTest extends TestCase
     private function shirt(): ItemReference
     {
         return ShopAvailability::reference('shirt');
+    }
+
+    private static function noSets(): SetPartsInterface
+    {
+        $sets = self::createStub(SetPartsInterface::class);
+        $sets->method('withParts')->willReturnArgument(0);
+
+        return $sets;
     }
 }

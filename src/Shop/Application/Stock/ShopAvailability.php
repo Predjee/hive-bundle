@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
  */
 final readonly class ShopAvailability implements ReleasesUnitsInterface
 {
-    private const string PREFIX = 'shop:';
+    public const string PREFIX = 'shop:';
 
     public function __construct(
         private StockInterface $stock,
@@ -32,6 +32,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
         private SubmissionRepositoryInterface $submissions,
         private ClockInterface $clock,
         private LaterDelivery $later,
+        private UnitsLeft $units,
     ) {
     }
 
@@ -57,9 +58,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
     #[\Override]
     public function left(ItemReference $item): ?int
     {
-        $onHand = $this->stock->onHand(self::ownId($item));
-
-        return $onHand === null || $this->later->daysOf(self::ownId($item)) !== null ? null : max(0, $onHand - ($this->reservations->waitingByItem($item->value, $this->clock->now())[$item->value] ?? 0));
+        return $this->later->daysOf(self::ownId($item)) !== null ? null : $this->units->of([self::ownId($item)])[self::ownId($item)] ?? null;
     }
 
     /**
@@ -70,18 +69,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
      */
     public function leftOf(array $itemIds, ?string $ownOrder = null): array
     {
-        $now = $this->clock->now();
-        $onHand = $this->stock->onHandOf($itemIds);
-        $waiting = $onHand === [] ? [] : $this->reservations->waitingByItem(self::PREFIX, $now);
-        foreach ($waiting === [] || $ownOrder === null ? [] : $this->reservations->forSubmission($ownOrder, self::PREFIX) as $own) {
-            $waiting[$own->getItem()->value] = ($waiting[$own->getItem()->value] ?? 0) - ($own->isWaitingAt($now) ? $own->getQuantity() : 0);
-        }
-        $left = [];
-        foreach ($onHand as $itemId => $units) {
-            $left[$itemId] = max(0, $units - ($waiting[self::PREFIX . $itemId] ?? 0));
-        }
-
-        return $left;
+        return $this->units->of($itemIds, $ownOrder);
     }
 
     #[\Override]
@@ -166,7 +154,7 @@ final readonly class ShopAvailability implements ReleasesUnitsInterface
 
     private function leftFor(ItemReference $item, string $submissionUuid, ?int $onHand): ?int
     {
-        return $onHand === null ? null : max(0, $onHand - $this->reservations->waitingFor($item, $submissionUuid, $this->clock->now()));
+        return $onHand === null ? null : $this->units->whileHeld(self::ownId($item), $submissionUuid, $onHand);
     }
 
     /**

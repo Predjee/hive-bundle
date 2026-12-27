@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Catalog\Application\Feed\ItemFeedsInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
 use Yiggle\Hive\Catalog\Application\View\ProductIdentity;
 use Yiggle\Hive\Catalog\Application\View\ProductView;
 use Yiggle\Hive\Catalog\Application\View\ProductViewsInterface;
@@ -24,6 +25,7 @@ use Yiggle\Hive\Shop\Application\Price\Prices;
 use Yiggle\Hive\Shop\Application\Price\VisitorGroups;
 use Yiggle\Hive\Shop\Application\Stock\LaterDelivery;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
+use Yiggle\Hive\Shop\Application\Stock\UnitsLeft;
 use Yiggle\Hive\Shop\Domain\Model\Price;
 use Yiggle\Hive\Shop\Domain\PriceHistory;
 use Yiggle\Hive\Shop\Domain\Repository\PriceAgreementRepositoryInterface;
@@ -67,13 +69,15 @@ final class SellableItemsTest extends TestCase
 
         $current = new Prices($prices, $clock, self::createStub(OfferChangesInterface::class), self::createStub(ItemFeedsInterface::class), 'EUR');
 
+        $stock = new InMemoryStock([
+            'mug' => 4,
+        ]);
+
         return new SellableItems(
             $source,
             $current,
             new Agreements(self::createStub(PriceAgreementRepositoryInterface::class), new Coverage(self::createStub(ProductCollectionsInterface::class), new VisitorGroups(new NoBuyerGroups(), self::createStub(AssistedBuyerInterface::class))), $current),
-            new ItemStock(new ShopAvailability(new InMemoryStock([
-                'mug' => 4,
-            ]), new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock, new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class))), new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class))),
+            new ItemStock(new ShopAvailability($stock, new InMemoryReservations(), self::createStub(SubmissionRepositoryInterface::class), $clock, new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class)), new UnitsLeft($stock, new InMemoryReservations(), self::noSets(), $clock)), new LaterDelivery($this->createStub(TermsRepositoryInterface::class), $this->createStub(ProductDirectoryInterface::class))),
             $clock,
         );
     }
@@ -84,5 +88,13 @@ final class SellableItemsTest extends TestCase
     private static function view(string $productId, ?string $variantId, bool $enabled, array $variants = []): ProductView
     {
         return new ProductView(new ProductIdentity($productId, $variantId, 'any', null, $enabled, $productId === 'shirt' ? ['size'] : []), 'en', new CompletenessScore(1, 1, true), [], $variants);
+    }
+
+    private static function noSets(): SetPartsInterface
+    {
+        $sets = self::createStub(SetPartsInterface::class);
+        $sets->method('withParts')->willReturnArgument(0);
+
+        return $sets;
     }
 }

@@ -58,7 +58,7 @@ final readonly class SubmissionDetailSection
     /**
      * What has to be got ready for the customer.
      *
-     * @param list<array{quantity: int, label: string, number: ?string, text?: ?string}> $items `number` is the article number, `text` what the customer wants on it
+     * @param list<array{quantity: int, label: string, number: ?string, text?: ?string, contents?: ?string}> $items `number` is the article number, `text` what the customer wants on it, `contents` what is in a set
      */
     public static function goods(array $items): self
     {

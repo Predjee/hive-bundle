@@ -159,6 +159,11 @@
         "price_promotions",
         "price_steps"
     ],
+    "catalog/_set.html.twig": [
+        "set_title",
+        "set_name",
+        "set_part"
+    ],
     "catalog/category.html.twig": [
         "catalog_live",
         "catalog_element",
@@ -282,6 +287,9 @@
     "shop/_added.html.twig": [
         "added_text",
         "added_link"
+    ],
+    "shop/_bought_separately.html.twig": [
+        "bought_separately"
     ],
     "shop/_bought_together.html.twig": [
         "bought_together"

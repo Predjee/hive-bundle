@@ -34,6 +34,11 @@ final readonly class ReceiptLine
      */
     public ?string $customerText;
 
+    /**
+     * What is in it when it is a set, one part on each line; the description says it too.
+     */
+    public ?string $contents;
+
     public bool $unitIncludesVat;
 
     public ?int $insteadMinor;
@@ -67,8 +72,9 @@ final readonly class ReceiptLine
         $this->groupKey = $context->groupKey;
         $this->groupTitle = $context->groupTitle;
         $this->itemTitle = $context->itemTitle;
-        $this->articleNumber = $context->articleNumber;
-        $this->customerText = $context->customerText;
+        $this->articleNumber = $context->goods->articleNumber;
+        $this->customerText = $context->goods->customerText;
+        $this->contents = $context->goods->contents;
         $this->quantity = $unit->quantity;
         $this->unitMinor = $unit->minor;
         $this->unitIncludesVat = $unit->includesVat;

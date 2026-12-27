@@ -10,6 +10,7 @@ import CategoryPickerField from './fields/CategoryPickerField';
 import ChoiceField from './fields/ChoiceField';
 import PropertyBlockPreviewTransformer from './fields/PropertyBlockPreviewTransformer';
 import PropertyField from './fields/PropertyField';
+import SetPartsField from './fields/SetPartsField';
 import ProductTypeField from './fields/ProductTypeField';
 import CategoryAddBelowToolbarAction from './categories/CategoryAddBelowToolbarAction';
 import CategoryMoveToolbarAction from './categories/CategoryMoveToolbarAction';
@@ -29,6 +30,7 @@ export function registerCatalog() {
   fieldRegistry.add('hive_product_type_choice', ProductTypeField);
   fieldRegistry.add('hive_catalog_property_choice', PropertyField);
   blockPreviewTransformerRegistry.add('hive_catalog_property_choice', new PropertyBlockPreviewTransformer(), 1024);
+  fieldRegistry.add('hive_set_parts', SetPartsField);
   fieldRegistry.add('hive_variant_maker', VariantMaker);
   fieldRegistry.add('hive_variant_table', VariantTable);
   fieldRegistry.add('hive_search_snippet', SearchSnippetField);

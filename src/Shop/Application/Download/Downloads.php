@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Shop\Application\Download;
 
 use Yiggle\Hive\Catalog\Application\Product\ProductDirectoryInterface;
 use Yiggle\Hive\Catalog\Application\Product\ProductFilesInterface;
+use Yiggle\Hive\Catalog\Application\Set\SetPartsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Shop\Application\Stock\ShopAvailability;
@@ -22,6 +23,7 @@ final readonly class Downloads
         private ProductDirectoryInterface $products,
         private ProductFilesInterface $productFiles,
         private DownloadFilesInterface $files,
+        private SetPartsInterface $sets,
     ) {
     }
 
@@ -30,7 +32,7 @@ final readonly class Downloads
      */
     public function of(OrderInterface $order, string $locale): array
     {
-        $names = self::isPaid($order) ? self::items($order) : [];
+        $names = self::isPaid($order) ? $this->withParts(self::items($order)) : [];
         $productOf = array_filter(array_map($this->products->productIdOf(...), array_combine(array_map(strval(...), array_keys($names)), array_map(strval(...), array_keys($names)))));
         $downloads = [];
         foreach ($this->productFiles->of($productOf, $locale) as $itemId => $mediaIds) {
@@ -54,6 +56,22 @@ final readonly class Downloads
         }
 
         return null;
+    }
+
+    /**
+     * The files of what is in a set too, under the name of the set.
+     *
+     * @param array<string, string> $names
+     *
+     * @return array<string, string>
+     */
+    private function withParts(array $names): array
+    {
+        foreach ($this->sets->of(array_map(strval(...), array_keys($names))) as $setId => $parts) {
+            $names += array_fill_keys(array_keys($parts), $names[$setId]);
+        }
+
+        return $names;
     }
 
     private static function isPaid(OrderInterface $order): bool
